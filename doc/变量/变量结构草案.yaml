@@ -1,0 +1,190 @@
+---
+# 类型定义区
+types:
+  realm_major: &RealmMajor "大境界: '凡人' | '炼气' | '筑基' | '金丹' | '元婴' | '化神' | '炼虚' | '合体' | '大乘';"
+  realm_minor: &RealmMinor "小境界: '凡人' | '前期' | '中期' | '后期';"
+  elements: &elements "五行: '金'|'木'|'水'|'火'|'土'|'阴'|'阳'|'混沌';"
+  quality: &quality "品质: '凡'|'黄'|'玄'|'地'|'天';"
+  label: &label '标签: string[]; #如 ["命中:4", "攻击力:450000"]；参考*RULE_标签映射规则'
+  utility: &utility "效果?: { [效果名: string]: string }; # 这个是我准备组装的效果
+  cost: &cost "消耗?: string; #'灵气|气血|寿命: num',如 '灵气: 5';无消耗则省略此字段"
+  location: &location |-
+    {
+      世界: '凡界' #暂时现在只开发凡界
+      地域: string; #region
+      具体地点: string; #格式:${生态}-${?宗门|秘境|城市}-${具体位置}
+    }
+  time: &time |-
+    {
+      年: number; #修仙历xxxx年
+      月: number;
+      日: number;
+      时辰: string; #如:子时
+      秒: number; # 0~7200 (这个我不确定要不要这么处理)
+    }
+  resource_pool: &resource_pool
+    气血损失:
+      type: number #这里上限是通过一套算式算出来的，气血损失只记录扣减值，比如算出血上限100，此处写80，那么当前血量是20;掉血量超过血上限=死亡
+    灵气损失:
+      type: number #同气血
+    持续效果:  *buff [] #人物可以有多个buff
+  buff:  &buff
+    type: |-
+      {
+        [效果名称: string]: {
+          类型: '增益'|'减益'|'特殊';
+          *utility
+          层数: number;
+          剩余时间: string;
+          来源: string;
+        }
+      }
+  cultivation
+    type: |-
+      {
+        [功法名称: string]: {
+          使用中: boolean; # 由外部脚本处理,禁止修改
+          *quality
+          *RealmName
+          *elements
+          类型: '心法'|'攻击'|'幻术'|'神识'|'咒法'|'身法'|'护体'|'阵法';
+          *cost
+          *label
+          *utility
+          描述: string;
+        }
+      }
+
+
+  &item
+    type: |-
+      {
+        [物品名: string]: {
+          *quality
+          *RealmName
+          类型: '秘籍'|'配方'|'符箓'|'阵物'|'丹药'|'素材'|'工具';
+          *cost
+          *elements
+          *label
+          数量: number;
+          *utility
+          描述: string;
+        }
+      }
+
+  equipment
+    type: |-
+      {
+        [装备名: string]: {
+          *quality
+          *RealmName
+          类型: '法宝'|'护甲'|'饰品';
+          *cost
+          *elements
+          *label  # 法宝含"攻击力:N"、护甲含"防御力:N"
+          *utility
+          描述: string;
+          位置: string; #装备位于身体上的位置,如:上装、下装、饰品、手部、储物袋等
+        }
+      }
+  combat_unit: &combat_unit
+    type: |-
+      {  
+        *realm_major: *RealmMajor 
+        *realm_minor： *RealmMinor 
+        *quality      
+        *elements
+        *label
+        描述: string;
+        当前状态: *resource_pool
+        技能: （还没想好）
+      }
+---
+地点:
+  type: *location
+时间:
+  type: *time
+人物string[人物名]:  #<user>也被当做人物之一来处理；人物是对所有人物通用的一种结构;这是一个数组结构，每次出场新人物就增加一个以人物名命名的对象 
+  称号?: 比如xx上师 xx仙子 或者留空
+  npc信息?: #<user>没这个字段，npc必须有这个字段
+    性格: string;
+    外貌: string; # 实质变化时更新
+    着装: string; # 更衣时更新
+    道侣: boolean; # 是否为<user>的道侣
+    好感度: number; # -100~100,变化区间±3~10,初始值-30~30
+    关系: string; # 与<user>的当前双方关系,一句话描述
+  寿元: 
+    type: |-
+      {
+        年龄:  number;
+        寿命:  number;
+        外观年龄: number;
+      }
+  种族: &race
+    type: string #如人族、龙族等,妖族需注明物种,如狐妖、猫妖
+  身份: string[] # 散修,或宗门+地位如:北辰学宫内门弟子、镇魔司缉魔使;可多个
+  灵根: &root
+    type: |-
+      {
+        五行: ('金'|'木'|'水'|'火'|'土'|'阴'|'阳'|'混沌'|'未知'|'无')[];
+        品阶: '无灵根' | '未检测' | '单灵根' | '双灵根' | '三灵根' | '四灵根' | '五灵根';
+        变异名?: string; # 变异灵根的名称,如雷灵根、冰灵根等；仅单灵根可用
+      }
+  体质: 
+    type: |-
+      {
+      名称: string
+      效果: 效果，需组装
+      悟性: number;
+      根骨: number;
+      气感: number;
+      机敏: number;
+      元阴?: boolean;  # 仅女性:处女→true,非处女→false,无女性性征->null
+      元阳?: boolean;  # 仅男性:处男→true,非处男→false,无男性性征->null
+      }
+    }
+  修炼进度:
+    type: |-
+      {
+        realm_major: *RealmMajor 
+        realm_minor： *RealmMinor 
+        修炼进度: n%;# 百分比，到100%就可以突破到下一个境界 
+        天谴: n%; # 百分比，到100%就要出事
+        丹毒: n%; # 百分比，到100%就要出事
+      }
+  技艺: 
+    type: |-
+      {
+        生产类: {
+          炼器: number;
+          驯兽: number;
+          培育: number;
+          医术: number;
+          炼丹: number;
+          制符: number;
+        };
+        战斗类: {
+          御物: number;
+          咒法: number;
+          幻术: number;
+          阵法: number;
+          神识: number;
+          炼体: number;
+        };
+      }
+  当前状态: *resource_pool
+  持有：
+    type: |-
+      {
+        灵石: number;
+        物品: 
+         [物品名] *item #可以持有多个 
+        装备: 
+          [装备名] *equipment #可以持有多个
+        傀儡: 
+          [傀儡名] *combat_unit #可以持有多个
+        灵兽: 
+          [灵兽名] *combat_unit #可以持有多个
+      }
+傀儡string[傀儡名]: *combat_unit #无主傀儡
+灵兽string[灵兽名]: *combat_unit #野生灵兽
