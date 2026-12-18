@@ -1,0 +1,260 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import example from './example.json' with { type: 'json' };
+import { 层级, 修正, 主五行, 命中 } from './rules.mjs';
+import { resolveRound } from './round.mjs';
+
+const sample = () => structuredClone(example.战况);
+const run = (s, orders = example.指令, 骰序 = example.骰序) => resolveRound(s, orders, { 种子: 42, 骰序 });
+const events = (r, type) => r.战报.filter(e => e.事件 === type);
+const status = 名称 => ({ 名称, 来源: '测试', 效果: {}, 层数: 1, 剩余轮数: 2 });
+const slash = { ...example.指令.秦烈.主要, 目标: '顾青' };
+
+test('四人回合可重放，原存档和指令不变，未出场人物不参与计时', () => {
+  const s = sample(), orders = structuredClone(example.指令);
+  s.人物.旁观者 = { 备注: '未参战' };
+  const original = structuredClone(s);
+  const r = run(s, orders);
+  assert.deepEqual(r, run(s));
+  assert.deepEqual(s, original);
+  assert.deepEqual(orders, example.指令);
+  assert.deepEqual(r.顺序, ['顾青', '秦烈', '沈砚', '陆衡']);
+  assert.equal(r.战况.已过轮数, 1);
+  assert.equal(r.耗时秒, 1);
+  assert.deepEqual(r.战况.人物.旁观者, s.人物.旁观者);
+  assert.equal(r.轮后.秦烈.气血, 6);
+  assert.equal(r.轮后.秦烈.灵气, 10);
+  assert.equal(r.轮后.陆衡.灵气, 14);
+  assert.equal(events(r, '伤害')[2].生克, 1.5);
+});
+
+test('保护重定向，破甲只结算一次，背包内备用头盔不生效', () => {
+  const r = run(sample());
+  assert.equal(events(r, '保护').length, 3);
+  assert.equal(events(r, '破甲')[0].试算.总伤, 12);
+  const hit = events(r, '伤害')[0];
+  assert.deepEqual([hit.总伤, hit.偏转, hit.实扣气血], [13, 2, 11]);
+  assert.equal(r.轮后.顾青.气血, 5);
+  assert.equal(r.轮后.顾青.灵气, 16);
+  assert.equal(r.战况.参战.顾青.装备栏.头部, undefined);
+  assert.deepEqual(Object.keys(r.战况.人物.顾青.持有.装备), ['玄铁盔', '踏云履']);
+  assert.equal(r.战况.人物.秦烈.持有.物品.火星符, undefined);
+});
+
+test('同骰换盔，伤害等于耐久不破甲，灵气不足则整次偏转失败', () => {
+  const s = sample();
+  s.参战.顾青.装备栏.头部 = '玄铁盔';
+  const r = run(s);
+  assert.deepEqual([r.轮后.顾青.气血, r.轮后.顾青.灵气], [13, 14]);
+  assert.equal(events(r, '破甲').length, 0);
+  s.人物.顾青.持有.装备.玄铁盔.五行精华.木 = 7;
+  s.人物.顾青.资源池.灵气损失 = 16;
+  const low = run(s, { 秦烈: { 主要: slash } });
+  const hit = events(low, '伤害')[0];
+  assert.deepEqual([hit.耐久, hit.总伤, hit.应偏转, hit.偏转, hit.实扣气血], [7, 7, 4, 0, 7]);
+  assert.equal(low.轮后.顾青.灵气, 2);
+  s.人物.顾青.资源池.灵气损失 = 14;
+  const exact = run(s, { 秦烈: { 主要: slash } });
+  assert.equal(events(exact, '伤害')[0].偏转, 4);
+  assert.equal(exact.轮后.顾青.灵气, 0);
+});
+
+test('先传递后服丹，轮间换装，后手施加的失能留到下次行动', () => {
+  const first = run(sample());
+  const { 顾青, 沈砚 } = first.战况.人物;
+  assert.equal(顾青.持有.物品.回春丹.数量, 1);
+  assert.equal(沈砚.持有.物品.回春丹, undefined);
+  assert.equal(first.轮后.沈砚.气血, 14);
+  assert.equal(沈砚.资源池.常规状态[0].剩余时间, 2);
+  assert.deepEqual(first.轮后.顾青.状态, ['灼烧', '失能']);
+  first.战况.参战.顾青.装备栏.头部 = '玄铁盔';
+  const second = run(first.战况, { 顾青: example.指令.顾青, 秦烈: { 主要: slash } }, [20, 17, 7]);
+  assert.equal(second.战况.已过轮数, 2);
+  assert.equal(events(second, '挣脱')[0].成功, true);
+  assert.equal(events(second, '伤害')[0].防具, '玄铁盔');
+  assert.equal(second.战况.人物.顾青.持有.物品.回春丹.数量, 1);
+  assert.deepEqual(second.轮后.顾青.状态, []);
+  assert.equal(second.轮后.沈砚.气血, 16);
+});
+
+test('分期、同向取最强、相反抵消、最高精华并列视作混沌', () => {
+  assert.equal(层级('炼气', '后期'), 1.4);
+  assert.equal(层级('炼虚', '中期'), 6.2);
+  assert.equal(修正(20, '遁速', ['+1', '+2', '+10%', '-20%', '-15%'].map(遁速 => ({ 效果: { 遁速 } }))), 20);
+  assert.equal(主五行({ 金: 1, 木: 1 }), '混沌');
+  const s = sample();
+  s.人物.沈砚.体质 = { 效果: { 机敏: '+99', 气血上限: '+100%', 伤害: '+1' } };
+  assert.equal(run(s).轮前.沈砚.气血上限, 16);
+  assert.equal(run(s).轮前.沈砚.遁速, 12);
+});
+
+test('攻方自然 1 优先，双 20 正常比较，暴击与守方自然 20', () => {
+  const unit = { L: 1, 技艺: { 炼体: 10 }, 遁速: 10 };
+  const result = (a, b) => 命中(unit, unit, '近身', 0, a, b).结果;
+  assert.equal(result(1, 1), '未命中');
+  assert.equal(result(20, 20), '命中');
+  assert.equal(result(20, 15), '暴击');
+  assert.equal(result(2, 1), '暴击');
+  assert.equal(result(19, 20), '未命中');
+});
+
+test('无效装备、灵气不足均不消费；合法未命中仍消耗符箓和灵气', () => {
+  const s = sample();
+  delete s.参战.秦烈.装备栏.手持;
+  s.人物.秦烈.资源池.灵气损失 = 14;
+  const orders = { 秦烈: example.指令.秦烈 };
+  const r = run(s, orders);
+  assert.equal(events(r, '无效').length, 2);
+  assert.equal(r.战况.人物.秦烈.持有.物品.火星符.数量, 1);
+  const miss = run(sample(), orders, [1, 1, 1, 1]);
+  assert.equal(miss.轮后.秦烈.灵气, 11);
+  assert.equal(miss.战况.人物.秦烈.持有.物品.火星符, undefined);
+  assert.equal(events(miss, '伤害').length, 0);
+  assert.throws(() => run(sample(), orders, [21]), /d20/);
+});
+
+test('装备传递卸下原槽位，接收者不自动穿戴', () => {
+  const r = run(sample(), { 顾青: { 额外: { 类型: '传递', 装备: '踏云履', 目标: '沈砚' } } });
+  assert.equal(r.战况.参战.顾青.装备栏.足部, undefined);
+  assert.equal(r.战况.人物.沈砚.持有.装备.踏云履.类型, '足部');
+  assert.equal(r.轮后.沈砚.遁速, 12);
+  assert.equal(r.轮后.顾青.遁速, 12);
+});
+
+test('燃血仅作用于本动作，寿尽后跳过额外行动', () => {
+  const s = sample();
+  const orders = { 秦烈: { 主要: { ...slash, 燃血: true }, 额外: example.指令.秦烈.额外 } };
+  const r = run(s, orders, [1, 5, 5, 5]);
+  assert.deepEqual(events(r, '命中').map(x => x.L), [2, 1]);
+  assert.equal(r.轮后.秦烈.寿命, 128);
+  s.人物.秦烈.寿元.年龄 = 128;
+  const dead = run(s, orders);
+  assert.equal(dead.轮后.秦烈.离场, '寿尽');
+  assert.equal(dead.战况.人物.秦烈.持有.物品.火星符.数量, 1);
+});
+
+test('神识只看头部灵防，幻术命中只施加状态', () => {
+  const s = sample();
+  const helm = s.人物.顾青.持有.装备.旧藤盔.五行精华;
+  Object.assign(helm, { 木: 0, 土: 100, 水: 50 });
+  s.人物.秦烈.持有.功法.push('art_004');
+  const r = run(s, { 秦烈: { 主要: { 类型: '攻击', 方式: '神识', 功法: 'art_004', 目标: '顾青' } },
+    陆衡: { 主要: { 类型: '攻击', 方式: '幻术', 功法: 'art_005', 目标: '沈砚' } } }, [20, 1, 20, 1]);
+  const [hit] = events(r, '伤害');
+  assert.deepEqual([hit.部位, hit.减免, hit.耐久, hit.偏转率], ['头部', 0, null, 70]);
+  assert.equal(events(r, '伤害').length, 1);
+  assert.deepEqual(r.轮后.沈砚.状态, ['迷惑']);
+});
+
+test('俘获直接移出战斗，保留气血，取消本轮及下轮行动', () => {
+  const s = sample();
+  s.人物.沈砚.资源池.战斗状态.push(status('灼烧'));
+  const first = run(s, { 秦烈: { 主要: { 类型: '俘获', 目标: '沈砚' } }, 沈砚: example.指令.沈砚 }, [20, 1]);
+  assert.equal(first.战况.结束, false);
+  assert.equal(first.轮后.沈砚.离场, '被俘获');
+  assert.equal(first.轮后.沈砚.气血, first.轮前.沈砚.气血);
+  assert.deepEqual(first.轮后.沈砚.状态, []);
+  assert.equal(first.战报.some(e => e.行动者 === '沈砚'), false);
+  const second = run(first.战况, { 沈砚: example.指令.沈砚 });
+  assert.equal(second.顺序.includes('沈砚'), false);
+  assert.equal(events(second, '挣脱').length, 0);
+});
+
+test('俘获最后一名敌人后立即胜利，俘获失败则仍可行动', () => {
+  const s = sample();
+  delete s.参战.顾青;
+  delete s.参战.陆衡;
+  const orders = { 秦烈: { 主要: { 类型: '俘获', 目标: '沈砚' }, 额外: example.指令.秦烈.额外 }, 沈砚: example.指令.沈砚 };
+  const won = run(s, orders, [20, 1]);
+  assert.equal(won.战况.胜方, '赤霄');
+  assert.equal(won.战况.人物.秦烈.持有.物品.火星符.数量, 1);
+  const failed = run(s, orders, [1, 20, 1, 8, 1, 8]);
+  assert.equal(failed.战况.结束, false);
+  assert.equal(failed.轮后.沈砚.离场, undefined);
+  assert.equal(events(failed, '命中').at(-1).行动者, '沈砚');
+});
+
+test('死斗、切磋与留手，战斗结束后战斗状态清空，常规状态保留', () => {
+  for (const [类型, 动作, 离场, 气血] of [['死斗', '精准', '死亡', 0], ['切磋', '精准', '落败', 1], ['死斗', '留手', '落败', 1]]) {
+    const s = sample();
+    s.类型 = 类型;
+    delete s.参战.沈砚;
+    delete s.参战.陆衡;
+    const pool = s.人物.秦烈.资源池;
+    pool.战斗状态.push({ ...status('灼烧'), 效果: { 每轮气血: '-100' } });
+    pool.常规状态.push({ 名称: '旧伤', 来源: '旧伤', 效果: {}, 层数: 1, 剩余时间: null });
+    const r = run(s, { 秦烈: { 主要: { ...slash, 类型: 动作, 燃血: true }, 额外: example.指令.秦烈.额外 } }, [20, 2]);
+    assert.deepEqual([r.战况.胜方, r.轮后.顾青.离场, r.轮后.顾青.气血], ['赤霄', 离场, 气血]);
+    assert.deepEqual(r.轮后.秦烈.状态, ['旧伤']);
+    assert.equal(r.轮后.秦烈.气血, 18);
+    assert.equal(r.战况.人物.秦烈.持有.物品.火星符.数量, 1);
+    assert.throws(() => run(r.战况), /已经结束/);
+  }
+});
+
+test('三方混战中一方出局仍继续，致残、缴械、沉默、恐惧覆盖行动', () => {
+  const s = sample();
+  s.参战.顾青.阵营 = '独行';
+  s.人物.顾青.资源池.战斗状态.push(status('致残'));
+  s.人物.秦烈.资源池.战斗状态.push(status('缴械'));
+  s.人物.沈砚.资源池.战斗状态.push(status('沉默'));
+  s.人物.陆衡.资源池.战斗状态.push(status('疯狂'), status('恐惧'));
+  const r = run(s, { 秦烈: { 主要: { ...slash, 方式: '御物', 燃血: true } }, 沈砚: example.指令.沈砚 }, [20, 5, 20, 20, 1]);
+  assert.equal(r.轮前.顾青.遁速, 0);
+  assert.equal(r.轮后.顾青.离场, '死亡');
+  assert.equal(events(r, '命中')[0].方式, '近身');
+  assert.equal(events(r, '挣脱').length, 1);
+  assert.equal(r.轮后.陆衡.离场, '脱战');
+  assert.equal(r.战况.结束, false);
+});
+
+test('结阵占用灵气，破阵只打指定人物的阵法', () => {
+  const s = sample();
+  const first = run(s, { 陆衡: { 额外: { 类型: '结阵', 功法: 'art_006' } } });
+  assert.equal(first.战况.参战.陆衡.阵法.灵气, 11);
+  const r = run(first.战况, { 顾青: { 主要: { 类型: '攻击', 方式: '破阵', 目标: '陆衡' } } }, [20, 1]);
+  assert.equal(r.战况.参战.陆衡.阵法, undefined);
+  assert.equal(r.轮后.陆衡.气血, r.轮前.陆衡.气血);
+});
+
+test('单挑干扰成功不判胜，目标强制挣脱，跳过额外动作', () => {
+  const s = sample();
+  delete s.参战.秦烈;
+  delete s.参战.顾青;
+  const r = run(s, { 沈砚: { 主要: { 类型: '干扰', 目标: '陆衡' }, 额外: { 类型: '使用', 描述: '拉动机关' } } }, [20, 1]);
+  assert.equal(r.战况.结束, false);
+  assert.equal(r.战况.胜方, undefined);
+  assert.equal(events(r, '使用').length, 1);
+  assert.equal(events(r, '挣脱')[0].行动者, '陆衡');
+  assert.deepEqual(r.轮后.陆衡.状态, []);
+});
+
+test('后手干扰带入下轮，双方最后一人失能时也可以开轮', () => {
+  const s = sample();
+  delete s.参战.秦烈;
+  delete s.参战.顾青;
+  const first = run(s, { 陆衡: { 主要: { 类型: '干扰', 目标: '沈砚' } } }, [20, 1]);
+  assert.equal(first.战况.结束, false);
+  assert.deepEqual(first.轮后.沈砚.状态, ['失能']);
+  first.战况.人物.陆衡.资源池.战斗状态.push(status('失能'));
+  const r = run(first.战况, { 沈砚: example.指令.沈砚 }, [20, 20]);
+  assert.equal(events(r, '挣脱').length, 2);
+  assert.equal(r.战况.结束, false);
+});
+
+test('敌方全部失能时仍可逃跑，无人追击则直接脱战', () => {
+  const s = sample();
+  delete s.参战.秦烈;
+  delete s.参战.顾青;
+  const r = run(s, { 沈砚: { 主要: { 类型: '干扰', 目标: '陆衡' }, 额外: { 类型: '逃跑' } } }, [20, 1]);
+  assert.equal(r.轮后.沈砚.离场, '脱战');
+  assert.equal(r.战况.胜方, '赤霄');
+});
+
+test('多人场景同种子可重放，改变种子可改变命中，序列化后可继续', () => {
+  const r = resolveRound(sample(), example.指令, { 种子: 12 });
+  assert.deepEqual(r, resolveRound(sample(), example.指令, { 种子: 12 }));
+  assert.notDeepEqual(events(r, '命中'), events(resolveRound(sample(), example.指令, { 种子: 432 }), '命中'));
+  const saved = JSON.parse(JSON.stringify(r.战况));
+  assert.deepEqual(run(saved, {}), run(r.战况, {}));
+});

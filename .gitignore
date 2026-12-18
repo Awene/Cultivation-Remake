@@ -1,0 +1,6 @@
+# 本机配置与会话记录
+rollout-*.jsonl
+.env
+.env.*
+!.env.example
+node_modules/
