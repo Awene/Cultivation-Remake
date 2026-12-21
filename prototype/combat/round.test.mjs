@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import example from './example.json' with { type: 'json' };
 import { 层级, 修正, 主五行, 命中 } from './rules.mjs';
 import { resolveRound } from './round.mjs';
+import { 结算战斗, 读取战斗状态 } from './session.mjs';
 
 const sample = () => structuredClone(example.战况);
 const run = (s, orders = example.指令, 骰序 = example.骰序) => resolveRound(s, orders, { 种子: 42, 骰序 });
@@ -36,8 +37,9 @@ test('保护重定向，破甲只结算一次，背包内备用头盔不生效',
   assert.deepEqual([hit.总伤, hit.偏转, hit.实扣气血], [13, 2, 11]);
   assert.equal(r.轮后.顾青.气血, 5);
   assert.equal(r.轮后.顾青.灵气, 16);
-  assert.equal(r.战况.参战.顾青.装备栏.头部, undefined);
-  assert.deepEqual(Object.keys(r.战况.人物.顾青.持有.装备), ['玄铁盔', '踏云履']);
+  assert.equal(r.战况.参战.顾青.装备栏.头部, '旧藤盔');
+  const 原装备 = example.战况.人物.顾青.持有.装备;
+  assert.deepEqual(r.战况.人物.顾青.持有.装备, { ...原装备, 旧藤盔: { ...原装备.旧藤盔, 完整度: 75 } });
   assert.equal(r.战况.人物.秦烈.持有.物品.火星符, undefined);
 });
 
@@ -72,7 +74,8 @@ test('先传递后服丹，轮间换装，后手施加的失能留到下次行�
   assert.equal(second.战况.已过轮数, 2);
   assert.equal(events(second, '挣脱')[0].成功, true);
   assert.equal(events(second, '伤害')[0].防具, '玄铁盔');
-  assert.equal(second.战况.人物.顾青.持有.物品.回春丹.数量, 1);
+  assert.equal(second.战况.人物.顾青.持有.物品.回春丹, undefined);
+  assert.equal(second.战况.人物.沈砚.持有.物品.回春丹.数量, 1);
   assert.deepEqual(second.轮后.顾青.状态, []);
   assert.equal(second.轮后.沈砚.气血, 16);
 });
@@ -100,7 +103,7 @@ test('攻方自然 1 优先，双 20 正常比较，暴击与守方自然 20', (
 
 test('无效装备、灵气不足均不消费；合法未命中仍消耗符箓和灵气', () => {
   const s = sample();
-  delete s.参战.秦烈.装备栏.手持;
+  delete s.参战.秦烈.装备栏.武器一;
   s.人物.秦烈.资源池.灵气损失 = 14;
   const orders = { 秦烈: example.指令.秦烈 };
   const r = run(s, orders);
@@ -153,7 +156,7 @@ test('俘获直接移出战斗，保留气血，取消本轮及下轮行动', ()
   assert.equal(first.战况.结束, false);
   assert.equal(first.轮后.沈砚.离场, '被俘获');
   assert.equal(first.轮后.沈砚.气血, first.轮前.沈砚.气血);
-  assert.deepEqual(first.轮后.沈砚.状态, []);
+  assert.deepEqual(first.轮后.沈砚.状态, ['被拘禁']);
   assert.equal(first.战报.some(e => e.行动者 === '沈砚'), false);
   const second = run(first.战况, { 沈砚: example.指令.沈砚 });
   assert.equal(second.顺序.includes('沈砚'), false);
@@ -217,7 +220,7 @@ test('结阵占用灵气，破阵只打指定人物的阵法', () => {
   assert.equal(r.轮后.陆衡.气血, r.轮前.陆衡.气血);
 });
 
-test('单挑干扰成功不判胜，目标强制挣脱，跳过额外动作', () => {
+test('单挑干扰成功不判胜，目标强制挣脱', () => {
   const s = sample();
   delete s.参战.秦烈;
   delete s.参战.顾青;
@@ -257,4 +260,99 @@ test('多人场景同种子可重放，改变种子可改变命中，序列化�
   assert.notDeepEqual(events(r, '命中'), events(resolveRound(sample(), example.指令, { 种子: 432 }), '命中'));
   const saved = JSON.parse(JSON.stringify(r.战况));
   assert.deepEqual(run(saved, {}), run(r.战况, {}));
+});
+
+test('慢速保护抢在攻击之前，额外动作仍按遁速，保护不重复消耗主要动作', () => {
+  const s = sample();
+  s.人物.沈砚.属性.机敏 = 0;
+  const r = run(s, {
+    沈砚: { 主要: { 类型: '保护', 目标: '顾青' }, 额外: { 类型: '聚气' } },
+    秦烈: { 主要: slash },
+  }, [1, 10]);
+  assert.ok(r.顺序.indexOf('秦烈') < r.顺序.indexOf('沈砚'));
+  const guard = events(r, '状态').filter(e => e.名称 === '被保护');
+  assert.equal(guard.length, 1);
+  assert.equal(guard[0].阶段, '优先');
+  assert.equal(events(r, '命中')[0].目标, '沈砚');
+  assert.ok(r.战报.indexOf(events(r, '命中')[0]) < r.战报.indexOf(events(r, '聚气')[0]));
+  assert.ok(!r.轮后.顾青.状态.includes('被保护'));
+});
+
+test('失能、眩晕不能先手保护，保护者中途失能无第二次主要动作', () => {
+  const s = sample();
+  s.人物.沈砚.属性.机敏 = 0;
+  const plans = {
+    沈砚: { 主要: { 类型: '保护', 目标: '顾青' }, 额外: { 类型: '聚气' } },
+    秦烈: { 主要: { 类型: '干扰', 目标: '顾青' } },
+  };
+  const guarded = run(s, plans, [20, 1]);
+  assert.equal(events(guarded, '干扰')[0].目标, '沈砚');
+  assert.equal(events(guarded, '挣脱').length, 0);
+  assert.equal(events(guarded, '聚气').length, 0);
+  for (const kind of ['失能', '眩晕']) {
+    s.人物.沈砚.资源池.战斗状态 = [status(kind)];
+    const r = run(s, plans, [20, 1, 20]);
+    assert.equal(events(r, '干扰')[0].目标, '顾青');
+    assert.equal(events(r, '保护').length, 0);
+  }
+});
+
+test('失能挣脱成功才执行原额外动作，恐惧和疯狂仍然限制逃跑', () => {
+  const s = sample();
+  s.人物.秦烈.资源池.气血损失 = 15;
+  const plans = {
+    顾青: { 主要: { 类型: '干扰', 目标: '秦烈' } },
+    秦烈: { 主要: { 类型: '攻击', 方式: '近身', 目标: '顾青' }, 额外: { 类型: '聚气' } },
+  };
+  for (const [roll, ok] of [[1, false], [20, true]]) {
+    const r = run(s, plans, [20, 1, roll]);
+    assert.equal(events(r, '挣脱')[0].成功, ok);
+    assert.equal(events(r, '命中').length, 0);
+    assert.equal(events(r, '聚气').length, Number(ok));
+    assert.deepEqual(r.轮后.秦烈.状态, []);
+  }
+  s.人物.秦烈.资源池.战斗状态 = [status('恐惧')];
+  const flee = run(s, plans, [20, 1, 20, 20, 1]);
+  assert.equal(flee.轮后.秦烈.离场, '脱战');
+  s.人物.秦烈.资源池.战斗状态 = [status('疯狂')];
+  plans.秦烈.额外 = { 类型: '逃跑' };
+  assert.equal(events(run(s, plans, [20, 1, 20]), '逃跑').length, 0);
+});
+
+test('被拘禁记录随人物存档，跨轮停战不释放，解除拘禁后才能重新参战', () => {
+  const { 人物, 功法库, 类型, 参战, 状态库 } = sample();
+  const 开战 = { 类型, 参战, 状态库 };
+  const a = 结算战斗({ 人物, 功法库 }, { 秦烈: { 主要: { 类型: '俘获', 目标: '沈砚' } } }, { 开战, 骰序: [20, 1] });
+  const b = 结算战斗(JSON.parse(JSON.stringify(a.存档)), {}, { 战斗事件: { 类型: '停战', 同意阵营: ['青岚', '赤霄'] } });
+  assert.deepEqual(b.结局.俘虏, [{ 名称: '沈砚', 俘获者: '秦烈' }]);
+  assert.ok(!('战况' in b.存档));
+  const pool = b.存档.人物.沈砚.资源池;
+  assert.equal(pool.气血损失, 人物.沈砚.资源池.气血损失);
+  assert.deepEqual(pool.常规状态, [{ 名称: '被拘禁', 来源: '秦烈', 效果: {}, 层数: 1, 剩余时间: null }]);
+  assert.throws(() => 结算战斗(b.存档, {}, { 开战 }), /被拘禁/);
+  pool.常规状态 = [];
+  assert.ok(结算战斗(b.存档, {}, { 开战 }).顺序.includes('沈砚'));
+});
+
+test('观战无需把玩家编入战斗，玩家中途离场后仍能继续结算其他人', () => {
+  const { 人物, 功法库, 类型, 参战, 状态库 } = sample();
+  const save = { 人物, 功法库 };
+  const view = s => 读取战斗状态(s, '顾青');
+  const outside = { 战斗进行中: false, 玩家参战中: false };
+  const watching = { 战斗进行中: true, 玩家参战中: false };
+  assert.deepEqual(view(save), outside);
+  const duel = { 类型, 参战: { 沈砚: 参战.沈砚, 秦烈: 参战.秦烈 }, 状态库 };
+  const a = 结算战斗(save, {}, { 开战: duel });
+  assert.deepEqual(view(a.存档), watching);
+  assert.deepEqual(a.存档.人物.顾青, 人物.顾青);
+  assert.ok(!('顾青' in a.轮后));
+  const b = 结算战斗(save, {}, { 开战: { 类型, 参战, 状态库 } });
+  assert.deepEqual(view(b.存档), { 战斗进行中: true, 玩家参战中: true });
+  const c = 结算战斗(b.存档, { 顾青: { 额外: { 类型: '逃跑' } } }, { 骰序: [20, 1] });
+  assert.deepEqual(view(c.存档), watching);
+  const d = 结算战斗(c.存档, { 秦烈: { 额外: { 类型: '聚气' } } });
+  assert.ok(!d.顺序.includes('顾青'));
+  assert.equal(events(d, '聚气').length, 1);
+  const end = 结算战斗(d.存档, {}, { 战斗事件: { 类型: '剧情中断', 原因: '秘境坍塌' } });
+  assert.deepEqual(view(end.存档), outside);
 });
