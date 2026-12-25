@@ -21,7 +21,7 @@ const strike = { 类型: '攻击', 方式: '近身', 目标: '顾青', 功法: '
 const move = (change = {}) => ({ 秦烈: { 主要: { ...strike, ...change } } });
 const trade = { 玩家名: '秦烈', 玩家声明以伤换伤: true };
 const charge = { 触发: '动作后', 施加状态: '蓄力' };
-const stack = (层数 = 2) => ({ 名称: '蓄力', 剩余时间: null, 层数, 来源: '自身', 效果: {} });
+const stack = (层数 = 2) => ({ 名称: '蓄力', 层数, 来源: '自身', 效果: {} });
 const storm = { 名称: '落雷', 目标: '随机一人', 大境界: '炼气', 五行: '木', 部位: '下身', 剩余轮数: 3 };
 const rock = { 名称: '断柱落石', 目标: ['秦烈', '顾青'], 大境界: '炼气', 小境界: '后期', 部位: '头部' };
 const topple = { 顾青: { 额外: { 类型: '使用', 描述: '斩断支柱', 环境伤害: rock } } };
@@ -31,7 +31,7 @@ const spender = (消耗蓄力 = '全部', 特殊效果 = [scale('伤害', '+15%�
   分配: { 伤害: 100 }, 消耗: '灵气: 2', 消耗蓄力, 特殊效果,
 });
 
-test('蓄力持续累加，未命中也叠，跨场保留，全部消耗按实际层数增伤', () => {
+test('蓄力同场读档持续累加，未命中也叠，全部消耗按实际层数增伤，中断后重开归零', () => {
   const s = duel();
   s.功法库.art_002.特殊效果 = [charge];
   const { 存档, 开战 } = session(s);
@@ -42,9 +42,11 @@ test('蓄力持续累加，未命中也叠，跨场保留，全部消耗按实�
     cur = reload(r.存档);
   }
   const end = 结算战斗(cur, {}, { 战斗事件: { 类型: '剧情中断', 原因: '坍塌' } });
-  assert.deepEqual(end.存档.人物.秦烈.资源池.常规状态, [stack(4)]);
-  end.存档.功法库.art_002 = spender();
-  const r = 结算战斗(end.存档, move(), { 开战, 骰序: [18, 5] });
+  assert.equal(end.轮后.秦烈.蓄力, 0);
+  assert.deepEqual(end.存档.人物.秦烈.资源池.常规状态, []);
+  assert.equal(结算战斗(end.存档, {}, { 开战 }).轮前.秦烈.蓄力, 0);
+  cur.功法库.art_002 = spender();
+  const r = 结算战斗(cur, move(), { 骰序: [18, 5] });
   const hit = events(r, '伤害')[0];
   assert.equal(hit.攻击, Math.floor(hit.基础 * 1.6));
   assert.equal(r.轮后.秦烈.蓄力, 0);
@@ -53,7 +55,7 @@ test('蓄力持续累加，未命中也叠，跨场保留，全部消耗按实�
 
 test('固定消耗 1、2、3 层或更多，命中和穿透共用 n，动作指令不能改写功法', () => {
   const s = duel();
-  s.人物.秦烈.资源池.常规状态 = [stack(12)];
+  s.人物.秦烈.资源池.战斗状态 = [stack(12)];
   const normal = resolveRound(s, move({ 消耗蓄力: '全部' }), { 骰序: [18, 5] });
   assert.equal(normal.轮后.秦烈.蓄力, 12);
   for (const n of [1, 2, 3, 8]) {
@@ -71,12 +73,12 @@ test('固定消耗 1、2、3 层或更多，命中和穿透共用 n，动作指�
 test('层数不足不扣灵气、寿命和蓄力，全部消耗允许零层出招', () => {
   const s = duel();
   s.功法库.art_002 = spender(3);
-  s.人物.秦烈.资源池.常规状态 = [stack(2)];
+  s.人物.秦烈.资源池.战斗状态 = [stack(2)];
   const failed = resolveRound(s, move({ 燃血: true }), { 骰序: [0] });
   assert.match(events(failed, '无效')[0].文本, /蓄力不足/);
   assert.deepEqual(failed.轮前, failed.轮后);
   s.功法库.art_002 = spender();
-  s.人物.秦烈.资源池.常规状态 = [];
+  s.人物.秦烈.资源池.战斗状态 = [];
   const r = resolveRound(s, move(), { 骰序: [18, 5] });
   const hit = events(r, '伤害')[0];
   assert.equal(hit.攻击, hit.基础);
@@ -95,7 +97,7 @@ test('只接受攻击功法的正整数或全部消耗与线性 n 特效', () =>
 
 test('支付失败保留蓄力，释放型功法出手即扣，落空仍消耗', () => {
   const s = duel();
-  s.人物.秦烈.资源池.常规状态 = [stack()];
+  s.人物.秦烈.资源池.战斗状态 = [stack()];
   s.功法库.art_002 = spender();
   s.人物.秦烈.资源池.灵气损失 = 14;
   const failed = resolveRound(s, move());
@@ -107,8 +109,8 @@ test('支付失败保留蓄力，释放型功法出手即扣，落空仍消耗',
 test('失能、眩晕、疯狂和破蓄功法清空蓄力，沉默、缴械保留', () => {
   for (const name of ['失能', '眩晕', '疯狂', '沉默', '缴械', '破蓄']) {
     const s = duel();
-    s.人物.顾青.资源池.常规状态 = [stack()];
-    s.状态库[name] = { 剩余轮数: 1, 效果: {} };
+    s.人物.顾青.资源池.战斗状态 = [stack()];
+    s.状态库[name] = { 类别: '战斗状态', 层数: 1, 效果: {} };
     s.功法库.art_002.特殊效果 = [name === '破蓄'
       ? { 触发: '命中后', 清空状态: '蓄力' } : { 触发: '命中后', 施加状态: name }];
     const r = resolveRound(s, move(), { 骰序: [18, 5] });
@@ -121,7 +123,7 @@ test('范围出招只释放一次，伤害覆盖全群，完成后只获得一�
   const s = duel();
   const { 资源池, ...人物模板 } = s.人物.顾青;
   s.集群 = { 弟子: { 数量: 4, 人物模板, 参战模板: s.参战.顾青, 资源池: { 气血损失: 0, 灵气损失: 0 } } };
-  s.人物.秦烈.资源池.常规状态 = [stack()];
+  s.人物.秦烈.资源池.战斗状态 = [stack()];
   s.功法库.art_002 = spender('全部', [scale('伤害', '+20%×n'), charge]);
   s.功法库.art_002.基础数值 = { 伤害: 1, 穿透: 0, 灵穿: 0, 攻击范围: 4 };
   const r = resolveRound(s, move({ 目标: '弟子' }), { 骰序: Array(4).fill([18, 5]).flat() });
@@ -183,7 +185,7 @@ test('一次性断柱伤害结算防具与偏转，下一轮不重复，眩晕�
   assert.equal(hits[0].防具, '赤金冠');
   assert.deepEqual([hits[1].总伤, hits[1].偏转, hits[1].实扣气血], [5, 1, 4]);
   assert.equal(events(resolveRound(r.战况, {}), '环境伤害').length, 0);
-  s.人物.顾青.资源池.战斗状态 = [{ 名称: '眩晕', 来源: '秦烈', 剩余轮数: 1, 层数: 1, 效果: {} }];
+  s.人物.顾青.资源池.战斗状态 = [{ 名称: '眩晕', 来源: '秦烈', 层数: 1, 效果: {} }];
   assert.equal(events(resolveRound(s, topple), '环境伤害').length, 0);
 });
 
@@ -262,6 +264,28 @@ test('落雷也可只触发一次并锁定部位，拒绝直接指定数值和�
     assert.throws(() => resolveRound({ ...s, 环境伤害: [bad] }, {}), /环境伤害|境界/);
     assert.throws(() => resolveRound(s, { 顾青: { 额外: { 类型: '使用', 环境伤害: bad } } }), /环境伤害|境界/);
   }
+});
+
+test('两道环境伤害在同一轮全部结算后再判胜负', () => {
+  const { 存档, 开战 } = session();
+  开战.环境伤害 = ['秦烈', '顾青'].map(目标 => ({ 名称: '天雷', 大境界: '元婴', 目标: [目标] }));
+  const r = 结算战斗(存档, {}, { 开战 });
+  assert.deepEqual(events(r, '环境伤害').map(x => x.目标), ['秦烈', '顾青']);
+  assert.deepEqual(r.结局, { 结束原因: '自然结束', 胜方: null });
+  assert.equal(r.耗时秒, 1);
+});
+
+test('人物的拘禁交给剧情解除，俘获者当轮死亡也保留来源', () => {
+  const { 存档, 开战 } = session();
+  开战.参战.沈砚 = { 阵营: '青岚' };
+  开战.环境伤害 = [{ 名称: '天雷', 大境界: '元婴', 目标: ['秦烈'] }];
+  const r = 结算战斗(存档, move({ 类型: '俘获', 目标: '沈砚' }), { 开战, 骰序: [20, 1] });
+  assert.equal(r.轮后.秦烈.离场, '死亡');
+  assert.deepEqual(r.结局.俘虏, [{ 名称: '沈砚', 俘获者: '秦烈' }]);
+  assert.equal(r.易主, undefined);
+  const status = reload(r.存档).人物.沈砚.资源池.常规状态.find(x => x.名称 === '被拘禁');
+  assert.equal(status.来源, '秦烈');
+  assert.equal(status.层数, 1);
 });
 
 test('连续模式与逐轮相同，保留一份最终存档，支持条件行动和临时停战', () => {

@@ -1,0 +1,101 @@
+:root{--ink:#193f39;--soft:#61736c;--line:#dfdfd1;--jade:#146e61;--amber:#a66928;--blue:#68689a;--title:"STKaiti","KaiTi","SimSun",serif;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(80% 700px at 85% 0,#e0ebe2,transparent),#f5f3eb}
+.wrap{width:min(1110px,93%);margin:auto}
+header{background:#fffdf8cc;border-bottom:1px solid var(--line)}
+header div,.intro,.legend,footer{display:flex;align-items:center;gap:12px}
+header div{padding:19px 0}
+header b,.intro>span{color:#fff9ed;font:700 25px/36px var(--title);text-align:center;background:#a34433;border-radius:6px 3px;width:36px;flex:none;outline:1px solid #f7ddbc;outline-offset:-4px;transform:rotate(-4deg)}
+h1,h2{margin:0;font:700 26px/1.35 var(--title);letter-spacing:.05em}
+h1 span{font-size:20px;border-left:1px solid #c5c9bd;padding-left:16px;margin-left:8px}
+button,input,select{font:inherit;color:inherit;background:#fafaf4;border:1px solid #d6dbce;border-radius:7px;padding:6px 10px}
+button,select{cursor:pointer}
+button{font-size:14px}
+button:hover,button.active{background:#e3f1e9;border-color:#79ae97;color:#135c4e}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+header a{margin-left:auto;color:var(--jade);font-size:14px;text-underline-offset:4px}
+header :is(button,a){flex:none}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions button{flex:1}
+#rollOne{background:var(--jade);color:white;border-color:var(--jade)}
+#rollOne:hover{background:var(--ink)}
+#portrait b,#bioStats b{font:700 19px/1.65 var(--title)}
+#bioCases{gap:5px}
+#bioCases button{padding-inline:4px}
+#bioGear{margin:14px 0 18px}
+.gearHeading{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+#gearPeak{font-size:13px;color:var(--amber)}
+#gearOdds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+#gearOdds div{font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline}
+#gearOdds div::after{content:"";width:100%;height:4px;margin-top:4px;border-radius:2px;background:linear-gradient(to right,currentColor var(--chance),#e8ebdf var(--chance))}
+#gearOdds .picked{color:var(--amber);font-weight:700}
+#gearOdds b{font-weight:600}
+#bioArts{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#bioArts summary{cursor:pointer;background:#f0f5ee;color:var(--jade);padding:9px 12px;font-size:14px;font-weight:600}
+#bioArtEffects{padding:0 12px}
+#bioArtEffects div{padding:9px 0}
+#bioArtEffects div+div{border-top:1px solid var(--line)}
+#bioArtEffects strong{font-size:14px}
+#bioArtEffects p,#bioUnmatched{margin:4px 0 0;font-size:13px;overflow-wrap:anywhere}
+#bioUnmatched{color:#9c4227}
+#population p{margin-top:14px}
+#population .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#population span{white-space:nowrap}
+#population b{color:var(--ink)}
+#population .bar{height:9px;display:flex;border-radius:5px;overflow:hidden;margin:6px 0}
+#population .bar i:nth-child(1){background:var(--jade)}
+#population .bar i:nth-child(2){background:#81ab97}
+#population .bar i:nth-child(3){background:#d5b373}
+#population .bar i:nth-child(4){background:var(--blue)}
+#talent select:disabled{cursor:default;opacity:.6}
+section{margin-top:22px;padding:22px 28px 26px;border-radius:14px;background:#fffef9;box-shadow:0 4px 15px #47573809;border:1px solid var(--line)}
+.intro{padding-bottom:16px;margin-bottom:19px;border-bottom:1px solid var(--line)}
+.intro>span{background:#e5eee6;color:var(--jade);outline-color:#c1d7c8;transform:none;font-size:20px}
+h2{font-size:21px}
+p{margin:3px 0 0;font-size:14px;color:var(--soft)}
+.pair{display:grid;grid-template-columns:32% 1fr;gap:32px}
+.inputs,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;color:#435e55}
+input,select{display:block;width:100%;height:40px;margin-top:4px;font-size:15px;color:var(--ink)}
+.inputs+label{margin-top:12px}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.presets button{flex:1;padding:4px 7px}
+.legend{justify-content:center;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--soft)}
+.legend span:before{content:'';display:inline-block;width:22px;border-top:3px solid var(--jade);vertical-align:middle;margin-right:6px}
+.legend span:nth-child(2):before{border-top:2px dashed var(--amber)}
+.legend span:nth-child(3):before{border-top:2px dotted var(--blue)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--soft);font-size:13px}
+.scroll{overflow:auto}
+table{width:100%;font-size:14px;border-spacing:0;white-space:nowrap;text-align:right}
+th,td{padding:5px 9px;border-bottom:1px solid #e8ebdf;font-weight:400}
+th{color:#5d6e62;background:#f3f4eb;font-size:13px}
+tr>:first-child{text-align:left}
+tr.selected td{color:#0d6455;background:#e9f4ec;font-weight:bold}
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+.metrics div{background:#f0f5ee;padding:9px 14px;border-radius:9px;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.metrics b{display:block;font:600 24px/1.5 Georgia,serif;color:var(--jade)}
+.note{margin-top:16px;font-size:13px;line-height:1.8}
+.summary{margin:0 0 10px;overflow-wrap:anywhere}
+.answer{border-left:3px solid #ba8b4c;background:#fbf5e8;padding:10px 14px;margin-top:14px;color:#58472b;border-radius:0 8px 8px 0}
+footer{font-size:13px;color:var(--soft);justify-content:space-between;padding:22px 2px}
+@media(max-width:800px){
+.wrap{width:min(730px,calc(100% - 24px))}
+.pair{grid-template-columns:100%;gap:16px}section{padding:18px;margin-top:14px}
+h1{font-size:21px}h1 span{font-size:17px;display:block;margin:0;padding:0;border:0}
+.intro{align-items:flex-start}header div{padding:11px 0}header button{font-size:13px}h2{font-size:19px}
+.metrics{gap:5px}.metrics div{padding:7px}.metrics b{font-size:18px}
+th,td{font-size:13px;padding:5px 6px}.legend{gap:8px}.legend span:before{width:12px}
+footer{flex-wrap:wrap;gap:3px}
+}
+@media(max-width:480px){
+#gearOdds div{flex-direction:column;align-items:center}
+header div{gap:7px}header a{font-size:13px}header button{padding:5px 7px}
+#portrait b,#bioStats b{font-size:16px}
+#bioInventory :is(th,td){font-size:12px;padding:5px 3px}
+#meditationStats b{font-size:16px}
+#birthStats :is(th,td){padding:5px 3px;font-size:12px}
+#population .counts{grid-template-columns:repeat(2,1fr);font-size:13px}
+#growth :is(th,td){font-size:12px;padding:6px 2px}
+svg text{font-size:17px}
+}

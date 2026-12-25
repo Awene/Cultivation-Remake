@@ -71,12 +71,17 @@ test('分散攻击分别计算，保护转移后合并，独立角色照常行�
   assert.equal(r.战报.filter(e => e.事件 === '保护').length, 2);
 });
 
-test('灵气不足的成员不占次数，主要攻击与符箓分别统计，未出手不耗符', () => {
+test('灵气不足的成员可用普攻参与集火，付不起的符箓不占额外出手次数', () => {
   const { s, orders, run } = prepare(5);
   s.人物.弟子0.资源池.灵气损失 = 14;
   for (const o of Object.values(orders)) o.额外 = example.指令.秦烈.额外;
   const r = run();
-  assert.deepEqual(r.集火.map(x => [x.阶段, x.参与数, x.出手数]), [['主要', 4, 2], ['额外', 4, 2]]);
+  assert.deepEqual(r.集火.map(x => [x.阶段, x.参与数, x.出手数]), [['主要', 5, 3], ['额外', 4, 2]]);
+  const first = r.战报.filter(e => e.行动者 === '弟子0');
+  assert.equal(first.find(e => e.事件 === '命中').方式, '近身');
+  assert.equal(first.find(e => e.事件 === '改令').动作.功法, undefined);
+  assert.equal(first.some(e => e.事件 === '消耗'), false);
+  assert.equal(r.战况.人物.弟子0.持有.物品.火星符.数量, 1);
   assert.equal(r.战况.人物.弟子1.持有.物品.火星符, undefined);
   assert.equal(r.战况.人物.弟子3.持有.物品.火星符.数量, 1);
 });

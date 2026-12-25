@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功法生成器 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><span class="seal">法</span>本格修仙</div>
+    <h1>功法生成器</h1>
+    <span class="status"><i></i>本地试算</span>
+    <button id="data" class="outline"><i data-icon="code"></i>查看数据</button>
+    <button id="download" class="outline"><i data-icon="download"></i>导出<span class="wide"> JSON</span></button>
+  </div>
+</header>
+<main class="wrap">
+  <aside class="panel" id="controls">
+    <div class="panel-title"><h2><i data-icon="sliders"></i>生成设置</h2><button id="reset" class="plain"><i data-icon="reset"></i>重置</button></div>
+    <form id="form" autocomplete="off">
+      <div class="pair">
+        <label>境界<select name="L" id="L"></select></label>
+        <label>品质<select name="Q" id="Q"></select></label>
+      </div>
+      <div class="pair">
+        <label>功法类型<select name="类型"></select></label>
+        <label>生成倾向<select name="倾向"></select></label>
+      </div>
+      <fieldset><legend>五行</legend><div id="elements" class="elements"></div></fieldset>
+      <div class="pair">
+        <label>施展消耗<select id="cost">
+          <option value="">默认</option><option>消耗灵气</option><option>消耗气血</option><option>燃寿</option><option>无消耗</option>
+        </select></label>
+        <label>适配对象<select name="适配对象">
+          <option value="">不指定</option><option value="玩家">玩家 · 近身蓄力</option><option value="林月">林月 · 咒法灼烧</option><option value="顾青">顾青 · 御物</option>
+        </select></label>
+      </div>
+      <div id="options"><label><input type="checkbox" id="high">高消耗</label><label><input type="checkbox" id="simple">简朴</label><label><input type="checkbox" id="negative">负面</label></div>
+      <div class="field">
+        <div class="hline"><label for="words">效果关键词</label><button type="button" class="plain" id="library"><i data-icon="book"></i>词条库</button></div>
+        <input id="words" name="关键词" placeholder="例如 灼烧、引爆" spellcheck="false">
+        <div class="chips" id="suggestions"></div>
+      </div>
+      <details id="more">
+        <summary><i data-icon="feather"></i>自定义名称与描述<i data-icon="down"></i></summary>
+        <label>名称<input name="名称" placeholder="自动取名"></label>
+        <label>描述<textarea name="描述" rows="3" placeholder="自动生成行功与施展描写"></textarea></label>
+      </details>
+      <div id="error" role="alert" hidden></div>
+      <div class="go"><select id="count" aria-label="生成数量"><option value="1">1 门</option><option value="5">5 门</option><option value="10">10 门</option><option value="20">20 门</option></select>
+        <button type="button" class="outline" id="random" title="仅保留境界与品质，随机生成">随机</button>
+        <button type="submit" class="primary" id="generate"><i data-icon="spark"></i>生成功法</button></div>
+    </form>
+  </aside>
+  <section id="viewer" aria-label="功法详情">
+    <article id="hero" class="hero" aria-live="polite"></article>
+    <div class="panel stats">
+      <section id="basics"></section>
+      <section id="effects"></section>
+      <section id="budget"></section>
+    </div>
+  </section>
+  <section class="collection" id="collection">
+    <div class="shelf-head">
+      <div id="tabs" class="tabs" role="group" aria-label="切换图鉴">
+        <button data-tab="all" aria-pressed="true">功法一览 <small id="allCount"></small></button>
+        <button data-tab="stars" aria-pressed="false">已收藏 <small id="starsCount"></small></button>
+        <button data-tab="samples" aria-pressed="false">示例</button>
+      </div>
+      <span id="tip">选择功法可回填设置</span>
+      <button id="compare" class="plain"><i data-icon="layers"></i>批量对照</button>
+      <div class="pager">
+        <button class="icon" id="prev" aria-label="上一页"><i data-icon="left"></i></button>
+        <span id="page"></span>
+        <button class="icon" id="next" aria-label="下一页"><i data-icon="right"></i></button>
+      </div>
+    </div>
+    <div id="shelf"></div>
+  </section>
+</main>
+<footer class="wrap"><span>离线预览 · 适配对象使用样例人物</span><span>刷新后重置记录与收藏</span></footer>
+<nav id="quick" aria-label="快捷操作"><button id="settings"><i data-icon="sliders"></i>设置</button><button id="gallery"><i data-icon="layers"></i>一览</button><button id="reroll" class="primary"><i data-icon="spark"></i>再次生成</button></nav>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="panel-title"><h2 id="modalTitle"></h2><button id="fromData" class="plain"><i data-icon="book"></i>查看成品</button><button class="icon" id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <section id="inspector">
+    <div class="hline"><div id="views" class="tabs">
+      <button data-view="request">DS 入参</button><button data-view="reply">工具回执</button><button data-view="result">成品 JSON</button></div>
+      <button id="copy" class="plain"><i data-icon="copy"></i>复制</button></div>
+    <pre id="json"></pre>
+  </section>
+  <section id="compareList" hidden></section>
+  <section id="picker">
+    <input type="search" id="search" placeholder="搜索效果、触发时机或代价" aria-label="搜索效果">
+    <div id="picked" class="chips"></div>
+    <div id="choices"></div>
+    <button class="primary" id="apply">应用关键词</button>
+  </section>
+</dialog>
+<dialog id="product" aria-label="成品图鉴">
+  <button class="icon" id="closeProduct" aria-label="关闭成品图鉴" autofocus><i data-icon="close"></i></button>
+  <div id="folio" aria-live="polite" aria-atomic="true"></div>
+  <div class="bookNav">
+    <button id="backItem"><i data-icon="left"></i>上一门</button>
+    <span id="folioIndex"></span>
+    <button id="nextItem">下一门<i data-icon="right"></i></button>
+    <button class="primary" id="chooseItem">载入此功法</button>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>请用支持 JavaScript 的浏览器打开此页面。</noscript>
+<script type="module">/* ENTRY */</script>
+</body></html>

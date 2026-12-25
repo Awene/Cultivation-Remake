@@ -15,7 +15,7 @@ function sample(数量 = 100, 体型 = '中型') {
   const { 资源池, ...人物模板 } = structuredClone(s.人物.顾青);
   人物模板.体型 = 体型;
   s.集群 = { 弟子: { 数量, 人物模板, 参战模板: structuredClone(s.参战.顾青), 资源池: { 气血损失: 0, 灵气损失: 0 } } };
-  s.状态库.眩晕 = { 剩余轮数: 1, 效果: {} };
+  s.状态库.眩晕 = { 类别: '战斗状态', 层数: 1, 效果: {} };
   s.功法库.art_002.特殊效果 = [{ 触发: '命中后', 施加状态: '眩晕' }];
   const { 基础数值, ...plan } = s.功法库.art_002;
   s.功法库.横扫 = 生成功法({ ...plan, 名称: '横扫', 分配: { 伤害: 50, 攻击范围: 50 } });
@@ -32,6 +32,31 @@ test('范围与伤害共享生成和读档预算，特效及行动参数不能�
   assert.equal(events(run(s, { 功法: 'art_002', 攻击范围: 5 }), '命中').length, 1);
   const { 基础数值, ...plan } = a;
   assert.throws(() => 生成功法({ ...plan, 分配: { 伤害: 99, 攻击范围: 1 } }), /取整/);
+});
+
+test('燃血施展燃寿横扫，逐人获得加成，整招只扣两笔寿命', () => {
+  const s = sample(3);
+  const { 基础数值, 消耗, ...plan } = s.功法库.横扫;
+  s.功法库.横扫 = 生成功法({ ...plan, 关键词: ['燃寿'], 分配: { 伤害: 50, 攻击范围: 50 } });
+  const dice = [18, 5, 18, 5, 18, 5];
+  const only = run(s, {}, dice);
+  const both = run(s, { 燃血: true }, dice);
+  assert.equal(events(both, '消耗').length, 1);
+  assert.equal(only.轮后.秦烈.寿命, 128);
+  assert.equal(both.轮后.秦烈.寿命, 127);
+  assert.equal(events(both, '伤害').length, 3);
+  for (const [i, e] of events(both, '伤害').entries()) {
+    assert.equal(e.攻击, Math.floor(events(only, '伤害')[i].攻击 * 1.5));
+    assert.equal(events(both, '命中')[i].攻加值, events(only, '命中')[i].攻加值 + 2);
+  }
+});
+
+test('攻击范围修正仅扩大已有范围，精准和单体仍只打一个目标', () => {
+  const s = sample(8);
+  s.人物.秦烈.体质 = { 效果: { 攻击范围: '+50%' } };
+  assert.equal(events(run(s), '范围')[0].覆盖数量, 6);
+  assert.equal(events(run(s, { 类型: '精准', 部位: '头部' }), '命中').length, 1);
+  assert.equal(events(run(s, { 功法: 'art_002' }), '命中').length, 1);
 });
 
 test('单体拳击只眩晕一名弟子，重载后仅该成员跳过一次行动', () => {
@@ -77,7 +102,7 @@ test('独立目标只判一次，范围对微小体型加命中，对大体型�
   for (const [size, bonus, factor] of [['微型', 4, 1], ['小型', 2, 1], ['中型', 0, 1], ['大型', 0, 1.1], ['巨型', 0, 1.25]]) {
     s.人物.顾青.体型 = size;
     const r = run(s, { 目标: '顾青', 装备: '斩岩剑' }, [18, 5, 0]);
-    assert.equal(events(r, '命中')[0].攻加值, 10 + bonus);
+    assert.equal(events(r, '命中')[0].攻加值, 11 + bonus);
     assert.equal(events(r, '范围')[0].覆盖数量, 1);
     const [d] = events(r, '伤害');
     assert.equal(d.总伤, Math.floor(d.攻击 * factor));
@@ -91,7 +116,7 @@ test('小型集群按空间覆盖，精准与主动破甲始终锁定一人，�
   for (const aim of [{ 类型: '精准', 部位: '头部' }, { 类型: '破甲', 目标位置: '头部' }]) {
     const a = run(s, { ...aim, 目标: '弟子#7', 装备: '斩岩剑' }, [18, 5, 0]);
     assert.equal(events(a, '命中').length, 1);
-    assert.equal(events(a, '命中')[0].攻加值, 10);
+    assert.equal(events(a, '命中')[0].攻加值, 11);
     assert.equal(events(a, '破甲').length, 1);
     const items = 展开集群(reload(a.战况.集群.弟子)).map(m => m.人物.持有.装备.旧藤盔);
     assert.equal(items.filter(x => x.完整度 < 100).length, 1);
@@ -137,7 +162,7 @@ test('战后均摊保留整数余数，拆群、抽取个体、合并均守恒�
 
 test('持续中毒只跟随原成员，战后既不扩散也不被合并抹掉', () => {
   const members = 展开集群(sample(5).集群.弟子);
-  members[2].人物.资源池.常规状态.push({ 名称: '中毒', 剩余时间: 60, 来源: '毒蜂', 层数: 1, 效果: { 每秒气血: '-1' } });
+  members[2].人物.资源池.常规状态.push({ 名称: '中毒', 来源: '毒蜂', 层数: 1, 效果: { 每秒气血: '-1' } });
   members[2].人物.资源池.气血损失 = 9;
   members[3].人物.资源池.气血损失 = 8;
   const group = 汇总集群(members);
@@ -149,7 +174,7 @@ test('持续中毒只跟随原成员，战后既不扩散也不被合并抹掉',
 test('相同状态跨序号合并，重载逐人一致，拒绝重复序号', () => {
   const members = 展开集群(sample(100).集群.弟子);
   for (const i of [0, 2, 42, 70]) {
-    members[i].人物.资源池.战斗状态.push({ 名称: '眩晕', 剩余轮数: 1, 来源: '秦烈', 层数: 1, 效果: {} });
+    members[i].人物.资源池.战斗状态.push({ 名称: '眩晕', 来源: '秦烈', 层数: 1, 效果: {} });
     members[i].人物.持有.装备.旧藤盔.完整度 = 50;
   }
   const g = reload(汇总集群(members, true));

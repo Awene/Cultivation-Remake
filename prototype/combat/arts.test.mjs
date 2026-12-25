@@ -11,7 +11,59 @@ const hit = (r, key) => r.战报.find(e => e.事件 === key);
 const sword = { 类型: '攻击', 目标: '顾青', 方式: '近身', 功法: 'art_002', 装备: '斩岩剑' };
 const attack = (s, change = {}, 骰序 = [16, 9]) =>
   resolveRound(s, { 秦烈: { 主要: { ...sword, ...change } } }, { 骰序 });
+const maintained = (s,n='顾青') => Object.values(s.阵法 ?? {}).find(f=>f.维持者.includes(n));
 const field = (灵气 = 20) => ({ 功法: 'art_006', 已结阵: true, 灵气 });
+
+test('新主动功法默认有标价，无消耗须点名，寿命按大境界逐年增加', () => {
+  const make = (extra = {}) => 生成功法({ ...plan, 类型: '近身', 分配: { 伤害: 100 }, ...extra });
+  assert.equal(make().消耗, '灵气: 2');
+  assert.equal(make({ 关键词: ['消耗气血'] }).消耗, '气血: 2');
+  assert.equal(make({ 关键词: ['无消耗'] }).消耗, undefined);
+  assert.equal(make({ 消耗: '灵气: 4' }).消耗, '灵气: 4');
+  for (const [大境界, 年数] of [['凡人', 1], ['炼气', 1], ['筑基', 2], ['金丹', 3], ['大乘', 8]]) {
+    const art = make({ 大境界, 关键词: ['燃寿'] });
+    assert.equal(art.消耗, '寿命: ' + 年数);
+    assert.equal(Object.hasOwn(art, '关键词'), false);
+  }
+  for (const 关键词 of [['燃寿', '消耗气血'], ['无消耗', '燃寿']])
+    assert.throws(() => make({ 关键词 }), /一种消耗/);
+  assert.throws(() => make({ 消耗: '气血: 5', 关键词: ['燃寿'] }), /一种消耗/);
+  assert.throws(() => make({ 消耗: '寿命: 0' }), /正整数/);
+  assert.equal(校验功法(example.战况.功法库.art_007).消耗, undefined);
+});
+
+test('燃寿在生成时获得双倍预算，只用功法不启动通用燃血，明确燃血则两笔寿命叠加', () => {
+  const s = sample();
+  const spec = { ...plan, 类型: '近身', 分配: { 伤害: 100 } };
+  const art = 生成功法({ ...spec, 关键词: ['燃寿'] });
+  assert.equal(art.基础数值.伤害, 生成功法(spec).基础数值.伤害 * 2);
+  assert.throws(() => 校验功法({ ...art, 消耗: '灵气: 2' }), /预算/);
+  s.功法库.art_002 = art;
+  const only = attack(s);
+  const both = attack(s, { 燃血: true });
+  assert.equal(only.轮后.秦烈.寿命, 128);
+  assert.equal(both.轮后.秦烈.寿命, 127);
+  assert.equal(hit(only, '消耗').燃血年数, undefined);
+  assert.equal(hit(both, '消耗').燃血年数, 1);
+  assert.equal(hit(both, '消耗').消耗.寿命, 2);
+  assert.equal(hit(only, '命中').攻加值, 11);
+  assert.equal(hit(both, '命中').攻加值, 13);
+  assert.equal(hit(only, '伤害').攻击, 15);
+  assert.equal(hit(both, '伤害').攻击, 22);
+  assert.deepEqual(both.战况.功法库.art_002, art);
+});
+
+test('使用者与功法各取自己的大境界，叠加失手也各扣一次', () => {
+  const s = sample();
+  s.人物.秦烈.修炼进度 = { 大境界: '金丹', 小境界: '中期' };
+  s.功法库.art_002 = 生成功法({ ...plan, 类型: '近身', 大境界: '筑基', 关键词: ['燃寿'],
+    分配: { 伤害: 50, 穿透: 50 } });
+  const r = attack(s, { 燃血: true }, [1, 10]);
+  assert.equal(hit(r, '消耗').燃血年数, 3);
+  assert.equal(hit(r, '消耗').消耗.寿命, 5);
+  assert.equal(r.轮后.秦烈.寿命, 124);
+  assert.equal(hit(r, '伤害'), undefined);
+});
 
 test('九类功法按类型生成，预算只在生成时分配', () => {
   assert.deepEqual(build('阵法', { 灵气容量: 50, 坚韧度: 50 }).基础数值, { 灵气容量: 20, 坚韧度: 4 });
@@ -53,8 +105,8 @@ test('两名阵主共享同一功法，改名后施法照常，分别扣除灵�
   const charge = { 额外: { 类型: '结阵', 功法: 'art_006' } };
   const r = resolveRound(s, { 顾青: charge, 陆衡: charge });
   assert.match(hit(r, '结阵').文本, /护山阵/);
-  assert.equal(r.战况.参战.顾青.阵法.灵气, 13);
-  assert.equal(r.战况.参战.陆衡.阵法.灵气, 11);
+  assert.equal(maintained(r.战况).灵气, 13);
+  assert.equal(maintained(r.战况,'陆衡').灵气, 11);
   assert.equal(r.轮后.顾青.灵气, 5);
   assert.equal(r.轮后.陆衡.灵气, 0);
   assert.deepEqual(r.战况.功法库, s.功法库);
@@ -107,8 +159,8 @@ test('装备与功法基础先相加，同类特效仍只取最强值', () => {
   p.体质 = { 效果: { 灵防: '+10' } };
   s.功法库.art_002.特殊效果 = [{ 触发: '出招时', 修正: '伤害', 数值: '+3' }];
   const head = { 类型: '精准', 部位: '头部' };
-  assert.equal(hit(attack(s, head, [16, 9]), '命中').结果, '未命中');
-  const r = attack(s, head, [17, 9]);
+  assert.equal(hit(attack(s, head, [15, 9]), '命中').结果, '未命中');
+  const r = attack(s, head, [16, 9]);
   assert.equal(r.轮前.顾青.遁速, 16);
   assert.equal(hit(r, '伤害').灵防, 40 + 20 + 12);
   assert.equal(hit(r, '伤害').攻击, 13 + 3);
@@ -116,7 +168,7 @@ test('装备与功法基础先相加，同类特效仍只取最强值', () => {
 
 test('护体成功偏转才移除一层灼烧，破甲重算不重复触发', () => {
   const s = sample();
-  s.人物.顾青.资源池.战斗状态.push({ 名称: '灼烧', 来源: '火符', 剩余轮数: 3, 层数: 2, 效果: {} });
+  s.人物.顾青.资源池.战斗状态.push({ 名称: '灼烧', 来源: '火符', 层数: 3, 效果: {} });
   const r = attack(s, { 类型: '精准', 部位: '头部' });
   assert.ok(hit(r, '破甲'));
   assert.equal(r.战况.人物.顾青.资源池.战斗状态[0].层数, 1);
@@ -132,14 +184,18 @@ test('攻阵减伤，破阵加守分，成功后只扣阵法灵气', () => {
   const r = attack(s, { 目标类型: '阵法' });
   assert.equal(hit(r, '攻阵').原伤, 13);
   assert.equal(hit(r, '攻阵').实扣灵气, 2);
-  assert.equal(r.战况.参战.顾青.阵法.灵气, 18);
+  assert.equal(maintained(r.战况).灵气, 16);
   assert.deepEqual(r.战况.人物.顾青, s.人物.顾青);
   const 主要 = { 类型: '攻击', 方式: '破阵', 目标: '顾青' };
   const attempt = die => resolveRound(s, { 秦烈: { 主要 } }, { 骰序: [die, 9] });
-  const miss = attempt(16);
-  assert.equal(hit(miss, '命中').守分, 21);
-  assert.equal(miss.战况.参战.顾青.阵法.灵气, 20);
-  assert.equal(hit(attempt(17), '破阵').实扣灵气, 10);
+  const miss = attempt(17);
+  assert.equal(hit(miss, '命中').守分, 22);
+  assert.equal(maintained(miss.战况).灵气, 18);
+  assert.equal(hit(attempt(18), '破阵').实扣灵气, 10);
+  const burn = resolveRound(s, { 秦烈: { 主要: { ...主要, 燃血: true } } }, { 骰序: [17, 9] });
+  assert.equal(hit(burn, '命中').攻分, hit(miss, '命中').攻分 + 2);
+  assert.equal(hit(burn, '破阵').实扣灵气, 15);
+  assert.equal(hit(attack(s, { 目标类型: '阵法', 燃血: true }), '攻阵').原伤, 19);
   s.功法库.art_006.基础数值.坚韧度 = 1;
   assert.equal(hit(attempt(16), '破阵').实扣灵气, 10);
   assert.equal(hit(attack(s, { 目标类型: '阵法' }), '攻阵').实扣灵气, 6);
@@ -156,7 +212,7 @@ test('符箓攻阵绕过保护，阵破无溢伤、无附加状态，缺阵不�
   const r = run();
   assert.equal(hit(r, '保护'), undefined);
   assert.equal(hit(r, '攻阵').实扣灵气, 1);
-  assert.equal(r.战况.参战.沈砚.阵法, undefined);
+  assert.equal(r.战况.阵法, undefined);
   assert.deepEqual(r.轮后.沈砚, r.轮前.沈砚);
   assert.equal(r.战况.人物.秦烈.持有.物品.火星符, undefined);
 });
@@ -167,14 +223,14 @@ test('结阵依功法容量充满生效，受损后运转至阵破', () => {
   const charge = { 顾青: { 额外: { 类型: '结阵', 功法: 'art_006' } } };
   const partial = resolveRound(s, charge).战况;
   const full = resolveRound(partial, charge).战况;
-  assert.deepEqual(full.参战.顾青.阵法, field(15));
+  assert.deepEqual(maintained(full), {...field(15),阵营:'青岚',维持者:['顾青']});
   const damage = state => hit(attack(state, { 类型: '精准', 部位: '头部' }), '伤害').减免;
   assert.equal(damage(partial), 0);
   assert.equal(damage(full), 3);
   const dented = attack(full, { 目标类型: '阵法' }).战况;
-  assert.deepEqual(dented.参战.顾青.阵法, field(13));
+  assert.deepEqual(maintained(dented), {...field(11),阵营:'青岚',维持者:['顾青']});
   assert.equal(damage(dented), 3);
-  dented.参战.顾青.阵法.灵气 = 1;
+  maintained(dented).灵气 = 1;
   const broken = attack(dented, { 目标类型: '阵法' }).战况;
   assert.equal(damage(broken), 0);
 });

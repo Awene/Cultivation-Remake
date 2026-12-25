@@ -1,0 +1,143 @@
+import { 大境界, 品质系数, 预算, 兑换, 报价 } from '../balance/prices.mjs';
+import { 主动定价 } from '../combat/arts.mjs';
+import { 主五行 } from '../combat/rules.mjs';
+import { 物品定义 } from '../combat/items.mjs';
+import { 五行表, 分配五行精华 } from '../equipment/essence.mjs';
+import { 方向 } from '../effects/catalog.mjs';
+import { 战斗词池, 形式表 } from './catalog.mjs';
+
+const 品质表 = Object.keys(品质系数);
+const 费用词 = ['消耗灵气','消耗气血','燃寿','无消耗','高消耗'];
+const 代价表 = { 中毒:'A03毒', 流血:'A03血', 灼烧:'A03火', 蚀灵:'A03蚀' };
+const 档 = list => ({type:'integer', minimum:0, maximum:list.length - 1, description:list.join('、')});
+const 字段 = {
+  L:档(大境界), Q:档(品质表), 形式:{type:'string',enum:Object.keys(形式表)},
+  五行:{type:'string',enum:五行表}, 倾向:{type:'string',enum:方向},
+  关键词:{type:'array',items:{type:'string'},description:'一种主效，如回血、伤害、眩晕、逃跑。可加无消耗、消耗灵气、消耗气血、燃寿、高消耗及自身中毒等代价。'},
+  名称:{type:'string'}, 描述:{type:'string'},
+};
+export const 消耗品工具定义 = { type:'function', function:{
+  name:'generate_consumable', description:'生成单一用途的战斗消耗品。使用目标另选，数值由程序计算。',
+  parameters:{ type:'object', required:['L','Q'], properties:字段, additionalProperties:false },
+} };
+
+function 解析(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('需要消耗品参数');
+  for (const [k,v] of Object.entries(input)) {
+    if (!Object.hasOwn(字段,k)) throw new Error('不接受消耗品参数「' + k + '」');
+    const f = 字段[k];
+    if (f.type === 'string' && (typeof v !== 'string' || !v.trim() || (f.enum && !f.enum.includes(v))))
+      throw new Error('无效的' + k);
+  }
+  for (const k of ['L','Q']) if (!Number.isInteger(input[k]) || input[k] < 0 || input[k] > 字段[k].maximum)
+    throw new Error(k + ' 应为 0 至 ' + 字段[k].maximum + ' 的整数');
+  const keys = input.关键词 ?? [];
+  if (!Array.isArray(keys) || keys.some(k => typeof k !== 'string' || !k.trim() || /[0-9%％]/.test(k)))
+    throw new Error('关键词只填文字，强度由程序计算');
+  const 费用 = [];
+  let 主效, 代价, 负面 = false;
+  for (const key of new Set(keys.map(k => k.trim()))) {
+    if (费用词.includes(key)) { 费用.push(key); continue; }
+    if (key === '负面') { 负面 = true; continue; }
+    const side = key.match(/^(?:自身|自受|副作用)(中毒|流血|灼烧|蚀灵)$/u)?.[1];
+    if (side) {
+      if (代价 && 代价 !== side) throw new Error('最多一个使用者代价');
+      代价 = side;
+      负面 = true;
+      continue;
+    }
+    const t = 战斗词池.find(x => x.名称 === key) ?? 战斗词池.find(x => x.别名.includes(key));
+    if (!t) throw new Error('未收录的战斗效果「' + key + '」');
+    if (主效 && 主效 !== t) throw new Error('消耗品只接受一个主效果');
+    主效 = t;
+  }
+  if (费用.filter(x => x !== '高消耗').length > 1) throw new Error('只能选择一种使用费用');
+  return { 费用, 主效, 代价, 负面 };
+}
+
+const 抽 = (list, rng) => list[Math.floor(rng() * list.length)];
+function 选形式({形式,L,倾向}, 主效, 费用, rng) {
+  const paid = 费用.length && !费用.includes('无消耗');
+  if (形式) {
+    if (paid && ['丹药','灵酒','毒物'].includes(形式)) throw new Error('消耗灵气、气血或寿命时请选择符箓、爆珠或其他');
+    return 形式;
+  }
+  if (paid) return 费用.includes('燃寿') ? '符箓' : 抽(['符箓','符箓','爆珠'],rng);
+  if (!L) return 抽(['丹药','灵酒','毒物','爆珠'],rng);
+  if (主效?.名称 === '中毒') return '毒物';
+  if (['逃跑','追击','修复结构'].includes(主效?.名称)) return '符箓';
+  const dir = 主效?.倾向 ?? 倾向;
+  if (dir === '进攻' || dir === '控制') return 抽(['符箓','符箓','毒物','爆珠'],rng);
+  if (dir) return 抽(['丹药','丹药','符箓','灵酒'],rng);
+  return 抽(['丹药','丹药','符箓','符箓','灵酒','爆珠','毒物'],rng);
+}
+
+function 生成代价(b, 名称) {
+  const 编号 = 代价表[名称];
+  const 层数 = Math.max(1, 兑换(b, 编号, b.总额 / 2).数值);
+  const 返还 = Math.min(b.总额 / 4, 报价(b, 编号, 层数) / 2);
+  return { 副作用:{名称,层数}, 返还 };
+}
+
+const 词头 = {
+  金:['金羽','白虹','鸣锋'], 木:['青藤','松风','碧叶'], 水:['玄冰','寒潭','沧浪'],
+  火:['赤霞','丹阳','朱焰'], 土:['黄庭','厚土','磐岩'], 混沌:['无相','太初','归一'],
+};
+const 对应 = { 流血:'金',中毒:'木',寒霜:'水',灼烧:'火',重压:'土' };
+const 定量 = new Set(['A11','A02血','A02灵','A02修','A14','A03血','A03火','A03毒','A03蚀','A03霜','A03压','A07单']);
+
+export function 生成消耗品(input, 环境 = {}) {
+  const { 主效, 费用, 代价, 负面 } = 解析(input);
+  const { L, Q, 倾向 } = input;
+  const rng = () => {
+    const n = (环境.随机 ?? Math.random)();
+    if (!(n >= 0 && n < 1) || !Number.isFinite(n)) throw new Error('随机源须返回 [0,1) 内的数');
+    return n;
+  };
+  let 形式 = 选形式(input, 主效, 费用, rng);
+  const 境界 = 大境界[L], 品质 = 品质表[Q];
+  // 未指定形式和费用时，优先保证能负担点名的词条，例如天品强驱散需耗灵符箓。
+  if (L && 主效 && !input.形式 && !费用.length && 形式 !== '符箓') {
+    const b = 预算({境界,品质});
+    if (!兑换(b,主效.编号,b.总额 * 0.7,主效).可用) 形式 = '符箓';
+  }
+  const form = 形式表[形式];
+  if (!费用.length) 费用.push(L && 形式 === '符箓' ? '消耗灵气' : '无消耗');
+  const { 消耗, 倍率 } = 主动定价(境界, 费用, rng);
+  const b = 预算({境界, 品质, 额外百分比:(倍率 - 1) * 100});
+  const {副作用, 返还} = 负面 ? 生成代价(b, 代价 ?? 抽(Object.keys(代价表),rng)) : {返还:0};
+  const 总额 = b.总额 + 返还;
+  // 只对凡人档的绝对量保底 1。控制与驱散仍须满足各自起价。
+  const buy = (t, amount) => Math.max(!L && 定量.has(t.编号) ? 1 : 0, 兑换(b,t.编号,amount,t).数值);
+  const available = (主效 ? [主效] : 战斗词池).flatMap(t => {
+    const n = buy(t, 总额);
+    if (!n || (负面 && n <= buy(t,b.总额))) return [];
+    const weight = (倾向 === t.倾向 ? 8 : 1) * (form.偏好.includes(t.倾向) ? 3 : 1)
+      * (input.五行 && input.五行 === 对应[t.名称] ? 4 : 1);
+    return [{t,n,weight}];
+  });
+  if (!available.length) throw new Error(负面 ? '代价无法增强这个词条，请换效果或调整品质' : '预算不足，请提高品质或调整消耗');
+  let roll = rng() * available.reduce((s,x) => s + x.weight,0);
+  const {t,n} = available.find(x => (roll -= x.weight) < 0) ?? available.at(-1);
+  const 五行精华 = 分配五行精华({L,Q,五行:input.五行 ?? 对应[t.名称],倾向:倾向 ?? t.倾向},[1,1,1,1,1],rng);
+  const 五行 = 主五行(五行精华);
+  const 名称 = input.名称 ?? ((Q >= 2 || L >= 3 ? 抽(词头[五行],rng) : '') + t.字根 + form.后缀);
+  const 描述 = input.描述 ?? 抽(form.描述,rng);
+  const 物品 = { 名称, 描述, 类型:'消耗品', 形式, 大境界:境界, 品质, 五行精华,
+    ...(消耗 && {消耗}), 效果:t.生成(n), ...(副作用 && {副作用}) };
+  const 词条 = [t.描述(n) + '。'];
+  if (副作用) 词条.push('使用者承受 ' + 副作用.层数 + ' 层' + 副作用.名称 + '。');
+  return { 物品, 五行, 词条, 主效:t.名称, 预算:{ 基础:b.总额, 倍率, 返还, 总额 } };
+}
+
+export const 创建消耗品生成器 = (环境 = {}) => input => 生成消耗品(input, 环境);
+export function 消耗品回执({物品,五行,词条}) {
+  const {名称,描述,大境界,品质,形式,消耗} = 物品;
+  return {名称,描述,大境界,品质,形式,五行,消耗:消耗 ?? '无',词条};
+}
+export function 登记消耗品(库,id,{物品}) {
+  if (typeof id !== 'string' || !id.trim() || id in 库) throw new Error('物品ID无效或已存在');
+  if (物品?.类型 !== '消耗品') throw new Error('需要消耗品');
+  库[id] = structuredClone(物品定义({[id]:物品},id));
+  return id;
+}

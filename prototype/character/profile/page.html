@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>人物生成预览 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header>
+  <div class="shell top">
+    <div class="brand">
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#18594e"/><path d="M6 30 19 10 27 23M18 30 30 14 38 29M12 30 19 19 22 23M8 34Q17 30 25 33T36 32" fill="none" stroke="#f4dfaf" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/><circle cx="27" cy="10" r="2.3" fill="#f0ce85"/></svg>
+      <b>本格修仙</b><h1>人物生成预览</h1>
+    </div>
+    <div class="tools">
+      <button id="data" title="查看与复制 JSON 数据"><i data-i="code"></i><span>查看数据</span></button>
+      <button id="download" class="primary" title="导出完整人物样本（JSON）"><i data-i="download"></i><span>导出样本</span></button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <aside id="rail">
+    <form id="controls" class="card">
+      <div class="row heading"><h2><i data-i="tune"></i>生成设置</h2><button id="reset" type="button" class="link"><i data-i="reset"></i>重置</button></div>
+      <div class="inputs pair">
+        <label>姓名<input id="name" required maxlength="48" autocomplete="off" placeholder="输入人物姓名"></label>
+        <label>境界<select id="realm"></select></label>
+        <label>种族<select id="race"></select></label>
+        <label>原身<input id="origin" list="origins" placeholder="如赤尾狐、域外天魔" maxlength="48" autocomplete="off"></label>
+        <datalist id="origins"></datalist>
+        <label>天资<select id="talent"></select></label>
+        <label>同阶实力<select id="power"></select></label>
+      </div>
+      <div class="inputs triple">
+        <label>五行倾向<select id="element"></select></label>
+        <label>元阴<select id="yin"></select></label>
+        <label>元阳<select id="yang"></select></label>
+      </div>
+      <div class="thread"></div>
+      <div class="row"><b>战斗倾向</b><small>按点选顺序排列</small></div>
+      <div id="fight" class="choices" role="group" aria-label="战斗倾向"></div>
+      <div class="row"><b>生产倾向</b><small>可多选</small></div>
+      <div id="craft" class="choices" role="group" aria-label="生产倾向"></div>
+      <div class="row"><label for="life">生平</label><button type="button" id="pickLife" class="link"><i data-i="plus"></i>选择经历</button></div>
+      <input id="life" autocomplete="off" placeholder="留空随机，填 [] 无特殊经历">
+      <label class="keys">功法关键词 <small>可选</small><input id="words" autocomplete="off" placeholder="如 灼烧、引爆。留空自动搭配"></label>
+      <div class="thread"></div>
+      <div class="row sample"><label for="seed">抽样编号</label><div class="step"><button type="button" id="prev" aria-label="上一个编号"><i data-i="left"></i></button><input id="seed" type="number" required min="0" max="4294967295" step="1"><button id="next" type="button" aria-label="下一个编号"><i data-i="right"></i></button></div></div>
+      <div id="error" role="alert" hidden></div>
+      <button id="reroll" type="button" class="primary"><i data-i="dice"></i>换个样本</button>
+      <div class="examples"><select id="examples" aria-label="载入示例或复现导出的样本"><option value="">载入示例</option></select><button type="button" id="random">随机人物</button></div>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <p id="fileError" role="alert" hidden></p>
+    </form>
+  </aside>
+  <section class="report" id="report" aria-label="人物档案">
+    <div class="hero">
+      <canvas id="mountains" width="2100" height="500" aria-hidden="true"></canvas>
+      <div class="identity" id="identity"></div>
+    </div>
+    <div class="mobileTools">
+      <button id="edit"><i data-i="tune"></i>生成设置</button>
+      <button id="rollMobile" class="primary"><i data-i="dice"></i>换个样本</button>
+    </div>
+    <div id="warning" hidden></div>
+    <nav id="sections" aria-label="人物档案分类"></nav>
+    <div id="content"></div>
+    <footer><span>本格修仙 · 离线试算</span><span id="sampleInfo"></span></footer>
+  </section>
+</main>
+<dialog id="settingsDialog" aria-label="生成设置"><div id="settingsBody"></div><button class="primary" id="done">查看人物</button></dialog>
+<dialog id="lifeDialog" aria-labelledby="lifeTitle">
+  <div class="row heading"><h2 id="lifeTitle">选择经历</h2><button class="icon" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <p class="hint">随行伙伴可选一项，留空按人物经历与技艺抽取。其他经历可多选。</p>
+  <div id="experiences"></div>
+  <div class="row actions"><button id="emptyLife">无特殊经历</button><button id="applyLife" class="primary">确定</button></div>
+</dialog>
+<dialog id="jsonDialog" aria-labelledby="jsonTitle">
+  <div class="row heading"><h2 id="jsonTitle">人物数据</h2><button class="icon" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <div class="jsonHead"><select id="source" aria-label="数据范围"><option>生成入参</option><option>人物</option><option>功法库</option><option>物品库</option><option>完整样本</option></select>
+  <button id="copy"><i data-i="copy"></i>复制</button><button id="savePart" class="primary"><i data-i="download"></i>下载</button></div>
+  <textarea id="json" aria-label="JSON 数据" spellcheck="false" readonly></textarea>
+  <div class="hint">完整样本包含抽样编号、生成入参、人物与两份共享库。可用于离线核对。</div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script type="module">/* ENTRY */</script>
+</body></html>
