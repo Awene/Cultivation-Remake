@@ -1,7 +1,9 @@
-const 身体槽 = ['头部', '上装', '下装', '足部', '外套', '内衣'];
+import { 穿戴部位, 读取物品, 读取装备, 扣除一件 } from './items.mjs';
+import { 越阶 } from '../growth/scales.mjs';
+
 const 武器槽 = ['武器一', '武器二'];
 const 饰品槽 = ['饰品一', '饰品二'];
-const 槽位 = [...身体槽, ...武器槽, ...饰品槽];
+const 槽位 = [...穿戴部位, ...武器槽, ...饰品槽];
 
 // 完整度只写在正式装备上。旧档缺省为完好，五行精华永远保存完好值。
 export function 实际精华(装备) {
@@ -43,10 +45,8 @@ export function 损伤装备(持有, 装备栏, 项, 损失, 挑落 = false) {
   const 记录 = { 防具: 名称, 位置: 槽 };
   if (装备.来源 === '临时' || 装备.来源 === '素材') {
     if (装备.来源 === '素材') {
-      const 名 = 装备.素材名 ?? 名称;
-      const 素材 = 持有.物品[名];
-      if (素材?.类型 !== '素材' || !(素材.数量 >= 1)) throw new Error('缺少对应素材 ' + 名);
-      if (--素材.数量 === 0) delete 持有.物品[名];
+      const 名 = 装备.素材ID ?? 装备.素材名 ?? 名称;
+      扣除一件(持有.物品, 名);
       记录.消耗素材 = 名;
     }
     delete 持有.装备[名称];
@@ -55,25 +55,29 @@ export function 损伤装备(持有, 装备栏, 项, 损失, 挑落 = false) {
   }
   const 原完整度 = 装备.完整度 ?? 100;
   const 完整度 = Math.max(0, 原完整度 - 损失);
-  装备.完整度 = 完整度;
+  持有.装备[名称].完整度 = 完整度;
   const 卸下 = 完整度 === 0 || 挑落;
   if (卸下) delete 装备栏[槽];
   return { ...记录, 原完整度, 完整度, 损失: 原完整度 - 完整度, 状态: 完整度状态(完整度), 卸下 };
 }
 
 // 攻击动作是装备能力，使用偏好属于配装。两者都允许时才能出招。
-export function 读取配装(背包, { 装备栏 = {}, 格挡策略 = '自动' }, 物品 = {}) {
+export function 读取配装(背包, { 装备栏 = {}, 格挡策略 = '自动' }, 物品 = {}, 物品库 = {}, 当前境界) {
   if (!['自动', '优先武器一', '优先武器二', '禁止'].includes(格挡策略))
     throw new Error('未知格挡策略 ' + 格挡策略);
   for (const k of Object.keys(装备栏)) if (!槽位.includes(k)) throw new Error('未知装备槽 ' + k);
-  const 已装备 = new Map(), 按槽 = new Map(), 占用素材 = new Map(), 战斗装备 = [], 进攻 = [], 格挡 = [], 饰品 = [];
+  const 已装备 = new Map(), 按槽 = new Map(), 占用素材 = new Map(), 战斗装备 = [], 进攻 = [], 格挡 = [], 饰品 = [], 越阶槽 = [];
   for (const 槽 of 槽位) {
     const 选项 = 装备栏[槽];
     if (选项 == null) continue;
-    const 名称 = typeof 选项 === 'string' ? 选项 : 选项.名称;
+    const 名称 = typeof 选项 === 'string' ? 选项 : 选项.装备ID ?? 选项.名称;
     if (typeof 名称 !== 'string' || !Object.hasOwn(背包, 名称)) throw new Error('未持有装备 ' + 名称);
     if (已装备.has(名称)) throw new Error('重复装备 ' + 名称);
-    const 装备 = 背包[名称];
+    const 装备 = 读取装备(背包[名称], 物品库);
+    if (越阶(当前境界, 装备.大境界)) {
+      越阶槽.push(槽);
+      continue;
+    }
     if (装备.来源 !== undefined && !['正式', '临时', '素材'].includes(装备.来源))
       throw new Error(名称 + ' 装备来源无效');
     if (装备.完整度 !== undefined && (!Number.isInteger(装备.完整度) || 装备.完整度 < 0 || 装备.完整度 > 100
@@ -87,14 +91,15 @@ export function 读取配装(背包, { 装备栏 = {}, 格挡策略 = '自动' }
     const 项 = { 槽, 名称, 装备 };
     按槽.set(槽, 项);
     if (装备.来源 === '素材') {
-      const 名 = 装备.素材名 ?? 名称;
+      const 名 = 装备.素材ID ?? 装备.素材名 ?? 名称;
       if (!占用素材.has(名)) 占用素材.set(名, []);
       const 数量 = 占用素材.get(名).push(项);
-      if (物品[名]?.类型 !== '素材' || !Number.isSafeInteger(物品[名].数量) || 物品[名].数量 < 数量)
+      const material = 读取物品(物品, 名, 物品库);
+      if (material?.类型 !== '素材' || !Number.isSafeInteger(material.数量) || material.数量 < 数量)
         throw new Error('装备所需素材不足 ' + 名);
     }
     if (类型 === '饰品') {
-      if (typeof 选项 !== 'string') throw new Error('饰品只填装备名');
+      if (typeof 选项 !== 'string') throw new Error('饰品只填装备ID');
       饰品.push(装备);
       continue;
     }
@@ -109,7 +114,7 @@ export function 读取配装(背包, { 装备栏 = {}, 格挡策略 = '自动' }
     if (动作 && 进攻设置 !== '禁止使用') 进攻.push({ ...项, 进攻设置 });
     if (类型 === '武器' && (选项.参与防守 ?? true)) 格挡.push(项);
   }
-  return { 已装备, 按槽, 占用素材, 战斗装备, 进攻, 格挡, 饰品, 格挡策略 };
+  return { 已装备, 按槽, 占用素材, 战斗装备, 进攻, 格挡, 饰品, 格挡策略, 越阶槽 };
 }
 
 // 指定 null 主动徒手。只有省略装备时才从符合当前出招方式的自动候选中抽取。

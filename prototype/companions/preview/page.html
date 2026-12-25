@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>灵兽与傀儡生成预览 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header><div class="shell line">
+  <div class="brand">
+    <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#18594e"/><path d="M6 30 19 10 27 23M18 30 30 14 38 29M12 30 19 19 22 23M8 34Q17 30 25 33T36 32" fill="none" stroke="#f4dfaf" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/><circle cx="27" cy="10" r="2.3" fill="#f0ce85"/></svg>
+    <b>本格修仙</b><h1>灵兽与傀儡生成预览</h1>
+  </div>
+  <div class="tools">
+    <button id="load" aria-label="载入样本" title="载入本页导出的 JSON"><i data-i="scroll"></i><span>载入样本</span></button>
+    <button id="show" aria-label="查看数据" title="查看数据"><i data-i="code"></i><span>查看数据</span></button>
+    <button id="save" class="primary" aria-label="导出样本" title="导出样本"><i data-i="download"></i><span>导出样本</span></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</div></header>
+<main class="shell">
+  <aside>
+    <div class="tabs" id="kinds" role="group" aria-label="伙伴类别">
+      <button data-kind="灵兽" aria-pressed="true"><i data-i="lotus"></i>灵兽</button>
+      <button data-kind="傀儡" aria-pressed="false"><i data-i="skills"></i>傀儡</button>
+    </div>
+    <div id="dock"></div>
+  </aside>
+  <section id="report" aria-label="伙伴档案">
+    <div class="hero">
+      <canvas id="land" width="2100" height="500" aria-hidden="true"></canvas>
+      <div id="art" aria-hidden="true"></div><div id="identity"></div>
+    </div>
+    <div class="line controls">
+      <div class="step">
+        <button id="back" aria-label="上一步" title="上一步"><i data-i="left"></i></button>
+        <span id="stage"></span>
+        <button id="next" aria-label="下一步" title="下一步"><i data-i="right"></i></button>
+        <button class="link" id="diff" hidden>查看变化</button>
+      </div>
+      <div class="tools">
+        <button id="mobile" aria-label="生成设置"><i data-i="tune"></i>设置</button>
+        <button id="roll" title="保留生成设置，换一个抽样编号"><i data-i="dice"></i>换个样本</button>
+        <button id="transform" hidden>化形预览</button>
+        <button id="evolve" class="primary"><i data-i="art"></i><span>进化试算</span></button>
+      </div>
+    </div>
+    <div class="notice" id="warning" role="status" hidden></div>
+    <div id="body"></div>
+    <footer class="line"><span>本格修仙 · 本地离线试算</span><span id="reference"></span></footer>
+  </section>
+</main>
+<form class="panel" id="create">
+  <div class="line" id="formTitle"><h2><i data-i="tune"></i>生成设置</h2><button type="button" class="link" id="reset"><i data-i="reset"></i>重置</button></div>
+  <label><span class="line"><span id="originLabel">灵兽原型</span><small id="count"></small></span><select id="origin"></select></label>
+  <label id="customBox" hidden>自定义原型<input id="custom" placeholder="如 枕梦兽" maxlength="40"></label>
+  <div class="pair">
+    <label>境界<select id="level"></select></label>
+    <label><span id="qualityLabel">血脉品质</span><select id="quality"></select></label>
+    <label>五行<select id="element"></select></label>
+    <label>体型<select id="size"></select></label>
+  </div>
+  <div id="names" class="pair">
+    <label>名称<input id="name" maxlength="40" placeholder="留空自动取名" autocomplete="off"></label>
+    <label id="craftBox">生产特长<select id="craft"></select></label>
+  </div>
+  <div class="cut"></div>
+  <div><div class="line">战斗倾向<small>依次选主、副特长</small></div><div id="tendency" class="chips" role="group" aria-label="战斗倾向"></div></div>
+  <div><label>技能关键词<input id="words" placeholder="可选，用顿号或空格分隔" autocomplete="off"></label><div id="tips" class="chips tags"></div></div>
+  <details id="more"><summary>描述与抽样编号</summary>
+    <label>描述<textarea id="description" rows="2" placeholder="留空自动组合外观与习性" maxlength="360"></textarea></label>
+    <label>抽样编号<input id="seed" type="number" min="0" max="4294967295" placeholder="留空随机，填写编号可复现"></label>
+  </details>
+  <div class="notice" id="error" role="alert" hidden></div>
+  <button class="primary wide" type="submit" id="make"><i data-i="art"></i>生成灵兽</button>
+</form>
+<dialog id="settings" aria-label="生成设置"><div class="line"><h2><i data-i="tune"></i>生成设置</h2><div id="mobileReset"></div><button class="square" data-close aria-label="关闭"><i data-i="close"></i></button></div><div id="mobileDock"></div></dialog>
+<dialog id="edit" aria-labelledby="editTitle">
+  <div class="line"><h2 id="editTitle"></h2><button data-close class="square" aria-label="关闭"><i data-i="close"></i></button></div>
+  <div class="scroll">
+    <form id="changes" autocomplete="off"></form>
+    <p id="changeError" role="alert" class="notice" hidden></p>
+    <div id="compare" aria-live="polite"></div>
+  </div>
+  <div class="actions"><button data-close id="cancel">取消</button><button class="primary" id="apply">应用变化</button></div>
+</dialog>
+<dialog id="data" aria-labelledby="dataTitle">
+  <div class="line"><h2 id="dataTitle">样本数据</h2><button class="square" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+  <select id="source" aria-label="数据范围"></select><pre id="json" tabindex="0"></pre>
+  <div class="actions"><button id="copy" class="primary"><i data-i="copy"></i>复制 JSON</button></div>
+</dialog>
+<input id="bookFile" type="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+<script type="module">/* ENTRY */</script>
+</body>
+</html>

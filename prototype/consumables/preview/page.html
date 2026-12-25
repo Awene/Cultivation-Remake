@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战斗消耗品 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header><div><small>本格修仙　 /　 物品试算</small><h1>战斗消耗品</h1></div>
+<a href="人物生成预览.html">查看人物行囊 ↗</a></header>
+<nav id="examples" aria-label="载入样例"></nav>
+<main>
+<form id="recipe">
+<h2>生成条件</h2>
+<div class="pair">
+<label>境界<select id="level"></select></label>
+<label>品质<select id="quality"></select></label>
+<label>形式<select id="form"></select></label>
+<label>五行<select id="element"></select></label>
+</div>
+<label>主效果<select id="effect"></select></label>
+<label>使用者代价<select id="side"></select></label>
+<label>资源消耗<select id="price"></select></label>
+<label class="toggle"><input type="checkbox" id="high">高消耗　<span>灵气或气血</span></label>
+<details><summary>自定文案</summary>
+<label>名称<input id="title" placeholder="自动命名"></label>
+<label>描述<textarea id="desc" rows="2" placeholder="自动生成"></textarea></label>
+</details>
+<button class="fill" id="draw">重新生成</button>
+<p id="error" role="alert"></p>
+</form>
+<section>
+<article id="result" aria-live="polite">
+<div class="name"><div><small id="kind"></small><h2 id="name"></h2></div><b id="seal"></b></div>
+<p id="flavor"></p>
+<div class="effects"><p id="main"></p><p id="debt"></p></div>
+<div id="budget"></div>
+<div id="essence"></div>
+</article>
+<article id="arena">
+<h2>试用一件</h2>
+<p class="info">每次重开一轮。双方无装备，气感与根骨均为 10，目标初始损失三成气血。投骰只在对敌时生效。</p>
+<div class="triple">
+<label>使用者境界<select id="user"></select></label>
+<label>目标<select id="target"></select></label>
+<label>对敌投骰<select id="roll"></select></label>
+</div>
+<button id="try" type="button">重新试用</button>
+<div id="log" aria-live="polite"></div>
+</article>
+<details class="code"><summary>查看工具入参、回执与物品数据</summary><pre id="json"></pre></details>
+</section>
+</main>
+<script type="module">/* ENTRY */</script>
+</body></html>

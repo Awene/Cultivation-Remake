@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>衣样簿 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header><div><span class="seal">裳</span><h1>本格修仙 <span>衣样簿</span></h1><a href="人物生成预览.html">人物生成 ↗</a></div></header>
+<main>
+  <form id="controls">
+    <label>元阴<select id="yin"></select></label>
+    <label>元阳<select id="yang"></select></label>
+    <label>生平<select id="bio"><option value="">无指定</option><option>舞姬</option><option>身经百战</option><option>家境富裕</option><option>苦修之士</option><option>常年披甲</option><option>隐藏身份</option><option>男扮女装</option><option>女扮男装</option></select></label>
+    <label>战斗倾向<select id="skill"><option value="">无指定</option></select></label>
+    <button type="submit">按条件重抽</button>
+    <p id="info"></p>
+  </form>
+  <div class="columns">
+    <aside>
+      <div class="menu"><h2>按部位选款</h2><span id="count"></span></div>
+      <div id="gallery"></div>
+      <div class="menu presets">
+        <button id="dance" type="button">舞姬</button><button id="train" type="button">体修</button>
+        <button id="night" type="button">紧身夜行</button><button id="skirt" type="button">短裙配高跟鞋</button>
+        <button id="ankle" type="button">裸足脚链</button><button id="leg" type="button">裙装腿带</button>
+        <button id="clear" type="button">全部随机</button>
+      </div>
+      <p class="note">搭配冲突时保留最后选择的款式。头部和外套可留空。</p>
+      <p class="note" role="status" id="changed"></p>
+    </aside>
+    <article aria-live="polite">
+      <div class="cover"><div><p id="style"></p><h2 id="title"></h2><div id="palette"></div></div>
+      <div class="weave" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div class="menu fitting">
+        <h3 id="worn"></h3>
+        <select id="realm" aria-label="试穿装备境界"></select><select id="quality" aria-label="试穿装备品质"></select>
+        <button id="swap" type="button">换同类单品</button>
+      </div>
+      <div id="pieces"></div>
+    </article>
+  </div>
+  <footer>切换境界和品质保留当前款式，重新生成装备。点开单件查看数值和词条，试穿不写入存档。</footer>
+</main>
+<script type="module">/* ENTRY */</script>
+</body>
+</html>

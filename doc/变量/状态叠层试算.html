@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>状态叠层试算 · 本格修仙</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ec;color:#213d39;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 32px,1010px);margin:32px auto 48px}
+header,.row,.choices,.fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,"Noto Serif SC",serif}
+h1{font-size:clamp(26px,4vw,36px)}
+h2{font-size:19px}
+h3{font-size:17px}
+small,.hint{color:#586f67;font-size:13px}
+a{color:#27685d}
+section{background:#fffefa;border:1px solid #d9ded4;border-radius:14px;padding:18px 22px;margin:14px 0}
+button,input,select{font:inherit;color:inherit;background:#fff;border:1px solid #bbc9c0;border-radius:7px;padding:5px 9px;max-width:100%;min-width:0}
+button{cursor:pointer}
+button:hover{background:#edf4ef}
+input[type=range]{padding:0;margin:11px 0 0;accent-color:#216b5a}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #428479;outline-offset:2px}
+label{font-size:14px;display:grid;gap:4px}
+.fields label{flex:1;min-width:104px}
+.fields{margin:12px 0;align-items:start}
+.choices{gap:7px;margin:14px 0}
+.choices button{font-size:14px}
+.choices button[aria-pressed=true]{background:#235e53;color:white}
+.tuning{border-top:1px solid #dce3d9;padding-top:10px}
+.tuning label:nth-child(odd){flex:1.55;min-width:150px}
+.tuning label:nth-child(even){flex:1;min-width:105px}
+.trace{display:block;font-size:13px;font-weight:500;color:#465f57;margin-top:6px}
+@media(max-width:730px){.tuning{display:grid;grid-template-columns:1.55fr 1fr}.tuning label:nth-child(n){min-width:0}}
+.scope{display:flex;gap:7px;align-items:center;border-radius:8px;background:#eef4f0;padding:10px 12px;flex-wrap:wrap}
+.scope input{flex:1;min-width:85px;margin:0}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.scores section{margin:0;border-top:3px solid currentColor;min-width:0;overflow-wrap:anywhere}
+.scores strong{display:block;font:600 clamp(22px,3.1vw,34px)/1.45 Georgia,serif}
+.bleed{color:#993e42}.burn{color:#ac580f}.poison{color:#236952}
+.chart{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr);gap:20px;align-items:center}
+svg{display:block;width:100%;font:13px system-ui}
+.chart p{margin-top:6px}
+details{margin-top:14px;border-top:1px solid #d9ded4;padding-top:12px}
+summary{cursor:pointer}
+@media(max-width:730px){main{margin-top:18px}.chart{grid-template-columns:1fr}.scores{gap:6px}.scores section{padding:10px}.scores small{display:block}.fields{gap:9px}section{padding:14px}.scores h3{font-size:16px}}
+@media(max-width:480px){.fields label{min-width:42%}.slots label:first-child{min-width:49%}.scores{grid-template-columns:1fr}.scores section{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 6px;padding:8px 14px}.scores strong{grid-column:2;grid-row:1/3}.scores small{grid-column:1}header{gap:2px}}
+</style>
+<main>
+<header><div><small>本格修仙　/　公共状态库</small><h1>状态叠层试算</h1></div><a href="公共状态库草案.md">查看规则草案 ↗</a></header>
+<p class="hint">对照三种负面状态。先计算损耗，再自然减层，最后由装备驱散。拖动时间轴查看变化，每秒使用同一份起始资源，分别展示单项与叠加损耗。</p>
+<div class="choices">
+  <button data-example="mixed">炼气与筑基合击</button>
+  <button data-example="equal">同阶相遇</button>
+  <button data-example="weak">炼气打元婴</button>
+  <button data-example="strong">元婴打炼气</button>
+</div>
+<section>
+<div class="row"><h2>目标与施加量</h2><small id="ref"></small></div>
+<div class="fields">
+ <label>目标境界<select id="realm"></select></label>
+ <label>阶段<select id="stage"><option>前期</option><option>中期</option><option>后期</option></select></label>
+ <label>资源<select id="resource"><option>气血</option><option>灵气</option></select></label>
+ <label><span id="left"></span><input id="ratio" type="range" min="1" max="100" value="50" aria-label="当前资源百分比"></label>
+</div>
+<div class="fields">
+ <label>甲施加层数<input type="number" id="a" min="0" max="1000000000" value="1"></label>
+ <label>乙施加层数<input type="number" id="b" min="0" max="1000000000" value="10"></label>
+</div>
+<p class="hint" id="pool"></p>
+<div class="fields tuning">
+ <label>自然衰减<select id="mode"><option value="min">四舍五入，至少减 1 层</option><option value="round">四舍五入，保留尾层</option><option value="none">只靠驱散</option></select></label>
+ <label>每秒衰减（%）<input id="decay" type="number" min="1" max="100" value="10"></label>
+ <label>装备驱散范围<select id="clean"><option value="off">不驱散</option><option value="all">全部普通负面</option><option value="bleed">只清流血</option><option value="burn">只清灼烧</option><option value="fixed">只清中毒</option></select></label>
+ <label>每轮每种减层<input type="number" id="remove" min="1" max="1000000000" value="2"></label>
+</div>
+<div class="scope"><b id="time"></b><input id="tick" type="range" min="1" max="60" value="1" aria-label="查看第几秒"><b id="sum"></b></div>
+<p id="forecast" class="hint"></p>
+</section>
+<section>
+ <div class="row"><h2>同轮叠加</h2><label><select id="acted" aria-label="本轮是否触发按当前值损耗"><option>本轮触发一次</option><option>本轮未触发</option></select></label></div>
+ <div class="scope" style="margin:12px 0" aria-live="polite"><b id="combined"></b><span id="remaining"></span></div>
+ <p class="hint" id="order"></p>
+</section>
+<div class="row" style="margin:18px 0 10px"><h2>单项对照</h2><small>每项单独作用于起始资源</small></div>
+<div class="scores" aria-live="polite">
+ <section class="bleed"><h3 id="bleedName"></h3><strong id="bleed"></strong><small id="bleedRate"></small></section>
+ <section class="burn"><h3 id="burnName"></h3><strong id="burn"></strong><small id="burnRate"></small></section>
+ <section class="poison"><h3 id="fixedName"></h3><strong id="fixed"></strong><small id="fixedRate"></small></section>
+</div>
+<section>
+ <div class="row"><h2>每秒减层明细</h2><small>生效层数 − 自然衰减 − 装备驱散 = 剩余层数</small></div>
+ <div id="steps" aria-live="polite"></div>
+ <p class="hint">三种状态均可弱驱散。这里按连续作战试算，装备每轮触发一次。只有装备实际移除的层数能触发驱散联动。</p>
+</section>
+<section>
+ <div class="chart">
+ <div>
+  <h2>层数与损失比例</h2>
+  <svg viewBox="0 0 440 224" role="img" aria-label="横轴为层数，纵轴为流血与灼烧各自的扣减比例，圆点表示当前总层数">
+   <g id="grid" fill="#526b62"></g>
+   <path id="p1" fill="none" stroke="#993e42" stroke-width="3"/>
+   <path id="p2" fill="none" stroke="#ac580f" stroke-width="3" stroke-dasharray="7 4"/>
+   <line id="marker" y1="12" y2="188" stroke="#46675c" stroke-dasharray="3 3"/>
+   <circle id="dot1" r="5" fill="#993e42"/><circle id="dot2" r="5" fill="#ac580f"/>
+  </svg>
+  <small><span class="bleed">━ 按当前值</span>　<span class="burn">┄ 按上限</span>　横轴单位为层</small>
+ </div>
+ <div>
+  <h2>调整试算参数</h2>
+  <label class="bleed"><span id="cap1Text"></span><input aria-label="按当前值扣减的极限比例" type="range" id="cap1" min="5" max="80" step="5" value="40"></label>
+  <label class="burn"><span id="cap2Text"></span><input aria-label="按上限扣减的极限比例" type="range" id="cap2" min="5" max="80" step="5" value="30"></label>
+  <p id="hint"></p>
+  <p class="hint">同一状态合并计算，损失向下取整。流血只在符合条件的动作后触发。灵气模式演示对应的计算方法。</p>
+  <p><button id="reset">恢复默认参数</button></p>
+ </div>
+ </div>
+ <details><summary>计算方法</summary>
+ <p>目标基数 B = round(10ᴸ)，S = B / 10。当前有效总层数为 N，比例系数 F = N / (N + 3S)。两条曲线分别取各自极限比例 × F。</p>
+ <p>按层固定损耗为每层 1 点。卡片显示基础损失，实际最多扣至 0。清零时间按无新增层数估计，不受目标当前资源限制。本页不计护盾、减伤或其他修正。</p>
+ </details>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const show = (id, text) => $(id).textContent = text;
+const fmt = n => n.toLocaleString('zh-CN', {maximumFractionDigits: 2});
+const rate = n => n > 0 && n < .01 ? '<0.01%' : fmt(n) + '%';
+const value = id => Math.max(+$(id).min, Math.min(+$(id).max, Math.floor(+$(id).value)));
+const realms = ['炼气','筑基','金丹','元婴','化神','炼虚','合体','大乘'];
+for (const name of realms) $('realm').add(new Option(name));
+const examples = {mixed:[1,1,10], equal:[1,10,0], weak:[3,1,0], strong:[0,1000,0]};
+function example(name) {
+ const [realm,a,b] = examples[name];
+ $('acted').selectedIndex = 0;
+ document.querySelectorAll('[data-example]').forEach(b => b.setAttribute('aria-pressed', b.dataset.example === name));
+ $('realm').selectedIndex = realm;
+ $('stage').selectedIndex = 0;
+ Object.entries({a,b,tick:1}).forEach(([k,v]) => $(k).value = v);
+ render();
+}
+function project(start, percent, minimum, cleanse, second) {
+ const next = n => {
+   const natural = percent && n ? Math.max(minimum, Math.round(n * percent / 100)) : 0;
+   const removed = Math.min(cleanse, n - natural);
+   return {n, natural, removed, left:n - natural - removed};
+ };
+ // 只靠装备时可直接跳算，避免按数亿层逐秒循环。
+ if (!percent) {
+   const current = next(Math.max(0, start - (second - 1) * cleanse));
+   const duration = cleanse ? Math.ceil(start / cleanse) : 0;
+   return {...current, duration, residue:cleanse ? 0 : start};
+ }
+ let duration = 0, n = start, current;
+ while (n > 0) {
+   const step = next(n);
+   if (duration + 1 === second) current = step;
+   if (step.left === n) break;
+   duration++;
+   n = step.left;
+ }
+ return {...(current ?? next(n)), duration, residue:n};
+}
+function render() {
+ const B = Math.round(10 ** (1 + $('realm').selectedIndex + $('stage').selectedIndex/5));
+ const S = B / 10, max = 2 * B, hp = Math.max(1, Math.floor(max * value('ratio') / 100));
+ const mana = $('resource').selectedIndex === 1;
+ const a = value('a'), b = value('b'), mode = $('mode').value, clean = $('clean').value;
+ $('decay').disabled = mode === 'none';
+ $('remove').disabled = clean === 'off';
+ const percent = mode === 'none' ? 0 : value('decay');
+ const names = mana ? {bleed:'按当前灵气',burn:'按灵气上限',fixed:'蚀灵'} : {bleed:'流血',burn:'灼烧',fixed:'中毒'};
+ const states = Object.keys(names);
+ for (const [i,id] of states.entries()) $('clean').options[i+2].textContent = '只清' + names[id];
+ const t = value('tick'), c1 = value('cap1'), c2 = value('cap2');
+ const rows = Object.fromEntries(states.map(id=>[id,project(a+b,percent,mode==='min'?1:0,
+   clean === 'all' || clean === id ? value('remove') : 0,t)]));
+ const fraction = n => n/(n+3*S);
+ // 与 N/(N+3S) 等价，使用整数除法避开浮点边界。
+ const loss = (base,cap,N) => Number(BigInt(base) * BigInt(cap) * BigInt(N) / BigInt(100*N + 30*B));
+ show('ref','B = ' + fmt(B) + '　S = ' + fmt(S));
+ show('left','当前' + $('resource').value + ' ' + fmt(100*hp/max) + '%');
+ show('time','第 ' + t + ' 秒');
+ show('sum',new Set(states.map(id=>rows[id].n)).size === 1 ? fmt(rows.fixed.n) + ' 层生效' : '分项查看');
+ show('pool','中型修士，根骨与气感均为 10。' + $('resource').value + ' ' + fmt(hp) + ' / ' + fmt(max) + '。甲、乙共施加 ' + fmt(a+b) + ' 层。');
+ show('forecast',rows.fixed.residue ? names.fixed + '会保留 ' + fmt(rows.fixed.residue) + ' 层，之后每秒仍损失 ' + fmt(rows.fixed.residue) + ' 点。' :
+   names.fixed + '预计 ' + fmt(rows.fixed.duration) + ' 秒清零。时间轴预览前 60 秒。');
+ $('steps').replaceChildren();
+ const bleed = rows.bleed.n, burn = rows.burn.n, fixed = rows.fixed.n;
+ const first = Math.min(hp, fixed);
+ const second = Math.min(hp-first, loss(max,c2,burn));
+ const before = hp-first-second, acted = $('acted').selectedIndex===0;
+ const third = acted ? Math.min(before,loss(before,c1,bleed)) : 0;
+ show('combined',fmt(hp)+' → '+fmt(hp-first)+' → '+fmt(before)+' → '+fmt(before-third));
+ show('remaining','剩余'+$('resource').value+' '+fmt(before-third)+' / '+fmt(max));
+ show('order',names.fixed+'扣 '+fmt(first)+'，'+names.burn+'扣 '+fmt(second)+'，'+names.bleed+
+   (acted ? '按剩余 '+fmt(before)+' 扣 '+fmt(third) : '本轮未触发')+'。'+
+   (mana?'灵气采用相同的结算顺序。':'近身与御物等动作每轮最多触发一次流血。'));
+ for (const [id,title,dmg,desc] of [
+   ['bleed',mana?names.bleed:'流血 · 每次触发',loss(hp,c1,bleed),'当前值的 ' + rate(c1*fraction(bleed))],
+   ['burn',mana?names.burn:'灼烧 · 每秒',loss(max,c2,burn),'上限的 ' + rate(c2*fraction(burn))],
+   ['fixed',names.fixed+' · 每秒',fixed,'每层 1 点']
+ ]) {
+   const {n,natural,removed,left,residue,duration} = rows[id];
+   const line = document.createElement('div');
+   line.className = 'trace';
+   line.textContent = names[id]+'　'+fmt(n)+' − '+fmt(natural)+' − '+fmt(removed)+' = '+fmt(left)+'　·　'+
+     (residue ? '残留 '+fmt(residue)+' 层' : fmt(duration)+' 秒清零');
+   $('steps').append(line);
+   show(id+'Name',title);
+   show(id,fmt(dmg) + ' 点');
+   show(id+'Rate',fmt(n)+' 层 · '+desc + (dmg > hp ? '，实扣 ' + fmt(hp) : ''));
+ }
+ show('cap1Text','按当前值 · 极限 ' + c1 + '%');
+ show('cap2Text','按上限 · 极限 ' + c2 + '%');
+ show('hint',fmt(3*S) + ' 层对应极限的一半。圆点随每种状态的剩余层数移动。');
+ const end = Math.max(10*S, a+b), top = Math.max(c1,c2);
+ const x = n => 46 + 380*n/end, y = r => 188 - 176*r/top;
+ const short = n => n >= 1e8 ? fmt(n/1e8)+'亿' : n >= 1e4 ? fmt(n/1e4)+'万' : fmt(n);
+ let grid = '';
+ for (let i=0;i<=4;i++) {
+   const ratio = i*top/4, px = x(i*end/4), py = y(ratio);
+   grid += '<path d="M46 '+py+'H426" stroke="#e0e5de"/><text x="42" y="'+(py+5)+'" text-anchor="end">'+rate(ratio)+'</text>';
+   grid += '<text x="'+px+'" y="211" text-anchor="'+(i===4?'end':'middle')+'">'+short(i*end/4)+'</text>';
+ }
+ $('grid').innerHTML = grid;
+ for(const [idx,cap,N] of [[1,c1,bleed],[2,c2,burn]]) {
+   const points = Array.from({length:301},(_,i)=>end*(i/300)**5);
+   $('p'+idx).setAttribute('d',points.map((n,i)=>(i?'L':'M')+x(n)+' '+y(cap*n/(n+3*S))).join(' '));
+   $('dot'+idx).setAttribute('cx',x(N));
+   $('dot'+idx).setAttribute('cy',y(cap*fraction(N)));
+ }
+ $('marker').style.display = bleed === burn ? '' : 'none';
+ for (const k of ['x1','x2']) $('marker').setAttribute(k,x(bleed));
+}
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>example(b.dataset.example));
+$('reset').onclick = () => {
+ $('acted').selectedIndex = 0;
+ Object.entries({cap1:40,cap2:30,mode:'min',decay:10,clean:'off',remove:2,tick:1}).forEach(([k,v])=>$(k).value=v);
+ render();
+};
+document.addEventListener('input',event=>{
+ if (['realm','stage','a','b'].includes(event.target.id))
+   document.querySelectorAll('[data-example]').forEach(b => b.setAttribute('aria-pressed','false'));
+ render();
+});
+document.querySelectorAll('input[type=number]').forEach(el=>el.onchange=()=>{el.value=value(el.id);render();});
+example('mixed');
+</script>
+</html>

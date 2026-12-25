@@ -77,12 +77,12 @@ test('按出招方式筛选，穿戴装备默认只接受指定，无动作的�
 test('御物没有可用装备时按徒手近身结算，御物技艺、功法、消耗均不带入', () => {
   const s = sample();
   const q = s.人物.秦烈;
-  q.技艺.战斗类.御物 = 30;
+  q.技艺.战斗类.御物 = 3000;
   q.持有.装备.斩岩剑.攻击动作 = { 近身: '挥剑斩击' };
   for (const 装备 of [undefined, null]) {
     const r = strike(s, { 装备, 方式: '御物', 功法: 'art_008' });
     const event = hit(r, '命中')[0];
-    assert.deepEqual([event.方式, event.装备, event.攻击动作, event.攻加值], ['近身', null, '徒手', 10]);
+    assert.deepEqual([event.方式, event.装备, event.攻击动作, event.攻加值], ['近身', null, '徒手', 11]);
     assert.equal(hit(r, '消耗').length, 0);
     assert.deepEqual(hit(r, '伤害'), hit(strike(s, { 装备: null, 功法: undefined }), '伤害'));
   }
@@ -98,10 +98,10 @@ test('徒手随境界和炼体成长，佩戴低阶拳套按实物结算，允�
   q.技艺.战斗类.炼体 = 0;
   assert.equal(power(null), 35);
   assert.equal(power('铁拳套'), 40);
-  q.技艺.战斗类.炼体 = 10;
-  assert.equal(power(null), 65);
-  assert.equal(power(undefined), 50);
-  assert.equal(power('铁拳套'), 50);
+  q.技艺.战斗类.炼体 = 4000; // 筑基前期专精，W = 34，徒手再加 10
+  assert.equal(power(null), 79);
+  assert.equal(power(undefined), 74);
+  assert.equal(power('铁拳套'), 74);
 });
 
 test('戳眼保留意图并按徒手精准判定，扬土走干扰，叙事不凭空添加状态或物品', () => {
@@ -134,10 +134,10 @@ test('武器槽校验，传递后卸下对应配置，接收人不继承开关',
 test('格挡重投守骰，取更高的御物或炼体，平分挡住，替换防具且只扣一次', () => {
   const s = ready();
   for (const skill of ['御物', '炼体']) {
-    s.人物.顾青.技艺.战斗类 = { [skill]: 7 };
-    const r = strike(s, {}, [17, 7, 15]);
+    s.人物.顾青.技艺.战斗类 = { [skill]: 700 };
+    const r = strike(s, {}, [17, 7, 17]);
     const b = hit(r, '格挡')[0], d = hit(r, '伤害')[0];
-    assert.deepEqual([b.守骰, b.技艺, b.格挡分, b.攻分, b.成功], [15, 7, 27, 27, true]);
+    assert.deepEqual([b.守骰, b.技艺, b.格挡分, b.攻分, b.成功], [17, 700, 28, 28, true]);
     assert.equal(hit(r, '破甲').length, 0);
     assert.deepEqual([d.防具, d.减免, d.灵防, d.总伤, d.偏转, d.实扣气血], ['玄武盾', 8, 30, 7, 2, 5]);
     assert.deepEqual([r.轮后.顾青.气血, r.轮后.顾青.灵气], [15, 16]);
@@ -200,7 +200,7 @@ test('禁止格挡、失能、缴械和神识攻击均不消耗格挡骰，缴�
   s.参战.顾青.格挡策略 = '自动';
   s.人物.秦烈.属性.机敏 = 25; // 抢在顾青挣脱前出手。
   for (const 名称 of ['失能', '缴械']) {
-    s.人物.顾青.资源池.战斗状态 = [{ 名称, 来源: '测试', 剩余轮数: 2, 效果: {}, 层数: 1 }];
+    s.人物.顾青.资源池.战斗状态 = [{ 名称, 来源: '测试', 效果: {}, 层数: 1 }];
     const r = strike(s, {}, 名称 === '失能' ? [17, 7, 1, 0] : [17, 7, 0]);
     assert.equal(hit(r, '格挡').length, 0);
     assert.equal(hit(r, '伤害').length, 1);
@@ -208,7 +208,7 @@ test('禁止格挡、失能、缴械和神识攻击均不消耗格挡骰，缴�
   s.人物.顾青.资源池.战斗状态 = [];
   s.人物.秦烈.持有.功法.push('art_004');
   assert.equal(hit(strike(s, { 方式: '神识', 功法: 'art_004', 装备: null }, [20, 9, 0]), '格挡').length, 0);
-  s.人物.秦烈.资源池.战斗状态 = [{ 名称: '缴械', 来源: '测试', 剩余轮数: 2, 效果: {}, 层数: 1 }];
+  s.人物.秦烈.资源池.战斗状态 = [{ 名称: '缴械', 来源: '测试', 效果: {}, 层数: 1 }];
   assert.equal(hit(strike(s), '命中')[0].装备, null);
 });
 

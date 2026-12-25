@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物成长试算 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header><div class="wrap"><b>修</b><h1>本格修仙 <span>人物成长试算</span></h1><a href="#talent">抽取根基</a><button type="reset" form="settings">恢复示例</button></div></header>
+<main class="wrap">
+<form id="settings">
+<section>
+  <div class="intro"><span>壹</span><div><h2>洗髓与突破</h2><p>以根骨为例，每次大境界突破先洗髓再分配 5 点，单项最多 2 点。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>你的初值<input type="number" id="start" value="4" min="0" required></label>
+        <label>对照初值<input type="number" id="ref" value="16" min="0" required></label>
+        <label>每次加点<select id="bonus"><option>0</option><option>1</option><option selected>2</option></select></label>
+        <label>洗髓丹药力<select id="pill"><option value="0">不用丹药</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+      </div>
+      <p class="note">两个对照组共用右侧初值。均衡组每次加 1 点，不用丹药。同投入组与你加点相同，使用同样的洗髓丹。</p>
+      <p class="answer" id="catchup" aria-live="polite"></p>
+    </div>
+    <div class="chart">
+      <div class="legend"><span>你的属性</span><span>对照 · 均衡</span><span>对照 · 同投入</span></div>
+      <svg id="graph" viewBox="0 0 600 208" role="img" aria-label="三组属性从炼气到大乘的变化"></svg>
+      <div class="scroll"><table id="growth" aria-label="逐境界成长明细"></table></div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="intro"><span>贰</span><div><h2>悟性与秘籍</h2><p>秘籍技艺值由境界与品质换算。暂用示例值观察悟性对参悟的影响。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>大境界<select id="rank"></select></label>
+        <label>小境界<select id="stage"><option>前期</option><option>中期</option><option>后期</option></select></label>
+        <label>已有熟练度<input type="number" min="0" step="1" value="0" id="initial" required></label>
+        <label>每本技艺值<input type="number" min="0" step="1" value="10000" id="book" required></label>
+        <label>悟性<input type="number" min="0" value="10" id="wisdom" required></label>
+        <label>参悟门槛<input type="number" step="any" value="10" id="threshold" required></label>
+      </div>
+      <label>成功参悟的不同秘籍数<input id="count" type="number" min="0" value="100" required></label>
+      <div class="presets"><button type="button">0</button><button type="button">4</button><button type="button">10</button><button type="button">100</button><button type="button">300</button><button type="button">1000</button></div>
+      <p class="note">门槛为秘籍难度减去人物综合判定分。每本所得四舍五入后累计，切换境界只改变技艺换算。</p>
+    </div>
+    <div>
+      <div class="metrics" aria-live="polite" id="metrics"></div>
+      <p class="summary" id="total"></p>
+      <div class="scroll"><table id="sample" aria-label="读书收益对比"></table></div>
+      <p class="note">命中率按双方同境、守方机敏 10、无装备及功法修正，枚举 400 种近身对骰，含暴击，未计格挡。威力为技艺提供的额外数值。</p>
+      <p class="answer" id="next"></p>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="intro"><span>叁</span><div><h2>五维每加一点的收益</h2><p>试算神识攻防与修炼。神识对抗保留原有 d20 的暴击与未命中规则。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>你的神魂<input type="number" min="0" value="12" id="spirit" required></label>
+        <label>对手神魂<input type="number" min="0" value="10" id="defender" required></label>
+        <label>气感<input type="number" min="0" value="10" id="sense" required></label>
+        <label>根骨<input type="number" min="0" value="10" id="bone" required></label>
+      </div>
+      <p class="note">气感决定打坐修为倍率，根骨决定每单位修为的排毒倍率。两项都为 10 时，每获得 1 个百分点修为，排出 2 点丹毒。</p>
+      <p class="answer" id="practice" aria-live="polite"></p>
+    </div>
+    <div>
+      <div class="scroll"><table id="spiritTable" aria-label="逐点增加神魂的命中率"></table></div>
+      <p class="note">双方同境、同技艺，无额外修正。表中比较神魂逐点变化的收益，进位只计算双方的净差值。</p>
+      <p class="answer" id="fraction" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+<section id="talent">
+  <div class="intro"><span>肆</span><div><h2>人物根基</h2><p>按天资抽取灵根与体质。五灵根留给剧情，凡人登场时尚未检测灵根。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>大境界<select id="birthRank"></select></label>
+        <label>小境界<select id="birthStage"><option>前期</option><option>中期</option><option>后期</option></select></label>
+        <label>天资<select id="talentGrade"><option value="">随境界抽取</option></select></label>
+        <label>五行倾向<select id="element"><option value="">随机</option></select></label>
+      </div>
+      <div class="actions"><button type="button" id="rollOne">再抽一人</button><button type="button" id="rollBatch">抽样 1,000 人</button></div>
+      <p class="note" id="talentHint"></p>
+      <p class="note"><a href="人物穿搭预览.html">打开衣样簿，按元阴和元阳试穿整套装备 ↗</a></p>
+    </div>
+    <div aria-live="polite">
+      <div class="metrics" id="portrait"></div>
+      <p class="summary" id="passive"></p>
+      <div class="scroll"><table id="birthStats" aria-label="先天与突破后五维"></table></div>
+      <p class="answer" id="lifespan"></p>
+      <div id="population"></div>
+    </div>
+  </div>
+</section>
+<section id="meditation">
+  <div class="intro"><span>伍</span><div><h2>打坐与灵气浓度</h2><p>从零修为起算，沿用第三栏的气感与根骨。试试同一处灵脉能供养到什么境界。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>所在界域<select id="realm"></select></label>
+        <label>地点浓度（可空）<input id="density" type="number" min="0" step="any" placeholder="沿用界域"></label>
+        <label>当前境界<select id="trainingRank"></select></label>
+        <label>打坐天数<input id="days" type="number" min="1" max="36500000" value="365" required></label>
+        <label>灵根<select id="trainingRoot"></select></label>
+        <label>心法五行<select id="manual"><option>混沌</option><option>金</option><option>木</option><option>水</option><option>火</option><option>土</option><option value="">未运转</option></select></label>
+      </div>
+      <p class="note" id="manualHint"></p>
+    </div>
+    <div aria-live="polite">
+      <div class="metrics" id="meditationStats"></div>
+      <div class="scroll"><table id="comparison" aria-label="同一地点不同大境界的打坐速度"></table></div>
+      <p class="answer" id="meditationResult"></p>
+    </div>
+  </div>
+</section>
+<section id="biography">
+  <div class="intro"><span>陆</span><div><h2>生平与初始身家</h2><p>固定抽样编号，切换实力和生平，对比装备、所学功法与传承。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>登场境界<select id="bioRank"></select></label>
+        <label>基准实力<select id="bioPower"><option>入门</option><option selected>普通</option><option>强大</option><option>致命</option></select></label>
+        <label>战斗倾向<select id="bioSkill"><option>御物</option><option>炼体</option><option>咒法</option><option>神识</option><option>幻术</option><option>阵法</option></select></label>
+        <label>抽样编号<input id="bioSeed" type="number" min="0" max="4294967295" required value="13"></label>
+      </div>
+      <label>生平（用顿号分隔）<input id="bioTags" value="家道中落、身经百战" placeholder="留空随机，填 [] 不加生平"></label>
+      <label>功法关键词（可选）<input id="bioKeys" placeholder="如 吸血、回血护盾。留空自动搭配"></label>
+      <div class="actions" id="bioCases"><button type="button">落魄老手</button><button type="button">富家子弟</button><button type="button">苦修者</button></div>
+      <div class="actions"><button type="button" id="randomBio">随机生平</button><button type="button" id="nextBio">换个样本</button></div>
+    </div>
+    <div aria-live="polite">
+      <div class="metrics" id="bioStats"></div>
+      <p id="bioSummary" class="summary"></p>
+      <div id="bioGear" hidden>
+        <div class="gearHeading"><strong id="gearTitle"></strong><span id="gearPeak"></span></div>
+        <div id="gearOdds"></div>
+      </div>
+      <div class="scroll"><table id="bioInventory" aria-label="人物功法与初始行装"></table></div>
+      <details id="bioArts" hidden>
+        <summary id="bioArtsTitle"></summary>
+        <div id="bioArtEffects"></div>
+      </details>
+      <p id="bioUnmatched" hidden></p>
+      <p class="answer" id="bioResult"></p>
+    </div>
+  </div>
+</section>
+</form>
+<footer>本格修仙 · 离线试算 <span>独立计算，不读写游戏存档</span></footer>
+</main>
+<script type="module">/* ENTRY */</script>
+</body>
+</html>

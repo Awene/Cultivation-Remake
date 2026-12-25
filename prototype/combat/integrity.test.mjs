@@ -186,7 +186,7 @@ test('咒术与御物可以破甲，咒术命中饰品也不会造成角色伤�
   const s = sample();
   wear(s, '饰品一', '玉佩');
   s.人物.秦烈.持有.功法.push('art_003');
-  s.人物.秦烈.技艺.战斗类.咒法 = 5;
+  s.人物.秦烈.技艺.战斗类.咒法 = 500;
   for (const method of [{ 方式: '咒术', 功法: 'art_003', 装备: undefined }, { 方式: '御物', 功法: 'art_008' }]) {
     const r = strike(s, { ...method, 目标位置: '饰品一' }, [20, 7]);
     assert.equal(events(r, '命中')[0].目标类型, '装备');

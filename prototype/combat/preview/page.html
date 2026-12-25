@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战斗推演 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header><div class="wrap line">
+  <div class="brand"><span class="emblem"><i data-i="battle"></i></span>本格修仙</div>
+  <b class="pageTitle">战斗推演</b>
+  <div class="grow"></div>
+  <button id="randomBattle" title="用两队同境界的随机 NPC 替换当前战局，每队 1 到 3 人"><i data-i="dice"></i>随机战局</button>
+  <button id="create"><i data-i="plus"></i>新建战局</button>
+  <button id="load"><i data-i="upload"></i>导入</button><button id="export"><i data-i="download"></i>导出战局</button>
+  <button class="circle" id="help" title="操作说明" aria-label="操作说明"><i data-i="help"></i></button>
+  <input hidden id="file" type="file" accept=".json,application/json">
+</div></header>
+<div class="wrap workspace">
+  <section class="control line panel">
+    <div class="line sceneSelect"><i data-i="flag"></i><select aria-label="战局预设" id="preset"></select></div>
+    <div id="mode" class="seg"><button data-mode="切磋">切磋</button><button data-mode="死斗">死斗</button></div>
+    <div class="sep"></div>
+    <div class="line seed"><label for="seed">战斗种子</label><input id="seed" aria-label="战斗种子" type="number" min="0" max="4294967295"><button id="dice" title="只重掷战斗骰，保留参战人物" aria-label="更换战斗种子"><i data-i="dice"></i></button></div>
+    <button id="settings"><i data-i="tune"></i>设置</button>
+    <button id="fields" title="开局布阵与测试功法"><i data-i="art"></i>布阵</button>
+    <div class="grow"></div>
+    <button id="reset"><i data-i="reset"></i>重置</button>
+    <button id="step" class="outline"><i data-i="step"></i>推进一轮</button>
+    <div class="runbox"><button class="main" id="run"></button><select id="count" title="连续托管轮数" aria-label="连续托管轮数"><option value="3">3 轮</option><option value="5" selected>5 轮</option><option value="10">10 轮</option><option value="20">20 轮</option></select></div>
+  </section>
+  <main>
+    <aside class="panel list"><div class="bar"><h2><i data-i="people"></i>参战编队</h2><button class="subtle" id="add"><i data-i="plus"></i>添加</button></div>
+      <div id="roster" class="scroll"></div>
+      <div id="listFoot" class="foot"></div>
+    </aside>
+    <section id="center">
+      <div id="scene"><canvas width="2000" height="464" aria-hidden="true"></canvas><div id="score"></div></div>
+      <div class="panel history">
+        <div class="line time"><button id="prev" title="上一轮" aria-label="上一轮"><i data-i="left"></i></button>
+          <div id="track"></div>
+          <button id="next" title="下一轮记录" aria-label="下一轮记录"><i data-i="right"></i></button>
+          <div class="grow"></div><button id="branch" class="subtle" hidden>从此处续演</button>
+          <span id="clock"></span>
+        </div>
+        <div id="message" role="status" hidden></div>
+        <div class="line tabs" id="tabs"></div>
+        <div class="scroll" id="report"></div>
+      </div>
+    </section>
+    <aside class="panel detail">
+      <div id="profile"></div>
+      <div class="line tabs" id="unitTabs"></div>
+      <div class="scroll" id="info"></div>
+      <div class="foot line" id="orderbar"></div>
+    </aside>
+  </main>
+</div>
+<dialog id="dialog"><div class="bar"><h2 id="caption"></h2><button class="circle" id="close" aria-label="关闭"><i data-i="close"></i></button></div><form id="form"><div id="body"></div><div class="line actions" id="actions"></div></form></dialog>
+<div hidden id="notice" role="status"></div>
+<script type="module">/* ENTRY */</script>
+</body>
+</html>
