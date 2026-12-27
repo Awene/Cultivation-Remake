@@ -2,8 +2,8 @@ import { 校验功法, 阵法维持费 } from './arts.mjs';
 import { 层级, 修正, 基数 } from './rules.mjs';
 import { 越阶, 技艺换算 } from '../growth/scales.mjs';
 
-export function 注灵上限(v, skill = v.技艺.阵法, item) {
-  return 修正(基数(v.L) + 技艺换算(v.L, skill).威力加值, '结阵注灵量', [...v.修正源, item]);
+export function 注灵上限(v) {
+  return 修正(基数(v.L) + 技艺换算(v.L, v.技艺.阵法).威力加值, '结阵注灵量', v.修正源);
 }
 
 // 战况只保存阵法实例。维持栏位、目标与光环按轮重建，避免读档后重复施加。
@@ -26,21 +26,6 @@ export function 管理阵法(state, { names, learned, present, random, stats, lo
     used.add(id);
     return id;
   }
-  // 旧存档中阵法挂在个人身上。同阵营同功法的存量合并，充满即激活。
-  for (const n of names) {
-    const slot = 参战[n], old = slot.阵法;
-    delete slot.阵法;
-    if (!old || !present(n)) continue;
-    if (越阶(人物[n].修炼进度.大境界,功法库[old.功法]?.大境界)) {
-      log('境界不足', n + ' 无法维持越阶阵法', { 持有者:n, 功法:old.功法 });
-      continue;
-    }
-    const id = find(slot.阵营,old.功法) ?? create(slot.阵营,old.功法);
-    const f = get(id), cap = art(f).基础数值.灵气容量;
-    f.维持者.push(n);
-    f.灵气 = Math.min(cap,f.灵气 + old.灵气);
-    f.已结阵 ||= old.已结阵 || f.灵气 === cap;
-  }
   for (const [id,f] of entries()) {
     used.add(id);
     if (!id.trim() || Object.hasOwn(参战,id) || Object.hasOwn(state.集群 ?? {},id) ||
@@ -49,7 +34,7 @@ export function 管理阵法(state, { names, learned, present, random, stats, lo
     const spell = 校验功法(art(f),state.状态库,{随行技能});
     const cap = spell.基础数值.灵气容量;
     f.维持者 ??= [];
-    // 清除旧档中越阶的维持者。原本有主的阵法不能因此变成环境阵法。
+    // 移除境界不足的维持者。原本有主的阵法不能因此变成环境阵法。
     if (Array.isArray(f.维持者) && f.维持者.length) {
       f.维持者 = f.维持者.filter(n => !越阶(人物[n]?.修炼进度?.大境界,spell.大境界));
       if (!f.维持者.length) {

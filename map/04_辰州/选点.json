@@ -1,0 +1,6019 @@
+[
+ {
+  "id": "3f08eb99-ee42-4d6e-8b93-b55e7c4ec695",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1123.88,
+     208.95
+    ]
+   ]
+  },
+  "name": "合烽台",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "06 北辰 · 北岬遗迹",
+  "desc": "海崖塌去半边，旧烽台还留着两座并排的灶，一座烧松脂，一座烧海藻。两岸曾以合烟报平安。如今守军已把烽火移到试风垒，台下石室里仍叠着东岸送来的最后一冬干藻。",
+  "note": "",
+  "worldId": "loc_fj_04_028",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1123.88,
+    208.95
+   ],
+   "landRegion": null,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     7303.04,
+     1359.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "4d3c8435-49f8-4b05-8209-4d334981e575",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     1064.83,
+     194.8
+    ],
+    [
+     1039.83,
+     201.23
+    ],
+    [
+     1035.81,
+     221.8
+    ],
+    [
+     1058.88,
+     223.01
+    ],
+    [
+     1074.07,
+     207.34
+    ]
+   ],
+   "locked": true
+  },
+  "name": "陨石坑",
+  "type": "山川",
+  "state": "构想",
+  "zone": "",
+  "desc": "",
+  "note": "",
+  "worldId": "area_fj_04_007",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1054.94,
+    208.91
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6830.64,
+     1246.4
+    ],
+    [
+     6630.64,
+     1297.84
+    ],
+    [
+     6598.48,
+     1462.4
+    ],
+    [
+     6783.04,
+     1472.08
+    ],
+    [
+     6904.56,
+     1346.72
+    ]
+   ]
+  }
+ },
+ {
+  "id": "14235c13-3fa7-4b31-89a4-5fcfd17b61f9",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     889.96,
+     310.32
+    ],
+    [
+     882.56,
+     293.51
+    ],
+    [
+     891.02,
+     280.46
+    ],
+    [
+     936.98,
+     282.58
+    ],
+    [
+     952.85,
+     305.85
+    ],
+    [
+     922.52,
+     336.53
+    ],
+    [
+     913,
+     323.72
+    ],
+    [
+     911.59,
+     313.85
+    ]
+   ],
+   "locked": true
+  },
+  "name": "丘陵（妖兽泛滥）",
+  "type": "山川",
+  "state": "构想",
+  "zone": "",
+  "desc": "",
+  "note": "",
+  "worldId": "area_fj_04_005",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    917.71,
+    308.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5431.68,
+     2170.56
+    ],
+    [
+     5372.48,
+     2036.08
+    ],
+    [
+     5440.16,
+     1931.68
+    ],
+    [
+     5807.84,
+     1948.64
+    ],
+    [
+     5934.8,
+     2134.8
+    ],
+    [
+     5692.16,
+     2380.24
+    ],
+    [
+     5616,
+     2277.76
+    ],
+    [
+     5604.72,
+     2198.8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "3685c570-c84e-4d75-86e3-29567449e3c4",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     955.44,
+     249.73
+    ],
+    [
+     931.34,
+     235.44
+    ],
+    [
+     921.52,
+     237.97
+    ],
+    [
+     923.27,
+     259.45
+    ],
+    [
+     927.35,
+     274.32
+    ],
+    [
+     964.87,
+     292.59
+    ],
+    [
+     982.07,
+     276.36
+    ],
+    [
+     986.25,
+     252.45
+    ]
+   ],
+   "locked": true
+  },
+  "name": "农业平原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "",
+  "desc": "大量村落",
+  "note": "",
+  "worldId": "area_fj_04_004",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    953.89,
+    264.02
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5955.52,
+     1685.84
+    ],
+    [
+     5762.72,
+     1571.52
+    ],
+    [
+     5684.16,
+     1591.76
+    ],
+    [
+     5698.16,
+     1763.6
+    ],
+    [
+     5730.8,
+     1882.56
+    ],
+    [
+     6030.96,
+     2028.72
+    ],
+    [
+     6168.56,
+     1898.88
+    ],
+    [
+     6202,
+     1707.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "306d7439-1fa8-417f-aea9-4b50d2d09bbc",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     1001.15,
+     217.52
+    ],
+    [
+     946.96,
+     215.64
+    ],
+    [
+     932.04,
+     230.69
+    ],
+    [
+     954.72,
+     246.08
+    ],
+    [
+     994.57,
+     249.49
+    ],
+    [
+     1017.84,
+     233.39
+    ]
+   ],
+   "locked": true
+  },
+  "name": "古战场",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "",
+  "desc": "",
+  "note": "",
+  "worldId": "area_fj_04_001",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    974.94,
+    232.57
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6321.2,
+     1428.16
+    ],
+    [
+     5887.68,
+     1413.12
+    ],
+    [
+     5768.32,
+     1533.52
+    ],
+    [
+     5949.76,
+     1656.64
+    ],
+    [
+     6268.56,
+     1683.92
+    ],
+    [
+     6454.72,
+     1555.12
+    ]
+   ]
+  }
+ },
+ {
+  "id": "67d93e8f-4069-4d2d-b68e-3bedbfc64fa8",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     885,
+     276
+    ],
+    [
+     906,
+     268
+    ],
+    [
+     928,
+     266
+    ],
+    [
+     953,
+     266
+    ],
+    [
+     984,
+     275
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "石门望海矿道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "自石门关东出经松脂采坊与稻香官仓，沿泠川南岸平阔官道直抵望海京，将西部矿锭与古松灵脂汇往湾岸大城。",
+  "note": "",
+  "worldId": "route_fj_04_013",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    934.5,
+    271
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5392,
+     1896
+    ],
+    [
+     5560,
+     1832
+    ],
+    [
+     5736,
+     1816
+    ],
+    [
+     5936,
+     1816
+    ],
+    [
+     6184,
+     1888
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fa957f17-b669-4628-9283-92180d0e7447",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1049,
+     239
+    ],
+    [
+     1025,
+     246
+    ],
+    [
+     1009,
+     258
+    ],
+    [
+     984,
+     275
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "东陵望海官道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "连接东陵城与望海京的北辰东境主干官道，经枯芦渡口与旧淘金滩南下，接通东陵军道后勤。",
+  "note": "",
+  "worldId": "route_fj_04_007",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1016.5,
+    257
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6704,
+     1600
+    ],
+    [
+     6512,
+     1656
+    ],
+    [
+     6384,
+     1752
+    ],
+    [
+     6184,
+     1888
+    ]
+   ]
+  }
+ },
+ {
+  "id": "21b7ae9b-0f82-4fa6-b130-498361c01752",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     892,
+     227
+    ],
+    [
+     894,
+     240
+    ],
+    [
+     905,
+     249
+    ]
+   ]
+  },
+  "flow": "forward",
+  "name": "废弃洞穴通道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "已经废弃的古代商路。",
+  "note": "",
+  "worldId": "route_fj_04_009",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    898.5,
+    238
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5448,
+     1504
+    ],
+    [
+     5464,
+     1608
+    ],
+    [
+     5552,
+     1680
+    ]
+   ]
+  }
+ },
+ {
+  "id": "2424102b-5b32-45b8-b301-ae341145e198",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     984,
+     275
+    ],
+    [
+     965,
+     294
+    ],
+    [
+     944,
+     336
+    ],
+    [
+     964,
+     339
+    ],
+    [
+     984,
+     338
+    ],
+    [
+     995,
+     343
+    ],
+    [
+     1003,
+     349
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "望海合浦官道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "自望海京南下经黑市、合浦城与花火渔渡东拐直抵千帆港，全程行于实陆高坡，是北辰货源出海的主干陆路。",
+  "note": "",
+  "worldId": "route_fj_04_015",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    973.5,
+    312
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6184,
+     1888
+    ],
+    [
+     6032,
+     2040
+    ],
+    [
+     5864,
+     2376
+    ],
+    [
+     6024,
+     2400
+    ],
+    [
+     6184,
+     2392
+    ],
+    [
+     6272,
+     2432
+    ],
+    [
+     6336,
+     2480
+    ]
+   ]
+  }
+ },
+ {
+  "id": "0965fd49-0572-468c-81ab-7c4155f81a6b",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     904.47,
+     224.54
+    ]
+   ]
+  },
+  "name": "万丈索道",
+  "type": "其他",
+  "state": "构想",
+  "zone": "",
+  "desc": "用灵石驱动的超级索道，无比壮观",
+  "note": "",
+  "worldId": "loc_fj_04_098",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    904.47,
+    224.54
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5547.76,
+     1484.32
+    ]
+   ]
+  }
+ },
+ {
+  "id": "afb3c7fb-dab3-4a90-8857-c63d8d0255ea",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     864,
+     210
+    ],
+    [
+     889,
+     224
+    ],
+    [
+     904,
+     225
+    ],
+    [
+     917,
+     233
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "松津剑麓道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "自松津城东南盘山经万丈索道下口至剑麓迎仙镇与裂冰瀑，是北境猎货进献天玄剑宗的要道。",
+  "note": "",
+  "worldId": "route_fj_04_014",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    890.5,
+    221.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5224,
+     1368
+    ],
+    [
+     5424,
+     1480
+    ],
+    [
+     5544,
+     1488
+    ],
+    [
+     5648,
+     1552
+    ]
+   ]
+  }
+ },
+ {
+  "id": "f2fcf88c-4f76-4554-922e-5ada63034d35",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     904,
+     225
+    ],
+    [
+     923,
+     214
+    ],
+    [
+     933,
+     218
+    ],
+    [
+     917,
+     233
+    ]
+   ]
+  },
+  "flow": "none",
+  "name": "悬棺旧道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "绕行悬棺峡与无面城边缘的险峻废弃古山道，自万丈索道建成后罕有凡人商队再走。",
+  "note": "",
+  "worldId": "route_fj_04_018",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    918.5,
+    223.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5544,
+     1488
+    ],
+    [
+     5696,
+     1400
+    ],
+    [
+     5776,
+     1432
+    ],
+    [
+     5648,
+     1552
+    ]
+   ]
+  }
+ },
+ {
+  "id": "21ad81c4-67ea-4716-b5f4-f54e01e01018",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     917,
+     233
+    ],
+    [
+     950,
+     233
+    ],
+    [
+     964,
+     236
+    ],
+    [
+     979,
+     235
+    ],
+    [
+     1009,
+     258
+    ]
+   ]
+  },
+  "flow": "forward",
+  "name": "古河道（干涸）",
+  "type": "商路",
+  "state": "构想",
+  "zone": "",
+  "desc": "",
+  "note": "",
+  "worldId": "route_fj_04_010",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    963,
+    245.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5648,
+     1552
+    ],
+    [
+     5912,
+     1552
+    ],
+    [
+     6024,
+     1576
+    ],
+    [
+     6144,
+     1568
+    ],
+    [
+     6384,
+     1752
+    ]
+   ]
+  }
+ },
+ {
+  "id": "c753c658-b6ba-484d-9d47-b343df9603f7",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     917,
+     233
+    ],
+    [
+     935,
+     244
+    ],
+    [
+     960,
+     258
+    ],
+    [
+     984,
+     275
+    ]
+   ]
+  },
+  "flow": "forward",
+  "name": "泠川",
+  "type": "水域",
+  "state": "构想",
+  "zone": "",
+  "desc": "",
+  "note": "",
+  "worldId": "route_fj_04_003",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    950.5,
+    254
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5648,
+     1552
+    ],
+    [
+     5792,
+     1640
+    ],
+    [
+     5992,
+     1752
+    ],
+    [
+     6184,
+     1888
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref0",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     905.45,
+     230.61
+    ]
+   ]
+  },
+  "name": "天玄剑宗",
+  "type": "宗门",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "雪山东麓的剑修宗门，掌控整个 05 区的凡人国家。",
+  "note": "",
+  "worldId": "loc_fj_04_001",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    905.45,
+    230.61
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5555.6,
+     1532.88
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref1",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     863.7,
+     209.9
+    ]
+   ]
+  },
+  "name": "松津城",
+  "type": "港口",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "西北猎货集散地，收购皮毛、药材、妖丹。",
+  "note": "",
+  "worldId": "loc_fj_04_005",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    863.7,
+    209.9
+   ],
+   "landRegion": 5,
+   "tile": "8-6-1",
+   "originalPixels": [
+    [
+     5221.6,
+     1367.2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref2",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     885.47,
+     276.45
+    ]
+   ]
+  },
+  "name": "石门关",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "西部洞口的矿业与穿山商贸重镇。",
+  "note": "",
+  "worldId": "loc_fj_04_018",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    885.47,
+    276.45
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5395.76,
+     1899.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref3",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     983.6,
+     274.74
+    ]
+   ]
+  },
+  "name": "望海京",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "湾岸大城，汇集矿锭与北货，向东南港口分运。",
+  "note": "",
+  "worldId": "loc_fj_04_020",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    983.6,
+    274.74
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6180.8,
+     1885.92
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref4",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1049,
+     239.1
+    ]
+   ]
+  },
+  "name": "东陵城",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "邻近 06 区的东部边城。",
+  "note": "",
+  "worldId": "loc_fj_04_012",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1049,
+    239.1
+   ],
+   "landRegion": 5,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6704,
+     1600.8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref5",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     943.7,
+     335.5
+    ]
+   ]
+  },
+  "name": "合浦城",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "南部陆海转运城，南北货物在此换装。",
+  "note": "",
+  "worldId": "loc_fj_04_015",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    943.7,
+    335.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5861.6,
+     2372
+    ]
+   ]
+  }
+ },
+ {
+  "id": "ref6",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1003,
+     349.4
+    ]
+   ]
+  },
+  "name": "千帆港",
+  "type": "港口",
+  "state": "构想",
+  "zone": "手绘参考",
+  "desc": "东南出口主港，外销矿锭、皮毛、妖丹，输入各国商品。",
+  "note": "",
+  "worldId": "loc_fj_04_004",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1003,
+    349.4
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6336,
+     2483.2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea0",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     870.19,
+     218.9
+    ]
+   ]
+  },
+  "name": "乌锋露矿",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "西部矿带",
+  "desc": "雪线下的黑铁露头，碎矿铺满山沟。",
+  "note": "就是一种特殊的铁矿。适合用来铸造钢材，铸造出来的武器性能比一般的铁矿要强。",
+  "worldId": "loc_fj_04_052",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    870.19,
+    218.9
+   ],
+   "landRegion": 5,
+   "tile": "8-6-1",
+   "originalPixels": [
+    [
+     5273.52,
+     1439.2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea2",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     966.68,
+     177.61
+    ]
+   ]
+  },
+  "name": "霜角鹿群",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "北方林泽",
+  "desc": "",
+  "note": "",
+  "worldId": "loc_fj_04_094",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    966.68,
+    177.61
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6045.44,
+     1108.88
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea4",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     971.52,
+     303.65
+    ]
+   ]
+  },
+  "name": "回潮外锚地",
+  "type": "水域",
+  "state": "构想",
+  "zone": "东南近海",
+  "desc": "满载外邦货物的海船在深水处等潮换驳。",
+  "note": "",
+  "worldId": "loc_fj_04_076",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    971.52,
+    303.65
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6084.16,
+     2117.2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea5",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     885.74,
+     292.6
+    ]
+   ]
+  },
+  "name": "地脉铜井",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "西部矿带",
+  "desc": "废井深处的孔雀铜脉仍在生长。",
+  "note": "",
+  "worldId": "loc_fj_04_049",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    885.74,
+    292.6
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5397.92,
+     2028.8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea7",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1009.35,
+     257.55
+    ]
+   ]
+  },
+  "name": "雪口淘金滩（废弃）",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "山麓水口",
+  "desc": "融雪季过后，山涧积下灵砂与细金。",
+  "note": "",
+  "worldId": "loc_fj_04_054",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1009.35,
+    257.55
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6386.8,
+     1748.4
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea8",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     969.37,
+     266.7
+    ]
+   ]
+  },
+  "name": "赭石窑场",
+  "type": "物产",
+  "state": "构想",
+  "zone": "西部山脚",
+  "desc": "附近矿料在此初炼成锭，再装车南下。",
+  "note": "",
+  "worldId": "loc_fj_04_089",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    969.37,
+    266.7
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6066.96,
+     1821.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea13",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     991.22,
+     175.99
+    ]
+   ]
+  },
+  "name": "磨骨荒滩",
+  "type": "物产",
+  "state": "构想",
+  "zone": "北海岸",
+  "desc": "猎户用海风晾皮，在滩上剥取海兽骨油。",
+  "note": "",
+  "worldId": "loc_fj_04_085",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    991.22,
+    175.99
+   ],
+   "landRegion": null,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6241.76,
+     1095.92
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea14",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     917.11,
+     277.07
+    ]
+   ]
+  },
+  "name": "万年松海",
+  "type": "物产",
+  "state": "构想",
+  "zone": "西北林地",
+  "desc": "连绵针叶林里聚有灵木和古树脂。",
+  "note": "",
+  "worldId": "loc_fj_04_086",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    917.11,
+    277.07
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5648.88,
+     1904.56
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea19",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1029.38,
+     237.19
+    ]
+   ]
+  },
+  "name": "腐光沼",
+  "type": "水域",
+  "state": "构想",
+  "zone": "西北湿地",
+  "desc": "沼气入夜发蓝，毒蛙和食虫草在水面争食。",
+  "note": "",
+  "worldId": "loc_fj_04_074",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1029.38,
+    237.19
+   ],
+   "landRegion": null,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6547.04,
+     1585.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea21",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     858.75,
+     322.14
+    ]
+   ]
+  },
+  "name": "雪魈回声谷",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "雪山外围",
+  "desc": "雪魈会模仿遇难者最后的呼救。",
+  "note": "",
+  "worldId": "loc_fj_04_095",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    858.75,
+    322.14
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5182,
+     2265.12
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea22",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     953.31,
+     143.02
+    ]
+   ]
+  },
+  "name": "极昼原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "最北冻原",
+  "desc": "极长的白昼和黑夜交替，苔藓沿石缝开花。",
+  "note": "",
+  "worldId": "loc_fj_04_040",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    953.31,
+    143.02
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5938.48,
+     832.16
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea23",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     961.49,
+     158.26
+    ]
+   ]
+  },
+  "name": "巨兽墓场",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "最北冻原",
+  "desc": "远古巨兽的肋骨在雪里排列成巨拱。",
+  "note": "",
+  "worldId": "loc_fj_04_030",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    961.49,
+    158.26
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6003.92,
+     954.08
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea24",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1021.7,
+     191.11
+    ]
+   ]
+  },
+  "name": "冰封古船",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "北部冰原",
+  "desc": "一艘海船冻结在远离海岸的冰层中。",
+  "note": "",
+  "worldId": "loc_fj_04_023",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1021.7,
+    191.11
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6485.6,
+     1216.88
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea25",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1067.01,
+     203
+    ]
+   ]
+  },
+  "name": "北辰陨坑",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "北部荒原",
+  "desc": "天外陨铁扰乱罗盘，飞剑在此偏航。",
+  "note": "",
+  "worldId": "loc_fj_04_048",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1067.01,
+    203
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6848.08,
+     1312
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea27",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     994.03,
+     133.56
+    ]
+   ]
+  },
+  "name": "天光之门",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "极北海岬",
+  "desc": "极光倒映冰面时，空中天宫露出一线门扉。",
+  "note": "",
+  "worldId": "loc_fj_04_008",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    994.03,
+    133.56
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6264.24,
+     756.48
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea29",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     848.43,
+     239.14
+    ]
+   ]
+  },
+  "name": "天柱峰",
+  "type": "山川",
+  "state": "构想",
+  "zone": "西部雪山",
+  "desc": "诸峰之巅，云上常见罡风与雷云。",
+  "note": "",
+  "worldId": "loc_fj_04_044",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    848.43,
+    239.14
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5099.44,
+     1601.12
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea30",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     858.86,
+     253.19
+    ]
+   ]
+  },
+  "name": "千年冰壁",
+  "type": "山川",
+  "state": "构想",
+  "zone": "雪山深处",
+  "desc": "冰层中冻结着不同年代的人与妖兽。",
+  "note": "",
+  "worldId": "loc_fj_04_042",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    858.86,
+    253.19
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5182.88,
+     1713.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea31",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1032.27,
+     343.85
+    ]
+   ]
+  },
+  "name": "风刀峡",
+  "type": "山川",
+  "state": "构想",
+  "zone": "西部雪岭",
+  "desc": "罡风在崖上刻出千万道切口。",
+  "note": "这个原本设定可能在雪山边上，我给它挪到海边了，就是那种海峡的感觉。",
+  "worldId": "loc_fj_04_039",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1032.27,
+    343.85
+   ],
+   "landRegion": 5,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6570.16,
+     2438.8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea33",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     863.45,
+     301.34
+    ]
+   ]
+  },
+  "name": "云海孤庵",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "山中云台",
+  "desc": "隐居散修在云海之上结庵，庵前有一块空棋盘。",
+  "note": "",
+  "worldId": "loc_fj_04_069",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    863.45,
+    301.34
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5219.6,
+     2098.72
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea35",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     916.93,
+     232.94
+    ]
+   ]
+  },
+  "name": "裂冰瀑",
+  "type": "山川",
+  "state": "构想",
+  "zone": "雪水出口",
+  "desc": "雪水入河处，极为壮观；也是重要的货物运输枢纽",
+  "note": "",
+  "worldId": "loc_fj_04_041",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    916.93,
+    232.94
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5647.44,
+     1551.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea37",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     891.57,
+     227.38
+    ]
+   ]
+  },
+  "name": "千灯古道",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "西行洞群",
+  "desc": "已经废弃，充满危险。可以看到内部有大量已经熄灭的油灯，此处是废弃洞穴通道的出入口。",
+  "note": "",
+  "worldId": "loc_fj_04_058",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    891.57,
+    227.38
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5444.56,
+     1507.04
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea38",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     853.94,
+     276.93
+    ]
+   ]
+  },
+  "name": "地底驿镇",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "西行洞群",
+  "desc": "钟乳石大厅里有常住的洞师和地下集市。",
+  "note": "",
+  "worldId": "loc_fj_04_060",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    853.94,
+    276.93
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5143.52,
+     1903.44
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea40",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     922.99,
+     214.23
+    ]
+   ]
+  },
+  "name": "悬棺峡",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "西行洞群",
+  "desc": "岩壁上布满不知来历的悬棺。",
+  "note": "",
+  "worldId": "loc_fj_04_034",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    922.99,
+    214.23
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5695.92,
+     1401.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea42",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     905.01,
+     249.47
+    ]
+   ]
+  },
+  "name": "百里暗河",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "西行洞群",
+  "desc": "暗河可快速穿山，汛期会改换岔道。",
+  "note": "",
+  "worldId": "loc_fj_04_055",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    905.01,
+    249.47
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5552.08,
+     1683.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea49",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     878.88,
+     276.21
+    ]
+   ]
+  },
+  "name": "深渊裂口",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "洞群最深处",
+  "desc": "现有地图在一条垂直裂口前中断。",
+  "note": "",
+  "worldId": "loc_fj_04_059",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    878.88,
+    276.21
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5343.04,
+     1897.68
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea50",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     990.95,
+     224.5
+    ]
+   ]
+  },
+  "name": "万剑荒冢",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "中央荒原",
+  "desc": "风沙下遍布旧战遗剑，偶有剑气冲天。",
+  "note": "",
+  "worldId": "loc_fj_04_033",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    990.95,
+    224.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6239.6,
+     1484
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea51",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     998.13,
+     208.01
+    ]
+   ]
+  },
+  "name": "逐水部落",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "中部草场",
+  "desc": "牧帐随水草迁徙，下一季未必还在此地。",
+  "note": "",
+  "worldId": "loc_fj_04_070",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    998.13,
+    208.01
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6297.04,
+     1352.08
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea52",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     949.53,
+     233.48
+    ]
+   ]
+  },
+  "name": "鸣沙丘",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "中部旱地",
+  "desc": "风吹沙丘，地下会传来金铁交鸣。",
+  "note": "",
+  "worldId": "loc_fj_04_051",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    949.53,
+    233.48
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5908.24,
+     1555.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea53",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     882.1,
+     261.57
+    ]
+   ]
+  },
+  "name": "百里石林",
+  "type": "山川",
+  "state": "构想",
+  "zone": "中部荒原",
+  "desc": "风蚀石柱形成错综复杂的天然迷宫。",
+  "note": "",
+  "worldId": "loc_fj_04_037",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    882.1,
+    261.57
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5368.8,
+     1780.56
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea55",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     979.02,
+     235.45
+    ]
+   ]
+  },
+  "name": "废弃王都",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "干涸河谷",
+  "desc": "水路改道后被风沙吞没的旧都。",
+  "note": "",
+  "worldId": "loc_fj_04_024",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    979.02,
+    235.45
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6144.16,
+     1571.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea56",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     932.98,
+     217.73
+    ]
+   ]
+  },
+  "name": "无面城",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "废都附近",
+  "desc": "繁华街市里人人面孔模糊。",
+  "note": "",
+  "worldId": "loc_fj_04_009",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    932.98,
+    217.73
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5775.84,
+     1429.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea60",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     924.81,
+     362.02
+    ]
+   ]
+  },
+  "name": "剑隼危巢",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "荒原断崖",
+  "desc": "剑隼会把发亮的金属带回险巢。",
+  "note": "",
+  "worldId": "loc_fj_04_092",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    924.81,
+    362.02
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5710.48,
+     2584.16
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea61",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1073.84,
+     228.22
+    ]
+   ]
+  },
+  "name": "红叶岭",
+  "type": "物产",
+  "state": "构想",
+  "zone": "东部丘陵",
+  "desc": "秋季满山红叶，灵药藏在落叶之下。",
+  "note": "",
+  "worldId": "loc_fj_04_083",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1073.84,
+    228.22
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6902.72,
+     1513.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea63",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1016.29,
+     232.27
+    ]
+   ]
+  },
+  "name": "古烽燧群",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "东境山脊",
+  "desc": "旧边关的烽燧彼此相望。",
+  "note": "",
+  "worldId": "loc_fj_04_025",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1016.29,
+    232.27
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6442.32,
+     1546.16
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea64",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     930.46,
+     324.01
+    ]
+   ]
+  },
+  "name": "猎龙坡",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "东部丘陵",
+  "desc": "山坡上留有巨爪印和破碎鳞片。",
+  "note": "",
+  "worldId": "loc_fj_04_031",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    930.46,
+    324.01
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5755.68,
+     2280.08
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea65",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     964.94,
+     294.26
+    ]
+   ]
+  },
+  "name": "黑市",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "",
+  "desc": "船舶停靠，交易即走，难以追查",
+  "note": "",
+  "worldId": "loc_fj_04_062",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    964.94,
+    294.26
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6031.52,
+     2042.08
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea66",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     911.2,
+     176.47
+    ]
+   ]
+  },
+  "name": "雾中庄园",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "东境林间",
+  "desc": "没落的修仙家族仍在照料一座荒庄。",
+  "note": "",
+  "worldId": "loc_fj_04_021",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    911.2,
+    176.47
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5601.6,
+     1099.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea67",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     947.3,
+     253.86
+    ]
+   ]
+  },
+  "name": "金穗平原",
+  "type": "物产",
+  "state": "构想",
+  "zone": "南部灌区",
+  "desc": "粮田依赖引水，收成关系到北方过冬。",
+  "note": "",
+  "worldId": "loc_fj_04_084",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    947.3,
+    253.86
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5890.4,
+     1718.88
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea68",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     984.72,
+     201.72
+    ]
+   ]
+  },
+  "name": "赤土牧场",
+  "type": "物产",
+  "state": "构想",
+  "zone": "南部草原",
+  "desc": "这里培育能长途驮运矿石的牲畜。",
+  "note": "",
+  "worldId": "loc_fj_04_081",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    984.72,
+    201.72
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6189.76,
+     1301.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea72",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     908.05,
+     315.72
+    ]
+   ]
+  },
+  "name": "龙骨海滩",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "东南海岸",
+  "desc": "海潮常将巨大兽骨冲上海滩。",
+  "note": "",
+  "worldId": "loc_fj_04_032",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    908.05,
+    315.72
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5576.4,
+     2213.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea73",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     880.63,
+     320.01
+    ]
+   ]
+  },
+  "name": "潮汐石窟",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "南岸礁崖",
+  "desc": "退潮时才露出入口的海蚀洞。",
+  "note": "",
+  "worldId": "loc_fj_04_057",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    880.63,
+    320.01
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5357.04,
+     2248.08
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea75",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1016.41,
+     297.5
+    ]
+   ]
+  },
+  "name": "归帆灯塔",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "南端海角",
+  "desc": "旧灯塔下压着更古老的祭海台。",
+  "note": "",
+  "worldId": "loc_fj_04_027",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1016.41,
+    297.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6443.28,
+     2068
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea76",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     987.5,
+     304.25
+    ]
+   ]
+  },
+  "name": "寄舟蟹滩",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "内海浅滩",
+  "desc": "寄舟蟹以废船作壳，船身会在夜里移动。",
+  "note": "",
+  "worldId": "loc_fj_04_091",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    987.5,
+    304.25
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6212,
+     2122
+    ]
+   ]
+  }
+ },
+ {
+  "id": "idea79",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     914.39,
+     224.4
+    ]
+   ]
+  },
+  "name": "云汤泉",
+  "type": "水域",
+  "state": "构想",
+  "zone": "雪山山腰",
+  "desc": "石壁背风处有一眼温泉，可远眺雪峰。",
+  "note": "",
+  "worldId": "loc_fj_04_078",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    914.39,
+    224.4
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5627.12,
+     1483.2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-S43",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     914.32,
+     300.28
+    ]
+   ]
+  },
+  "name": "十蜕龙窟",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "平地·驭兽",
+  "desc": "一片硕大蛇蜕悬在草尖，钻入后是同一条小蛇十次蜕皮留下的十座巢。",
+  "note": "",
+  "worldId": "loc_fj_04_007",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    914.32,
+    300.28
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5626.56,
+     2090.24
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-N07",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1020.56,
+     321.19
+    ]
+   ]
+  },
+  "name": "白骨风帆",
+  "type": "山川",
+  "state": "构想",
+  "zone": "平地·风口",
+  "desc": "一簇簇天然薄石斜插土中，远看如无数白帆正迎风而行。",
+  "note": "",
+  "worldId": "loc_fj_04_036",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1020.56,
+    321.19
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6476.48,
+     2257.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-N12",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     952.9,
+     305.18
+    ]
+   ]
+  },
+  "name": "月轮土丘",
+  "type": "山川",
+  "state": "构想",
+  "zone": "平地·荒原",
+  "desc": "成百座矮土丘呈新月形，阴影随日光合成大小不同的环。",
+  "note": "",
+  "worldId": "loc_fj_04_046",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    952.9,
+    305.18
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5935.2,
+     2129.44
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-N20",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     914.73,
+     336.33
+    ]
+   ]
+  },
+  "name": "百鸟落日滩",
+  "type": "水域",
+  "state": "构想",
+  "zone": "平地·河滩",
+  "desc": "暮色降临时，归巢鸟群如黑绸般在开阔水滩上盘旋。",
+  "note": "",
+  "worldId": "loc_fj_04_072",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    914.73,
+    336.33
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5629.84,
+     2378.64
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-N21",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     961.2,
+     354.1
+    ]
+   ]
+  },
+  "name": "水上古榆",
+  "type": "水域",
+  "state": "构想",
+  "zone": "平地·浅泽",
+  "desc": "积水淹过整片老榆林，粗根又在水面上结成能行人的木网。",
+  "note": "",
+  "worldId": "loc_fj_04_077",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    961.2,
+    354.1
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6001.6,
+     2520.8
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-N24",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     977.89,
+     332.12
+    ]
+   ]
+  },
+  "name": "花火潮",
+  "type": "水域",
+  "state": "构想",
+  "zone": "南部海湾",
+  "desc": "初夏无风夜，鱼群划开海面，荧光在身后留下一朵朵绽放的蓝花。",
+  "note": "",
+  "worldId": "loc_fj_04_075",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    977.89,
+    332.12
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6135.12,
+     2344.96
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-M01",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     903.4,
+     280.46
+    ]
+   ]
+  },
+  "name": "黑砂磁原",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "平地·西部",
+  "desc": "荒地上细黑砂会顺着铁器爬升，矿户用牵马拖过的磁板收砂。",
+  "note": "",
+  "worldId": "loc_fj_04_050",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    903.4,
+    280.46
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5539.2,
+     1931.68
+    ]
+   ]
+  }
+ },
+ {
+  "id": "plain05-M04",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1036.99,
+     220
+    ]
+   ]
+  },
+  "name": "星屑银脉",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "平地·西部",
+  "desc": "暗色硬土里散着发亮银屑，夜间才看得出细碎矿线的走向。",
+  "note": "",
+  "worldId": "loc_fj_04_053",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1036.99,
+    220
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6607.92,
+     1448
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-fort",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1104.11,
+     258.89
+    ]
+   ],
+   "radiusG": 15
+  },
+  "name": "试风垒",
+  "type": "城市",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "林间三重土垒逐层升高。下垒屯粮，中垒住军户，上垒架满辨风的竹哨。天玄弟子在上头听风，山下军士听的是开饭那一声铜锣。",
+  "note": "",
+  "worldId": "loc_fj_04_002",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1104.11,
+    258.89
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7144.88,
+     1759.12
+    ]
+   ],
+   "radiusPixels": 120
+  }
+ },
+ {
+  "id": "strait-skiff",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1120.53,
+     293.28
+    ]
+   ],
+   "radiusG": 9
+  },
+  "name": "剪浪汀",
+  "type": "港口",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "剑舟和运粮的扁船藏在崖脚两道石缝里。退潮时铺木轨入水，船上没有高桅，过海时只用短桨。",
+  "note": "",
+  "worldId": "loc_fj_04_003",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1120.53,
+    293.28
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7276.24,
+     2034.24
+    ]
+   ],
+   "radiusPixels": 72
+  }
+ },
+ {
+  "id": "strait-sword",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1138.21,
+     256.36
+    ]
+   ],
+   "radiusG": 8
+  },
+  "name": "天玄剑台",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "天玄剑宗的东岬别院。朝东的一排剑鞘全钉在石上，海雾里若有硬甲破水，最先鸣响的那一柄便指着来处。",
+  "note": "",
+  "worldId": "loc_fj_04_019",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1138.21,
+    256.36
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7417.68,
+     1738.88
+    ]
+   ],
+   "radiusPixels": 64
+  }
+ },
+ {
+  "id": "strait-yards",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1071.58,
+     263.94
+    ]
+   ],
+   "radiusG": 5
+  },
+  "name": "桦背船寮",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "造船匠把湿桦皮一层层裹上浅船肋骨，冬天连房顶也覆着反扣的旧船。近来都改做能装两副担架的窄舟。",
+  "note": "",
+  "worldId": "loc_fj_04_016",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1071.58,
+    263.94
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6884.64,
+     1799.52
+    ]
+   ],
+   "radiusPixels": 40
+  }
+ },
+ {
+  "id": "strait-sap",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1117.37,
+     229.23
+    ]
+   ]
+  },
+  "name": "雪脂松",
+  "type": "物产",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "海风把松脂吹成了白鳞，军户刮下封船缝。东岸捡来的残盾背面也抹着同样的松脂。",
+  "note": "",
+  "worldId": "loc_fj_04_087",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1117.37,
+    229.23
+   ],
+   "landRegion": 6,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     7250.96,
+     1521.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-lamp",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1108.53,
+     306.54
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "瘖火堠",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "旧烽燧的灶口全朝向山里。封峡后炉膛封了土，墙缝仍夹着渔户相约认船的半边木鱼。",
+  "note": "",
+  "worldId": "loc_fj_04_035",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1108.53,
+    306.54
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7180.24,
+     2140.32
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "strait-elk",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1079.79,
+     284.45
+    ]
+   ]
+  },
+  "name": "悬蹄麂",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "蹄心能吸住潮湿的峭壁。兽群从崖面走过，背上的盐霜落进海里，宛如一道白帘。",
+  "note": "",
+  "worldId": "loc_fj_04_096",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1079.79,
+    284.45
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6950.32,
+     1963.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-bell",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1144.21,
+     237.12
+    ]
+   ]
+  },
+  "name": "潮聋窟",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "06 北辰 · 东陵军前",
+  "desc": "洞里听不见海浪，贴着深处的石壁却能听见矿锤声。守窟人拿一串陶片数对岸一夜换过几拨矿工。",
+  "note": "",
+  "worldId": "loc_fj_04_056",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1144.21,
+    237.12
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7465.68,
+     1584.96
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-supply",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1049,
+     239.1
+    ],
+    [
+     1061.79,
+     243.74
+    ],
+    [
+     1072.84,
+     247.53
+    ],
+    [
+     1081.37,
+     254.16
+    ],
+    [
+     1093.37,
+     254.79
+    ],
+    [
+     1104.11,
+     258.89
+    ]
+   ]
+  },
+  "flow": "forward",
+  "name": "东陵军道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "06/05 北辰 · 东陵至军垒",
+  "desc": "军粮和成捆的剑匣从东陵城出东门，穿过山坳运抵试风垒。遇到大雾，车夫循松树上斜削的白痕找路。",
+  "note": "",
+  "worldId": "route_fj_04_006",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1076.55,
+    249
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6704,
+     1600.8
+    ],
+    [
+     6806.32,
+     1637.92
+    ],
+    [
+     6894.72,
+     1668.24
+    ],
+    [
+     6962.96,
+     1721.28
+    ],
+    [
+     7058.96,
+     1726.32
+    ],
+    [
+     7144.88,
+     1759.12
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-fortroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1104.11,
+     258.89
+    ],
+    [
+     1102.21,
+     265.52
+    ],
+    [
+     1108.21,
+     277.51
+    ],
+    [
+     1115.47,
+     281.92
+    ],
+    [
+     1120.53,
+     293.28
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "下汀道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "06 北辰 · 海防",
+  "desc": "军垒沿林坡向下通剪浪汀。粮车从高处下来时用铁链绊住后轮，回城则捎上伤兵。",
+  "note": "",
+  "worldId": "route_fj_04_017",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1111.37,
+    276.08
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7144.88,
+     1759.12
+    ],
+    [
+     7129.68,
+     1812.16
+    ],
+    [
+     7177.68,
+     1908.08
+    ],
+    [
+     7235.76,
+     1943.36
+    ],
+    [
+     7276.24,
+     2034.24
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-blade",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1104.11,
+     258.89
+    ],
+    [
+     1117.68,
+     255.42
+    ],
+    [
+     1125.58,
+     259.2
+    ],
+    [
+     1138.21,
+     256.36
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "崖头栈",
+  "type": "商路",
+  "state": "构想",
+  "zone": "06 北辰 · 剑台",
+  "desc": "军使带着半面船令上崖，向天玄剑台换另一半。两令合缝，汀里的军舟才许下水。",
+  "note": "",
+  "worldId": "route_fj_04_019",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1121.16,
+    257.31
+   ],
+   "landRegion": 6,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7144.88,
+     1759.12
+    ],
+    [
+     7253.44,
+     1731.36
+    ],
+    [
+     7316.64,
+     1761.6
+    ],
+    [
+     7417.68,
+     1738.88
+    ]
+   ]
+  }
+ },
+ {
+  "id": "strait-sally",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1120.53,
+     293.28
+    ],
+    [
+     1131.26,
+     296.44
+    ],
+    [
+     1140.11,
+     295.81
+    ],
+    [
+     1145.16,
+     292.34
+    ],
+    [
+     1153.05,
+     290.13
+    ],
+    [
+     1159.68,
+     292.97
+    ]
+   ]
+  },
+  "flow": "forward",
+  "name": "暗潮夜渡",
+  "type": "水域",
+  "state": "构想",
+  "zone": "06/19 封峡 · 军舟",
+  "desc": "落潮后才显出一段避开沉桩的水道。剪浪汀的小舟每回只能送数日口粮上东岸，错过潮头便得弃船。常年禁绝民船与商货。",
+  "note": "",
+  "worldId": "route_fj_00_001",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1140.11,
+    293.28
+   ],
+   "landRegion": null,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     7276.24,
+     2034.24
+    ],
+    [
+     7362.08,
+     2059.52
+    ],
+    [
+     7432.88,
+     2054.48
+    ],
+    [
+     7473.28,
+     2026.72
+    ],
+    [
+     7536.4,
+     2009.04
+    ],
+    [
+     7589.44,
+     2031.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "guanghan-straitferry",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1003,
+     349.4
+    ],
+    [
+     1007.23,
+     356.75
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "北辰霜峡渡",
+  "type": "水域",
+  "state": "构想",
+  "zone": "15/05 西北 · 跨峡官渡",
+  "desc": "横跨十五区西北窄峡的常年官渡，直连零五区北辰千帆港与北峡霜渡；冬结薄冰可乘冰橇，夏秋以破冰轻舟往返。",
+  "note": "",
+  "worldId": "route_fj_00_003",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1005.12,
+    353.08
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6336,
+     2483.2
+    ],
+    [
+     6369.84,
+     2542
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-crowport",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     874,
+     178
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "寒鸦渔村",
+  "type": "港口",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "松津城以北避风石湾里的寒海渔村与猎船避港，终年黑羽寒鸦栖满晒鱼架，北洋捕鲸船与极北采苔舟多在此补给淡水和松柴。",
+  "note": "",
+  "worldId": "loc_fj_04_006",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    874,
+    178
+   ],
+   "landRegion": 5,
+   "tile": "8-6-1",
+   "originalPixels": [
+    [
+     5304,
+     1112
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "beichen-westcamp",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     886,
+     188
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "西林雪猎营",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "松津城与雾中庄园之间林缘木栅猎营，北辰猎户入冬前在此集结换领剑宗印发的御寒火符与捕兽铁网。",
+  "note": "",
+  "worldId": "loc_fj_04_068",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    886,
+    188
+   ],
+   "landRegion": 5,
+   "tile": "8-6-1",
+   "originalPixels": [
+    [
+     5400,
+     1192
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-icetundra",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     922,
+     146
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "冰隙苔原",
+  "type": "物产",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "极昼原西侧遍布霜裂岩缝的高寒苔原，极昼期间石缝间盛开青白冰心苔与雪绒草，是北辰炼制辟寒丹与疗伤散的上等灵材。",
+  "note": "",
+  "worldId": "loc_fj_04_080",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    922,
+    146
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5688,
+     856
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-bearden",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     906,
+     160
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "白熊冰窟",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "雪林北缘背风冻坡下连片天然冰洞，盘踞皮厚力大的雪原白熊与寒牙冰狼，毛皮与冰系妖丹是松津城最抢手的猎货。",
+  "note": "",
+  "worldId": "loc_fj_04_090",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    906,
+    160
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5560,
+     968
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-bonepost",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     974,
+     164
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "冻骨栈驿",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "扼守巨兽墓场与磨骨荒滩交汇处的原木大栈驿，院墙直接以风化巨兽肋骨加固，供北境猎队烘干皮毛、称重妖丹与躲避白毛风。",
+  "note": "",
+  "worldId": "loc_fj_04_013",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    974,
+    164
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     6104,
+     1000
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "beichen-frostcape",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     932,
+     134
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "霜潮礁岬",
+  "type": "山川",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "极昼原西北伸入北海的玄岩寒岬，北海终年不结海冰，唯有黑礁挂满霜挂，极光降临时整道礁岬如缀满寒星。",
+  "note": "",
+  "worldId": "loc_fj_04_043",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    932,
+    134
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5768,
+     760
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-northcove",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1044,
+     194
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "北海冻岩湾",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 极北 · 极昼冻原与雪林猎场",
+  "desc": "冰封古船与北辰陨坑之间的弧形寒岩海湾，岸边暗礁如林，偶见随洋流漂来的远古寒木与北洋玄贝。",
+  "note": "",
+  "worldId": "loc_fj_04_073",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1044,
+    194
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6664,
+     1240
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-meteorforge",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1068,
+     214
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "陨铁铸坊",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 东北 · 陨坑铸坊与红叶边岭",
+  "desc": "紧邻北辰陨坑南缘、由天玄剑宗外门长老派驻监管的粗锻大坊。矿工将坑内掘出的天外陨铁与星屑银砂在此初炼成剑胚，再经东陵城分运宗门与前线。",
+  "note": "",
+  "worldId": "loc_fj_04_022",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1068,
+    214
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6856,
+     1400
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "beichen-staralkali",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1084,
+     196
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "坠星碱池",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 东北 · 陨坑铸坊与红叶边岭",
+  "desc": "北辰陨坑以东低洼处积成的淡银色强碱湖，湖畔结满星屑般细碎盐晶，飞鸟不敢饮用，却能用来淬洗带有陨铁杂气的剑胚。",
+  "note": "",
+  "worldId": "loc_fj_04_079",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1084,
+    196
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6984,
+     1256
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-seabeacon",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1105,
+     203
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "观海烽台",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "05 东北 · 陨坑铸坊与红叶边岭",
+  "desc": "北辰最东北海岬顶端的旧朝双层石砌望海烽台，晴日可远眺东洋来船与 06 东岬北崖烽烟，如今仍有东陵边军轮值瞭望。",
+  "note": "",
+  "worldId": "loc_fj_04_026",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1105,
+    203
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     7152,
+     1312
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-maplevalley",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1084,
+     218
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "丹枫药谷",
+  "type": "物产",
+  "state": "构想",
+  "zone": "05 东北 · 陨坑铸坊与红叶边岭",
+  "desc": "红叶岭北坡背风暖谷，深秋枫叶红透山坳，枯叶下滋生赤枫灵参与朱果，是东陵城采药人与散修秋日必赴之地。",
+  "note": "",
+  "worldId": "loc_fj_04_082",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1084,
+    218
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6984,
+     1432
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-reedford",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1025,
+     246
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "枯芦渡口",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 东北 · 陨坑铸坊与红叶边岭",
+  "desc": "腐光沼西缘地势干爽的石堤渡口与车马小集，东陵望海官道由此贴沼南绕，商旅常在此雇请熟悉沼雾的向导。",
+  "note": "",
+  "worldId": "loc_fj_04_065",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1025,
+    246
+   ],
+   "landRegion": 5,
+   "tile": "8-8-2",
+   "originalPixels": [
+    [
+     6512,
+     1656
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-swordtown",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     914,
+     238
+    ]
+   ],
+   "radiusG": 5
+  },
+  "name": "剑麓迎仙镇",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 西岭 · 剑麓迎仙与试剑崖",
+  "desc": "倚靠天玄剑宗万丈索道下站与裂冰瀑水口兴起的繁华山脚大镇。剑宗严禁凡人擅登雪峰，各国使节、试剑散修与北辰税赋车马皆在此云集候令，满街皆是剑铺、茶楼与矿行。",
+  "note": "",
+  "worldId": "loc_fj_04_017",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    914,
+    238
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5624,
+     1592
+    ]
+   ],
+   "radiusPixels": 40
+  }
+ },
+ {
+  "id": "beichen-quenchpool",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     892,
+     236
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "淬剑冷泉",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 西岭 · 剑麓迎仙与试剑崖",
+  "desc": "天玄剑宗西南山坳中终年冒着白气的冰冽寒潭，泉底沉有千年玄冰砂，剑宗外门弟子铸成新剑后必来此处淬锋三日。",
+  "note": "",
+  "worldId": "loc_fj_04_047",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    892,
+    236
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5448,
+     1576
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-brokensword",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     872,
+     248
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "断剑崖",
+  "type": "山川",
+  "state": "构想",
+  "zone": "05 西岭 · 剑麓迎仙与试剑崖",
+  "desc": "天柱峰与百里石林之间的陡峭青黑剑脊，崖壁密密麻麻斜插数百柄历代试剑折断的残剑，大风过境时满崖金铁清鸣。",
+  "note": "",
+  "worldId": "loc_fj_04_038",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    872,
+    248
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5288,
+     1672
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-redpost",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     956,
+     198
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "赤土驿堡",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 西岭 · 剑麓迎仙与试剑崖",
+  "desc": "矗立在赤土牧场西缘缓坡上的夯土大驿堡，北控雾中庄园猎道、东接逐水部落草场，院内圈满健壮的拉矿耐寒挽马。",
+  "note": "",
+  "worldId": "loc_fj_04_010",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    956,
+    198
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5960,
+     1272
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "beichen-sluicegate",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     935,
+     244
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "泠川水闸",
+  "type": "其他",
+  "state": "构想",
+  "zone": "05 中腹 · 泠川粮仓与古战荒原",
+  "desc": "天玄剑宗工部督造的巨石分水大闸，横跨泠川中游，春汛时分引雪水入万亩金穗渠网，秋旱时闭闸蓄水以保望海京河运。",
+  "note": "",
+  "worldId": "loc_fj_04_097",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    935,
+    244
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5792,
+     1640
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-granarytown",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     953,
+     266
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "稻香官仓",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 中腹 · 泠川粮仓与古战荒原",
+  "desc": "金穗平原腹地连片青砖高墙官仓重镇，屯聚全北辰过冬军粮、宗门税米与东陵前线军饷，秋收时运粮大车昼夜不绝。",
+  "note": "",
+  "worldId": "loc_fj_04_011",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    953,
+    266
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5936,
+     1816
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "beichen-resinmill",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     928,
+     266
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "松脂采坊",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 中腹 · 泠川粮仓与古战荒原",
+  "desc": "万年松海东缘林间木屋聚落，林户割取万年古松灵脂熬制防潮松漆与剑鞘良木，同时向南接驳石门关矿车。",
+  "note": "",
+  "worldId": "loc_fj_04_067",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    928,
+    266
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5736,
+     1816
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "beichen-oldwharf",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     964,
+     236
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "旧河沙埠",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "05 中腹 · 泠川粮仓与古战荒原",
+  "desc": "干涸古河道中段半埋于风沙下的旧朝青石大码头，石阶上系舟铁环犹存，见证百年前河水改道前王都舳舻千里的盛景。",
+  "note": "",
+  "worldId": "loc_fj_04_029",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    964,
+    236
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6024,
+     1576
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-tombvillage",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     998,
+     238
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "剑冢守墓村",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 中腹 · 泠川粮仓与古战荒原",
+  "desc": "世代受天玄剑宗雇请、散居万剑荒冢东南外围的石砌小村。村民不通高深剑法，却熟稔收殓逸散剑煞与辨认古剑铭文的土法。",
+  "note": "",
+  "worldId": "loc_fj_04_064",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    998,
+    238
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6296,
+     1592
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-saltfields",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     990,
+     286
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "盐风晒场",
+  "type": "物产",
+  "state": "构想",
+  "zone": "05 东南 · 归帆盐湾与风刀岬",
+  "desc": "望海京南郊湾畔一望无际的阶梯古盐池，借内海干爽海风晒出雪白细腻的雪花灵盐，既供北辰全境食用，也大批装船远销。",
+  "note": "",
+  "worldId": "loc_fj_04_088",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    990,
+    286
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6232,
+     1976
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-guifantown",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1005,
+     297
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "归帆渔镇",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 东南 · 归帆盐湾与风刀岬",
+  "desc": "依托归帆灯塔背风澳湾建起的繁盛补给渔镇，过往望海京与千帆港的商船常在此避风、修补风帆并交易新鲜海货。",
+  "note": "",
+  "worldId": "loc_fj_04_014",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1005,
+    297
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6352,
+     2064
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "beichen-sailbay",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1006,
+     320
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "白帆礁湾",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 东南 · 归帆盐湾与风刀岬",
+  "desc": "白骨风帆北侧多礁暗湾，退潮时浅水石帆倒影与云影交叠，水手常在晨雾中望见宛如古船舰队入港的海市蜃楼。",
+  "note": "",
+  "worldId": "loc_fj_04_071",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1006,
+    320
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6360,
+     2248
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "beichen-tideplatform",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1018,
+     337
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "听潮剑坪",
+  "type": "山川",
+  "state": "构想",
+  "zone": "05 东南 · 归帆盐湾与风刀岬",
+  "desc": "风刀峡西侧临海天然平阔巨岩，海风挟潮声扑面如刀，不少天玄剑宗弟子与游历剑客爱来此借罡风锤炼剑意。",
+  "note": "",
+  "worldId": "loc_fj_04_045",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1018,
+    337
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6456,
+     2384
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-sparkferry",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     984,
+     338
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "花火渔渡",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 东南 · 归帆盐湾与风刀岬",
+  "desc": "花火潮南岸红灯满堤的渔家小渡，渔民入夜驾小舟采捞能散发流光的花火灵贝，每逢海灯节漫湾灯火与潮光连成一片。",
+  "note": "",
+  "worldId": "loc_fj_04_063",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    984,
+    338
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6184,
+     2392
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "beichen-dragonmarket",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     918,
+     315
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "龙骨盐市",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 西南 · 龙骨转运与潮泽水寨",
+  "desc": "龙骨海滩东侧高坡上的热闹集市，专门收售潮水冲上来的巨兽骨材、海盐与自石门关南运合浦城的矿锭。",
+  "note": "",
+  "worldId": "loc_fj_04_066",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    918,
+    315
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5656,
+     2208
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "beichen-cranemarsh",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     932,
+     344
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "芦洲鹤泽",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "05 西南 · 龙骨转运与潮泽水寨",
+  "desc": "合浦城与百鸟落日滩之间的广袤浅水苇荡，秋冬季节万千寒水灵鹤与白鹭栖息其间，苇丛深处隐有水系妖兽出没。",
+  "note": "",
+  "worldId": "loc_fj_04_093",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    932,
+    344
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5768,
+     2440
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "beichen-elmvillage",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     958,
+     349
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "古榆水寨",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "05 西南 · 龙骨转运与潮泽水寨",
+  "desc": "顺着水上古榆盘结如网的粗根架起的高脚木屋渔寨，潮涨不淹、潮落可行，是西南泽民捕鱼织网与眺望南峡渡船的家园。",
+  "note": "",
+  "worldId": "loc_fj_04_061",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    958,
+    349
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5976,
+     2480
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "beichen-polartundra",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     900,
+     128
+    ],
+    [
+     978,
+     122
+    ],
+    [
+     1016,
+     134
+    ],
+    [
+     998,
+     168
+    ],
+    [
+     946,
+     170
+    ],
+    [
+     886,
+     166
+    ],
+    [
+     880,
+     146
+    ]
+   ],
+   "locked": true
+  },
+  "name": "极昼寒原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "05 极北 · 极昼寒原",
+  "desc": "北辰最北端的极昼极夜高寒冻土带，涵括极昼原、冰隙苔原、巨兽墓场、霜潮礁岬与天光之门，终年覆雪而北海不冻。",
+  "note": "",
+  "worldId": "area_fj_04_003",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    948,
+    146
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5512,
+     712
+    ],
+    [
+     6136,
+     664
+    ],
+    [
+     6440,
+     760
+    ],
+    [
+     6296,
+     1032
+    ],
+    [
+     5880,
+     1048
+    ],
+    [
+     5400,
+     1016
+    ],
+    [
+     5352,
+     856
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-northforest",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     864,
+     172
+    ],
+    [
+     930,
+     162
+    ],
+    [
+     998,
+     168
+    ],
+    [
+     1006,
+     192
+    ],
+    [
+     944,
+     196
+    ],
+    [
+     866,
+     200
+    ]
+   ],
+   "locked": true
+  },
+  "name": "北境霜林猎场",
+  "type": "猎场",
+  "state": "构想",
+  "zone": "05 北境 · 针叶猎区",
+  "desc": "绵延于寒鸦渔村、雾中庄园、白熊冰窟、霜角鹿群至冻骨栈驿之间的针叶霜林带，盛产妖丹、灵皮与耐寒药材。",
+  "note": "",
+  "worldId": "area_fj_04_010",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    935,
+    181
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5224,
+     1064
+    ],
+    [
+     5752,
+     984
+    ],
+    [
+     6296,
+     1032
+    ],
+    [
+     6360,
+     1224
+    ],
+    [
+     5864,
+     1256
+    ],
+    [
+     5240,
+     1288
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-swordridge",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     844,
+     224
+    ],
+    [
+     898,
+     212
+    ],
+    [
+     924,
+     226
+    ],
+    [
+     916,
+     246
+    ],
+    [
+     864,
+     260
+    ],
+    [
+     844,
+     250
+    ]
+   ],
+   "locked": true
+  },
+  "name": "天玄剑岳圣域",
+  "type": "山川",
+  "state": "构想",
+  "zone": "05 西岭 · 剑宗雪脉",
+  "desc": "自天柱峰、千年冰壁至天玄剑宗主峰、万丈索道与断剑崖的险峻剑形雪脉，灵气独厚，非持剑宗令牌不得越界。",
+  "note": "",
+  "worldId": "area_fj_04_006",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    884,
+    236
+   ],
+   "landRegion": 5,
+   "tile": "8-6-2",
+   "originalPixels": [
+    [
+     5064,
+     1480
+    ],
+    [
+     5496,
+     1384
+    ],
+    [
+     5704,
+     1496
+    ],
+    [
+     5640,
+     1656
+    ],
+    [
+     5224,
+     1768
+    ],
+    [
+     5064,
+     1688
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-pineseazone",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     892,
+     262
+    ],
+    [
+     934,
+     256
+    ],
+    [
+     942,
+     286
+    ],
+    [
+     914,
+     294
+    ],
+    [
+     888,
+     284
+    ]
+   ],
+   "locked": true
+  },
+  "name": "万年松海林区",
+  "type": "物产",
+  "state": "构想",
+  "zone": "05 中西 · 古松林海",
+  "desc": "盘踞石门关以东、黑砂磁原与金穗平原之间的苍郁万年针叶松海，出产古松灵脂、玄木剑鞘与林间灵菌。",
+  "note": "",
+  "worldId": "area_fj_04_009",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    915,
+    275
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5448,
+     1784
+    ],
+    [
+     5784,
+     1736
+    ],
+    [
+     5848,
+     1976
+    ],
+    [
+     5624,
+     2040
+    ],
+    [
+     5416,
+     1960
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-eastcapes",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     986,
+     288
+    ],
+    [
+     1028,
+     292
+    ],
+    [
+     1038,
+     326
+    ],
+    [
+     1042,
+     348
+    ],
+    [
+     994,
+     348
+    ],
+    [
+     976,
+     326
+    ]
+   ],
+   "locked": true
+  },
+  "name": "归帆风刀海岬",
+  "type": "山川",
+  "state": "构想",
+  "zone": "05 东南 · 岬湾险岸",
+  "desc": "自归帆灯塔、寄舟蟹滩跨白帆礁湾、白骨风帆直至风刀峡与千帆港东岬的曲折险岸，风急礁多，商航与剑修皆视作险要之地。",
+  "note": "",
+  "worldId": "area_fj_04_002",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1009,
+    318
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6200,
+     1992
+    ],
+    [
+     6536,
+     2024
+    ],
+    [
+     6616,
+     2296
+    ],
+    [
+     6648,
+     2472
+    ],
+    [
+     6264,
+     2472
+    ],
+    [
+     6120,
+     2296
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-swmarsh",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     900,
+     324
+    ],
+    [
+     944,
+     326
+    ],
+    [
+     972,
+     344
+    ],
+    [
+     966,
+     360
+    ],
+    [
+     912,
+     354
+    ],
+    [
+     898,
+     338
+    ]
+   ],
+   "locked": true
+  },
+  "name": "西南潮泽湿带",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 西南 · 浅泽渔乡",
+  "desc": "涵盖百鸟落日滩、芦洲鹤泽、水上古榆与古榆水寨的浅滩湿地带，河潮与海水交汇，百鸟云集、渔寨星布。",
+  "note": "",
+  "worldId": "area_fj_04_008",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    935,
+    342
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5512,
+     2280
+    ],
+    [
+     5864,
+     2296
+    ],
+    [
+     6088,
+     2440
+    ],
+    [
+     6040,
+     2568
+    ],
+    [
+     5608,
+     2520
+    ],
+    [
+     5496,
+     2392
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-northroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     864,
+     210
+    ],
+    [
+     886,
+     188
+    ],
+    [
+     911,
+     176
+    ],
+    [
+     936,
+     186
+    ],
+    [
+     956,
+     198
+    ],
+    [
+     998,
+     208
+    ],
+    [
+     1024,
+     222
+    ],
+    [
+     1049,
+     239
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "北境猎货驿道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "05 北境 · 东西猎货大驿道",
+  "desc": "自松津城东出经西林雪猎营、雾中庄园、赤土驿堡、逐水部落直抵东陵城，贯通北辰北方猎场、牧场与东部边城，专运皮毛、妖丹、挽马与军需。",
+  "note": "",
+  "worldId": "route_fj_04_005",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    956.5,
+    207.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5224,
+     1368
+    ],
+    [
+     5400,
+     1192
+    ],
+    [
+     5600,
+     1096
+    ],
+    [
+     5800,
+     1176
+    ],
+    [
+     5960,
+     1272
+    ],
+    [
+     6296,
+     1352
+    ],
+    [
+     6504,
+     1464
+    ],
+    [
+     6704,
+     1600
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-tundraroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     911,
+     176
+    ],
+    [
+     942,
+     168
+    ],
+    [
+     974,
+     164
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "极北骨栈猎道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "05 极北 · 冻原猎队补给道",
+  "desc": "自雾中庄园向东北穿霜林直抵冻骨栈驿，供极北猎队运出白熊毛皮、巨兽骨材与冰心苔。",
+  "note": "",
+  "worldId": "route_fj_04_012",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    942.5,
+    170
+   ],
+   "landRegion": 5,
+   "tile": "8-7-1",
+   "originalPixels": [
+    [
+     5600,
+     1096
+    ],
+    [
+     5848,
+     1032
+    ],
+    [
+     6104,
+     1000
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-meteorroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     1049,
+     239
+    ],
+    [
+     1058,
+     226
+    ],
+    [
+     1068,
+     214
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "东岭陨铁矿道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "05 东北 · 陨铁运矿专线",
+  "desc": "自东陵城北上直抵陨铁铸坊的硬石宽道，专供重型铁车将天外陨铁剑胚运入东陵城分拨天玄剑宗与东岬前线。",
+  "note": "",
+  "worldId": "route_fj_04_008",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1058.5,
+    226.5
+   ],
+   "landRegion": 5,
+   "tile": "8-8-1",
+   "originalPixels": [
+    [
+     6704,
+     1600
+    ],
+    [
+     6776,
+     1496
+    ],
+    [
+     6856,
+     1400
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-westmine",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     885,
+     276
+    ],
+    [
+     896,
+     296
+    ],
+    [
+     918,
+     315
+    ],
+    [
+     944,
+     336
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "西麓矿运南道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "05 西南 · 矿锭南下转运道",
+  "desc": "自石门关南下穿西麓丘陵、经龙骨盐市直抵合浦城，将西部矿井黑铁与孔雀铜锭直运南境换装出海。",
+  "note": "",
+  "worldId": "route_fj_04_016",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    914.5,
+    306
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5392,
+     1896
+    ],
+    [
+     5480,
+     2056
+    ],
+    [
+     5656,
+     2208
+    ],
+    [
+     5864,
+     2376
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-guifanroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     984,
+     275
+    ],
+    [
+     990,
+     286
+    ],
+    [
+     1005,
+     297
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "归帆海岬驿道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "05 东南 · 望海归帆盐道",
+  "desc": "自望海京南出经盐风晒场直抵归帆渔镇，运送雪花灵盐、灯塔油料与过境商船补给。",
+  "note": "",
+  "worldId": "route_fj_04_011",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    994.5,
+    286
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6184,
+     1888
+    ],
+    [
+     6232,
+     1976
+    ],
+    [
+     6352,
+     2064
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-eastbaylane",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     984,
+     275
+    ],
+    [
+     996,
+     280
+    ],
+    [
+     1024,
+     285
+    ],
+    [
+     1042,
+     300
+    ],
+    [
+     1048,
+     322
+    ],
+    [
+     1046,
+     346
+    ],
+    [
+     1024,
+     348
+    ],
+    [
+     1003,
+     349
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "北辰东湾商航",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 东湾 · 望海千帆主海航",
+  "desc": "自望海京湾港扬帆出海，绕归帆灯塔与白骨风帆外海深水直抵千帆港，避开近岸暗礁并与北辰霜峡渡、北内海孤屿航无缝换装。",
+  "note": "",
+  "worldId": "route_fj_04_001",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1016,
+    312
+   ],
+   "landRegion": null,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     6184,
+     1888
+    ],
+    [
+     6280,
+     1928
+    ],
+    [
+     6504,
+     1968
+    ],
+    [
+     6648,
+     2088
+    ],
+    [
+     6696,
+     2264
+    ],
+    [
+     6680,
+     2456
+    ],
+    [
+     6504,
+     2472
+    ],
+    [
+     6336,
+     2480
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-northwestlane",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     864,
+     210
+    ],
+    [
+     852,
+     202
+    ],
+    [
+     856,
+     182
+    ],
+    [
+     874,
+     178
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "松津北巡航",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 西北 · 寒海渔巡航道",
+  "desc": "自松津城出海沿西北海岸北航至寒鸦渔村，转运北洋捕鲸鱼货、冰苔与猎户冬粮。",
+  "note": "",
+  "worldId": "route_fj_04_004",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    863,
+    194
+   ],
+   "landRegion": 5,
+   "tile": "8-6-1",
+   "originalPixels": [
+    [
+     5224,
+     1368
+    ],
+    [
+     5128,
+     1304
+    ],
+    [
+     5160,
+     1144
+    ],
+    [
+     5304,
+     1112
+    ]
+   ]
+  }
+ },
+ {
+  "id": "beichen-elmferry",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     944,
+     336
+    ],
+    [
+     948,
+     346
+    ],
+    [
+     958,
+     349
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "合浦古榆渡",
+  "type": "水域",
+  "state": "构想",
+  "zone": "05 西南 · 潮泽浅舟航道",
+  "desc": "自合浦城南岸乘平底浅舟穿芦洲直抵古榆水寨，专运湿地鲜鱼、苇席与灵禽羽材。",
+  "note": "",
+  "worldId": "route_fj_04_002",
+  "domainId": "dom_fj_04",
+  "domainCode": "04",
+  "domainName": "辰州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    951,
+    342.5
+   ],
+   "landRegion": 5,
+   "tile": "8-7-2",
+   "originalPixels": [
+    [
+     5864,
+     2376
+    ],
+    [
+     5896,
+     2456
+    ],
+    [
+     5976,
+     2480
+    ]
+   ]
+  }
+ }
+]

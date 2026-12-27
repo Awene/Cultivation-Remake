@@ -1,9 +1,13 @@
 import { 大境界, 品质系数, 熟练度倍率 } from '../../balance/prices.mjs';
-import { 命中, 层级 } from '../../combat/rules.mjs';
+import { 命中, 层级, 人物气血上限 } from '../../combat/rules.mjs';
+import { 意境技艺, 化神三考 } from '../trials.mjs';
 import { 五维, 突破五维, 技艺读数, 修炼倍率, 参悟试算, 分解修正, 神识命中率 } from '../curves.mjs';
 import { 生成人物根基, 天资档位 } from '../../character/talent.mjs';
 import { 五行表 } from '../../equipment/essence.mjs';
 import { 打坐试算, 境界历程, 灵根倍率, 界域浓度 } from '../cultivation.mjs';
+import { 境界名称, 突破预览, 突破结算 } from '../breakthrough.mjs';
+import { 大境界试算, 大境难度, 试算药力, 回灵药力, 九转门槛 } from './major.mjs';
+import { 质量奖励 } from '../major.mjs';
 import { 生成岁月 } from '../../character/age.mjs';
 import { 生成人物 } from '../../character/generate.mjs';
 import { 实力档位 } from '../../character/biography.mjs';
@@ -220,7 +224,9 @@ function meditation() {
   el('meditationStats').innerHTML = [[灵气.来源 + '浓度', 灵气.浓度], ['供需比', 灵气.供需比], ['修为进度', 进度增加]]
     .map(([k, v], i) => '<div>' + k + '<b>' + Number(v.toPrecision(4)) + (i === 2 ? '%' : '') + '</b></div>').join('');
   el('meditationResult').textContent = 选中.大境界 + 选中.小境界 + '打坐 ' + fmt(num('days')) + ' 天，最多排出 ' +
-    fmt(排毒) + ' 点丹毒。' + (进度增加 === 100 ? '修为已满，等待突破。' : '该阶段基础寿命为 ' + fmt(选中.寿命) + ' 年。');
+    fmt(排毒) + ' 点丹毒。' + (进度增加 === 100
+      ? (选中.小境界 === '后期' ? '本期修满，须手动突破大境界。' : '本期修满，打坐时会自动尝试小突破。此表只试算当前一期。')
+      : '该阶段基础寿命为 ' + fmt(选中.寿命) + ' 年。');
 }
 
 for (const [i,s] of 境界历程.entries()) {
@@ -302,15 +308,226 @@ el('biography').oninput=biography;
 el('nextBio').onclick=()=>{ el('bioSeed').value=(num('bioSeed')+1)>>>0; biography(); };
 el('randomBio').onclick=()=>{ el('bioTags').value=''; el('nextBio').click(); };
 
+for (const [i, s] of 境界历程.entries()) {
+  const selected = 境界名称(s) === '元婴中期';
+  el('breakRank').add(new Option(境界名称(s), i, selected, selected));
+}
+const grades = Object.keys(品质系数);
+for (const id of ['breakFirst','breakSecond']) {
+  el(id).add(new Option('不服丹',0));
+  回灵药力.forEach((v,i)=>el(id).add(new Option(grades[i]+'品 +'+v,v)));
+}
+const intentions=[['breakArt','breakSkill','医术'],['breakMinor','breakMinorSkill','炼丹'],['breakLast','breakLastSkill','神识']];
+for (const [id,,start] of intentions) {
+  for (const art of 意境技艺) el(id).add(new Option(art,art,art===start,art===start));
+}
+function gradeSelect(id, kind, desc) {
+  const select = el(id);
+  if (select.dataset.kind === kind) return;
+  const index = Math.max(0,select.selectedIndex);
+  select.dataset.kind = kind;
+  select.replaceChildren(new Option('不选用',''));
+  const down=kind==='元婴'||kind==='化神';
+  grades.forEach((grade,i) => select.add(new Option(grade+'品 · '+desc+(down?' −':' +')+试算药力[kind][i]+(kind==='化神'?'%':''),grade)));
+  select.selectedIndex = index;
+}
+for (const btn of el('majorCases').children) btn.onclick = () => {
+  const stage = Number(btn.dataset.stage);
+  const fields = {Rank:stage,Root:'双灵根',Wisdom:12,Poison:0,Karma:0,Status:0,Gate:1,
+    Bone:6,Qi:10,Agility:6,Soul:12,Air:2,Spent:0,First:回灵药力[4],Second:回灵药力[4],
+    Illusion:38000,Mind:38000,Art:'医术',Skill:125595,Minor:'炼丹',MinorSkill:376785,Last:'神识',LastSkill:1004760,World:'凡界',Health:100};
+  if (stage===3) Object.assign(fields,{Root:'四灵根',Wisdom:0,Qi:6,Soul:7});
+  if (stage===6) Object.assign(fields,{Root:'四灵根',Wisdom:0,Qi:0,Air:3,Bone:10,Agility:10,Soul:10});
+  for (const [k,v] of Object.entries(fields)) el('break'+k).value=v;
+  showBreakthrough();
+  el('majorBonus').value=stage<=6?'天':'';
+  el('majorAssist').value='天';
+  showBreakthrough();
+};
+
+function showMajor(save,pills,target) {
+  const stages=el('majorSteps'), table=el('majorDetail'), hint=el('breakHint'), result=el('breakResult');
+  table.innerHTML='';
+  stages.innerHTML='';
+  hint.textContent='此处只作预演。正式突破按实际库存与属性结算，突破丹须与目标境界一致。';
+  let trial;
+  try {
+    trial=大境界试算(save,'甲',pills,{补气:[num('breakFirst'),num('breakSecond')],意境:intentions.map(([id])=>el(id).value)});
+  } catch (e) {
+    result.textContent=e.message;
+    return;
+  }
+  const {判定阶段:a,质量阶段:q,结算阶段:r}=trial;
+  if (trial.凡界反噬) {
+    const f=trial.凡界反噬;
+    stages.innerHTML='<div>判定阶段<b>凡界必败</b></div><div>质量阶段<b>跳过</b></div><div>结算阶段<b>损寿 5 年</b></div>';
+    table.innerHTML=rows([['气血上限','强冲前','损失','强冲后'],[f.气血上限,f.剩余气血+f.损血,f.损血,f.剩余气血]]);
+    hint.textContent='化神后期起，在凡界强冲下一大境界直接失败，扣除气血上限的 80%，气血最低留 1 点。切换到灵界可比较基础难度。';
+    result.textContent=trial.原因+'。保留原境界和满修为。';
+    return;
+  }
+  const values=[['判定阶段',a?a.强度+' / '+a.难度:'未满足'],['质量阶段',q?.品质??(trial.仅判定?'待设计':'未进入')],['结算阶段',r?'五维 +'+r.五维点数:'未结算']];
+  stages.innerHTML=values.map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('');
+  if (!a) { result.textContent=trial.原因; return; }
+  const calc='强度 '+a.强度+'，难度 '+a.难度+'。';
+  if (trial.仅判定) {
+    result.textContent=calc+'达到晋入'+target+'的试算门槛。质量和奖励尚未设计。';
+    return;
+  }
+  if (!a.达标) {
+    result.textContent=calc+'还差 '+a.还差+' 点。未进入质量阶段，辅助丹不生效。';
+    return;
+  }
+  if (target==='筑基') {
+    const names=['人道','地道','天道'];
+    table.innerHTML=rows([['道基评定','数值','结果'],['永久五维 + 辅助丹',q.五维总和+' + '+q.辅助,q.计分+' 点'],
+      ['基础档位',q.计分,names[q.基础档]],['灵气浓度',q.浓度,sign(q.灵气调档)+' 档'],
+      ['丹毒',num('breakPoison'),sign(q.丹毒调档)+' 档'],['天谴',num('breakKarma'),sign(q.天谴调档)+' 档']]);
+    hint.textContent='已备筑基丹。计分满 55 为地道，满 75 为天道。灵气低于 0.5 降一档，达到 2 升一档。丹毒、天谴达到 30 各降一档。辅助丹不改永久五维。';
+  } else if (target==='金丹') {
+    table.innerHTML=rows([['聚气','注入','轮后回灵','余量'],...q.轮次.map((x,i)=>['第 '+(i+1)+' 轮',x.注入,i===2?'—':x.回复,x.剩余])]);
+    hint.textContent='灵气上限 '+q.上限+'，每轮最多注入 '+q.每轮上限+'。实注 '+q.实注+' + 辅助丹 '+q.辅助+' + 借灵 '+q.借灵+' = '+q.总量+'。前八转每 100 点一转，保底一转。九转需 '+九转门槛+' 点'+(q.转数<9?'，还差 '+(九转门槛-q.总量)+' 点':'')+'。浓度达到 3 时，天品辅助丹可借灵补足初始差额。';
+  } else if (target==='元婴') {
+    table.innerHTML=rows([['攻势','原攻分','药后','守分','结果'],...q.记录.map(x=>[x.强度+' · '+x.方式,x.原攻分,x.攻分,x.守分,x.命中?'命中':'抵御'])]);
+    hint.textContent='每击降低 '+q.辅助+' 点攻分。命中 0～1、2～3、4～6 次依次得 7、6、5 点。命中至少 5 次时，结算后气血仅余 25%。';
+  } else {
+    table.innerHTML=rows([['考验','意境','熟练度','门槛','技艺奖励'],...q.记录.map(x=>[x.名称,x.技艺,fmt(x.熟练度),fmt(x.难度),x.通过?'+'+fmt(x.奖励):'未通过'])]);
+    hint.textContent='三道考验的基础门槛为同阶标尺的 8%、24%、64%。辅助丹让各道门槛降低 '+q.辅助+'%。每通过一考升一档，只有通过的技艺获得熟练度。'+化神三考.map(x=>x.考题).join('');
+  }
+  result.textContent=calc+'试算通过，'+q.品质+'。五维待分配 +'+r.五维点数+' 点，增寿 '+r.增寿+' 年。'+(q.重创?'重创，气血仅余 25%。':'')+'正式突破时玩家可留点，NPC 自动分配。';
+}
+
+function showBreakthrough(settle = false) {
+  const stage = 境界历程[num('breakRank')];
+  const mortal = stage.大境界 === '凡人';
+  const isSmall = !mortal && stage.小境界 !== '后期';
+  const target = 境界历程[num('breakRank')+1]?.大境界;
+  const major = stage.小境界==='后期' && Object.hasOwn(大境难度,target);
+  const gate = major && target==='筑基';
+  const assist = major && Object.hasOwn(试算药力,target);
+  const late = major && !assist;
+  for (const b of el('majorCases').children) b.classList.toggle('active',b.dataset.stage===el('breakRank').value);
+  if (major) gradeSelect('majorBonus','加成','强度');
+  if (assist) gradeSelect('majorAssist',target,{筑基:'五维计分',金丹:'初始注灵',元婴:'每击攻分',化神:'三考难度'}[target]);
+  const bonus = isSmall ? num('breakPill') : major ? 试算药力.加成[el('majorBonus').selectedIndex-1] : 0;
+  const aid = assist ? 试算药力[target][el('majorAssist').selectedIndex-1] : 0;
+  const hasGate = gate && num('breakGate');
+  const status = num('breakStatus');
+  const shown = new Set(['Rank',...(mortal ? ['Root'] : ['Karma'])]);
+  if (isSmall || major) for (const k of ['Root','Wisdom','Status','Poison']) shown.add(k);
+  if (isSmall) shown.add('Pill');
+  if (major) {
+    const extra = {筑基:['Gate','Bone','Qi','Agility','Soul','Air'],金丹:['Qi','Spent','First','Second','Air'],
+      元婴:['Soul','Illusion','Mind'],化神:['Art','Skill','Minor','MinorSkill','Last','LastSkill']};
+    if (late) for (const k of ['World','Health','Bone']) shown.add(k);
+    for (const k of extra[target]??[]) shown.add(k);
+  }
+  for (const field of document.querySelectorAll('#breakthrough .inputs :is(select,input)')) {
+    const visible=field.id==='majorBonus'?major:field.id==='majorAssist'?assist:shown.has(field.id.slice(5));
+    field.disabled = field.parentElement.hidden = !visible;
+  }
+  const bag = {};
+  const defs = {};
+  function addPill(id, 效果, 品质='凡') {
+    bag[id] = 1;
+    defs[id] = {名称:id, 描述:'仅用于试算', 类型:'消耗品', 形式:'丹药', 品质, 大境界:target, 效果};
+  }
+  if (bonus) addPill('试算丹药',{突破强度:bonus},major?el('majorBonus').value:'凡');
+  if (aid) addPill('辅助丹',{突破辅助:aid},el('majorAssist').value);
+  if (hasGate) addPill('筑基丹',{突破门槛:'筑基'});
+  const p = {
+    灵根: { 品阶: el('breakRoot').value }, 持有: { 物品: bag },
+    属性: { 悟性:num('breakWisdom'), 根骨:num('breakBone'), 气感:num('breakQi'), 机敏:num('breakAgility'), 神魂:num('breakSoul') },
+    寿元: { 年龄: 20, 寿命: stage.寿命 },
+    资源池: { 气血损失: 0, 灵气损失: 0, 常规状态: status
+      ? [{名称:status>0?'强化':'弱化',层数:1,效果:{突破强度:String(status)}}] : [] },
+    修炼进度: { 大境界: stage.大境界, 小境界: stage.小境界, 修炼进度: mortal ? 0 : 100, 丹毒: num('breakPoison'), 天谴: num('breakKarma') },
+  };
+  const save = { 人物: { 甲: p }, 物品库: defs, 地点:{世界:late?el('breakWorld').value:'凡界',灵气浓度:num('breakAir')} };
+  const pills = { ...(bonus && {pillId:'试算丹药'}), ...(hasGate && {gatePillId:'筑基丹'}), ...(aid && {assistPillId:'辅助丹'}) };
+  el('majorReport').hidden=!major;
+  el('tryBreak').hidden=major;
+  if (major) {
+    el('breakComparison').hidden=true;
+    el('breakTarget').textContent=境界名称(stage)+' → '+target+'前期 · 试算';
+    p.资源池.灵气损失=num('breakSpent');
+    p.技艺={战斗类:{幻术:num('breakIllusion'),神识:num('breakMind')},生产类:{}};
+    if (late) p.资源池.气血损失=Math.floor(人物气血上限(p)*(100-num('breakHealth'))/100);
+    if (target==='化神') for (const [id,val] of intentions) {
+      const art=el(id).value;
+      if (art) p.技艺[['御物','神识','幻术','阵法','咒法','炼体'].includes(art)?'战斗类':'生产类'][art]=num(val);
+    }
+    showMajor(save,pills,target);
+    return;
+  }
+  const next = 突破预览(save, '甲', pills);
+  el('breakTarget').textContent = [next.当前境界, next.目标境界].filter(Boolean).join(' → ');
+  const table = el('breakComparison');
+  table.hidden = mortal || !next.可尝试;
+  el('tryBreak').disabled = !next.可尝试;
+  el('tryBreak').textContent = !next.可尝试 ? '暂不可突破' : mortal ? '试算引气入体' : bonus ? '试算服丹突破' : '试算直接突破';
+  el('breakResult').textContent = next.原因 || '突破失败保留 100% 修为。选择服丹后，无论成败都消耗一枚。';
+  el('breakHint').textContent = '';
+  if (!next.可尝试) return;
+  if (mortal) {
+    el('breakHint').textContent = '已确认'+next.灵根+'，无需修满或服丹。';
+    el('breakResult').textContent = '引气入体成功率 100%。';
+    if (settle) {
+      const {突破} = 突破结算(save, '甲', {step:1});
+      el('breakResult').textContent = '引气入体成功，晋入'+突破.当前境界+'，增寿 '+突破.增寿+' 年。';
+    }
+    return;
+  }
+  const clean = structuredClone(save);
+  clean.人物.甲.修炼进度.丹毒 = 0;
+  const cleared = 突破预览(clean, '甲');
+  const options = [['直接尝试', next]];
+  if (bonus) options.push(['服用丹药', next.选用加成丹.服用后]);
+  options.push(['排尽丹毒', cleared]);
+  const body = options.map(([name,r]) => [name,r.强度,r.难度,
+    r.还差 ? '还差 '+r.还差+' 点' : r.差额 ? '超出 '+r.差额+' 点' : '恰好达标']);
+  table.innerHTML = rows([['方式','强度','难度','判定'], ...body], bonus ? 2 : 1);
+  options.forEach(([,r],i) => table.rows[i+1].classList.toggle('short',!r.达标));
+  const m = next.修正;
+  el('breakHint').textContent = m.灵根+'基础强度 '+m.灵根强度+'，悟性修正 '+m.悟性修正+'，状态修正 '+status+
+    '。境界难度 '+m.境界难度+'，丹毒和天谴增加 '+m.丹毒天谴阻力+' 点难度。排毒一栏按未服丹计算。';
+  if (settle) {
+    const r = 突破结算(save, '甲', { step: 1, ...pills });
+    el('breakResult').textContent = (bonus ? '消耗一枚丹药。' : '') + (r.突破.成功
+      ? '突破成功，晋入'+r.突破.当前境界+'，增寿 '+r.突破.增寿+' 年，气血和灵气恢复至上限。'
+      : '突破失败，强度还差 '+r.突破.还差+' 点。仍为'+r.突破.当前境界+'，修炼进度保持 100%。');
+  }
+}
+el('tryBreak').onclick = () => { if (el('settings').reportValidity()) showBreakthrough(true); };
+function budget() {
+  const start=num('budgetStart'), data=[['晋入','本次','累计','原总和','现总和','多出']];
+  let gain=0;
+  for (let k=2;k<=5;k++) {
+    const 档=el('budget'+k).selectedIndex;
+    const n=质量奖励({大境界:大境界[k-1],小境界:'后期'},大境界[k],{档}).五维点数;
+    gain+=n;
+    data.push([大境界[k],'+'+n,'+'+gain,start+5*(k-1),start+gain,gain-5*(k-1)]);
+  }
+  el('budgetStats').innerHTML=[['原总和',start+20],['化神总和',start+gain],['总和增幅',((gain-20)*100/(start+20)).toFixed(1)+'%']]
+    .map(([k,n])=>'<div>'+k+'<b>'+n+'</b></div>').join('');
+  el('budgetDetails').innerHTML=rows(data,4);
+  el('budgetNote').textContent='四境共得 '+gain+' 点，比原曲线多 '+(gain-20)+' 点。每境同一项最多加 2 点，四境单项上限仍为 +8。未分配的点数暂不计入实际属性。';
+}
+document.querySelectorAll('#budgetCases button').forEach((b,i)=>b.onclick=()=>{
+  for (let k=2;k<=5;k++) el('budget'+k).selectedIndex=i===2?el('budget'+k).length-1:i;
+  budget();
+});
 function render() {
   if (!el('settings').checkValidity()) return;
   if (['start','ref','count','initial','book','wisdom','spirit','defender','sense','bone'].some(k => !Number.isSafeInteger(num(k) + 50))) return;
   attributes();
+  budget();
   skills();
   practice();
   meditation();
+  showBreakthrough();
 }
-for (const b of document.querySelectorAll('.presets button')) b.onclick = () => {
+for (const b of document.querySelectorAll('.presets:not(#budgetCases) button')) b.onclick = () => {
   el('count').value = b.textContent;
   render();
 };

@@ -1,0 +1,24 @@
+{
+  "seed": 24547,
+  "check": "7b789bc1aedd",
+  "params": {
+    "seed": 24547,
+    "cells": 172000,
+    "landFraction": 0.33,
+    "plates": 32,
+    "mountains": 1,
+    "temperature": 0,
+    "rainfall": 1,
+    "continents": 0,
+    "gather": 0,
+    "rugged": 1.12,
+    "hardness": 1,
+    "north": 0
+  },
+  "source": "G-24547.json",
+  "sha256": "7e7870b415b43ef64294ea2aeb273877ed843a5b1e64e1b25515aa7dffb4a20c",
+  "civAtlas": "cc91447623dfed9abe23dbcc0edee0bbb1fdd9ce",
+  "cartographer": "7e91f22b415c6b6c1cd5594c581a3c4eb537d0dc",
+  "seaIce": false,
+  "landSnow": true
+}

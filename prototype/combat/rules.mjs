@@ -186,12 +186,16 @@ export function 印记增伤(术, 层数) {
   if (n <= 层数) return { 层数:n, 效果:{ 伤害:'+' + e.每层增伤 + '%' } };
 }
 
-function 特效修正(术, 触发, n = 0) {
+export function 特效修正(术, 触发, n = 0) {
   return (术?.特殊效果 ?? []).filter(e => e.触发 === 触发 && e.修正 && !e.条件).map(e => {
     // ×n 沿用状态的层数运算，原功法仍可由不同人物共享。
     const scales = e.数值.endsWith('×n');
     return { 效果: { [e.修正]: scales ? e.数值.slice(0, -2) : e.数值 }, 层数: scales ? n : 1 };
   });
+}
+
+export function 人物气血上限(p, B = 基数(层级(p.修炼进度.大境界, p.修炼进度.小境界))) {
+  return Math.max(1, Math.floor(B * (10 + p.属性.根骨) * 体型参数(p.体型).气血 / 1000));
 }
 
 export function 读数(p, 配置, 已学, 物品库, 阵法来源 = []) {
@@ -200,7 +204,7 @@ export function 读数(p, 配置, 已学, 物品库, 阵法来源 = []) {
   const B = 基数(L);
   const { 根骨, 气感, 机敏 } = p.属性;
   const puppet = p.类别 === '傀儡';
-  const 气血上限 = puppet ? p.结构上限 : Math.max(1, Math.floor(B * (10 + 根骨) * 体型参数(p.体型).气血 / 1000));
+  const 气血上限 = puppet ? p.结构上限 : 人物气血上限(p, B);
   const 灵气上限 = puppet ? p.灵气容量 : Math.floor(B * (10 + 气感) / 10);
   const 气血 = Math.max(0, 气血上限 - p.资源池.气血损失);
   const 完整度 = Math.ceil(气血 * 100 / 气血上限);

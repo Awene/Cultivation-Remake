@@ -1,0 +1,1497 @@
+[
+ {
+  "id": "fanzu-timearraycore",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1009.71,
+     592
+    ]
+   ],
+   "radiusG": 5.8
+  },
+  "name": "截时大阵遗址",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "17 中核 · 环形时渊潟湖",
+  "desc": "环形时渊潟湖中心迷雾水底的超古宗门阵眼！数个大劫前的上古修士为逃避周期性天地大劫布下截时隔空大阵，历经漫长纪元后大阵故障失控，时间静止畸变为恐怖的万物返祖禁域。",
+  "note": "",
+  "worldId": "loc_fj_10_001",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1009.71,
+    592
+   ],
+   "landRegion": null,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6389.68,
+     4424
+    ]
+   ],
+   "radiusPixels": 46.4
+  }
+ },
+ {
+  "id": "fanzu-timelagoon",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     997.55,
+     596.76
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "时渊环湖",
+  "type": "水域",
+  "state": "构想",
+  "zone": "17 中核 · 环形时渊潟湖",
+  "desc": "被天然海蚀岩环死死合抱的青靛深水潟湖，湖面漂浮极淡失控时雾丝，水下巡游着体型如山、永不能化形的太古沧龙与蛇颈巨兽。",
+  "note": "",
+  "worldId": "loc_fj_10_017",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    997.55,
+    596.76
+   ],
+   "landRegion": null,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6292.4,
+     4462.08
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "fanzu-regressionwoods",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1018.17,
+     610.51
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "返祖猿化林",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "17 中核 · 环形时渊潟湖",
+  "desc": "潟湖南颈湿热密林，失控返祖法则最狂烈的核心陆带；曾有元婴散修误入三日，竟体生浓毛、口不能言、险些彻底退化为古猿猩猩。",
+  "note": "",
+  "worldId": "loc_fj_10_004",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1018.17,
+    610.51
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6457.36,
+     4572.08
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "fanzu-ancientruin17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1009.71,
+     572.96
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "断晷古宗残殿",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "17 中核 · 环形时渊潟湖",
+  "desc": "环湖北岸被巨蕨缠裂的上古宗门残石大殿与碎裂日晷柱，静默见证数个大劫前那座妄图跳出时间长河的宗门最终崩塌。",
+  "note": "",
+  "worldId": "loc_fj_10_006",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1009.71,
+    572.96
+   ],
+   "landRegion": null,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6389.68,
+     4271.68
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "fanzu-crocbay17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     983.8,
+     609.98
+    ]
+   ]
+  },
+  "name": "环崖巨鳄潭",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "17 中核 · 环形时渊潟湖",
+  "desc": "潟湖西南缺口湿热岩湾，栖息身长十丈、披覆玄铁骨甲的太古帝鳄巨兽。",
+  "note": "",
+  "worldId": "loc_fj_10_022",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    983.8,
+    609.98
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6182.4,
+     4567.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-timecrystalvein",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1036.15,
+     578.78
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "碎时古晶脉",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "17 中核 · 环形时渊潟湖",
+  "desc": "环湖东北岩岬裂隙受失控时序法则浸润万载生成的淡金空明晶矿，偶有顶尖炼器师冒返祖之险采掘。",
+  "note": "",
+  "worldId": "loc_fj_10_013",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1036.15,
+    578.78
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6601.2,
+     4318.24
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-tarpitbone",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     998.61,
+     644.88
+    ]
+   ],
+   "radiusG": 5
+  },
+  "name": "太古沥青骨坑",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "弯月主半岛西腹翻涌气泡的深墨色万年沥青沼坑，吞噬过无数太古恐龙巨兽与误闯古修，泥底完好封存着连三十一区幽冥府都垂涎欲滴的太古巨龙全骸。",
+  "note": "",
+  "worldId": "loc_fj_10_005",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    998.61,
+    644.88
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6300.88,
+     4847.04
+    ]
+   ],
+   "radiusPixels": 40
+  }
+ },
+ {
+  "id": "fanzu-tarfossilmire",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1021.35,
+     639.07
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "焦油化石沼",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "主半岛东腹另一口漆黑焦油骨沼，沼沿半露巨型剑背龙骨与石化巨蕨茎干，硫磺热气袅袅。",
+  "note": "",
+  "worldId": "loc_fj_10_008",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1021.35,
+    639.07
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6482.8,
+     4800.56
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "fanzu-giantfernmire",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     989.09,
+     635.37
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "桫椤巨蕨泽",
+  "type": "物产",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "铺满弯月主半岛的参天太古桫椤巨蕨与古苔湿地，盛产蕴含原始洪荒血气的太古血蕨与万年返祖果。",
+  "note": "",
+  "worldId": "loc_fj_10_020",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    989.09,
+    635.37
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6224.72,
+     4770.96
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "fanzu-armoredherd17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1034.04,
+     629.55
+    ]
+   ]
+  },
+  "name": "披甲龙兽原",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "弯月半岛中东蕨林沼原，成群背生骨板、尾挂骨锤的太古披甲植食巨兽缓缓穿行，无灵智却体魄堪比金丹体修。",
+  "note": "",
+  "worldId": "loc_fj_10_024",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1034.04,
+    629.55
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6584.32,
+     4724.4
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-primalapes17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1010.24,
+     624.79
+    ]
+   ]
+  },
+  "name": "蛮猿古谷",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "主半岛北颈隐蔽林谷，盘踞着成群目光奇异的银背巨猿与古猩猩——传闻它们正是历代闯岛失败后彻底返祖退化的修士后裔。",
+  "note": "",
+  "worldId": "loc_fj_10_023",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1010.24,
+    624.79
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6393.92,
+     4686.32
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-westneckstele",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     970.05,
+     659.69
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "西颈封阵碑",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "西南陆颈山丘上的残破石阵界碑，南望三十一区封峡鬼堡，原为上古宗门外围警示石碑。",
+  "note": "",
+  "worldId": "loc_fj_10_009",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    970.05,
+    659.69
+   ],
+   "landRegion": 17,
+   "tile": "8-7-5",
+   "originalPixels": [
+    [
+     6072.4,
+     4965.52
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-banyancave17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1052.55,
+     644.88
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "东沼古榕洞",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "主半岛东南盘根错节的深邃湿洞，洞内阴凉微隔返祖雾气，偶有亡命猎妖客藏身避过兽潮。",
+  "note": "",
+  "worldId": "loc_fj_10_015",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1052.55,
+    644.88
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6732.4,
+     4847.04
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-poisonfernflat",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1034.04,
+     645.41
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "毒雾箭蕨滩",
+  "type": "物产",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨沥青古沼",
+  "desc": "主半岛南岸面朝大内海湾的锋利箭蕨泥滩，草汁含麻痹剧毒，天然阻绝普通船队从南岸靠滩。",
+  "note": "",
+  "worldId": "loc_fj_10_018",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1034.04,
+    645.41
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6584.32,
+     4851.28
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-tyrantpeak17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1081.63,
+     576.13
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "暴龙玄武峰",
+  "type": "山川",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "东北大圆岛中央巍峨峭立的黑褐玄武岩主峰，山势如古兽脊背，俯瞰整片太古苏铁密林。",
+  "note": "",
+  "worldId": "loc_fj_10_010",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1081.63,
+    576.13
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6965.04,
+     4297.04
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "fanzu-tyrantnest17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1087.45,
+     590.94
+    ]
+   ]
+  },
+  "name": "太古暴兽巢",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "玄武峰南麓巨骨堆积如山的血腥巢谷，数头体型如丘、永远无法化形却能生撕元婴护盾的太古霸王暴兽称霸全岛。",
+  "note": "",
+  "worldId": "loc_fj_10_025",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1087.45,
+    590.94
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     7011.6,
+     4415.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-cycadbloodwood",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1071.06,
+     565.03
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "苏铁龙血林",
+  "type": "物产",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "大圆岛西北郁郁葱葱的原始苏铁与太古红杉林，树干渗出浓稠赤红的太古龙血树脂，在十六区临渊城拍卖场价值连城。",
+  "note": "",
+  "worldId": "loc_fj_10_019",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1071.06,
+    565.03
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6880.48,
+     4208.24
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "fanzu-basaltiron17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1101.73,
+     572.96
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "玄武赤晶矿",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "大圆岛东麓黑褐火山岩裂隙露出的赤炎龙纹矿脉，质地坚不可摧。",
+  "note": "",
+  "worldId": "loc_fj_10_014",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1101.73,
+    572.96
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     7125.84,
+     4271.68
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-eastreefanchor",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1109.66,
+     588.83
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "断缆险礁澳",
+  "type": "港口",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "东北大圆岛东缘无人居住的极险临时泊礁，仅有来自十六区临渊城与三十区北岸的亡命猎妖船敢趁白日短暂系缆登岸采血，入夜前必急遁离岛。",
+  "note": "",
+  "worldId": "loc_fj_10_002",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1109.66,
+    588.83
+   ],
+   "landRegion": null,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     7189.28,
+     4398.64
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "fanzu-bonecave17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1067.88,
+     592
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "巨禽骸骨洞",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "大圆岛西南岩坡下的幽暗兽窟，堆满被巨兽拖回洞内的海龙巨骨与遇难修士残破遗物。",
+  "note": "",
+  "worldId": "loc_fj_10_016",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1067.88,
+    592
+   ],
+   "landRegion": null,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6855.04,
+     4424
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-graveyardslope",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1089.57,
+     605.22
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "古兽蜕骨坡",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "17 东岛 · 玄武苏铁暴兽岛",
+  "desc": "大圆岛南麓一片白骨错落的太古巨兽自然葬骨坡，无数万年巨骸交织如林。",
+  "note": "",
+  "worldId": "loc_fj_10_007",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1089.57,
+    605.22
+   ],
+   "landRegion": null,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     7028.56,
+     4529.76
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-wreckbeach17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     952.07,
+     605.22
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "西礁沉船滩",
+  "type": "港口",
+  "state": "构想",
+  "zone": "17 外礁 · 翼兽悬崖与沉船滩",
+  "desc": "西侧较大岩岛北端无人居住的荒凉沉船乱礁滩，满滩历代失事猎兽船与三十一区幽冥府偷渡盗骨舟残骸，正对西海干航。",
+  "note": "",
+  "worldId": "loc_fj_10_003",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    952.07,
+    605.22
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     5928.56,
+     4529.76
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "fanzu-pterosaurcliff",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     953.65,
+     617.91
+    ]
+   ]
+  },
+  "name": "翼龙悬崖柱",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "17 外礁 · 翼兽悬崖与沉船滩",
+  "desc": "西侧岩岛南峰陡峭石崖，翼展数丈、钢喙铁爪的太古翼兽成群盘旋，专袭低空御剑越海的修士。",
+  "note": "",
+  "worldId": "loc_fj_10_026",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    953.65,
+    617.91
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     5941.2,
+     4631.28
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-twinreef17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     921.92,
+     631.66
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "双牙望海礁",
+  "type": "山川",
+  "state": "构想",
+  "zone": "17 外礁 · 翼兽悬崖与沉船滩",
+  "desc": "最西端两座尖耸如太古兽牙的荒芜岩礁，海流急湍，乃西海商船远离十七区返祖禁岛的警示航标。",
+  "note": "",
+  "worldId": "loc_fj_10_011",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    921.92,
+    631.66
+   ],
+   "landRegion": null,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     5687.36,
+     4741.28
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "fanzu-northbirdcliff",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1099.09,
+     535.94
+    ]
+   ]
+  },
+  "name": "北岛始祖禽崖",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "17 外礁 · 翼兽悬崖与沉船滩",
+  "desc": "东北外围绿岛密林峭壁，栖息彩羽钢爪、凶性狂烈的太古始祖巨禽群。",
+  "note": "",
+  "worldId": "loc_fj_10_021",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1099.09,
+    535.94
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     7104.72,
+     3975.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-mistislets17",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1060.48,
+     522.19
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "碎礁迷雾群",
+  "type": "山川",
+  "state": "构想",
+  "zone": "17 外礁 · 翼兽悬崖与沉船滩",
+  "desc": "散布于十六区与大圆岛之间海峡的四座嶙峋碎礁，常年弥散外泄的淡薄返祖迷雾，商船皆须远绕。",
+  "note": "",
+  "worldId": "loc_fj_10_012",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1060.48,
+    522.19
+   ],
+   "landRegion": null,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6795.84,
+     3865.52
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "fanzu-timecorezone17",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     975.34,
+     581.42
+    ],
+    [
+     1015.53,
+     565.03
+    ],
+    [
+     1047.79,
+     576.13
+    ],
+    [
+     1037.21,
+     613.15
+    ],
+    [
+     1000.19,
+     618.44
+    ],
+    [
+     972.16,
+     604.16
+    ]
+   ],
+   "locked": true
+  },
+  "name": "截时返祖核心湾",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "17 中核 · 截时失控带",
+  "desc": "环形时渊潟湖与周边绝壁带，涵括截时大阵遗址、时渊环湖、返祖猿化林、断晷古宗残殿与碎时古晶脉。",
+  "note": "",
+  "worldId": "area_fj_10_001",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1009.97,
+    591.74
+   ],
+   "landRegion": null,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6114.72,
+     4339.36
+    ],
+    [
+     6436.24,
+     4208.24
+    ],
+    [
+     6694.32,
+     4297.04
+    ],
+    [
+     6609.68,
+     4593.2
+    ],
+    [
+     6313.52,
+     4635.52
+    ],
+    [
+     6089.28,
+     4521.28
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-fernmirezone17",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     965.82,
+     650.17
+    ],
+    [
+     994.38,
+     618.97
+    ],
+    [
+     1042.5,
+     620.56
+    ],
+    [
+     1066.3,
+     649.12
+    ],
+    [
+     1030.34,
+     654.93
+    ],
+    [
+     975.87,
+     663.92
+    ]
+   ],
+   "locked": true
+  },
+  "name": "巨蕨沥青古沼",
+  "type": "物产",
+  "state": "构想",
+  "zone": "17 南岛 · 巨蕨与骨坑",
+  "desc": "南部弯月主半岛太古巨蕨湿地与万年沥青骨坑带，涵括太古沥青骨坑、焦油化石沼、桫椤巨蕨泽、披甲龙兽原与蛮猿古谷。",
+  "note": "",
+  "worldId": "area_fj_10_003",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1016.06,
+    641.44
+   ],
+   "landRegion": 17,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     6038.56,
+     4889.36
+    ],
+    [
+     6267.04,
+     4639.76
+    ],
+    [
+     6652,
+     4652.48
+    ],
+    [
+     6842.4,
+     4880.96
+    ],
+    [
+     6554.72,
+     4927.44
+    ],
+    [
+     6118.96,
+     4999.36
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-tyrantislezone17",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     1057.31,
+     557.63
+    ],
+    [
+     1104.9,
+     526.42
+    ],
+    [
+     1120.77,
+     572.96
+    ],
+    [
+     1108.61,
+     611.04
+    ],
+    [
+     1067.88,
+     607.87
+    ],
+    [
+     1054.66,
+     581.95
+    ]
+   ],
+   "locked": true
+  },
+  "name": "玄武暴兽大岛",
+  "type": "山川",
+  "state": "构想",
+  "zone": "17 东岛 · 暴龙与苏铁林",
+  "desc": "东北大圆岛与外围北岛太古掠食生态带，涵括暴龙玄武峰、太古暴兽巢、苏铁龙血林、断缆险礁澳与北岛始祖禽崖。",
+  "note": "",
+  "worldId": "area_fj_10_002",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1087.72,
+    568.73
+   ],
+   "landRegion": 17,
+   "tile": "8-8-4",
+   "originalPixels": [
+    [
+     6770.48,
+     4149.04
+    ],
+    [
+     7151.2,
+     3899.36
+    ],
+    [
+     7278.16,
+     4271.68
+    ],
+    [
+     7180.88,
+     4576.32
+    ],
+    [
+     6855.04,
+     4550.96
+    ],
+    [
+     6749.28,
+     4343.6
+    ]
+   ]
+  }
+ },
+ {
+  "id": "fanzu-westwrecksneak",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     918,
+     608
+    ],
+    [
+     952.07,
+     605.22
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "西礁盗骨偷渡航",
+  "type": "水域",
+  "state": "构想",
+  "zone": "17/16/31 西海 · 险礁暗渡",
+  "desc": "自十六区暖湾内港通海干航西海汇点东拐短渡至西礁沉船滩，乃幽冥府盗骨鬼舟与临渊黑市探险船冒险靠礁偷渡的极险支线。",
+  "note": "",
+  "worldId": "route_fj_10_001",
+  "domainId": "dom_fj_10",
+  "domainCode": "10",
+  "domainName": "荒洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    935.04,
+    606.61
+   ],
+   "landRegion": null,
+   "tile": "8-7-4",
+   "originalPixels": [
+    [
+     5656,
+     4552
+    ],
+    [
+     5928.56,
+     4529.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xianmi-island35realm",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1031.5,
+     901.5
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "断时太古岛",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "35 南方孤岛 · 海外断时秘境",
+  "desc": "三十五区海外孤岛秘境核心。整座雪峰孤岛被一层失控的远古时间断片笼罩，传与北面十七区截时避劫大阵系出同源，冰峰深处封存着数个大劫前的太古异兽遗骸与残破时序阵图。",
+  "note": "",
+  "worldId": "loc_fj_17_016",
+  "domainId": "dom_fj_17",
+  "domainCode": "17",
+  "domainName": "梵洲",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1031.5,
+    901.5
+   ],
+   "landRegion": 35,
+   "tile": "8-8-6",
+   "originalPixels": [
+    [
+     6564,
+     6900
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "xianmi-island35stele",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1022.5,
+     904.5
+    ]
+   ],
+   "radiusG": 3.6
+  },
+  "name": "断片残碑崖",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "35 南方孤岛 · 海外断时秘境",
+  "desc": "孤岛西岬半埋风雪中的青铜刻晷断碑，碑面刻满早于数个大劫之前的远古纪年与避劫铭文。",
+  "note": "",
+  "worldId": "loc_fj_17_037",
+  "domainId": "dom_fj_17",
+  "domainCode": "17",
+  "domainName": "梵洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1022.5,
+    904.5
+   ],
+   "landRegion": 35,
+   "tile": "8-7-6",
+   "originalPixels": [
+    [
+     6492,
+     6924
+    ]
+   ],
+   "radiusPixels": 28.8
+  }
+ },
+ {
+  "id": "xianmi-island35cove",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     1045.8,
+     903
+    ]
+   ],
+   "radiusG": 3.6
+  },
+  "name": "孤岛泊船澳",
+  "type": "港口",
+  "state": "构想",
+  "zone": "35 南方孤岛 · 海外断时秘境",
+  "desc": "南方孤岛东端唯一可供冒险宝船勉强抛锚的窄石澳口，无缝承接三十三区西海白鹿港驶来的南洋孤岛探海航。",
+  "note": "",
+  "worldId": "loc_fj_17_018",
+  "domainId": "dom_fj_17",
+  "domainCode": "17",
+  "domainName": "梵洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1045.8,
+    903
+   ],
+   "landRegion": 35,
+   "tile": "8-8-6",
+   "originalPixels": [
+    [
+     6678.4,
+     6912
+    ]
+   ],
+   "radiusPixels": 28.8
+  }
+ },
+ {
+  "id": "xianmi-island35zone",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     1012,
+     891
+    ],
+    [
+     1049,
+     891
+    ],
+    [
+     1049,
+     914
+    ],
+    [
+     1012,
+     914
+    ]
+   ],
+   "locked": true
+  },
+  "name": "南方孤岛秘境",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "35 外海 · 断时孤岛",
+  "desc": "孤悬无尽南洋的海外孤岛秘境全境，囊括断时太古岛、断片残碑崖与孤岛泊船澳。",
+  "note": "",
+  "worldId": "area_fj_17_003",
+  "domainId": "dom_fj_17",
+  "domainCode": "17",
+  "domainName": "梵洲",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    1030.5,
+    902.5
+   ],
+   "landRegion": 35,
+   "tile": "8-8-6",
+   "originalPixels": [
+    [
+     6408,
+     6816
+    ],
+    [
+     6704,
+     6816
+    ],
+    [
+     6704,
+     7000
+    ],
+    [
+     6408,
+     7000
+    ]
+   ]
+  }
+ }
+]

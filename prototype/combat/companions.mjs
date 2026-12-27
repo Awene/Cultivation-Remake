@@ -3,9 +3,10 @@ import { 展开集群, 汇总集群 } from './groups.mjs';
 
 const valid = n => Number.isSafeInteger(n) && n >= 0;
 const slots = { 武器: '武器一', 护甲: '外套' };
-const 生产技艺 = ['炼器', '驯兽', '培育', '医术', '炼丹', '制符'];
-export function 匹配生产特长(灵兽, 技艺) {
-  return 生产技艺.includes(技艺) && 灵兽.生产特长 === 技艺;
+import { 生产词条池, 工具技艺 } from './items.mjs';
+const 生产技艺 = 工具技艺;
+export function 匹配生产特长(伙伴, 技艺) {
+  return 生产技艺.includes(技艺) && 伙伴.生产特长 === 技艺;
 }
 
 const resource = kind => kind === '傀儡' ? '结构损失' : '气血损失';
@@ -18,6 +19,14 @@ function template(类别, u, 阵营) {
   const 持有 = { 功法: u.技能 ?? [], 物品: {}, 装备: {} };
   const 参战模板 = { 阵营, 装备栏: {} };
   const common = { 类别, 体型: u.体型 ?? '中型', 持有, ...(u.品质 !== undefined && { 品质: u.品质 }) };
+  if (u.生产特长 !== undefined) {
+    if (!生产技艺.includes(u.生产特长)) throw new Error('伙伴生产特长应为一项生产技艺');
+    common.生产特长 = u.生产特长;
+  }
+  if (u.生产词条 !== undefined) {
+    if (!u.生产特长 || !生产词条池.includes(u.生产词条)) throw Error('伙伴生产词条需要对应的生产特长');
+    common.生产词条 = u.生产词条;
+  }
   if (u.成长?.技能) {
     const types = u.成长.技能.map(t=>t.类型);
     if (types.length !== 持有.功法.length) throw new Error('技能模板与槽位数不符');
@@ -36,7 +45,6 @@ function template(类别, u, 阵营) {
     } };
   }
   if (类别 !== '灵兽') throw new Error('未知单位类别');
-  if (u.生产特长 !== undefined && !生产技艺.includes(u.生产特长)) throw new Error('灵兽生产特长应为一项生产技艺');
   for (const part of [u.天然攻击, u.天然防御]) {
     if (!part?.名称) throw new Error('灵兽需要天然攻击和天然防御');
     essence(part.五行精华);
@@ -54,7 +62,6 @@ function template(类别, u, 阵营) {
   }
   return { 参战模板, 人物模板: {
     ...common, 种族: u.种族, 寿元: u.寿元, 修炼进度: u.修炼进度, 属性: u.属性,
-    ...(u.生产特长 && { 生产特长: u.生产特长 }),
     天然攻击: u.天然攻击, 天然防御: u.天然防御, 技艺: { 战斗类: 灵兽技艺(u.修炼进度, u.特长) },
   } };
 }
@@ -197,7 +204,7 @@ function 从成员还原(members, 类别, 原件) {
   return out;
 }
 
-// 旧持有表可能以一条记录保存多只。选一只可行动的成员，回写时只替换该成员。
+// 从集群取一名可行动的成员，回写时只替换该成员。
 export function 取独立单位(类别, 原件, 序号) {
   if (原件.数量 === 1) {
     if (序号 !== undefined && 序号 !== 1) throw new Error('成员序号无效');

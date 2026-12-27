@@ -1,3 +1,5 @@
+import { 生产辅助 } from '../../crafting/production.mjs';
+import { 生产词条表 } from '../../combat/items.mjs';
 import { escape as esc, fmt, tone } from '../../preview/ui.mjs';
 import { icon } from '../../character/profile/icons.mjs';
 
@@ -9,7 +11,7 @@ export function 身份(s) {
   const u=s.单位, a=u.成长;
   return `<div class="title-line"><span class="kind">${s.类别}</span>${s.名称!==a.原型 ? '<strong>'+esc(a.原型)+'</strong>' : ''}<span class="seedLabel">样本 № ${s.记录.抽样编号}</span></div>
   <div class="name"><h2>${esc(s.名称)}</h2><span class="seal" style="color:${quality[u.品质]}">${u.品质}品</span></div>
-  <div class="meta">${[s.境界,u.体型,a.五行+'系',u.生产特长?'擅长'+u.生产特长:''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')}</div>
+  <div class="meta">${[s.境界,u.体型,a.五行+'系',u.生产特长?'擅长'+u.生产特长+(u.生产词条?' · '+u.生产词条:''):''].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')}</div>
   <p>${esc(u.描述)}</p>`;
 }
 function 基础(术){
@@ -44,6 +46,17 @@ function 根基(s) {
     <div class="proficiency">${Object.entries(s.v.技艺).map(([k,n])=>`<div class="line">${k}<b>${num(n)}</b></div>`).join('')}</div>
     ${!s.兽?'<small>配招倾向　'+u.成长.战斗倾向.join('、')+'</small>':''}</section>`;
 }
+function 生产卡(s) {
+  const u=s.单位, 词=u.生产词条;
+  if(!u.生产特长) return '';
+  const a=生产辅助(Math.floor(s.L),u.生产特长,{[s.类别]:u});
+  const [值,单位,说明]=生产词条表[词]??[];
+  const 数值=词?Number((值*a.词条强度[词]*(单位==='%'?100:1)).toFixed(2)):'';
+  return '<section class="panel craft-summary"><div class="line"><h2>'+icon('art')+'生产辅助</h2><small>独立于战斗技能槽</small></div>'+
+    '<div class="line"><b>'+esc(u.生产特长)+' · 同境辅助 +'+Number(a.合计.toFixed(3))+'</b>'+
+    '<strong>'+esc(词??'未指定词条')+'</strong></div>'+
+    (词?'<div>'+esc(说明)+' '+数值+单位+'。<small>低于产物一境、两境时分别保留 50%、25%，低三境起不生效。</small></div>':'')+'</section>';
+}
 export function 档案(s) {
   const v=s.v, u=s.单位;
   const data=[
@@ -56,6 +69,7 @@ export function 档案(s) {
     <section class="panel skills"><div class="line"><h2>${icon('arts')}${s.兽?'灵兽技能':'内置技能'}</h2><small>已用 ${s.技能.length} / ${s.Q>=3?2:1} 槽</small></div>
     <div class="duo">${s.技能.map((x,i)=>卡片(s,x,i)).join('')}${s.技能.length===1?
       `<div class="locked"><span>${icon('plus')}</span><b>第二技能槽</b><small>品质提升至地品时开启</small><button class="link" id="unlock">试升地品 ${icon('arrow')}</button></div>`:''}</div></section>
+    ${生产卡(s)}
     <div class="duo">${根基(s)}${部件(s)}</div>`;
 }
 function 对照技能(x) {

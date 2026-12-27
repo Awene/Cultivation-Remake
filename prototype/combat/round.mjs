@@ -1,9 +1,10 @@
 import {
   参数, 部位, 攻击技艺, 基数, 层级, 状态, 读数, 速度分, 境界分, 命中, 防守结算, 阵法伤害, 有效攻击次数, 覆盖数量, 范围修正,
-  动作费用, 攻击来源, 修正, 连续修正, 实战熟练度, 基础寿耗, 燃血加分, 精神免疫, 印记增伤,
+  动作费用, 攻击来源, 修正, 连续修正, 基础寿耗, 燃血加分, 精神免疫, 印记增伤,
 } from './rules.mjs';
 import { 属性修正, 判定取整, 越阶 } from '../growth/scales.mjs';
 import { 种族加成 } from '../character/races.mjs';
+import { 附器中 } from '../character/spirits.mjs';
 import { 来源列表, 可驱散, 可转移, 补充层数, 转换费用 } from './effect-tools.mjs';
 import { 本轮触发器, 校验触发效果 } from './triggers.mjs';
 import { 周期项目, 周期基础量 } from './periodic.mjs';
@@ -16,7 +17,8 @@ import { 托管攻击, 托管额外, 托管主行动, 托管副行动, 考虑求
 import { 目击出招, 计划准备, 指定准备 } from './preparation.mjs';
 import { 追逃速度 } from './risk.mjs';
 import { 读取物品, 扣除一件 } from './items.mjs';
-import { 战斗单效, 校验单效, 对敌效果, 符箓攻方 } from './consumables.mjs';
+import { 战斗单效, 校验单效, 对敌效果, 符箓攻方, 是突破丹药 } from './consumables.mjs';
+import { 是修炼丹药 } from '../consumables/pills.mjs';
 import { 选择进攻装备, 定位装备, 完整度损失, 损伤装备 } from './equipment.mjs';
 import { 打断蓄力, 行动限制, 强控, 强控上限, 控制抵抗率, 整理状态, 整理状态组, 合入状态, 每次消耗, 按行动消耗, 按量叠加 } from './status.mjs';
 
@@ -39,7 +41,7 @@ export const 轮次种子 = (轮次, 初值 = 1) => (初值 + Math.imul(轮次, 
 // 一次调用只消费一份指令。输入不变，调用方可丢弃本轮或用同一输入重放。
 export function resolveRound(战况, 指令, {
   种子 = 轮次种子(战况.已过轮数 ?? 0), 骰序 = [], 战斗事件, 玩家名, 玩家声明以伤换伤, 保留名, 自动战斗 = false,
-  物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false,
+  物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false, 常驻参战者,
 } = {}) {
   if (!['仅NPC','全部','关闭'].includes(自动用物)) throw new Error('自动用物应为仅NPC、全部或关闭');
   if (![false, true, '改令'].includes(自动战斗)) throw new Error('自动战斗应为布尔值或改令');
@@ -57,6 +59,8 @@ export function resolveRound(战况, 指令, {
   const names = Object.keys(参战);
   const groups = new Map();
   for (const id of names) {
+    if (附器中(人物[id]) && (!参战[id].离场 || Object.hasOwn(指令, id)))
+      throw new Error(id + ' 附器中，不能独立参战或执行战斗指令');
     const team = 参战[id].集群;
     if (!team) continue;
     if (!groups.has(team)) groups.set(team, []);
@@ -140,12 +144,6 @@ export function resolveRound(战况, 指令, {
     if (slot.抵抗骰 != null && (!Number.isInteger(slot.抵抗骰) || slot.抵抗骰 < 1 || slot.抵抗骰 > 100))
       throw new Error(n + ' 抵抗骰无效');
     const pool = p.资源池;
-    // 旧档曾将蓄力存成常规状态。仅续接原战斗时迁移，开新战斗丢弃残留。
-    const legacy = pool.常规状态.find(x => x.名称 === '蓄力');
-    if (legacy) {
-      pool.常规状态 = pool.常规状态.filter(x => x.名称 !== '蓄力');
-      if (state.已过轮数 && !pool.战斗状态.some(x => x.名称 === '蓄力')) pool.战斗状态.push(legacy);
-    }
     if (slot.离场) pool.战斗状态 = pool.战斗状态.filter(x => x.名称 !== '蓄力');
     if (pool.战斗状态.filter(x => x.名称 === '蓄力').length > 1) throw new Error(n + ' 的蓄力重复');
     if (!slot.离场 && p.资源池.常规状态.some(x => x.名称 === '被拘禁'))
@@ -175,7 +173,7 @@ export function resolveRound(战况, 指令, {
     if (!slot.离场 && (v.气血 <= 0 || (lifespan.length && p.寿元.寿命 <= p.寿元.年龄))) throw new Error(n + ' 已无参战能力');
   }
   for (const n of names) validate(n, next, learned);
-  const deploy = 出战调度(next, { names, rosters, learned, validate, count, log, 保留名 });
+  const deploy = 出战调度(next, { names, learned, validate, count, log, 保留名 });
   if (!next.已过轮数) {
     for (const n of [...names]) {
       if (!present(n) || !人物[n].出战配置) continue;
@@ -184,7 +182,12 @@ export function resolveRound(战况, 指令, {
     }
     actor = '';
   }
-  if (over()) throw new Error('需要至少两个在场的敌对阵营');
+  // 持有者先离场，器灵再归器，可能在两轮之间结束战斗。只执行战后回写。
+  if (over()) {
+    if (!next.已过轮数 || !names.some(n => 参战[n].离场 === '归器' && 附器中(人物[n])))
+      throw new Error('需要至少两个在场的敌对阵营');
+    stop = { 结束原因: '自然结束', 胜方: teams.keys().next().value ?? null };
+  }
   // 两次主要行动之间只投一次抵抗骰，跨轮保留。控制失败不会撤销命中和伤害。
   function resists(n) {
     const slot = 参战[n];
@@ -203,7 +206,7 @@ export function resolveRound(战况, 指令, {
     const limit = 强控上限(物品层级 ?? 来源层级(n, source), stats(n).L);
     return Math.max(0, limit - (参战[n].连续受控 ?? 0));
   }
-  if (战斗事件) {
+  if (战斗事件 && !stop) {
     const { 类型, 同意阵营, 求饶方, 求饶者, 求饶范围, 接受方, 原因 } = 战斗事件;
     const agreed = list => Array.isArray(list) && [...teams.keys()].every(team => list.includes(team));
     if (类型 === '停战') {
@@ -353,7 +356,6 @@ export function resolveRound(战况, 指令, {
 
   const elapsed = stop || 个人认输 ? 0 : 1;
   fields = 管理阵法(next, { names, learned, present, random, stats, log, emit:(...args)=>triggers.emit(...args) });
-  deploy.统一出战位();
   const 交涉前 = 个人认输 && snapshot();
   if (个人认输) {
     leave(个人认输, '认输');
@@ -386,6 +388,8 @@ export function resolveRound(战况, 指令, {
   actor = '';
   if (elapsed) fields.begin();
   if (elapsed) for (const n of names.filter(present)) {
+    if (参战[n].待入场 && next.已过轮数) triggers.emit(n, '入场');
+    delete 参战[n].待入场;
     if (!next.已过轮数) {
       if (!next.出战记录?.[参战[n].集群 ?? n]) triggers.emit(n, '入场');
       triggers.emit(n, '战斗开始');
@@ -1329,6 +1333,9 @@ export function resolveRound(战况, 指令, {
     const from = 人物[owner].持有[type], to = 人物[n].持有[type];
     const item = type === '物品' ? 读取物品(from, key, 物品库) : own(from, key);
     if (!item || (type === '物品' && !(item.数量 >= 1))) return fail('没有可交付的' + type);
+    // 临时单位战后不回写背包，不能让本体随战况消失。
+    if (type === '装备' && item.本源ID && 常驻参战者 && !常驻参战者.has(n))
+      return fail('器灵本体只能转交给存档中的人物');
     if (type === '物品' && typeof from[key] === 'number') {
       if (key in to && (!Number.isSafeInteger(to[key]) || to[key] >= Number.MAX_SAFE_INTEGER)) return fail('目标库存异常');
       to[key] = (to[key] ?? 0) + 1;
@@ -1410,7 +1417,7 @@ export function resolveRound(战况, 指令, {
   function supportItem(a, item) {
     const payItem = () => {
       if (!pay([item])) return false;
-      if (item.类型 === '消耗品') take(a.物品);
+      take(a.物品);
       return true;
     };
     if (item.效果.修复结构 != null) {
@@ -1490,25 +1497,23 @@ export function resolveRound(战况, 指令, {
       return log('撤阵',actor + ' 退出结阵',{阵法ID:id});
     }
     if (a.类型 === '结阵') {
-      const item = 读取物品(p.持有.物品, a.物品, 物品库);
+      if (a.物品 != null) return fail('结阵只需指定已学阵法，阵器须先装备');
       const spell = learned.get(actor).get(a.功法);
       const unit = 参战[actor];
       const id = fields.find(unit.阵营,a.功法);
       if (spell?.类型 !== '阵法' || (fields.slot(actor) && fields.slot(actor) !== id)) return fail('阵法未掌握或已有其他阵法');
-      if (a.物品 != null && (item?.类型 !== '器物' || item.形式 !== '阵物')) return fail('结阵需指定持有的阵物');
       const cap = spell.基础数值.灵气容量;
       const missing = cap - (fields.get(id)?.灵气 ?? 0);
       // 同轮前一人已经充满时，后来者仍可占位合阵，不重复付注灵量。
       if (!missing && !fields.slot(actor)) {
         if (has(p,'封灵')) return fail('封灵，无法合阵');
-        if (!pay([spell,item])) return;
+        if (!pay([spell])) return;
         return fields.charge(actor,a.功法,0);
       }
       if (!missing || !行动灵气(v).可用) return replaceExtra('阵法已满或灵气不足');
-      const skill = item ? 实战熟练度(p, '阵法', [...v.修正源, item]) : v.技艺.阵法;
-      const limit = 注灵上限(v, skill, item);
+      const limit = 注灵上限(v);
       if (!limit) return replaceExtra('本次注灵量为零');
-      if (!pay([spell, item], false, { reserveMana: 1, insufficient: replaceExtra })) return;
+      if (!pay([spell], false, { reserveMana: 1, insufficient: replaceExtra })) return;
       const source = 行动灵气(stats(actor));
       const amount = Math.min(source.可用, limit, missing);
       支付灵气(source, amount);
@@ -1546,13 +1551,13 @@ export function resolveRound(战况, 指令, {
     if (owner == null) return fail('无主单位没有可使用的库存');
     const item = 读取物品(人物[owner].持有.物品, a.物品, 物品库);
     if (!item || !(item.数量 >= 1)) return replaceExtra('缺少物品或数量不足');
-    if (owner !== actor && item.类型 !== '消耗品') return fail('出战单位仅可代用消耗品');
+    if (item.类型 !== '消耗品') return fail(owner !== actor ? '出战单位仅可代用消耗品' : '此类物品不可直接使用');
     if (a.类型 !== '使用' && item.形式 !== (a.类型 === '服丹' ? '丹药' : '符箓')) return fail('额外动作与物品类型不符');
-    if (!['消耗品', '器物'].includes(item.类型)) return fail('此类物品不可直接使用');
+    if (是突破丹药(item)) return fail('突破丹药只能在突破时使用');
+    if (是修炼丹药(item)) return fail('修炼丹药只能在战外服用');
     if (战斗单效(item)) return useConsumable(a,item);
-    if (item.类型 === '器物' && item.形式 === '阵物') return fail('请在结阵时选用阵物');
     if (item.效果?.修复结构 != null || item.效果?.代受状态 != null) return supportItem(a, item);
-    if (item.类型 === '消耗品' && item.形式 === '符箓') {
+    if (item.形式 === '符箓') {
       const taunt = tauntTarget();
       if (taunt && a.目标 !== taunt.来源) {
         if (对阵法(a)) return fail('嘲讽，跳过攻阵符箓');
@@ -1569,7 +1574,7 @@ export function resolveRound(战况, 指令, {
     if (a.目标类型 === '阵法' || (recipient !== actor && recipient !== owner)) return fail('此物品仅可对自身使用');
     if (effects.恢复气血 && 人物[recipient].类别 === '傀儡') return fail('傀儡需要修复结构');
     if (!pay([item], false, { insufficient: replaceExtra })) return;
-    if (item.类型 === '消耗品') take(a.物品);
+    take(a.物品);
     const hp = restore(recipient, '气血', 效果数值(item, '恢复气血', 0), item);
     const mp = restore(recipient, '灵气', 效果数值(item, '恢复灵气', 0), item);
     if (effects.驱散) dispel(recipient, effects.驱散);

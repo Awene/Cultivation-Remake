@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>非战斗判定试算</title><style>/* STYLES */</style>
+<body><main>
+<header><div><small>本格修仙　 /　规则试算</small><h1>非战斗判定</h1></div><span>离线试算 · 不写存档</span></header>
+<nav id="cases"></nav>
+<section id="setup"><label>行动场景<select id="scene"></select></label><label id="extra">判据<select id="key"></select></label><label>目标类型<select id="mode"><option>动态对抗</option><option>静态挑战</option></select></label><label id="level">难度<select id="difficulty"></select></label></section>
+<article aria-live="polite" id="result"></article>
+<div class="pair"><section id="a"></section><section id="d"></section></div>
+<details><summary>查看计算规则与试算约定</summary>
+<p>主动方减目标得分。差值 ≥ 5 大成功，≥ 0 成功，≤ −5 大失败，其余失败。平分归主动方。</p>
+<p>无技艺时用境界分，有技艺时用含境界的技艺综合分。属性修正为（属性 − 10）÷ 5，双属性按主七副三。静态难度修正依次为 −2、0、+2、+4。</p>
+<p>每类辅助分别取最强增益与最强减益。输入值代表当前场景已生效的加成，多个整数用逗号隔开。状态剩余时间为零时整组失效。</p>
+<p>仅使用技艺的胜者成长。双方较低境界基数 × 成功 10% 或大成功 20% × 难度倍率，向下取整至少 1 点，再按胜者 20B 上限截断。静态倍率依次为 0.5、1、1.5、2，动态为 1。试算不累计收益。</p>
+</details></main><!-- MODULES --><script type="module">/* ENTRY */</script></body></html>

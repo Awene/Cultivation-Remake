@@ -1,6 +1,7 @@
 import { 大境界 } from '../balance/prices.mjs';
 import { 人物根基参数, 生成人物根基, 天资档位 } from '../character/talent.mjs';
 import { 生成岁月 } from '../character/age.mjs';
+import { 生产词条池 } from '../combat/items.mjs';
 import { 生产技艺 } from '../character/biography.mjs';
 import { 层级, 基数, 傀儡参数, 攻击技艺 } from '../combat/rules.mjs';
 import { 单位集群 } from '../combat/companions.mjs';
@@ -23,7 +24,8 @@ const 公共 = {
   原型:{...文本,description:'物种或机型，如剑灵、万魂幡、炼尸、千机剑匣。'},
   名称:{...文本,description:'生成时省略则自动取名。'},描述:文本,体型:枚举(体型表),五行:枚举(五行表),
   战斗倾向:{type:'array',items:枚举(战斗表),minItems:1,maxItems:2,uniqueItems:true},
-  生产特长:{...枚举(生产技艺),description:'仅灵兽可填。'},
+  生产词条:{...枚举(生产词条池),description:'有生产特长时自动配一项，也可点名。独立于战斗关键词。'},
+  生产特长:{...枚举(生产技艺),description:'灵兽和傀儡均可选一项，不占战斗技能槽。'},
 };
 const 生成字段 = {类别:枚举(类别表),...公共,关键词};
 const 修改项 = {
@@ -56,9 +58,9 @@ function 取随机(随机=Math.random) {
     return r;
   };
 }
-function 检查类别(类别,L,生产特长) {
+function 检查类别(类别,L) {
   if (!类别表.includes(类别) || L===undefined) throw new Error('请填写类别和L');
-  if (类别==='傀儡' && (!Number.isInteger(L) || 生产特长)) throw new Error('傀儡只取大境界，没有生产特长');
+  if (类别==='傀儡' && !Number.isInteger(L)) throw new Error('傀儡只取大境界');
 }
 const 境界 = L => ({大境界:大境界[Math.floor(L)],小境界:L===0?'凡人':['前期','中期','后期'][Math.round(L*10)%10/2]});
 const 寿限 = (L,Q)=>Math.floor(境界标尺(境界(L)).寿命 * (1+Q/4));
@@ -156,7 +158,7 @@ function 编入技能(name,u,t,原库,随机,{新招,未匹配}) {
 export function 生成伙伴(请求,环境={}) {
   检查(请求,生成字段);
   const {类别,L,Q,生产特长,关键词=[]}=请求;
-  检查类别(类别,L,生产特长);
+  检查类别(类别,L);
   if (Q===undefined) throw new Error('请填写Q');
   const 随机=取随机(环境.随机);
   const t=查原型(类别,请求.原型,随机);
@@ -164,7 +166,7 @@ export function 生成伙伴(请求,环境={}) {
   t.五行=请求.五行 ?? t.五行;
   t.技艺=请求.战斗倾向 ?? t.技艺;
   const 单位={
-    数量:1,品质:品质表[Q],体型:请求.体型 ?? t.体型,
+    数量:1,...(请求.生产词条 && {生产词条:请求.生产词条}),...(生产特长 && {生产特长}),品质:品质表[Q],体型:请求.体型 ?? t.体型,
     技能:[],成长:{原型:t.种族,五行:t.五行,精华:{},技能:[]},
     资源池:{[类别==='灵兽'?'气血损失':'结构损失']:0,灵气损失:0},
   };
@@ -174,7 +176,7 @@ export function 生成伙伴(请求,环境={}) {
     const {寿元,修炼进度}=生成岁月(根基,随机);
     寿元.寿命=寿限(L,Q);
     Object.assign(单位,{种族:t.种族,特长:[...t.技艺],寿元,属性:根基.属性,
-      修炼进度:{...境界(L),修炼进度:修炼进度.修炼进度},...(生产特长 && {生产特长})});
+      修炼进度:{...境界(L),修炼进度:修炼进度.修炼进度}});
   } else {
     单位.大境界=大境界[L];
     单位.成长.战斗倾向=[...t.技艺];
@@ -186,6 +188,8 @@ export function 生成伙伴(请求,环境={}) {
   const 名称=请求.名称 ?? 文案.名称;
   单位.描述=请求.描述 ?? 文案.描述;
   const 结果=编入技能(名称,单位,t,原库,随机,计划);
+  // 放在战斗技能与外观之后抽取，手填生产词条不改变同编号的战斗结果。
+  if (生产特长 && !单位.生产词条) 单位.生产词条=生产词条池[Math.floor(随机()*生产词条池.length)];
   单位集群(类别,单位,'预览');
   return {名称,类别,单位,...结果};
 }
@@ -238,7 +242,7 @@ export function 进化伙伴(请求,{存档,随机:源}={}) {
   if (u.数量!==1) throw new Error('请先从集群中提取单个单位');
   const 旧L=兽?层级(u.修炼进度.大境界,u.修炼进度.小境界):层级(u.大境界);
   const 旧Q=品质表.indexOf(u.品质), L=请求.L ?? 旧L, Q=请求.Q ?? 旧Q;
-  检查类别(类别,L,请求.生产特长);
+  检查类别(类别,L);
   if (旧Q<0 || L<旧L || Q<旧Q) throw new Error('进化需保持或提升境界与品质');
   for (const x of 技能改造) {
     检查(x,修改项.properties);
@@ -264,11 +268,12 @@ export function 进化伙伴(请求,{存档,随机:源}={}) {
   const 旧结构=兽 ? 0 : 傀儡参数(u).结构上限;
   u.品质=品质表[Q];
   u.体型=请求.体型 ?? u.体型;
+  if (请求.生产词条) u.生产词条=请求.生产词条;
+  if (请求.生产特长) u.生产特长=请求.生产特长;
   if (请求.描述) u.描述=请求.描述;
   if (兽) {
     u.种族=t.种族;
     u.特长=[...t.技艺];
-    if (请求.生产特长) u.生产特长=请求.生产特长;
     if (L!==旧L) Object.assign(u.修炼进度,境界(L),{修炼进度:0});
     u.寿元.寿命+=寿限(L,Q)-寿限(旧L,旧Q);
     const 增益=Q-旧Q+Math.max(1,Math.floor(L))-Math.max(1,Math.floor(旧L));
@@ -290,6 +295,7 @@ export function 进化伙伴(请求,{存档,随机:源}={}) {
     {替换:技能改造,换形,重算:旧Q!==Q || Math.floor(L)!==Math.floor(旧L)});
   if (换形 && !请求.描述) u.描述=伙伴文案(t,L,Q,随机,存档).描述;
   const 新增=编入技能(名称,u,t,原库,随机,计划);
+  if (请求.生产特长 && !u.生产词条) u.生产词条=生产词条池[Math.floor(随机()*生产词条池.length)];
   单位集群(类别,u,'进化校验');
   Object.assign(存档.功法库 ??= {},新增.功法库);
   if (名称!==目标) {

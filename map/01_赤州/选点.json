@@ -1,0 +1,2838 @@
+[
+ {
+  "id": "9225636c-0b04-4b3e-88b0-9a94e5e011a0",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     374.2,
+     471.45
+    ],
+    [
+     367.49,
+     455.41
+    ],
+    [
+     366.84,
+     426.45
+    ],
+    [
+     386.14,
+     407.63
+    ],
+    [
+     388.43,
+     389.47
+    ],
+    [
+     373.71,
+     371.8
+    ],
+    [
+     353.58,
+     370.65
+    ],
+    [
+     332.64,
+     354.94
+    ],
+    [
+     335.09,
+     336.78
+    ],
+    [
+     344.33,
+     329.7
+    ],
+    [
+     345.18,
+     324.5
+    ],
+    [
+     344,
+     319.75
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "白螺北航路",
+  "type": "水域",
+  "state": "构想",
+  "zone": "云梁 · 白螺澳至柔风港",
+  "desc": "白螺澳发船，绕过卧蛟石后沿西岸向北。船队借两次回潮绕出海岬，在柔风港外接紫贝航路。去时载绫、瓷和机关零件，回时舱底压铜，舱面装玻璃砂与香药。",
+  "note": "",
+  "worldId": "route_fj_00_002",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    360.54,
+    395.6
+   ],
+   "landRegion": null,
+   "tile": "8-3-3",
+   "originalPixels": [
+    [
+     1305.6,
+     3459.6
+    ],
+    [
+     1251.92,
+     3331.28
+    ],
+    [
+     1246.72,
+     3099.6
+    ],
+    [
+     1401.12,
+     2949.04
+    ],
+    [
+     1419.44,
+     2803.76
+    ],
+    [
+     1301.68,
+     2662.4
+    ],
+    [
+     1140.64,
+     2653.2
+    ],
+    [
+     973.12,
+     2527.52
+    ],
+    [
+     992.72,
+     2382.24
+    ],
+    [
+     1066.64,
+     2325.6
+    ],
+    [
+     1073.44,
+     2284
+    ],
+    [
+     1064,
+     2246
+    ]
+   ]
+  }
+ },
+ {
+  "id": "8527a33b-d9b2-4355-bc4f-61dbea62cfd9",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     408.71,
+     227.26
+    ]
+   ],
+   "radiusG": 13.52
+  },
+  "name": "悬海宫",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "落日群岛北汊",
+  "desc": "每月大潮退去，北汊总有一湾海水悬在半空。游鱼的影子掠过白石长阶，空廊里积了几尺深的碎珊瑚。宫门外，几百条锚索垂直向上，近年已有十余条垂落在地。潮头回转时，铁环从殿深处挨个砸响。末一声响过，整片海便落了下来。",
+  "note": "",
+  "worldId": "loc_fj_01_041",
+  "domainCode": "01",
+  "domainId": "dom_fj_01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    408.71,
+    227.26
+   ],
+   "landRegion": null,
+   "tile": "8-3-1",
+   "originalPixels": [
+    [
+     1581.68,
+     1506.08
+    ]
+   ],
+   "radiusPixels": 108.16
+  }
+ },
+ {
+  "id": "560db9f6-c8dc-4efa-afa7-c19395cb5676",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     415.17,
+     393.98
+    ]
+   ]
+  },
+  "name": "搁星船坞",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "西南回钩湾",
+  "desc": "十几条凿进海崖的石槽向湾心倾斜，槽底还卡着铜轮。最高处搁着半截石船，舱内铺满细沙。退潮时，船腹的星孔会在水面漏出一条弯弯曲曲的光带。",
+  "note": "",
+  "worldId": "loc_fj_01_042",
+  "domainCode": "01",
+  "domainId": "dom_fj_01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    415.17,
+    393.98
+   ],
+   "landRegion": null,
+   "tile": "8-3-3",
+   "originalPixels": [
+    [
+     1633.36,
+     2839.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "470fba28-c653-40fc-8da6-6077702af106",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     666.62,
+     306.87
+    ],
+    [
+     651.62,
+     337.84
+    ],
+    [
+     659.24,
+     375.82
+    ],
+    [
+     690.44,
+     396.9
+    ],
+    [
+     723.67,
+     392.24
+    ],
+    [
+     730.56,
+     363.68
+    ],
+    [
+     749.57,
+     350.78
+    ],
+    [
+     750.04,
+     333.59
+    ],
+    [
+     742.75,
+     321.18
+    ],
+    [
+     746.79,
+     313.69
+    ],
+    [
+     733.79,
+     297.64
+    ],
+    [
+     714.29,
+     290.26
+    ],
+    [
+     688.06,
+     309.97
+    ]
+   ],
+   "locked": true
+  },
+  "name": "高原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "",
+  "desc": "",
+  "note": "",
+  "worldId": "area_fj_01_003",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    700.83,
+    343.58
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3644.96,
+     2142.96
+    ],
+    [
+     3524.96,
+     2390.72
+    ],
+    [
+     3585.92,
+     2694.56
+    ],
+    [
+     3835.52,
+     2863.2
+    ],
+    [
+     4101.36,
+     2825.92
+    ],
+    [
+     4156.48,
+     2597.44
+    ],
+    [
+     4308.56,
+     2494.24
+    ],
+    [
+     4312.32,
+     2356.72
+    ],
+    [
+     4254,
+     2257.44
+    ],
+    [
+     4286.32,
+     2197.52
+    ],
+    [
+     4182.32,
+     2069.12
+    ],
+    [
+     4026.32,
+     2010.08
+    ],
+    [
+     3816.48,
+     2167.76
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-missingsun01",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     423,
+     199.5
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "缺日台",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "01 外岛 · 落日群岛",
+  "desc": "落日群岛北端圆岛海蚀石台，十枚圆凿九嵌赤金日轮、独缺其一，传与上古十日王朝崩灭之秘相连。",
+  "note": "",
+  "worldId": "loc_fj_01_023",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    423,
+    199.5
+   ],
+   "landRegion": 1,
+   "tile": "8-3-1",
+   "originalPixels": [
+    [
+     1696,
+     1284
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-purpleshellport",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     404.25,
+     261
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "紫贝古港",
+  "type": "港口",
+  "state": "构想",
+  "zone": "01 外岛 · 落日群岛",
+  "desc": "落日群岛南岛内湾的天然避风商港，北通槎州塞外饮马港、南接西漠柔风港，专营紫贝、海盐与古海奇珍。",
+  "note": "",
+  "worldId": "loc_fj_01_012",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    404.25,
+    261
+   ],
+   "landRegion": 1,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1546,
+     1776
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-sunkenaltar01",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     399,
+     239.25
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "沉海阶梯坛",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "01 外岛 · 落日群岛",
+  "desc": "中岛西湾退潮时方显露一角的上古十日王朝沉海阶梯祭坛，壁刻太阳铭文与陆上大金字塔如出一辙。",
+  "note": "",
+  "worldId": "loc_fj_01_013",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    399,
+    239.25
+   ],
+   "landRegion": 1,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1504,
+     1602
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-shadowbridge01",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     386.25,
+     248.25
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "借影石桥",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "01 外岛 · 落日群岛",
+  "desc": "群岛西岸天然海蚀拱桥，涨潮穿桥时西壁悄然生出一道不见原主的长影。",
+  "note": "",
+  "worldId": "loc_fj_01_014",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    386.25,
+    248.25
+   ],
+   "landRegion": null,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1402,
+     1674
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-eclipsereef01",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     357,
+     253.5
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "日蚀灯塔礁",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "01 外岛 · 落日群岛",
+  "desc": "西端狭长碎礁岛上的上古赤铜残塔基，夜潮退尽时石基微泛残阳旧纹。",
+  "note": "",
+  "worldId": "loc_fj_01_024",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    357,
+    253.5
+   ],
+   "landRegion": null,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1168,
+     1716
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "xilu-pearlflat01",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     396,
+     224.25
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "螺紫采珠滩",
+  "type": "物产",
+  "state": "构想",
+  "zone": "01 外岛 · 落日群岛",
+  "desc": "群岛北湾清浅白沙礁坪，盛产罕见紫晕海螺与清凉避火冰珠。",
+  "note": "",
+  "worldId": "loc_fj_01_037",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    396,
+    224.25
+   ],
+   "landRegion": null,
+   "tile": "8-3-1",
+   "originalPixels": [
+    [
+     1480,
+     1482
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "xilu-softwindport",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     344,
+     319.8
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "柔风港",
+  "type": "港口",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与西海门户",
+  "desc": "西漠半岛西岸第一良港，南无缝衔接零七区云梁白螺北航路，北通落日群岛紫贝古港与槎州塞外饮马港，海货过秤上驼直入西漠。",
+  "note": "",
+  "worldId": "loc_fj_01_006",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    344,
+    319.8
+   ],
+   "landRegion": 3,
+   "tile": "8-2-2",
+   "originalPixels": [
+    [
+     1064,
+     2246.4
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "xilu-firealtarsect",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     384.75,
+     311.25
+    ]
+   ],
+   "radiusG": 7
+  },
+  "name": "拜火坛",
+  "type": "宗门",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "零三区唯一宗门，盘踞日冕山脉主峰之巅！三重石阶通向铜镜无顶火殿，专修烈阳净火与控日古阵；近百年坛中圣火越烧越矮，巡火长老频频派人深入东方古文明无人区探查第十日下落。",
+  "note": "",
+  "worldId": "loc_fj_01_001",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    384.75,
+    311.25
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1390,
+     2178
+    ]
+   ],
+   "radiusPixels": 56
+  }
+ },
+ {
+  "id": "xilu-sungoldcapital",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     439.5,
+     336.75
+    ]
+   ],
+   "radiusG": 6
+  },
+  "name": "拜日金都",
+  "type": "城市",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "依碧绿月牙灵泉西岸筑起的辉煌沙漠王都，金顶铜镜把晨光接进深巷，城外驼市、沙舟帆行与古墓探险公会云集。",
+  "note": "",
+  "worldId": "loc_fj_01_002",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    439.5,
+    336.75
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1828,
+     2382
+    ]
+   ],
+   "radiusPixels": 48
+  }
+ },
+ {
+  "id": "xilu-crescentoasis",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     453.75,
+     340.5
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "月牙灵泉",
+  "type": "水域",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "日冕山东麓沙原中的碧绿弯月形绿洲大泉，万年不涸，乃拜日金都与西漠西翼的命脉水眼。",
+  "note": "",
+  "worldId": "loc_fj_01_036",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    453.75,
+    340.5
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1942,
+     2412
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-vinecanal03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     378,
+     333
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "悬珠葡萄渠",
+  "type": "物产",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "日冕山南麓绿带暗渠浇灌的翡翠葡萄园，井室阴藏鲜果至寒冬不败。",
+  "note": "",
+  "worldId": "loc_fj_01_038",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    378,
+    333
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1336,
+     2352
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-halfmooninn",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     413.25,
+     327.75
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "半月山驿",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "日冕山东山口清泉石驿，朝圣火使与驼队在此烙半月水罐印、换驼翻山。",
+  "note": "",
+  "worldId": "loc_fj_01_034",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    413.25,
+    327.75
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1618,
+     2310
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-coppermine03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     405,
+     348
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "赤铜炎矿",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "日冕山南断谷赤铜矿脉，矿壁赤铜凝如长泪，专供拜火坛铸造铜镜法器。",
+  "note": "",
+  "worldId": "loc_fj_01_030",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    405,
+    348
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1552,
+     2472
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "xilu-westkilnruin",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     357,
+     345
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "西岬废窑城",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "西南海岸沙丘间半埋的上古彩陶窑址，风吹沙移常露古日陶片。",
+  "note": "",
+  "worldId": "loc_fj_01_026",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    357,
+    345
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1168,
+     2448
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "xilu-sandloomport",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     447,
+     366.75
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "织风沙舟埠",
+  "type": "港口",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛与月牙绿洲",
+  "desc": "拜日金都东南干沙巨船台，匠人给沙舟装上玉滑橇与高帆，由此扬帆横渡流沙星海。",
+  "note": "",
+  "worldId": "loc_fj_01_011",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    447,
+    366.75
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1888,
+     2622
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-conchpalace",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     573,
+     303
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "听海螺宫",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "干涸古海苍白盐原中央半埋的半山高巨型石螺！晴日入内只见层层白盐壳，唯有地下海潮暗涌时方显通向古海神宫的湿润石阶。",
+  "note": "",
+  "worldId": "loc_fj_01_009",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    573,
+    303
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2896,
+     2112
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "xilu-bonesaltplain",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     534,
+     308.25
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "白骨盐原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "上古沧海一夜蒸干留下的龟裂苍白盐壳荒原，遍地石化珊瑚白枝与干涸潮沟。",
+  "note": "",
+  "worldId": "loc_fj_01_027",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    534,
+    308.25
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2584,
+     2154
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-coralforest03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     543.75,
+     322.5
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "石化珊瑚林",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "盐原南沿绵延数里的惨白石化巨珊瑚礁林，宛若定格在陆地上的远古海底。",
+  "note": "",
+  "worldId": "loc_fj_01_025",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    543.75,
+    322.5
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2662,
+     2268
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-nightsalt03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     601.5,
+     307.5
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "照夜盐花滩",
+  "type": "物产",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "盐原东滩浅卤一夜退尽后绽放的六瓣晶莹盐花，须于日出前采摘，入药熏符皆极神异。",
+  "note": "",
+  "worldId": "loc_fj_01_039",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    601.5,
+    307.5
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     3124,
+     2148
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-karezvillage",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     492.75,
+     321
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "百井坎儿镇",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "西北盐原边缘深凿百口地下坎儿井的绿洲驿镇，串联拜日金都与回甘井驿。",
+  "note": "",
+  "worldId": "loc_fj_01_033",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    492.75,
+    321
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2254,
+     2256
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-sunkenfleet03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     514.5,
+     303
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "沧海沉舰坟",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "盐原西缘半埋龟裂盐壳中的数艘上古太阳王朝巨舰残骸，锈蚀铁锚仍深扎古海床。",
+  "note": "",
+  "worldId": "loc_fj_01_020",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    514.5,
+    303
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2428,
+     2112
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "xilu-fallensunring",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     540.75,
+     359.25
+    ]
+   ],
+   "radiusG": 5.8
+  },
+  "name": "坠日之环",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "上古金乌坠落砸出的焦黑外翻环形陨坑山脉！日落后环心仍亮起诡异暗金微光，巡火人每年所刻夜明时辰已越过子时。",
+  "note": "",
+  "worldId": "loc_fj_01_010",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    540.75,
+    359.25
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2638,
+     2562
+    ]
+   ],
+   "radiusPixels": 46.4
+  }
+ },
+ {
+  "id": "xilu-glassdunes03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     515.25,
+     366.75
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "琉璃千里",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "坠日之环西缺口倾泻出的青白熔璃沙浪，细沙熔成薄如蝉翼的琉璃刃，风起清鸣夺魂。",
+  "note": "",
+  "worldId": "loc_fj_01_031",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    515.25,
+    366.75
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2434,
+     2622
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-ninepillars03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     552,
+     336.75
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "九曜天柱",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "环山北脊残立的九座日轮石柱，每逢夏至拜火坛弟子只能拓到八道柱影，第九张纸永远留白。",
+  "note": "",
+  "worldId": "loc_fj_01_022",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    552,
+    336.75
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2728,
+     2382
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-sandworms03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     487.5,
+     390.75
+    ]
+   ]
+  },
+  "name": "负楼虬沙窟",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "流沙星海深沙层栖息的巨型钻地魔虫，颈后具天然鞍窠，虫师击地鼓即可驯乘穿沙。",
+  "note": "",
+  "worldId": "loc_fj_01_040",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    487.5,
+    390.75
+   ],
+   "landRegion": 3,
+   "tile": "8-3-3",
+   "originalPixels": [
+    [
+     2212,
+     2814
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-drumstation03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     461.25,
+     386.25
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "伏鼓虫驿",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "西南软沙坡的沙虫驯骑大驿，急件与轻装修士在此上鞍穿行深沙。",
+  "note": "",
+  "worldId": "loc_fj_01_035",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    461.25,
+    386.25
+   ],
+   "landRegion": 3,
+   "tile": "8-3-3",
+   "originalPixels": [
+    [
+     2002,
+     2778
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-sandvortex03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     525,
+     394.5
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "吞舟流沙漩",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "流沙星海深处终年缓旋的漏斗状流沙海眼，吞没过无数迷途沙舟，相传渊底连通沉沙古库。",
+  "note": "",
+  "worldId": "loc_fj_01_018",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    525,
+    394.5
+   ],
+   "landRegion": 3,
+   "tile": "8-4-3",
+   "originalPixels": [
+    [
+     2512,
+     2844
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-shadowprison03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     482.25,
+     360
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "千灯镇影狱",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "拜日金都与琉璃千里之间常年沙暴肆虐的封闭古狱，相传为十日王朝镇压古魔之地。",
+  "note": "",
+  "worldId": "loc_fj_01_016",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    482.25,
+    360
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     2170,
+     2568
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-saildock03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     578.25,
+     388.5
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "收帆驼坞",
+  "type": "港口",
+  "state": "构想",
+  "zone": "03 中南 · 坠日熔璃与流沙星海",
+  "desc": "东沙口插满拦沙石梳的沙舟终点坞，沙舟至此落帆减速，换驼队北赴无影城与横沙城。",
+  "note": "",
+  "worldId": "loc_fj_01_007",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    578.25,
+    388.5
+   ],
+   "landRegion": 3,
+   "tile": "8-4-3",
+   "originalPixels": [
+    [
+     2938,
+     2796
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-moonspringcity",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     666.6,
+     304.7
+    ]
+   ],
+   "radiusG": 5.4
+  },
+  "name": "月泉城",
+  "type": "城市",
+  "state": "构想",
+  "zone": "03 东关 · 绿洲雄城与锦州门户",
+  "desc": "西漠东北扼守绿洲清泉的雄伟边关大城，正抵零四区西长城西端，北通塞外西长城马市、南扼古文明无人区北口。",
+  "note": "",
+  "worldId": "loc_fj_01_005",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    666.6,
+    304.7
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3644.8,
+     2125.6
+    ]
+   ],
+   "radiusPixels": 43.2
+  }
+ },
+ {
+  "id": "xilu-hengshacity",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     706.5,
+     351.5
+    ]
+   ],
+   "radiusG": 5.4
+  },
+  "name": "横沙城",
+  "type": "城市",
+  "state": "构想",
+  "zone": "03 东关 · 绿洲雄城与锦州门户",
+  "desc": "西漠最东端锁钥商都，无缝衔接零四区锦州合流府与白瓷府两条官道，四海探墓客与大漠商帮云集于此。",
+  "note": "",
+  "worldId": "loc_fj_01_003",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    706.5,
+    351.5
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3964,
+     2500
+    ]
+   ],
+   "radiusPixels": 43.2
+  }
+ },
+ {
+  "id": "xilu-grandpyramid03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     630,
+     348
+    ]
+   ],
+   "radiusG": 6
+  },
+  "name": "残阳大金字塔",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "十日古文明无人区正心半埋黄沙的宏伟阶梯太阳金字塔！上古太阳王朝帝王主陵，塔内密布流沙机关、聚日古阵与元婴级不朽王尸，宝藏与杀机并存。",
+  "note": "",
+  "worldId": "loc_fj_01_008",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    630,
+    348
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3352,
+     2472
+    ]
+   ],
+   "radiusPixels": 48
+  }
+ },
+ {
+  "id": "xilu-mummytomb03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     601.5,
+     340.5
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "金面干尸陵",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "大金字塔西北侧风化阶梯古陵，墓室列满头戴黄金太阳面具、被十日灼气万年风干成不朽金尸的古王朝大祭司，误入惊陵则万尸苏醒。",
+  "note": "",
+  "worldId": "loc_fj_01_015",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    601.5,
+    340.5
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     3124,
+     2412
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-scarabpyramid",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     645.75,
+     379.5
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "圣甲虫沙陵",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "无人区东南半埋沙丘的第三座阶梯金字塔，墓道栖息甲壳坚逾精铁、专噬灵力血肉的太古蚀金圣甲虫群。",
+  "note": "",
+  "worldId": "loc_fj_01_017",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    645.75,
+    379.5
+   ],
+   "landRegion": 3,
+   "tile": "8-5-3",
+   "originalPixels": [
+    [
+     3478,
+     2724
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-devilcity03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     656.25,
+     330.75
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "风梳魔鬼城",
+  "type": "山川",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "无人区东北连绵百里的风蚀雅丹石柱迷宫，白日静谧、入夜狂风穿隙如万鬼厉啸，常令寻宝队迷失方向。",
+  "note": "",
+  "worldId": "loc_fj_01_028",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    656.25,
+    330.75
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3562,
+     2334
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-singingpillars",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     660.75,
+     357
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "万柱沙鸣地",
+  "type": "山川",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "东南高耸沙岩孤柱群，热风卷沙过柱发出震耳欲聋的沉闷古鼓声。",
+  "note": "",
+  "worldId": "loc_fj_01_029",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    660.75,
+    357
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3598,
+     2544
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-crowbones03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     699.75,
+     333
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "金乌巨骨岭",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "无人区东缘半埋黄沙的参天苍白巨型肋骨拱架，宛如陨落金乌或太古沧海巨鲲的万年遗骸。",
+  "note": "",
+  "worldId": "loc_fj_01_021",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    699.75,
+    333
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3910,
+     2352
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-shadowlesscity",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     591,
+     371.25
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "无影黑市城",
+  "type": "城市",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "矗立于古文明无人区西缘的诡异白石城！每日正午城中一切影子消失一刻，如今聚集无数西漠盗墓贼、鉴宝师与黑市销赃商。",
+  "note": "",
+  "worldId": "loc_fj_01_004",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    591,
+    371.25
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     3040,
+     2658
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "xilu-willowcamp03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     636.75,
+     311.25
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "红柳盗宝驿",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "古文明无人区北沿的险恶补给驿站，枯红柳上系满各路探墓队的平安布条，专供向导、水囊与防尸符。",
+  "note": "",
+  "worldId": "loc_fj_01_019",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    636.75,
+    311.25
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3406,
+     2178
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-tombcave03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     695.25,
+     360
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "古陵暗沙洞",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "03 中东 · 十日古文明无人区",
+  "desc": "巨骨拱架南麓隐蔽的地下流沙洞窟，传闻曲折暗道可避开正门机关直抵圣甲虫沙陵外室。",
+  "note": "",
+  "worldId": "loc_fj_01_032",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    695.25,
+    360
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3874,
+     2568
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "xilu-sunsetisles01",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     342.75,
+     243.75
+    ],
+    [
+     421.5,
+     191.25
+    ],
+    [
+     440.25,
+     210.75
+    ],
+    [
+     423.75,
+     273.75
+    ],
+    [
+     372,
+     274.5
+    ]
+   ],
+   "locked": true
+  },
+  "name": "落日古礁群岛",
+  "type": "山川",
+  "state": "构想",
+  "zone": "01 外岛 · 沉海古礁",
+  "desc": "西北落日群岛全境，涵括缺日台、紫贝古港、沉海阶梯坛、借影石桥与日蚀灯塔礁。",
+  "note": "",
+  "worldId": "area_fj_01_004",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    391.5,
+    232.88
+   ],
+   "landRegion": null,
+   "tile": "8-3-1",
+   "originalPixels": [
+    [
+     1054,
+     1638
+    ],
+    [
+     1684,
+     1218
+    ],
+    [
+     1834,
+     1374
+    ],
+    [
+     1702,
+     1878
+    ],
+    [
+     1288,
+     1884
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-coronazone03",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     332.25,
+     307.5
+    ],
+    [
+     403.5,
+     291.75
+    ],
+    [
+     467.25,
+     330.75
+    ],
+    [
+     459,
+     371.25
+    ],
+    [
+     362.25,
+     360.75
+    ]
+   ],
+   "locked": true
+  },
+  "name": "日冕绿洲圣域",
+  "type": "山川",
+  "state": "构想",
+  "zone": "03 西麓 · 拜火坛域",
+  "desc": "日冕山脉、月牙灵泉与拜日金都绿洲带，涵括拜火坛、柔风港、悬珠葡萄渠与半月山驿。",
+  "note": "",
+  "worldId": "area_fj_01_005",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    399.75,
+    331.5
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     970,
+     2148
+    ],
+    [
+     1540,
+     2022
+    ],
+    [
+     2050,
+     2334
+    ],
+    [
+     1984,
+     2658
+    ],
+    [
+     1210,
+     2574
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-driedseazone03",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     483.75,
+     303
+    ],
+    [
+     616.5,
+     284.25
+    ],
+    [
+     624,
+     322.5
+    ],
+    [
+     544.5,
+     333
+    ],
+    [
+     485.25,
+     330.75
+    ]
+   ],
+   "locked": true
+  },
+  "name": "干涸古海盐原",
+  "type": "水域",
+  "state": "构想",
+  "zone": "03 中北 · 白骨古海床",
+  "desc": "十日蒸干沧海留下的苍白盐壳荒原，涵括听海螺宫、白骨盐原、石化珊瑚林、照夜盐花滩与沧海沉舰坟。",
+  "note": "",
+  "worldId": "area_fj_01_006",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    553.88,
+    308.63
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2182,
+     2112
+    ],
+    [
+     3244,
+     1962
+    ],
+    [
+     3304,
+     2268
+    ],
+    [
+     2668,
+     2352
+    ],
+    [
+     2194,
+     2334
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-craterzone03",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     452.25,
+     360
+    ],
+    [
+     564,
+     333.75
+    ],
+    [
+     587.25,
+     390.75
+    ],
+    [
+     508.5,
+     408
+    ],
+    [
+     454.5,
+     394.5
+    ]
+   ],
+   "locked": true
+  },
+  "name": "坠日熔璃沙海",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中南 · 陨坑流沙带",
+  "desc": "坠日之环焦黑陨坑、琉璃千里熔璃浪与南部流沙星海带，涵括九曜天柱、伏鼓虫驿、吞舟流沙漩与收帆驼坞。",
+  "note": "",
+  "worldId": "area_fj_01_002",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    519.75,
+    370.88
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     1930,
+     2568
+    ],
+    [
+     2824,
+     2358
+    ],
+    [
+     3010,
+     2814
+    ],
+    [
+     2380,
+     2952
+    ],
+    [
+     1948,
+     2844
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-ruinszone03",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     590.25,
+     328.5
+    ],
+    [
+     675.75,
+     315
+    ],
+    [
+     712.5,
+     337.5
+    ],
+    [
+     705.75,
+     371.25
+    ],
+    [
+     650.25,
+     392.25
+    ],
+    [
+     597.75,
+     377.25
+    ]
+   ],
+   "locked": true
+  },
+  "name": "十日古文明无人区",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "03 中东 · 金字塔干尸无人区",
+  "desc": "半埋黄沙的上古太阳王朝无人遗迹禁区，涵括残阳大金字塔、金面干尸陵、圣甲虫沙陵、风梳魔鬼城、万柱沙鸣地与金乌巨骨岭。",
+  "note": "",
+  "worldId": "area_fj_01_001",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    651.38,
+    353.63
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3034,
+     2316
+    ],
+    [
+     3718,
+     2208
+    ],
+    [
+     4012,
+     2388
+    ],
+    [
+     3958,
+     2658
+    ],
+    [
+     3514,
+     2826
+    ],
+    [
+     3094,
+     2706
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-northdesertroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     563.02,
+     283.29
+    ],
+    [
+     555,
+     291.75
+    ],
+    [
+     636.75,
+     311.25
+    ],
+    [
+     666.6,
+     304.7
+    ],
+    [
+     703.56,
+     263.21
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "胡杨通月泉北丝路",
+  "type": "商路",
+  "state": "构想",
+  "zone": "02/03 北缘 · 古海北丝路",
+  "desc": "西起胡杨驼马渡，南跨九曲河经回甘井驿、红柳盗宝驿抵月泉城，再东北连入西长城马市，全程绕避干涸古海深处与无人区。",
+  "note": "",
+  "worldId": "route_fj_00_043",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    629.28,
+    287.23
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     2816.16,
+     1954.32
+    ],
+    [
+     2752,
+     2022
+    ],
+    [
+     3406,
+     2178
+    ],
+    [
+     3644.8,
+     2125.6
+    ],
+    [
+     3940.48,
+     1793.68
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-firepilgrim03",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     344,
+     319.8
+    ],
+    [
+     384.75,
+     311.25
+    ],
+    [
+     413.25,
+     327.75
+    ],
+    [
+     439.5,
+     336.75
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "日冕朝火官道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "03 西麓 · 朝圣商道",
+  "desc": "自柔风港东登日冕山拜火坛，再经半月山驿下坡直抵拜日金都，乃西海岸货驼与拜火教朝觐主道。",
+  "note": "",
+  "worldId": "route_fj_01_003",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    391.75,
+    324
+   ],
+   "landRegion": 3,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1064,
+     2246.4
+    ],
+    [
+     1390,
+     2178
+    ],
+    [
+     1618,
+     2310
+    ],
+    [
+     1828,
+     2382
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-karezlink03",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     439.5,
+     336.75
+    ],
+    [
+     492.75,
+     321
+    ],
+    [
+     555,
+     291.75
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "西漠坎儿井商道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "03 西北 · 绿洲驼道",
+  "desc": "自拜日金都东北经百井坎儿镇直通回甘井驿，沿地下坎儿井绿洲串联西漠南北双干线。",
+  "note": "",
+  "worldId": "route_fj_00_058",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    497.25,
+    314.25
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     1828,
+     2382
+    ],
+    [
+     2254,
+     2256
+    ],
+    [
+     2752,
+     2022
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-sandsailroute03",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     439.5,
+     336.75
+    ],
+    [
+     447,
+     366.75
+    ],
+    [
+     461.25,
+     386.25
+    ],
+    [
+     522,
+     405
+    ],
+    [
+     578.25,
+     388.5
+    ],
+    [
+     591,
+     371.25
+    ],
+    [
+     608.25,
+     327
+    ],
+    [
+     636.75,
+     311.25
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "流沙星海沙舟道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "03 南部 · 沙舟大动脉",
+  "desc": "自拜日金都南入织风沙舟埠换乘双橇沙舟，经伏鼓虫驿横渡南部流沙星海至收帆驼坞，再北经无影黑市城汇入红柳盗宝驿。",
+  "note": "",
+  "worldId": "route_fj_01_002",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    538.13,
+    358.13
+   ],
+   "landRegion": 3,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     1828,
+     2382
+    ],
+    [
+     1888,
+     2622
+    ],
+    [
+     2002,
+     2778
+    ],
+    [
+     2488,
+     2928
+    ],
+    [
+     2938,
+     2796
+    ],
+    [
+     3040,
+     2658
+    ],
+    [
+     3178,
+     2304
+    ],
+    [
+     3406,
+     2178
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-eastborderroad03",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     666.6,
+     304.7
+    ],
+    [
+     686.25,
+     326.25
+    ],
+    [
+     706.5,
+     351.5
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "月泉横沙东关道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "03 东界 · 关城官道",
+  "desc": "北起月泉城，沿西漠东麓安全驼道南下直抵横沙城，无缝衔接零四区合流府与白瓷府两条官道。",
+  "note": "",
+  "worldId": "route_fj_01_004",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    686.55,
+    328.1
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3644.8,
+     2125.6
+    ],
+    [
+     3802,
+     2298
+    ],
+    [
+     3964,
+     2500
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-southborderroad03",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     706.5,
+     351.5
+    ],
+    [
+     682.5,
+     379.5
+    ],
+    [
+     632.25,
+     396.75
+    ],
+    [
+     578.25,
+     388.5
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "横沙通坞南驼道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "03 东南 · 绕禁驼道",
+  "desc": "自横沙城绕行十日古文明无人区南缘沙脊西抵收帆驼坞，避开金字塔与圣甲虫沙陵禁地。",
+  "note": "",
+  "worldId": "route_fj_01_001",
+  "domainId": "dom_fj_01",
+  "domainCode": "01",
+  "domainName": "赤州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    642.38,
+    374.13
+   ],
+   "landRegion": 3,
+   "tile": "8-5-3",
+   "originalPixels": [
+    [
+     3964,
+     2500
+    ],
+    [
+     3772,
+     2724
+    ],
+    [
+     3370,
+     2862
+    ],
+    [
+     2938,
+     2796
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-sunsetbaylane",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     344,
+     319.8
+    ],
+    [
+     327.75,
+     300
+    ],
+    [
+     354,
+     273.75
+    ],
+    [
+     404.25,
+     261
+    ],
+    [
+     448.5,
+     270
+    ],
+    [
+     517.85,
+     275.48
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "落日紫贝近海航",
+  "type": "水域",
+  "state": "构想",
+  "zone": "01/02/03 西海 · 群岛商航",
+  "desc": "南无缝衔接零七区白螺北航路，自柔风港北渡经落日群岛紫贝古港直抵槎州塞外饮马港，串联西漠、落日群岛与塞外草原。",
+  "note": "",
+  "worldId": "route_fj_00_014",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    422.8,
+    290.4
+   ],
+   "landRegion": null,
+   "tile": "8-3-2",
+   "originalPixels": [
+    [
+     1064,
+     2246.4
+    ],
+    [
+     934,
+     2088
+    ],
+    [
+     1144,
+     1878
+    ],
+    [
+     1546,
+     1776
+    ],
+    [
+     1900,
+     1848
+    ],
+    [
+     2454.8,
+     1891.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "barrier-juexingling",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     400,
+     412
+    ],
+    [
+     558,
+     412
+    ],
+    [
+     722,
+     412
+    ]
+   ]
+  },
+  "name": "绝行岭天堑屏障",
+  "type": "屏障",
+  "state": "构想",
+  "zone": "01 赤州 / 05 梁州界",
+  "desc": "隔绝赤州西漠与梁州北境的万里罡风绝壁天堑。凡人及不能飞行者绝不可直接翻越，陆海绕行须西由柔风港经白螺澳，或东绕锦州白瓷府官道南下；可御空飞行者（筑基及以上）可直接飞越。",
+  "note": "",
+  "worldId": "bar_fj_001",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "地面屏障",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    561,
+    412
+   ],
+   "landRegion": 3,
+   "tile": "8-4-3",
+   "originalPixels": [
+    [
+     1512,
+     2984
+    ],
+    [
+     2776,
+     2984
+    ],
+    [
+     4088,
+     2984
+    ]
+   ]
+  }
+ }
+]

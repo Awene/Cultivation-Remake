@@ -40,6 +40,7 @@ test('化形保留原身、寿元、五维、技能和伤势，移除原兽，�
   assert.deepEqual(p.属性,单位.属性);
   assert.deepEqual(p.寿元,单位.寿元);
   assert.deepEqual(p.先天属性,单位.成长.先天属性);
+  assert.notStrictEqual(p.先天属性,p.属性);
   assert.deepEqual(p.持有.功法,单位.技能);
   assert.ok(p.技艺.生产类.炼丹>0);
   assert.equal(p.资源池.气血损失,5);

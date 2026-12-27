@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "d3-delaunay": "^6.0.6",
+    "pngjs": "^7.0.0",
+    "simplex-noise": "^4.0.3",
+    "tsx": "^4.23.16"
+  },
+  "type": "module",
+  "name": "cultivation-world-map",
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  },
+  "scripts": {
+    "test": "node 验收.mjs && node 编图/成品验收.mjs && node 地志/验收.mjs && node 编图/核对图志.mjs --strict && node 合卷/验图.mjs --正式 && node 州界/验图.mjs",
+    "original": "node 合卷/原幅.mjs",
+    "check:tiles": "node 验收.mjs",
+    "check:editor": "node 编图/成品验收.mjs"
+  }
+}

@@ -1,4 +1,5 @@
 import { 校验触发效果 } from './triggers.mjs';
+import { 心法修炼项, 合法修炼值 } from '../effects/practice.mjs';
 import { 越阶 } from '../growth/scales.mjs';
 import { 基数, 层级, 攻击技艺, 读取消耗, 基础寿耗 } from './rules.mjs';
 
@@ -88,6 +89,7 @@ export function 展开数值状态(ref) {
 function 检查阵法效果(e) {
   const { 触发, 目标, ...data } = e;
   const keys = Object.keys(data);
+  if (触发==='阵法自身' && 目标==='本阵' && keys.length===1 && Number.isFinite(e.聚灵) && e.聚灵>0 && e.聚灵<=100) return;
   const positive = n => Number.isSafeInteger(n) && n > 0;
   if (触发 === '阵法光环' && ['友方','敌方'].includes(目标) && keys.length === 2
     && 常驻项.includes(e.修正) && typeof e.数值 === 'string' && /^[+-]\d+(?:\.\d+)?%?$/.test(e.数值)
@@ -111,6 +113,12 @@ function 检查阵法效果(e) {
 function 检查特效(术, 效果, 状态库) {
   if (!对象(效果)) throw new Error('功法特效格式无效');
   const { 触发, 修正, 数值 } = 效果;
+  if (心法修炼项.includes(修正)) {
+    if (术.类型 !== '心法' || 触发 !== '运转时' || Object.keys(效果).length !== 3 ||
+        !合法修炼值(修正,数值))
+      throw new Error(修正+'仅限运转心法，幅度不超过 50%，只有双修分配比例可为负');
+    return;
+  }
   if (术.类型 === '阵法' && ['阵法轮初','阵法自身','阵法光环'].includes(触发))
     return 检查阵法效果(效果);
   const 主动 = 主动类型.includes(术.类型);
@@ -256,13 +264,6 @@ export function 建立功法索引({ 功法库 = {}, 状态库 = {}, 人物, 参
       const 随行技能 = ['灵兽','傀儡'].includes(人物[名]?.类别) || !!人物[名]?.传承技能?.includes(id);
       if (!定义.has(id) || (!随行技能 && 功法库[id].代价)) 定义.set(id, 校验功法(功法库[id], 状态库, { 随行技能 }));
       已学.set(id, 定义.get(id));
-    }
-    const 阵 = 参战[名].阵法;
-    if (阵 && !越阶(人物[名]?.修炼进度?.大境界, 功法库[阵.功法]?.大境界)) {
-      const 术 = 已学.get(阵.功法);
-      if (术?.类型 !== '阵法' || typeof 阵.已结阵 !== 'boolean' || !Number.isSafeInteger(阵.灵气) || 阵.灵气 <= 0
-        || 阵.灵气 > 术.基础数值.灵气容量 || (!阵.已结阵 && 阵.灵气 === 术.基础数值.灵气容量))
-        throw new Error(名 + ' 阵法或剩余灵气无效');
     }
     索引.set(名, 已学);
   }

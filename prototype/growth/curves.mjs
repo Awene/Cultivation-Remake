@@ -1,12 +1,11 @@
 // 人物成长试算。输入永久属性与累计熟练度，不写存档。
 import { 大境界 } from '../balance/prices.mjs';
 import { 层级, 命中 } from '../combat/rules.mjs';
-import { 技艺基数, 技艺换算, 属性修正, 分解修正, 技艺参考 } from './scales.mjs';
-export { 属性修正, 分解修正, 技艺参考 };
+import { 五维, 技艺基数, 技艺换算, 属性修正, 分解修正, 技艺参考 } from './scales.mjs';
+export { 五维, 属性修正, 分解修正, 技艺参考 };
 
 export const 先天总点 = { 凡体: [25, 45], 灵体: [46, 60], 道体: [61, 75], 仙体: [76, 90] };
 export const 先天单项上限 = { 凡体: 15, 灵体: 20, 道体: 25, 仙体: 30 };
-export const 五维 = ['悟性', '根骨', '气感', '机敏', '神魂'];
 
 function 非负整数(x) {
   return Number.isSafeInteger(x) && x >= 0;
@@ -52,7 +51,21 @@ export function 参悟试算(悟性, 技艺值, 门槛) {
   return { 获取比例, 成功率, 成功所得: Math.round(技艺值 * 获取比例) };
 }
 
-// 由突破成功事件调用一次。目标取新境界，丹药的提升值由物品提供。
+// 成长试算、人物生平和战外服用共用上限。只限制本次药力，不削减已有属性。
+export function 洗髓上限(境界) {
+  const k = 大境界.indexOf(境界);
+  if (k < 2) throw new RangeError('筑基及以上才可洗髓');
+  return 10 + 2 * k;
+}
+export function 洗髓试算(属性, 境界, 维度, 药力) {
+  if (!五维.includes(维度) || !非负整数(属性?.[维度]) || !非负整数(药力))
+    throw new RangeError('洗髓需指定一项五维与提升值');
+  const 上限 = 洗髓上限(境界), 原值 = 属性[维度];
+  const 所得 = Math.min(药力, Math.max(0, 上限 - 原值));
+  return { 维度, 原值, 上限, 所得, 现值: 原值 + 所得 };
+}
+
+// 人物生成和离线成长曲线按进入新境、先洗髓后加点的顺序试算。
 export function 突破五维(原值, 目标, 加点, 洗髓) {
   const k = 大境界.indexOf(目标);
   if (k < 2) throw new RangeError('五维加点始于筑基');
@@ -61,14 +74,9 @@ export function 突破五维(原值, 目标, 加点, 洗髓) {
   if (!points.every(([key, n]) => 五维.includes(key) && 非负整数(n) && n <= 2)
     || points.reduce((s, [, n]) => s + n, 0) !== 5) throw new RangeError('共分配 5 点，单项至多 2 点');
   const 属性 = { ...原值 };
-  const 参照值 = 10 + 2 * k;
-  let 洗髓所得 = 0;
-  if (洗髓 != null) {
-    const { 维度, 提升值 } = 洗髓;
-    if (!五维.includes(维度) || !非负整数(提升值)) throw new RangeError('洗髓需指定一项五维与提升值');
-    洗髓所得 = Math.min(提升值, Math.max(0, 参照值 - 属性[维度]));
-    属性[维度] += 洗髓所得;
-  }
+  const 参照值 = 洗髓上限(目标);
+  const 洗髓所得 = 洗髓 == null ? 0 : 洗髓试算(属性, 目标, 洗髓.维度, 洗髓.提升值).所得;
+  if (洗髓所得) 属性[洗髓.维度] += 洗髓所得;
   for (const [key, n] of points) 属性[key] += n;
   return { 属性, 参照值, 洗髓所得 };
 }

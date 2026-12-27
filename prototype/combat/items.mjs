@@ -1,16 +1,53 @@
 import { 校验触发效果 } from './triggers.mjs';
 import { 校验单效 } from './consumables.mjs';
+import { 校验装备修炼词条 } from '../effects/practice.mjs';
 
 // 共享模板只读。数量写回物品 ID，完整度写回装备实例 ID。
-const 物品类型 = ['典籍', '消耗品', '素材', '器物', '杂物'];
+// 满强度数值。比例用小数，分数与档位用原单位，供生成、结算和预览共用。
+export const 生产词条表 = {
+  精工: [1,'档','提高工艺上限','调和'],
+  固本: [1,'品','成功后减少降品','提纯'],
+  调和: [1,'档','抵消相克造成的材料预算损失','固本'],
+  提纯: [1,'档','抵消材料不足造成的预算损失','精工'],
+  增产: [0.5,'%','提高配方单炉容量','熟制'],
+  熟练: [0.3,'%','提高成功生产的技艺收益','传承'],
+  传承: [0.5,'%','提高首次研发新配方的技艺收益','熟练'],
+  驭火: [0.3,'%','提高火焰辅助分','御器'],
+  御器: [0.3,'%','提高器具辅助分','驭火'],
+  协作: [0.25,'%','提高灵兽和傀儡各自的辅助分','御器'],
+  化杂: [0.5,'%','降低多种材料的额外难度','镇冲'],
+  相生: [0.25,'%','增强正向共鸣的判定加成','化杂'],
+  镇冲: [0.5,'%','降低负向共鸣的难度惩罚','化杂'],
+  精研: [1.5,'分','降低自由研发难度','相生'],
+  熟制: [2,'分','降低配方复刻难度','增产'],
+};
+export const 生产词条池 = Object.keys(生产词条表);
+// 生产点与战斗效果预算独立。存档只记录词条名，按品质派生投入，禁止传入数值。
+const 工具点数 = {凡:10,黄:12,玄:15,地:24,天:30};
+export function 生产词条预算(品质) {
+  if (!Object.hasOwn(工具点数,品质)) throw Error('未知生产工具品质');
+  const 总额 = 工具点数[品质];
+  const 条数 = 总额 > 15 ? 2 : 1;
+  return {总额,条数,每条:总额/条数};
+}
+
+function 校验工具词条({品质,生产词条}) {
+  const {条数} = 生产词条预算(品质);
+  if (!Array.isArray(生产词条) || 生产词条.length!==条数 ||
+      new Set(生产词条).size!==条数 || !Array.from(生产词条).every(k=>生产词条池.includes(k)))
+    throw Error(品质+'品工具需要'+条数+'项不同的生产词条');
+}
+export const 工具技艺 = ['炼器','驯兽','培育','医术','炼丹','制符'];
+const 物品类型 = ['工具','典籍', '消耗品', '素材', '杂物'];
 export const 穿戴部位 = ['头部', '上装', '下装', '足部', '外套', '内衣', '袜装'];
 export const 装备类型 = ['武器', ...穿戴部位, '饰品'];
-const 基本字段 = ['名称', '描述', '类型'];
+const 基本字段 = ['名称', '描述', '类型', '价值'];
 const 品阶字段 = [...基本字段, '大境界', '品质'];
 const 效果字段 = [...品阶字段, '五行精华', '消耗', '效果'];
 const 字段表 = {
+  工具: [...品阶字段, '子类', '生产特长', '生产词条'],
   杂物: 基本字段, 素材: [...品阶字段, '五行精华'], 典籍: [...品阶字段, '内容'],
-  器物: [...效果字段, '形式'], 消耗品: [...效果字段, '形式', '副作用'], 饰品: [...效果字段, '子类', '触发效果', '代价'],
+  消耗品: [...效果字段, '形式', '副作用', '制造加成'], 饰品: [...效果字段, '子类', '触发效果', '代价', '制造加成'],
 };
 const 攻防字段 = [...字段表.饰品, '攻击动作'];
 const 非空文本 = v => typeof v === 'string' && v.trim().length > 0;
@@ -33,7 +70,10 @@ export function 物品定义(库, id) {
   if (!非空文本(def?.名称) || typeof def.描述 !== 'string'
     || (!物品类型.includes(def.类型) && !装备类型.includes(def.类型)))
     throw new Error('物品定义无效 ' + id);
+  if (Object.hasOwn(def,'价值') && (!Number.isSafeInteger(def.价值)||def.价值<1)) throw Error('价值须为正整数灵石');
+  if (Object.hasOwn(def,'制造加成') && (!Number.isInteger(def.制造加成) || Math.abs(def.制造加成)>50 || def.制造加成%10)) throw Error('制造加成须在 ±50% 内，按 10% 分档');
   校验触发效果(def.触发效果);
+  校验装备修炼词条(def);
   if (def.类型 === '消耗品') 校验单效(def);
   校验装备代价(def);
   const allowed = 字段表[def.类型] ?? 攻防字段;
@@ -43,6 +83,12 @@ export function 物品定义(库, id) {
     throw new Error(id + ' 缺少大境界或品质');
   if (def.形式 !== undefined && !非空文本(def.形式)) throw new Error(id + ' 形式应为非空文本');
   if (def.子类 !== undefined && !非空文本(def.子类)) throw new Error(id + ' 子类应为非空文本');
+  if (def.类型 === '工具') {
+    if (!['器具','火焰'].includes(def.子类) || !工具技艺.includes(def.生产特长))
+      throw Error('生产工具需要子类和生产特长');
+    校验工具词条(def);
+    if (def.子类==='火焰' && !['炼丹','炼器'].includes(def.生产特长)) throw Error('火焰只用于炼丹或炼器');
+  }
   if (def.类型 === '素材' && !['金', '木', '水', '火', '土'].every(k =>
     Number.isFinite(def.五行精华?.[k]) && def.五行精华[k] >= 0)) throw new Error(id + ' 素材五行精华不完整');
   if (def.类型 === '典籍' && def.内容 !== undefined) {
@@ -60,6 +106,7 @@ export function 读取物品(bag, id, 库) {
     // 早期战斗样例直接给出带数量的物品。
     if (!entry || typeof entry !== 'object') throw new Error(id + ' 库存数量无效');
     if (['丹药', '符箓'].includes(entry.类型)) return { ...entry, 类型: '消耗品', 形式: entry.类型 };
+    if (entry.类型 != null && !物品类型.includes(entry.类型)) throw new Error('物品定义无效 ' + id);
     return entry;
   }
   if (!Number.isSafeInteger(entry) || entry < 1) throw new Error(id + ' 库存数量无效');
@@ -76,6 +123,7 @@ export function 扣除一件(bag, id) {
 
 export function 读取装备(instance, 库) {
   if (!Object.hasOwn(instance, '物品ID')) {
+    校验装备修炼词条(instance);
     校验装备代价(instance);
     return instance;
   }

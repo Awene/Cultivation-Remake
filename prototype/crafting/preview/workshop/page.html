@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>百工坊 · 生产工具试用</title><style>/* STYLES */</style>
+<main><header><small>本格修仙　 /　 生产工具试用</small><h1>百工坊</h1>
+<p>独立样本 · 元婴修士 · 刷新重置。试用库存只在本页生效，不连接酒馆。</p></header>
+<div class="grid"><section>
+<h2>自由炼制</h2><div id="forms"></div>
+<label>效果关键词<input id="keys" value="回血" placeholder="多项用顿号分隔"></label>
+<p>依次选择主材和辅材。主材决定境界与品质上限，每份各消耗一件，重复点击可撤下。</p>
+<div id="stock"></div><article id="order"></article>
+<div class="pair"><label>目标总数<input id="count" type="number" min="1" max="9999" value="10"></label><button class="active" id="craft">开炉炼制</button></div>
+<h2>装备改铸</h2>
+<p>使用上方投料，每种一份。升阶和升品均以主材为上限。重铸替换整组词条及代价。</p>
+<select id="gear" aria-label="目标装备"></select><article id="before"></article>
+<div id="ops"></div><div class="pair"><label>重铸关键词<input id="traits" value="冻结"></label><label>改形名称<input id="rename" value="凝霜剑"></label></div>
+<nav><button id="demo">填入吸血剑改冰剑示例</button><button class="active" id="evolve">执行改铸</button></nav>
+<h2>已掌握的配方</h2><select aria-label="已掌握配方" id="known"></select>
+<div class="pair"><label>复刻数量<input id="copies" type="number" min="1" max="9999" value="8"></label><button id="batch">按方复刻</button></div>
+<h2>商店货样</h2><p>生成货样不会入包。试读可模拟获得典籍和学习配方，使用当前所选材料。</p>
+<nav><button id="book">生成配方</button><button id="foundation">登记筑基丹方</button><button id="supply" disabled>试用备料 ×10</button><button id="learn" disabled>试读典籍</button><button id="tool">生成丹炉</button><button id="fire">生成灵火</button></nav>
+</section>
+<section><h2>炼制记录</h2><small id="clock"></small><article aria-live="polite" id="status">可直接开炉，尝试炼制十颗回血丹。</article>
+<p id="desc"></p><p id="values"></p><a href="物品估值试算.html">打开市价簿试算 ↗</a><div id="bag"></div>
+<details open><summary>最近一次工具调用</summary><pre id="trace">尚未调用</pre></details>
+<details><summary>库存与配方详情</summary><pre id="inventory"></pre></details>
+</section></div></main><!-- MODULES --><script type="module">/* ENTRY */</script></html>

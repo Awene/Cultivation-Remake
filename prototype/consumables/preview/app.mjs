@@ -1,5 +1,6 @@
 import { 生成消耗品, 消耗品回执, 登记消耗品 } from '../generate.mjs';
 import { 战斗词池, 形式表 } from '../catalog.mjs';
+import { 修炼药类 } from '../pills.mjs';
 import { 大境界, 品质系数 } from '../../balance/prices.mjs';
 import { 五行表 } from '../../equipment/essence.mjs';
 import { resolveRound } from '../../combat/round.mjs';
@@ -12,7 +13,7 @@ for (const id of ['user','level']) opts(id,大境界);
 opts('quality',Object.keys(品质系数));
 opts('form',['',...Object.keys(形式表)]);
 opts('element',['',...五行表]);
-opts('effect',['',...战斗词池.map(x=>x.名称)]);
+opts('effect',['',...战斗词池.map(x=>x.名称),...修炼药类.map(x=>x.名称)]);
 opts('price',['','无消耗','消耗灵气','消耗气血','燃寿']);
 opts('side',['','自身中毒','自身流血','自身灼烧','自身蚀灵']);
 $('side').options[0].text='无';
@@ -21,6 +22,12 @@ opts('roll',['自然掷骰','攻 16 · 守 5','攻 1 · 守 18']);
 const layouts=[
   ['越阶用符',3,1,'符箓','直接伤害','消耗灵气','','敌人',2],
   ['治疗队友',2,2,'丹药','恢复气血','无消耗','','队友',2],
+  ['修为丹',2,2,'丹药','修为丹','无消耗','','自己',2],
+  ['降谴丹',2,4,'丹药','降谴丹','无消耗','','自己',2],
+  ['根骨洗髓',2,4,'丹药','根骨洗髓丹','无消耗','','自己',2],
+  ['筑基丹',2,0,'丹药','筑基丹','无消耗','','自己',1],
+  ['突破加成',2,3,'丹药','突破加成丹','无消耗','','自己',1],
+  ['结丹辅助',3,4,'丹药','突破辅助丹','无消耗','','自己',2],
   ['反噬毒散',2,3,'毒物','中毒','无消耗','自身流血','敌人',2],
   ['燃寿缩地',3,2,'符箓','逃跑','燃寿','','自己',2],
   ['自用爆珠',1,2,'爆珠','直接伤害','无消耗','','自己',1],
@@ -66,6 +73,7 @@ function draw() {
 }
 function trial() {
   if(!current)return;
+  if(修炼药类.some(x=>x.名称===current.主效)) { $('arena').hidden=true; return; }
   const n=$('target').value, L=$('user').selectedIndex, B=10**L;
   const 场={类型:'死斗',人物:{},物品库:{},参战:{},功法库:{}};
   登记消耗品(场.物品库,'试用',current);

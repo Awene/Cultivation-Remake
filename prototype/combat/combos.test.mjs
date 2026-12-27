@@ -88,13 +88,12 @@ test('消耗全部按实时层数计费，预估不消耗骰值或触发次数',
   assert.deepEqual(r.战报,act(s,{秦烈:strike('叠浪')}).战报);
 });
 
-test('旧档蓄力只迁移到原战斗。脱战单独清空，其他人继续打',()=>{
+test('续战时保留战斗蓄力，脱战单独清空，其他人继续打',()=>{
   const s=scene(true);
-  for (const id of ['秦烈','陆衡']) s.人物[id].资源池.常规状态.push(status('蓄力',3));
+  for (const id of ['秦烈','陆衡']) s.人物[id].资源池.战斗状态.push(status('蓄力',3));
   const plan={秦烈:idle,陆衡:idle};
-  assert.equal(act(s,plan).轮前.秦烈.蓄力,0);
-  s.已过轮数=1;
-  const a=act(s,{...plan,秦烈:{主要:skip,额外:{类型:'逃跑'}}},[20,1]);
+  const resumed=JSON.parse(JSON.stringify(act(s,plan).战况));
+  const a=act(resumed,{...plan,秦烈:{主要:skip,额外:{类型:'逃跑'}}},[20,1]);
   assert.equal(a.轮前.秦烈.蓄力,3);
   assert.equal(a.战况.结束,false);
   assert.equal(a.轮后.秦烈.离场,'脱战');

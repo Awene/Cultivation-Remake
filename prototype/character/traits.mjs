@@ -1,4 +1,4 @@
-// 省略仅用于生成请求。新人物把两个值都写进体质，旧档缺项在读取时兼容。
+// 生成请求可以省略，生成后两个值都写进体质。
 export function 生成元阴元阳({ 元阴, 元阳 }, 随机 = Math.random) {
   for (const x of [元阴, 元阳]) {
     if (x !== undefined && x !== null && typeof x !== 'boolean') throw new TypeError('元阴、元阳仅接受 true、false、null 或省略');

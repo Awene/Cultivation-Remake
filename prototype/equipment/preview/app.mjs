@@ -24,11 +24,16 @@ const demoSpecs=[
   {L:3,Q:4,五行:'木',子类:'乐器',倾向:'辅助',关键词:['神识']},
   {L:2,Q:3,五行:'混沌',子类:'盾牌',关键词:['格挡','气血','蓄力','负面']},
   {L:2,Q:2,五行:'土',位置:'武器',子类:'重器',名称:'乾坤百纳柜',描述:'一座沉重的红木衣柜，柜门上还贴着两张褪色的年画。两扇门一合，画里的门神便齐齐转过脸来。',关键词:['眩晕'],攻击动作:{御物:'驱使衣柜凌空砸落'}},
+  {L:2,Q:3,五行:'水',位置:'饰品',子类:'佩饰',名称:'凝露玉佩',关键词:['修炼速度']},
+  {L:2,Q:3,五行:'木',位置:'饰品',子类:'佩饰',名称:'清蕴佩',关键词:['排毒效率']},
+  {L:2,Q:3,五行:'金',位置:'饰品',子类:'戒指',名称:'摄灵戒',关键词:['夺灵效率']},
+  {L:2,Q:3,五行:'木',位置:'内衣',子类:'常服',关键词:['双修速度']},
+  {L:2,Q:3,五行:'水',位置:'袜装',子类:'常服',关键词:['双修分配比例']},
 ];
 let uid=0, page=0, tab='all', view='request', current, selection=[], timer;
 const make = 创建装备生成器({存档:demoSave});
 const record = (spec,fn=make)=>({id:++uid,spec,result:fn(spec),star:false});
-const samples = demoSpecs.map((spec,i)=>record(spec,创建装备生成器({存档:demoSave,随机:()=>[.01,.42,.06,.18,.33,.10,.8,.5][i]})));
+const samples = demoSpecs.map((spec,i)=>record(spec,创建装备生成器({存档:demoSave,随机:()=>[.01,.42,.06,.18,.33,.10,.8,.5][i]??.22})));
 const history = [...samples];
 const perPage = () => innerWidth<=560?4:innerWidth<=980?3:5;
 const list = () => tab==='samples'?samples:tab==='stars'?history.filter(x=>x.star):history;

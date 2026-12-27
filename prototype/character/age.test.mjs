@@ -4,6 +4,12 @@ import { 生成岁月 } from './age.mjs';
 import { 生成人物, 人物工具定义 } from './generate.mjs';
 import { 境界历程 } from '../growth/cultivation.mjs';
 
+test('生成时生平洗髓确实加点才占用本境机会', () => {
+  const 生成=生平=>生成人物({姓名:'元清',L:4,生平},{随机:()=>.32}).人物;
+  assert.equal(生成(['曾经洗髓']).修炼进度.已洗髓,true);
+  assert.equal(生成([]).修炼进度.已洗髓,undefined);
+});
+
 test('同一入道年龄和进度下，四灵根八十六岁进炼气后期，单灵根三十岁', () => {
   const 到后期 = 品阶 => {
     const seq = [0.5,0.5,0,0.5];

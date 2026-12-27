@@ -1,7 +1,7 @@
 // 读取合卷时单独保留的精绘覆盖图。只有 alpha 有意义，整幅成图和 JPG 不能用于此检查。
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-const { PNG } = createRequire(new URL('../../../../新本格修仙世界地图/package.json', import.meta.url))(
+const { PNG } = createRequire(new URL('../../../../map/package.json', import.meta.url))(
   'pngjs',
 )
 const [file, frame, ...marks] = process.argv.slice(2)

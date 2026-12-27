@@ -13,6 +13,15 @@ function add(s,关键词,params={},name='顾青',id='符') {
 }
 const use=(s,目标,骰序=[15,2])=>resolveRound(s,{顾青:{额外:{类型:'使用',目标,物品:'符'}}},{骰序});
 const find=(r,k)=>r.战报.find(e=>e.事件===k);
+test('战斗使用修炼丹不生效，保留库存',()=>{
+  for(const 词 of ['修为丹','降谴丹','根骨洗髓丹']){
+    const s=scene();
+    add(s,[词],{形式:'丹药',L:2});
+    const r=use(s,'顾青');
+    assert.equal(r.战况.人物.顾青.持有.物品.符,1);
+    assert.match(JSON.stringify(r.战报),/战外服用/);
+  }
+});
 
 test('治疗符能给自己、队友和敌人恢复，不附赠攻击，库存和费用只向使用者收取',()=>{
   const s=scene();

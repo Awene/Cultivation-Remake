@@ -166,12 +166,12 @@ for (const k of ['灵兽', '傀儡']) {
     assert.deepEqual(秦烈.持有.装备.eq_02, { 物品ID: 'sword', 完整度: 75 });
     assert.equal(顾青.持有[k].小青.持有, undefined);
   });
-  test(k + '代传物品扣一件，不允许重复转给主人或取用主人的器物', () => {
+  test(k + '代传物品扣一件，不允许重复转给主人或取用主人的杂物', () => {
     const s = scene(k);
     const a = run(s, order({ 类型: '传递', 物品: 'pill', 目标: '秦烈' }));
     assert.equal(a.战况.人物.顾青.持有.物品.pill, 1);
     assert.equal(a.战况.人物.秦烈.持有.物品.pill, 2);
-    for (const action of [{ 类型: '传递', 物品: 'pill', 目标: '顾青' }, use('flask')]) {
+    for (const action of [{ 类型: '传递', 物品: 'pill', 目标: '顾青' }, use('note')]) {
       const b = run(s, order(action));
       assert.equal(events(b, '无效').length, 1);
       assert.deepEqual(b.战况.人物.顾青.持有, s.人物.顾青.持有);

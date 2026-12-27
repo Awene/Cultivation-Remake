@@ -1,4 +1,6 @@
 import { 战斗词池 } from '../consumables/catalog.mjs';
+import { 校验修炼丹药 } from '../consumables/pills.mjs';
+import { 大境界 } from '../balance/prices.mjs';
 import { 技艺基数, 技艺换算, 境界分 } from '../growth/scales.mjs';
 
 // 实战与托管共用符箓的命中基数。物品本身提供境界，施用者最多补两点。
@@ -15,6 +17,12 @@ const 状态名 = new Set(模式.map(e => e.施加状态?.名称).filter(Boolean
 const 参数名 = new Map(模式.flatMap(e => e.施加状态?.参数 ? [[e.施加状态.参数,e.施加状态.数值[0]]] : []));
 const 立即 = ['直接伤害','恢复气血','恢复灵气','获得护盾','获得蓄力','修复结构'];
 
+// 突破丹药也走共享库存。专用主效只在突破时读取，战斗不能将其当成普通药品用掉。
+const 突破主效 = e => e && ['突破强度','突破门槛','突破辅助'].some(k => Object.hasOwn(e,k));
+export function 是突破丹药(item) {
+  return item?.类型 === '消耗品' && item.形式 === '丹药' && !!突破主效(item.效果);
+}
+
 export function 战斗单效(item) {
   if (item?.类型 !== '消耗品' || !item.效果) return;
   const e = item.效果;
@@ -24,9 +32,23 @@ export function 战斗单效(item) {
 }
 
 export function 校验单效(item) {
+  if (item.效果 && ['增加修为','降低天谴','洗髓'].some(k=>Object.hasOwn(item.效果,k))) return 校验修炼丹药(item);
+  if (item.效果 && ['减少丹毒','降低丹毒','排毒','丹毒','排毒效率'].some(k=>Object.hasOwn(item.效果,k))) throw Error('丹药不能直接排除丹毒');
+  if (突破主效(item.效果)) {
+    const { 突破强度, 突破门槛, 突破辅助 } = item.效果;
+    const 目标 = item.大境界;
+    if (!是突破丹药(item) || Object.keys(item.效果).length !== 1 || item.副作用 != null || item.消耗 != null
+        || 大境界.indexOf(目标)<1 || !(
+          正数(突破强度) || (目标==='筑基' && 突破门槛===目标)
+          || (正数(突破辅助) && (['筑基','金丹'].includes(目标)
+            || 目标==='元婴' && 突破辅助<=5 || 目标==='化神' && 突破辅助<=40))))
+      throw new Error('突破丹药须匹配目标境界且只有一种主效，限门槛、强度加成或突破辅助');
+    return;
+  }
   const e = 战斗单效(item);
   if (!e) {
     if (item.副作用) throw new Error('副作用必须配合一个战斗主效');
+    if (item.形式==='丹药' && Object.values(item.效果 ?? {}).some(v=>typeof v==='number')) throw Error('未知的丹药主效');
     return;
   }
   const [key] = Object.keys(e);

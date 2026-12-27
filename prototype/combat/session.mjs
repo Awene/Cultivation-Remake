@@ -1,5 +1,6 @@
 import { resolveRound, 轮次种子 } from './round.mjs';
 import { 回写遭遇单位, 交付俘获单位 } from './companions.mjs';
+import { 附器中 } from '../character/spirits.mjs';
 
 // 是否继续观战由叙事端决定，玩家离场不影响其他人的战斗。
 export function 读取战斗状态(存档, 玩家名) {
@@ -7,7 +8,7 @@ export function 读取战斗状态(存档, 玩家名) {
   return {
     战斗进行中: Object.hasOwn(存档, '战况'),
     玩家参战中: !!参战 && Object.hasOwn(参战, 玩家名) && !参战[玩家名].离场
-      && !Object.hasOwn(存档.战况.人物 ?? {}, 玩家名),
+      && !Object.hasOwn(存档.战况.人物 ?? {}, 玩家名) && !附器中(存档.人物?.[玩家名]),
   };
 }
 
@@ -36,7 +37,7 @@ export function 结算战斗(存档, 指令 = {}, { 开战, ...options } = {}) {
   }
   const result = resolveRound(state, 指令, {
     ...options, 物品库: save.物品库, 保留名: new Set(Object.keys(save.人物)),
-    玩家名: people.includes(options.玩家名) ? options.玩家名 : undefined,
+    常驻参战者: new Set(people), 玩家名: people.includes(options.玩家名) ? options.玩家名 : undefined,
   });
   const { 战况 } = result;
   for (const name of people) {

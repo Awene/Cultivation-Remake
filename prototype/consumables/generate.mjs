@@ -5,6 +5,9 @@ import { 物品定义 } from '../combat/items.mjs';
 import { 五行表, 分配五行精华 } from '../equipment/essence.mjs';
 import { 方向 } from '../effects/catalog.mjs';
 import { 战斗词池, 形式表 } from './catalog.mjs';
+import { 筑基丹 } from './foundation.mjs';
+import { 修炼药类, 生成专用药效 } from './pills.mjs';
+import { 五维 } from '../growth/scales.mjs';
 
 const 品质表 = Object.keys(品质系数);
 const 费用词 = ['消耗灵气','消耗气血','燃寿','无消耗','高消耗'];
@@ -13,11 +16,11 @@ const 档 = list => ({type:'integer', minimum:0, maximum:list.length - 1, descri
 const 字段 = {
   L:档(大境界), Q:档(品质表), 形式:{type:'string',enum:Object.keys(形式表)},
   五行:{type:'string',enum:五行表}, 倾向:{type:'string',enum:方向},
-  关键词:{type:'array',items:{type:'string'},description:'一种主效，如回血、伤害、眩晕、逃跑。可加无消耗、消耗灵气、消耗气血、燃寿、高消耗及自身中毒等代价。'},
+  关键词:{type:'array',items:{type:'string'},description:'只填一种主效。筑基丹只可读取固定的筑基凡品。其他丹药可指定修为丹、降谴丹、根骨洗髓丹等五维洗髓丹、突破加成丹或突破辅助丹。战斗主效如回血、伤害、眩晕、逃跑，可选消耗或自身中毒等代价。'},
   名称:{type:'string'}, 描述:{type:'string'},
 };
 export const 消耗品工具定义 = { type:'function', function:{
-  name:'generate_consumable', description:'生成单一用途的战斗消耗品。使用目标另选，数值由程序计算。',
+  name:'generate_consumable', description:'生成单一用途的战斗消耗品或修炼丹药。使用目标另选，数值由程序计算。',
   parameters:{ type:'object', required:['L','Q'], properties:字段, additionalProperties:false },
 } };
 
@@ -46,12 +49,19 @@ function 解析(input) {
       负面 = true;
       continue;
     }
-    const t = 战斗词池.find(x => x.名称 === key) ?? 战斗词池.find(x => x.别名.includes(key));
+    const t = 修炼药类.find(x=>x.名称===key || x.别名.includes(key))
+      ?? 战斗词池.find(x => x.名称 === key) ?? 战斗词池.find(x => x.别名.includes(key));
     if (!t) throw new Error('未收录的战斗效果「' + key + '」');
     if (主效 && 主效 !== t) throw new Error('消耗品只接受一个主效果');
     主效 = t;
   }
   if (费用.filter(x => x !== '高消耗').length > 1) throw new Error('只能选择一种使用费用');
+  if (input.名称?.endsWith('洗髓丹')) {
+    const 指定=修炼药类.find(x=>x.维度 && input.名称.endsWith(x.名称));
+    if (主效 && 主效.名称!=='洗髓丹' && (!主效.维度 || (指定 && 主效!==指定)))
+      throw Error('洗髓丹名称与主效不一致');
+    主效=指定 ?? 主效 ?? 修炼药类.find(x=>x.名称==='洗髓丹');
+  }
   return { 费用, 主效, 代价, 负面 };
 }
 
@@ -94,8 +104,27 @@ export function 生成消耗品(input, 环境 = {}) {
     if (!(n >= 0 && n < 1) || !Number.isFinite(n)) throw new Error('随机源须返回 [0,1) 内的数');
     return n;
   };
-  let 形式 = 选形式(input, 主效, 费用, rng);
   const 境界 = 大境界[L], 品质 = 品质表[Q];
+  if (修炼药类.includes(主效)) {
+    if (input.形式 && input.形式!=='丹药' || 负面 || 费用.some(k=>k!=='无消耗') || 倾向)
+      throw Error('修炼主效仅适用于丹药，不能附加战斗倾向、费用或代价');
+    if(主效.名称==='筑基丹'){
+      if(境界!==筑基丹.大境界||品质!==筑基丹.品质||input.五行||input.名称||input.描述||环境.制造精华)
+        throw Error('筑基丹固定为筑基凡品，不能定制，炼制须用筑基丹方');
+      const 物品=structuredClone(筑基丹),基础=预算({境界,品质}).总额;
+      return {物品,五行:主五行(物品.五行精华),词条:[物品.描述],主效:主效.名称,预算:{基础,倍率:1,返还:0,总额:基础}};
+    }
+    const 药名=主效.名称==='洗髓丹'?抽(五维,rng)+'洗髓丹':主效.名称;
+    const {字根,效果,说明}=生成专用药效(药名,L,Q,环境.额外百分比);
+    const 五行精华=环境.制造精华 ?? 分配五行精华({L,Q,五行:input.五行},[1,1,1,1,1],rng);
+    const 五行=主五行(五行精华);
+    const 名称=input.名称 ?? ((Q>=2 || L>=3 ? 抽(词头[五行],rng) : '')+字根+'丹');
+    const 物品={名称,描述:input.描述??抽(形式表.丹药.描述,rng),类型:'消耗品',形式:'丹药',大境界:境界,品质,五行精华,效果,
+      ...(环境.额外百分比&&!效果.洗髓&&!主效.名称.startsWith('突破')&&{制造加成:环境.额外百分比})};
+    const 基础=预算({境界,品质}).总额, 总额=预算({境界,品质,额外百分比:物品.制造加成}).总额;
+    return {物品,五行,词条:[说明],主效:药名,预算:{基础,倍率:总额/基础,返还:0,总额}};
+  }
+  let 形式 = 选形式(input, 主效, 费用, rng);
   // 未指定形式和费用时，优先保证能负担点名的词条，例如天品强驱散需耗灵符箓。
   if (L && 主效 && !input.形式 && !费用.length && 形式 !== '符箓') {
     const b = 预算({境界,品质});
@@ -104,7 +133,7 @@ export function 生成消耗品(input, 环境 = {}) {
   const form = 形式表[形式];
   if (!费用.length) 费用.push(L && 形式 === '符箓' ? '消耗灵气' : '无消耗');
   const { 消耗, 倍率 } = 主动定价(境界, 费用, rng);
-  const b = 预算({境界, 品质, 额外百分比:(倍率 - 1) * 100});
+  const b = 预算({境界, 品质, 额外百分比:(倍率 - 1) * 100 + 倍率*(环境.额外百分比 ?? 0)});
   const {副作用, 返还} = 负面 ? 生成代价(b, 代价 ?? 抽(Object.keys(代价表),rng)) : {返还:0};
   const 总额 = b.总额 + 返还;
   // 只对凡人档的绝对量保底 1。控制与驱散仍须满足各自起价。
@@ -119,11 +148,12 @@ export function 生成消耗品(input, 环境 = {}) {
   if (!available.length) throw new Error(负面 ? '代价无法增强这个词条，请换效果或调整品质' : '预算不足，请提高品质或调整消耗');
   let roll = rng() * available.reduce((s,x) => s + x.weight,0);
   const {t,n} = available.find(x => (roll -= x.weight) < 0) ?? available.at(-1);
-  const 五行精华 = 分配五行精华({L,Q,五行:input.五行 ?? 对应[t.名称],倾向:倾向 ?? t.倾向},[1,1,1,1,1],rng);
+  const 五行精华 = 环境.制造精华 ?? 分配五行精华({L,Q,五行:input.五行 ?? 对应[t.名称],倾向:倾向 ?? t.倾向},[1,1,1,1,1],rng);
   const 五行 = 主五行(五行精华);
   const 名称 = input.名称 ?? ((Q >= 2 || L >= 3 ? 抽(词头[五行],rng) : '') + t.字根 + form.后缀);
   const 描述 = input.描述 ?? 抽(form.描述,rng);
   const 物品 = { 名称, 描述, 类型:'消耗品', 形式, 大境界:境界, 品质, 五行精华,
+    ...(环境.额外百分比&&{制造加成:环境.额外百分比}),
     ...(消耗 && {消耗}), 效果:t.生成(n), ...(副作用 && {副作用}) };
   const 词条 = [t.描述(n) + '。'];
   if (副作用) 词条.push('使用者承受 ' + 副作用.层数 + ' 层' + 副作用.名称 + '。');

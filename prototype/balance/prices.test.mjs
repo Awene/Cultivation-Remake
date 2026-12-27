@@ -9,7 +9,7 @@ const setup = (品质 = '天', 境界 = '炼气', 额外百分比 = 0) => ({ 境
 const b = 预算(setup());
 const buy = (编号, 投入) => ({ 编号, 投入 });
 
-test('39 个战斗参数都有对应价格，合并项与售价排除，重复编号会被发现', () => {
+test('战斗与修炼参数均有对应价格，合并项与售价排除，重复编号会被发现', () => {
   const md = readFileSync(new URL('../../doc/变量/效果组件库草案.md', import.meta.url), 'utf8');
   const ids = [...md.matchAll(/^\| (P\d\d) \|/gm)].map(x => x[1]).filter(id => id !== 'P33' && id !== 'P40');
   assert.deepEqual(价目.filter(x => /^P\d\d$/.test(x.编号)).map(x => x.编号), ids);

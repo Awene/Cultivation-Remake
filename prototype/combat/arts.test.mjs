@@ -120,7 +120,7 @@ test('缺失定义、错槽和阵法灵气越界在结算前报错', () => {
   t.人物.顾青.运转功法.护体 = 'art_006';
   assert.throws(() => attack(t), /运转功法不匹配/);
   const v = sample();
-  v.参战.顾青.阵法 = field(21);
+  v.阵法 = { 山门: { ...field(21), 维持者: ['顾青'] } };
   assert.throws(() => attack(v), /剩余灵气无效/);
 });
 
@@ -180,7 +180,7 @@ test('护体成功偏转才移除一层灼烧，破甲重算不重复触发', ()
 
 test('攻阵减伤，破阵加守分，成功后只扣阵法灵气', () => {
   const s = sample();
-  s.参战.顾青.阵法 = field();
+  s.阵法 = { 山门: { ...field(), 维持者: ['顾青'] } };
   const r = attack(s, { 目标类型: '阵法' });
   assert.equal(hit(r, '攻阵').原伤, 13);
   assert.equal(hit(r, '攻阵').实扣灵气, 2);
@@ -208,7 +208,7 @@ test('符箓攻阵绕过保护，阵破无溢伤、无附加状态，缺阵不�
   const run = () => resolveRound(s, orders, { 骰序: [20, 9] });
   assert.equal(run().战况.人物.秦烈.持有.物品.火星符.数量, 1);
   s.人物.沈砚.持有.功法.push('art_006');
-  s.参战.沈砚.阵法 = field(1);
+  s.阵法 = { 山门: { ...field(1), 维持者: ['沈砚'] } };
   const r = run();
   assert.equal(hit(r, '保护'), undefined);
   assert.equal(hit(r, '攻阵').实扣灵气, 1);

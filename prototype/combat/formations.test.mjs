@@ -210,10 +210,13 @@ test('集群按实际覆盖人数分配阵法效果，压缩重载后保留个�
   assert.equal(event(r,'状态').length,2);
 });
 
-test('旧战况同阵营同 ID 合并，敌对同 ID 独立，读档后仅扣一次维持费',()=>{
+test('同阵营合阵，敌对阵营同功法独立，读档后仅扣一次维持费',()=>{
   const s=scene();
   s.人物.沈砚.持有.功法.push('art_006');
-  for (const n of ['顾青','沈砚','陆衡']) s.参战[n].阵法={功法:'art_006',灵气:11,已结阵:false};
+  s.阵法={
+    山门:{功法:'art_006',阵营:'青岚',维持者:['顾青','沈砚'],灵气:20,已结阵:true},
+    敌阵:{功法:'art_006',阵营:'赤霄',维持者:['陆衡'],灵气:11,已结阵:false},
+  };
   const a=resolveRound(s,{});
   const arr=Object.values(a.战况.阵法);
   assert.equal(arr.length,2);

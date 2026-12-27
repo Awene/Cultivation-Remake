@@ -1,5 +1,6 @@
 // 触发与操作由程序配对。名称和关键词用于检索，不接收外部强度。
 import { 价目 } from '../balance/prices.mjs';
+import { 修炼词条 } from './practice.mjs';
 import { 穿戴部位 } from '../combat/items.mjs';
 import { 自身联动, 灵根词 } from '../combat/triggers.mjs';
 import { 负面表 } from './drawbacks.mjs';
@@ -92,6 +93,9 @@ export const 模板 = [
   常驻('P19', '减伤', '防御', 类型表, ['降低受伤倍率']),
   常驻('P04', '减免', '防御'),
   常驻('P41', '控制抵抗', '防御'),
+  ...修炼词条.map(t=>({
+    ...常驻(t.编号,t.名称,'辅助',t.部位,t.别名), 修炼:true
+  })),
   常驻('P20', '干扰判定', '控制'),
   常驻('P21', '俘获判定', '控制'),
   常驻('P07', '遁速', '辅助'),

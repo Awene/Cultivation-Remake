@@ -1,6 +1,6 @@
-import { 预算, 报价, 兑换, 分配, 价目, 词条容量 } from '../balance/prices.mjs';
-import { 分离代价, 代价方案, 可搭配, 出招收益 } from './drawbacks.mjs';
-import { 校验触发效果 } from '../combat/triggers.mjs';
+import { 代价返还, 预算, 报价, 兑换, 分配, 价目, 词条容量 } from '../balance/prices.mjs';
+import { 负面表, 分离代价, 代价方案, 可搭配, 出招收益 } from './drawbacks.mjs';
+import { 灵根词, 校验触发效果 } from '../combat/triggers.mjs';
 import { 模板, 方向, 类型表, 查询效果, 附条件, 提取灵根, 规范词, 适用装备 } from './catalog.mjs';
 import { 读取联动, 抽取权重 } from './profile.mjs';
 import { 词条描述, 代价描述 } from './wording.mjs';
@@ -165,7 +165,9 @@ export function 创建装备效果工具(环境) {
     function 生成一件(debt) {
       const 上限 = 词条容量(b, !!debt).正面;
       const 资金 = { ...b, 总额: Number((b.总额 + (debt?.返还 ?? 0)).toPrecision(14)) };
-      const 可选 = pool.filter(t => 可搭配(t, debt));
+      // 商店和掉落可自然出现修炼词条。人物初始配装保留原来的战斗取向。
+      const 随机修炼=!环境.穿戴者 && !适配对象 && !意图 && (!倾向 || 倾向==='辅助');
+      const 可选 = pool.filter(t => (!t.修炼 || 随机修炼 || 意图?.指定.includes(t)) && 可搭配(t, debt));
       const plan = 意图 && (意图.指定.length || 意图.线索.size)
         ? 组合候选(意图, 可选, 资金, 精确 ? 上限 : 1, 权重, 随机)
         : { list: [], hits: new Set() };
@@ -247,4 +249,43 @@ export function 创建装备效果工具(环境) {
     return result;
   }
   return { 查询效果, 生成装备效果 };
+}
+
+// 旧存档只有已写入的效果。两次样本中随强度变化的值才是可重算字段，条件和触发必须完全一致。
+function 同模板(x,a,b) {
+  if (a===b) return x===a;
+  if (typeof a==='number') return Number.isFinite(x);
+  if (typeof a==='string') return typeof x==='string' && x.replace(/\d+(?:\.\d+)?/g,'#')===a.replace(/\d+/g,'#');
+  return x && typeof x==='object' && Object.keys(x).length===Object.keys(a).length
+    && Object.keys(a).every(k=>同模板(x[k],a[k],b[k]));
+}
+const 样本=模板.flatMap(t=>t.可附条件?[t,...['低血',...灵根词].map(k=>附条件(t,k))]:[t]).map(t=>{
+  const a={},b={};
+  t.写入(a,1);
+  t.写入(b,2);
+  return {t,a,b};
+});
+export function 原装词条(物){
+  const {附加状态=[],...修正}=物.效果??{};
+  const 项=[
+    ...Object.entries(修正).map(([k,v])=>({效果:{[k]:v}})),
+    ...附加状态.map(x=>({效果:{附加状态:[x]}})),
+    ...(物.触发效果??[]).map(x=>({触发效果:[x]})),
+  ];
+  return 项.map(x=>{
+    const t=样本.find(s=>同模板(x,s.a,s.b))?.t;
+    if(!t) throw Error('含无法重算的特殊词条，请保留原有效果');
+    return t;
+  });
+}
+
+export function 重算原装效果(物,list){
+  const 额外百分比=物.制造加成??0;
+  const b={...预算({境界:物.大境界,品质:物.品质,额外百分比}),额外百分比};
+  const debt=物.代价 && 代价返还(b,负面表.find(t=>t.参数===物.代价.参数)?.编号,物.代价.数值);
+  const bill=试算({...b,总额:b.总额+(debt?.返还??0)},list,debt);
+  if(bill.正面.some(x=>!x.可用)) throw Error('预算不足以保留原有词条');
+  delete 物.效果;
+  delete 物.触发效果;
+  list.forEach((t,i)=>t.写入(物,bill.正面[i].数值));
 }

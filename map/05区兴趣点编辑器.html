@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>凡界舆图编辑器</title>
+    <link rel="stylesheet" href="编图/编图.css?v=dom1" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="39" height="39" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M22 2 42 22 22 42 2 22Z M7 25l8-11 6 10 5-7 10 10M12 29h19M17 33h10M20 18l2-4 4 6" />
+          <circle cx="27" cy="11" r="2.2" fill="currentColor" stroke="none" /></svg
+        >凡界舆图
+      </div>
+      <span class="divider"></span>
+      <div class="region">
+        <select id="region" title="切换区域或查看全图" aria-label="切换区域或查看全图"></select>
+        <button id="world" title="查看凡界全图">全图</button>
+      </div>
+      <span id="save" role="status">本地草稿</span>
+      <div class="actions">
+        <button id="undo" title="撤销 Ctrl + Z" data-i="undo" aria-label="撤销"></button
+        ><button id="redo" title="重做 Ctrl + Y" data-i="redo" aria-label="重做"></button>
+        <span class="divider"></span>
+        <button id="load" data-i="upload">导入</button
+        ><input type="file" id="file" hidden accept=".json,.png" />
+        <button id="export" class="gold" data-i="download">导出设计</button>
+        <button id="help" data-i="help" aria-label="帮助" title="怎么使用"></button>
+      </div>
+    </header>
+    <main>
+      <aside id="side">
+        <section id="library">
+          <nav>
+            <button class="on" data-tab="pool">灵感库</button
+            ><button data-tab="map">已落图 <b id="placed"></b></button
+            ><button data-tab="notes">区域设定</button>
+          </nav>
+          <div id="browse">
+            <div class="search">
+              <label
+                ><i data-i="search"></i
+                ><input
+                  type="search"
+                  id="query"
+                  placeholder="搜索地点、设定、批注"
+                  autocomplete="off" /></label
+              ><button id="add" data-i="plus">新建</button>
+            </div>
+            <div id="filters"></div>
+            <div id="access" class="ideaScope" hidden>
+              <span>开放方式</span>
+              <button data-access="常驻">常驻</button>
+              <button data-access="定期">定期</button>
+              <button data-access="异象">异象</button>
+            </div>
+            <div class="ideaScope">
+              <select id="ideaPack" aria-label="灵感来源">
+                <option value="all">全部来源</option>
+                <option value="wild02">02 区新增</option>
+                <option value="loess">黄土高原</option>
+                <option value="buddhism">佛教</option>
+                <option value="volcano">火山</option>
+                <option value="tectonic">地层运动</option>
+                <option value="west04">04 区新增</option>
+                <option value="plain05">平野灵感</option>
+              </select>
+              <label><input type="checkbox" id="plainOnly" /> 平地可放</label>
+              <label id="onlyNote"><input type="checkbox" id="noted" /> 有批注</label>
+            </div>
+            <label class="ideaScope" hidden>参考作品<select id="ideaWork" aria-label="参考作品"></select></label>
+            <label id="localScope" hidden><input type="checkbox" id="localOnly" /> <span></span></label>
+            <div class="summary">
+              <span id="found"></span><button id="table" data-i="table">灵感表</button>
+            </div>
+            <div id="rows" role="list" aria-label="可拖动的地点"></div>
+            <div class="tip" data-i="grip" id="libTip">拖到地图放置，点开可修改或写意见</div>
+          </div>
+          <div id="notes" class="scroll" hidden>
+            <h2 id="notesHeading">区域设定</h2>
+            <a id="openAtlas" href="凡界舆图.html" target="_blank" rel="noopener" hidden>翻阅《凡界舆图》　↗</a>
+            <p>切换左上角的区域可分别记录设定。全图共用一份工程。</p>
+            <label id="areaLabel">区域名称<input id="title" maxlength="26" /></label>
+            <label>地理、势力与商贸<textarea id="intro" rows="9"></textarea></label>
+            <label
+              >整体修改意见<textarea
+                id="remark"
+                rows="6"
+                placeholder="例如，北方留白，西部矿路绕开雪峰…"
+              ></textarea>
+            </label>
+            <button id="all" data-i="fit" class="block">查看全部落点</button>
+            <button id="clean" class="block">清空全图落点，保留灵感和批注</button>
+          </div>
+        </section>
+        <section hidden id="editor">
+          <div class="editHead">
+            <button id="back" data-i="back">灵感库</button><button id="copy" data-i="copy">复制</button
+            ><button id="del" data-i="trash" aria-label="删除条目" title="删除条目"></button>
+          </div>
+          <div class="scroll" id="form">
+            <div class="focusRow">
+              <span id="badge"></span
+              ><input id="name" aria-label="地点名称" placeholder="地点名称" maxlength="48" />
+            </div>
+            <div id="worldMetaRow" class="worldMeta" hidden>
+              <button type="button" id="worldIdBtn" title="点击复制正式稳定 ID">loc_fj_00_000</button>
+              <span id="domainBadge" class="domChip"></span>
+            </div>
+            <div class="pair">
+              <label>类别<select id="type"></select></label
+              ><label
+                >设计意向<select id="state">
+                  <option>构想</option>
+                  <option>采用</option>
+                  <option>待改</option>
+                  <option>舍弃</option>
+                </select></label
+              >
+            </div>
+            <div id="tierRow" class="pair" hidden>
+              <label>重要度<select id="tier">
+                <option value="高">高 · 核心要地</option>
+                <option value="中">中 · 一般要地</option>
+                <option value="低">低 · 寻常风物</option>
+              </select></label>
+              <label class="checkField"><span>地图可见</span>
+                <span class="checkLine"><input type="checkbox" id="hiddenFlag" /> 隐蔽（未探前不显）</span>
+              </label>
+            </div>
+            <label id="flowRow" hidden
+              >路线方向<select id="flow">
+                <option value="none">不标方向</option>
+                <option value="forward">沿绘制方向 →</option>
+                <option value="reverse">逆绘制方向 ←</option>
+                <option value="both">双向通行 ↔</option>
+              </select></label
+            >
+            <label><span id="zoneTitle">建议地带</span><input id="zone" placeholder="如西北林泽" /></label>
+            <label><span id="descTitle">设定</span><textarea id="desc" rows="3" placeholder="这里有什么？"></textarea></label>
+            <label class="comment"
+              >我的批注<textarea
+                id="note"
+                rows="3"
+                placeholder="修改建议、作画要求、和别处的关系…"
+              ></textarea>
+            </label>
+            <details id="original">
+              <summary>查看原始灵感</summary>
+              <a id="workLink" target="_blank" rel="noopener noreferrer" hidden></a>
+              <p></p>
+              <button id="applySite" class="solid block" hidden>套用地点版</button>
+            </details>
+          </div>
+          <div class="editFoot">
+            <div id="geo"></div>
+            <div id="pointRange" class="geoOption" hidden>
+              <button id="addRadius" data-i="plus" title="以落点为圆心，标明这处景物要画多大">添加绘制范围</button>
+              <div id="radiusSize" hidden>
+                <label for="radiusG">绘制半径</label>
+                <input id="radiusG" type="number" min="0.01" step="0.01" inputmode="decimal" title="输入半径，或拖动地图上的圆点" />
+                <span>G</span><span class="rangeTip">拖圆点调节</span>
+                <button id="clearRadius" aria-label="移除绘制范围">移除</button>
+              </div>
+            </div>
+            <div id="areaLockRow" class="geoOption" hidden>
+              <label><input type="checkbox" id="areaLock" />锁定范围</label>
+              <span class="rangeTip">锁定后仅点图标选中</span>
+            </div>
+            <div id="drawAs">
+              <button data-as="point" data-i="pin">放地点</button
+              ><button data-as="line" data-i="route">画线</button
+              ><button data-as="area" data-i="area">圈范围</button>
+            </div>
+            <div id="onMap">
+              <button id="locate" data-i="target">定位</button><button id="again">重画</button
+              ><button id="take">移回库</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+      <div id="stage">
+        <canvas id="map" aria-label="凡界全域水墨地图，拖动平移，滚轮缩放"></canvas>
+        <div class="tools float">
+          <button id="fold" data-i="pane" aria-label="收起或展开侧栏" title="侧栏"></button
+          ><span class="split"></span>
+          <button data-tool="pan" data-i="pointer" class="on">选择</button>
+          <button data-tool="point" data-i="pin">标点</button>
+          <button data-tool="line" data-i="route">画线</button>
+          <button data-tool="area" data-i="area">圈地</button>
+          <button data-tool="comment" data-i="pen">批注</button>
+          <span class="split"></span>
+          <button id="pinsOnly" data-i="pin" aria-pressed="false" title="暂时隐藏区域、路线和绘制圈，专看标点疏密">仅看标点</button>
+          <button id="linesOnly" data-i="route" aria-pressed="false" title="隐藏范围并简化标点，强化显示水陆海连线与隧道">仅看连线</button>
+          <button id="topoView" data-i="layers" aria-pressed="false" title="按与寻路引擎一致的坐标吸附规则，实时预览实际生成的路径拓扑边与未吸附断点">拓扑预览</button>
+          <button id="eraseNodes" class="float" data-i="minus" aria-pressed="false" hidden
+            title="点红色减号删除节点，可连续删除。按 Esc 退出"><span>删节点</span></button>
+        </div>
+        <button class="float" id="layers" data-i="layers" aria-expanded="false">图层</button>
+        <div id="opts" class="float" hidden></div>
+        <div id="zoom" class="float">
+          <button data-i="plus" id="plus" title="放大" aria-label="放大"></button><span id="ratio"></span
+          ><button data-i="minus" id="minus" title="缩小" aria-label="缩小"></button
+          ><span class="split"></span><button data-i="fit" id="fit" title="回到所选区域">居中</button>
+        </div>
+        <div id="compass">
+          <svg viewBox="0 0 60 84" width="52" fill="none" stroke="currentColor">
+            <text
+              x="30"
+              y="16"
+              text-anchor="middle"
+              font-size="16"
+              fill="currentColor"
+              stroke="none"
+              font-family="KaiTi"
+            >
+              北
+            </text>
+            <circle cx="30" cy="50" r="20" />
+            <circle cx="30" cy="50" r="18" stroke-dasharray="1 4" />
+            <path d="M3 50h54M30 22v56M17 37l26 26M17 63l26-26" stroke-width=".8" />
+            <path d="m30 21 5 29-5 26-5-26z" fill="#faf1dc" />
+            <path d="M30 21v29h-5zM35 50h-5v26z" fill="currentColor" />
+          </svg>
+        </div>
+        <div id="hint" class="float" hidden>
+          <span></span><button id="last" title="移除最后一点" data-i="undo"></button
+          ><button id="finish">完成</button><button id="cancel">取消</button>
+        </div>
+        <div id="hover" hidden></div>
+        <div class="status">
+          <span id="pos">G · 24547</span><span id="guide">拖动画布平移　·　滚轮缩放　·　点选标记编辑</span>
+        </div>
+      </div>
+    </main>
+    <div id="ghost" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="modal">
+      <form method="dialog">
+        <button data-i="close" aria-label="关闭"></button>
+        <h2></h2>
+      </form>
+      <div id="dialogBody"></div>
+    </dialog>
+    <dialog id="roster">
+      <form method="dialog">
+        <h2>凡界灵感表</h2>
+        <span id="total"></span><button data-i="close">回地图</button>
+      </form>
+      <div class="findBar">
+        <select id="tableCategory" aria-label="地点类别"></select>
+        <select id="tableScope" aria-label="灵感范围">
+          <option value="all">全部来源</option>
+          <option value="wild02">02 区新增</option>
+          <option value="loess">黄土高原</option>
+          <option value="buddhism">佛教</option>
+          <option value="volcano">火山</option>
+          <option value="tectonic">地层运动</option>
+          <option value="west04">04 区新增</option>
+          <option value="plain05">平野灵感</option>
+          <option value="all-flat">平地可放</option>
+          <option value="wild02-flat">02 区平地</option>
+          <option value="loess-flat">黄土平地</option>
+          <option value="buddhism-flat">佛教平地</option>
+          <option value="volcano-flat">火山平地</option>
+          <option value="tectonic-flat">地动平地</option>
+          <option value="west04-flat">04 区平地</option>
+          <option value="plain05-flat">平野库平地</option>
+        </select>
+        <select id="tableWork" aria-label="参考作品" hidden></select>
+        <input id="searchAll" type="search" placeholder="查名称、地带、设定和批注" /><select
+          aria-label="筛选落图状态"
+          id="tableMode"
+        >
+          <option>全部</option>
+          <option>未落图</option>
+          <option>已落图</option>
+          <option>有批注</option>
+          <option>待改</option>
+          <option>采用</option>
+          <option>舍弃</option></select
+        ><span>直接修改单元格即可保存</span>
+      </div>
+      <div id="grid">
+        <table>
+          <thead>
+            <tr>
+              <th>地点 / 位置</th>
+              <th>类型 / 地带</th>
+              <th>场景设定</th>
+              <th>我的批注</th>
+              <th>意向</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </dialog>
+    <script src="编图/底图.js"></script>
+    <script src="编图/大域与编号.js?v=atlas17"></script>
+    <script src="编图/灵感.js?v=bar1"></script>
+    <script src="编图/平野灵感.js"></script>
+    <script src="编图/地点秘境.js?v=range1"></script>
+    <script src="编图/04区灵感.js"></script>
+    <script src="编图/火山与地动.js"></script>
+    <script src="编图/专题灵感.js?v=steppe1"></script>
+    <script src="编图/02区灵感.js"></script>
+    <script src="编图/旧卷山海.js"></script>
+    <script src="编图/旧卷人间.js"></script>
+    <script src="编图/旧卷遗境.js"></script>
+    <script src="编图/小说取材.js"></script>
+    <script src="编图/影视取材.js"></script>
+    <script src="编图/游戏取材.js"></script>
+    <script src="编图/妖兽.js"></script>
+    <script src="编图/灵族林泽.js"></script>
+    <script src="编图/沼泽灵植.js"></script>
+    <script src="编图/草原妖兽.js"></script>
+    <script src="编图/开卷.js"></script>
+    <script src="编图/界面.js?v=atlas17"></script>
+    <script src="编图/倒木岭.js?v=tree1"></script>
+    <script src="编图/南草原.js?v=prairie1"></script>
+    <script src="编图/西漠瓦片/索引.js?v=sun1"></script>
+    <script src="编图/西漠.js?v=sun1"></script>
+    <script src="编图/西漠定名.js?v=sun2"></script>
+    <script src="编图/西漠修订.js?v=sun3"></script>
+    <script src="编图/云梁瓦片/索引.js?v=liang1"></script>
+    <script src="编图/云梁初稿.js?v=liang1"></script>
+    <script src="编图/云梁新稿.js?v=liang2a"></script>
+    <script src="编图/云梁定稿.js?v=liang3"></script>
+    <script src="编图/云梁.js?v=liang4-strait1"></script>
+    <script src="编图/关海瓦片/索引.js?v=strait1"></script>
+    <script src="编图/关海.js?v=guanhai1"></script>
+    <script src="编图/青丘.js?v=guanhai1"></script>
+    <script src="编图/关海补密.js?v=straitx2"></script>
+    <script src="编图/星渊瓦片/索引.js?v=abyss1"></script>
+    <script src="编图/星渊.js?v=abyss1"></script>
+    <script src="编图/扶桑瓦片/索引.js?v=fusang1"></script>
+    <script src="编图/扶桑.js?v=fanzu1"></script>
+    <script src="编图/云梦瓦片/索引.js?v=yunmeng1"></script>
+    <script src="编图/云梦.js?v=fanzu1"></script>
+    <script src="编图/万妖瓦片/索引.js?v=wanyao1"></script>
+    <script src="编图/万妖.js?v=fanzu1"></script>
+    <script src="编图/广寒瓦片/索引.js?v=guanghan1"></script>
+    <script src="编图/广寒.js?v=fanzu1"></script>
+    <script src="编图/临渊瓦片/索引.js?v=linyuan1"></script>
+    <script src="编图/临渊.js?v=fanzu1"></script>
+    <script src="编图/断璧.js?v=duanbi1"></script>
+    <script src="编图/沧海瓦片/索引.js?v=canghai1"></script>
+    <script src="编图/沧海.js?v=fanzu1"></script>
+    <script src="编图/丹谷瓦片/索引.js?v=dangu1"></script>
+    <script src="编图/丹谷.js?v=dangu1"></script>
+    <script src="编图/玉女瓦片/索引.js?v=yunv1"></script>
+    <script src="编图/玉女.js?v=yunv1"></script>
+    <script src="编图/显密瓦片/索引.js?v=xianmi1"></script>
+    <script src="编图/显密.js?v=fanzu1"></script>
+    <script src="编图/返祖瓦片/索引.js?v=fanzu1"></script>
+    <script src="编图/返祖.js?v=fanzu1"></script>
+    <script src="编图/西陆二瓦片/索引.js?v=xilu1"></script>
+    <script src="编图/西陆三瓦片/索引.js?v=xilu1"></script>
+    <script src="编图/锦州瓦片/索引.js?v=jinzhou1"></script>
+    <script src="编图/北辰瓦片/索引.js?v=beichen1"></script>
+    <script src="编图/西陆.js?v=xilu1"></script>
+    <script src="编图/北辰补密.js?v=beichen1"></script>
+    <script src="编图/画布.js?v=bar1"></script>
+    <script src="编图/水墨.js?v=erase1"></script>
+    <script src="编图/分区.js?v=dom1"></script>
+    <script src="编图/合图校正.js?v=atlas17"></script>
+    <script src="编图/交接.js?v=atlas17"></script>
+  </body>
+</html>

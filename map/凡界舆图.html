@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>凡界舆图 · 本格修仙</title>
+    <link rel="stylesheet" href="全图/阅图.css" />
+  </head>
+  <body>
+    <header>
+      <h1>
+        <span class="seal" aria-hidden="true">本格<br />修仙</span>凡界舆图
+      </h1>
+      <span class="volume">山川志 <i></i> 凡界十七州</span>
+      <nav id="domainNav" aria-label="全图与十七州">
+        <button id="home" title="返回全图 (0)">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" />
+            <circle cx="12" cy="12" r="4" /></svg
+          >全图
+        </button>
+        <button id="desert" data-code="01" title="放大至赤州">赤州</button>
+        <button id="steppe" data-code="02" title="放大至槎州">槎州</button>
+        <button id="west" data-code="03" title="放大至锦州">锦州</button>
+        <button id="north" data-code="04" title="放大至辰州">辰州</button>
+        <button id="liang" data-code="05" title="放大至梁州">梁州</button>
+        <button id="abyss" data-code="06" title="放大至星州">星州</button>
+        <button id="sea" data-code="07" title="放大至沧洲">沧洲</button>
+        <button id="jade" data-code="08" title="放大至临洲">临洲</button>
+        <button id="frost" data-code="09" title="放大至霜洲">霜洲</button>
+        <button id="wild" data-code="10" title="放大至荒洲">荒洲</button>
+        <button id="strait" data-code="11" title="放大至青州">青州</button>
+        <button id="ridge" data-code="12" title="放大至苍州">苍州</button>
+        <button id="marsh" data-code="13" title="放大至泽州">泽州</button>
+        <button id="dawn" data-code="14" title="放大至旸洲">旸洲</button>
+        <button id="south" data-code="15" title="放大至丹州">丹州</button>
+        <button id="jadepine" data-code="16" title="放大至琼州">琼州</button>
+        <button id="lotus" data-code="17" title="放大至梵洲">梵洲</button>
+        <button id="borders" aria-pressed="false" title="显示或隐藏州界" aria-controls="atlas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16" /></svg>州界
+        </button>
+        <button id="labels" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M4 9V5H20V9 M12 5V20 M9 20H15" /></svg>地名
+        </button>
+        <a
+          id="original"
+          href="合卷/凡界原幅.webp"
+          download="凡界舆图.webp"
+          title="下载 12800 × 7552 题名原幅"
+          ><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4" /></svg>原幅</a
+        >
+        <button id="toggle" aria-expanded="false" aria-controls="panel">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 5Q7 3 12 6Q17 3 21 5V20Q17 18 12 21Q7 18 3 20Z M12 6V21" /></svg
+          >地志
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="stage" aria-label="凡界水墨地图">
+        <canvas
+          id="atlas"
+          tabindex="0"
+          aria-label="拖动平移，滚轮或双指缩放，点选图上景物或道路查看地志。键盘方向键移动，正负号缩放，0 复位。"
+        ></canvas>
+        <div id="tip" hidden></div>
+        <div class="control">
+          <button id="plus" aria-label="放大">+</button
+          ><output id="percent" aria-label="缩放比例">100%</output
+          ><button id="minus" aria-label="缩小">−</button>
+        </div>
+        <div id="districts" role="group" aria-label="分区定位" hidden></div>
+        <div id="warning" hidden>缺少局部图块，已显示全览</div>
+      </section>
+      <aside hidden id="panel" aria-label="凡界地志">
+        <div id="index">
+          <div class="front">
+            <div class="cover"></div>
+            <div class="intro">
+              <h2>凡界行记</h2>
+              <p>
+                泠川载铁与裘入望海京，锦水绕桑洲南下。梁州的漕船过了九闸便能横渡流天湖。往南过丹箬驿，守关人要先收走旅客随身的铜镜。
+              </p>
+            </div>
+          </div>
+          <div class="finder">
+            <label
+              ><svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="6.8" />
+                <path d="m15 15 6 6" /></svg
+              ><input
+                id="query"
+                placeholder="查地名、物产、旧闻"
+                type="search"
+                aria-label="搜索地志" /><small id="num"></small
+            ></label>
+            <div id="genres"></div>
+          </div>
+          <div id="list"></div>
+        </div>
+        <article id="read" hidden>
+          <div class="bar">
+            <button id="back">‹　地志目录</button
+            ><button id="close" title="合上地志" aria-label="合上地志">×</button>
+          </div>
+          <div class="scroll">
+            <button id="scene" aria-label="展开看图">
+              <img id="painting" alt="" /><span>展卷　⤢</span>
+            </button>
+            <div class="copy">
+              <div id="rubric"></div>
+              <h2 id="title"></h2>
+              <p id="desc"></p>
+              <section id="itinerary" hidden>
+                <h3 id="pathTitle"></h3>
+                <div id="legs"></div>
+              </section>
+              <section id="visit">
+                <b>游历</b>
+                <p id="hook"></p>
+              </section>
+              <button id="locate">在舆图中定位</button>
+              <h3>左近山川</h3>
+              <div id="near"></div>
+            </div>
+          </div>
+        </article>
+      </aside>
+    </main>
+    <dialog id="unroll">
+      <button id="shut" aria-label="收起画卷">×</button><img alt="" />
+      <div></div>
+    </dialog>
+    <script src="全图/图籍.js"></script>
+    <script src="合卷/旧索引/03_锦州.js"></script>
+    <script src="合卷/旧索引/02_槎州.js"></script>
+    <script src="合卷/旧索引/01_赤州.js"></script>
+    <script src="05_梁州/图籍.js"></script>
+    <script src="合卷/04+11_辰州与青州/图籍.js"></script>
+    <script src="06_星州/图籍.js"></script>
+    <script src="14_旸洲/图籍.js"></script>
+    <script src="合卷/12-13_苍州与泽州/图籍.js"></script>
+    <script src="合卷/07-08_沧洲与临洲/图籍.js"></script>
+    <script src="合卷/15-17_丹琼梵/图籍.js"></script>
+    <script src="合卷/08-09_临洲与霜洲/图籍.js"></script>
+    <script src="17_梵洲/图籍.js"></script>
+    <script src="合卷/10+17_荒洲与梵洲/图籍.js"></script>
+    <script src="合卷/01-04_西陆/图籍.js"></script>
+    <script src="潮海/海图.js"></script>
+    <script src="州界/图层.js"></script>
+    <script src="州界/绘制.js"></script>
+    <script src="全图/题名.js"></script>
+    <script src="地志/介绍.js"></script>
+    <script src="地志/合卷.js"></script>
+    <script src="全图/阅图.js"></script>
+  </body>
+</html>

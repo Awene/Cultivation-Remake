@@ -1,4 +1,4 @@
 interface:
-  display_name: "本格修仙 · 凡界区域制图"
-  short_description: "沿用北辰定稿的宣纸浅设色，分片绘制凡界各区并检查拼接与互动"
-  default_prompt: "用 $cultivation-region-map 对照我的编辑器落图，按北辰定稿的画风和工序绘制指定区域，接回凡界舆图。"
+  display_name: "本格修仙 · 凡界制图与查图"
+  short_description: "按标点画新区、重绘老区，或只读检查比例尺、清晰度、海岸线、接缝和水陆路线"
+  default_prompt: "用 $cultivation-region-map 处理我指定的凡界区域，按需求新绘、重绘或只检查，并核对比例尺、分辨率、海岸过渡、接缝和图线衔接。"

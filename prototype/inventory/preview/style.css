@@ -1,0 +1,1 @@
+#player,#npc{display:grid;gap:6px;margin:10px 0 20px;max-height:380px;overflow:auto}#player button,#npc button{text-align:left;display:flex;justify-content:space-between;gap:8px}#selected{white-space:pre-line}button span{font-size:13px;opacity:.8}a{color:#845629}#trace{max-height:290px}

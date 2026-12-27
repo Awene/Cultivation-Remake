@@ -79,13 +79,14 @@ function setForm({请求:q}) {
   fill('quality',grades(),q.Q);
   for(const [id,k] of Object.entries({element:'五行',size:'体型',craft:'生产特长'}))
     fill(id,[['',id==='craft'?'无':'随原型'],...字段[k].enum],q[k]??'');
+  fill('craftEffect',[['','自动生成'],...字段.生产词条.enum],q.生产词条??'');
+  syncCraft();
   $('name').value=q.名称??'';
   $('words').value=q.关键词?.join('、')??'';
   $('description').value=q.描述??'';
   $('seed').value='';
   prefs=q.战斗倾向?.slice()??[];
-  $('craftBox').hidden=!beast;
-  $('names').classList.toggle('single',!beast);
+
   btn('make','art','生成'+kind);
   chips();
   msg('error');
@@ -94,8 +95,9 @@ function request() {
   const 请求={类别:kind,L:Number($('level').value),Q:Number($('quality').value)};
   for(const [k,id] of Object.entries({原型:$('origin').value==='*'?'custom':'origin',名称:'name',描述:'description',五行:'element',体型:'size',生产特长:'craft'})) {
     const value=$(id).value.trim();
-    if (value&&(k!=='生产特长'||isBeast())) 请求[k]=value;
+    if (value) 请求[k]=value;
   }
+  if(请求.生产特长 && $('craftEffect').value) 请求.生产词条=$('craftEffect').value;
   if(prefs.length) 请求.战斗倾向=[...prefs];
   if(词组($('words').value).length) 请求.关键词=词组($('words').value);
   return {请求,编号:$('seed').value===''?random():Number($('seed').value)};
@@ -155,6 +157,13 @@ function generate(roll=false) {
   }
 }
 $('kinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(b&&b.dataset.kind!==kind) swap(b.dataset.kind)};
+function syncCraft(){
+  const disabled=!$('craft').value;
+  $('craftEffect').disabled=disabled;
+  $('craftEffect').options[0].text=disabled?'先选特长':'自动生成';
+  if(disabled) $('craftEffect').value='';
+}
+$('craft').onchange=syncCraft;
 $('origin').onchange=setOrigin;
 $('words').oninput=chips;
 $('tips').onclick=e=>{

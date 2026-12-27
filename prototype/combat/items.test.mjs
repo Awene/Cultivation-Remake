@@ -1,15 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sample from './inventory.json' with { type: 'json' };
-import { 物品定义 } from './items.mjs';
+import { 物品定义, 读取物品 } from './items.mjs';
 import { resolveRound } from './round.mjs';
 import { 结算战斗 } from './session.mjs';
+import { 生成装备 } from '../equipment/generate.mjs';
 
 const scene = () => structuredClone(sample.战况);
 const run = (s, orders) => resolveRound(s, orders, { 骰序: [20, 1] });
 const event = (r, key) => r.战报.find(e => e.事件 === key);
 const use = 物品 => ({ 顾青: { 额外: { 类型: '使用', 物品 } } });
 const hit = target => ({ 秦烈: { 主要: { 类型: '破甲', 目标: '顾青', ...target } } });
+
+test('突破专用丹药不能按战斗丹药消耗，拒绝混入战斗主效', () => {
+  for (const 效果 of [{突破强度:10},{突破门槛:'筑基'},{突破辅助:30}]) {
+    const s = scene();
+    s.物品库.pill = {名称:'试算丹',描述:'',类型:'消耗品',形式:'丹药',大境界:'筑基',品质:'凡',效果};
+    assert.doesNotThrow(()=>物品定义(s.物品库,'pill'));
+    const before = s.人物.顾青.持有.物品.pill;
+    const r = run(s, use('pill'));
+    assert.equal(r.战况.人物.顾青.持有.物品.pill,before);
+    s.物品库.pill.效果.恢复气血 = 1;
+    assert.throws(()=>物品定义(s.物品库,'pill'),/突破丹药/);
+  }
+});
 
 test('下身只结算最外一件，裙子损坏后下一击才轮到袜装', () => {
   const first = run(sample.战况, sample.指令);
@@ -88,32 +102,37 @@ test('用单轮样例开战后物品库保留，耗尽符箓的使用指令可�
   assert.equal(event(next, '无效'), undefined);
 });
 
-test('器物可重复使用，灵气不足时不生效', () => {
+test('结阵拒绝附带背包物品，不扣灵气或库存', () => {
   const s = scene();
-  s.人物.顾青.资源池.灵气损失 = 16;
-  const first = run(s, use('flask'));
-  const second = run(first.战况, use('flask'));
-  const third = run(second.战况, use('flask'));
-  assert.equal(second.战况.人物.顾青.资源池.气血损失, 2);
-  assert.equal(third.战况.人物.顾青.资源池.气血损失, 2);
-  assert.equal(third.战况.人物.顾青.持有.物品.flask, 1);
-  assert.ok(event(third, '无效'));
+  const r = run(s, { 顾青: { 额外: { 类型: '结阵', 功法: 'art_006', 物品: 'pill' } } });
+  assert.ok(event(r, '无效'));
+  assert.equal(r.战况.阵法, undefined);
+  assert.equal(r.战况.人物.顾青.资源池.灵气损失, 0);
+  assert.deepEqual(r.战况.人物.顾青.持有, s.人物.顾青.持有);
 });
 
-test('阵物仅辅助已学阵法，选用时提高注灵量，持有本身不加成', () => {
-  const cast = (s, 物品) => run(s, { 顾青: { 额外: { 类型: '结阵', 功法: 'art_006', 物品 } } }).战况;
+test('阵器仅在装备后加强已学阵法，持有或卸下均不加成', () => {
   const s = scene();
-  assert.equal(Object.values(cast(s).阵法)[0].灵气, 13);
-  const boosted = cast(s, 'array');
-  assert.equal(Object.values(boosted.阵法)[0].灵气, 15);
-  assert.equal(boosted.人物.顾青.持有.物品.array, 1);
+  const cast = () => run(s, { 顾青: { 额外: { 类型: '结阵', 功法: 'art_006' } } }).战况;
+  const amount = () => Object.values(cast().阵法)[0].灵气;
+  const slot = s.参战.顾青.装备栏;
+  s.人物.顾青.持有.装备.disk = { 物品ID: 'disk', 完整度: 100 };
+  for (const key of ['阵法', '结阵注灵量']) {
+    s.物品库.disk = 生成装备({ L: 1, Q: 4, 子类: '阵器', 关键词: [key] }, { 随机: () => 0 }).装备;
+    assert.equal(amount(), 13);
+    slot.武器二 = 'disk';
+    assert.ok(amount() > 13, key);
+    delete slot.武器二;
+    assert.equal(amount(), 13);
+  }
+  slot.武器二 = 'disk';
   s.人物.顾青.持有.功法 = [];
-  assert.equal(cast(s, 'array').阵法, undefined);
+  assert.equal(cast().阵法, undefined);
 });
 
-test('杂物、素材、典籍和阵物均不可直接使用，素材武器破甲只损失一份素材', () => {
+test('杂物、素材和典籍均不可直接使用，素材武器破甲只损失一份素材', () => {
   const s = scene();
-  for (const key of ['note', 'ore', 'book', 'array']) {
+  for (const key of ['note', 'ore', 'book']) {
     const r = run(s, use(key));
     assert.ok(event(r, '无效'));
     assert.deepEqual(r.战况.人物.顾青.持有, s.人物.顾青.持有);
@@ -130,6 +149,9 @@ test('物品定义按类别收窄，功法、配方、纯文字典籍共用一�
   const { 物品库 } = scene();
   for (const key of Object.keys(物品库)) 物品定义(物品库, key);
   const check = (key, extra) => 物品定义({ [key]: { ...物品库[key], ...extra } }, key);
+  assert.throws(() => check('pill', { 类型: '器物' }), /物品定义无效/);
+  assert.throws(() => 读取物品({x:{类型:'器物',数量:1}}, 'x', {}), /物品定义无效/);
+  assert.throws(() => check('pill', { 效果: { 突破成功率: 10 } }), /未知的丹药主效/);
   assert.throws(() => check('note', { 标签: ['信物'] }), /标签/);
   assert.throws(() => check('note', { 品质: '凡' }), /品质/);
   assert.throws(() => check('ore', { 效果: { 恢复气血: '3' } }), /效果/);

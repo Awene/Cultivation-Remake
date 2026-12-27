@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行囊 · 物品管理试用</title><style>/* STYLES */</style>
+<main><header><small>本格修仙　/　物品管理试用</small><h1>行囊</h1><p>独立样本 · 筑基修士与同行人。刷新重置，不读取酒馆存档。</p></header>
+<div class="grid"><section><h2>外部物品</h2>
+<div class="pair"><label>样品<select id="sample"></select></label><label>数量<input type="number" min="1" max="9999" id="count" value="3"></label></div>
+<nav><button id="register">仅登记货样</button><button id="award">领取已登记货样</button><button id="find" class="active">探索获得</button></nav>
+<h2>我的行囊</h2><div id="player"></div>
+<h2>同行人 · 陆青</h2><div id="npc"></div>
+</section><section><h2>物品操作</h2>
+<article id="selected"></article>
+<div class="pair"><label>操作数量<input type="number" min="1" max="9999" id="amount" value="1"></label><label>装备位置<select id="slot"><option>武器一</option><option>武器二</option><option>饰品一</option><option>饰品二</option></select></label></div>
+<nav id="actions"></nav>
+<h2>连续操作</h2>
+<p>按顺序卸下武器一、交给陆青，再换上背包中另一把剑。故障示例会在最后一步选错槽位，可对照双方库存。</p>
+<nav><button id="combo">卸剑赠友并换剑</button><button id="fail">试验整批撤销</button></nav>
+<article id="status" role="status"></article>
+<details open><summary>最近一次工具调用</summary><pre id="trace"></pre></details>
+<a href="百工坊工具试用.html">百工坊</a>　<a href="物品估值试算.html">市价簿</a>
+</section></div></main><!-- MODULES --><script type="module">/* ENTRY */</script></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市价簿 · 物品估值试算</title><style>/* STYLES */</style>
+<main><header><div><small>本格修仙　/　物品估值试算</small><h1>市价簿</h1></div><a href="百工坊工具试用.html">前往百工坊 ↗</a></header>
+<nav id="examples" aria-label="试算示例"></nav>
+<div class="grid"><section><h2>单件估价</h2>
+<div class="fields">
+<label>类别<select id="category"></select></label><label>境界<select id="realm"></select></label>
+<label>品质<select id="quality"></select></label><label>数量<input id="count" type="number" value="1" min="1"></label>
+<label id="purposeField">用途<select id="purpose"></select></label>
+<label>作者指定单价<input id="override" type="number" min="1" placeholder="留空自动计算"></label>
+</div>
+<label id="bonusField">制造加成 <output id="percent"></output><input id="bonus" type="range" min="-50" max="50" step="10" value="0"></label>
+<label id="wearField">完整度 <output id="integrity"></output><input id="wear" type="range" min="0" max="100" value="100"></label>
+<div id="receipt" aria-live="polite"><small id="kind"></small><strong id="price"></strong><div id="calc"></div><div id="total"></div></div>
+<div id="cost"><h2>同阶用料对照</h2>
+<label>每件使用同境同品素材 <output id="slots"></output><input id="parts" type="range" min="1" max="5" value="3"></label>
+<p id="margin"></p><aside>按不同素材各一份估算。差额未扣除耗时、失败损耗或交易折价。实际配方可在百工坊查看。</aside></div>
+</section>
+<section><h2 id="head"></h2><aside>单位为灵石。表内为完整、无加成的标准单价，点击价格选取类别和品质。</aside>
+<div class="scroll"><table><thead><tr><th>类别</th><th>凡</th><th>黄</th><th>玄</th><th>地</th><th>天</th></tr></thead><tbody id="rows"></tbody></table></div>
+<aside>配方典籍与同阶普通丹药等价。已掌握的知识没有单独售价。爆珠按符箓，其他消耗品按普通丹药，普通器物按生产工具试算。</aside>
+</section></div></main><!-- MODULES --><script type="module">/* ENTRY */</script></html>

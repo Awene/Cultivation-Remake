@@ -1,0 +1,2022 @@
+[
+ {
+  "id": "xilu-starstage02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     569.15,
+     124.9
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "长夜牧星台",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "极北冬藏海长岬冰巅的上古观星秘境，极夜漫长、星河触手可及，传为远古灵族与牧星人定历之所。",
+  "note": "",
+  "worldId": "loc_fj_02_006",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    569.15,
+    124.9
+   ],
+   "landRegion": null,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2865.2,
+     687.2
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-winterharbor02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     559.67,
+     137.73
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "冬藏海合荚渡",
+  "type": "港口",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "极北冻湾石渡，每年初雪灵族高拱与根庭各携半枚灵种荚壳于此合荚送入冬藏海；近年归还空壳偶粘新鲜木屑。",
+  "note": "",
+  "worldId": "loc_fj_02_002",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    559.67,
+    137.73
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2789.36,
+     789.84
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-icemarrow02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     607.63,
+     136.06
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "冰髓灵脉",
+  "type": "物产",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "极北雪峰冰隙渗出的清冽淡蓝冰髓灵液，顺暗流润泽整个北境雪原。",
+  "note": "",
+  "worldId": "loc_fj_02_023",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    607.63,
+    136.06
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     3173.04,
+     776.48
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "xilu-burnsnow02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     588.67,
+     151.12
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "燃雪原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "白雪覆野的苍茫北原，隆冬雪层下偶现幽蓝地火微光，寒热奇异并存。",
+  "note": "",
+  "worldId": "loc_fj_02_014",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    588.67,
+    151.12
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     3021.36,
+     896.96
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-snoworchid02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     636.63,
+     154.46
+    ]
+   ],
+   "radiusG": 3.8
+  },
+  "name": "焚雪朱兰坪",
+  "type": "物产",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "东雪麓避风雪洼丛生赤焰般的焚雪朱兰，乃炼制驱寒丹药的珍稀灵卉。",
+  "note": "",
+  "worldId": "loc_fj_02_024",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    636.63,
+    154.46
+   ],
+   "landRegion": 2,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     3405.04,
+     923.68
+    ]
+   ],
+   "radiusPixels": 30.4
+  }
+ },
+ {
+  "id": "xilu-butterflies02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     540.15,
+     156.69
+    ]
+   ]
+  },
+  "name": "空相蝶谷",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "西北雪松谷地栖息半透明冰翼空相灵蝶，群飞时谷中幻象如雾。",
+  "note": "",
+  "worldId": "loc_fj_02_029",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    540.15,
+    156.69
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2633.2,
+     941.52
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-branchisle02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     734.79,
+     158.92
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "北溟残枝岛",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏雪原",
+  "desc": "东北探入北溟的冰封离岛，残存倒木巨树最末梢的一截半石化巨枝。",
+  "note": "",
+  "worldId": "loc_fj_02_011",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    734.79,
+    158.92
+   ],
+   "landRegion": null,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     4190.32,
+     959.36
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-calyxcourt",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     535.13,
+     230.31
+    ]
+   ],
+   "radiusG": 5.4
+  },
+  "name": "千萼庭",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "倒木岭西侧根泽核心的灵族主聚落，灵族依巨木花萼、垂根与果壳构筑居所，随巨木潮汐起居，容貌清雅温润。",
+  "note": "",
+  "worldId": "loc_fj_02_009",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    535.13,
+    230.31
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2593.04,
+     1530.48
+    ]
+   ],
+   "radiusPixels": 43.2
+  }
+ },
+ {
+  "id": "xilu-skyarch02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     587.56,
+     195.73
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "天弓上苑",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "筑于倒木主干高拱树脊之上的灵族藏种圣苑，长老们在此替整片北境林泽保存灵木种子，俯瞰大草原。",
+  "note": "",
+  "worldId": "loc_fj_02_010",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    587.56,
+    195.73
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     3012.48,
+     1253.84
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-tidehollow",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     566.37,
+     210.23
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "纳潮窍",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "倒木西段树腹天然空腔洞口，连着贯通树心的幽深木道，至今仍随北溟潮汐吐纳水汽。",
+  "note": "",
+  "worldId": "loc_fj_02_018",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    566.37,
+    210.23
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2842.96,
+     1369.84
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-lostrings",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     601.5,
+     187.37
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "失年轮",
+  "type": "秘境",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "巨木中段断裂木节深处的年轮迷宫秘境，岁月如环倒卷，内藏上古灵树本源。",
+  "note": "",
+  "worldId": "loc_fj_02_005",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    601.5,
+    187.37
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     3124,
+     1186.96
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-scentfalls",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     586.44,
+     213.02
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "返香瀑",
+  "type": "水域",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "自倒木中段朽腔倾泻而下的清冽飞瀑，携万年木香注入下方草原明珠海子。",
+  "note": "",
+  "worldId": "loc_fj_02_021",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    586.44,
+    213.02
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     3003.52,
+     1392.16
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-eastgate02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     622.69,
+     171.75
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "东虚门",
+  "type": "洞穴",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "巨木东段断冠处的树腹东口，出洞即见东北雪岭与北溟候风湾。",
+  "note": "",
+  "worldId": "loc_fj_02_017",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    622.69,
+    171.75
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     3293.52,
+     1062
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-nursery02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     522.31,
+     187.92
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "抱子汀",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "西北根泽静水苇荡中的灵族育幼聚落，幼灵皆养于花萼浮巢之中。",
+  "note": "",
+  "worldId": "loc_fj_02_019",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    522.31,
+    187.92
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2490.48,
+     1191.36
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-marshbeast02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     493.31,
+     196.29
+    ]
+   ]
+  },
+  "name": "衔汀",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "西泽浅湾栖息的温顺水栖灵兽，喜衔倒木落花修补巢穴。",
+  "note": "",
+  "worldId": "loc_fj_02_032",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    493.31,
+    196.29
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2258.48,
+     1258.32
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-woodmother02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     557.44,
+     194.62
+    ]
+   ]
+  },
+  "name": "蠹岁母",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "巨木背阴朽层中蛰伏的古老巨蠹母虫，食腐木而吐出温润木灵砂。",
+  "note": "",
+  "worldId": "loc_fj_02_028",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    557.44,
+    194.62
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2771.52,
+     1244.96
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-tearbeach02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     520.63,
+     249.83
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "凝魄泪滩",
+  "type": "物产",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "巨木西南根须回水湾，千年树汁凝结成剔透泪珀洒满浅滩。",
+  "note": "",
+  "worldId": "loc_fj_02_025",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    520.63,
+    249.83
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2477.04,
+     1686.64
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "xilu-nightfungus02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     570.83,
+     232.54
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "夜潮芝床",
+  "type": "物产",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "南根朽木上成片生长的幽蓝夜潮灵芝，孢子随水流入海子，夜色微明。",
+  "note": "",
+  "worldId": "loc_fj_02_027",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    570.83,
+    232.54
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2878.64,
+     1548.32
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "xilu-saltbranch02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     652.25,
+     182.9
+    ]
+   ],
+   "radiusG": 4
+  },
+  "name": "悬盐枝",
+  "type": "矿藏",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "东北断枝迎受海风凝出厚厚白盐晶壳的奇特古木盐矿。",
+  "note": "",
+  "worldId": "loc_fj_02_016",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    652.25,
+    182.9
+   ],
+   "landRegion": 2,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     3530,
+     1151.2
+    ]
+   ],
+   "radiusPixels": 32
+  }
+ },
+ {
+  "id": "xilu-windharbor02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     697.98,
+     196.29
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "候风坞",
+  "type": "港口",
+  "state": "构想",
+  "zone": "02 中北 · 倒木岭灵泽",
+  "desc": "槎州东北天然避风深湾大港，北航冬藏海、东通零四区北岸、南接塞外风帆牧部。",
+  "note": "",
+  "worldId": "loc_fj_02_003",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    697.98,
+    196.29
+   ],
+   "landRegion": 2,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     3895.84,
+     1258.32
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-khancourt",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     628.27,
+     250.38
+    ]
+   ],
+   "radiusG": 6.2
+  },
+  "name": "穹庐金帐汗庭",
+  "type": "城市",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "坐落于实陆大草原九曲金河高坡上的塞外游牧王都！金顶穹庐大帐连营十里，英姿飒爽的草原游牧修仙大部族（敕勒部）以此为汗庭，北敬倒木灵族、东峙零四区西长城、南控胡杨渡口。",
+  "note": "",
+  "worldId": "loc_fj_02_001",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    628.27,
+    250.38
+   ],
+   "landRegion": 2,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3338.16,
+     1691.04
+    ]
+   ],
+   "radiusPixels": 49.6
+  }
+ },
+ {
+  "id": "xilu-ninebendriver",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     603.73,
+     263.77
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "敕勒九曲河",
+  "type": "水域",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "承接倒木岭雪融清流蜿蜒西去的草原九曲大河，河水清碧、九曲十八弯穿过秋金草甸，西入沧海。",
+  "note": "",
+  "worldId": "loc_fj_02_015",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    603.73,
+    263.77
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     3141.84,
+     1798.16
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-huyangforest",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     580.31,
+     275.48
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "千年金胡杨林",
+  "type": "物产",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "九曲金河南岸绵延数十里的苍劲金色胡杨林海！生而千年不死、死而千年不倒、倒而千年不朽，金心胡杨木乃炼器阵法良材，自然衔接南方西漠。",
+  "note": "",
+  "worldId": "loc_fj_02_026",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    580.31,
+    275.48
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2954.48,
+     1891.84
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "xilu-steppelakes",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     599.83,
+     235.33
+    ]
+   ],
+   "radiusG": 4.6
+  },
+  "name": "海子三珠泽",
+  "type": "水域",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "倒木岭南脚三口明珠般的青碧草原淡水海子，承接返香瀑清流，水草丰美、万鸟翔集。",
+  "note": "",
+  "worldId": "loc_fj_02_022",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    599.83,
+    235.33
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     3110.64,
+     1570.64
+    ]
+   ],
+   "radiusPixels": 36.8
+  }
+ },
+ {
+  "id": "xilu-blackcragpeak",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     697.42,
+     247.6
+    ]
+   ],
+   "radiusG": 5.2
+  },
+  "name": "狼居胥黑石山",
+  "type": "山川",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "拔地而起于塞外东原的巍峨风蚀黑石孤山，乃塞外牧民世代祭天封禅的圣山，山麓立满巨型敖包石堆。",
+  "note": "",
+  "worldId": "loc_fj_02_013",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    697.42,
+    247.6
+   ],
+   "landRegion": 2,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3891.36,
+     1668.8
+    ]
+   ],
+   "radiusPixels": 41.6
+  }
+ },
+ {
+  "id": "xilu-stonemenplain",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     665.63,
+     253.17
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "石人敖包原",
+  "type": "遗迹",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "穹庐金帐东侧苍茫草场上的成排上古草原石人雕像阵与残烽古台，遥望东面西长城。",
+  "note": "",
+  "worldId": "loc_fj_02_012",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    665.63,
+    253.17
+   ],
+   "landRegion": 2,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3637.04,
+     1713.36
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-horseharbor02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     517.85,
+     275.48
+    ]
+   ],
+   "radiusG": 4.8
+  },
+  "name": "塞外饮马港",
+  "type": "港口",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "九曲金河西流入海处的开阔河口良港，草崖牧马、渔盐云集，南通落日群岛紫贝古港与西漠柔风港，北绕西岬通冬藏海。",
+  "note": "",
+  "worldId": "loc_fj_02_004",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "高",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    517.85,
+    275.48
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2454.8,
+     1891.84
+    ]
+   ],
+   "radiusPixels": 38.4
+  }
+ },
+ {
+  "id": "xilu-huyangford",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     563.02,
+     283.29
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "胡杨驼马渡",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "千年金胡杨林南缘的繁华边漠大镇，是塞外商队与盗墓寻宝客南下闯入零三区古文明无人区的北门大本营。",
+  "note": "",
+  "worldId": "loc_fj_02_007",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    563.02,
+    283.29
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2816.16,
+     1954.32
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-sailcamp02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     656.15,
+     228.08
+    ]
+   ],
+   "radiusG": 4.4
+  },
+  "name": "落帆风车寨",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "东北疏林草原上的风帆牧部大寨，牧民善造借草风疾驰的陆地风帆车，连接候风坞与穹庐金帐汗庭。",
+  "note": "",
+  "worldId": "loc_fj_02_020",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    656.15,
+    228.08
+   ],
+   "landRegion": 2,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     3561.2,
+     1512.64
+    ]
+   ],
+   "radiusPixels": 35.2
+  }
+ },
+ {
+  "id": "xilu-cloudsteeds02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     657.83,
+     210.23
+    ]
+   ]
+  },
+  "name": "踏云驹牧原",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "东北林缘开阔草甸，成群疾驰如踏流云的塞外神骏踏云驹在此迁徙栖息。",
+  "note": "",
+  "worldId": "loc_fj_02_031",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    657.83,
+    210.23
+   ],
+   "landRegion": 2,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     3574.64,
+     1369.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-windslope02",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     540.15,
+     263.21
+    ]
+   ]
+  },
+  "name": "塞外牧云坡",
+  "type": "妖兽",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨大草原",
+  "desc": "西南松草坡迎风高地，透明牧云蜉与草原白隼随海风盘旋。",
+  "note": "",
+  "worldId": "loc_fj_02_030",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "低",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    540.15,
+    263.21
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2633.2,
+     1793.68
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-sweetwell03",
+  "geom": {
+   "kind": "point",
+   "points": [
+    [
+     555,
+     291.75
+    ]
+   ],
+   "radiusG": 4.2
+  },
+  "name": "回甘井驿",
+  "type": "聚落",
+  "state": "构想",
+  "zone": "03 中北 · 干涸古海盐原",
+  "desc": "干涸古海北沿的百年古井商驿，白日咸水刷鞍、深夜井底涌出清冽淡水，北连槎州胡杨驼马渡。",
+  "note": "",
+  "worldId": "loc_fj_02_008",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    555,
+    291.75
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2752,
+     2022
+    ]
+   ],
+   "radiusPixels": 33.6
+  }
+ },
+ {
+  "id": "xilu-woodzone02",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     487.73,
+     187.92
+    ],
+    [
+     631.06,
+     163.38
+    ],
+    [
+     655.6,
+     189.04
+    ],
+    [
+     588.67,
+     228.08
+    ],
+    [
+     531.79,
+     252.06
+    ],
+    [
+     495.54,
+     231.98
+    ]
+   ],
+   "locked": true
+  },
+  "name": "倒木岭灵泽",
+  "type": "山川",
+  "state": "构想",
+  "zone": "02 中北 · 倒木灵族域",
+  "desc": "倒塌世界巨木横卧的西泽与树脊带，涵括千萼庭、天弓上苑、纳潮窍、失年轮、返香瀑与东虚门。",
+  "note": "",
+  "worldId": "area_fj_02_001",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    571.67,
+    207.72
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2213.84,
+     1191.36
+    ],
+    [
+     3360.48,
+     995.04
+    ],
+    [
+     3556.8,
+     1200.32
+    ],
+    [
+     3021.36,
+     1512.64
+    ],
+    [
+     2566.32,
+     1704.48
+    ],
+    [
+     2276.32,
+     1543.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-northsnow02",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     512.27,
+     138.85
+    ],
+    [
+     573.62,
+     115.98
+    ],
+    [
+     710.81,
+     144.42
+    ],
+    [
+     692.4,
+     173.98
+    ],
+    [
+     589.23,
+     171.75
+    ],
+    [
+     521.19,
+     161.15
+    ]
+   ],
+   "locked": true
+  },
+  "name": "极北冬藏雪原",
+  "type": "山川",
+  "state": "构想",
+  "zone": "02 极北 · 冬藏合荚域",
+  "desc": "极北冰雪长岬与燃雪原带，涵括长夜牧星台、冬藏海合荚渡、冰髓灵脉与焚雪朱兰坪。",
+  "note": "",
+  "worldId": "area_fj_02_002",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    611.54,
+    144.98
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2410.16,
+     798.8
+    ],
+    [
+     2900.96,
+     615.84
+    ],
+    [
+     3998.48,
+     843.36
+    ],
+    [
+     3851.2,
+     1079.84
+    ],
+    [
+     3025.84,
+     1062
+    ],
+    [
+     2481.52,
+     977.2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-steppezone02",
+  "geom": {
+   "kind": "area",
+   "points": [
+    [
+     506.69,
+     265.44
+    ],
+    [
+     590.9,
+     224.17
+    ],
+    [
+     692.4,
+     206.88
+    ],
+    [
+     718.62,
+     247.6
+    ],
+    [
+     706.35,
+     274.37
+    ],
+    [
+     563.02,
+     291.1
+    ],
+    [
+     510.04,
+     285.52
+    ]
+   ],
+   "locked": true
+  },
+  "name": "敕勒塞外大草原",
+  "type": "物产",
+  "state": "构想",
+  "zone": "02 南原 · 塞外胡杨草原",
+  "desc": "实陆塞外大草原与九曲胡杨河湾带，涵括穹庐金帐汗庭、敕勒九曲河、千年金胡杨林、海子三珠泽、狼居胥黑石山、塞外饮马港与西长城马市。",
+  "note": "",
+  "worldId": "area_fj_02_003",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    612.66,
+    248.99
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2365.52,
+     1811.52
+    ],
+    [
+     3039.2,
+     1481.36
+    ],
+    [
+     3851.2,
+     1343.04
+    ],
+    [
+     4060.96,
+     1668.8
+    ],
+    [
+     3962.8,
+     1882.96
+    ],
+    [
+     2816.16,
+     2016.8
+    ],
+    [
+     2392.32,
+     1972.16
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-podroad02",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     535.13,
+     230.31
+    ],
+    [
+     522.31,
+     187.92
+    ],
+    [
+     587.56,
+     195.73
+    ],
+    [
+     571.38,
+     162.83
+    ],
+    [
+     559.67,
+     137.73
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "极北合荚雪道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "02 西北 · 灵族合荚圣道",
+  "desc": "自倒木西泽千萼庭北经抱子汀、天弓上苑越燃雪原直抵冬藏海合荚渡，乃灵族每年初雪送种合荚的神圣古道。",
+  "note": "",
+  "worldId": "route_fj_02_005",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    554.93,
+    184.02
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2593.04,
+     1530.48
+    ],
+    [
+     2490.48,
+     1191.36
+    ],
+    [
+     3012.48,
+     1253.84
+    ],
+    [
+     2883.04,
+     990.64
+    ],
+    [
+     2789.36,
+     789.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-steppetrunk02",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     535.13,
+     230.31
+    ],
+    [
+     566.92,
+     240.9
+    ],
+    [
+     628.27,
+     250.38
+    ],
+    [
+     656.15,
+     228.08
+    ],
+    [
+     697.98,
+     196.29
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "倒木贯草原官道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "02 腹心 · 树原商道",
+  "desc": "西起千萼庭，经海子三珠泽南坡入穹庐金帐汗庭，再东北经落帆风车寨直抵候风坞，串联灵族、塞外汗庭与北溟良港。",
+  "note": "",
+  "worldId": "route_fj_02_003",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    616.56,
+    223.33
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2593.04,
+     1530.48
+    ],
+    [
+     2847.36,
+     1615.2
+    ],
+    [
+     3338.16,
+     1691.04
+    ],
+    [
+     3561.2,
+     1512.64
+    ],
+    [
+     3895.84,
+     1258.32
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-wallmarketroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     628.27,
+     250.38
+    ],
+    [
+     671.21,
+     261.54
+    ],
+    [
+     703.56,
+     263.21
+    ],
+    [
+     744.8,
+     260.8
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "塞外茶马出关道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "02/04 东原 · 榷场官道",
+  "desc": "自穹庐金帐汗庭东穿石人原经西长城马市直抵零四区清晏关，是塞外游牧部族与中原锦州茶马互市的大动脉。",
+  "note": "",
+  "worldId": "route_fj_00_050",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    686.54,
+    256.79
+   ],
+   "landRegion": 2,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     3338.16,
+     1691.04
+    ],
+    [
+     3681.68,
+     1780.32
+    ],
+    [
+     3940.48,
+     1793.68
+    ],
+    [
+     4270.4,
+     1774.4
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-huyangroad02",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     517.85,
+     275.48
+    ],
+    [
+     563.02,
+     283.29
+    ],
+    [
+     603.17,
+     268.79
+    ],
+    [
+     628.27,
+     250.38
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "胡杨金河牧道",
+  "type": "商路",
+  "state": "构想",
+  "zone": "02 西南 · 胡杨河湾道",
+  "desc": "自塞外饮马港沿九曲金河胡杨林带东经胡杨驼马渡直入穹庐金帐汗庭，沿途金秋胡杨与牧群绵延不绝。",
+  "note": "",
+  "worldId": "route_fj_02_004",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    573.06,
+    266.84
+   ],
+   "landRegion": 2,
+   "tile": "8-4-2",
+   "originalPixels": [
+    [
+     2454.8,
+     1891.84
+    ],
+    [
+     2816.16,
+     1954.32
+    ],
+    [
+     3137.36,
+     1838.32
+    ],
+    [
+     3338.16,
+     1691.04
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-northdesertroad",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     563.02,
+     283.29
+    ],
+    [
+     555,
+     291.75
+    ],
+    [
+     636.75,
+     311.25
+    ],
+    [
+     666.6,
+     304.7
+    ],
+    [
+     703.56,
+     263.21
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "胡杨通月泉北丝路",
+  "type": "商路",
+  "state": "构想",
+  "zone": "02/03 北缘 · 古海北丝路",
+  "desc": "西起胡杨驼马渡，南跨九曲河经回甘井驿、红柳盗宝驿抵月泉城，再东北连入西长城马市，全程绕避干涸古海深处与无人区。",
+  "note": "",
+  "worldId": "route_fj_00_043",
+  "domainId": "dom_fj_00",
+  "domainCode": "00",
+  "domainName": "跨州干线",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    629.28,
+    287.23
+   ],
+   "landRegion": 3,
+   "tile": "8-5-2",
+   "originalPixels": [
+    [
+     2816.16,
+     1954.32
+    ],
+    [
+     2752,
+     2022
+    ],
+    [
+     3406,
+     2178
+    ],
+    [
+     3644.8,
+     2125.6
+    ],
+    [
+     3940.48,
+     1793.68
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-westnorthsea02",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     517.85,
+     275.48
+    ],
+    [
+     482.15,
+     252.06
+    ],
+    [
+     456.5,
+     202.42
+    ],
+    [
+     476.02,
+     147.21
+    ],
+    [
+     516.73,
+     127.69
+    ],
+    [
+     559.67,
+     137.73
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "西海北溟绕岬航",
+  "type": "水域",
+  "state": "构想",
+  "zone": "02 西北海 · 绕岬远航",
+  "desc": "自塞外饮马港西出绕过槎州西岬外海，北上直泊极北冬藏海合荚渡。",
+  "note": "",
+  "worldId": "route_fj_02_002",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    508.09,
+    201.59
+   ],
+   "landRegion": 2,
+   "tile": "8-4-1",
+   "originalPixels": [
+    [
+     2454.8,
+     1891.84
+    ],
+    [
+     2169.2,
+     1704.48
+    ],
+    [
+     1964,
+     1307.36
+    ],
+    [
+     2120.16,
+     865.68
+    ],
+    [
+     2445.84,
+     709.52
+    ],
+    [
+     2789.36,
+     789.84
+    ]
+   ]
+  }
+ },
+ {
+  "id": "xilu-eastnorthsea02",
+  "geom": {
+   "kind": "line",
+   "points": [
+    [
+     559.67,
+     137.73
+    ],
+    [
+     594.25,
+     109.29
+    ],
+    [
+     681.25,
+     123.79
+    ],
+    [
+     752.63,
+     141.63
+    ],
+    [
+     757.65,
+     177.88
+    ],
+    [
+     721.4,
+     194.06
+    ],
+    [
+     697.98,
+     196.29
+    ]
+   ]
+  },
+  "flow": "both",
+  "name": "冬藏东溟通坞航",
+  "type": "水域",
+  "state": "构想",
+  "zone": "02 东北海 · 北溟海航",
+  "desc": "自冬藏海合荚渡东绕极北海岸与北溟残枝岛外海，南折泊入候风坞。",
+  "note": "",
+  "worldId": "route_fj_02_001",
+  "domainId": "dom_fj_02",
+  "domainCode": "02",
+  "domainName": "槎州",
+  "tier": "中",
+  "hidden": false,
+  "reference": {
+   "centerG": [
+    658.66,
+    152.79
+   ],
+   "landRegion": 2,
+   "tile": "8-5-1",
+   "originalPixels": [
+    [
+     2789.36,
+     789.84
+    ],
+    [
+     3066,
+     562.32
+    ],
+    [
+     3762,
+     678.32
+    ],
+    [
+     4333.04,
+     821.04
+    ],
+    [
+     4373.2,
+     1111.04
+    ],
+    [
+     4083.2,
+     1240.48
+    ],
+    [
+     3895.84,
+     1258.32
+    ]
+   ]
+  }
+ }
+]

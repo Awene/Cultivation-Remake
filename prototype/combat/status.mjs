@@ -15,17 +15,12 @@ export function 强控上限(施术层级, 目标层级) {
   return Math.max(1, Math.min(3, 1 + 差距));
 }
 
-// 只在载入旧样例时识别时间字段。数值型叠层保留数量，按次生效的状态继承未使用次数。
 export function 整理状态(x, 名称, 定义 = false) {
-  const old = x.剩余轮数 ?? x.剩余时间;
   if (定义) {
-    x.类别 ??= '剩余时间' in x ? '常规状态' : '战斗状态';
+    x.类别 ??= '战斗状态';
     if (!类别表.includes(x.类别)) throw new Error(名称 + ' 状态类别无效');
     if (行动限制.includes(名称) && x.类别 !== '战斗状态') throw new Error('控制必须属于战斗状态');
   }
-  if (old != null && !按量叠加(名称) && !专用.includes(名称)) x.层数 = old;
-  delete x.剩余轮数;
-  delete x.剩余时间;
   x.层数 ??= 1;
   if (!Number.isSafeInteger(x.层数) || x.层数 < 1) throw new Error(名称 + ' 层数应为正整数');
   if (x.类型 !== undefined && !['强化', '弱化'].includes(x.类型)) throw new Error(名称 + ' 状态类型无效');
@@ -37,7 +32,7 @@ export function 每次消耗(x) {
   return 1;
 }
 
-// 显示名和来源只用于展示。点数、百分比各自比较，兼容旧记录的一组修正。
+// 显示名和来源只用于展示。点数和百分比各自比较。
 function 同一数值状态(a, b) {
   if (!固定强度(a) || (a.类型 ?? a.名称) !== (b.类型 ?? b.名称)) return false;
   const left = a.效果 ?? {}, right = b.效果 ?? {};

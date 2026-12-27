@@ -52,6 +52,15 @@ test('主副特长按境界基数折成熟练度，已学技能由功法 ID 限�
   assert.equal(events(r, '无效').length, 1);
 });
 
+test('傀儡生产特长在战斗与战后保留',()=>{
+  const entry=unit('傀儡',{...puppet(),生产特长:'炼器',生产词条:'固本'});
+  const s=scene(entry);
+  assert.ok(匹配生产特长(s.人物.青卫,'炼器'));
+  assert.equal(s.人物.青卫.生产词条,'固本');
+  assert.equal(战后单位(finish(s),entry).生产词条,'固本');
+  assert.equal(战后单位(finish(s),entry).生产特长,'炼器');
+});
+
 test('生产特长可省略、限一项，独立于两项战斗特长，战后保留', () => {
   const b = beast();
   assert.equal(匹配生产特长(b, '炼丹'), false);
@@ -391,24 +400,24 @@ test('自动战斗遇到傀儡时跳过幻术与神识，仍可使用物理攻�
   assert.equal(events(r, '命中').find(e => e.行动者 === '秦烈').方式, '近身');
 });
 
-test('旧战况中的已出战群只留一员，收回再放出仍为一员，战后数量守恒', () => {
+test('同伴按单体入场，跨轮收回再放出仍为一员，战后数量守恒', () => {
   const { 存档, 开战 } = start();
   const p = 存档.人物.顾青;
-  开战.已过轮数 = 1;
-  开战.参战.顾青.当前出战 = '飞蜂';
-  开战.集群 = { 飞蜂: 单位集群('傀儡', p.持有.傀儡.飞蜂, '青岚') };
-  开战.出战记录 = { 飞蜂: { 主人: '顾青', 类别: '傀儡' } };
+  p.出战配置 = { 类别: '傀儡', 名称: '飞蜂' };
+  p.持有.傀儡.飞蜂 = puppet();
   const a = 结算战斗(存档, {}, { 开战 });
-  assert.equal(a.存档.战况.集群.飞蜂.在场数量, 1);
+  assert.equal(a.存档.战况.参战.顾青.当前出战, '飞蜂');
+  assert.equal(a.存档.战况.集群?.飞蜂, undefined);
   const b = 结算战斗(reload(a.存档), recall);
-  assert.equal(b.存档.战况.集群.飞蜂.在场数量, 0);
+  assert.equal(b.存档.战况.参战.飞蜂.离场, '收回');
   const c = 结算战斗(reload(b.存档), change());
-  assert.equal(c.存档.战况.集群.飞蜂.在场数量, 1);
+  assert.equal(c.存档.战况.参战.飞蜂.离场, undefined);
+  assert.deepEqual(Object.keys(c.存档.战况.出战记录), ['飞蜂']);
   const d = 结算战斗(reload(c.存档), {}, peace);
-  assert.equal(d.存档.人物.顾青.持有.傀儡.飞蜂.数量, 3);
+  assert.equal(d.存档.人物.顾青.持有.傀儡.飞蜂.数量, 1);
 });
 
-test('旧持有表跳过停机成员，只回写出战机体的损失', () => {
+test('取出独立单位时跳过停机成员，只回写出战机体的损失', () => {
   const { 存档, 开战 } = 机傀战();
   const group = puppet(3);
   group.资源池 = { 结构损失: 23, 灵气损失: 3 };
@@ -567,7 +576,7 @@ test('双方同名灵兽与观战者重名，战斗 ID 经收回、读档、重�
   assert.deepEqual(f.存档.人物.小青, 存档.人物.小青);
 });
 
-test('旧存档的傀儡群只出战一具，被俘后余群保留，俘获者为灵兽时交给主人', () => {
+test('傀儡群只出战一具，被俘后余群保留，俘获者为灵兽时交给主人', () => {
   const { 存档, 开战 } = start();
   const p = 存档.人物.顾青;
   p.出战配置 = { 类别: '傀儡', 名称: '飞蜂' };

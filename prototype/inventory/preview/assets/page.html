@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物品展示与资产试用</title><style>/* STYLES */</style>
+<main><small>本格修仙　/　离线剧情样例</small><h1>暮雨入青溪</h1>
+<p>使用正式展示和结算函数。离线样例按选中条目模拟规划，不理解自由文本，不连接酒馆。刷新重置。</p>
+<div class="grid"><section><h2>第一楼　·　廊下</h2>
+<p>檐下雨声渐密。掌柜从柜底取出一柄剑，搁在青绒上，又将几只药瓶往前推了推。</p>
+<div id="cards"></div>
+<p>走出门时，你留意到石阶缝里有株新发的灵草。</p><div id="wild"></div>
+</section><section><h2>下一轮输入</h2>
+<textarea id="draft" rows="4" placeholder="点击左边的意向按钮，仅填写草稿"></textarea>
+<p>样例每次取一件，可修改本次约定的灵石支出。留空按报价，拾取免费。多条意向请先删至一条。</p>
+<label>约定支出 <input id="price" type="number" min="0" placeholder="沿用报价"></label>
+<nav><button id="send" class="active">模拟发送下一轮</button><button id="back">退回上一楼</button><button id="clear">清空草稿</button></nav>
+<article id="status" role="status">尚未成交。可先试着点击「填写购买意向」，观察余额。</article>
+<h2 id="floor"></h2><div id="funds"></div><div id="bag"></div>
+<h2>当前可引用数量</h2><div id="stock"></div>
+<details><summary>最近一次调用</summary><pre id="trace"></pre></details>
+</section></div></main><!-- MODULES --><script type="module">/* ENTRY */</script></html>

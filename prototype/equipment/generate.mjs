@@ -22,7 +22,7 @@ const 字段 = {
   子类: { type: 'string', enum: Object.keys(子类模板), description: '幡类偏灵宠，暗器归射器。具体外形写在名称或描述中。' },
   倾向: { type: 'string', enum: 方向, description: '偏好方向，可与关键词合用，按倾向补余位。' },
   关键词: { type: 'array', items: { type: 'string' },
-    description: '只填效果、组合线索或代价，如格挡、回血、火灵根、降低命中。' },
+    description: '只填效果、组合线索或代价，如格挡、回血、火灵根、降低命中。修炼速度、排毒效率、传功效率、夺灵效率仅限饰品。饰品、内衣和袜装可选双修速度、双修分配比例。' },
   适配对象: { type: 'string', description: '玩家或人物姓名。仅提高联动权重，普通商品省略。' },
   攻击动作: { type: 'object', additionalProperties: false,
     properties: { 近身: { type: 'string' }, 御物: { type: 'string' } },
@@ -75,7 +75,7 @@ export function 生成装备(request, 环境 = {}) {
   const 器型 = 确定器型({ ...request, 位置:request.位置 ?? 外观?.位置, 子类:request.子类 ?? 外观?.子类, 关键词 }, 随机);
   const { 类型, 攻击动作 } = 器型;
   const 境界 = 大境界[L], 品质 = 品质表[Q];
-  const 五行精华 = 分配精华(request, 器型, 随机);
+  const 五行精华 = 环境.制造精华 ?? 分配精华(request, 器型, 随机);
   const 五行 = 主五行(五行精华);
   const 工具 = 创建装备效果工具({ ...环境, 类型, 境界, 品质, 五行, 随机,
     能进攻: !!攻击动作, 词条偏好: (id, t) => 词条偏好(器型, id, t) });
@@ -86,6 +86,7 @@ export function 生成装备(request, 环境 = {}) {
   const 文案随机 = 造型 && 环境.衣样 ? () => (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32 : 随机;
   const 装备 = {
     ...补全文案(request, 器型, 五行, 文案随机, 环境, { 款:造型, 行:外观?.行 }), ...器型, 大境界: 境界, 品质, 五行精华, ...词条字段,
+    ...(环境.额外百分比 && {制造加成:环境.额外百分比}),
   };
   物品定义({ 装备 }, '装备');
   return { 装备, 五行, ...详情, ...(造型 && { 原款:造型.名称, 色样:造型.色样 }) };

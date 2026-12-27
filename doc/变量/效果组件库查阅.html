@@ -499,7 +499,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 </tbody>
 </table>
-<h3>代价、器物与同伴</h3>
+<h3>代价、阵器与同伴</h3>
 <table class="indexed">
 <thead>
 <tr>
@@ -530,8 +530,8 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 <tr id="T33">
 <td>T33</td>
-<td>引灵旗 · 选用这件阵物结阵时阵法熟练度加 300</td>
-<td>E30 → A01 修正 P13，仅本次注灵<details><summary>查看参数</summary><pre>{
+<td>镇岳阵盘 · 装备期间阵法熟练度加 300</td>
+<td>E01 → A01 修正 P13，卸下后失效<details><summary>查看参数</summary><pre>{
   "效果": {
     "阵法": "+300"
   }
@@ -742,7 +742,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>P13</td>
 <td>阵法</td>
 <td>结阵注灵、破阵攻防与破阵伤害</td>
-<td>阵物只参与所选这次结阵</td>
+<td>按当前装备、状态等修正计算实战熟练度</td>
 <td>现有</td>
 </tr>
 <tr id="P14">
@@ -868,7 +868,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 </tbody>
 </table>
-<h3>资源、状态与器物参数</h3>
+<h3>资源、状态与物品参数</h3>
 <table class="indexed">
 <thead>
 <tr>
@@ -1239,7 +1239,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <tr id="E30">
 <td>E30</td>
 <td>结阵注灵时</td>
-<td>已学阵法、选用阵物和剩余容量。已有阵物修正当前阵法技艺</td>
+<td>读取已学阵法、实战阵法技艺与结阵注灵量修正，受可用灵气和剩余容量限制</td>
 <td>现有</td>
 </tr>
 <tr id="E31">
@@ -1452,9 +1452,9 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>使用回春丹入账一次，余下药效按层结算</td>
 </tr>
 <tr>
-<td>器物与阵物</td>
-<td>使用或选为本次辅助器物时</td>
-<td>持有引灵旗本身不加阵法技艺，选用后才加</td>
+<td>阵器（武器）</td>
+<td>装备在有效武器栏时</td>
+<td>背包内的阵盘不生效，装备后按词条加强阵法</td>
 </tr>
 <tr>
 <td>灵兽、傀儡</td>
@@ -1566,7 +1566,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>御物退回徒手时按实际近身触发</td>
 </tr>
 <tr>
-<td>功法与器物</td>
+<td>功法与物品</td>
 <td>本次功法 ID、类型、五行、是否运转，物品类型、形式、品质、境界</td>
 <td>使用火系咒法时降低消耗</td>
 </tr>

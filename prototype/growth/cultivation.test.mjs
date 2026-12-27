@@ -28,6 +28,9 @@ test('浓度是当前值，缺省用界域，显式零保留，供需相当时�
   assert.ok(at(9999).灵气.倍率 < 2);
   assert.throws(() => at(-1),/浓度/);
   assert.deepEqual(s,before);
+  s.地点.灵气浓度=0;
+  assert.equal(算(s).进度增加,0);
+  assert.equal(at(2).灵气.浓度,2);
 });
 
 test('实装心法按当前境界换算，灵根不合减半，混沌通用，低阶心法衰减', () => {

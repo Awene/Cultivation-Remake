@@ -5,6 +5,7 @@ import { 词条描述, 代价描述 } from '../effects/wording.mjs';
 import { 抽取权重 } from '../effects/profile.mjs';
 import { 主动类型, 功法代价项 } from '../combat/arts.mjs';
 import { 构造阵法词池 } from './formation.mjs';
+import { 修炼词条 } from '../effects/practice.mjs';
 
 const 小数项 = new Set(价目.filter(x => ['比例','递减'].includes(x.曲线)).map(x => x.编号));
 const 招式 = ['P01','P02','P03','P08','P17','P18','P26','P38','A02吸','A08爆','A06倍'];
@@ -73,6 +74,14 @@ const 迷乱 = 特效('P01','削弱伤害','控制', n => ({ 触发: '命中后'
   n => '命中后，目标下次行动的伤害降低 ' + n + '%。', { 强弱层数: 1 });
 
 const 阵法 = 构造阵法词池(辅助);
+const 修炼特效 = [
+  ...修炼词条.map(({编号,名称,别名})=>特效(编号,名称,'辅助',
+    n=>({触发:'运转时',修正:名称,数值:'+'+n+'%'}),
+    n=>({P42:'打坐时排毒效率提高 ',P43:'打坐时修炼速度提高 ',P45:'双修时自身修为贡献提高 ',
+      P46:'自身双修分配比例修正 +'}[编号]??名称+'提高 ')+n+'%。',{别名,专用:true})),
+  特效('P46','双修让利','辅助',n=>({触发:'运转时',修正:'双修分配比例',数值:'-'+n+'%'}),
+    n=>'自身双修分配比例修正 −'+n+'%。',{别名:['让利','减少双修分配比例','利他双修'],专用:true}),
+];
 export function 功法词池(类型, 条件词) {
   if (类型 === '阵法') return 阵法;
   if (类型 === '辅助') return 辅助;
@@ -92,6 +101,7 @@ export function 功法词池(类型, 条件词) {
     variant.别名 = [条件词, t.名称, ...t.别名 ?? []];
     return [base, 转换(variant, 主动)];
   });
+  if (类型 === '心法') list.push(...修炼特效);
   if (主动) list.push(破蓄);
   if (类型 === '幻术') list.push(迷乱);
   else if (主动) list.push(蓄力, 释放, 破印);
@@ -116,7 +126,9 @@ export function 生成特效(术, b, { 正面, 指定代价, 请求负面 }, 倾
   const 起价 = t => 报价(b, t.编号, 小数项.has(t.编号) ? 0.01 : 1, t);
   const 根 = 提取灵根(正面);
   const 条件词 = 根 ?? (!无灵根 && !正面.length && 五行 !== '混沌' ? 五行 + '灵根' : undefined);
-  const pool = (固定?.组件 ?? 功法词池(类型, 条件词)).map(t => ({ ...t, 底价: 起价(t) }));
+  // 须点名排毒、打坐等需求。普通心法不随机获得这两种修炼词条。
+  const pool = (固定?.组件 ?? 功法词池(类型, 条件词).filter(t=>!t.专用 || 正面.some(k=>匹配(t,k))))
+    .map(t => ({ ...t, 底价: 起价(t) }));
   const 范围 = 类型 === '阵法' ? (固定?.范围 ?? (wide ? 5 : 1 + Math.floor(随机() * 3))) : 1;
   function 换算(t, amount) {
     const x = 兑换(b, t.编号, amount / t.倍率, t);

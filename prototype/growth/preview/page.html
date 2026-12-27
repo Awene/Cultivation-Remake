@@ -12,7 +12,7 @@
 <main class="wrap">
 <form id="settings">
 <section>
-  <div class="intro"><span>壹</span><div><h2>洗髓与突破</h2><p>以根骨为例，每次大境界突破先洗髓再分配 5 点，单项最多 2 点。</p></div></div>
+  <div class="intro"><span>壹</span><div><h2>洗髓与突破</h2><p>用根骨对照每境 5 点的生成基准。正式突破每境奖励 5～8 点，单项最多 2 点。</p></div></div>
   <div class="pair">
     <div>
       <div class="inputs">
@@ -149,6 +149,81 @@
       </details>
       <p id="bioUnmatched" hidden></p>
       <p class="answer" id="bioResult"></p>
+    </div>
+  </div>
+</section>
+<section id="breakthrough">
+  <div class="intro"><span>柒</span><div><h2>突破与准备</h2><p>筑基至化神可试算三阶段，炼虚起另查世界。此页不写入存档。</p></div></div>
+  <div id="majorCases" class="actions">
+    <button type="button" data-stage="3">低资质筑基</button>
+    <button type="button" data-stage="6">三聚九转</button>
+    <button type="button" data-stage="9">心魔六击</button>
+    <button type="button" data-stage="12">化神三考</button>
+    <button type="button" data-stage="15">凡界强冲</button>
+  </div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>当前境界<select id="breakRank"></select></label>
+        <label>灵根<select id="breakRoot"><option>单灵根</option><option>双灵根</option><option>三灵根</option><option selected>四灵根</option><option>五灵根</option><option>未检测</option><option>无灵根</option></select></label>
+        <label>悟性<input id="breakWisdom" type="number" min="0" value="10" required></label>
+        <label>状态修正（点）<input id="breakStatus" type="number" step="0.01" value="0" required></label>
+        <label hidden>根骨<input id="breakBone" type="number" min="0" value="10" required></label>
+        <label hidden>气感<input id="breakQi" type="number" min="0" value="10" required></label>
+        <label hidden>机敏<input id="breakAgility" type="number" min="0" value="10" required></label>
+        <label hidden>神魂<input id="breakSoul" type="number" min="0" value="12" required></label>
+        <label hidden>灵气浓度<input id="breakAir" type="number" min="0" step="any" value="1" required></label>
+        <label hidden>已耗灵气<input id="breakSpent" type="number" min="0" value="0" required></label>
+        <label hidden>首轮后回灵丹<select id="breakFirst"></select></label>
+        <label hidden>次轮后回灵丹<select id="breakSecond"></select></label>
+        <label hidden>幻术熟练度<input id="breakIllusion" type="number" min="0" value="38000" required></label>
+        <label hidden>神识熟练度<input id="breakMind" type="number" min="0" value="38000" required></label>
+        <label hidden>第一考 · 忆旧<select id="breakArt"></select></label>
+        <label hidden>熟练度<input id="breakSkill" type="number" min="0" value="125595" required></label>
+        <label hidden>第二考 · 偿缘<select id="breakMinor"></select></label>
+        <label hidden>熟练度<input id="breakMinorSkill" type="number" min="0" value="376785" required></label>
+        <label hidden>第三考 · 问心<select id="breakLast"></select></label>
+        <label hidden>熟练度<input id="breakLastSkill" type="number" min="0" value="1004760" required></label>
+        <label hidden>所在世界<select id="breakWorld"><option>凡界</option><option>灵界</option></select></label>
+        <label hidden>当前气血（%）<input id="breakHealth" type="number" min="1" max="100" value="100" required></label>
+        <label>丹毒<input id="breakPoison" type="number" min="0" max="100" step="any" value="40" required></label>
+        <label>天谴<input id="breakKarma" type="number" min="0" max="100" step="any" value="0" required></label>
+        <label id="breakGateLabel" hidden>门槛丹 · 筑基丹<select id="breakGate"><option value="0">未持有</option><option value="1">备好一枚</option></select></label>
+        <label id="breakPillLabel">加成丹 · 至多一枚<select id="breakPill"><option value="0">不选用</option><option value="5" selected>强度 +5</option><option value="10">强度 +10</option><option value="15">强度 +15</option></select></label>
+        <label hidden>加成丹 · 判定阶段<select id="majorBonus"></select></label>
+        <label hidden>突破辅助丹 · 质量阶段<select id="majorAssist"></select></label>
+      </div>
+      <button id="tryBreak" type="button">试算突破结果</button>
+    </div>
+    <div aria-live="polite">
+      <h3 id="breakTarget"></h3>
+      <div id="majorReport" hidden>
+        <div id="majorSteps" class="metrics"></div>
+        <div class="scroll"><table id="majorDetail" aria-label="质量阶段试算明细"></table></div>
+      </div>
+      <div class="scroll"><table id="breakComparison" aria-label="各方案的突破强度、难度与结果"></table></div>
+      <p class="note" id="breakHint"></p>
+      <p class="answer" id="breakResult"></p>
+    </div>
+  </div>
+</section>
+<section id="budget">
+  <div class="intro"><span>捌</span><div><h2>四境五维对照</h2><p>选定四次突破的结果，与每境 5 点的原成长曲线比较。按奖励全部分配计算，不含洗髓。</p></div></div>
+  <div class="pair">
+    <div>
+      <div class="inputs">
+        <label>筑基<select id="budget2"><option>人道</option><option selected>地道</option><option>天道</option></select></label>
+        <label>金丹<select id="budget3"><option>一至三转</option><option selected>四至六转</option><option>七至八转</option><option>九转</option></select></label>
+        <label>元婴<select id="budget4"><option>中 4～6 击</option><option selected>中 2～3 击</option><option>中 0～1 击</option></select></label>
+        <label>化神<select id="budget5"><option>初悟</option><option selected>明悟</option><option>通明</option><option>圆满</option></select></label>
+      </div>
+      <label>炼气期五维总和<input type="number" id="budgetStart" min="25" max="90" value="40" required></label>
+      <div id="budgetCases" class="presets"><button type="button">原基准</button><button type="button">各升一档</button><button type="button">全最高档</button></div>
+    </div>
+    <div aria-live="polite">
+      <div class="metrics" id="budgetStats"></div>
+      <div class="scroll"><table id="budgetDetails" aria-label="四次突破的五维总和及与原预算之差"></table></div>
+      <p class="answer" id="budgetNote"></p>
     </div>
   </div>
 </section>

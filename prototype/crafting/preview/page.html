@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生产炼制试算 · 本格修仙</title><style>/* STYLES */</style>
+<main><header><small>本格修仙　 /　 生产试算</small><h1>炼丹与配方</h1>
+<p>同样的材料、顺序和炼制条件，始终得到同一结果。试算不写入存档。</p>
+<nav id="samples"></nav></header>
+<div class="grid"><section><h2>炼制者</h2><div id="person"></div>
+<h2>生产辅助</h2><div id="helpers"></div><p>灵兽和傀儡各取一名，须有炼丹特长。器具与火焰各占一槽，按境界和品质计分。其余三项滑杆表示各自发挥的比例。</p>
+<h2>投料顺序</h2><div id="mats"></div><p>每行代表一种不同的纯五行素材。空位跳过，末味回到主材。计算模块也支持混合五行。</p></section>
+<section><h2>本炉推演</h2><div id="stats"></div><p id="detail"></p>
+<h2>首件结果</h2><strong id="result"></strong><p id="limits"></p>
+<h2>批量试算</h2>
+<div id="planInputs">
+<label>目标数量<input id="数量" type="number" min="1" max="1000000" value="25"></label>
+<label>基础单炉容量<input id="基础炉量" type="number" min="1" max="1000000" value="8"></label>
+<label>每炉分钟<input id="每炉分钟" type="number" min="1" max="1000000" value="60"></label>
+<label>每件基础技艺<input id="每件技艺" type="number" min="0" max="1000000" value="10"></label>
+</div>
+<label><input type="checkbox" id="首次登记" checked> 首次登记新配方</label>
+<p>先研发一件，再按所得配方复刻余量。未达复刻门槛时只保留首件。这里的基础值可调，不写入存档。</p>
+<div id="plan"></div><p id="batch"></p>
+<h2>生效词条</h2><div id="effects"></div><p>同名只取最强一项。辅助分总计不超过 6，生产点与成品预算分别计算。</p>
+<details><summary>查看全部 15 项满强度效果</summary><div id="catalog"></div></details>
+<details open><summary>工具词条预算</summary><p>凡、黄、玄品各一条，分别为 10、12、15 点。地、天品各两条，分别平分 24、30 点。按境界折算后，每条 15 点达到满强度。小数参与计算，最后按整档结算。生产点不占成品效果预算。</p></details>
+<details><summary>计算依据</summary><p>辅助最高 6 分。工具 1.25，火焰 1，另五项各 0.75。器具、火焰和伙伴按品质取 20% 至 100%，低一、二、三境分别保留 50%、25%、0%。</p><p>主材决定境界与品质上限，辅材不能提阶或升品。额外预算取工艺、材料两者最低档。中性且齐备的材料最高 +10%，完整顺生且齐备最高 +50%。</p></details></section></div></main>
+<!-- MODULES --><script type="module">/* ENTRY */</script></html>

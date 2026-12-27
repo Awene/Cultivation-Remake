@@ -29,6 +29,8 @@ function aura(t, 弱 = false) {
 }
 export function 构造阵法词池(辅助) {
   const items = [];
+  items.push(词条({编号:'P44',名称:'聚灵',倾向:'辅助',别名:['聚灵阵','灵气浓度','打坐','修炼速度'],专用:true},
+    '阵法自身','本阵', n=>({聚灵:n}), n=>'在此阵中打坐时，灵气浓度提高 '+n+'%。'));
   for (const t of 模板) {
     if (光环项.includes(t.编号) && t.触发 === '常驻') {
       items.push(aura(t));

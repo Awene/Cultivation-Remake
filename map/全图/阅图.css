@@ -1,0 +1,911 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #233f39;
+  --paper: #f8f3e5;
+  --rust: #913a24;
+  --rule: #b39c7566;
+  --head: 62px;
+  --panel: clamp(322px, 26vw, 410px);
+  --kai: STKaiti, KaiTi, STSong, serif;
+  --ui: 'Microsoft YaHei', sans-serif;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #132e2c;
+  color: #433729;
+  font: 15px/1.5 var(--ui);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+a {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #b67739;
+  outline-offset: -2px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+header,
+nav,
+.bar,
+h1,
+.volume {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: var(--head);
+  padding: 0 22px;
+  background: #193a36;
+  color: #fbefd8;
+  border-bottom: 1px solid #a38859;
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 2px 8px #2d190b21;
+}
+h1 {
+  font:
+    normal 29px STXingkai,
+    var(--kai);
+  gap: 12px;
+  letter-spacing: 4px;
+}
+.seal {
+  font:
+    15px/1.06 LiSu,
+    var(--kai);
+  letter-spacing: 0;
+  transform: rotate(-3deg);
+  background: #a44329;
+  padding: 2px;
+  outline: 1px solid #dc9567;
+  box-shadow: inset 0 0 0 1px #d58762;
+}
+.volume {
+  margin-left: 20px;
+  padding-left: 22px;
+  border-left: 1px solid #dcc49155;
+  letter-spacing: 3px;
+  font: 15px var(--kai);
+  color: #e1cca7;
+  gap: 12px;
+}
+.volume i {
+  width: 4px;
+  height: 4px;
+  background: #c0aa7f;
+  transform: rotate(45deg);
+}
+nav {
+  margin-left: auto;
+  gap: 7px;
+}
+nav button,
+nav a {
+  height: 35px;
+  padding: 0 13px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #f6e8cd;
+  white-space: nowrap;
+}
+nav button:hover,
+nav a:hover,
+nav [aria-pressed='true'] {
+  background: #ffffff12;
+  color: #ffe3ae;
+}
+#toggle {
+  border: 1px solid #debf85a1;
+  color: #f4dcac;
+  margin-left: 6px;
+}
+#toggle[aria-expanded='true'] {
+  background: #e3c995;
+  color: #203b33;
+}
+main {
+  height: calc(100dvh - var(--head));
+  display: flex;
+  position: relative;
+  isolation: isolate;
+}
+#stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  background:
+    repeating-linear-gradient(90deg, #0001 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse, #375550, #1d3533);
+  overflow: hidden;
+}
+#atlas {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+#tip,
+#warning,
+.control {
+  position: absolute;
+  box-shadow: 0 2px 12px #2b201338;
+  z-index: 1;
+}
+.control {
+  bottom: 17px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  background: #fcf6e6f7;
+  color: #243e39;
+  border: 1px solid #a08b67aa;
+  border-radius: 5px;
+}
+.control button {
+  font: 22px Georgia;
+  width: 36px;
+  height: 36px;
+}
+.control button:hover {
+  background: #80330e14;
+}
+#percent {
+  font:
+    14px Georgia,
+    serif;
+  text-align: center;
+  min-width: 48px;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+#tip,
+#warning {
+  background: #163c36f5;
+  border: 1px solid #bda57c;
+  color: #fff2d8;
+  padding: 6px 13px;
+  font: 18px var(--kai);
+  border-radius: 3px;
+  pointer-events: none;
+}
+#warning {
+  right: 12px;
+  bottom: 12px;
+  font: 13px var(--ui);
+}
+aside {
+  width: var(--panel);
+  background: var(--paper);
+  border-left: 1px solid #bca373;
+  box-shadow: -5px 0 30px #1113;
+  z-index: 2;
+}
+#index,
+#read {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#list,
+.scroll {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b7aa94 transparent;
+}
+.front,
+.finder,
+.bar {
+  flex: none;
+}
+.cover {
+  height: clamp(90px, 17vh, 190px);
+  background:
+    linear-gradient(0deg, #472b160d, transparent),
+    url(地志封面.webp) center 51% / cover;
+  border-bottom: 1px solid #bca878;
+}
+.intro {
+  padding: 16px 22px 12px;
+}
+h2 {
+  font: 700 28px var(--kai);
+  color: var(--ink);
+  letter-spacing: 3px;
+}
+.intro h2 {
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.intro h2:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, #b99564, transparent);
+}
+.intro p {
+  font: 16px/1.65 var(--kai);
+  margin-top: 8px;
+}
+.finder {
+  padding: 0 18px 11px;
+  border-bottom: 1px solid var(--rule);
+}
+.finder label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  background: #fffcf4;
+  border: 1px solid #d4c6ad;
+  border-radius: 4px;
+  color: #6b604e;
+}
+.finder input {
+  flex: 1;
+  min-width: 0;
+  font: 14px var(--ui);
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+}
+.finder label:focus-within {
+  border-color: #517973;
+}
+#genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+#genres button {
+  font-size: 13px;
+  padding: 4px 7px;
+  border-radius: 3px;
+}
+#genres button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #f5ebd8;
+}
+#list button,
+#near button {
+  display: flex;
+  width: 100%;
+  padding: 10px 18px;
+  border-bottom: 1px solid #e4dac5;
+  gap: 12px;
+  text-align: left;
+}
+#near button {
+  padding: 8px 0;
+}
+#list button:hover,
+#near button:hover,
+#genres button:not([aria-pressed='true']):hover {
+  background: #e8dfc8;
+}
+#list img,
+#near img {
+  height: 46px;
+  width: 76px;
+  object-fit: cover;
+  border: 1px solid #bdaa87;
+  border-radius: 2px;
+}
+#list strong,
+#near strong {
+  font: 600 18px var(--kai);
+  color: #303e31;
+  flex: 1;
+}
+#list p {
+  padding: 25px;
+  line-height: 1.8;
+  color: #715c45;
+}
+small {
+  font-size: 12px;
+  color: #8b6445;
+}
+.bar {
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 48px;
+  font: 14px var(--ui);
+  color: #735737;
+}
+#close {
+  font: 25px Georgia;
+  width: 36px;
+  height: 36px;
+}
+#scene {
+  width: 100%;
+  position: relative;
+  cursor: zoom-in;
+  display: block;
+  background: #ebe0cb;
+  min-height: 96px;
+  overflow: hidden;
+}
+#painting {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: bloom 0.42s ease-out;
+}
+#scene span {
+  position: absolute;
+  bottom: 9px;
+  right: 9px;
+  background: #162b26c4;
+  color: #fcf2d9;
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 3px;
+}
+.copy {
+  padding: 22px 24px;
+}
+#rubric {
+  font: 14px var(--kai);
+  color: var(--rust);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+#desc,
+#hook {
+  font: 18px/1.86 var(--kai);
+  text-align: justify;
+}
+#desc {
+  margin-top: 14px;
+}
+#visit {
+  border-top: 1px solid var(--rule);
+  margin-top: 18px;
+  padding-top: 15px;
+}
+#visit b,
+h3 {
+  font: 600 16px var(--kai);
+  color: var(--rust);
+  letter-spacing: 3px;
+}
+#hook {
+  margin-top: 6px;
+  color: #444332;
+  font-size: 17px;
+}
+#locate {
+  width: 100%;
+  color: #f8efd4;
+  background: var(--ink);
+  height: 40px;
+  margin: 20px 0 25px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+#locate:hover {
+  background: #306054;
+}
+#itinerary {
+  margin: 16px 0;
+}
+#itinerary h3 {
+  font: bold 16px var(--kai);
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+#legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#pathTitle button {
+  margin-left: auto;
+  color: var(--rust);
+  font: 13px var(--ui);
+}
+#pathTitle {
+  display: flex;
+  align-items: center;
+}
+#legs button {
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  font: bold 14px var(--kai);
+  color: var(--ink);
+  padding: 7px 2px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+#legs button span {
+  display: block;
+  font: 12px var(--ui);
+  color: var(--rust);
+  margin-bottom: 4px;
+}
+#legs button[aria-current='true'],
+#legs button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+#legs button[aria-current='true'] span,
+#legs button:hover span {
+  color: #f1cc95;
+}
+h3 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+#unroll {
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid #8b7455;
+  max-width: min(92vw, 1120px);
+  box-shadow: 0 15px 80px #0005;
+}
+#unroll[open] {
+  animation: bloom 0.26s ease;
+}
+#unroll::backdrop {
+  background: #10211fe8;
+  backdrop-filter: blur(4px);
+}
+#unroll img {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+}
+#unroll div {
+  text-align: center;
+  padding: 12px 0 6px;
+  font: 24px var(--kai);
+  color: var(--ink);
+  letter-spacing: 5px;
+}
+#shut {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #fff4dadb;
+  color: #2d392e;
+  font-size: 23px;
+  width: 32px;
+  height: 32px;
+}
+@keyframes bloom {
+  from {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-height: 750px) {
+  .intro p {
+    display: none;
+  }
+  .intro {
+    padding: 10px 19px;
+  }
+  .cover {
+    height: 105px;
+  }
+}
+@media (max-height: 500px) {
+  .front {
+    display: none;
+  }
+  .finder {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 950px) {
+  .volume {
+    display: none;
+  }
+  #panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: min(90%, 380px);
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --head: 52px;
+  }
+  header {
+    padding: 0 9px;
+  }
+  h1 {
+    font-size: 21px;
+    gap: 8px;
+    letter-spacing: 1px;
+  }
+  .seal {
+    font-size: 12px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button,
+  nav a,
+  #toggle {
+    font-size: 13px;
+    gap: 0;
+    padding: 0 8px;
+    margin: 0;
+  }
+  nav svg {
+    display: none;
+  }
+  .control {
+    left: 8px;
+    bottom: 10px;
+  }
+  #unroll {
+    max-width: 98vw;
+  }
+}
+@media (max-width: 355px) {
+  nav button,
+  nav a,
+  #toggle {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+/* 同一卷面上的第二个分区入口。 */
+@media (max-width: 1110px) {
+  header:has(#west) .volume {display:none}
+}
+@media (max-width: 725px) {
+  header:has(#west) nav svg {display:none}
+  header:has(#west) nav :is(button,a) {padding-inline: 6px}
+}
+@media (max-width: 410px) {
+  header:has(#west) nav :is(button,a) {padding-inline: 5px}
+  header:has(#west) h1 {font-size:18px}
+}
+@media (max-width: 372px) {
+  header:has(#west) h1 .seal {display:none}
+  header:has(#west) nav :is(button,a) {padding-inline: 4px}
+}
+
+@media (max-width: 1270px) {
+  header:has(#steppe) .volume {display:none}
+}
+@media (max-width: 875px) {
+  header:has(#steppe) nav svg {display:none}
+  header:has(#steppe) nav :is(button,a) {padding-inline: 6px}
+}
+@media (max-width: 522px) {
+  header:has(#steppe) h1 {display:none}
+  header:has(#steppe) nav {width:100%; justify-content:space-between; gap:0}
+  header:has(#steppe) nav :is(button,a) {padding-inline: 3px}
+}
+@media (max-width: 360px) {
+  header:has(#steppe) nav :is(button,a) {font-size:13px; padding-inline: 2px}
+}
+
+.desert-short { display:none }
+@media (max-width: 1470px) {
+  header:has(#desert) .volume { display:none }
+}
+@media (max-width: 1040px) {
+  header:has(#desert) nav svg { display:none }
+  header:has(#desert) nav :is(button,a) { padding-inline:6px }
+}
+@media (max-width: 640px) {
+  header:has(#desert) h1,.desert-full { display:none }
+  .desert-short { display:inline }
+  header:has(#desert) nav { width:100%; justify-content:space-between; gap:0 }
+  header:has(#desert) nav :is(button,a) { padding-inline:3px }
+}
+@media (max-width: 354px) {
+  header:has(#desert) nav :is(button,a) { font-size:12px; padding-inline:2px }
+}
+
+#districts {
+  position:absolute;
+  right:18px;
+  bottom:17px;
+  display:flex;
+  gap:3px;
+  padding:3px;
+  border:1px solid #a08b67aa;
+  border-radius:5px;
+  background:#fcf6e6f7;
+  color:var(--ink);
+  box-shadow:0 2px 12px #2b201338;
+}
+#districts button {
+  padding:5px 10px;
+  border-radius:3px;
+  font:16px/1.3 var(--kai);
+}
+#districts button:hover { background:#80330e14 }
+#districts button[aria-pressed=true] { color:var(--paper); background:var(--ink) }
+@media (max-width: 1550px) {
+  header:has(#abyss) .volume { display:none }
+}
+@media (max-width: 1320px) {
+  header:has(#abyss) nav :is(button,a) { padding-inline:8px }
+}
+@media (max-width: 1140px) {
+  header:has(#abyss) nav svg { display:none }
+  header:has(#abyss) nav :is(button,a) { padding-inline:6px }
+}
+@media (max-width: 820px) {
+  header:has(#abyss) { padding-inline:10px }
+  header:has(#abyss) h1 { font-size:22px; gap:6px; letter-spacing:1px }
+  header:has(#abyss) nav { gap:3px }
+  header:has(#abyss) nav :is(button,a) { padding-inline:5px }
+}
+@media (max-width: 690px) {
+  :root:has(#abyss) { --head:77px }
+  header:has(#abyss) h1 { display:flex; position:absolute; left:12px; top:11px; font-size:19px }
+  header:has(#abyss) .seal { display:none }
+  header:has(#abyss) nav {
+    display:grid;
+    width:100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap:2px;
+  }
+  header:has(#abyss) nav :is(button,a) {
+    margin:0;
+    padding-inline:2px;
+    font-size:14px;
+    height:34px;
+  }
+  #home { grid-column:4; grid-row:1 }
+  #labels { grid-column:5; grid-row:1 }
+  #original { grid-column:6; grid-row:1 }
+  #toggle { grid-column:7; grid-row:1 }
+  header:has(#abyss) nav button:not(#home,#labels,#toggle) { grid-row:2 }
+  header:has(#abyss) .desert-full { display:none }
+  header:has(#abyss) .desert-short { display:inline }
+  #districts { right:8px; top:8px; bottom:auto; max-width:calc(100% - 16px) }
+  #districts button { padding:5px 4px; font-size:14px }
+}
+@media (max-width: 390px) {
+  #districts { gap:0 }
+  #districts button { padding-inline:3px; font-size:12px }
+}
+
+/* 扶桑与蓬莱。窄屏末行每卷各占一格。 */
+@media (max-width: 1690px) { header:has(#dawn) .volume { display:none } }
+@media (max-width: 1430px) { header:has(#dawn) nav :is(button,a) { padding-inline:7px } }
+@media (max-width: 1220px) {
+  header:has(#dawn) nav svg {display:none}
+  header:has(#dawn) nav :is(button,a) {padding-inline:5px}
+}
+@media (max-width: 915px) {
+  header:has(#dawn) {padding-inline:9px}
+  header:has(#dawn) nav {gap:2px}
+  header:has(#dawn) h1 {font-size:21px;gap:4px;letter-spacing:0}
+  header:has(#dawn) nav :is(button,a) {padding-inline:3px}
+}
+@media (max-width: 690px) {
+  header:has(#dawn) nav {grid-template-columns:repeat(8,minmax(0,1fr))}
+  header:has(#dawn) nav :is(button,a) {padding-inline:1px}
+  header:has(#dawn) #home {grid-column:5}
+  header:has(#dawn) #labels {grid-column:6}
+  header:has(#dawn) #original {grid-column:7}
+  header:has(#dawn) #toggle {grid-column:8}
+}
+
+/* 泽岭在东曦以西。窄屏第一排保留四个全图操作。 */
+@media(max-width:1830px){header:has(#ridge) .volume{display:none}}
+@media(max-width:1580px){header:has(#ridge) nav :is(button,a){padding-inline:5px}}
+@media(max-width:1350px){header:has(#ridge) nav svg{display:none}}
+@media(max-width:1000px){header:has(#ridge) nav{gap:2px}header:has(#ridge) nav :is(button,a){padding-inline:2px}}
+@media(min-width:691px) and (max-width:870px){header:has(#ridge) h1{display:none}header:has(#ridge) nav{width:100%;justify-content:space-evenly}}
+@media(max-width:690px){
+ header:has(#ridge) nav{grid-template-columns:repeat(9,minmax(0,1fr))}
+ header:has(#ridge) #home{grid-column:6}
+ header:has(#ridge) #labels{grid-column:7}
+ header:has(#ridge) #original{grid-column:8}
+ header:has(#ridge) #toggle{grid-column:9}
+ header:has(#ridge) nav :is(button,a){padding-inline:0;letter-spacing:0}
+}
+@media(max-width:352px){header:has(#ridge) nav :is(button,a){font-size:13px}}
+
+/* 沧海。小屏上方为四个通用动作，下排十个分卷。 */
+@media(max-width:1940px){header:has(#sea) .volume{display:none}}
+@media(max-width:1700px){header:has(#sea) nav :is(button,a){padding-inline:5px}}
+@media(max-width:1460px){header:has(#sea) nav svg{display:none}}
+@media(max-width:1100px){header:has(#sea) nav{gap:2px}header:has(#sea) nav :is(button,a){padding-inline:2px;letter-spacing:0}}
+@media(min-width:691px) and (max-width:985px){header:has(#sea) h1{display:none}header:has(#sea) nav{width:100%;justify-content:space-evenly}}
+@media(min-width:691px) and (max-width:810px){header:has(#sea) nav :is(button,a){font-size:14px}}
+@media(max-width:690px){
+ header:has(#sea) nav{grid-template-columns:repeat(10,minmax(0,1fr))}
+ header:has(#sea) #home{grid-column:7}
+ header:has(#sea) #labels{grid-column:8}
+ header:has(#sea) #original{grid-column:9}
+ header:has(#sea) #toggle{grid-column:10}
+ header:has(#sea) nav :is(button,a){padding-inline:0;letter-spacing:0}
+}
+@media(max-width:385px){header:has(#sea) nav :is(button,a){font-size:13px}}
+@media(max-width:339px){header:has(#sea) nav :is(button,a){font-size:12px}}
+
+/* 南境加入后，窄屏第二行十一卷，分区用短名。 */
+@media(max-width:2110px){header:has(#south) .volume{display:none}}
+@media(max-width:1860px){header:has(#south) nav :is(button,a){padding-inline:5px}}
+@media(max-width:1600px){header:has(#south) nav svg{display:none}}
+@media(max-width:1200px){header:has(#south) nav{gap:2px}header:has(#south) nav :is(button,a){padding-inline:2px;letter-spacing:0}}
+@media(min-width:691px) and (max-width:1090px){header:has(#south) h1{display:none}header:has(#south) nav{width:100%;justify-content:space-evenly}}
+@media(min-width:691px) and (max-width:875px){header:has(#south) nav :is(button,a){font-size:14px}}
+@media(max-width:690px){
+ header:has(#south) nav{grid-template-columns:repeat(11,minmax(0,1fr))}
+ header:has(#south) #home{grid-column:8}
+ header:has(#south) #labels{grid-column:9}
+ header:has(#south) #original{grid-column:10}
+ header:has(#south) #toggle{grid-column:11}
+ header:has(#south) nav :is(button,a){padding-inline:0;letter-spacing:0}
+}
+@media(max-width:425px){header:has(#south) nav :is(button,a){font-size:13px}}
+@media(max-width:374px){header:has(#south) nav :is(button,a){font-size:12px}}
+@media(max-width:346px){header:has(#south) nav{gap:0}header:has(#south) nav :is(button,a){font-size:11px}}
+
+/* 璧海。窄屏首排四个全局操作，下排按卷等宽。 */
+@media(max-width:2240px){header:has(#jade) .volume{display:none}}
+@media(max-width:2020px){header:has(#jade) nav :is(button,a){padding-inline:5px}}
+@media(max-width:1750px){header:has(#jade) nav svg{display:none}}
+@media(max-width:1300px){header:has(#jade) nav{gap:2px}header:has(#jade) nav :is(button,a){padding-inline:2px;letter-spacing:0}}
+@media(min-width:691px) and (max-width:1180px){header:has(#jade) h1{display:none}header:has(#jade) nav{width:100%;justify-content:space-evenly}}
+@media(min-width:691px) and (max-width:945px){header:has(#jade) nav :is(button,a){font-size:14px}}
+@media(max-width:690px){
+ header:has(#jade) nav{grid-template-columns:repeat(12,minmax(0,1fr))}
+ header:has(#jade) #home{grid-column:5 / span 2}
+ header:has(#jade) #labels{grid-column:7 / span 2}
+ header:has(#jade) #original{grid-column:9 / span 2}
+ header:has(#jade) #toggle{grid-column:11 / span 2}
+ header:has(#jade) nav :is(button,a){padding-inline:0;letter-spacing:0}
+}
+@media(max-width:470px){header:has(#jade) nav :is(button,a){font-size:13px}}
+@media(max-width:405px){header:has(#jade) nav{gap:0}header:has(#jade) nav :is(button,a){font-size:12px}}
+@media(max-width:350px){header:has(#jade) nav :is(button,a){font-size:11px}}
+
+/* 冥莲。窄屏首排四个全局操作，下排按卷等宽。 */
+@media(max-width:2240px){header:has(#lotus) .volume{display:none}}
+@media(max-width:2020px){header:has(#lotus) nav :is(button,a){padding-inline:5px}}
+@media(max-width:1750px){header:has(#lotus) nav svg{display:none}}
+@media(max-width:1300px){header:has(#lotus) nav{gap:2px}header:has(#lotus) nav :is(button,a){padding-inline:2px;letter-spacing:0}}
+@media(min-width:691px) and (max-width:1180px){header:has(#lotus) h1{display:none}header:has(#lotus) nav{width:100%;justify-content:space-evenly}}
+@media(min-width:691px) and (max-width:995px){header:has(#lotus) nav :is(button,a){font-size:14px}}
+@media(max-width:690px){
+ header:has(#lotus) nav{grid-template-columns:repeat(13,minmax(0,1fr))}
+ header:has(#lotus) #home{grid-column:6 / span 2}
+ header:has(#lotus) #labels{grid-column:8 / span 2}
+ header:has(#lotus) #original{grid-column:10 / span 2}
+ header:has(#lotus) #toggle{grid-column:12 / span 2}
+ header:has(#lotus) nav :is(button,a){padding-inline:0;letter-spacing:0}
+}
+@media(max-width:494px){header:has(#lotus) nav :is(button,a){font-size:13px}}
+@media(max-width:434px){header:has(#lotus) nav{gap:0}header:has(#lotus) nav :is(button,a){font-size:12px}}
+@media(max-width:372px){header:has(#lotus) nav :is(button,a){font-size:11px}}
+
+/* 荒洲入卷后，手机第二排十四卷。 */
+@media(max-width:1350px){header:has(#wild) nav{gap:2px}header:has(#wild) nav :is(button,a){padding-inline:2px;letter-spacing:0}}
+@media(min-width:691px) and (max-width:1220px){header:has(#wild) h1{display:none}header:has(#wild) nav{width:100%;justify-content:space-evenly}}
+@media(min-width:691px) and (max-width:1040px){header:has(#wild) nav :is(button,a){font-size:14px}}
+@media(max-width:690px){
+ header:has(#wild) nav{grid-template-columns:repeat(14,minmax(0,1fr))}
+ header:has(#wild) #home{grid-column:7 / span 2}
+ header:has(#wild) #labels{grid-column:9 / span 2}
+ header:has(#wild) #original{grid-column:11 / span 2}
+ header:has(#wild) #toggle{grid-column:13 / span 2}
+ header:has(#wild) nav :is(button,a){padding-inline:0;letter-spacing:0}
+}
+@media(max-width:526px){header:has(#wild) nav :is(button,a){font-size:13px}}
+@media(max-width:462px){header:has(#wild) nav{gap:0}header:has(#wild) nav :is(button,a){font-size:12px}}
+@media(max-width:394px){header:has(#wild) nav :is(button,a){font-size:11px}}
+@media(max-width:338px){header:has(#wild) nav :is(button,a){font-size:10px}}
+
+/* 十七州全图。州界和地名各自开关，首排留给五项通用操作。 */
+#borders[aria-pressed='true'] {
+  background: #e3c995;
+  color: #203b33;
+}
+@media (max-width: 690px) {
+  header:has(#borders) #home { grid-column:5 / span 2 }
+  header:has(#wild) nav button#borders { grid-column:7 / span 2; grid-row:1 }
+  header:has(#borders) nav :is(#home,#borders,#labels,#original,#toggle) { font-size:14px }
+}
+@media (max-width: 375px) {
+  header:has(#borders) h1 { font-size:17px; left:8px }
+  header:has(#borders) nav :is(#home,#borders,#labels,#original,#toggle) { font-size:13px }
+}
+
+/* 正式十七州。窄屏把州名分为两行，确保每个字和每个点击区都能完整显示。 */
+header:has(#borders) #domainNav {gap:clamp(2px,.42vw,10px)}
+header:has(#borders) #domainNav :is(button,a) {letter-spacing:0;padding-inline:clamp(3px, .47vw, 12px)}
+#domainNav [data-code]:hover {color:#ffe3ae}
+@media(max-width:1500px) {
+  header:has(#borders) #domainNav {gap:2px; flex:1;justify-content:space-between}
+  header:has(#domainNav) h1 {margin-right:14px}
+  header:has(#borders) #domainNav :is(button,a) {padding-inline:3px}
+}
+@media(min-width:691px) and (max-width:1070px) {
+  header:has(#domainNav) {padding-inline:8px}
+  header:has(#borders) #domainNav {gap:0}
+  header:has(#borders) #domainNav :is(button,a) {font-size:clamp(13px,1.64vw,15px);padding-inline:0;margin:0;flex:1}
+}
+@media(max-width:690px) {
+  header:has(#domainNav) {padding-inline:8px}
+  header:has(#borders) #domainNav {grid-template-columns:repeat(17,minmax(0,1fr));gap:0}
+  header:has(#borders) #domainNav :is(button,a) {padding:0;margin:0}
+  header:has(#borders) #domainNav #home {grid-column:8 / span 2}
+  header:has(#borders) #domainNav #borders {grid-column:10 / span 2}
+  header:has(#borders) #domainNav #labels {grid-column:12 / span 2}
+  header:has(#borders) #domainNav #original {grid-column:14 / span 2}
+  header:has(#borders) #domainNav #toggle {grid-column:16 / span 2}
+  header:has(#borders) #domainNav button[data-code] {font-size:14px}
+  #districts {flex-wrap:wrap;justify-content:center}
+}
+@media(max-width:580px) {
+  :root:has(#domainNav) {--head:104px}
+  header:has(#borders) #domainNav {grid-template-columns:repeat(18,minmax(0,1fr))}
+  header:has(#borders) #domainNav :is(button,a) {height:32px}
+  header:has(#borders) #domainNav button[data-code] {grid-column:span 2;grid-row:2;font-size:14px}
+  header:has(#borders) #domainNav button[data-code="10"] {grid-column:2 / span 2; grid-row:3}
+  header:has(#borders) #domainNav #home {grid-column:9 / span 2}
+  header:has(#borders) #domainNav #borders {grid-column:11 / span 2}
+  header:has(#borders) #domainNav #labels {grid-column:13 / span 2}
+  header:has(#borders) #domainNav #original {grid-column:15 / span 2}
+  header:has(#borders) #domainNav #toggle {grid-column:17 / span 2}
+  header:has(#borders) #domainNav button[data-code="10"] ~ button[data-code] {grid-row:3}
+}
