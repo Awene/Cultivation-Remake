@@ -357,10 +357,9 @@ nodes:
         args: { 姓名: 蚀光, 种族: 人族, L: 4.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 御物, 阵法], 生平: [名门传承] }
       - name: 窥微
         role: 星蚀宗邃瞳长老
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_06_001
         summary: "元婴中期女长老，原璇玑阁司天监正，当年强窥星空时左目被灼成漆黑重瞳；执掌全州耳目与梁州暗桩密报，酷爱剥查活人记忆补全北伐谍图。"
-        tool: generate_character
-        args: { 姓名: 窥微, 种族: 人族, L: 4.2, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [神识, 阵法, 幻术], 生平: [名门传承] }
       - name: 妩烟
         role: 星蚀宗媚欲长老
         mode: blueprint

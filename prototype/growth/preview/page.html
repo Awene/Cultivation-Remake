@@ -41,11 +41,11 @@
         <label>已有熟练度<input type="number" min="0" step="1" value="0" id="initial" required></label>
         <label>每本技艺值<input type="number" min="0" step="1" value="10000" id="book" required></label>
         <label>悟性<input type="number" min="0" value="10" id="wisdom" required></label>
-        <label>参悟门槛<input type="number" step="any" value="10" id="threshold" required></label>
+        <label>研读门槛<input type="number" step="1" value="15" id="threshold" required></label>
       </div>
-      <label>成功参悟的不同秘籍数<input id="count" type="number" min="0" value="100" required></label>
-      <div class="presets"><button type="button">0</button><button type="button">4</button><button type="button">10</button><button type="button">100</button><button type="button">300</button><button type="button">1000</button></div>
-      <p class="note">门槛为秘籍难度减去人物综合判定分。每本所得四舍五入后累计，切换境界只改变技艺换算。</p>
+      <label>计划研读的不同秘籍数<input id="count" type="number" min="0" max="10000" value="100" required></label>
+      <div id="bookCounts" class="presets"><button type="button">0</button><button type="button">4</button><button type="button">10</button><button type="button">100</button><button type="button">300</button><button type="button">1000</button></div>
+      <p class="note">假设境界允许读完。技艺分加悟性修正达到门槛方可研读，否则不增加熟练度。按本大境界新书逐册递减、取整，最多 10,000 本。</p>
     </div>
     <div>
       <div class="metrics" aria-live="polite" id="metrics"></div>

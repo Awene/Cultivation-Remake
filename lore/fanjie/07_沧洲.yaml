@@ -382,10 +382,9 @@ nodes:
         args: { 姓名: 沧澜·赤鳍, 种族: 妖族, 原身: 海族, L: 4.4, 元阴: null, 元阳: true, 同阶实力: 致命, 战斗倾向: [咒法, 炼体, 阵法], 生平: [名门传承] }
       - name: 珊瑚·碧霓
         role: 碧落大公主·巡海监正
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_07_001
         summary: "碧落珊瑚庭嫡女，碧鳞彩尾、嗓音清透，统领巡海缉私队并兼司水音法术教习，处事精明干练，最恨偷猎幼鲛之辈。"
-        tool: generate_character
-        args: { 姓名: 珊瑚·碧霓, 种族: 妖族, 原身: 海族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 幻术, 御物], 生平: [名门传承] }
       - name: 阮蛛娘
         role: 珠崖海市礁采珠总管
         mode: blueprint
@@ -514,10 +513,9 @@ nodes:
     roster:
       - name: 幽荧·星纱
         role: 星纱幽庭之主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_07_002
         summary: "水母族当代庭主，身姿清冷半透明、发丝曳水如星纱，极少亲自见客，凭神识丝网掌控大裂谷全境，暗谋独吞蚌母渊与沉祠古契。"
-        tool: generate_character
-        args: { 姓名: 幽荧·星纱, 种族: 妖族, 原身: 海族, L: 4.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [幻术, 神识, 咒法], 生平: [名门传承] }
       - name: 微岚·沧丝
         role: 幽渊织丝大长老
         mode: blueprint

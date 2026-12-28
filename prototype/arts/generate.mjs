@@ -5,6 +5,7 @@ import { 分离代价 } from '../effects/drawbacks.mjs';
 import { 读取联动 } from '../effects/profile.mjs';
 import { 补全功法文案 } from './flavor.mjs';
 import { 功法词池, 匹配, 抽取, 生成特效 } from './effects.mjs';
+import { 是场景词条 } from '../noncombat/scenes.mjs';
 
 const 品质表 = Object.keys(品质系数);
 const 五行表 = ['金','木','水','火','土','混沌'];
@@ -15,7 +16,7 @@ const 字段 = {
   类型: { type: 'string', enum: 功法类型 }, 五行: { type: 'string', enum: 五行表 },
   倾向: { type: 'string', enum: 方向 },
   关键词: { type: 'array', items: { type: 'string' },
-    description: '效果、条件或代价，如增伤、火灵根、降低命中。心法可选排毒效率、修炼速度、双修速度、双修分配比例、双修让利、夺灵效率、传功效率，阵法可选聚灵。简朴偏数值。主动默认耗灵气，可选消耗气血、燃寿、无消耗。高消耗限灵气、气血。' },
+    description: '效果、条件或代价，如增伤、火灵根、降低命中。心法可选排毒效率、修炼速度、双修速度、双修分配比例、双修让利、夺灵效率、传功效率、参悟减难、参悟所得或一项固定场景判定，如察觉判定。阵法可选聚灵。简朴偏数值。主动默认耗灵气，可选消耗气血、燃寿、无消耗。高消耗限灵气、气血。' },
   适配对象: { type: 'string', description: '玩家或人物姓名，偏好擅长的技艺和已有联动。' },
   名称: { type: 'string' }, 描述: { type: 'string' },
 };
@@ -61,7 +62,7 @@ function 选择类型(input, 意图, 简朴, 费用, 环境, 随机) {
     && (!意图.指定代价 || 功法代价项(t).includes(意图.指定代价.参数)));
   if (!适合.length) throw new Error('功法类型与消耗、简朴或代价不兼容');
   const 根 = 提取灵根(意图.正面);
-  const pools = 适合.map(t => ({ t, pool: 功法词池(t, 根) }))
+  const pools = 适合.map(t => ({ t, pool: 功法词池(t, 根, 意图.正面) }))
     .filter(x => !根 || x.pool.some(t => 匹配(t, 根)));
   if (!pools.length) throw new Error('该类功法没有可附灵根条件的词条');
   const scores = pools.map(({ t, pool }) => 意图.正面.filter(k => (t === '阵法' && k === '攻击范围') || pool.some(x => 匹配(x,k))).length);
@@ -108,8 +109,11 @@ export function 生成功法(request, 环境 = {}) {
   const 费用 = keys.filter(k => 费用词.includes(k));
   const 简朴 = keys.includes('简朴');
   const 意图 = 分离代价(keys.filter(k => !费用.includes(k) && k !== '简朴'));
+  const 场景=意图.正面.filter(是场景词条);
+  if (场景.length>1 || (场景.length && request.类型 && request.类型!=='心法'))
+    throw Error('非战斗判定词条仅限心法，每门只选一个场景');
   if (request.类型 === '阵法') 意图.正面 = [...new Set(意图.正面.map(k => ['作用范围','范围','群体'].includes(k) ? '攻击范围' : k))];
-  const 类型 = 选择类型(request, 意图, 简朴, 费用, 环境, 随机);
+  const 类型 = 选择类型(场景.length?{...request,类型:'心法'}:request, 意图, 简朴, 费用, 环境, 随机);
   const 境界 = 大境界[L], 品质 = 品质表[Q];
   const { 消耗, 倍率 } = 功法定价(类型, 境界, 费用, 随机);
   const 五行 = request.五行 ?? 提取灵根(意图.正面)?.slice(0, -2) ?? 五行表[Math.floor(随机() * 五行表.length)];
@@ -117,15 +121,32 @@ export function 生成功法(request, 环境 = {}) {
   let seed = Math.floor(随机() * 2 ** 32);
   const 文案随机 = () => (seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 2 ** 32;
   const 术 = { 类型, 大境界: 境界, 品质, 五行, ...(消耗 && { 消耗 }) };
-  const b = 预算({ 境界, 品质, 额外百分比: (倍率 - 1) * 100 });
-  const 占比 = 无基础(类型) ? 0 : 简朴 ? 0.75 : 0.5;
-  if (占比) 术.基础数值 = 分派基础(术, 倍率, 占比, 随机);
+  // 残卷在成书时只压缩一次基础和特效预算，不改变施术消耗或已有功法。
+  const 完整度=环境.完整度??100;
+  if(!Number.isInteger(完整度)||完整度<1||完整度>100) throw Error('无效的传本完整度');
+  const 预算倍率=倍率*(完整度/100);
+  const b = 预算({ 境界, 品质, 额外百分比: (预算倍率 - 1) * 100 });
+  let 占比 = 无基础(类型) ? 0 : 简朴 ? 0.75 : 0.5;
+  if(完整度<100&&占比){
+    // 先给基础预算留出最小整数点。低阶心法等仍有余钱时，可用余下预算生成词条。
+    const 各项=功法标尺(术,预算倍率),标尺=Object.values(各项);
+    // 能保留一点伤害时，优先保留，避免因向下取整把炼气攻击术改成只有灵穿。
+    const 最低=类型==='阵法'?2/Math.min(...标尺):1/(各项.伤害>=1?各项.伤害:Math.max(...标尺));
+    if(最低>1) throw Error('残本预算不足以形成可用功法');
+    占比=Math.max(占比,最低);
+  }
+  if (占比) {
+    术.基础数值 = 分派基础(术, 预算倍率, 占比, 随机);
+    if(完整度<100 && (!Object.values(术.基础数值).some(n=>n>0) || 类型==='阵法'&&Object.values(术.基础数值).some(n=>n<1)))
+      throw Error('残本预算不足以形成可用功法');
+  }
   const 特效 = b.总额 * (1 - 占比);
-  const { 字段, 返还, 已用, ...info } = 生成特效(术, { ...b, 总额: 特效 }, 意图, 倾向, 关联, 随机, 环境.同类组合, { 无灵根: 环境.无灵根 });
+  const { 字段, 返还, 已用, ...info } = 特效===0&&!意图.正面.length&&完整度<100 ?
+    {字段:{},返还:0,已用:0,词条:[],效果编号:[],未匹配:[],需外部提供:[]} : 生成特效(术, { ...b, 总额: 特效 }, 意图, 倾向, 关联, 随机, 环境.同类组合, { 无灵根: 环境.无灵根 });
   const 定义 = { ...术, ...字段 };
   const 文案 = 补全功法文案(定义, request, 倍率, 文案随机, 环境);
   const 功法 = 校验功法({ ...文案, ...定义 }, 环境.存档?.状态库);
-  return { 功法, ...info, 预算: { 倍率, 基础数值: b.总额 * 占比, 特效, 返还, 特效已用: 已用, 总额: b.总额 + 返还 } };
+  return { 功法, ...info, 预算: { 倍率, ...(完整度<100&&{完整度}), 基础数值: b.总额 * 占比, 特效, 返还, 特效已用: 已用, 总额: b.总额 + 返还 } };
 }
 
 // 每个批次维护自己的文案记录。换文案只替换名称和描述，保留手填的字段。

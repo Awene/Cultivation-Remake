@@ -5,10 +5,19 @@
 <nav id="cases"></nav>
 <section id="setup"><label>行动场景<select id="scene"></select></label><label id="extra">判据<select id="key"></select></label><label>目标类型<select id="mode"><option>动态对抗</option><option>静态挑战</option></select></label><label id="level">难度<select id="difficulty"></select></label></section>
 <article aria-live="polite" id="result"></article>
+<section id="bench" hidden>
+<h2>技艺门槛与实践</h2>
+<p id="insight"></p>
+<div class="scroll"><table>
+<thead><tr><th>对照</th><th>胜出门槛</th><th>大胜门槛</th><th>本次实得</th><th>练至专精</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<small>点击门槛可代入最低熟练度。假设每次遇到相同挑战，固定对手、属性及辅助，练到本境技艺基数的 40%。守方须严格高于主动方才能胜出。</small>
+</section>
 <div class="pair"><section id="a"></section><section id="d"></section></div>
 <details><summary>查看计算规则与试算约定</summary>
 <p>主动方减目标得分。差值 ≥ 5 大成功，≥ 0 成功，≤ −5 大失败，其余失败。平分归主动方。</p>
 <p>无技艺时用境界分，有技艺时用含境界的技艺综合分。属性修正为（属性 − 10）÷ 5，双属性按主七副三。静态难度修正依次为 −2、0、+2、+4。</p>
-<p>每类辅助分别取最强增益与最强减益。输入值代表当前场景已生效的加成，多个整数用逗号隔开。状态剩余时间为零时整组失效。</p>
-<p>仅使用技艺的胜者成长。双方较低境界基数 × 成功 10% 或大成功 20% × 难度倍率，向下取整至少 1 点，再按胜者 20B 上限截断。静态倍率依次为 0.5、1、1.5、2，动态为 1。试算不累计收益。</p>
+<p>功法、装备可加 1 或 2 分，状态也可减 1 或 2 分。每类分别取最强增益与最强减益。状态剩余时间为零时整组失效。通用判定不计场景词条。</p>
+<p>仅使用技艺的胜者成长。按双方较低的技艺基数 × 成功 0.1% 或大成功 0.2% × 难度倍率 × 实践效率计算。效率为对方技艺基数 ÷（对方技艺基数 ＋ 自己的熟练度）。余量累计满 1 点入账。静态倍率依次为 0.5、1、1.5、2，动态为 1。单次试算从零余量开始。</p>
 </details></main><!-- MODULES --><script type="module">/* ENTRY */</script></body></html>

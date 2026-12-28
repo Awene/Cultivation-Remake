@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseYaml } from '../prototype/world/yaml-lite.mjs'
+import { buildNpcCatalog } from './build-npcs.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const REMAKE_ROOT = path.resolve(__dirname, '..')
@@ -31,13 +32,17 @@ const PURE_PROTO_DIRS = [
   'equipment',
   'growth',
   'inventory',
-  'memory'
+  'memory',
+  'npc',
+  'quests',
+  'noncombat'
 ]
 
 const WORLD_BROWSER_FILES = [
   'browser.mjs',
   'graph.mjs',
   'lore.mjs',
+  'rumors.mjs',
   'tools.mjs',
   'vision.mjs',
   'yaml-lite.mjs'
@@ -98,6 +103,7 @@ function rmDirSafe(dir) {
 }
 
 if (!checkOnly) {
+  const npcCatalog = buildNpcCatalog()
   rmDirSafe(LIB_DIR)
   rmDirSafe(DATA_DIR)
   fs.mkdirSync(LIB_DIR, { recursive: true })
@@ -141,9 +147,10 @@ if (!checkOnly) {
   const loreDir = path.join(REMAKE_ROOT, 'lore/fanjie')
   const domainFiles = allDomains
     ? fs.readdirSync(loreDir).filter(f => f.endsWith('.yaml')).sort()
-    : ['04_辰州.yaml']
+    : ['04_辰州.yaml', '17_梵洲.yaml'] // 雪谷、问剑崖及断片残碑崖
   const parsedDomains = domainFiles.map(f => parseYaml(fs.readFileSync(path.join(loreDir, f), 'utf8')))
   fs.writeFileSync(path.join(DATA_DIR, 'lore_domains.json'), JSON.stringify(parsedDomains), 'utf8')
+  fs.writeFileSync(path.join(DATA_DIR, 'characters.json'), JSON.stringify(npcCatalog), 'utf8')
 
   const hanPreset = JSON.parse(fs.readFileSync(path.join(REMAKE_ROOT, 'data/presets/characters/npc_fj_04_002_韩映雪.json'), 'utf8'))
   fs.writeFileSync(path.join(DATA_DIR, 'preset_han.json'), JSON.stringify(hanPreset), 'utf8')

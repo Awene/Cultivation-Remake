@@ -428,10 +428,9 @@ nodes:
     roster:
       - name: 沈沐漪
         role: 合欢宗宗主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_08_001
         summary: "化神初期女修，眉眼含笑、语气温软，实则城府极深，擅以红尘幻境与神识温水煮蛙，稳掌合欢宗产业并制衡天衍楼与广寒宫。"
-        tool: generate_character
-        args: { 姓名: 沈沐漪, 种族: 人族, L: 5.0, 元阴: false, 元阳: null, 同阶实力: 致命, 战斗倾向: [幻术, 神识, 咒法], 生产倾向: [炼丹], 生平: [名门弟子] }
       - name: 蝶恋花
         role: 合欢宗幻情长老
         mode: blueprint
@@ -440,16 +439,14 @@ nodes:
         args: { 姓名: 蝶恋花, 种族: 人族, L: 4.2, 元阴: false, 元阳: null, 同阶实力: 强大, 战斗倾向: [幻术, 神识, 咒法], 生产倾向: [炼丹, 制符], 生平: [名门弟子] }
       - name: 慕怜心
         role: 合欢宗圣女
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_08_002
         summary: "金丹后期女修，本代罕见仍守纯阴之身的顶尖天骄，面冷心静，常代表宗门出面赴临渊城大拍会与北峡论道，极受广寒宫同辈针对。"
-        tool: generate_character
-        args: { 姓名: 慕怜心, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [幻术, 咒法, 御物], 生平: [名门弟子] }
       - name: 宋蝉衣
         role: 合欢宗弟子·蝶恋花之徒
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_08_003
         summary: "筑基后期女修，蝶恋花得意门生，嘴甜机灵、极懂看人下菜碟，常在醉月楼、流金花舫泊与临渊城采买香材、拉拢各州俊彦。"
-        tool: generate_character
-        args: { 姓名: 宋蝉衣, 种族: 人族, L: 2.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [幻术, 御物, 神识], 生平: [名门弟子] }
       - name: 柳映棠
         role: 外务香堂管事长老
         mode: blueprint
@@ -575,16 +572,14 @@ nodes:
     roster:
       - name: 易方圆
         role: 天衍楼楼主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_08_004
         summary: "化神后期男修，凡界明面上最深不可测的几尊大能之一，说话滴水不漏、极重等价交换，手握全凡界最庞大情报网并暗中推演下次归墟大劫。"
-        tool: generate_character
-        args: { 姓名: 易方圆, 种族: 人族, L: 5.4, 元阴: null, 元阳: false, 同阶实力: 致命, 战斗倾向: [阵法, 神识, 咒法], 生产倾向: [制符, 炼器], 生平: [博采众长] }
       - name: 凌绘萱
         role: 天衍楼神符司司主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_08_005
         summary: "元婴中期女修，性情清冽专注、极少废话，执掌神符司统管全界万里传讯符、隐匿防窥符与高阶战符的研绘制售，凡界顶级制符宗师。"
-        tool: generate_character
-        args: { 姓名: 凌绘萱, 种族: 人族, L: 4.2, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 阵法, 神识], 生产倾向: [制符], 生平: [潜心钻研] }
       - name: 许云妙
         role: 天衍楼万阵司司主
         mode: blueprint

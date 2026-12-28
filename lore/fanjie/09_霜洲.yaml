@@ -358,16 +358,14 @@ nodes:
     roster:
       - name: 慕璇玑
         role: 广寒宫宫主·广寒仙子
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_09_001
         summary: "广寒宫当代掌教，化神中期修为，长居广寒主殿与太阴秘窟极少露面。性情清冷寡言、行事极稳，一方面忌惮化神动用神通折损寿元，一方面暗中紧盯沉月渊封印异动与凡界大劫预兆。"
-        tool: generate_character
-        args: { 姓名: 慕璇玑, 种族: 人族, L: 5.2, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 御物, 阵法], 生平: [名门传承] }
       - name: 苏沐月
         role: 太阴长老
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_09_002
         summary: "元婴后期长老，执掌宗门戒律、护山月华阵与观月推演，常坐镇太阴观月台。心思缜密老辣，对凡界各宗往来与沉月渊封印松动最为了解，对外来试探者寸步不让。"
-        tool: generate_character
-        args: { 姓名: 苏沐月, 种族: 人族, L: 4.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 阵法, 神识], 生平: [名门传承] }
       - name: 凌寒霜
         role: 冰霜长老
         mode: blueprint

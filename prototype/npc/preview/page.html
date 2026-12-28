@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物志 · 分级面板试读</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="book"><span class="seal">本格<br>修仙</span><h1>人物志</h1><span class="subtitle">正文面板试读</span></div>
+  <div class="meta">离线样稿　·　不写入存档</div>
+</header>
+<nav aria-label="人物等级">
+  <button data-tier="0"><small>壹</small>普通人物</button>
+  <button data-tier="1"><small>贰</small>重要人物</button>
+  <button data-tier="2"><small>叁</small>核心人物</button>
+</nav>
+<div class="spread">
+  <article>
+    <div class="heading"><span id="place"></span><i></i><span id="scene"></span></div>
+    <p class="prose" id="before"></p>
+    <section id="portrait" aria-label="正文中的人物面板"></section>
+    <p class="prose" id="after"></p>
+  </article>
+  <aside>
+    <div class="caption">模拟三段交接</div>
+    <h2><b>一</b>规划登场方式</h2>
+    <label class="select"><select id="mode" aria-label="登场方式"></select></label>
+    <p id="plan"></p>
+    <div id="manual" hidden>
+      <button id="insert">填入调级指令</button>
+      <label>模拟玩家输入框<textarea id="command" rows="2"></textarea></label>
+      <button id="submit">模拟发送</button>
+    </div>
+    <hr>
+    <h2><b>二</b>试写 Gemini 补录</h2>
+    <p id="hint"></p>
+    <div id="editor"></div>
+    <hr>
+    <h2><b>三</b>核验本轮结果</h2>
+    <label id="choice"><input id="accept" type="checkbox" checked>正文已满足升级条件</label>
+    <p id="result" role="status"></p>
+    <button id="next" hidden>试读下一轮补升</button>
+    <button id="reset">恢复本例原稿</button>
+  </aside>
+</div>
+<footer>示例人物 · 林小满　／　面板仅展示本段已经公开的资料。每种情境独立试写。</footer>
+</main>
+<template id="herb">
+<svg aria-hidden="true" viewBox="0 0 164 95" fill="none">
+<circle cx="105" cy="41" r="31" fill="currentColor" opacity=".075"/>
+<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 94Q64 84 114 12M57 74Q72 60 71 18M77 57Q99 44 149 46M98 34Q108 22 139 11M40 85Q56 69 51 45M88 45Q96 30 89 8M63 70Q91 60 125 75" stroke-width="1.6"/>
+<path fill="currentColor" fill-opacity=".28" d="M72 37Q64 31 63 7Q76 18 72 37ZM69 50Q70 27 86 23Q79 47 69 50ZM62 66Q45 51 49 31Q64 43 62 66ZM47 78Q43 57 22 54Q37 74 47 78ZM91 40Q78 25 89 6Q98 24 91 40ZM102 29Q101 8 122 3Q116 16 102 29ZM112 23Q130 5 149 10Q134 22 112 23ZM105 48Q119 30 151 31Q135 48 105 48ZM94 50Q128 42 147 61Q114 61 94 50ZM87 67Q113 58 134 77Q109 79 87 67ZM74 70Q98 69 106 92Q84 85 74 70Z"/>
+<path d="M88 51Q123 50 139 57M93 66Q118 68 129 74M94 50Q118 37 145 32M72 36L65 12M92 35L89 12M46 76L25 56" stroke-width=".75"/>
+</g></svg></template>
+<!-- MODULES -->
+<script type="module">/* ENTRY */</script>
+</body>
+</html>

@@ -5,18 +5,41 @@ export interface 存档 {
   天气?: string;
   在途?: { 起点: string; 终点: string; 方式: '陆海通行' | '御空'; 已走秒: number; 总秒: number };
   人物: 按名称<玩家 | NPC>; // 玩家与 NPC 共用人物表，以各自姓名索引
+  presentNpcIds?: string[]; // 本楼结束时仍在场的 NPC ID，离场保留档案
+  历练?: 按名称<委托>;
+  传闻?: { 起点: 时间; 条目: 世界传闻[] }; // 随分支维护，过期移出，不代表主角知情
+  联络?: {
+    上次?: 时间; 间隔回合?: number; // 已完成的中间回合，最多记 4
+    在途?: { 人物ID: string; 分别: 时间; 渠道: 联络渠道; 节点: string; 具体地点?: string; 动机: string; 事由: string; 送抵: 时间 };
+    上轮?: { 人物ID: string; 称呼: string; 渠道: 联络渠道 }[]; // 正文留在原楼，只存引用
+  };
+  委托结案?: 按名称<'已结清' | '失败' | '逾期'>;
   功法库: Record<功法ID, 功法>;
   配方库?: Record<string,生产配方>;
   保留展示?: Record<string, 展示物品>; // 仅预订、寄存等明确保留项
   展示已取?: Record<string, number>; // 按展示引用累计，原楼快照不变
   装备序号?: number; // 新增正式装备实例单调递增，转交不重编号
-  物品库: Record<物品ID, 物品 | 装备>; // 数量与完整度归持有人
+  物品库: Record<物品ID, 物品 | 装备>; // 数量与装备完整度归持有人，残本完整度随书目
   无主傀儡: 按名称<傀儡 & { 所在地点: string }>;
   野生灵兽: 按名称<灵兽 & { 所在地点: string }>;
   战况?: 战斗现场; // 仅战斗中存在。玩家是否参战取决于参战表及离场记录
 }
 
 type 按名称<T> = Record<string, T>;
+export interface 世界传闻 {
+  id: string;
+  title: string;
+  kind: string;
+  text: string;
+  originNodeId: string;
+  originName: string;
+  domainId: string;
+  spreadScope: '本地' | '本州' | '全凡界';
+  status: '流传中' | '已解决' | '已过时';
+  heardByPlayer: boolean; // 只认主线中的实际听闻
+  published: 时间;
+  expires: 时间;
+}
 type 百分比 = number; // 0～100
 type 基础五行 = '金' | '木' | '水' | '火' | '土';
 export type 五行 = 基础五行 | '混沌';
@@ -41,10 +64,33 @@ export interface 时间 {
   秒: number; // 本时辰已过的整秒数，0～7199
 }
 
+export interface 委托 {
+  状态: '进行中' | '待结算';
+  委托方: string;
+  人物ID?: string;
+  目标: string;
+  进展?: string;
+  交付: string;
+  交付节点?: string;
+  截止?: 时间;
+  交物?: 委托物资[];
+  灵石?: number;
+  奖品?: 委托物资[];
+  剧情回报?: string;
+}
+
+export interface 委托物资 {
+  类别: '物品' | '装备';
+  编号: 物品ID | 装备ID;
+  物品ID: 物品ID;
+  数量: number;
+  名称: string;
+}
+
 // 人物
 
 export type 玩家 = 人物基础 & { npc信息?: never };
-export type NPC = 人物基础 & { npc信息: NPC信息 };
+export type NPC = 人物基础 & { 人物ID: string; npc信息: NPC信息 };
 
 interface 人物基础 {
   称号?: string;
@@ -73,6 +119,8 @@ interface 人物基础 {
   }>>;
   修炼进度: 修炼进度;
   技艺: 技艺;
+  研读进度?: Partial<Record<物品ID, true | number>>; // 读完写 true，转手后保留。数字仅兼容旧档。
+  技艺余量?: Partial<Record<keyof 技艺['战斗类'] | keyof 技艺['生产类'], number>>; // 实践或研习累计不足 1 点的部分，缺省为 0。
   资源池: 资源池;
   运转功法: Record<'心法' | '身法' | '护体', 功法ID | null>;
   持有: 持有;
@@ -81,12 +129,89 @@ interface 人物基础 {
 }
 
 export interface NPC信息 {
+  称呼?: string; // 玩家已经听到的称呼
+  重要性: '普通人物' | '重要人物' | '核心人物';
+  重要性锁定: boolean; // 仅限制自动升级
+  公开档案?: Partial<Record<'可见身份' | '身世片段' | '行事习惯' | '眼前所求' | '已知关系' | '人生心愿' | '价值取舍' | '近期打算' | '关系转折' | '共同经历', string>>;
+  隐藏预设外貌?: boolean;
+  已用升级依据?: string[]; // 核验引文与关系的摘要，避免重复使用
+  降级时关系?: string;
+  刚降级?: boolean;
   性格: string;
   外貌: string; // 实质变化时更新
   着装: string; // 更衣时更新
+  着装依据?: string; // 路人补档时的配装摘要，换装后停用旧衣着描写
   道侣: boolean; // 是否为玩家的道侣
   好感度: number; // -100～100，初始 -30～30，单次增减 3～10
   关系: string; // 一句话描述与玩家的当前关系
+  日常修炼占比?: number;
+  特别关注?: boolean; // 默认不关注，只接受玩家的独立管理指令
+  离场?: 离场记录;
+  上次主动联系?: 时间; // 普通联系的个人冷却跨重逢保留
+  外来随身品?: 物品ID[]; // 外部交接过的同编号随身补给不参与离场损失
+  离场结识?: {
+    id: string; 姓名: string; 身份: string; 关系: '友人' | '弟子' | '仇敌'; 事由: string;
+    时间: 时间; L: number; 年龄: number; 寿命: number;
+  }[];
+  结识来历?: { 人物ID: string; 关系: '友人' | '师父' | '仇敌'; 时间: 时间 };
+}
+
+type 日常活动 = '修炼' | '生产经营' | '技艺研习' | '采集游历' | '其他事务';
+type 离场工时 = Record<日常活动 | '养伤' | '赶路', number> & { 耽搁?: number };
+type 遗失补给 = { 物品ID: 物品ID; 名称: string; 数量: 1 };
+type 损寿结果 = { 类型: '损寿'; 寿命: 1; 寿限: number; 坐化?: true };
+type 离场回执 = { id: string; 时间: 时间; 事由: string };
+type 离场结果 = 离场回执 & (
+  | { 类型: '耽搁'; 耽搁秒: number }
+  | { 类型: '负伤'; 气血: number }
+  | { 类型: '耗灵'; 灵气: number }
+  | { 类型: '耗物'; 消耗品: 遗失补给 }
+  | 损寿结果
+  | { 类型: '交友' | '收徒' | '新仇敌'; 人物ID: string }
+);
+
+type 联络渠道 = '神识传音' | '万里传音符' | '十万里传音符' | '配对传讯玉简' | '青鸟信驿' | '留音石' | '亲访';
+export interface 离场记录 {
+  状态: '离场' | '重逢' | '坐化' | '身亡';
+  离场时间: 时间;
+  结算至: 时间;
+  上次叙事时间: 时间;
+  上次切镜?: {
+    正文: string; // 读者视角，只供本人后续切镜衔接
+    累计秒: 离场工时;
+    收益: { 修为: number; 排毒: number; 工钱: number; 俸禄: number; 完工: number; 素材: number; 技艺: Record<string, number> };
+  };
+  最后确认地点: 地点 | null;
+  联络?: { 渠道: 联络渠道; 节点: string; 具体地点?: string; 耗时秒: number; 依据: string; 约期日?: number; 已履约?: boolean };
+  安排: {
+    日常修炼占比: number; 万分比: Record<日常活动, number>; 初始休养秒: number;
+    生产方向: string[]; 战斗方向: string[]; 职务?: string; 近期打算?: string;
+  };
+  优先事务?: { 活动: 日常活动 | '养伤' | '赶路'; 时长秒: number; 依据: string };
+  累计秒: 离场工时;
+  起算秒: 离场工时;
+  条件: {
+    灵气浓度?: number; 职务?: string; 委托?: { 技艺?: string; 来源L: number };
+    采集?: { 名称: string; 五行: 基础五行; 境界: 大境界 };
+  };
+  研习权重: Record<string, number>;
+  研习起点: number;
+  研习基准: Record<string, { 组: '生产类' | '战斗类'; 整点: number; 余量: number }>;
+  打坐基准?: { 年进度: number; 排毒倍率: number; 起点: number; 进度: number; 丹毒: number; 累计修为: number; 累计排毒: number };
+  停留原因?: string;
+  收益: {
+    修为: number; 排毒: number; 技艺: Record<string, number>; 工钱: number; 俸禄: number; 完工: number;
+    突破: { 至: string; 增寿: number; 时间: 时间 }[];
+    素材?: { 物品ID: 物品ID; 名称: string; 单价: number; 数量: number };
+  };
+  遭遇?: {
+    标识: string; 序号: number; 下次: number; // 下次判定所需的累计有效秒数
+    上限: { 气血: number; 灵气: number };
+    累计: { 气血: number; 灵气: number; 寿命: 0 | 1; 耽搁秒: number; 消耗品?: 遗失补给 };
+    受阻?: { 开始秒: number; 此前秒: number };
+    最近: 离场结果[];
+    损寿回执?: 离场回执 & 损寿结果;
+  };
 }
 
 export type 灵根 =
@@ -130,17 +255,22 @@ export interface 技艺 {
 
 /** 上限由规则计算，当前值 = 上限 - 损失。 */
 export interface 资源池 {
-  气血损失: number; // 超过气血上限时死亡
+  气血损失: number; // 达到气血上限时死亡
   灵气损失: number;
+  恢复余量?: { 气血?: number; 灵气?: number }; // 战外恢复的整数余数，分母分别为 259200、86400
   战斗状态: 战斗状态[]; // 仅战斗中生效，战斗结束清空
   常规状态: 常规状态[]; // 战斗内外均生效，脱战保留
+  潜伏?: { 剩余秒数:number; 状态:常规状态 }[]; // 还未发作，不计入状态栏和任何修正
 }
 
 /** 实例归属由资源池的数组决定。强化与弱化的层数表示剩余生效次数。 */
 export interface 状态实例 {
   名称: string;
-  物品层级?: number; // 控制来自消耗品时，保留其 L 用于跨轮抵抗和挣脱
-  显示名?: string; // 只影响展示
+  物品层级?: number; // 消耗品的 L，供抵抗、诊断、解蛊使用
+  显示名?: string; // 叙述状态以物品名供救治点选
+  叙述?: string; // 名称为叙述时，作为剧情约束
+  品质?: 品质;
+  永久?: true; // 永久叙述不耗层，其余叙述层数代表剩余秒数
   类型?: '强化' | '弱化';
   效果: 效果表;
   层数: number;
@@ -181,6 +311,7 @@ export interface 环境伤害 {
 export interface 战斗现场 {
   类型: '切磋' | '死斗';
   已过轮数: number;
+  技艺实践?: 按名称<Partial<Record<keyof 技艺['战斗类'], Record<string, number>>>>; // 人物 → 技艺 → 来源层级 → 本场有效次数，终局清除
   参战: 按名称<集群参战配置 & { 当前出战?: string; 集群?: string; 计入集火?: boolean }>;
   人物: 按名称<成员模板 & { 资源池: 资源池 }>; // 临时单位与本场放出过的单体
   集群?: 按名称<集群>;
@@ -260,6 +391,7 @@ export type 状态移除量 = { 状态: string; 层数: number | '全部' };
 export type 驱散参数 = 状态移除量 & { 等级: '弱' | '强' }; // 状态可填“全部”
 export type 命中附着 = { 状态: string; 层数: number };
 export type 效果表 = 按名称<string | 数值状态 | 状态移除量 | 驱散参数 | 命中附着[]> & {
+  // P51 的键为固定场景名加“判定”，如隐匿判定。装备为 "+1" 或 "+2"，常规状态也可用 "-1" 或 "-2"。
   突破强度?: string; // 常规状态，按点数取最强增益与最强减益
   附加状态?: string | 数值状态 | 命中附着[];
   驱散?: 驱散参数;
@@ -339,19 +471,24 @@ export type 功法 = {
   ))
 );
 
-export type 典籍内容 = { 功法ID: 功法ID; 配方ID?: never } | { 配方ID: 配方ID; 功法ID?: never };
+export type 典籍内容 =
+  | { 功法ID: 功法ID; 配方ID?: never; 技艺?: never }
+  | { 配方ID: 配方ID; 功法ID?: never; 技艺?: never }
+  | { 技艺: keyof 技艺['战斗类'] | keyof 技艺['生产类']; 功法ID?: never; 配方ID?: never };
 export type 使用者副作用 = { 名称:'中毒' | '流血' | '灼烧' | '蚀灵'; 层数:number };
 type 战斗主效表 = {
   直接伤害:number; 恢复气血:number; 恢复灵气:number; 修复结构:number;
   获得护盾:number; 获得蓄力:number; 驱散:驱散参数;
-  施加状态: {名称:string; 层数:number} | (数值状态 & {类型:'强化'});
+  施加状态: {名称:string; 层数:number} | (数值状态 & {类型:'强化'})
+    | {名称:'中毒'; 层数:number; 延时:7200|86400}
+    | {名称:'叙述'; 叙述:string; 持续:'一时辰'|'一日'|'永久'; 延时?:7200|86400};
 };
 type 单一主效 = {
   [K in keyof 战斗主效表]: Pick<战斗主效表,K> & Partial<Record<Exclude<keyof 战斗主效表,K>,never>>
 }[keyof 战斗主效表];
 export type 战斗消耗品 = 品阶物品 & {
   制造加成?: number;
-  类型:'消耗品'; 形式:'丹药'|'符箓'|'毒物'|'灵酒'|'爆珠'|'其他';
+  类型:'消耗品'; 形式:'丹药'|'符箓'|'毒物'|'蛊虫'|'灵酒'|'爆珠'|'其他';
   五行精华:五行精华; 消耗?:消耗; 效果:单一主效; 副作用?:使用者副作用;
 };
 export type 修炼丹药 = 品阶物品 & {
@@ -378,7 +515,7 @@ export type 物品 =
     & ({ 品质:'凡'|'黄'|'玄'; 生产词条:[生产词条] } | { 品质:'地'|'天'; 生产词条:[生产词条,生产词条] })
     & ({ 子类:'器具'; 生产特长:keyof 技艺['生产类'] } | { 子类:'火焰'; 生产特长:'炼丹'|'炼器' }))
   | (物品基本信息 & { 类型: '杂物' })
-  | (品阶物品 & { 类型: '典籍'; 内容?: 典籍内容 })
+  | (品阶物品 & { 类型: '典籍'; 完整度?: number; 内容?: 典籍内容 }) // 完整度为 1～100 的整数，默认 100
   | (品阶物品 & { 类型: '素材'; 五行精华: 五行精华 })
   | 战斗消耗品
   | 修炼丹药
@@ -517,8 +654,8 @@ type 战斗技艺名 = keyof 技艺['战斗类'];
 export type 灵兽 = 单位数据<'气血损失'> & {
   种族: string;
   品质: 品质; // 血脉品阶
-  寿元: { 年龄: number; 寿命: number };
-  修炼进度: 境界 & { 修炼进度: 百分比 };
+  寿元: { 年龄: number; 寿命: number; 年内已过秒?: number };
+  修炼进度: 境界 & { 修炼进度: 百分比 }; // 时间和素材共用，满进度自动突破
   属性: 属性;
   特长?: [战斗技艺名?, 战斗技艺名?];
   生产特长?: keyof 技艺['生产类']; // 独立于主、副战斗特长

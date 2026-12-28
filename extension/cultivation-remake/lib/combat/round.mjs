@@ -1,6 +1,6 @@
 import {
   参数, 部位, 攻击技艺, 基数, 层级, 状态, 读数, 速度分, 境界分, 命中, 防守结算, 阵法伤害, 有效攻击次数, 覆盖数量, 范围修正,
-  动作费用, 攻击来源, 修正, 连续修正, 基础寿耗, 燃血加分, 精神免疫, 印记增伤,
+  动作费用, 攻击来源, 修正, 连续修正, 基础寿耗, 燃血加分, 精神免疫, 印记增伤, 恢复资源,
 } from './rules.mjs';
 import { 属性修正, 判定取整, 越阶 } from '../growth/scales.mjs';
 import { 种族加成 } from '../character/races.mjs';
@@ -8,6 +8,7 @@ import { 附器中 } from '../character/spirits.mjs';
 import { 来源列表, 可驱散, 可转移, 补充层数, 转换费用 } from './effect-tools.mjs';
 import { 本轮触发器, 校验触发效果 } from './triggers.mjs';
 import { 周期项目, 周期基础量 } from './periodic.mjs';
+import { 登记潜伏, 推进潜伏 } from './status.mjs';
 import { 展开参战集群, 收回参战集群 } from './groups.mjs';
 import { 建立功法索引, 展开数值状态 } from './arts.mjs';
 import { 管理阵法, 注灵上限 } from './formations.mjs';
@@ -41,7 +42,7 @@ export const 轮次种子 = (轮次, 初值 = 1) => (初值 + Math.imul(轮次, 
 // 一次调用只消费一份指令。输入不变，调用方可丢弃本轮或用同一输入重放。
 export function resolveRound(战况, 指令, {
   种子 = 轮次种子(战况.已过轮数 ?? 0), 骰序 = [], 战斗事件, 玩家名, 玩家声明以伤换伤, 保留名, 自动战斗 = false,
-  物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false, 常驻参战者,
+  物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false, 常驻参战者, 记录实践,
 } = {}) {
   if (!['仅NPC','全部','关闭'].includes(自动用物)) throw new Error('自动用物应为仅NPC、全部或关闭');
   if (![false, true, '改令'].includes(自动战斗)) throw new Error('自动战斗应为布尔值或改令');
@@ -495,8 +496,7 @@ export function resolveRound(战况, 指令, {
   function restore(n, key, value, item, ctx) {
     if (!value || (key === '气血' && has(人物[n], '禁疗'))) return 0;
     const pool = 人物[n].资源池;
-    const amount = Math.min(pool[key + '损失'], 修正(value, '本次恢复量', [...stats(n).修正源, item]));
-    pool[key + '损失'] -= amount;
+    const amount = 恢复资源(pool, key, 修正(value, '本次恢复量', [...stats(n).修正源, item]));
     if (key === '气血' && amount > 0 && 人物[n].类别 !== '傀儡')
       triggers.emit(n, '恢复气血后', ctx);
     return amount;
@@ -1100,6 +1100,16 @@ export function resolveRound(战况, 指令, {
       const noDodge = n === trading && !field && ['近身', '御物', '咒术'].includes(mode);
       const 坚韧度 = field && guard.坚韧度;
       const hit = 命中(atk, guard, mode, extra, d20(), noDodge ? null : d20(), field && { 坚韧度 }, spell, fractionalRoll);
+      // 以实际进入对抗的方式、受击者和阵法为准，改令、免疫、误伤友方均不冒领。
+      const 对敌 = field ? field.阵营 !== 参战[actor].阵营 : !allies(actor,n);
+      if (记录实践 && 对敌) {
+        记录实践(actor, 攻击技艺[mode], guard.L);
+        if (!field && (mode === '神识' || mode === '幻术')) 记录实践(n, 攻击技艺[mode], L);
+        if (field && mode === '破阵') {
+          const 守阵人 = field.维持者.find(id => stats(id).技艺.阵法 === guard.技艺.阵法);
+          if (守阵人) 记录实践(守阵人, '阵法', L);
+        }
+      }
       const description = [selected && 装备名(selected), motion, spell?.名称 ?? a.物品].filter(Boolean).join('·');
       const label = aimed ? n + '·' + 装备名(aimed) : formation ? n + '·' + formation.名称 : n;
       const detail = mode === '破阵' ? '（含坚韧度' + 坚韧度 + '）' : '';
@@ -1150,6 +1160,7 @@ export function resolveRound(战况, 指令, {
         const block = defense.格挡;
         if (block) {
           attemptedBlock.add(n);
+          if (对敌) 记录实践?.(n, guard.技艺.御物 > guard.技艺.炼体 ? '御物' : '炼体', L);
           const blocker = guard.配装.按槽.get(guard.配装.已装备.get(block.装备));
           log('格挡', `${n}·${装备名(blocker)} d20(${block.守骰}) + 格挡加值${block.格挡分 - block.守骰} = ${block.格挡分} 对 ${block.攻分}，${block.成功 ? '成功' : '失败'}`,
             { 目标: n, ...block });
@@ -1371,6 +1382,10 @@ export function resolveRound(战况, 指令, {
   function applyItem(n, item) {
     const e = item.效果;
     log('物品生效', item.名称 + ' → ' + n, {目标:n, 形式:item.形式});
+    if (e.施加状态?.延时) {
+      const {延时,名称,层数}=e.施加状态;
+      return 登记潜伏(人物[n].资源池,{名称,层数,来源:actor,效果:{},物品层级:层级(item.大境界)},延时);
+    }
     if (e.施加状态?.名称) return itemStatus(n, item, e.施加状态);
     if (e.修复结构) {
       const pool = 人物[n].资源池;
@@ -1517,6 +1532,11 @@ export function resolveRound(战况, 指令, {
       const source = 行动灵气(stats(actor));
       const amount = Math.min(source.可用, limit, missing);
       支付灵气(source, amount);
+      if (记录实践 && amount>0) {
+        const 敌阶 = names.filter(id=>present(id) && !allies(actor,id)).map(id=>人物[id].修炼进度);
+        if (敌阶.length) 记录实践(actor,'阵法',Math.min(层级(spell.大境界),
+          Math.max(...敌阶.map(x=>层级(x.大境界,x.小境界)))));
+      }
       return fields.charge(actor,a.功法,amount);
     }
     if (a.类型 === '使用' && a.物品 == null) {
@@ -1555,6 +1575,7 @@ export function resolveRound(战况, 指令, {
     if (a.类型 !== '使用' && item.形式 !== (a.类型 === '服丹' ? '丹药' : '符箓')) return fail('额外动作与物品类型不符');
     if (是突破丹药(item)) return fail('突破丹药只能在突破时使用');
     if (是修炼丹药(item)) return fail('修炼丹药只能在战外服用');
+    if (item.效果?.施加状态?.名称==='叙述') return fail('叙述主效只在战外施用');
     if (战斗单效(item)) return useConsumable(a,item);
     if (item.效果?.修复结构 != null || item.效果?.代受状态 != null) return supportItem(a, item);
     if (item.形式 === '符箓') {
@@ -1715,6 +1736,7 @@ export function resolveRound(战况, 指令, {
   for (const n of elapsed ? ticks : []) {
     actor = n;
     if (ticking(n)) settleStatus(n, endedDuringTurns);
+    if (ticking(n)) 推进潜伏(人物[n].资源池,1);
     if (present(n) && !endedDuringTurns) triggers.emit(n, '轮末');
   }
 

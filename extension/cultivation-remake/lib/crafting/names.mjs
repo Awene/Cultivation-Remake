@@ -34,7 +34,7 @@ export function 拟名({形式,技艺,五行,品质,词条,种子,已用=[]}){
 }
 export function 丹名(原名,形式,五行,种子,已用){
   const rand=取样(['药名',种子]),前缀=(行名[五行]+' '+纹名).split(' ');
-  const 尾={丹药:'丹',灵酒:'酒',符箓:'符',毒物:'散',爆珠:'珠'}[形式];
+  const 尾={丹药:'丹',灵酒:'酒',符箓:'符',毒物:'散',蛊虫:'蛊',爆珠:'珠'}[形式];
   if(!尾) return 原名;
   const j=Math.floor(rand()*前缀.length);
   for(let i=0;i<前缀.length;i++){

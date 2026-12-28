@@ -125,6 +125,11 @@ export function 操作(save,player,a,在场){
     if(x.数量-n<占用) throw Error('素材正在作为装备使用');
     增减(h,id,-n);
     if(交接) 增减(目标,id,n);
+    // 返还、借用或寄存可能共用原随身物品 ID。来源混合时，离场险情不得扣这一叠。
+    if(op==='交给' && [to.人物ID,npcName].some(k=>k && id===k+'/随身1')){
+      const guarded=to.npc信息.外来随身品??=[];
+      if(!guarded.includes(id)) guarded.push(id);
+    }
     return {摘要:动词+'「'+x.名称+'」×'+n,物品ID:id,转出后:h.物品[id]??0,...(交接&&{转入后:目标.物品[id]})};
   }
   const v=自有(h.装备,id);

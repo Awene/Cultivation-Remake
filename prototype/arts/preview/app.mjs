@@ -1,4 +1,5 @@
 import { escape, fmt, icon, tone, effectText, effectRows, toggleWord } from '../../preview/ui.mjs';
+import { 场景词条 } from '../../noncombat/scenes.mjs';
 import { 创建功法生成器, 功法工具定义, 功法回执, 规范功法词 } from '../generate.mjs';
 import { 功法词池, 匹配 } from '../effects.mjs';
 import { 大境界, 品质系数 } from '../../balance/prices.mjs';
@@ -67,7 +68,7 @@ function validateOptions(){
   suggestions();
 }
 const recommend = {
-  心法:['排毒效率','修炼速度','双修速度','双修分配比例','双修让利','传功效率','夺灵效率','减耗','控制抵抗','聚气','命中'],身法:['闪避','遁速','逃跑速度','追击速度'],
+  心法:['察觉判定','隐匿判定','参悟减难','参悟所得','排毒效率','修炼速度','双修速度','双修分配比例','双修让利','传功效率','夺灵效率','减耗','控制抵抗','聚气','命中'],身法:['闪避','遁速','逃跑速度','追击速度'],
   护体:['减伤','灵防','反伤','减免'],阵法:['聚灵','伤害','灼烧','减伤','护盾','治疗','攻击范围'],
   神识:['蚀灵','灵穿','沉默','吸血'],近身:['增伤','吸血','流血','蓄力','蓄力增伤','破蓄'],
   御物:['穿透','暴击门槛','缴械','命中','印记','印记增伤'],咒法:['灼烧','引爆','寒霜','灵穿','火灵根'],
@@ -86,7 +87,7 @@ for(const control of [el.L,el.类型,$('cost')])control.onchange=validateOptions
 el.类型.addEventListener('change',()=>{
   const type=el.类型.value;
   if(!type)return;
-  const pool=功法词池(type,words().find(k=>灵根词.includes(k)));
+  const pool=功法词池(type,words().find(k=>灵根词.includes(k)),words());
   const costs=负面表.filter(x=>功法代价项(type).includes(x.参数));
   const removed=words().filter(k=>!flags.has(k)&&!(type==='阵法' && ['攻击范围','作用范围','范围','群体'].includes(k))
     && ![...pool,...costs].some(t=>匹配(t,规范功法词(k))));
@@ -285,6 +286,7 @@ function choices(){
   const ts=[...new Map(types.flatMap(t=>功法词池(t)).map(x=>[x.名称,x])).values()];
   const categories=[...labels.倾向.enum.map(k=>[k,ts.filter(t=>t.倾向===k)]),
     ['负面代价',负面表.filter(x=>types.some(t=>功法代价项(t).includes(x.参数)))]];
+  if(types.includes('心法'))categories.push(['非战斗判定 · 心法限选一项',场景词条.map(名称=>({名称}))]);
   if(ts.some(t=>t.可附条件))categories.unshift(['使用者灵根',灵根词.map(名称=>({名称}))]);
   $('modalTitle').textContent=(type||'全部')+'效果词条库';
   const q=$('search').value.trim();

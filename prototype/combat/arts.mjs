@@ -1,5 +1,6 @@
 import { 校验触发效果 } from './triggers.mjs';
 import { 心法修炼项, 合法修炼值 } from '../effects/practice.mjs';
+import { 是场景词条, 合法场景值 } from '../noncombat/scenes.mjs';
 import { 越阶 } from '../growth/scales.mjs';
 import { 基数, 层级, 攻击技艺, 读取消耗, 基础寿耗 } from './rules.mjs';
 
@@ -75,8 +76,11 @@ export function 功法标尺(术, 倍率 = 读档倍率(术)) {
 export function 展开数值状态(ref) {
   if (!对象(ref)) throw new Error('强化或弱化需要参数对象');
   const { 类型, 参数, 数值, 层数 = 1, 显示名, 类别 = '战斗状态' } = ref;
+  const 场景=是场景词条(参数);
+  if (场景 && (类别!=='常规状态' || !合法场景值(数值,true) || (数值[0]==='+')!==(类型==='强化')))
+    throw Error('场景判定只接受常规强化或弱化，点数须为对应方向的 1 或 2');
   if (!['强化', '弱化'].includes(类型) || !['战斗状态', '常规状态'].includes(类别)
-      || ![...常驻项, '耐久', '修炼速度'].includes(参数)
+      || (!场景 && ![...常驻项, '耐久', '修炼速度'].includes(参数))
       || !Number.isSafeInteger(层数) || 层数 <= 0 || (显示名 != null && !非空(显示名))
       || Object.keys(ref).some(k => !['类型', '参数', '数值', '层数', '显示名', '类别'].includes(k)))
     throw new Error('强化或弱化的参数、层数或类别无效');
@@ -113,10 +117,15 @@ function 检查阵法效果(e) {
 function 检查特效(术, 效果, 状态库) {
   if (!对象(效果)) throw new Error('功法特效格式无效');
   const { 触发, 修正, 数值 } = 效果;
+  if (是场景词条(修正)) {
+    if (术.类型!=='心法'||触发!=='运转时'||Object.keys(效果).length!==3||!合法场景值(数值))
+      throw Error(修正+'仅限运转心法，须为 +1 或 +2');
+    return;
+  }
   if (心法修炼项.includes(修正)) {
     if (术.类型 !== '心法' || 触发 !== '运转时' || Object.keys(效果).length !== 3 ||
         !合法修炼值(修正,数值))
-      throw new Error(修正+'仅限运转心法，幅度不超过 50%，只有双修分配比例可为负');
+      throw new Error(修正+'仅限运转心法，'+(修正==='参悟减难'?'须为正整数点数':'幅度不超过 50%，只有双修分配比例可为负'));
     return;
   }
   if (术.类型 === '阵法' && ['阵法轮初','阵法自身','阵法光环'].includes(触发))
@@ -213,6 +222,7 @@ export function 校验功法(术, 状态库, { 随行技能 = false } = {}) {
       || 特效.length < (随行技能 ? 2 : 上限条数 + 1)) throw new Error('功法代价或补偿词条无效');
   }
   if (!Array.isArray(特效) || 特效.length > 上限条数 + (术.代价 ? 1 : 0)) throw new Error('功法特效数量无效');
+  if (特效.filter(e=>是场景词条(e?.修正)).length>1) throw Error('每门心法至多一项场景判定');
   for (const e of 特效) 检查特效(术, e, 状态库);
   const scales = 特效.some(e => e.数值?.endsWith('×n'));
   if (scales !== Object.hasOwn(术, '消耗蓄力')) throw new Error('消耗蓄力须与按层数修正的 ×n 特效配套');

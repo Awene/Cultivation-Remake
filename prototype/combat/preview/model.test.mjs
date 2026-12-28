@@ -191,3 +191,17 @@ test('战斗预览 · 统计包括傀儡结构损失、修复及吸血，排除�
   assert.match(html,/<td>甲<\/td><td>0\/0<\/td><td>0<\/td><td>8<\/td>/);
   assert.match(html,/<td>乙<\/td><td>0\/0<\/td><td>35<\/td>/);
 });
+
+test('战斗预览 · 未结算只看实践次数，停战后展示收获，复盘可重建且不改旧帧',()=>{
+  const game=新战局(例局(0)),a=推演(game);
+  const list=查看局面(game,1);
+  assert.match(统计(list,game.frames),/待战后结算/);
+  assert.doesNotMatch(战报(list,a,'',false),/战后技艺成长/);
+  const b=推演(game,{事件:'停战'});
+  assert.ok(b.技艺成长.length);
+  assert.match(战报(list,b,'',false),/战后技艺成长/);
+  assert.match(统计(list,game.frames),/战后技艺成长/);
+  const replay=复盘(JSON.parse(JSON.stringify(导出局(game))));
+  assert.deepEqual(replay.frames.at(-1).技艺成长,b.技艺成长);
+  assert.deepEqual(replay.frames[1].存档.战况.技艺实践,a.存档.战况.技艺实践);
+});

@@ -231,6 +231,13 @@ export function 取独立单位(类别, 原件, 序号) {
 // 俘获按实际成员分给各接收人，保留伤势、外装和常规状态。原群由战后单位另行回写。
 export function 分出俘获单位(result, id, { 名称, 类别, 单位, 主人 }) {
   const { 战况: state, 离群 = [] } = result;
+  // 只在终局从原持有表或遭遇表扣除的这一刻收取遗骸。战败、收回、俘获都不算死亡。
+  if (类别==='灵兽') {
+    const 死亡=x=>x==='死亡'||x==='寿尽';
+    const 数量=单位.数量===1&&state.参战[id]?Number(死亡(state.参战[id].离场)):
+      离群.filter(x=>x.集群===id&&死亡(x.原因)).length;
+    if (数量) (result.待收尸??=[]).push({名称,主人,单位,数量});
+  }
   if (!state.俘虏?.length) return;
   const captured = 单位.数量 === 1 && state.参战[id]
     ? [{ 成员: id, 人物: state.人物[id], 参战: state.参战[id] }]

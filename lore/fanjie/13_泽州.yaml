@@ -386,10 +386,9 @@ nodes:
     roster:
       - name: 湘九灵
         role: 湘灵阁阁主·巫盟大巫祝
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_13_001
         summary: "元婴后期巫族女子，坐镇云梦大泽四十余年。沉稳冷峻、极重契约，独力压着巫盟主援苍州与守土自保两派分歧，暗中统筹北岭与九汊布防。"
-        tool: generate_character
-        args: { 姓名: 湘九灵, 种族: 巫族, L: 4.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 阵法, 神识], 生平: [名门传承] }
       - name: 湘洛凝
         role: 湘灵阁九歌长老
         mode: blueprint

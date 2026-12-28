@@ -1,6 +1,6 @@
 import { 人物气血上限 } from '../combat/rules.mjs'
 import { 建立功法索引 } from '../combat/arts.mjs'
-import { 心法修炼项 } from '../effects/practice.mjs'
+import { 心法可选项 } from '../effects/practice.mjs'
 import { 打坐试算, 读取心法, 境界标尺, 灵根倍率 } from './cultivation.mjs'
 import { 突破预览, 突破结算, 境界名称, 对抗, 突破参数 } from './breakthrough.mjs'
 import { 推进时间, 计算时长, 战外读数 } from './clock.mjs'
@@ -21,7 +21,7 @@ export function 可用心法(save,name) {
   const arts=建立功法索引({...save,参战:{[name]:{}}}).get(name)
   return [...arts].filter(([,a])=>a.类型==='心法').map(([id,a])=>({
     id,名称:a.名称,当前:p.运转功法?.心法===id,五行:a.五行,修炼速度:a.基础数值.修炼速度,
-    修炼词条:(a.特殊效果??[]).filter(e=>心法修炼项.includes(e.修正)).map(e=>e.修正+e.数值)
+    修炼词条:(a.特殊效果??[]).filter(e=>心法可选项.includes(e.修正)).map(e=>e.修正+e.数值)
   }))
 }
 

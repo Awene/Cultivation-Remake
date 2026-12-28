@@ -7,7 +7,7 @@ import { runSettlementAgent } from './agent.mjs'
 import { createWorldSystem, parseYaml } from '../world/index.mjs'
 import { MemoryEngine } from '../memory/memory.mjs'
 
-const REMAKE = 'd:/application/Tavern/settings/git/世界书/Cultivation-Remake'
+const REMAKE = path.resolve(import.meta.dirname, '../..')
 const rawGraph = JSON.parse(fs.readFileSync(path.join(REMAKE, 'map/编图/凡界图谱.json'), 'utf8'))
 const lorePacks = [parseYaml(fs.readFileSync(path.join(REMAKE, 'lore/fanjie/04_辰州.yaml'), 'utf8'))]
 const world = createWorldSystem(rawGraph, lorePacks)

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驯兽与喂养试算 · 本格修仙</title>
+<style>/* STYLES */</style>
+<!-- MODULES -->
+</head>
+<body>
+<header><div><small>本格修仙　/　技艺试算</small><h1>驯兽与喂养</h1></div><a href="灵兽与傀儡生成预览.html">灵兽图鉴 ↗</a></header>
+<main>
+<section class="controls">
+  <label>修士境界<select id="actor"></select></label>
+  <label>神魂<input id="soul" type="number" min="0" max="100" value="10"></label>
+  <label>灵兽境界<select id="beast"></select></label>
+  <label>难度方案（首项已采用）<select id="mode"></select></label>
+  <button id="reset">重置</button>
+</section>
+<section>
+  <div class="line"><h2>能收服多少只</h2><span id="state" role="status"></span></div>
+  <p>按现有灵兽库每档生成 200 只，含器灵等特殊原型。表中数字为能收服的只数，点格子查看个体。条件相同时，同一只灵兽的结果固定。</p>
+  <table><thead id="head"></thead><tbody id="grid"></tbody></table>
+</section>
+<section id="case">
+  <div class="line"><h2 id="title"></h2><strong id="result"></strong></div>
+  <p id="about"></p>
+  <label class="range">按灵兽神魂从低到高排列 <output id="index"></output><input type="range" id="pick" min="1" max="200" value="42"></label>
+  <div id="sums"></div>
+  <p id="tip" aria-live="polite"></p>
+  <button id="try">试收服</button> <output id="verdict" aria-live="polite"></output>
+</section>
+<section id="raise" hidden>
+  <div class="line"><h2>试养与加工</h2><strong id="pet"></strong></div>
+  <p>试算同一只灵兽先自然修炼、再吞食备好的素材。每份五色石初始均分五行，正式加工每次耗一时辰，此处只比较配料。</p>
+  <div class="controls">
+    <label>素材境界<select id="material"></select></label>
+    <label>品质<select id="quality"></select></label>
+    <label>炼器水平<select id="smith"></select></label>
+    <label>提纯方向<select id="element"></select></label>
+    <label>加工次数<input id="passes" type="number" min="0" max="50" value="1"></label>
+  </div>
+  <div id="essence"></div><p id="work"></p>
+  <div class="controls grow">
+    <label>自然修炼年数<input type="number" min="0" max="100000" value="10" id="years"></label>
+    <label>喂养份数<input type="number" min="0" max="9999" value="25" id="food"></label>
+  </div>
+  <div id="comparison" aria-live="polite"></div>
+</section>
+<footer>离线试算 · 不写入角色卡。点上方表格可换个体与驯兽水平，收服达标即可试养。未计装备、心法或状态加成。</footer>
+</main>
+<script type="module">/* ENTRY */</script>
+</body></html>

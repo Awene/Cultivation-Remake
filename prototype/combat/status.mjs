@@ -27,9 +27,34 @@ export function 整理状态(x, 名称, 定义 = false) {
 }
 
 export function 每次消耗(x) {
+  if (x.名称==='叙述' && x.永久) return 0;
   if (专用.includes(x.名称)) return 0;
   if (衰减类.includes(x.名称)) return Math.max(1, Math.round(x.层数 / 10));
   return 1;
+}
+
+// 尚未发作的条目不进入常规状态。各自走完延时，随后才与当前的毒层合并。
+export function 登记潜伏(pool,状态,剩余秒数) {
+  if (![7200,86400].includes(剩余秒数)||!['中毒','叙述'].includes(状态.名称)) throw Error('无效的延时主效');
+  (pool.潜伏??=[]).push({状态,剩余秒数});
+}
+export function 发作间隔(pool) {
+  let seconds=Infinity;
+  for (const x of pool.潜伏??[]) {
+    if (!Number.isSafeInteger(x.剩余秒数)||x.剩余秒数<1||x.剩余秒数>86400) throw Error('潜伏剩余秒数无效');
+    seconds=Math.min(seconds,x.剩余秒数);
+  }
+  return seconds;
+}
+export function 推进潜伏(pool,seconds) {
+  if (!pool.潜伏?.length) return;
+  for (const x of pool.潜伏) {
+    x.剩余秒数-=seconds;
+    if (x.剩余秒数<0) throw Error('错过潜伏发作时刻');
+    if (!x.剩余秒数) 合入状态(pool.常规状态,x.状态,new Set());
+  }
+  pool.潜伏=pool.潜伏.filter(x=>x.剩余秒数);
+  if (!pool.潜伏.length) delete pool.潜伏;
 }
 
 // 显示名和来源只用于展示。点数和百分比各自比较。
@@ -58,6 +83,7 @@ export function 整理状态组(list) {
 export function 合入状态(list, entry, 已行动) {
   const name = entry.名称;
   const old = list.findIndex(x => {
+    if (name==='叙述') return x.名称===name && x.来源===entry.来源 && x.显示名===entry.显示名 && x.叙述===entry.叙述;
     if (固定强度(entry)) return 同一数值状态(x, entry);
     if (固定强度(x)) return false;
     if (强控.includes(name)) return 强控.includes(x.名称);
@@ -68,6 +94,11 @@ export function 合入状态(list, entry, 已行动) {
     return true;
   }
   const prev = list[old];
+  if (name==='叙述') {
+    if (prev.永久 || (!entry.永久 && prev.层数>=entry.层数)) return false;
+    list[old]=entry;
+    return true;
+  }
   if (按量叠加(name)) {
     entry.层数 += prev.层数;
     if (!Number.isSafeInteger(entry.层数)) throw new Error(name + ' 层数超出范围');

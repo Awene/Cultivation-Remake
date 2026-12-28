@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪落无声 · 战场遗留试用</title>
+<style>/* STYLES */</style>
+<main>
+  <header class="mast"><span>本格修仙　/　战后处置</span><span>离线试用</span></header>
+  <div class="heading"><div><h1>雪落无声</h1><p>剑麓外山雪谷　·　酉时</p></div>
+    <button id="reset">重置战场</button></div>
+  <div class="columns">
+    <div class="scene">
+      <p>风止了。崖上落下的积雪盖住了半截剑身，河滩上散着几只药瓶。远处还有一只无主的行囊。</p>
+      <details class="report"><summary>战报　·　死斗结束，两人身亡</summary>
+        <p>厉无常的碎雪剑受损，余下两枚回春丹。河滩另一侧，一名散修也已气绝。药囊与灵石仍在原处。</p></details>
+      <div id="drops"></div>
+    </div>
+    <div class="aside">
+      <section><h2>下一轮对话</h2><p>勾选时可以调整数量。输入框也可以先写自己的行动。</p>
+        <textarea id="draft" rows="5" placeholder="勾选遗物，搜刮意向会出现在这里。"></textarea>
+        <nav><button id="undo">退回上一楼</button><button id="send">模拟发送</button></nav>
+        <div role="status" id="status">尚未搜刮。</div></section>
+      <section><h2>我的背包</h2><div id="wallet"></div><div id="bag"></div></section>
+      <p class="note">用样例战果演示真实清单与库存结算。模拟发送只处理勾选标记，其他剧情留给正式对话。刷新页面重新开始。</p>
+    </div>
+  </div>
+</main>
+<!-- MODULES -->
+<script type="module">/* ENTRY */</script>
+</html>

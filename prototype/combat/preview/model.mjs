@@ -206,7 +206,7 @@ export function 推演(game,{指令={},连续=false,事件,确认换伤=false}={
 }
 export function 导出局(game) {
   return {格式:'本格修仙/战斗推演-1',配置:game.config,记录:game.frames.slice(1).map(f=>({
-    ...f.操作,拒绝:f.拒绝,秒:f.秒,战报:f.战报,决策:f.决策,轮后:f.轮后,结局:f.结局,
+    ...f.操作,拒绝:f.拒绝,秒:f.秒,战报:f.战报,决策:f.决策,轮后:f.轮后,结局:f.结局,技艺成长:f.技艺成长,
   }))};
 }
 export function 复盘(file) {

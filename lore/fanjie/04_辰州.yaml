@@ -430,28 +430,24 @@ nodes:
     roster:
       - name: 莫决云
         role: 宗主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_04_001
         summary: "天玄剑宗当代宗主，化神后期修为，沉稳威严，统筹仙盟外援、北辰护国大计与东线矿战调度。"
-        tool: generate_character
-        args: { 姓名: 莫决云, 种族: 人族, L: 5.4, 元阴: null, 元阳: true, 同阶实力: 致命, 战斗倾向: [御物, 阵法, 神识], 生平: [名门传承] }
       - name: 韩映雪
         role: 飞雪剑脉脉主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_04_002
         summary: "元婴中期女修，冰蓝双眸、护短念旧，常独坐听雪台，替门下弟子挡住风雪，白秋禾之师。"
-        tool: generate_character
-        args: { 姓名: 韩映雪, 种族: 人族, L: 4.2, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 咒法, 炼体], 生平: [名门传承] }
       - name: 墨诗行
         role: 归一剑脉传人
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_04_003
         summary: "元婴中期少女，清高执拗、专求诗意之剑，常独自在葬剑冢与前代残剑对话悟道。"
-        tool: generate_character
-        args: { 姓名: 墨诗行, 种族: 人族, L: 4.2, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 神识, 幻术], 生平: [名门传承] }
       - name: 白秋禾
         role: 飞雪剑脉传人·大师姐
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_04_004
         summary: "金丹后期女修，清冷自持、待人有礼却保持分寸，常替师门打理内门事务并暗中照看年轻同门。"
-        tool: generate_character
-        args: { 姓名: 白秋禾, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 咒法], 生平: [名门传承] }
       - name: 谢衡山
         role: 铸剑阁长老
         mode: blueprint
@@ -541,6 +537,11 @@ nodes:
         - "门内代代相传，葬剑冢最深处那些前代古剑每逢血月夜仍会自行清鸣，只回应道心澄澈的剑修。"
 
     gm:
+      studies:
+        - site: 问剑崖回锋剑痕
+          place: 问剑崖
+          note: "获准登崖后，若能从交叠剑痕中辨出收势，可循旧痕体会御剑回锋。仅作入门考校时不授艺。"
+          book: { name: 问剑崖回锋要诀, realm: 筑基, quality: 玄, skill: 御物 }
       combatEnv:
         arrays:
           - name: 天玄七峰护山剑阵

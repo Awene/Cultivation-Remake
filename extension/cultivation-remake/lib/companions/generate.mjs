@@ -1,4 +1,5 @@
 import { 大境界 } from '../balance/prices.mjs';
+import { 功法预算不足 } from '../arts/effects.mjs';
 import { 人物根基参数, 生成人物根基, 天资档位 } from '../character/talent.mjs';
 import { 生成岁月 } from '../character/age.mjs';
 import { 生产词条池 } from '../combat/items.mjs';
@@ -103,7 +104,7 @@ function 生成部件(u,t,L,Q,随机,重分) {
 }
 
 // 先确定所有槽位的实际效果，再抽取文案，避免名称、重名次数影响战斗数值。
-function 配招(u,t,L,Q,原库,随机,{替换=[],重算=false,换形=false,关键词=[]}={}) {
+function 配招(u,t,L,Q,原库,随机,{替换=[],重算=false,换形=false,关键词=[],自动突破=false}={}) {
   const 新招=[], 模板=u.成长.技能, old=u.技能.map(id=>原库[id]);
   if (old.some(x=>!x)) throw new Error('技能引用的功法缺失');
   let 余词 = 关键词;
@@ -126,7 +127,13 @@ function 配招(u,t,L,Q,原库,随机,{替换=[],重算=false,换形=false,关�
       else 余词=result.未匹配;
     } else {
       const 原模板=模板[i] ?? 记录技能(old[i]);
-      result={模板:原模板,功法:重算技能(old[i],原模板,L,Q)};
+      try {
+        result={模板:原模板,功法:重算技能(old[i],原模板,L,Q)};
+      } catch(e) {
+        // 少数固定组合因整数定价无法升阶。保留这一槽原招，下次大境界再尝试，不阻塞时钟。
+        if(自动突破 && e instanceof 功法预算不足) continue;
+        throw e;
+      }
     }
     const 文案=change?.功法ID?'学习':(!old[i]||change)?'新招':换形?'换形':'成长';
     新招.push({i,术:result.功法,文案});
@@ -227,7 +234,7 @@ function 查目标(存档,{目标,主人}) {
 }
 
 // 在副本完成技能定价和参战校验后一次提交。只替换持有表条目，保留其他单位的引用。
-export function 进化伙伴(请求,{存档,随机:源}={}) {
+export function 进化伙伴(请求,{存档,随机:源,自动突破=false}={}) {
   检查(请求,进化字段);
   if (!存档 || !请求.目标) throw new Error('进化需要存档和目标');
   const {目标,名称=目标,技能改造=[]}=请求;
@@ -239,7 +246,10 @@ export function 进化伙伴(请求,{存档,随机:源}={}) {
     throw new Error('目标正在战况中，战后回写后才能进化');
   if (名称!==目标 && Object.hasOwn(表,名称)) throw new Error('新名称已占用');
   const u=structuredClone(表[目标]), 兽=类别==='灵兽';
-  if (u.数量!==1) throw new Error('请先从集群中提取单个单位');
+  // 同一群只在共用境界随时间变化时整体重算。改招或改血脉仍需独立个体。
+  if (自动突破 && !(兽 && 请求.L!==undefined && Object.keys(请求).every(k=>['主人','目标','L'].includes(k))))
+    throw new Error('自动突破只可调整灵兽境界');
+  if (u.数量!==1 && !自动突破) throw new Error('请先从集群中提取单个单位');
   const 旧L=兽?层级(u.修炼进度.大境界,u.修炼进度.小境界):层级(u.大境界);
   const 旧Q=品质表.indexOf(u.品质), L=请求.L ?? 旧L, Q=请求.Q ?? 旧Q;
   检查类别(类别,L);
@@ -292,7 +302,7 @@ export function 进化伙伴(请求,{存档,随机:源}={}) {
   }
   const 原库=存档.功法库 ?? {};
   const 计划=配招(u,t,Math.floor(L),Q,原库,随机,
-    {替换:技能改造,换形,重算:旧Q!==Q || Math.floor(L)!==Math.floor(旧L)});
+    {替换:技能改造,换形,自动突破,重算:旧Q!==Q || Math.floor(L)!==Math.floor(旧L)});
   if (换形 && !请求.描述) u.描述=伙伴文案(t,L,Q,随机,存档).描述;
   const 新增=编入技能(名称,u,t,原库,随机,计划);
   if (请求.生产特长 && !u.生产词条) u.生产词条=生产词条池[Math.floor(随机()*生产词条池.length)];

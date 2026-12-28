@@ -9,8 +9,10 @@
 import { validateProfileRoute, TransportError } from './transport.mjs'
 import { 资产行动 } from '../lib/inventory/assets.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'
+import { 遗留卡, 绑定遗留, 刷新遗留 } from '../lib/inventory/loot-panel.mjs'
 import { 背包行动 } from '../lib/inventory/tools.mjs'
 import { 生产行动 } from '../lib/crafting/tools.mjs'
+import { 典籍行动 } from '../lib/growth/books.mjs'
 import { 重修行动 } from '../lib/growth/retraining.mjs'
 import { runPlanDToolLoop } from './tool-loop.mjs'
 import {
@@ -23,6 +25,9 @@ import {
   readBoundedStory
 } from './slice-session.mjs'
 import { atomicCommit, parseInlineProfiles, hashText } from '../lib/settlement/mvu-commit.mjs'
+import { readMemoryBranch } from '../lib/memory/branch.mjs'
+import { createChronicleWorker } from './chronicle.mjs'
+import { 已故, 本世终止提示 } from './reincarnation.mjs'
 
 export const SETTINGS_KEY = 'cultivationRemakePlanD'
 
@@ -31,7 +36,8 @@ export function ensureExtensionSettings(ctx) {
   ctx.extensionSettings[SETTINGS_KEY] ??= {
     profileId: '',
     boundCharacters: {}, // avatar/name -> true
-    disableThinking: true
+    disableThinking: true,
+    autoChapters: true
   }
   return ctx.extensionSettings[SETTINGS_KEY]
 }
@@ -57,12 +63,56 @@ export function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
 
+// 只取上一楼当前选中的、已核验的正文。原文已在聊天中，不复制进 MVU。
+export function previousCommittedProse(msg) {
+  if (!msg || msg.is_user || msg.is_system || typeof msg.mes !== 'string') return ''
+  const swipe = msg.swipe_id ?? 0
+  const meta = msg.variables?.[swipe]?.remake_meta
+  if (!meta?.commitVersion || meta.swipe !== swipe || meta.textHash !== hashText(msg.mes)) return ''
+  return msg.mes
+}
+
 function timeCard(panel) {
   const d = panel.data
   const detail = [d.天气, d.经过时间 && '经过 '+d.经过时间, ...(d.变化 || [])].filter(Boolean)
   return '<aside class="remake-time-panel"><strong>'+ (d.标题?escapeHtml(d.标题)+' · ':panel.type==='cultivation'?'打坐结算 · ':'')
     +escapeHtml(d.时间)+'</strong><div>'+escapeHtml(d.地点)+'</div>'
     +(detail.length ? '<small>'+escapeHtml(detail.join(' ｜ '))+'</small>' : '')+'</aside>'
+}
+
+function reincarnationCard({data}) {
+  const {姓名,年龄,境界,死因,时间,地点}=data
+  return '<aside class="remake-reincarnation" aria-label="轮回 · 此世已终">'+
+    '<div class="remake-cycle-mark" aria-hidden="true"></div>'+
+    '<div class="remake-cycle-title">轮回</div>'+
+    '<div class="remake-cycle-ending">此世已终</div>'+
+    '<div class="remake-cycle-life">'+[姓名,境界,String(年龄)+' 岁',死因].map(escapeHtml).join(' · ')+'</div>'+
+    '<div class="remake-cycle-place">'+[时间,地点].filter(Boolean).map(x=>'<span>'+escapeHtml(x)+'</span>').join('')+'</div>'+
+    '<div class="remake-cycle-note">轮回尚未开放</div></aside>'
+}
+
+function cutawayPanel({cards}) {
+  const date=t=>escapeHtml(t.年+'年'+t.月+'月'+t.日+'日'+t.时辰)
+  return '<details class="remake-time-panel remake-cutaways"><summary>别处近况 · '+
+    cards.map(c=>escapeHtml(c.label)).join('、')+'</summary><small>读者视角 · 主角未必知情</small>'+
+    cards.map(c=>'<section><strong>'+escapeHtml(c.label)+'</strong> <small>'+date(c.from)+' 至 '+date(c.until)+
+      '</small><div>'+escapeHtml(c.text)+'</div></section>').join('')+'</details>'
+}
+
+function rumorCard({title,origin,kind,scope,text,published}) {
+  return '<details class="remake-time-panel remake-rumor"><summary>坊间传闻 · '+escapeHtml(origin)+' · '+escapeHtml(title)+'</summary>'+
+    '<small>'+escapeHtml(published.年+'年'+published.月+'月'+published.日+'日 · '+scope+' · '+kind)+'</small>'+
+    '<div>'+escapeHtml(text)+'</div><small>消息未经证实，主角尚未听闻。</small></details>'
+}
+
+function characterCard({data,continued,grade,kind,history}) {
+  const heading=kind==='promotion'?'档案补录':kind==='return'?'重逢':continued?'结识':'初见'
+  const fields=values=>Object.entries(values ?? {}).filter(([key,value])=>key!=='称呼' && value)
+    .map(([key,value])=>'<div><b>'+escapeHtml(key)+'</b><span>'+escapeHtml(value)+'</span></div>').join('')
+  const old=fields(history)
+  return '<details class="remake-time-panel remake-character" data-grade="'+escapeHtml(grade)+'"'+(kind==='return'?'':' open')+'>'+
+    '<summary>'+heading+' · '+escapeHtml(data.称呼)+(grade?'<strong>'+escapeHtml(grade)+'</strong>':'')+'</summary>'+
+    fields(data)+(old?'<details><summary>此前已知</summary>'+old+'</details>':'')+'</details>'
 }
 
 // 本楼候选的快照是唯一显示来源。漏标时补到末尾，不重放工具。
@@ -79,11 +129,11 @@ export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, 
     let marker = 'REMAKEPANEL'+pid+'SLOT'
     while (pre.includes(marker)) marker += 'X'
     const re = new RegExp(`<panel\\s+id=["']${pid}["']\\s*\\/?>`, 'gi')
-    const html = p.type==='items' ? 展示卡(p) : ['scene','cultivation','breakthrough','attributes','heart','medicine','dual','transfer','retraining'].includes(p.type) ? timeCard(p) : [
+    const html = p.type==='character' ? characterCard(p) : p.type==='items' ? 展示卡(p) : ['scene','cultivation','breakthrough','attributes','heart','medicine','dual','transfer','retraining','noncombat','field_use','study','learning','quest'].includes(p.type) ? timeCard(p) : [
         `<details class="remake-battle-panel" open>`,
         `<summary>⚔ ${escapeHtml(p.title)} ｜ ${escapeHtml(p.summary)}</summary>`,
         `<pre>${escapeHtml((p.rounds || []).join('\n\n'))}</pre>`,
-        `</details>`
+        `</details>`, 遗留卡(p.loot)
       ].join('')
     if (!re.test(pre)) { missing.push(html); continue }
     let placed=false
@@ -97,9 +147,20 @@ export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, 
     if (html.includes(marker)) html = html.replace(marker, () => cardHtml)
     else missing.push(cardHtml)
   }
-  mesEl.innerHTML = opening + html + missing.join('') + (panels?.end ? timeCard(panels.end) : '')
+  mesEl.innerHTML = opening + html + missing.join('') + (panels?.end ? timeCard(panels.end) : '') +
+    (panels?.cutaways?.cards?.length ? cutawayPanel(panels.cutaways) : '') +
+    (panels?.rumor ? rumorCard(panels.rumor) : '') +
+    (panels?.reincarnation ? reincarnationCard(panels.reincarnation) : '')
   绑定展示(mesEl,panels,()=>document.querySelector('#send_textarea'))
-  return Boolean(opening || tokenMap.size || missing.length || panels?.end)
+  绑定遗留(mesEl,panels,()=>document.querySelector('#send_textarea'))
+  return Boolean(opening || tokenMap.size || missing.length || panels?.end || panels?.cutaways || panels?.rumor || panels?.reincarnation)
+}
+
+function 更新战场(chat,root=document) {
+  if (!root.querySelector?.('[data-loot-id]')) return
+  const msg=chat.findLast(m=>m?.variables?.[m.swipe_id??0]?.remake_meta?.commitVersion)
+  const save=msg?.variables?.[msg.swipe_id??0]?.stat_data
+  刷新遗留(root,最近展示(chat),save,()=>document.querySelector('#send_textarea'))
 }
 
 /**
@@ -213,8 +274,23 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     return svc.sendRequest(profileId, messages, maxTokens, options, overrideArgs)
   }
 
+  const chronicle=createChronicleWorker({
+    st,getLiveProfile,hostSendRequest,
+    enabled(chatId,profileId) {
+      const ctx=getCtx(), cfg=ensureExtensionSettings(ctx)
+      return cfg.autoChapters!==false && cfg.profileId===profileId && isBoundSingleChat(ctx) &&
+        (ctx.getCurrentChatId?.() || 'default')===chatId
+    },
+    report(chatId,entry) {
+      recoveryStore.appendDiagnostic(chatId,entry)
+      onUiUpdate?.()
+    }
+  })
+  bus.on(events.MESSAGE_SWIPED,chronicle.cancel)
+  bus.on(events.MESSAGE_SWIPED,()=>{ if (isBoundSingleChat(getCtx())) 更新战场(st.chat) })
   // 切换聊天或停止生成时先撤销提交权再中止传输
   bus.on(events.CHAT_CHANGED, () => {
+    chronicle.cancel()
     coordinator.cancelActive('切换聊天，已撤销本轮提交权')
     onUiUpdate?.()
   })
@@ -234,6 +310,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     if (!panels || !Object.keys(panels).length) return
     const mesEl = document.querySelector(`.mes[mesid="${mesId}"] .mes_text`)
     renderProseWithBattlePanels(mesEl, msg.mes, msg.name || '', mesId, panels, st.messageFormatting)
+    if (mesEl?.querySelector?.('[data-loot-id]')) 更新战场(st.chat,mesEl)
   })
 
   function notify(stageText, extra = {}) {
@@ -252,6 +329,12 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     if (!playerInput || playerInput.startsWith('/')) {
       throw new TransportError('INVALID_INPUT', '请输入行动内容（斜杠命令交由原生聊天处理）。')
     }
+    // 只约束选中候选的新回合。其他候选和致死楼的结算重试不受影响。
+    const last=st.chat.at(-1)
+    const current=last?.variables?.[last.swipe_id??0]
+    const player=current?.stat_data?.人物?.沈青舟
+    if (current?.remake_meta?.commitVersion && player && 已故(player))
+      throw new TransportError('LIFE_ENDED',本世终止提示)
 
     const cfg = ensureExtensionSettings(ctx)
     const profile = getLiveProfile(cfg.profileId)
@@ -268,18 +351,22 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     bus.on(events.MESSAGE_SWIPED, onAbortEvent)
 
     try {
+      await chronicle.beginTurn()
       const staticData = await getStaticData()
       lock.assertActive()
       const firstIndex = st.chat.length
       const prevMsg = st.chat[firstIndex - 1]
       const prev = prevMsg?.variables?.[prevMsg.swipe_id ?? 0]
       const baseCommitVersion = prev?.remake_meta?.commitVersion || null
+      const branch=readMemoryBranch(st.chat,firstIndex)
       const session = createPlanDTurnSession(staticData, {
+        memoryArchive:branch.archive, memoryParent:branch.key,
         floor: DEFAULT_SLICE_SCENE.floor + Math.max(0, firstIndex - 1),
         swipe: 0,
         playerInput,
         recentPanels: baseCommitVersion ? 最近展示(st.chat) : [],
         previousStat: baseCommitVersion ? prev.stat_data : null,
+        previousProse: previousCommittedProse(prevMsg),
         baseCommitVersion
       })
 
@@ -294,7 +381,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         tools: PLAN_D_PLANNER_TOOLS,
         execTool: (name, args) => session.execPlannerTool(name, args),
         terminalTool: 'submit_plan_handoff',
-        sideEffectTools: [...资产行动,...背包行动,...生产行动,...重修行动,'advance_battle','advance_scene','meditate','dual_cultivate','transfer_cultivation','drain_cultivation','switch_heart_method','take_cultivation_pill','attempt_breakthrough','allocate_attributes'],
+        sideEffectTools: ['prepare_character','manage_quest',...资产行动,...背包行动,...生产行动,...典籍行动,...重修行动,'create_battle','advance_battle','advance_scene','meditate','dual_cultivate','transfer_cultivation','drain_cultivation','switch_heart_method','take_cultivation_pill','attempt_breakthrough','allocate_attributes','noncombat_check','use_item_or_art'],
         maxTurns: 8,
         maxTerminalAttempts: 2,
         maxTokens: 2400,
@@ -319,7 +406,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         return { ok: false, stage: 'plan', result: planRes }
       }
 
-      if (st.chat.length !== firstIndex) {
+      if (st.chat.length !== firstIndex || readMemoryBranch(st.chat,firstIndex,{index:false}).key!==branch.key) {
         throw new TransportError('CHAT_MUTATED_DURING_PLAN', '规划期间聊天楼层发生意外变化，已中止正文生成。')
       }
 
@@ -402,7 +489,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
       const proseMs = Date.now() - tProse
 
       // 先将净化后正文写入界面并持久化恢复草稿（即便后续结算失败/掉线，也可「仅重试结算」而绝不重演战斗！）
-      const { cleanProse } = parseInlineProfiles(storyWithoutMarker)
+      const { cleanProse } = session.parseStory(storyWithoutMarker)
       const targetMsg = targetCandidate.message
       const targetSwipe = targetCandidate.swipe
       targetMsg.mes = cleanProse
@@ -438,6 +525,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         notify
       })
 
+      if (settleOutcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
       recoveryStore.appendDiagnostic(chatId, {
         stage: 'full_turn',
         status: settleOutcome.status,
@@ -460,6 +548,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     } finally {
       bus.removeListener(events.CHAT_CHANGED, onAbortEvent)
       bus.removeListener(events.MESSAGE_SWIPED, onAbortEvent)
+      chronicle.endTurn()
       lock.release()
       onUiUpdate?.()
     }
@@ -482,11 +571,16 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     const route = validateProfileRoute(getLiveProfile(cfg.profileId), { allowUnverifiedSource })
     const lock = coordinator.acquire()
     try {
+      await chronicle.beginTurn()
       const staticData = await getStaticData()
       lock.assertActive()
+      const branch=readMemoryBranch(st.chat,draft.targetFloor-1)
+      if (Object.hasOwn(draft,'memoryParent') && draft.memoryParent!==branch.key)
+        throw new TransportError('TARGET_CHANGED','草稿所依赖的历史候选已改变，不能在其他分支重试结算。')
       const session = createPlanDTurnSession(staticData, {
-        floor: draft.targetFloor,
-        swipe: draft.targetSwipe,
+        memoryArchive:branch.archive, memoryParent:branch.key,
+        floor: draft.storyFloor ?? draft.targetFloor,
+        swipe: draft.storySwipe ?? draft.targetSwipe,
         playerInput: draft.playerInput,
         baseCommitVersion: draft.baseCommitVersion || null,
         restoredDraft: draft
@@ -509,6 +603,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         hostSendRequest,
         notify
       })
+      if (outcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
       recoveryStore.appendDiagnostic(chatId, {
         stage: 'retry_settlement',
         status: outcome.status,
@@ -520,6 +615,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
       })
       return outcome
     } finally {
+      chronicle.endTurn()
       lock.release()
       onUiUpdate?.()
     }
@@ -528,6 +624,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
   return {
     runFullTurn,
     retrySettlementOnly,
+    cancelChapters: chronicle.cancel,
     cancel: () => coordinator.cancelActive('用户点击停止'),
     isRunning: () => coordinator.isRunning(),
     hasPendingDraft: () => {
@@ -590,6 +687,11 @@ async function runSettlementAndCommit({
 
   // Stage 4：唯一原子写回入口（四元组 + 非破坏合并 + commitVersion 写后回读）
   const candidate = session.getCommitCandidate()
+  if (readMemoryBranch(st.chat,targetIndex-1,{index:false}).key!==candidate.memoryParent)
+    throw new TransportError('TARGET_CHANGED','结算期间历史候选已改变，已停止提交本轮记忆和存档。')
+  const sent=st.chat[targetIndex-1], prior=st.chat[targetIndex-2]
+  if (!session.checkGradeSource(sent?.is_user ? sent.mes : '',prior?.variables?.[prior.swipe_id ?? 0]?.remake_meta?.commitVersion,previousCommittedProse(prior)))
+    throw new TransportError('TARGET_CHANGED','人物管理指令或升级依据所在的候选已变动，已中止写入。')
   const store = createChatStoreAdapter({ st, ctx, chatId, floor: targetIndex, swipe: targetSwipe, recoveryStore })
   const commit = atomicCommit(candidate, {
     targetGuard: { chatId, floor: targetIndex, swipe: targetSwipe, textHash: hashText(cleanProse) },
@@ -635,6 +737,7 @@ async function runSettlementAndCommit({
     candidate.panels,
     st.messageFormatting
   )
+  更新战场(st.chat)
   recoveryStore.clearDraft(chatId)
   notify(`已落盘 (${commit.verdict} · #${commit.commitVersion.slice(0, 6)})`)
 

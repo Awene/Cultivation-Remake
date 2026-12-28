@@ -375,6 +375,27 @@ test('首轮托管保护灵兽生命和双方归属，傀儡损坏在提交后�
   }
 });
 
+test('随行灵兽死亡只在终局入库一份遗骸，俘获不会留下尸体',()=>{
+  for(const 类型 of ['攻击','俘获']){
+    const {开战,存档}=start();
+    存档.人物.顾青.持有.灵兽.小青.资源池.气血损失=19;
+    const idle={主要:{类型:'跳过'},额外:{类型:'跳过'}};
+    const r=结算战斗(存档,{顾青:idle,小青:idle,秦烈:{主要:{类型,方式:'近身',目标:'小青'},额外:idle.额外}},{开战,种子:8});
+    assert.equal(r.存档.物品库,undefined);
+    const end=结算战斗(reload(r.存档),{},peace);
+    if(类型==='俘获'){
+      assert.equal(end.结局.遗骸,undefined);
+      assert.ok(end.存档.人物.秦烈.持有.灵兽.小青);
+    }else{
+      const [x]=end.结局.遗骸;
+      assert.equal(x.接收人,'顾青');
+      assert.equal(end.存档.物品库[x.物品ID].类型,'素材');
+      assert.equal(end.存档.人物.顾青.持有.物品[x.物品ID],1);
+      assert.equal(end.存档.人物.顾青.出战配置,undefined);
+    }
+  }
+});
+
 test('随从不会因自身受伤单独撤退或求饶，主人撤退时自动收回', () => {
   const {开战,存档} = start();
   const idle = {主要:{类型:'跳过'},额外:{类型:'跳过'}};
@@ -667,6 +688,9 @@ test('野外灵兽死亡后删原记录，停机傀儡保留待修，原表缺�
   const a = 结算战斗(存档, {}, { 开战: t });
   const b = 结算战斗(reload(a.存档), {}, peace);
   assert.deepEqual(b.存档.野生灵兽, {});
+  assert.equal(b.结局.遗骸.length,1);
+  assert.equal(b.结局.遗骸[0].数量,1);
+  assert.equal(b.结局.遗骸[0].素材.名称,'小虎的尸体');
   assert.equal(b.存档.无主傀儡.木人.资源池.结构损失, 20);
   delete a.存档.无主傀儡.木人;
   assert.throws(() => 结算战斗(a.存档, {}, peace), /野外单位缺失/);

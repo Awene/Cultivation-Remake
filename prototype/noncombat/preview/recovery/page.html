@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战外恢复与用药 · 本格修仙</title>
+<style>/* STYLES */</style>
+<main>
+  <header><div><small>本格修仙　/　离线试算</small><h1>战外恢复与用药</h1></div><button id="reset">重置样例</button></header>
+  <nav aria-label="选择初始状态">
+    <button data-case="受伤">战后休养</button><button data-case="中毒">身中剧毒</button><button data-case="禁疗">暂时禁疗</button>
+  </nav>
+  <p id="hint"></p>
+  <section id="health">
+    <div class="row"><h2>沈青舟 <small>筑基前期</small></h2><span id="clock"></span></div>
+    <div class="meters">
+      <div><label for="hp">气血 <b id="hpVal"></b></label><progress id="hp"></progress><small>每日自然恢复气血上限的三分之一</small></div>
+      <div><label for="mp">灵气 <b id="mpVal"></b></label><progress id="mp"></progress><small>每日自然恢复灵气上限的 100%</small></div>
+    </div>
+    <div class="row"><span id="statuses"></span><span id="spent"></span></div>
+  </section>
+  <div class="columns">
+    <section>
+      <h2>推进时间</h2>
+      <div class="quick"><button data-time="1">一秒</button><button data-time="900">一刻</button><button data-time="7200">一时辰</button><button data-time="86400">一天</button></div>
+      <form id="advance"><input aria-label="等待时长" type="number" min="1" max="999999" id="duration" value="3" required><select id="unit" aria-label="时间单位"><option>秒</option><option>分</option><option>刻</option><option>时辰</option><option selected>日</option></select><button>等待</button></form>
+      <p class="note">按实际经过的时间累计。禁疗期间只回灵。中毒先扣血，气血耗尽就停止计时。</p>
+    </section>
+    <section><h2>用药与施术</h2><div id="actions"></div></section>
+  </div>
+  <section><div class="row"><h2>结算记录</h2><button id="undo">撤回上一步</button></div><p id="message" role="status"></p><ol id="history"></ol></section>
+  <footer>共用游戏时钟与战外结算程序。更换样例会重置进度，操作只在本页生效。</footer>
+</main>
+<!-- MODULES -->
+<script type="module">/* ENTRY */</script>
+</html>

@@ -292,10 +292,9 @@ nodes:
     roster:
       - name: 白羽弦
         role: 聆风斋斋主·清音律律主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_03_001
         summary: "元婴后期女修，性情温润端方却极有定力，善以七弦清音定阵破邪，稳守聆风斋中立基业与跨州商路。"
-        tool: generate_character
-        args: { 姓名: 白羽弦, 种族: 人族, L: 4.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 阵法, 神识], 生产倾向: [炼器, 制符], 生平: [名门传承] }
       - name: 林幽笛
         role: 幻音律律主
         mode: blueprint

@@ -198,6 +198,18 @@ export function 人物气血上限(p, B = 基数(层级(p.修炼进度.大境界
   return Math.max(1, Math.floor(B * (10 + p.属性.根骨) * 体型参数(p.体型).气血 / 1000));
 }
 
+// 战内外共用。回复到上限时丢弃自然恢复不足一点的进度，不能带到下次受伤。
+export function 恢复资源(pool, key, amount) {
+  const loss = key + '损失';
+  const actual = Math.min(pool[loss], amount);
+  pool[loss] -= actual;
+  if (!pool[loss] && pool.恢复余量) {
+    delete pool.恢复余量[key];
+    if (!Object.keys(pool.恢复余量).length) delete pool.恢复余量;
+  }
+  return actual;
+}
+
 export function 读数(p, 配置, 已学, 物品库, 阵法来源 = []) {
   const { 大境界, 小境界 } = p.修炼进度;
   const L = 层级(大境界, 小境界);

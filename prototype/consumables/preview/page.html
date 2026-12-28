@@ -21,6 +21,12 @@
 <label>五行<select id="element"></select></label>
 </div>
 <label>主效果<select id="effect"></select></label>
+<div id="storyFields" hidden>
+<label>剧情约束<textarea id="story" rows="3" maxlength="96" placeholder="只描述对人物行为的影响"></textarea></label>
+<small>凡轻微、黄干扰、玄限制、地强约束、天完全支配。永久仅限天品。</small>
+<label>发作后持续<select id="length"><option>一时辰</option><option selected>一日</option><option>永久</option></select></label>
+</div>
+<label id="delayField" hidden>发作时机<select id="delay"><option value="">立即</option><option value="迟发">迟发 · 一时辰后</option><option value="潜伏">潜伏 · 一日后</option></select></label>
 <label>使用者代价<select id="side"></select></label>
 <label>资源消耗<select id="price"></select></label>
 <label class="toggle"><input type="checkbox" id="high">高消耗　<span>灵气或气血</span></label>
@@ -38,6 +44,23 @@
 <div class="effects"><p id="main"></p><p id="debt"></p></div>
 <div id="budget"></div>
 <div id="essence"></div>
+</article>
+<article id="field" hidden>
+<h2>战外试用</h2>
+<p class="info">双方与物品同境界，属性均为 10。每次调整条件都会重新试用一件。此处可查看计时进度，正式状态栏会隐藏潜伏条目。</p>
+<label>施用者医术<select id="skill"><option value="0">未学</option><option value=".05">基础</option><option value=".15">兼修</option><option value=".4" selected>专精</option><option value=".8">大师</option></select></label>
+<p id="hit"></p>
+<div class="effects" id="phase" aria-live="polite"></div>
+<div id="steps">
+<button type="button" id="diagnose">诊断</button>
+<button type="button" id="until">等到发作</button>
+<button type="button" data-sec="1">过一秒</button>
+<button type="button" data-sec="7200">过一时辰</button>
+<button type="button" data-sec="86400">过一日</button>
+<button type="button" id="clear">解除</button>
+<button type="button" id="restart">重试</button>
+</div>
+<div id="fieldLog" role="status"></div>
 </article>
 <article id="arena">
 <h2>试用一件</h2>

@@ -1,6 +1,8 @@
+import { 本轮实践 } from './experience.mjs';
 import { resolveRound, 轮次种子 } from './round.mjs';
 import { 回写遭遇单位, 交付俘获单位 } from './companions.mjs';
 import { 附器中 } from '../character/spirits.mjs';
+import { 兽尸, 存素材 } from '../inventory/materials.mjs';
 
 // 是否继续观战由叙事端决定，玩家离场不影响其他人的战斗。
 export function 读取战斗状态(存档, 玩家名) {
@@ -35,11 +37,16 @@ export function 结算战斗(存档, 指令 = {}, { 开战, ...options } = {}) {
     people.push(name);
     if (!active && p.战斗配装) state.参战[name] = { ...p.战斗配装, ...slot };
   }
+  if(!active && Object.hasOwn(state,'技艺实践')) throw Error('开战不能预填技艺实践');
+  const 常驻参战者 = new Set(people);
+  const 实践 = 本轮实践(常驻参战者);
   const result = resolveRound(state, 指令, {
     ...options, 物品库: save.物品库, 保留名: new Set(Object.keys(save.人物)),
-    常驻参战者: new Set(people), 玩家名: people.includes(options.玩家名) ? options.玩家名 : undefined,
+    常驻参战者, 记录实践: 实践.使用, 玩家名: people.includes(options.玩家名) ? options.玩家名 : undefined,
   });
   const { 战况 } = result;
+  const 收获 = 实践.汇总(战况);
+  if (收获?.length) result.技艺成长 = 收获;
   for (const name of people) {
     const { 装备栏, 格挡策略 } = 战况.参战[name];
     const p = 战况.人物[name];
@@ -55,6 +62,15 @@ export function 结算战斗(存档, 指令 = {}, { 开战, ...options } = {}) {
     const { 结束原因, 胜方, 求饶方, 机关, 原因, 俘虏 } = 战况;
     result.结局 = { 结束原因, 胜方, ...(求饶方 && { 求饶方 }), ...(机关 && { 机关 }),
       ...(原因 && { 原因 }), ...(俘虏 && { 俘虏 }) };
+    const 胜者=people.filter(n=>胜方!=null&&战况.参战[n].阵营===胜方&&!战况.参战[n].离场);
+    for(const {名称,主人,单位,数量} of result.待收尸??[]){
+      const 接收人=主人??(胜者.includes(options.玩家名)?options.玩家名:胜者[0]);
+      const 素材=兽尸(名称,单位);
+      const h=save.人物[接收人]?.持有;
+      const 物品ID=h&&存素材(save,h,素材,数量);
+      (result.结局.遗骸??=[]).push({名称:素材.名称,数量,...(h?{接收人,物品ID}:{素材})});
+    }
+    delete result.待收尸;
   } else {
     delete 战况.结束;
     save.战况 = 战况;
@@ -64,7 +80,7 @@ export function 结算战斗(存档, 指令 = {}, { 开战, ...options } = {}) {
 }
 
 // 每个批次只返回一份最终存档。固定指令可直接重用，条件策略由本地程序逐轮求值。
-export function 连续战斗(存档, 策略, { 轮数, 开战, 玩家名, 玩家声明以伤换伤, 种子 = 1, 战斗事件, 自动战斗 = '改令', 自动用物, 记录决策 } = {}) {
+export function 连续战斗(存档, 策略, { 轮数, 开战, 玩家名, 玩家声明以伤换伤, 种子 = 1, 战斗事件, 自动战斗 = '改令', 自动用物, 记录决策, 单轮执行 = false } = {}) {
   if (!Number.isSafeInteger(轮数) || 轮数 < 1 || 轮数 > 20) throw new Error('连续战斗每次需指定 1～20 轮');
   if (!Number.isInteger(种子)) throw new Error('种子必须为整数');
   const 逐轮 = [];
@@ -87,7 +103,8 @@ export function 连续战斗(存档, 策略, { 轮数, 开战, 玩家名, 玩家
     }
     const 指令 = step.指令 ?? {};
     const 轮初 = current.战况 ?? 开战;
-    const 托管检查 = 自动战斗 === true && 玩家名 && Object.hasOwn(current.人物 ?? {},玩家名)
+    // 单轮执行仍允许补齐未指定的动作，危险预停只用于连续托管。
+    const 托管检查 = !(单轮执行 && 轮数===1) && 自动战斗 === true && 玩家名 && Object.hasOwn(current.人物 ?? {},玩家名)
       && Object.hasOwn(轮初?.参战 ?? {},玩家名) && !轮初.参战[玩家名].离场
       && !Object.hasOwn(轮初.人物 ?? {},玩家名) ? {} : undefined;
     if (i && Object.values(指令).some(x => x?.主要?.类型 === '以伤换伤')) {
@@ -127,6 +144,6 @@ export function 连续战斗(存档, 策略, { 轮数, 开战, 玩家名, 玩家
     else continue;
     break;
   }
-  const { 结局, 交涉 } = 逐轮.at(-1) ?? {};
-  return { 存档: current, 逐轮, 耗时秒, 停止原因, ...(结局 && { 结局 }), ...(交涉 && { 交涉 }) };
+  const { 结局, 交涉, 技艺成长 } = 逐轮.at(-1) ?? {};
+  return { 存档: current, 逐轮, 耗时秒, 停止原因, ...(技艺成长 && { 技艺成长 }), ...(结局 && { 结局 }), ...(交涉 && { 交涉 }) };
 }

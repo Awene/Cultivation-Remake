@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { 创建样本 } from '../character/profile/model.mjs'
+import { 个人战后收获 } from '../combat/experience.mjs'
 import { 连续战斗 } from '../combat/session.mjs'
 import { 读数 } from '../combat/rules.mjs'
 import { 建立功法索引 } from '../combat/arts.mjs'
@@ -609,6 +610,8 @@ export function createVerticalSliceEngine() {
         roundTexts.push(`--- 第 ${idx + 1} 秒 ---\n${lines.join('\n')}\n轮末：${endSummary}`)
       }
 
+      const {所得:实践所得,文本:战后明细}=个人战后收获(res,'沈青舟')
+      if (战后明细) roundTexts[roundTexts.length-1] += '\n'+战后明细
       autoCombatMvuRefs = []
       for (const [owner, set] of usedByOwner.entries()) {
         for (const key of set) autoCombatMvuRefs.push({ owner, key })
@@ -631,6 +634,7 @@ export function createVerticalSliceEngine() {
         stopReason: res.停止原因,
         ended: Boolean(res.结局),
         ending: res.结局 || null,
+        ...(实践所得.length && {技艺成长:实践所得}),
         postStatus: { 沈青舟: shenPost, 厉无常: enemyPost },
         roundReports: roundTexts,
         autoTrackedGearAndArtsByOwner: Object.fromEntries([...usedByOwner.entries()].map(([k, v]) => [k, [...v]])),

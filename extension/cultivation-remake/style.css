@@ -127,6 +127,85 @@
 }
 .remake-time-panel strong { color: #e8cc96; }
 .remake-time-panel small { color: #c5d5cd; }
+.remake-reincarnation {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin:22px auto 10px;
+  padding:26px 18px 20px;
+  border:1px solid #9b8963;
+  border-radius:6px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#40514b80,transparent 67%),
+    linear-gradient(175deg,#162624,#101a1d 66%,#182422);
+  color:#ece3ce;
+  text-align:center;
+  text-shadow:none;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+.remake-reincarnation::before {
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:1px solid #cdb48338;
+  pointer-events:none;
+}
+.remake-cycle-mark {
+  width:29px;
+  height:29px;
+  margin:auto;
+  border:1px solid #d2b77f;
+  border-radius:50%;
+  box-shadow:inset 4px -1px 0 #dbc493,0 0 0 5px #d3bd8c10,0 0 26px #d3bd8c42;
+}
+.remake-cycle-title {
+  margin-top:10px;
+  color:#efcf90;
+  font:500 29px/1.5 "Source Han Serif SC","Songti SC","SimSun",serif;
+  letter-spacing:.36em;
+  text-indent:.36em;
+}
+.remake-cycle-ending {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  color:#ded0b2;
+  font-size:13px;
+  letter-spacing:.24em;
+  text-indent:.24em;
+}
+.remake-cycle-ending::before,.remake-cycle-ending::after {
+  content:"";
+  width:min(16%,90px);
+  height:1px;
+  background:linear-gradient(90deg,transparent,#c2a875);
+}
+.remake-cycle-ending::after { transform:scaleX(-1); }
+.remake-cycle-life { margin-top:16px; font-size:15px; text-wrap:balance; }
+.remake-cycle-place { display:flex; justify-content:center; flex-wrap:wrap; gap:0 1em; margin-top:3px; color:#b4c8c1; font-size:13px; }
+.remake-cycle-note { margin-top:16px; color:#a9b4ac; font-size:12px; letter-spacing:.12em; }
+.remake-rumor { border-inline-start-color:#90bdb7; border-radius:4px; }
+.remake-rumor summary { color:#b0ddd4; cursor:pointer; font-weight:600; }
+.remake-rumor div { margin-block:.45em; }
+.remake-cutaways { border-inline-start-color:#aca4d1; border-radius:4px; }
+.remake-cutaways summary { color:#d6ccef; cursor:pointer; font-weight:600; }
+.remake-cutaways section { margin-top:.65em; padding-top:.5em; border-top:1px solid #ffffff26; }
+.remake-cutaways section div { margin-block:.35em; white-space:pre-wrap; }
+
+.remake-character { --ink:#b4c2be; border-color:var(--ink); border-radius:4px; }
+.remake-character[data-grade="重要人物"] { --ink:#92d4bf; }
+.remake-character[data-grade="核心人物"] { --ink:#f1c37c; }
+.remake-character summary, .remake-roster summary { cursor:pointer; color:var(--ink,#e3be76); font-weight:600; }
+.remake-character summary strong { margin-inline-start:1em; font-size:.86em; color:inherit; }
+.remake-character div { display:grid; grid-template-columns:5em 1fr; margin-block:.48em; }
+.remake-character b { color:var(--ink); font-weight:500; }
+.remake-character details { border-block-start:1px solid #ffffff26; padding-top:.45em; font-size:.93em; }
+.remake-roster[open] { flex:1 0 100%; min-width:0; padding:6px 0; border-block:1px solid #bea47455; }
+.remake-roster select { max-width:100%; width:auto; flex:1 1 13em; }
+.remake-roster-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.remake-roster small { font-size:12px; color:#cdc6b6; }
 
 .remake-battle-panel {
   margin: 10px 0;
@@ -161,3 +240,20 @@
 .remake-items button{border:1px solid #94805d99;color:inherit;background:transparent;border-radius:6px;padding:.4em .8em;cursor:pointer}
 .remake-items button:hover{background:#94805d33}
 .remake-items small{opacity:.8}
+.cr-loot{--loot-edge:#a790624d;line-height:1.5}
+.cr-loot header,.cr-loot summary,.cr-loot-row,.cr-loot-row label,.cr-loot-qty{display:flex;align-items:center;gap:.7em}
+.cr-loot header{justify-content:space-between;flex-wrap:wrap;margin-bottom:.7em}
+.cr-loot details{border-top:1px solid var(--loot-edge)}
+.cr-loot summary{padding:.6em 0;list-style:none}
+.cr-loot summary::before{content:'›';font-size:1.2em;line-height:1}
+.cr-loot details[open]>summary::before{transform:rotate(90deg)}
+.cr-loot summary small{margin-left:auto;font-weight:400}
+.cr-loot-row{padding:.45em .5em;border-radius:6px;overflow-wrap:anywhere;flex-wrap:wrap}
+.cr-loot-row:has(input:checked){background:#a98c4821}
+.cr-loot-row label{cursor:pointer;flex:1;min-width:min(10em,100%);margin:0}
+.cr-loot-row label small{display:block}
+.cr-loot-row input[type=checkbox]{width:1.1em;height:1.1em;flex:none;accent-color:#95753e}
+.cr-loot-row input[type=number]{width:6.2em;color:inherit;font:inherit;background:transparent;border:1px solid #a7906280;border-radius:5px;padding:.25em;text-align:right}
+.cr-loot-qty{font-size:.9em;white-space:nowrap}
+.cr-loot-row:has(input:disabled){opacity:.6}
+.cr-loot footer{border-top:1px solid var(--loot-edge);padding-top:.7em}

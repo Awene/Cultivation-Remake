@@ -4,6 +4,8 @@
 // 2. 所有旧章与完结事件沉入本地索引库，零模型成本本地预捞 + DeepSeek 工具按需深查；
 // 3. 每条事件显式标注 knownBy，严守防全知边界。
 
+import { milestonesFor } from './milestones.mjs'
+
 export function estimateTokens(text) {
   if (!text) return 0
   const han = (text.match(/[\u4e00-\u9fa5]/g) || []).length
@@ -48,14 +50,15 @@ function typePriorityScore(ev) {
 
 export class MemoryEngine {
   constructor(archive) {
-    this.archive = archive
+    this.archive = {volumes:[],chapters:[],events:[],...archive}
     this.volumeById = new Map((archive.volumes || []).map(v => [v.id, v]))
     this.chapterById = new Map((archive.chapters || []).map(c => [c.id, c]))
     this.eventById = new Map((archive.events || []).map(e => [e.id, e]))
     this.floorMap = new Map(Object.entries(archive.floors || {}).map(([k, v]) => [Number(k), v]))
-    this._eventHaystacks = (archive.events || []).map(ev => ({
+    this._eventHaystacks = (archive.events || []).filter(ev=>ev.status!=='corrected' &&
+      !(ev.floor>archive.currentFloor)).map(ev => ({
       ev,
-      hay: `${ev.summary || ''} ${(ev.keywords || []).join(' ')} ${ev.nodeName || ''} ${ev.type || ''}`
+      hay: `${ev.summary || ''} ${(ev.keywords || []).join(' ')} ${ev.nodeName || ''} ${ev.type || ''} ${ev.note || ''}`
     }))
   }
 
@@ -79,13 +82,15 @@ export class MemoryEngine {
 
   // 获取常驻金字塔（稳定前缀，利于 KV Cache 命中）
   buildStablePyramidText({ maxVolumes = 15, maxActiveChapters = 15 } = {}) {
-    const vols = (this.archive.volumes || []).slice(-maxVolumes)
+    const past = this.archive.past
+    const vols = (this.archive.volumes || []).slice(past?.through ?? 0).slice(-maxVolumes)
     const activeVolId = this.archive.activeVolumeId || vols.at(-1)?.id
     const activeChapters = (this.archive.chapters || [])
       .filter(c => c.volumeId === activeVolId)
       .slice(-maxActiveChapters)
 
     const lines = ['## 一、编年卷纲（稳定前情总览 · 仅记主脉）']
+    if (past && vols.length<maxVolumes) lines.push(`- [前尘总纲 · 第1至${past.through}卷] ${past.summary}`)
     for (const v of vols) {
       lines.push(`- [第${v.index}卷 · ${v.title}｜${v.floorRange[0]}~${v.floorRange[1]}楼｜${v.era}｜${v.timeSpan}] ${v.summary}`)
     }
@@ -118,6 +123,9 @@ export class MemoryEngine {
       if (hitNpc) {
         score += ev.status === 'active' ? 110 : (ev.importance === '高' ? 60 : 25)
         reasons.push('在场人物关联')
+      } else if ((ev.knownBy || []).some(id=>id!=='player' && presentSet.has(id))) {
+        score += ev.status==='active' ? 45 : 15
+        reasons.push('在场人物知情')
       }
 
       if (ev.nodeId && ev.nodeId === currentNodeId) {
@@ -136,7 +144,7 @@ export class MemoryEngine {
       if (tStats.length) {
         let wHit = 0
         for (const ts of tStats) {
-          if (ts.isSpecific && hay.includes(ts.term)) wHit += ts.weight
+          if ((ts.isSpecific || (this._eventHaystacks.length<=8 && ts.term.length>=2)) && hay.includes(ts.term)) wHit += ts.weight
         }
         if (wHit > 0) {
           score += Math.min(110, wHit * 18) + (ev.status === 'active' ? 20 : 0) + typePriorityScore(ev) * 0.5
@@ -177,7 +185,8 @@ export class MemoryEngine {
 
     const due = ev.dueTime ? `｜期限:${ev.dueTime}` : ''
     const hasRaw = this.floorMap.has(ev.floor) ? '｜可调 get_floor_excerpt 回查原文' : ''
-    return `- [${ev.id}｜${ev.floor}楼｜${ev.era}｜${ev.nodeName}｜${ev.type}｜状态:${statusLabel}${due}${hasRaw}] ${ev.summary}${visibilityNote}`
+    const who=(ev.knownBy || []).join('、') || '无'
+    return `- [${ev.id}｜${ev.floor}楼｜${ev.era || ''}｜${ev.nodeName || ''}｜${ev.type}｜状态:${statusLabel}${due}${hasRaw}｜knownBy:${who}] ${ev.summary}${ev.note?'（'+ev.note+'）':''}${visibilityNote}`
   }
 
   // 组装单轮给 DeepSeek 规划 Agent 的记忆块（固定封顶）
@@ -186,6 +195,7 @@ export class MemoryEngine {
     currentDomainId,
     presentNpcIds = [],
     presentNpcNamesById = {},
+    presentNpcGradesById = {},
     playerInput = '',
     recentTurns = [],
     eventLimit = 8
@@ -193,11 +203,14 @@ export class MemoryEngine {
     const pyramid = this.buildStablePyramidText()
     const milestonesLines = []
     for (const npcId of presentNpcIds) {
-      const ms = this.archive.npcMilestones?.[npcId]
+      // 旧版基准数据只有 label，限离线规划示例使用。正式档案须验证等级与事件来源。
+      const ms = presentNpcGradesById[npcId]
+        ? milestonesFor(this,npcId,presentNpcGradesById[npcId])
+        : this.archive.npcMilestones?.[npcId]?.filter(m=>m.label && !m.eventIds)
       if (ms?.length) {
         const name = presentNpcNamesById[npcId] || npcId
         milestonesLines.push(`### 在场熟人里程碑 · ${name}（永久精选 ${ms.length} 条，其余历史沉淀在冷库）`)
-        for (const m of ms) milestonesLines.push(`- [${m.floor}楼 · ${m.label}] ${m.text}`)
+        for (const m of ms) milestonesLines.push(`- [${m.floor}楼 · ${m.label || '共同经历'}] ${m.text}`)
       }
     }
 
@@ -301,6 +314,8 @@ export class MemoryEngine {
         participants: ev.participants,
         knownBy: ev.knownBy,
         summary: ev.summary,
+        ...(ev.note && {note:ev.note}),
+        ...(ev.quote && {quote:ev.quote}),
         hasRawExcerpt: this.floorMap.has(ev.floor)
       }))
     }
@@ -312,8 +327,8 @@ export class MemoryEngine {
     const out = []
     for (const ch of this.archive.chapters || []) {
       const vol = this.volumeById.get(ch.volumeId)
-      if (volumeIndex && vol?.index !== volumeIndex) continue
-      if (era && vol?.era !== era) continue
+      if (volumeIndex && (vol?.index ?? ch.volumeIndex) !== volumeIndex) continue
+      if (era && (ch.era ?? vol?.era) !== era) continue
       let score = 1
       if (terms.length) {
         const hay = `${ch.title} ${ch.summary} ${(ch.keywords || []).join(' ')}`
@@ -328,7 +343,7 @@ export class MemoryEngine {
       totalMatched: out.length,
       items: out.slice(0, Math.min(10, limit)).map(({ ch, vol }) => ({
         id: ch.id,
-        volume: vol ? `第${vol.index}卷·${vol.title}` : ch.volumeId,
+        volume: vol ? `第${vol.index}卷·${vol.title}` : ch.volumeIndex ? `第${ch.volumeIndex}卷·未封卷` : ch.volumeId,
         floorRange: ch.floorRange,
         title: ch.title,
         summary: ch.summary
@@ -367,13 +382,13 @@ export const MEMORY_TOOL_DEFS = [
     type: 'function',
     function: {
       name: 'search_chapters',
-      description: '检索已沉入冷库的历史章节纪要（第 1~11 卷共 150+ 旧章），用于还原某段旧经历的大致经过。',
+      description: '检索当前分支已总结的章节，含旧卷。纪要只供定位经历，不代表人物知情。',
       parameters: {
         type: 'object',
         properties: {
           query: { type: 'string', description: '关键词' },
           era: { type: 'string', description: '可选：境界阶段，如 炼气 / 筑基 / 金丹' },
-          volumeIndex: { type: 'integer', description: '可选：指定卷号 1~12' }
+          volumeIndex: { type: 'integer', minimum: 1, description: '可选：指定卷号' }
         },
         additionalProperties: false
       }

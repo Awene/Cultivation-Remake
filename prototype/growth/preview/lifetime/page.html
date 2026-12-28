@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寿元与技艺试算 · 本格修仙</title>
+<style>/* STYLES */</style>
+<body><main>
+<header><div><small>本格修仙　／　成长校准</small><h1>寿元与技艺</h1></div>
+<p>从十六岁入道，算到寿尽或化神后期修满<br>离线推演 · 不写入人物存档</p></header>
+<nav id="examples" aria-label="对照方案"></nav>
+<div class="layout">
+<section id="controls">
+  <h2>如何分配一生</h2>
+  <div class="pair"><label>灵根<select id="root"></select></label><label>灵气环境<select id="air"><option>供需相等</option><option>凡界</option></select></label></div>
+  <label>打坐占比 <output id="sitValue"></output><input id="sit" type="range" min="10" max="80" step="5"></label>
+  <label>习艺占比 <output id="shareValue"></output><input id="share" type="range" min="0" max="20" step="1"></label>
+  <label>十二门技艺的练习时间<select id="split"></select></label>
+  <p id="weights"></p>
+  <label>每个大境界新得凡品书 <output id="booksValue"></output><input id="books" type="range" min="0" max="12"></label>
+  <label>从零专精一门需标准打坐年数的 <output id="costValue"></output><input id="cost" type="range" min="3" max="20"></label>
+  <p>标准年数取当前小境界的修炼标尺。练习越久，单位时间所得越少。其他时间含历练、谋生、交往和突破准备。</p>
+</section>
+<div id="results" aria-live="polite">
+  <article>
+    <small>入道后，恰有一至两门专精的时间占比</small>
+    <div class="headline"><strong id="rate"></strong><span id="end"></span></div>
+    <div id="bar"></div><div id="legend"></div>
+  </article>
+  <section><h2>寿元开支</h2><div id="budget"></div><p id="budgetNote"></p></section>
+  <section><h2>单独闭关，从零到专精</h2>
+    <table><thead><tr><th>境界</th><th>用时</th><th>首日所得</th><th>专精所需</th></tr></thead><tbody id="price"></tbody></table>
+    <p>假定闭关期间只练一门，不打坐、不读书。功底越深，每日进益越少。下表另按实际分配推演。</p>
+  </section>
+</div></div>
+<section class="ledger">
+  <h2>逐期账本</h2>
+  <p>熟练度随突破保留，专精以当期技艺基数的 40% 为准。表中为每期结束时的读数，顶端占比按实际停留时间加权。</p>
+  <div class="scroll"><table><thead><tr><th>阶段</th><th>年龄 / 寿限</th><th>历年</th><th>打坐年</th><th>习艺年</th><th>其他年</th><th>主修</th><th>次修</th><th>专精数</th></tr></thead><tbody id="ledger"></tbody></table></div>
+</section>
+<footer>悟性、气感均为 10，使用标准契合心法。每入一境，先从习艺预算扣掉读书时间，新书轮流给前两门。假设修满便突破，忽略关卡失败、额外丹药、战斗和师承收益。寿限逐期检查，只有进入下一期才增寿。<a href="技艺成长试算.html">查看各途径收益</a></footer>
+</main><!-- MODULES --><script type="module">/* ENTRY */</script></body></html>

@@ -1,4 +1,5 @@
 import { 战斗词池 } from '../consumables/catalog.mjs';
+import { 校验叙述, 延时表 } from '../consumables/story.mjs';
 import { 校验修炼丹药 } from '../consumables/pills.mjs';
 import { 大境界 } from '../balance/prices.mjs';
 import { 技艺基数, 技艺换算, 境界分 } from '../growth/scales.mjs';
@@ -26,12 +27,16 @@ export function 是突破丹药(item) {
 export function 战斗单效(item) {
   if (item?.类型 !== '消耗品' || !item.效果) return;
   const e = item.效果;
+  if (e.施加状态?.名称==='叙述') return;
   if (e.施加状态 || e.直接伤害 != null || e.获得护盾 != null || e.获得蓄力 != null
       || 立即.some(k => typeof e[k] === 'number') || item.副作用
       || (e.驱散 && Object.keys(e).length === 1 && item.大境界)) return e;
 }
 
 export function 校验单效(item) {
+  const ref=item.效果?.施加状态;
+  if (ref?.名称==='叙述') return 校验叙述(item);
+  if (item.形式==='蛊虫'&&!['中毒','蚀灵','禁疗'].includes(ref?.名称)) throw Error('蛊虫主效无效');
   if (item.效果 && ['增加修为','降低天谴','洗髓'].some(k=>Object.hasOwn(item.效果,k))) return 校验修炼丹药(item);
   if (item.效果 && ['减少丹毒','降低丹毒','排毒','丹毒','排毒效率'].some(k=>Object.hasOwn(item.效果,k))) throw Error('丹药不能直接排除丹毒');
   if (突破主效(item.效果)) {
@@ -62,7 +67,9 @@ export function 校验单效(item) {
       if (Object.keys(v).length !== 4 || !参数名.has(v.参数) || typeof v.数值 !== 'string'
         || !/^[+-]\d+(?:\.\d+)?%$/.test(v.数值) || v.数值[0] !== 参数名.get(v.参数) || v.层数 !== 1)
         throw new Error('无效的物品强化');
-    } else if (!状态名.has(v.名称) || Object.keys(v).length !== 2) throw new Error('未收录的物品状态');
+    } else if (!状态名.has(v.名称) || Object.keys(v).length !== 2 &&
+        !(v.名称==='中毒' && Object.keys(v).length===3 && Object.values(延时表).includes(v.延时)))
+      throw new Error('未收录的物品状态或无效延时');
   } else if (key === '驱散') {
     if (!模式.some(x => x.驱散 && x.驱散.等级 === v?.等级 && x.驱散.状态 === v.状态
         && (x.驱散.层数 === '全部' ? v.层数 === '全部' : 正数(v.层数)))) throw new Error('无效的物品驱散');

@@ -1,6 +1,7 @@
 // 纯数值试算。调用方提供已核实可用的辅助、实际熟练度和有序素材，不修改存档。
 import { 大境界, 品质系数, 预算 } from '../balance/prices.mjs';
 import { 拟名 } from './names.mjs';
+import { 技艺成长 } from '../growth/proficiency.mjs';
 import { 技艺换算 } from '../growth/scales.mjs';
 import { 物品定义, 工具技艺, 生产词条池, 生产词条预算, 生产词条表 } from '../combat/items.mjs';
 import { 匹配生产特长 } from '../combat/companions.mjs';
@@ -143,7 +144,7 @@ export function 分析生产({人物L,熟练度,技艺,辅助,素材}) {
   // 只调整判定分，材料预算仍使用未经放大的原始共鸣。
   const 共鸣加分 = 8*(共鸣-1)*(共鸣>=1?1+相生:1-镇冲);
   const 基础难度 = 5*L + 杂质难度 - 共鸣加分;
-  return {材料,L,Q,助力,能力,共鸣,基础难度,杂质难度,共鸣加分};
+  return {人物L,熟练度,材料,L,Q,助力,能力,共鸣,基础难度,杂质难度,共鸣加分};
 }
 
 // 配方已锁定成品，以成品品质计算复刻门槛，沿用成品预算。
@@ -183,13 +184,12 @@ export function 研发判定(分析) {
     效果预算:预算({境界,品质,额外百分比}).总额,复刻:配方判定(分析,品质)};
 }
 
-// 只做工序试算。数量指目标成品数，含研发首件。由调用方核实配方是否首次登记。
-// 基础炉量由配方或产物类型给出，基础技艺按每件成功成品计，整批汇总后取整。
-export function 生产计划(分析,{数量,基础炉量,每炉分钟,每件技艺,配方品质,首次登记=false}) {
-  for (const [k,v] of Object.entries({数量,基础炉量,每炉分钟,每件技艺})) {
-    if (!Number.isSafeInteger(v) || v<(k==='每件技艺'?0:1)) throw Error(k+'无效');
+// 先排炉次，不提前发放任何技艺。数量含研发首件。
+export function 工序计划(分析,{数量,基础炉量,每炉分钟,配方品质}) {
+  for (const [k,v] of Object.entries({数量,基础炉量,每炉分钟})) {
+    if (!Number.isSafeInteger(v) || v<1) throw Error(k+'无效');
   }
-  const {增产,熟练,传承}=分析.助力.效果;
+  const {增产}=分析.助力.效果;
   const 研发=配方品质===undefined ? 研发判定(分析) : null;
   const 复刻=研发 ? 研发.复刻 : 配方判定(分析,配方品质);
   const 首件=Number(研发?.成功===true);
@@ -199,9 +199,47 @@ export function 生产计划(分析,{数量,基础炉量,每炉分钟,每件技�
   const 总炉数=Number(!!研发)+复刻炉数;
   const 单炉分钟=每炉分钟;
   const 成品数=首件+复刻数量;
-  const 首创加成=首件 && 首次登记 ? 传承 : 0;
-  const 技艺收益=整分(每件技艺*(成品数*(1+熟练)+首创加成));
   const 总分钟=总炉数*单炉分钟;
-  if (![单炉容量,总分钟,技艺收益].every(Number.isSafeInteger)) throw Error('生产计划数值越界');
-  return {研发,复刻,单炉容量,复刻炉数,总炉数,单炉分钟,总分钟,成品数,技艺收益};
+  if (![单炉容量,总分钟].every(Number.isSafeInteger)) throw Error('生产计划数值越界');
+  return {研发,复刻,单炉容量,复刻炉数,总炉数,单炉分钟,总分钟,成品数};
+}
+
+// 成品逐件递减。首件实践和首次研发取同一开炉前的永久值，余量连续结转。
+export function 生产成长(分析,{成品数,首次研发=false,余量=0,来源L=分析.L}){
+  if(!Number.isSafeInteger(成品数)||成品数<0||成品数>1_000_000) throw Error('成品数无效');
+  const {人物L,熟练度:原值,助力:{效果:{熟练,传承}}}=分析;
+  if(来源L>分析.L) throw Error('技艺来源不能超过主材境界');
+  const 首创=成品数>0&&首次研发;
+  let 新值=原值,研发所得=0,首件效率;
+  for(let i=0;i<成品数;i++){
+    const 前值=新值;
+    const g=技艺成长({途径:'生产实践',人物L,来源L,原值:前值,余量,倍率:1+熟练});
+    if(i===0) 首件效率=g.效率;
+    新值=g.新值;
+    余量=g.余量;
+    if(i===0&&首创){
+      const r=技艺成长({途径:'首次研发',人物L,来源L,原值:前值,余量,倍率:1+传承});
+      研发所得=r.实得;
+      新值+=研发所得;
+      if(!Number.isSafeInteger(新值)) throw Error('技艺数值越界');
+      余量=r.余量;
+    }
+  }
+  const 实得=新值-原值;
+  return {原值,新值,实得,余量,来源L,首件效率,计件:成品数,实践所得:实得-研发所得,研发所得,首次研发:首创};
+}
+
+// 离线试算假设本次工序全部完成。正式工具按中断时已交付的件数调用生产成长。
+export function 生产计划(分析,参数){
+  const plan=工序计划(分析,参数);
+  const 成长=生产成长(分析,{成品数:plan.成品数,首次研发:!!plan.研发?.成功&&参数.首次研发===true,余量:参数.余量});
+  return {...plan,成长,技艺收益:成长.实得};
+}
+
+export function 生产成长说明(g){
+  const 分项='生产实践 +'+g.实践所得+(g.首次研发?'，首次研发 +'+g.研发所得:'');
+  const 小数=g.余量>0?'，余量 '+(g.余量<.0001?g.余量.toExponential(2):Math.floor(g.余量*1e6)/1e6):'';
+  const 保留=g.首件效率*100;
+  const 来源=大境界[g.来源L]+'成品，首件递减后保留 '+(保留<.01?'<0.01':Number(保留.toFixed(2)))+'%';
+  return 来源+'。'+分项+'。熟练度 '+g.原值+' → '+g.新值+小数;
 }

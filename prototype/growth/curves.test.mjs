@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { 大境界 } from '../balance/prices.mjs';
 import { 境界分 } from '../combat/rules.mjs';
-import { 先天总点, 先天单项上限, 先天分配合规, 五维, 突破五维, 技艺读数, 参悟试算, 修炼倍率, 属性修正, 分解修正, 神识命中率 } from './curves.mjs';
+import { 先天总点, 先天单项上限, 先天分配合规, 五维, 突破五维, 技艺读数, 参悟试算, 读完收益, 修炼倍率, 属性修正, 分解修正, 神识命中率 } from './curves.mjs';
 
 const start = Object.freeze({ 悟性: 8, 根骨: 4, 气感: 9, 机敏: 5, 神魂: 8 });
 const points = { 根骨: 2, 悟性: 2, 气感: 1 };
@@ -25,16 +25,18 @@ test('先天总点和单项限制分别生效，后天可越过单项上限', ()
   }
 });
 
-test('悟性每点都提高常规门槛的参悟成功率和同一本书的所得比例', () => {
-  assert.deepEqual(参悟试算(10, 10000, 10), { 成功率: 0.5, 获取比例: 0.75, 成功所得: 7500 });
+test('参悟直接比较分数，悟性小数不进位，读完收益逐点增长', () => {
+  assert.deepEqual(参悟试算(9, 15, 15), { 悟性修正: -0.2, 研读分: 14.8, 门槛: 15, 还差: 0.2, 达标: false });
+  assert.equal(参悟试算(10, 15, 15).达标, true);
+  assert.equal(参悟试算(1, 2, 0).研读分, 0.2);
+  assert.equal(参悟试算(0, 0, -4).达标, true);
+  assert.deepEqual(读完收益(10, 10000), { 获取比例: 0.75, 所得: 7500 });
   for (let x = 1; x <= 45; x++) {
-    const a = 参悟试算(x - 1, 10000, 10), b = 参悟试算(x, 10000, 10);
-    assert.ok(Math.abs(b.成功率 - a.成功率 - 0.01) < 1e-12);
-    assert.ok(a.成功所得 < b.成功所得 && b.成功所得 <= 10000);
+    const a = 读完收益(x - 1, 10000), b = 读完收益(x, 10000);
+    assert.ok(a.所得 < b.所得 && b.所得 <= 10000);
   }
-  assert.equal(参悟试算(10, 100, 22).成功率, 0);
-  assert.equal(参悟试算(10, 100, -1).成功率, 1);
   assert.throws(() => 参悟试算(10, -1, 10), RangeError);
+  assert.throws(() => 读完收益(10, -1), RangeError);
 });
 
 test('气感影响打坐，根骨影响单位进度排毒量', () => {
@@ -96,8 +98,8 @@ test('加点总数、单项和目标境界均校验', () => {
 });
 
 test('每本秘籍的所得单独取整，原本的小数熟练度放大后维持判定和威力', () => {
-  assert.equal(参悟试算(20, 10000, 10).成功所得, 8333);
-  assert.throws(() => 参悟试算(20, 1.5, 10), RangeError);
+  assert.equal(读完收益(20, 10000).所得, 8333);
+  assert.throws(() => 读完收益(20, 1.5), RangeError);
   assert.throws(() => 技艺读数({ 大境界: '凡人' }, 0.15), RangeError);
   for (const [大, t] of [['凡人', 0.15], ['炼气', 10], ['筑基', 100.4], ['金丹', 634]]) {
     const v = 技艺读数({ 大境界: 大 }, Math.round(t * 100));

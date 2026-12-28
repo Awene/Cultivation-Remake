@@ -3,6 +3,7 @@ import { 工具, 检查, 同行, 操作, 获得 } from './tools.mjs';
 import { 装备类型, 物品定义, 读取装备, 读取物品 } from '../combat/items.mjs';
 import { 估值 } from '../economy/value.mjs';
 import { 筑基丹ID } from '../consumables/foundation.mjs';
+import { 搜刮遗留 } from './loot.mjs';
 
 const step={type:'integer',minimum:1},quantity={...step,maximum:9999};
 const 数组=(properties,required=[])=>({type:'array',minItems:1,maxItems:12,items:{
@@ -18,6 +19,7 @@ export const 资产工具集=[
     step,reason:文字,currency:{type:'integer',minimum:-Number.MAX_SAFE_INTEGER},npcName:文字,
     items:数组({action:选项(['获得','失去']),ref:文字,kind,id:文字,quantity},['action'])
   },['step','reason']),
+  工具('collect_loot','玩家发来【搜刮 …】标记且现场允许取走时使用一次。只填 step，程序从本次玩家输入核对战后清单、原主与数量。不可另外生成或转账。',{step},['step']),
 ];
 export const 资产行动=资产工具集.map(t=>t.function.name);
 const 同定义=(a,b)=>{
@@ -133,9 +135,10 @@ function 交割(save,p,a,npcName,panels,在场){
   return r;
 }
 
-export function 执行资产(input,who,name,args,{panels,在场,前缀}){
+export function 执行资产(input,who,name,args,{panels,在场,前缀,玩家输入}){
   const schema=资产工具集.find(t=>t.function.name===name).function.parameters;
   检查(args,schema,name);
+  if(name==='collect_loot') return 搜刮遗留(input,who,panels,玩家输入);
   const save=structuredClone(input),p=save.人物[who];
   if(input.战况) throw Error('战斗中不能操作场外资产');
   const out={save,elapsedSeconds:0,变化:{}};

@@ -1,6 +1,7 @@
 // 触发与操作由程序配对。名称和关键词用于检索，不接收外部强度。
 import { 价目 } from '../balance/prices.mjs';
 import { 修炼词条 } from './practice.mjs';
+import { 场景词条 } from '../noncombat/scenes.mjs';
 import { 穿戴部位 } from '../combat/items.mjs';
 import { 自身联动, 灵根词 } from '../combat/triggers.mjs';
 import { 负面表 } from './drawbacks.mjs';
@@ -19,7 +20,8 @@ export function 适用装备(t, 类型, 能进攻 = 类型 === '武器') {
 const 参数 = new Map(价目.map(x => [x.编号, x]));
 
 function 常驻(编号, 名称, 倾向, 类型 = 类型表, 别名 = []) {
-  const { 名称: 字段, 单位 } = 参数.get(编号);
+  const { 名称: 参数名, 单位 } = 参数.get(编号);
+  const 字段 = 编号 === 'P51' ? 名称 : 参数名;
   return { 编号, 名称, 倾向, 类型, 别名, 触发: '常驻', 操作: 名称, 可附条件: 编号 === 'P01',
     写入(item, n) {
       const 数值 = 单位[0] + n + (单位.endsWith('%') ? '%' : '');
@@ -96,6 +98,7 @@ export const 模板 = [
   ...修炼词条.map(t=>({
     ...常驻(t.编号,t.名称,'辅助',t.部位,t.别名), 修炼:true
   })),
+  ...场景词条.map(k=>({...常驻('P51',k,'辅助'),专用:true})),
   常驻('P20', '干扰判定', '控制'),
   常驻('P21', '俘获判定', '控制'),
   常驻('P07', '遁速', '辅助'),

@@ -269,6 +269,7 @@ export function 突破结算(input,name,args) {
     p.寿元.寿命+=preview.成功增寿
     p.资源池.气血损失=0
     p.资源池.灵气损失=0
+    delete p.资源池.恢复余量
   }
   const 突破={原境界:preview.当前境界,目标境界:preview.目标境界,当前境界:境界名称(r),
     ...(preview.凡界反噬 ? {凡界反噬:preview.凡界反噬} : preview.引气入体 ? {引气入体:true,灵根:preview.灵根} : {修正:preview.修正,强度,难度,差额,还差}),

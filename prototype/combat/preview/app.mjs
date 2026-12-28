@@ -55,7 +55,7 @@ function controls(){
   $('listFoot').innerHTML=`<button id="observer" ${running?'disabled':''}>${I('eye')}${game.config.玩家名?'玩家 · '+esc(game.config.玩家名):'旁观模式'}${I('down')}</button>
     <button id="end" ${running||!last()||frame().结局||!index?'disabled':''}>结束战斗</button>`;
   $('observer').onclick=()=>$('settings').click();
-  $('end').onclick=()=>dialog('结束战斗','<p>双方同意停战，或由剧情中断战斗。当前伤势与消耗保留，不再推进时间。</p>','双方停战',()=>advance(false,'停战'),'<button type="button" id="interrupt" class="danger">剧情中断</button>');
+  $('end').onclick=()=>dialog('结束战斗','<p>双方同意停战，或由剧情中断战斗。当前伤势与消耗保留，结算此前的技艺实践，不再推进时间。</p>','双方停战',()=>advance(false,'停战'),'<button type="button" id="interrupt" class="danger">剧情中断</button>');
   const data=frame().结局;
   const ask=frame().待回应;
   let text='';

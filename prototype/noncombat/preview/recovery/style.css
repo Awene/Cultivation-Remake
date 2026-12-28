@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#1b433b;--muted:#516c62;--line:#d6ded2;--paper:#fffef9;--jade:#146053}
+body{background:#f3f2eb;color:var(--ink);margin:0;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:930px;margin:auto;padding:32px 24px}
+header,nav,.row,.quick,form,label,#actions button{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.row,label,#actions button{justify-content:space-between}
+h1,h2{font-family:Georgia,"Songti SC",STSong,serif;letter-spacing:.06em;line-height:1.3;margin:0}
+h1{font-size:clamp(26px,5vw,36px);margin-top:5px}h2{font-size:20px}
+small,footer,.note{color:var(--muted);font:normal 14px/1.55 system-ui,sans-serif;letter-spacing:0}
+nav{margin-top:22px}#hint{margin:10px 0 18px}
+button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid #bdcec4;border-radius:8px;padding:7px 13px;min-width:0}
+button{cursor:pointer}button:hover:not(:disabled){background:#e7f0e9}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],form button{background:var(--jade);border-color:var(--jade);color:white}
+button[aria-pressed=true]:hover:not(:disabled),form button:hover:not(:disabled){background:#0c4a3e}
+section{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:20px;margin-bottom:14px}
+.meters,.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.meters{gap:32px;padding:18px 0}.meters label{font-size:17px}.meters b{font-weight:600}
+progress{display:block;width:100%;border:0;height:12px;border-radius:9px;background:#eeeee8;margin:7px 0;overflow:hidden;--fill:#ae5141}
+#mp{--fill:#28807c}progress::-webkit-progress-bar{background:#eeeee8}progress::-webkit-progress-value{background:var(--fill)}progress::-moz-progress-bar{background:var(--fill)}
+#health .row:last-child{padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.quick,form,#actions{margin-top:14px}.quick button,input{flex:1;white-space:nowrap}input{width:90px}
+#actions{display:grid;gap:7px}#actions button{width:100%}.note{margin-bottom:0}
+#message{color:#a33722;margin:8px 0 0}#message:empty{display:none}
+ol{padding:0;list-style:none;margin:8px 0 0;max-height:230px;overflow:auto}
+li{border-top:1px solid var(--line);padding:9px 0}li:first-child{color:var(--jade);font-weight:600}
+@media(max-width:735px){main{padding:20px 14px}.columns,.meters{grid-template-columns:1fr;gap:0}.meters{gap:14px}section{padding:16px}.quick button{padding:7px}#clock{font-size:13px}#actions button{padding:8px}}

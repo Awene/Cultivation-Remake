@@ -42,13 +42,20 @@ export function 神识命中率(攻方神魂, 守方神魂) {
   return 成功 / (400 * 次数);
 }
 
-// 以秘籍境界、品质的假设换算结果试算。门槛表示扣除技艺综合判定分后仍需超过的难度。
-export function 参悟试算(悟性, 技艺值, 门槛) {
-  if (!非负整数(悟性) || !非负整数(技艺值) || !Number.isFinite(门槛))
+// 悟性每点贡献 0.2 分，保留小数直接比较，同分即可研读。
+export function 参悟试算(悟性, 综合分, 门槛) {
+  if (!非负整数(悟性) || !非负整数(综合分) || !Number.isSafeInteger(门槛))
     throw new RangeError('参悟参数无效');
+  const 悟性修正 = 属性修正(悟性);
+  const 研读分 = Math.round((综合分 + 悟性修正) * 10) / 10;
+  const 还差 = Math.max(0, Math.round((门槛 - 研读分) * 10) / 10);
+  return { 悟性修正, 研读分, 门槛, 还差, 达标: 研读分 >= 门槛 };
+}
+
+export function 读完收益(悟性, 技艺值) {
+  if (!非负整数(悟性) || !非负整数(技艺值)) throw new RangeError('参悟参数无效');
   const 获取比例 = (悟性 + 5) / (悟性 + 10);
-  const 成功率 = Math.min(1, Math.max(0, (20 - 门槛 + 属性修正(悟性)) / 20));
-  return { 获取比例, 成功率, 成功所得: Math.round(技艺值 * 获取比例) };
+  return { 获取比例, 所得: Math.round(技艺值 * 获取比例) };
 }
 
 // 成长试算、人物生平和战外服用共用上限。只限制本次药力，不削减已有属性。

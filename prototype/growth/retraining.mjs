@@ -76,6 +76,7 @@ function 检查配装(save,name) {
 }
 
 function 折算资源(p,原,新) {
+  delete p.资源池.恢复余量
   // 保留剩余比例。旧境界的绝对损失可能远高于炼气期上限。
   for (const k of ['气血','灵气']) {
     const max=新[k+'上限']

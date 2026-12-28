@@ -8,6 +8,8 @@
 //    - Layer 2 Agent 自我修复：幻觉人物名、无效节点 ID、不存在的旧事件 ID、越权改硬数值 → 返回精确错误路径与候选清单打回修正（最多 3 次）；
 //    - Layer 3 原子写回核对：按 (chatId, floor, swipe, textHash) 四元组锁死目标楼层，验证通过后一次性写回 MVU 与记忆库。
 
+import { stageMilestones } from '../memory/milestones.mjs'
+
 const ALLOWED_NPC_NARRATIVE_FIELDS = new Set(['外貌', '着装', '性格', '关系', '道侣'])
 const FORBIDDEN_NUMERIC_KEYWORDS = ['气血', '灵气', '灵石', '属性', '技艺', '装备', '功法', '寿元', '境界', '资源池', '战况', '持有']
 const ALLOWED_EVENT_TYPES = new Set(['约定', '借物', '恩情', '仇怨', '秘密', '身份揭示', '关系转折', '探索', '委托', '物品来历', '见闻', '重大战果'])
@@ -47,25 +49,39 @@ export function dedupePanelPlaceholders(text) {
 }
 
 // 从 Gemini 正文中解析 <character_profile id="npc_xxx">...</character_profile> 并返回去标签且面板去重后的干净正文
-export function parseInlineProfiles(rawProse) {
+export function parseInlineProfiles(rawProse, requests = null) {
   const text = String(rawProse || '')
   const profiles = []
-  const tagRe = /<character_profile\s+id=["']([^"']+)["']\s*>([\s\S]*?)<\/character_profile>/gi
-  const stripped = text.replace(tagRe, (_, id, inner) => {
-    const pick = (tag) => {
-      const m = inner.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i'))
-      return m ? m[1].trim() : ''
+  const tagRe = /<character_profile\b([^>]*)>([\s\S]*?)(<\/character_profile\s*>|$)/gi
+  const seen = new Set()
+  const duplicate = new Set()
+  const stripped = text.replace(tagRe, (_, attrs, inner, closed) => {
+    const ref = attrs.trim().match(/^id\s*=\s*(['"])([^'"]+)\1(?:\s+panelId\s*=\s*(['"])(\d+)\3)?$/i)
+    const who=ref?.[2].trim()
+    const matches=requests?.filter(x=>(x.characterId ?? x.id)===who && (!ref?.[4] || x.panelId===ref[4]))
+    if (!closed || !who || (requests && matches.length!==1) || /<character_profile\b/i.test(inner)) return ''
+    const req=matches?.[0]
+    const id=req?.id ?? who
+    if (seen.has(id)) { duplicate.add(id); return '' }
+    seen.add(id)
+    const profile = {id}
+    for (const [tag,key] of Object.entries({...inlineFields,...(req && gradeFields)})) {
+      if (req && !req.fields.includes(tag)) continue
+      const matches = [...inner.matchAll(new RegExp(`<${tag}>([^<>]*)<\\/${tag}>`, 'gi'))]
+      const value = matches.length === 1 ? matches[0][1].trim() : ''
+      if (value && value.length <= 600) profile[key] = value
     }
-    profiles.push({
-      id: id.trim(),
-      外貌: pick('appearance'),
-      着装: pick('clothing'),
-      性格: pick('personality'),
-      背景: pick('background')
-    })
-    return ''
-  }).replace(/\n{3,}/g, '\n\n').trim()
+    if (Object.keys(profile).length > 1) profiles.push(profile)
+    return req?.panelId ? `<panel id="${req.panelId}"/>` : ''
+  }).replace(/<character_profile\b[^>]*$|<\/character_profile\s*>/gi,'').replace(/\n{3,}/g, '\n\n').trim()
+  for (let i=profiles.length-1; i>=0; i--) if (duplicate.has(profiles[i].id)) profiles.splice(i,1)
   return { cleanProse: dedupePanelPlaceholders(stripped), profiles }
+}
+
+export const inlineFields = {appearance:'外貌',clothing:'着装',personality:'性格',background:'背景'}
+export const gradeFields = {
+  identity:'可见身份', history:'身世片段', habit:'行事习惯', goal:'眼前所求', connections:'已知关系',
+  aspiration:'人生心愿', values:'价值取舍', plans:'近期打算', relationship:'关系转折', experience:'共同经历'
 }
 
 // ---------------------------------------------------------------------
@@ -75,10 +91,13 @@ export function validateAndStageSettlement(proposal, {
   stagedSave,
   worldTools = null,
   memEngine = null,
+  domainId = '',
   floor = 1,
   swipe = 0,
   timeText = '',
   extractedProfiles = [],
+  visibleProse = '',
+  appearedNpcIds = [],
   strictMissingProfileCheck = false
 }) {
   const errors = []
@@ -225,7 +244,8 @@ export function validateAndStageSettlement(proposal, {
 
   // 把正文里提取的 <character_profile> 自动合并进对应人物（若存在且未显式报错）
   for (const prof of extractedProfiles || []) {
-    const matchedName = validCharNames.find(n => n === prof.id || finalSave.人物[n]?.人物ID === prof.id)
+    const matchedName = validCharNames.find(n => finalSave.人物[n]?.人物ID === prof.id)
+      ?? validCharNames.find(n => n === prof.id && !finalSave.人物[n]?.人物ID)
     if (matchedName) {
       const info = (finalSave.人物[matchedName].npc信息 ??= { 性格: '', 外貌: '', 着装: '', 道侣: false, 好感度: 0, 关系: '' })
       if (prof.外貌 && !info.外貌) info.外貌 = prof.外貌
@@ -256,6 +276,8 @@ export function validateAndStageSettlement(proposal, {
   const memOps = proposal.memoryOps || {}
   const newEvents = []
   const updatedEvents = []
+  const validQuote = text => typeof text==='string' && text.trim().length>=2 &&
+    text.length<=300 && !/[<>]/.test(text) && visibleProse.includes(text.trim())
 
   const addList = Array.isArray(memOps.addEvents) ? memOps.addEvents : []
   if (addList.length > 3) {
@@ -274,29 +296,28 @@ export function validateAndStageSettlement(proposal, {
       evType = '见闻'
     }
     const status = ALLOWED_EVENT_STATUS.has(ev.status) ? ev.status : 'active'
-    const participants = Array.isArray(ev.participants) && ev.participants.length ? ev.participants : ['player']
-    const knownBy = Array.isArray(ev.knownBy) && ev.knownBy.length ? ev.knownBy : [...participants]
+    if (!Array.isArray(ev.participants) || !Array.isArray(ev.knownBy)) {
+      errors.push({path:pth,reason:'请分别列出 participants 和 knownBy，不能由参与者推断知情者。'})
+      continue
+    }
+    const participants = [...new Set(ev.participants)]
+    const knownBy = [...new Set(ev.knownBy)]
+    if (ev.quote && !validQuote(ev.quote)) {
+      errors.push({path:pth+'.quote',reason:'事件原话须摘自本轮可见正文，最多 300 字，不需要原话时请省略。'})
+      continue
+    }
 
-    // Layer 2 严格核对 participants / knownBy 中填写的人物 ID 是否属于本场存档已知人物，防张冠李戴（如把韩映雪误填成白秋禾）
-    if (Object.keys(validNpcIdMap).length > 0) {
-      const badParticipants = participants.filter(id => !validEntityIds.has(id))
-      const badKnownBy = knownBy.filter(id => !validEntityIds.has(id))
-      if (badParticipants.length) {
-        errors.push({
-          path: `${pth}.participants`,
-          reason: `participants 包含不在当前存档人物表中的 ID：${badParticipants.join('、')}，请核对精确人物 ID。`,
-          validEntityIds: { 玩家: 'player', ...validNpcIdMap }
-        })
-        continue
-      }
-      if (badKnownBy.length) {
-        errors.push({
-          path: `${pth}.knownBy`,
-          reason: `knownBy 包含不在当前存档人物表中的 ID：${badKnownBy.join('、')}，请核对精确人物 ID。`,
-          validEntityIds: { 玩家: 'player', ...validNpcIdMap }
-        })
-        continue
-      }
+    const badParticipants = participants.filter(id => !validEntityIds.has(id))
+    const badKnownBy = knownBy.filter(id => !validEntityIds.has(id))
+    if (badParticipants.length || badKnownBy.length) {
+      const field = badParticipants.length ? 'participants' : 'knownBy'
+      const invalid = badParticipants.length ? badParticipants : badKnownBy
+      errors.push({
+        path: `${pth}.${field}`,
+        reason: `${field} 包含不在当前存档人物表中的 ID：${invalid.join('、')}，请核对精确人物 ID。`,
+        validEntityIds: { 玩家: 'player', ...validNpcIdMap }
+      })
+      continue
     }
 
     newEvents.push({
@@ -305,7 +326,7 @@ export function validateAndStageSettlement(proposal, {
       swipe,
       time: timeText || '',
       era: finalSave.人物[Object.keys(finalSave.人物)[0]]?.修炼进度?.大境界 || '元婴',
-      domainId: finalSave.地点?.地域 || '',
+      domainId: domainId || finalSave.地点?.地域 || '',
       nodeId: finalSave.地点?.节点 || '',
       nodeName: finalSave.地点?.节点名 || finalSave.地点?.具体地点 || '',
       type: evType,
@@ -315,6 +336,7 @@ export function validateAndStageSettlement(proposal, {
       knownBy,
       dueTime: ev.dueTime || undefined,
       summary: String(ev.summary).trim(),
+      ...(ev.quote && {quote:ev.quote.trim()}),
       keywords: Array.isArray(ev.keywords) ? ev.keywords.filter(Boolean).slice(0, 8) : []
     })
   }
@@ -339,11 +361,32 @@ export function validateAndStageSettlement(proposal, {
       })
       continue
     }
-    if (!ALLOWED_EVENT_STATUS.has(up.status)) {
+    if (up.status!==undefined && !ALLOWED_EVENT_STATUS.has(up.status)) {
       errors.push({ path: `${pth}.status`, reason: `无效事件状态「${up.status}」，必须为 active / fulfilled / expired / corrected` })
       continue
     }
-    updatedEvents.push({ id: eid, status: up.status, note: String(up.note || '').trim() })
+    const original=memEngine?.eventById.get(eid)
+    if (updatedEvents.some(e=>e.id===eid)) {
+      errors.push({path:pth,reason:'同一事件只更新一次，请合并状态和新增知情者。'})
+      continue
+    }
+    if (Object.keys(up).some(k=>!['id','status','note','addKnownBy','quote'].includes(k)) ||
+        !Array.isArray(up.addKnownBy ?? []) || (!up.status && !up.addKnownBy?.length)) {
+      errors.push({path:pth,reason:'旧事件只允许更新状态或用 addKnownBy 追加知情者，不可替换原名单。'})
+      continue
+    }
+    const update={id:eid}
+    if (up.status) Object.assign(update,{status:up.status,note:String(up.note || '').trim()})
+    if (up.addKnownBy?.length) {
+      if (!original || original.status==='corrected' || up.status==='corrected' ||
+          up.addKnownBy.some(id=>!validEntityIds.has(id)) || !validQuote(up.quote)) {
+        errors.push({path:pth+'.addKnownBy',reason:'只能向有效旧事追加已建档人物 ID 或 player，quote 须摘录本轮正文明确传达此事的原句。'})
+        continue
+      }
+      const added=[...new Set(up.addKnownBy)].filter(id=>!original.knownBy?.includes(id))
+      if (added.length) Object.assign(update,{addKnownBy:added,quote:up.quote.trim()})
+    }
+    if (update.status || update.addKnownBy) updatedEvents.push(update)
   }
 
   if (errors.length) {
@@ -351,6 +394,15 @@ export function validateAndStageSettlement(proposal, {
   }
 
   const memoryDelta = { newEvents, updatedEvents }
+  if (memOps.milestones!==undefined) {
+    try {
+      const ops=stageMilestones(memOps.milestones,{mem:memEngine,save:finalSave,appeared:appearedNpcIds,
+        newEvents,updatedEvents,floor,swipe})
+      if (ops.length) memoryDelta.milestones=ops
+    } catch (error) {
+      return {ok:false,errors:[{path:'memoryOps.milestones',reason:error.message}],autoRepairs}
+    }
+  }
   const commitVersion = hashText(JSON.stringify({ finalSave, memoryDelta }))
 
   return {
@@ -432,6 +484,9 @@ export function atomicCommit(candidate, { targetGuard, store, expectedBaseCommit
       },
       remake_meta: {
         commitVersion,
+        ...(Object.hasOwn(candidate,'memoryParent') && {memoryParent:candidate.memoryParent}),
+        ...(candidate.chapterOrigin && {chapterOrigin:candidate.chapterOrigin}),
+        ...(candidate.chapterPosition && {chapterPosition:candidate.chapterPosition}),
         floor: targetGuard.floor,
         swipe: targetGuard.swipe,
         textHash: targetGuard.textHash,

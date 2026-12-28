@@ -8,7 +8,8 @@ export function 最近展示(chat){
     const meta=msg.variables?.[msg.swipe_id??0]?.remake_meta;
     if(!meta?.commitVersion) continue;
     n++;
-    list.unshift(...Object.values(meta.panels??{}).filter(p=>p.type==='items'));
+    list.unshift(...Object.values(meta.panels??{}).flatMap(p=>p.type==='items'?[p]:
+      p.type==='battle'&&p.loot?[p.loot]:[]));
   }
   return list;
 }

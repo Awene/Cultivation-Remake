@@ -5,6 +5,7 @@ import { 物品定义 } from '../combat/items.mjs';
 import { 五行表, 分配五行精华 } from '../equipment/essence.mjs';
 import { 方向 } from '../effects/catalog.mjs';
 import { 战斗词池, 形式表 } from './catalog.mjs';
+import { 延时表, 叙述字段, 校验叙述 } from './story.mjs';
 import { 筑基丹 } from './foundation.mjs';
 import { 修炼药类, 生成专用药效 } from './pills.mjs';
 import { 五维 } from '../growth/scales.mjs';
@@ -14,13 +15,14 @@ const 费用词 = ['消耗灵气','消耗气血','燃寿','无消耗','高消耗
 const 代价表 = { 中毒:'A03毒', 流血:'A03血', 灼烧:'A03火', 蚀灵:'A03蚀' };
 const 档 = list => ({type:'integer', minimum:0, maximum:list.length - 1, description:list.join('、')});
 const 字段 = {
+  叙述:叙述字段.storyEffect,持续:叙述字段.storyDuration,
   L:档(大境界), Q:档(品质表), 形式:{type:'string',enum:Object.keys(形式表)},
   五行:{type:'string',enum:五行表}, 倾向:{type:'string',enum:方向},
   关键词:{type:'array',items:{type:'string'},description:'只填一种主效。筑基丹只可读取固定的筑基凡品。其他丹药可指定修为丹、降谴丹、根骨洗髓丹等五维洗髓丹、突破加成丹或突破辅助丹。战斗主效如回血、伤害、眩晕、逃跑，可选消耗或自身中毒等代价。'},
   名称:{type:'string'}, 描述:{type:'string'},
 };
 export const 消耗品工具定义 = { type:'function', function:{
-  name:'generate_consumable', description:'生成单一用途的战斗消耗品或修炼丹药。使用目标另选，数值由程序计算。',
+  name:'generate_consumable', description:'生成单效消耗品。中毒或自由叙述可追加迟发（一时辰）、潜伏（一日）中的一项。使用目标另选，数值由程序计算。',
   parameters:{ type:'object', required:['L','Q'], properties:字段, additionalProperties:false },
 } };
 
@@ -38,8 +40,12 @@ function 解析(input) {
   if (!Array.isArray(keys) || keys.some(k => typeof k !== 'string' || !k.trim() || /[0-9%％]/.test(k)))
     throw new Error('关键词只填文字，强度由程序计算');
   const 费用 = [];
-  let 主效, 代价, 负面 = false;
+  let 主效, 代价, 延时, 负面 = false;
   for (const key of new Set(keys.map(k => k.trim()))) {
+    if (Object.hasOwn(延时表,key)) {
+      if (延时) throw Error('迟发与潜伏只能选择一项');
+      延时=延时表[key]; continue;
+    }
     if (费用词.includes(key)) { 费用.push(key); continue; }
     if (key === '负面') { 负面 = true; continue; }
     const side = key.match(/^(?:自身|自受|副作用)(中毒|流血|灼烧|蚀灵)$/u)?.[1];
@@ -62,14 +68,23 @@ function 解析(input) {
       throw Error('洗髓丹名称与主效不一致');
     主效=指定 ?? 主效 ?? 修炼药类.find(x=>x.名称==='洗髓丹');
   }
-  return { 费用, 主效, 代价, 负面 };
+  if (input.持续 && !input.叙述) throw Error('只有叙述主效可以指定持续时间');
+  if (input.叙述) {
+    if (主效 || 负面 || 费用.some(k=>k!=='无消耗') || input.倾向)
+      throw Error('叙述主效不能搭配另一主效、代价或战斗倾向');
+  } else {
+    if (!主效 && 延时) 主效=战斗词池.find(t=>t.名称==='中毒');
+    if (延时 && 主效.名称!=='中毒') throw Error('延时仅用于中毒或叙述主效');
+    if (主效&&input.形式==='蛊虫'&&!['中毒','蚀灵','禁疗'].includes(主效.名称)) throw Error('蛊虫可选中毒、蚀灵、禁疗或叙述');
+  }
+  return { 费用, 主效, 代价, 负面, 延时 };
 }
 
 const 抽 = (list, rng) => list[Math.floor(rng() * list.length)];
 function 选形式({形式,L,倾向}, 主效, 费用, rng) {
   const paid = 费用.length && !费用.includes('无消耗');
   if (形式) {
-    if (paid && ['丹药','灵酒','毒物'].includes(形式)) throw new Error('消耗灵气、气血或寿命时请选择符箓、爆珠或其他');
+    if (paid && ['丹药','灵酒','毒物','蛊虫'].includes(形式)) throw new Error('消耗灵气、气血或寿命时请选择符箓、爆珠或其他');
     return 形式;
   }
   if (paid) return 费用.includes('燃寿') ? '符箓' : 抽(['符箓','符箓','爆珠'],rng);
@@ -97,7 +112,7 @@ const 对应 = { 流血:'金',中毒:'木',寒霜:'水',灼烧:'火',重压:'土
 const 定量 = new Set(['A11','A02血','A02灵','A02修','A14','A03血','A03火','A03毒','A03蚀','A03霜','A03压','A07单']);
 
 export function 生成消耗品(input, 环境 = {}) {
-  const { 主效, 费用, 代价, 负面 } = 解析(input);
+  const { 主效, 费用, 代价, 负面, 延时 } = 解析(input);
   const { L, Q, 倾向 } = input;
   const rng = () => {
     const n = (环境.随机 ?? Math.random)();
@@ -105,6 +120,17 @@ export function 生成消耗品(input, 环境 = {}) {
     return n;
   };
   const 境界 = 大境界[L], 品质 = 品质表[Q];
+  const 前缀=延时===7200?'一时辰后发作，':延时?'一日后发作，':'';
+  if (input.叙述) {
+    const 形式=input.形式??'蛊虫', form=形式表[形式];
+    const 五行精华=环境.制造精华??分配五行精华({L,Q,五行:input.五行},[1,1,1,1,1],rng);
+    const 五行=主五行(五行精华),持续=input.持续??'一日';
+    const 物品={名称:input.名称??抽(词头[五行],rng)+'牵念'+form.后缀,描述:input.描述??抽(form.描述,rng),
+      类型:'消耗品',形式,大境界:境界,品质,五行精华,效果:{施加状态:{名称:'叙述',叙述:input.叙述,持续,...(延时&&{延时})}}};
+    校验叙述(物品);
+    const 基础=预算({境界,品质}).总额;
+    return {物品,五行,主效:'叙述',词条:[前缀+input.叙述+'（'+持续+'）'],预算:{基础,倍率:1,返还:0,总额:基础}};
+  }
   if (修炼药类.includes(主效)) {
     if (input.形式 && input.形式!=='丹药' || 负面 || 费用.some(k=>k!=='无消耗') || 倾向)
       throw Error('修炼主效仅适用于丹药，不能附加战斗倾向、费用或代价');
@@ -139,6 +165,7 @@ export function 生成消耗品(input, 环境 = {}) {
   // 只对凡人档的绝对量保底 1。控制与驱散仍须满足各自起价。
   const buy = (t, amount) => Math.max(!L && 定量.has(t.编号) ? 1 : 0, 兑换(b,t.编号,amount,t).数值);
   const available = (主效 ? [主效] : 战斗词池).flatMap(t => {
+    if (形式==='蛊虫'&&!['中毒','蚀灵','禁疗'].includes(t.名称)) return [];
     const n = buy(t, 总额);
     if (!n || (负面 && n <= buy(t,b.总额))) return [];
     const weight = (倾向 === t.倾向 ? 8 : 1) * (form.偏好.includes(t.倾向) ? 3 : 1)
@@ -155,7 +182,8 @@ export function 生成消耗品(input, 环境 = {}) {
   const 物品 = { 名称, 描述, 类型:'消耗品', 形式, 大境界:境界, 品质, 五行精华,
     ...(环境.额外百分比&&{制造加成:环境.额外百分比}),
     ...(消耗 && {消耗}), 效果:t.生成(n), ...(副作用 && {副作用}) };
-  const 词条 = [t.描述(n) + '。'];
+  if(延时) 物品.效果.施加状态.延时=延时;
+  const 词条 = [前缀+t.描述(n) + '。'];
   if (副作用) 词条.push('使用者承受 ' + 副作用.层数 + ' 层' + 副作用.名称 + '。');
   return { 物品, 五行, 词条, 主效:t.名称, 预算:{ 基础:b.总额, 倍率, 返还, 总额 } };
 }

@@ -58,21 +58,29 @@ function travel(save, name, args, {world,discoveredIds=[],overrides={},blockedRo
   if (!tools.getLocation({nodeId:toNodeId,mode:'writer',discoveredIds,overrides}).ok) throw Error('未知或未发现的目的地')
   const route=tools.queryTravel({fromNodeId,toNodeId,realm,blockedRouteIds})
   if (!route.ok) throw Error('找不到可用的起点或目的地')
+  const seconds=行程秒数(route,realm,args.method)
+  const dest=tools.validateLocationUpdate({nodeId:toNodeId})
+  if (!dest.ok) throw Error('目的地校验失败')
+  const hazards=args.method==='御空' ? route.straight.hazards.map(h=>h.name) : []
+  return {seconds, dest:dest.value, hazards}
+}
+
+// 本人赶路和来访试算共用同一份未取整路段数据。
+export function 行程秒数(route,realm,method) {
+  if (!route?.ok || !Object.hasOwn(REALM_PROFILES,realm) || !methods.includes(method))
+    throw Error('请检查路线、方式和境界')
   const speed=REALM_PROFILES[realm]
   const {straight, commercial}=route
   let days
-  if (args.method==='御空') {
-    if (!straight.canFly) throw Error('当前境界不能长途御空')
+  if (method==='御空') {
+    if (!straight.canFly || !speed.canFly) throw Error('当前境界不能长途御空')
     days=straight.distanceLi/speed.flyLiPerDay
   } else {
     if (!commercial.reachable || commercial.usedRestricted || !commercial.legs.length)
       throw Error('陆海路线不通或受限，请先处理通行条件')
     days=commercial.legs.reduce((n,l)=>n+gToLi(l.lengthG)/(speed.walkLiPerDay*(l.isOverland?0.6:1)),0)
   }
-  const dest=tools.validateLocationUpdate({nodeId:toNodeId})
-  if (!dest.ok) throw Error('目的地校验失败')
-  const hazards=args.method==='御空' ? straight.hazards.map(h=>h.name) : []
-  return {seconds:Math.ceil(days*86400), dest:dest.value, hazards}
+  return Math.ceil(days*86400)
 }
 
 export function 切换场景(save, name, args, env={}) {
@@ -183,7 +191,7 @@ export function 时空面板(save, id, out) {
     if (f.洗髓) {
       const {维度,原值,现值,上限,所得}=f.洗髓
       data.变化.push(维度+' '+原值+' → '+现值+'（+'+所得+'）','药力 '+f.药力+' · 洗髓上限 '+上限+' · 本境机会已用')
-    } else for (const [k,n] of Object.entries(out.变化)) if (n)
+    } else for (const [k,n] of Object.entries(out.变化)) if (typeof n==='number'&&n)
       data.变化.push(k+' '+(n>0?'+':'')+Number(n.toPrecision(6))+(k==='修为'?' 个百分点':k==='寿命'?' 年':''))
     for (const b of f.自动突破) data.变化.push(b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败')+'，'+对抗说明(b))
     data.变化.push(f.当前境界+' · 进度 '+Number(out.修炼进度.toPrecision(6))+'% · 丹毒 '+Number(f.丹毒.toPrecision(6))+' · 天谴 '+Number(f.天谴.toPrecision(6)))
@@ -237,6 +245,7 @@ export function 时空面板(save, id, out) {
     data.经过时间=时长文本(out.elapsedSeconds)
     data.变化=[]
     for (const [key,v] of Object.entries(out.变化)) {
+      if (key==='灵兽') continue
       if (key==='状态结束') data.变化.push(...v.map(s=>s+'结束'))
       else if (v) data.变化.push(key+' '+(v>0?'+':'')+Number(v.toPrecision(5))+(['修为','丹毒'].includes(key)?' 个百分点':''))
     }

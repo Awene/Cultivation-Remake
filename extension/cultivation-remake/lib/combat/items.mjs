@@ -1,6 +1,7 @@
 import { 校验触发效果 } from './triggers.mjs';
 import { 校验单效 } from './consumables.mjs';
 import { 校验装备修炼词条 } from '../effects/practice.mjs';
+import { 是场景词条, 合法场景值 } from '../noncombat/scenes.mjs';
 
 // 共享模板只读。数量写回物品 ID，完整度写回装备实例 ID。
 // 满强度数值。比例用小数，分数与档位用原单位，供生成、结算和预览共用。
@@ -46,11 +47,17 @@ const 品阶字段 = [...基本字段, '大境界', '品质'];
 const 效果字段 = [...品阶字段, '五行精华', '消耗', '效果'];
 const 字段表 = {
   工具: [...品阶字段, '子类', '生产特长', '生产词条'],
-  杂物: 基本字段, 素材: [...品阶字段, '五行精华'], 典籍: [...品阶字段, '内容'],
+  杂物: 基本字段, 素材: [...品阶字段, '五行精华'], 典籍: [...品阶字段, '内容','完整度'],
   消耗品: [...效果字段, '形式', '副作用', '制造加成'], 饰品: [...效果字段, '子类', '触发效果', '代价', '制造加成'],
 };
 const 攻防字段 = [...字段表.饰品, '攻击动作'];
 const 非空文本 = v => typeof v === 'string' && v.trim().length > 0;
+
+function 校验装备场景词条(def){
+  const keys=Object.keys(def.效果??{}).filter(是场景词条);
+  if(keys.length && (!装备类型.includes(def.类型)||keys.length>1||!合法场景值(def.效果[keys[0]])))
+    throw Error('每件装备至多一项场景判定，须为 +1 或 +2');
+}
 
 export function 校验装备代价({ 类型, 代价 }) {
   if (代价 === undefined) return;
@@ -74,6 +81,7 @@ export function 物品定义(库, id) {
   if (Object.hasOwn(def,'制造加成') && (!Number.isInteger(def.制造加成) || Math.abs(def.制造加成)>50 || def.制造加成%10)) throw Error('制造加成须在 ±50% 内，按 10% 分档');
   校验触发效果(def.触发效果);
   校验装备修炼词条(def);
+  校验装备场景词条(def);
   if (def.类型 === '消耗品') 校验单效(def);
   校验装备代价(def);
   const allowed = 字段表[def.类型] ?? 攻防字段;
@@ -91,10 +99,13 @@ export function 物品定义(库, id) {
   }
   if (def.类型 === '素材' && !['金', '木', '水', '火', '土'].every(k =>
     Number.isFinite(def.五行精华?.[k]) && def.五行精华[k] >= 0)) throw new Error(id + ' 素材五行精华不完整');
+  if (def.类型==='典籍' && Object.hasOwn(def,'完整度') &&
+      (!Number.isSafeInteger(def.完整度)||def.完整度<1||def.完整度>100)) throw Error('典籍完整度须为 1 至 100 的整数');
   if (def.类型 === '典籍' && def.内容 !== undefined) {
     const keys = Object.keys(def.内容 ?? {});
-    if (keys.length !== 1 || !['功法ID', '配方ID'].includes(keys[0]) || !非空文本(def.内容[keys[0]]))
-      throw new Error(id + ' 典籍内容应引用一门功法或一张配方');
+    if (keys.length !== 1 || !['功法ID', '配方ID','技艺'].includes(keys[0]) || !非空文本(def.内容[keys[0]]) ||
+        (keys[0]==='技艺' && ![...工具技艺,'炼体','御物','咒法','阵法','幻术','神识'].includes(def.内容.技艺)))
+      throw new Error(id + ' 典籍内容须指定一门技艺、一门功法或一张配方');
   }
   return def;
 }
@@ -124,6 +135,7 @@ export function 扣除一件(bag, id) {
 export function 读取装备(instance, 库) {
   if (!Object.hasOwn(instance, '物品ID')) {
     校验装备修炼词条(instance);
+    校验装备场景词条(instance);
     校验装备代价(instance);
     return instance;
   }

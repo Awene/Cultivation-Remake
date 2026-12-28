@@ -1,5 +1,5 @@
 import { 生产词条表, 生产词条池, 生产词条预算 } from '../../combat/items.mjs';
-import { 分析生产, 生产计划, 生成生产工具 } from '../production.mjs';
+import { 分析生产, 生产计划, 生产成长说明, 生成生产工具 } from '../production.mjs';
 import { 大境界, 品质系数 } from '../../balance/prices.mjs';
 const $=id=>document.getElementById(id);
 const 品质=Object.keys(品质系数), 环='木火土金水';
@@ -53,13 +53,14 @@ function render(){
   for(const [k,b] of Object.entries(a.助力.工具预算)){
     $(k+'点').textContent=b.总额+' 点 · '+b.条数+' 条，每条 '+b.每条+' × '+b.效率*100+'% = '+b.有效点+' 点';
   }
-  const 参数={首次登记:$('首次登记').checked};
+  const 参数={首次研发:$('首次研发').checked};
   for(const input of $('planInputs').querySelectorAll('input')){
-    参数[input.id]=Math.min(+input.max,Math.max(+input.min,Math.floor(+input.value)));
+    参数[input.id]=Math.min(+input.max,Math.max(+input.min,input.id==='余量'?+input.value:Math.floor(+input.value)));
   }
   const plan=生产计划(a,参数);
   const r=plan.研发;
   $('plan').innerHTML=[['实际产出',plan.成品数+' 颗'],['总炉数',plan.总炉数],['总耗时',plan.总分钟+' 分钟'],['技艺收益','+'+plan.技艺收益]].map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('');
+  $('gain').textContent=plan.成品数?生产成长说明(plan.成长):'没有成品，技艺与余量保持不变。';
   $('batch').textContent='单炉 '+plan.单炉分钟+' 分钟 · '+(plan.复刻?.可复刻?'复刻容量 '+plan.单炉容量+' 颗 · 复刻表现 '+plan.复刻.表现:'未执行复刻')+'。杂质难度 '+a.杂质难度.toFixed(2)+'，共鸣加分 '+a.共鸣加分.toFixed(2)+'。';
   const stats=[['研发结果',r.成功?r.境界+' · '+r.品质+'品':'失败'],['炼制表现',r.表现],['辅助合计','+'+Number(a.助力.合计.toFixed(4))],['五行共鸣',a.共鸣.toFixed(3)]];
   $('stats').innerHTML=stats.map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('');
@@ -70,7 +71,7 @@ function render(){
 }
 function sample(index){
   const j=index===5?0:index;
-  $('首次登记').checked=true;
+  $('首次研发').checked=true;
   for(const input of $('planInputs').querySelectorAll('input')) input.value=input.defaultValue;
   $('人物').value=['筑基','大乘','大乘','大乘','炼气'][j];
   $('熟练度').value=[8000,0,0,0,50][j];

@@ -4,6 +4,8 @@ import fs from 'node:fs'
 import {createPlanDTurnSession, PLAN_D_PLANNER_TOOLS} from './cultivation-remake/src/slice-session.mjs'
 import {renderProseWithBattlePanels} from './cultivation-remake/src/host-tt.mjs'
 import {生成装备} from './cultivation-remake/lib/equipment/generate.mjs'
+import {生成功法} from './cultivation-remake/lib/arts/generate.mjs'
+import {战外读数,自然恢复周期} from './cultivation-remake/lib/growth/clock.mjs'
 
 const read=name=>JSON.parse(fs.readFileSync(new URL('./cultivation-remake/data/'+name+'.json',import.meta.url),'utf8'))
 const data={rawGraph:read('fanjie_graph'),loreDomains:read('lore_domains'),hanPreset:read('preset_han'),hanLore:read('lore_han')}
@@ -19,11 +21,498 @@ const local={mode:'local',step:1,specificPlace:'迎客堂',duration:{unit:'分',
 const sit={step:1,duration:{unit:'月',value:1}}
 const travel={step:1,mode:'travel',method:'御空',nodeId:'loc_fj_04_017'}
 const battle={rounds:1,battleType:'切磋',allyJoin:false}
-function commit(s,prose='一段正文') {
+function commit(s,prose='一段正文',extra={}) {
   s.buildSettlementUserMessage(prose)
-  assert.equal(s.execSettlementTool('submit_settlement',{verdict:'OK'}).accepted,true)
+  assert.equal(s.execSettlementTool('submit_settlement',{verdict:'OK',...extra}).accepted,true)
   return reload(s.getCommitCandidate())
 }
+
+const check=(s,args)=>s.execPlannerTool('noncombat_check',args)
+const barrier={step:1,scene:'破解阵法',realm:'元婴',stage:'前期',difficulty:'寻常'}
+
+test('普通对话、候选切换与显式等待共用恢复余量，跨楼结果与整段一致',()=>{
+  const previousStat=state(session()),p=previousStat.人物.沈青舟
+  Object.assign(p.资源池,{气血损失:5000,灵气损失:5000,常规状态:[]})
+  const s=session({previousStat}),v=战外读数(previousStat,'沈青舟')()
+  assert.ok(plan(s,17).accepted)
+  const first=commit(s).finalSave
+  assert.equal(first.人物.沈青舟.资源池.灵气损失,5000-Math.floor(v.灵气上限*17/86400))
+  const t=session({previousStat:first})
+  const w=t.execPlannerTool('advance_scene',{mode:'wait',step:1,duration:{unit:'秒',value:7183}})
+  assert.ok(w.accepted,w.error)
+  assert.ok(plan(t,0,'1').accepted)
+  const split=commit(t,'稍作歇息。<panel id="1"/>').finalSave
+  const other=session({previousStat})
+  assert.ok(other.execPlannerTool('advance_scene',wait).accepted)
+  const pool=state(other).人物.沈青舟.资源池
+  assert.deepEqual(split.人物.沈青舟.资源池,pool)
+  assert.equal(pool.气血损失,5000-Math.floor(v.气血上限/36))
+  assert.equal(pool.灵气损失,5000-Math.floor(v.灵气上限/12))
+  assert.equal(p.资源池.气血损失,5000)
+})
+
+test('战外施术、用药、重试、恢复草稿、面板与下一楼存档只结算一次',()=>{
+  assert.ok(PLAN_D_PLANNER_TOOLS.some(t=>t.function.name==='use_item_or_art'))
+  const previousStat=state(session()),p=previousStat.人物.沈青舟
+  Object.assign(p.资源池,{气血损失:500,灵气损失:300,常规状态:[]})
+  p.战斗配装.装备栏={}
+  p.运转功法={}
+  previousStat.功法库.春雨=生成功法({L:2,Q:0,名称:'春雨诀',类型:'辅助',关键词:['治疗']},{随机:()=>.2}).功法
+  p.持有.功法.push('春雨')
+  const s=session({previousStat})
+  assert.match(s.buildPlanningUserMessage(),/战外辅助功法.*春雨诀/)
+  const made=s.execPlannerTool('generate_item',{step:1,realm:'筑基',quality:'凡',form:'丹药',
+    keywords:['回血'],origin:'任务奖励',quantity:2,name:'白芷丹'})
+  assert.ok(made.accepted,made.error)
+  const itemId=made.result.背包.明细[0].物品ID
+  const use=args=>s.execPlannerTool('use_item_or_art',args)
+  assert.equal(use({step:2,itemId,quantity:2}).accepted,false)
+  const a=use({step:2,itemId})
+  assert.ok(a.accepted,a.error)
+  assert.deepEqual(use({step:2,itemId}),a)
+  assert.equal(a.result.战外使用.剩余,1)
+  const b=use({step:3,artId:'春雨'})
+  assert.ok(b.accepted,b.error)
+  assert.deepEqual(use({step:3,artId:'春雨'}),b)
+  assert.equal(b.result.elapsedSeconds,0)
+  assert.ok(b.result.变化.灵气<0)
+  assert.ok(plan(s,0,'1','2','3').accepted)
+  assert.match(s.getGeminiBriefText(),/春雨诀/)
+  const prose='得药。<panel id="1"/>用药。<panel id="2"/>运功。<panel id="3"/>'
+  const restored=session({restoredDraft:reload(s.exportRecoveryDraft({rawProse:prose}))})
+  const {finalSave,panels}=commit(restored,prose),el={}
+  renderProseWithBattlePanels(el,prose,'',1,panels)
+  assert.match(el.innerHTML,/战外使用物品.*白芷丹.*剩余 1.*战外施术.*春雨诀.*消耗灵气/)
+  const next=session({previousStat:finalSave}),after=state(next).人物.沈青舟
+  assert.equal(after.持有.物品[itemId],1)
+  assert.equal(after.资源池.气血损失,500-a.result.变化.气血-b.result.变化.气血)
+  assert.equal(after.资源池.灵气损失,300-b.result.变化.灵气)
+  assert.ok(next.execPlannerTool('use_item_or_art',{step:1,artId:'春雨'}).accepted)
+  assert.ok(next.execPlannerTool('use_item_or_art',{step:2,itemId}).accepted)
+  assert.equal(state(next).人物.沈青舟.持有.物品[itemId],undefined)
+})
+
+test('对在场 NPC 下毒，普通交谈、离场、跨楼及等待重试共用同一段毒效',()=>{
+  const previousStat=state(session())
+  previousStat.presentNpcIds=['npc_fj_04_002']
+  previousStat.人物.沈青舟.技艺.生产类.医术=10000000
+  const target=previousStat.人物.韩映雪
+  Object.assign(target.资源池,{气血损失:0,常规状态:[]})
+  target.战斗配装.装备栏={}
+  target.运转功法={}
+  const s=session({previousStat})
+  const made=s.execPlannerTool('generate_item',{step:1,realm:'筑基',quality:'凡',form:'毒物',
+    keywords:['中毒'],origin:'任务奖励',quantity:1,name:'蚀骨散'})
+  assert.ok(made.accepted,made.error)
+  const itemId=made.result.背包.明细[0].物品ID
+  const args={step:2,itemId,targetName:'韩映雪'}
+  const hit=s.execPlannerTool('use_item_or_art',args)
+  assert.ok(hit.accepted,hit.error)
+  assert.equal(hit.result.战外使用.判定.胜者,'沈青舟')
+  assert.deepEqual(s.execPlannerTool('use_item_or_art',args),hit)
+  const pool=x=>x.人物.韩映雪.资源池
+  assert.equal(pool(state(s)).常规状态[0].层数,7)
+  assert.ok(plan(s,2,'1','2').accepted)
+  const first=commit(s,'得药。<panel id="1"/>施用。<panel id="2"/>韩映雪告辞离去。',{
+    presenceReviews:[{id:'npc_fj_04_002',status:'离场',quote:'韩映雪告辞离去'}]
+  }).finalSave
+  assert.deepEqual(first.presentNpcIds,[])
+  assert.equal(pool(first).气血损失,13)
+  assert.equal(pool(first).常规状态[0].层数,5)
+  const t=session({previousStat:first})
+  const rest={step:1,mode:'wait',duration:{value:58,unit:'秒'}}
+  const r=t.execPlannerTool('advance_scene',rest)
+  assert.ok(r.accepted,r.error)
+  assert.deepEqual(t.execPlannerTool('advance_scene',rest),r)
+  assert.doesNotMatch(JSON.stringify(r),/韩映雪|中毒/)
+  assert.ok(plan(t,0,'1').accepted)
+  const prose='独自等候。<panel id="1"/>'
+  const restored=session({restoredDraft:reload(t.exportRecoveryDraft({rawProse:prose}))})
+  const last=commit(restored,prose).finalSave
+  // 毒效共扣 28 点。离场的 58 秒也按她自己的上限计自然恢复。
+  const recovered=Math.floor(战外读数(state(t),'韩映雪')().气血上限*58/自然恢复周期.气血)
+  assert.equal(pool(last).气血损失,28-recovered)
+  assert.deepEqual(pool(last).常规状态,[])
+})
+
+test('战斗中旁观 NPC 继续耗层，改为参战及同参重试不重复计时',()=>{
+  const previousStat=state(session())
+  previousStat.人物.韩映雪.资源池.常规状态=[{名称:'中毒',层数:7,来源:'沈青舟',效果:{}}]
+  const s=session({previousStat})
+  for (const allyJoin of [false,true,true]) {
+    const r=s.execPlannerTool('advance_battle',{...battle,allyJoin})
+    assert.equal(r.elapsedSeconds,1)
+    const p=state(s).人物.韩映雪
+    assert.equal(p.资源池.常规状态.find(x=>x.名称==='中毒')?.层数,6)
+  }
+})
+
+test('自由叙述蛊从登记、下蛊到延时发作、跨楼规划、正文约束和医术解除',()=>{
+  const previousStat=state(session())
+  previousStat.presentNpcIds=['npc_fj_04_002']
+  previousStat.人物.沈青舟.技艺.生产类.医术=100000000
+  const s=session({previousStat})
+  const storyEffect='听见暮鼓时必须回到石桥，仍记得自己的来意。'
+  const spec={realm:'元婴',quality:'天',form:'蛊虫',storyEffect,storyDuration:'永久',keywords:['迟发']}
+  const made=s.execPlannerTool('generate_item',{...spec,step:1,origin:'任务奖励',name:'归潮蛊'})
+  assert.ok(made.accepted,made.error)
+  const itemId=made.result.背包.明细[0].物品ID
+  const args={step:2,itemId,targetName:'韩映雪'}
+  const r=s.execPlannerTool('use_item_or_art',args)
+  assert.ok(r.accepted,r.error)
+  assert.equal(r.result.战外使用.判定.胜者,'沈青舟')
+  assert.equal(r.result.叙述约束,undefined)
+  assert.deepEqual(s.execPlannerTool('use_item_or_art',args),r)
+  assert.ok(plan(s,10,'1','2').accepted)
+  const a=commit(s,'领了蛊盏。<panel id="1"/>蛊已入体。<panel id="2"/>').finalSave
+  assert.equal(a.人物.韩映雪.资源池.潜伏[0].剩余秒数,7190)
+  a.presentNpcIds=['npc_fj_04_002']
+  const t=session({previousStat:a})
+  assert.ok(!t.buildPlanningUserMessage().includes(storyEffect))
+  const adv={...wait,duration:{unit:'秒',value:7190}}
+  const timed=t.execPlannerTool('advance_scene',adv)
+  assert.ok(timed.accepted,timed.error)
+  assert.equal(timed.result.叙述约束[0].叙述,storyEffect)
+  assert.deepEqual(t.execPlannerTool('advance_scene',adv),timed)
+  assert.ok(plan(t,0,'1').accepted)
+  assert.ok(t.getGeminiBriefText().includes(storyEffect))
+  const b=commit(t,'时辰已到。<panel id="1"/>').finalSave
+  b.presentNpcIds=['npc_fj_04_002']
+  const u=session({previousStat:b})
+  assert.ok(u.buildPlanningUserMessage().includes(storyEffect))
+  const heal=check(u,{step:1,scene:'救治',targetName:'韩映雪',effectName:'归潮蛊'})
+  assert.ok(heal.accepted,heal.error)
+  assert.match(heal.result.非战斗.摘要,/解除「归潮蛊」/)
+  assert.ok(plan(u,0,'1').accepted)
+  const v=session({previousStat:commit(u,'解蛊。<panel id="1"/>').finalSave})
+  assert.ok(!v.buildPlanningUserMessage().includes(storyEffect))
+  const book=v.execPlannerTool('generate_recipe',{...spec,step:1})
+  assert.ok(book.accepted,book.error)
+  assert.equal(book.result.生产.技艺,'医术')
+  assert.equal(book.result.生产.产物.效果.施加状态.叙述,storyEffect)
+})
+
+test('问剑崖机缘只进入规划，须在当步抵达指定地点，无拓印许可则不能成书',()=>{
+  const s=session(),site='问剑崖回锋剑痕',before=state(s)
+  assert.ok(s.buildPlanningUserMessage().includes('site='+site))
+  const ctx=s.world.vision.assembleContext({currentNodeId:before.地点.节点,realm:'元婴',isInside:true,specificPlace:'问剑崖'})
+  assert.ok(!ctx.writer.text.includes(site))
+  assert.ok(!s.world.lore.getNodeLore(before.地点.节点,{mode:'writer'}).studies)
+  assert.equal(s.execPlannerTool('study_book',{site,step:1}).accepted,false)
+  assert.deepEqual(state(s),before)
+  const move=s.execPlannerTool('advance_scene',{...local,specificPlace:'问剑崖'})
+  assert.ok(move.accepted,move.error)
+  assert.ok(move.可选机缘.includes(site))
+  const info=s.execPlannerTool('inspect_books',{site}).result
+  assert.equal(info.可拓印,false)
+  assert.equal(state(s).物品库[info.bookId],undefined)
+  assert.match(s.execPlannerTool('scribe_book',{site,step:2}).error,/无法拓印/)
+  assert.ok(s.execPlannerTool('advance_scene',{...local,step:2}).accepted)
+  assert.equal(s.execPlannerTool('study_book',{site,step:3}).accepted,false)
+  assert.ok(plan(s,0,'1','2').accepted)
+  assert.ok(!s.getGeminiBriefText().includes(site))
+  assert.ok(!JSON.stringify(s.exportRecoveryDraft()).includes(site))
+})
+
+const 碑='潮汐残阵碑'
+function 崖前(){
+  const previousStat=state(session())
+  previousStat.地点={世界:'凡界',地域:'17 · 梵洲',节点:'loc_fj_17_037',节点名:'断片残碑崖',具体地点:'残碑前'}
+  const p=previousStat.人物.沈青舟
+  p.属性.悟性=10
+  p.技艺.战斗类.阵法=0
+  p.持有.灵石=10000
+  return session({previousStat,playerInput:'看潮水显出的阵图'})
+}
+test('先观碑再拓印，重试、候选草稿与跨楼共用一次参悟，原迹不入背包',()=>{
+  const s=崖前(),before=state(s),site=碑
+  assert.ok(s.buildPlanningUserMessage().includes('site='+site))
+  const {bookId,预计所得,拓印}=s.execPlannerTool('inspect_books',{site}).result
+  assert.equal(预计所得,735)
+  assert.deepEqual(state(s),before)
+  const args={site,step:1}
+  const a=s.execPlannerTool('study_book',args)
+  assert.ok(a.accepted,a.error)
+  assert.equal(a.result.研读.实得,预计所得)
+  assert.equal(a.result.elapsedSeconds,3*7200)
+  assert.deepEqual(s.execPlannerTool('study_book',args),a)
+  assert.equal(state(s).人物.沈青舟.持有.物品[bookId],undefined)
+  assert.match(s.execPlannerTool('study_book',{bookId,step:2}).error,/持有/)
+  const b=s.execPlannerTool('scribe_book',{site,step:2,quantity:2})
+  assert.ok(b.accepted,b.error)
+  assert.equal(b.result.抄录.方式,'拓印')
+  assert.equal(b.result.抄录.bookId,bookId)
+  assert.equal(b.result.抄录.支出,拓印.每册灵石*2)
+  assert.equal(b.result.elapsedSeconds,拓印.每册时辰*2*7200)
+  assert.ok(plan(s,0,'1','2').accepted)
+  assert.ok(s.getGeminiBriefText().includes('现场参悟「'+site+'」'))
+  const t=session({restoredDraft:reload(s.exportRecoveryDraft())})
+  const {finalSave,panels}=commit(t,'悟阵。<panel id="1"/>拓印。<panel id="2"/>')
+  const el={}
+  renderProseWithBattlePanels(el,'<panel id="1"/><panel id="2"/>','',1,panels)
+  assert.match(el.innerHTML,/现场参悟 · 完成.*潮汐残阵碑.*阵法 \+735.*拓印/)
+  const p=finalSave.人物.沈青舟
+  assert.equal(p.研读进度[bookId],true)
+  assert.equal(p.持有.物品[bookId],2)
+  assert.equal(p.技艺.战斗类.阵法,735)
+  const u=session({previousStat:finalSave})
+  for(const src of [{site},{bookId}]) assert.match(u.execPlannerTool('study_book',{...src,step:1}).error,/已经读完/)
+})
+
+test('先拓印可异地读，回到碑前不能再领；离开后不能凭 site 远程观碑或拓印',()=>{
+  const s=崖前(),site=碑
+  const a=s.execPlannerTool('scribe_book',{site,step:1})
+  assert.ok(a.accepted,a.error)
+  const {bookId}=a.result.抄录
+  assert.equal(state(s).人物.沈青舟.研读进度?.[bookId],undefined)
+  assert.equal(state(s).人物.沈青舟.技艺.战斗类.阵法,0)
+  assert.ok(plan(s,0,'1').accepted)
+  const old=commit(s,'拓印。<panel id="1"/>').finalSave
+  const t=session({previousStat:{...old,地点:state(session()).地点}})
+  for(const tool of ['study_book','scribe_book']) assert.equal(t.execPlannerTool(tool,{site,step:1}).accepted,false)
+  const b=t.execPlannerTool('study_book',{bookId,step:1})
+  assert.ok(b.accepted,b.error)
+  assert.equal(b.result.研读.实得,735)
+  assert.ok(plan(t,0,'1').accepted)
+  const after=commit(t,'读图。<panel id="1"/>').finalSave
+  const u=session({previousStat:{...after,地点:old.地点}})
+  assert.match(u.execPlannerTool('study_book',{site,step:1}).error,/已经读完/)
+})
+
+test('低于研读门槛时重试与同一存档重开对话均不扣时、不占步骤',()=>{
+  const previousStat=state(session()),p=previousStat.人物.沈青舟
+  p.属性.悟性=10
+  p.技艺.战斗类.阵法=0
+  const s=session({previousStat})
+  const make={step:1,realm:p.修炼进度.大境界,quality:'天',name:'太虚阵图',skill:'阵法'}
+  const id=s.execPlannerTool('generate_book',make).result.书目.bookId
+  assert.ok(s.execPlannerTool('manage_inventory',{step:2,actions:[{op:'获得',id,origin:'任务奖励'}]}).accepted)
+  assert.ok(plan(s,0,'1','2').accepted)
+  const old=commit(s,'登记。<panel id="1"/>获书。<panel id="2"/>').finalSave
+  const query={bookId:id},args={step:1,...query}
+  const start=()=>session({previousStat:reload(old)})
+  const t=start(),info=t.execPlannerTool('inspect_books',query).result
+  assert.equal(info.可读,false)
+  assert.ok(info.还差>0)
+  for(const target of [t,t,start()]){
+    const before=state(target)
+    const result=target.execPlannerTool('study_book',args)
+    assert.equal(result.accepted,false)
+    assert.ok(result.error.includes(info.限制),result.error)
+    assert.deepEqual(state(target),before)
+    assert.deepEqual(target.execPlannerTool('inspect_books',query).result,info)
+  }
+  assert.ok(t.execPlannerTool('advance_scene',wait).accepted)
+})
+
+test('传本登记、交付、跨楼整册读完，转手再取回不重发，功法保留可用',()=>{
+  for(const name of ['inspect_books','generate_book','study_book'])
+    assert.ok(PLAN_D_PLANNER_TOOLS.some(x=>x.function.name===name))
+  const previousStat=state(session())
+  previousStat.presentNpcIds=['npc_fj_04_002']
+  previousStat.人物.沈青舟.属性.悟性=35
+  const s=session({previousStat})
+  const make={step:1,realm:'金丹',quality:'凡',name:'寒江照影',artType:'幻术',element:'水'}
+  const made=s.execPlannerTool('generate_book',make)
+  assert.ok(made.accepted,made.error)
+  const id=made.result.书目.bookId,read={step:3,bookId:id}
+  assert.equal(s.execPlannerTool('study_book',{step:2,bookId:id}).accepted,false)
+  const take=s.execPlannerTool('manage_inventory',{step:2,actions:[{op:'获得',id,origin:'任务奖励'}]})
+  assert.ok(take.accepted,take.error)
+  const items=s.execPlannerTool('inspect_books',{})
+  assert.ok(items.result.some(x=>x.bookId===id&&x.已读===false))
+  assert.equal(s.execPlannerTool('study_book',{...read,sections:1}).accepted,false)
+  assert.ok(plan(s,0,'1','2').accepted)
+  const old=commit(s,'登记。<panel id="1"/>获书。<panel id="2"/>').finalSave
+  assert.ok(old.功法库[id]&&old.物品库[id])
+  assert.ok(!old.人物.沈青舟.持有.功法.includes(id))
+  const t=session({previousStat:old})
+  const finish={step:1,bookId:id}
+  const b=t.execPlannerTool('study_book',finish)
+  assert.ok(b.accepted,b.error)
+  assert.equal(b.result.研读.结果,'读完')
+  assert.equal(b.result.研读.已读,true)
+  assert.equal(b.result.elapsedSeconds,4*7200)
+  assert.deepEqual(t.execPlannerTool('study_book',finish),b)
+  assert.equal(plan(t,5,'1').accepted,false)
+  assert.ok(plan(t,0,'1').accepted)
+  assert.match(t.getGeminiBriefText(),/研读结果落定后.*<panel id="1"/)
+  const prose='读罢寒江照影。<panel id="1"/>'
+  const restored=session({restoredDraft:reload(t.exportRecoveryDraft({rawProse:prose}))})
+  const pkg=commit(restored,prose),el={}
+  renderProseWithBattlePanels(el,prose,'',1,pkg.panels)
+  assert.match(el.innerHTML,/研读 · 读完.*寒江照影.*研读分 .*≥ 门槛 .*幻术 \+/)
+  assert.doesNotMatch(el.innerHTML,/未悟|成功率|骰值/)
+  const after=pkg.finalSave
+  assert.equal(after.人物.沈青舟.技艺.战斗类.幻术,old.人物.沈青舟.技艺.战斗类.幻术+b.result.研读.实得)
+  const next=session({previousStat:{...after,presentNpcIds:['npc_fj_04_002']}})
+  assert.ok(state(next).人物.沈青舟.持有.功法.includes(id))
+  const transfer=(step,op)=>next.execPlannerTool('manage_inventory',{step,actions:[{op,id,kind:'物品',npcName:'韩映雪'}]})
+  assert.ok(transfer(1,'交给').accepted)
+  assert.ok(transfer(2,'收取').accepted)
+  assert.match(next.execPlannerTool('study_book',{step:3,bookId:id}).error,/已经读完/)
+  assert.equal(state(next).人物.沈青舟.研读进度[id],true)
+  assert.equal(old.人物.沈青舟.研读进度?.[id],undefined)
+})
+
+test('非战斗判定共用行动序号，重试、重载、面板重画都不重复入账',()=>{
+  assert.ok(PLAN_D_PLANNER_TOOLS.some(t=>t.function.name==='noncombat_check'))
+  const s=session({playerInput:'尝试破解阵法'}),before=state(s)
+  const first=check(s,barrier)
+  assert.ok(first.accepted,first.error)
+  assert.equal(first.result.非战斗.成长.实得,1000)
+  assert.equal(first.result.elapsedSeconds,0)
+  assert.deepEqual(check(s,barrier),first)
+  assert.equal(check(s,{...barrier,scene:'救治'}).accepted,false)
+  assert.equal(state(s).人物.沈青舟.技艺.战斗类.阵法,1000)
+  assert.equal(before.人物.沈青舟.技艺.战斗类.阵法,0)
+  const next=check(s,{...barrier,scene:'救治',step:2})
+  assert.equal(next.result.非战斗.成长.实得,1000)
+  assert.equal(plan(s,30,'2','1').accepted,false)
+  const ready=plan(s,30,'1','2')
+  assert.ok(ready.accepted,ready.error)
+  assert.equal(ready.elapsedSeconds,30)
+  assert.match(s.getGeminiBriefText(),/沈青舟进行破解阵法，成功/)
+  assert.match(s.getGeminiBriefText(),/判定结果落定后.*<panel id="1"/)
+  const prose='阵眼已破。<panel id="1"/>救治成功。<panel id="2"/>'
+  const restored=session({restoredDraft:reload(s.exportRecoveryDraft({rawProse:prose}))})
+  const pkg=commit(restored,prose),el={}
+  for(let i=0;i<2;i++) renderProseWithBattlePanels(el,prose,'',1,pkg.panels)
+  assert.match(el.innerHTML,/非战斗判定.*阵法 \+1000.*医术 \+1000/)
+  const p=state(session({previousStat:pkg.finalSave})).人物.沈青舟
+  assert.equal(p.技艺.战斗类.阵法,1000)
+  assert.equal(p.技艺.生产类.医术,1000)
+  assert.equal(p.技艺.战斗类.医术,undefined)
+})
+
+test('定向生成的心法与佩饰经研读、运转和穿戴改变破阵结果，跨楼卸下后失效',()=>{
+  const previousStat=state(session()),p=previousStat.人物.沈青舟
+  p.属性.悟性=10
+  p.战斗配装.装备栏={}
+  p.运转功法={}
+  const s=session({previousStat}),ids=[]
+  function run(name,args){
+    const r=s.execPlannerTool(name,{step:ids.length+1,...args})
+    assert.ok(r.accepted,r.error)
+    ids.push(r.panelId)
+    return r.result
+  }
+  const spec={realm:'筑基',quality:'凡',keywords:['破解阵法判定']}
+  const book=run('generate_book',{...spec,name:'辨枢真解',artType:'心法',element:'水'}).书目
+  assert.deepEqual(book.修炼词条,['破解阵法判定+1'])
+  run('manage_inventory',{actions:[{op:'获得',id:book.bookId,origin:'任务奖励'}]})
+  assert.equal(run('study_book',{bookId:book.bookId}).研读.结果,'读完')
+  run('switch_heart_method',{artId:book.典籍.内容.功法ID})
+  const item=run('generate_item',{...spec,form:'装备',name:'分阵佩',subtype:'佩饰',origin:'任务奖励'}).背包.明细[0]
+  assert.equal(item.定义.效果.破解阵法判定,'+1')
+  const args={...barrier,difficulty:'困难'}
+  assert.equal(run('noncombat_check',{...args,step:6}).非战斗.结果,'失败')
+  run('manage_inventory',{actions:[{op:'穿戴',id:item.装备ID,slot:'饰品一'}]})
+  const result=run('noncombat_check',{...args,step:8})
+  assert.equal(result.非战斗.结果,'成功')
+  assert.deepEqual(check(s,{...args,step:8}).result,result)
+  const submitted=plan(s,0,...ids)
+  assert.ok(submitted.accepted,submitted.error)
+  const prose=ids.map(id=>'<panel id="'+id+'"/>').join('。')
+  const {finalSave,panels}=commit(session({restoredDraft:reload(s.exportRecoveryDraft({rawProse:prose}))}),prose)
+  const el={}
+  renderProseWithBattlePanels(el,prose,'',1,panels)
+  assert.match(el.innerHTML,/功法「辨枢真解」\+1，装备「分阵佩」\+1/)
+  const next=session({previousStat:finalSave})
+  assert.equal(check(next,args).result.非战斗.结果,'成功')
+  const off=next.execPlannerTool('manage_inventory',{step:2,actions:[{op:'卸下',id:item.装备ID}]})
+  assert.ok(off.accepted,off.error)
+  const after=check(next,{...args,step:3}).result.非战斗
+  assert.equal(after.结果,'失败')
+  assert.doesNotMatch(after.明细[0],/分阵佩/)
+})
+
+test('动态对抗只奖胜者，守方神识写回，NPC 私有数值不进回执',()=>{
+  const previousStat=state(session())
+  previousStat.presentNpcIds=['npc_fj_04_002']
+  previousStat.人物.韩映雪.技艺.战斗类.神识=123456
+  const s=session({previousStat}),args={step:1,scene:'幻术迷惑',targetName:'韩映雪'}
+  const first=check(s,args)
+  assert.ok(first.accepted,first.error)
+  assert.equal(first.result.非战斗.胜者,'韩映雪')
+  assert.equal(first.result.非战斗.成长,null)
+  assert.doesNotMatch(JSON.stringify(first),/123456/)
+  assert.deepEqual(check(s,args),first)
+  assert.equal(state(s).人物.沈青舟.技艺.战斗类.幻术,0)
+  assert.ok(plan(s,0,'1').accepted)
+  const pkg=commit(s,'幻术被识破。<panel id="1"/>')
+  assert.doesNotMatch(JSON.stringify(pkg.panels),/123456/)
+  assert.equal(pkg.finalSave.人物.韩映雪.技艺.战斗类.神识,124346)
+  assert.ok(pkg.finalSave.人物.韩映雪.技艺余量.神识>0)
+  const defense=session()
+  const r=check(defense,{step:1,scene:'幻术迷惑',actorName:'韩映雪',targetName:'沈青舟'})
+  assert.equal(r.result.非战斗.胜者,'沈青舟')
+  assert.equal(r.result.非战斗.成长.技艺,'神识')
+})
+
+test('判定拒绝伪造、缺参、越权和战斗中调用，正常失败占一步且不改熟练度',()=>{
+  const previousStat=state(session())
+  previousStat.presentNpcIds=['npc_fj_04_002']
+  const s=session({previousStat}),before=state(s)
+  for(const change of [{scene:['破解阵法']},{step:2},{skill:'炼丹'},{attribute:'机敏'},{stage:null},
+    {actorName:'厉无常'},{targetName:'韩映雪'},{bonus:3},{result:'大成功'},{difficulty:'普通'}])
+    assert.equal(check(s,{...barrier,...change}).accepted,false)
+  for(const targetName of ['沈青舟','厉无常','toString'])
+    assert.equal(check(s,{step:1,scene:'幻术迷惑',targetName}).accepted,false)
+  assert.deepEqual(state(s),before)
+  const failed=check(s,{...barrier,difficulty:'极难'})
+  assert.equal(failed.result.非战斗.结果,'失败')
+  assert.equal(failed.result.非战斗.成长,null)
+  assert.deepEqual(state(s),before)
+  assert.equal(check(s,{...barrier,step:2,scene:'属性判定',attribute:'悟性'}).result.非战斗.成长,null)
+  const fight=session()
+  fight.execPlannerTool('advance_battle',battle)
+  assert.equal(check(fight,barrier).accepted,false)
+})
+
+test('门槛附近的上一步收益影响下一次判定，低阶练习不再保底 1 点，缺失字段拒绝',()=>{
+  const previousStat=state(session())
+  const p=previousStat.人物.沈青舟
+  p.技艺.战斗类.阵法=49500
+  p.属性.悟性=10
+  delete p.技艺.生产类.医术
+  const s=session({previousStat})
+  assert.equal(check(s,{...barrier,scene:'救治'}).accepted,false)
+  assert.equal(check(s,{...barrier,difficulty:'困难'}).result.非战斗.结果,'失败')
+  assert.equal(check(s,{...barrier,step:2}).result.非战斗.成长.新值,50452)
+  assert.equal(check(s,{...barrier,step:3,difficulty:'困难'}).result.非战斗.结果,'成功')
+  const t=session()
+  const request={step:1,scene:'技艺判定',skill:'御物',realm:'凡人',difficulty:'简单'}
+  assert.equal(check(t,{...request,stage:'前期'}).accepted,false)
+  const 初次=check(t,request).result.非战斗.成长
+  assert.equal(初次.实得,0)
+  assert.ok(初次.余量>0)
+  const full=state(session())
+  full.人物.沈青舟.技艺.战斗类.御物=250000
+  const g=check(session({previousStat:full}),request).result.非战斗.成长
+  assert.equal(g.实得,0)
+  assert.equal(g.新值,250000)
+  assert.ok(g.余量<初次.余量)
+})
+
+test('实践余量按人按技艺跨楼累积，同一步重试只结算一次',()=>{
+  const req={step:1,scene:'破解阵法',realm:'凡人',difficulty:'简单'}
+  const s=session()
+  const first=check(s,req)
+  assert.equal(first.result.非战斗.成长.余量,.1)
+  assert.deepEqual(check(s,req),first)
+  assert.ok(plan(s,0,'1').accepted)
+  const previousStat=commit(s,'破阵。<panel id="1"/>').finalSave
+  const next=session({previousStat})
+  assert.equal(state(next).人物.沈青舟.技艺余量.阵法,.1)
+  check(next,{...req,scene:'救治'})
+  for(let step=2;step<=10;step++) assert.ok(check(next,{...req,step}).accepted)
+  const p=state(next).人物.沈青舟
+  assert.equal(p.技艺.战斗类.阵法,1)
+  assert.equal(p.技艺.生产类.医术,0)
+  assert.deepEqual(p.技艺余量,{医术:.1})
+  assert.equal(previousStat.人物.沈青舟.技艺.战斗类.阵法,0)
+})
 
 test('散功卸下越阶装备、停止越阶功法，恢复草稿和再读档后仍能打坐',()=>{
   const s=session({playerInput:'我决定散功重修'}),before=state(s),p=before.人物.沈青舟
@@ -838,7 +1327,8 @@ test('真实节点转场和面板按候选恢复，首段不重复时空栏，�
   assert.deepEqual(state(s),before)
   const r=s.execPlannerTool('advance_scene',travel)
   assert.equal(plan(s,0,r.panelId).elapsedSeconds,122053)
-  const pkg=commit(s)
+  const pkg=commit(s,'你独自离开雪谷。',{presenceReviews:['npc_fj_04_002','npc_enemy_li'].map(id=>
+    ({id,status:'离场',atStart:true,quote:'你独自离开雪谷'}))})
   const resume=session({previousStat:pkg.finalSave})
   assert.match(resume.buildPlanningUserMessage(),/剑麓迎仙镇/)
   assert.doesNotMatch(resume.buildPlanningUserMessage(),/【敌方·厉无常/)
@@ -850,4 +1340,70 @@ test('真实节点转场和面板按候选恢复，首段不重复时空栏，�
     assert.doesNotMatch(el.innerHTML,/<script>|<panel/)
     assert.equal(el.innerHTML.includes('外山雪谷'),!prose.startsWith('<panel'))
   }
+})
+
+test('师徒研习、写书共享行动序号和面板，撤回重试及跨楼不重复结算',()=>{
+  const before=state(session())
+  before.presentNpcIds=['npc_fj_04_002']
+  before.人物.沈青舟.持有.灵石=50000
+  before.人物.韩映雪.技艺.战斗类.阵法=0
+  const s=session({previousStat:before})
+  const practice={step:1,skill:'阵法',npcName:'韩映雪',mode:'teach',duration:{value:30,unit:'日'}}
+  const a=s.execPlannerTool('practice_skill',practice)
+  assert.ok(a.accepted,a.error)
+  assert.equal(a.result.研习.学员,'韩映雪')
+  assert.ok(a.result.研习.实得>0)
+  assert.deepEqual(s.execPlannerTool('practice_skill',practice),a)
+  const make=s.execPlannerTool('generate_book',{step:2,name:'藏锋',realm:'筑基',quality:'凡',skill:'阵法',completeness:70})
+  const id=make.result.书目.bookId
+  assert.ok(s.execPlannerTool('manage_inventory',{step:3,actions:[{op:'获得',id,origin:'任务奖励'}]}).accepted)
+  const copy={step:4,bookId:id,quantity:2}
+  const b=s.execPlannerTool('scribe_book',copy)
+  assert.ok(b.accepted,b.error)
+  assert.equal(b.result.抄录.现有,3)
+  assert.deepEqual(s.execPlannerTool('scribe_book',copy),b)
+  assert.equal(plan(s,1,'1','2','3','4').accepted,false)
+  assert.ok(plan(s,0,'1','2','3','4').accepted)
+  assert.match(s.getGeminiBriefText(),/研习或写书结果落定后.*panel id="1"/)
+  const prose='指点阵法。<panel id="1"/>书目。<panel id="2"/>得书。<panel id="3"/>抄罢。<panel id="4"/>'
+  const draft=reload(s.exportRecoveryDraft({rawProse:prose}))
+  const pkg=commit(session({restoredDraft:draft}),prose),el={}
+  renderProseWithBattlePanels(el,prose,'',1,pkg.panels)
+  assert.match(el.innerHTML,/师徒研习.*韩映雪.*抄录.*藏锋.*70%/)
+  const after=state(session({previousStat:pkg.finalSave}))
+  assert.equal(after.人物.韩映雪.技艺.战斗类.阵法,a.result.研习.实得)
+  assert.equal(after.人物.沈青舟.持有.物品[id],3)
+  assert.equal(after.人物.沈青舟.持有.灵石,50000-b.result.抄录.支出)
+  assert.equal(before.人物.韩映雪.技艺.战斗类.阵法,0)
+})
+
+test('雪谷战斗跨楼累计，终局与草稿重放不重复结算，面板只展示玩家收获',()=>{
+  const s=session(),before=state(s)
+  const first=s.execPlannerTool('advance_battle',battle)
+  assert.equal(first.ended,false)
+  assert.equal(first.技艺成长,undefined)
+  assert.deepEqual(state(s).人物.沈青舟.技艺,before.人物.沈青舟.技艺)
+  assert.ok(plan(s,0,first.panelId).accepted)
+  const previousStat=commit(s).finalSave
+  assert.ok(previousStat.战况.技艺实践.沈青舟)
+  previousStat.战况.环境伤害=[{名称:'雪崩',大境界:'大乘',目标:['厉无常']}]
+  const t=session({previousStat})
+  const end=t.execPlannerTool('advance_battle',battle)
+  assert.ok(end.ended)
+  assert.ok(end.技艺成长.every(x=>x.人物==='沈青舟'))
+  const x=end.技艺成长.find(g=>g.技艺==='御物')
+  assert.equal(x.有效次数,2)
+  assert.ok(x.实得>0)
+  assert.deepEqual(t.execPlannerTool('advance_battle',battle),end)
+  assert.ok(plan(t,0,end.panelId).accepted)
+  const prose='雪势渐缓。<panel id="1"/>'
+  const pkg=commit(session({restoredDraft:reload(t.exportRecoveryDraft({rawProse:prose}))}),prose)
+  const el={}
+  renderProseWithBattlePanels(el,prose,'',2,pkg.panels)
+  assert.match(el.innerHTML,/战后技艺成长[\s\S]*御物 2 次/)
+  const after=state(session({previousStat:pkg.finalSave}))
+  assert.ok(!after.战况)
+  assert.equal(after.人物.沈青舟.技艺.战斗类.御物,x.原值+x.实得)
+  assert.equal(after.人物.沈青舟.技艺余量.御物,x.余量)
+  assert.ok(after.人物.厉无常.技艺.战斗类.御物>before.人物.厉无常.技艺.战斗类.御物)
 })

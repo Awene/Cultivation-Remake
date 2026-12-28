@@ -18,6 +18,13 @@ export function estimateTokens(text = '') {
   return Math.ceil(cjk * 0.65 + other * 0.28)
 }
 
+export function formatStudyHints(studies) {
+  if (!studies?.length) return ''
+  return '· 仅供规划的可选机缘，抵达不自动触发\n' + studies.map(s =>
+    `  - site=${s.site}${s.place ? '，须在「'+s.place+'」' : ''}，${s.rubbing === true ? '可拓印' : '只可观摩'}。${s.note || ''}`
+  ).join('\n')
+}
+
 function formatLandmarksForContext(lore, { forPlanner = false } = {}) {
   const lms = lore.landmarks || []
   if (!lms.length) return ''
@@ -212,6 +219,7 @@ export function createVisionEngine(graph, loreProvider, tools) {
     const l0PlannerLines = [
       `## [L0 · 身处之地] ${currentDom.code}·${currentDom.name}｜${currentNodePlanner.name}（${current.id}，${currentNodePlanner.template}/${currentNodePlanner.tier}${currentNodePlanner.isPlaceholder ? '·占位' : '·正式世界书'}）`,
       specificPlace ? `· 具体位置：${specificPlace}（当前视角：${isInside ? '门内' : '门外'}）` : `· 当前视角：${isInside ? '门内' : '门外'}`,
+      formatStudyHints(currentNodePlanner.studies),
       `· 灵气环境：倍率 ${currentNodePlanner.qi?.level ?? 1.0}x｜主五行:${currentNodePlanner.qi?.element || '均衡'}（来源:${currentNodePlanner.qiSource}）`,
       currentNodePlanner.demographicsLine ? `· 人口构成（生成角色 & 规划共用，来源:${currentNodePlanner.demoSource}）：${currentNodePlanner.demographicsLine}` : '',
       `· 本域总纲：${domLore.overview}${domLore.factions ? ' ' + domLore.factions : ''}`,
@@ -224,9 +232,9 @@ export function createVisionEngine(graph, loreProvider, tools) {
       currentNodePlanner.rules ? `· 当地规矩：${currentNodePlanner.rules}` : '',
       currentNodePlanner.shopCap ? `· 坊市货品上限（generate_equipment/consumable）：maxL=${currentNodePlanner.shopCap.maxL}，maxQ=${currentNodePlanner.shopCap.maxQ}，物价×${currentNodePlanner.shopCap.priceRate}` : '',
       currentNodePlanner.roster?.length
-        ? `· 核心人物表（blueprint 蓝图）：\n` + currentNodePlanner.roster.map(r =>
-            `  - ${r.role}·${r.name} [${r.mode}${r.loreRef ? `/${r.loreRef}` : ''}]：${r.summary}` +
-            (r.args ? `｜入参:${JSON.stringify(r.args)}` : '')
+        ? `· 本地候选人物（仅供查找，提及不登场）：\n` + currentNodePlanner.roster.map(r =>
+            `  - ${r.role}·${r.name} [${r.mode}${r.npcId ? `/${r.npcId}` : ''}${r.loreRef ? `/${r.loreRef}` : ''}]：${r.summary}` +
+            (r.mode === 'blueprint' && r.args ? `｜入参:${JSON.stringify(r.args)}` : '')
           ).join('\n')
         : '',
       (currentNodePlanner.combatEnv?.arrays?.length || currentNodePlanner.combatEnv?.hazards?.length)

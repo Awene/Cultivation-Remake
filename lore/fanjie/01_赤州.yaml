@@ -323,10 +323,9 @@ nodes:
     roster:
       - name: 萨珊
         role: 大祭司
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_01_001
         summary: "拜火坛当代最高执火者，深居永焰圣殿极少露面，既不站队仙盟也不附魔道，暗中紧盯凡界大劫异兆与地脉火眼异动。"
-        tool: generate_character
-        args: { 姓名: 萨珊, 种族: 人族, L: 5.4, 元阴: null, 元阳: true, 同阶实力: 致命, 战斗倾向: [咒法, 阵法, 神识], 生平: [名门传承] }
       - name: 阿娜希塔
         role: 虔敬长老
         mode: blueprint
@@ -341,10 +340,9 @@ nodes:
         args: { 姓名: 法蒂玛, 种族: 人族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 神识, 阵法], 生产倾向: [炼丹], 生平: [名门传承] }
       - name: 米塔拉
         role: 圣女
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_01_002
         summary: "金丹后期当代圣女，主持晨昏引火大祭并兼管外事商盟接洽，言笑温雅，算起各城商契账目和灵石成色却比老掌柜还精明。"
-        tool: generate_character
-        args: { 姓名: 米塔拉, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 御物, 幻术], 生平: [名门传承] }
       - name: 巴赫拉姆
         role: 司货长老
         mode: blueprint

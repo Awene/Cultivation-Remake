@@ -14,6 +14,44 @@ const state=s=>s.exportRecoveryDraft().stagedSave
 const bag=x=>x.人物[who].持有
 const base=state(session())
 const shop={step:1,form:'丹药',realm:'筑基',quality:'玄',keywords:['回血']}
+const 野兽请求={step:1,beast:'雪团',species:'青丘狐',realm:'炼气',stage:'前期',quality:'凡'}
+test('野兽、技能、加工产物和出战配置跨楼保留，收服与喂养重试不重复入账',()=>{
+  const {save,ids}=fixture(),s=session(save)
+  const a=send(s,'encounter_beast',野兽请求)
+  const wild=commit(s,a.panelId)
+  const t=session(wild)
+  assert.ok(state(t).功法库[wild.野生灵兽.雪团.技能[0]])
+  const b=send(t,'noncombat_check',{step:1,scene:'驯服妖兽',targetName:'雪团'})
+  assert.equal(b.result.非战斗.胜者,who)
+  const c=send(t,'process_material',{step:2,materialId:ids[0],name:'淬火精钢',element:'金'})
+  const id=c.result.生产.产物ID
+  const d=send(t,'set_companion',{step:3,kind:'灵兽',beast:'雪团'})
+  const 再读=session(commit(t,b.panelId,c.panelId,d.panelId))
+  const 固定=state(再读)
+  assert.equal(固定.野生灵兽?.雪团,undefined)
+  assert.equal(固定.人物[who].出战配置.名称,'雪团')
+  assert.equal(固定.物品库[id].名称,'淬火精钢')
+  assert.ok(固定.功法库[bag(固定).灵兽.雪团.技能[0]])
+  const args={step:1,materialId:id,beast:'雪团'}
+  const feed=send(再读,'feed_beast',args)
+  assert.deepEqual(send(再读,'feed_beast',args),feed)
+  assert.equal(feed.result.elapsedSeconds,0)
+  const recall=send(再读,'set_companion',{step:2,kind:'收回'})
+  const last=state(session(commit(再读,feed.panelId,recall.panelId)))
+  assert.equal(last.人物[who].出战配置,undefined)
+  assert.equal(bag(last).物品[id],undefined)
+  assert.deepEqual(bag(last).灵兽.雪团.修炼进度,feed.result.生产.进度)
+})
+test('本地野兽可直接参战，战斗俘获无二次判定',()=>{
+  const s=session(),a=send(s,'encounter_beast',野兽请求)
+  const t=session(commit(s,a.panelId))
+  const {id}=send(t,'inspect_crafting',{}).野外.find(x=>x.名称==='雪团')
+  send(t,'create_battle',{battleType:'死斗',participants:[{id:'player',team:1},{id,team:2}]})
+  const battle=t.execPlannerTool('advance_battle',{orders:[{id:'player',主要:{类型:'俘获',目标:id}}]})
+  assert.ok(battle.ended,battle.error??battle.roundReports?.join(' '))
+  assert.equal(state(t).野生灵兽.雪团,undefined)
+  assert.ok(bag(state(t)).灵兽.雪团)
+})
 function fixture(realm=shop.realm){
   const {save,生产}=执行生产(base,who,'generate_recipe',{...shop,realm})
   const ids=生产.材料
@@ -147,6 +185,10 @@ test('自由研发一件加九件，重试幂等，跨回合复刻与配方去�
   const r=send(s,'craft_item',args),x=r.result.生产
   assert.equal(x.首次登记,true)
   assert.equal(x.实际,10)
+  assert.equal(x.首次研发,true)
+  assert.deepEqual([x.成长.实践所得,x.成长.研发所得,x.技艺收益],[96,300,396])
+  assert.equal(state(s).人物[who].技艺.生产类.炼丹,x.成长.新值)
+  assert.match(s.exportRecoveryDraft().panelsById[r.panelId].data.变化.join(' '),/生产实践 \+96，首次研发 \+300/)
   assert.equal(r.result.elapsedSeconds,7200)
   assert.doesNotMatch(x.名称,/丹丹/)
   assert.deepEqual(send(s,'craft_item',args),r)
@@ -160,6 +202,12 @@ test('自由研发一件加九件，重试幂等，跨回合复刻与配方去�
   assert.equal(bag(state(t)).物品[id],14)
   const retry=send(t,'craft_item',{...args,step:2,quantity:1}).result.生产
   assert.equal(retry.首次登记,false)
+  assert.equal(retry.首次研发,false)
+  assert.equal(retry.成长.研发所得,0)
+  assert.equal(copy.result.生产.成长.原值,x.成长.新值)
+  assert.equal(copy.result.生产.成长.研发所得,0)
+  assert.equal(retry.成长.原值,copy.result.生产.成长.新值)
+  assert.equal(old.人物[who].技艺余量.炼丹,x.成长.余量)
   assert.equal(retry.配方ID,recipeId)
   assert.equal(bag(state(t)).配方.length,1)
 })
@@ -176,6 +224,9 @@ test('无效参数、缺料、无工具、战斗与配方越权不写入；失�
   save.物品库[ids[0]].大境界='大乘'
   const out=执行生产(save,who,'craft_item',args)
   assert.equal(out.生产.实际,0)
+  assert.equal(out.生产.首次研发,false)
+  assert.equal(out.生产.技艺收益,0)
+  assert.deepEqual(out.save.人物[who].技艺,save.人物[who].技艺)
   assert.equal(out.elapsedSeconds,3600)
   for(const k of ids) assert.equal(bag(out.save).物品[k],99)
   assert.deepEqual(out.save.配方库,save.配方库)
@@ -226,7 +277,10 @@ test('中途寿尽只结算完炉的产物，未开炉的余料保留',()=>{
   assert.equal(out.elapsedSeconds,4000)
   assert.equal(out.生产.实际,1)
   assert.equal(out.生产.消耗,13)
-  assert.equal(out.生产.技艺收益,10)
+  assert.equal(out.生产.技艺收益,310)
+  assert.equal(out.生产.成长.实践所得,10)
+  assert.equal(out.生产.成长.研发所得,300)
+  assert.equal(out.save.人物[who].技艺.生产类.炼丹,310)
   assert.equal(bag(out.save).物品[ids[0]],87)
 })
 test('顺序参与成品五行分配，重放同一请求不改变词条与数量',()=>{
@@ -257,6 +311,10 @@ test('改铸六项一炉，重试不重复扣料，跨楼保留实例、器灵�
   assert.ok(send(s,'inspect_crafting',{}).装备.some(x=>x.装备ID==='甲剑'))
   const r=send(s,'evolve_equipment',args)
   assert.deepEqual(send(s,'evolve_equipment',args),r)
+  const g=r.result.生产.成长
+  assert.deepEqual([g.计件,g.来源L,g.首次研发,g.实得],[1,3,false,9])
+  assert.ok(Math.abs(g.余量-1/11)<1e-10)
+  assert.equal(state(s).人物[who].技艺.生产类.炼器,1000009)
   const after=commit(s,r.panelId),h=bag(after),x=after.物品库[h.装备.甲剑.物品ID]
   assert.equal(h.物品[key],99)
   assert.equal(h.装备.甲剑.本源ID,'器灵/甲')
@@ -376,4 +434,97 @@ test('查价不计步、不交易，货样与库存分开，炼制后跨楼保�
   const old=session(改铸样本().save)
   assert.equal(read(old,'装备','甲剑').单价,1512)
   assert.equal(read(old,'装备','乙剑').单价,2640)
+})
+
+test('同一份素材加工改名后重新投料，保留生产实践但不再领取首创',()=>{
+  const {save,args,ids}=fixture()
+  save.人物[who].技艺.生产类.炼器=100000
+  const a=执行生产(save,who,'craft_item',{...args,quantity:1})
+  const b=执行生产(a.save,who,'process_material',{step:2,materialId:ids[0],name:'改名的药材'})
+  assert.ok(b.生产.成功)
+  const c=执行生产(b.save,who,'craft_item',{...args,step:3,quantity:1,materialIds:[b.生产.产物ID,...ids.slice(1)]})
+  assert.equal(c.生产.首次研发,false)
+  assert.ok(c.生产.成长.实践所得>0)
+})
+test('首次研发按人物、形式与用料组合判定，换序、换效果和已读普通方只计实践',()=>{
+  const {save,args,ids,生产}=fixture()
+  const make=(s,q={})=>执行生产(s,who,'craft_item',{...args,quantity:1,...q})
+  const a=make(save)
+  assert.ok(a.生产.首次研发,'货样尚未学会，不妨碍独立研发')
+  const b=make(a.save,{materialIds:[...ids].reverse()})
+  assert.ok(b.生产.首次登记)
+  assert.notEqual(b.生产.配方ID,a.生产.配方ID)
+  assert.equal(b.生产.首次研发,false)
+  assert.equal(b.生产.成长.研发所得,0)
+  const c=make(a.save,{keywords:['修为丹']})
+  assert.ok(c.生产.首次登记)
+  assert.equal(c.生产.首次研发,false)
+  const other=make(a.save,{form:'符箓',keywords:['伤害']})
+  assert.equal(other.生产.技艺,'制符')
+  assert.ok(other.生产.首次研发)
+  bag(save).物品[生产.bookId]=1
+  const read=执行生产(save,who,'save_recipe',{step:1,bookId:生产.bookId})
+  const after=make(read.save)
+  assert.equal(after.生产.首次研发,false)
+  assert.equal(after.生产.成长.原值,read.save.人物[who].技艺.生产类.炼丹)
+  assert.ok(after.生产.成长.实践所得>0)
+  for(const patch of [{首次研发:true},{首次登记:true},{技艺收益:999},{余量:.9},{倍率:20}]){
+    assert.throws(()=>make(save,patch),/不接受生产参数/)
+  }
+})
+
+test('实际十件与一件加九件跨楼复刻结果相同，含余量，未提交的试算不影响原存档',()=>{
+  const {save,args}=fixture()
+  save.人物[who].技艺余量={炼丹:.65,制符:.55}
+  const all=执行生产(save,who,'craft_item',args)
+  const s=session(save)
+  const first=send(s,'craft_item',{...args,quantity:1})
+  const next=session(commit(s,first.panelId))
+  const copy=send(next,'craft_batch',{step:1,recipeId:first.result.生产.配方ID,quantity:9})
+  assert.equal(first.result.生产.技艺收益+copy.result.生产.技艺收益,all.生产.技艺收益)
+  const done=commit(next,copy.panelId)
+  assert.deepEqual(done.人物[who].技艺余量,all.save.人物[who].技艺余量)
+  assert.deepEqual(done.人物[who].技艺.生产类,all.save.人物[who].技艺.生产类)
+  assert.equal(done.人物[who].技艺余量.制符,.55)
+  assert.equal(save.人物[who].技艺余量.炼丹,.65)
+  assert.equal(save.人物[who].技艺.生产类.炼丹,0)
+})
+
+test('首次开炉恰逢寿尽不发新方、成品或技艺，下一炉同秒中断只保留首件',()=>{
+  for(const seconds of [3600,7200]){
+    const {save,args}=fixture()
+    const life=save.人物[who].寿元
+    life.寿命=life.年龄+1
+    life.年内已过秒=365*86400-seconds
+    const r=执行生产(save,who,'craft_item',args)
+    assert.equal(r.reason,'寿尽')
+    assert.equal(r.生产.完炉,seconds===3600?0:1)
+    assert.equal(r.生产.消耗,seconds===3600?1:10)
+    assert.equal(r.生产.首次研发,seconds===7200)
+    assert.equal(r.生产.实际,seconds===3600?0:1)
+    assert.equal(r.生产.技艺收益,seconds===3600?0:310)
+    if(seconds===3600) {
+      assert.deepEqual(r.save.配方库,save.配方库)
+      assert.deepEqual(bag(r.save).配方,bag(save).配方)
+      assert.deepEqual(r.save.人物[who].技艺余量,save.人物[who].技艺余量)
+    }
+  }
+})
+
+test('各种成品沿用对应的生产技艺，器具和傀儡按炼器结算',()=>{
+  const {save,ids}=fixture()
+  save.物品库.医术={...save.物品库.炼丹,生产特长:'医术'}
+  bag(save).物品.医术=1
+  for(const [form,skill,extra] of [
+    ['丹药','炼丹'],['灵酒','炼丹'],['毒物','医术'],['符箓','制符'],
+    ['装备','炼器',{subtype:'刀剑'}],['器具','炼器',{specialty:'制符'}],
+    ['火焰','炼器',{specialty:'炼丹'}],['傀儡','炼器',{specialty:'炼丹'}]
+  ]){
+    const r=执行生产(save,who,'craft_item',{form,step:1,materialIds:ids,...extra})
+    const g=r.生产.成长
+    assert.equal(r.生产.技艺,skill)
+    assert.ok(g.首次研发)
+    assert.equal(g.计件,1)
+    assert.deepEqual(r.save.人物[who].技艺.生产类,{...save.人物[who].技艺.生产类,[skill]:g.新值})
+  }
 })

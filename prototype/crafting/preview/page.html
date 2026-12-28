@@ -13,11 +13,11 @@
 <label>目标数量<input id="数量" type="number" min="1" max="1000000" value="25"></label>
 <label>基础单炉容量<input id="基础炉量" type="number" min="1" max="1000000" value="8"></label>
 <label>每炉分钟<input id="每炉分钟" type="number" min="1" max="1000000" value="60"></label>
-<label>每件基础技艺<input id="每件技艺" type="number" min="0" max="1000000" value="10"></label>
+<label>以往技艺余量<input id="余量" type="number" min="0" max="0.999999" step="0.000001" value="0"></label>
 </div>
-<label><input type="checkbox" id="首次登记" checked> 首次登记新配方</label>
-<p>先研发一件，再按所得配方复刻余量。未达复刻门槛时只保留首件。这里的基础值可调，不写入存档。</p>
-<div id="plan"></div><p id="batch"></p>
+<label><input type="checkbox" id="首次研发" checked> 首次用这组原料研发丹药</label>
+<p>先研发一件，再按所得配方复刻余量。未达复刻门槛时只保留首件。每件以有效技艺基数的 0.1% 起算，首次研发额外获得 3%。两项都按熟练度递减。</p>
+<div id="plan"></div><p id="gain"></p><p id="batch"></p>
 <h2>生效词条</h2><div id="effects"></div><p>同名只取最强一项。辅助分总计不超过 6，生产点与成品预算分别计算。</p>
 <details><summary>查看全部 15 项满强度效果</summary><div id="catalog"></div></details>
 <details open><summary>工具词条预算</summary><p>凡、黄、玄品各一条，分别为 10、12、15 点。地、天品各两条，分别平分 24、30 点。按境界折算后，每条 15 点达到满强度。小数参与计算，最后按整档结算。生产点不占成品效果预算。</p></details>

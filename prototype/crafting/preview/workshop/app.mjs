@@ -1,5 +1,6 @@
 import { 生成装备 } from '../../../equipment/generate.mjs';
 import { 主五行 } from '../../../combat/rules.mjs';
+import { 生产成长说明 } from '../../production.mjs';
 import { 改铸工序 } from '../../evolve.mjs';
 import { 生成人物 } from '../../../character/generate.mjs';
 import { 时刻文本 } from '../../../growth/clock.mjs';
@@ -21,7 +22,7 @@ for(const [i,id] of 列表.entries()){
 库存().物品.玄冰晶=20;
 列表.push('玄冰晶');
 let ops=['修复'];
-for(const specialty of ['炼丹','制符','炼器']){
+for(const specialty of ['炼丹','制符','炼器','医术']){
   const r=执行生产(save,who,'generate_production_tool',{step:1,realm:'筑基',quality:'天',specialty,form:'器具',keywords:['增产','精工']});
   save=r.save;
   库存().物品[r.生产.物品ID]=1;
@@ -29,7 +30,8 @@ for(const specialty of ['炼丹','制符','炼器']){
 const 样品=[
  ['回春丹','丹药','回血'],['破军符','符箓','伤害'],['吸血剑','装备','吸血',{subtype:'刀剑',shape:'长剑'}],
  ['丹炉','器具','精工',{specialty:'炼丹'}],['灵火','火焰','调和',{specialty:'炼器'}],
- ['炼丹傀儡','傀儡','灼烧',{specialty:'炼丹',trait:'精工'}],['根骨洗髓丹','丹药','根骨洗髓丹']
+ ['炼丹傀儡','傀儡','灼烧',{specialty:'炼丹',trait:'精工'}],['根骨洗髓丹','丹药','根骨洗髓丹'],
+ ['回春酒','灵酒','回血'],['破军散','毒物','伤害']
 ];
 let 固定材料;
 let step=1,index=0,bookId,order=列表.slice(0,3);
@@ -72,15 +74,17 @@ function draw(prefer){
 function run(name,fields){
   const args={step,...fields};
   const trace={name,args};
-  $('values').textContent='';
+  $('growth').textContent=$('values').textContent='';
   try{
     const out=执行生产(save,who,name,args);
     save=out.save;step++;
     const r=out.生产;
     if(r.bookId) bookId=r.bookId;
     if(r.bookId&&r.来源==='特殊'){固定材料=r.材料;$('supply').disabled=false;}
-    if(name==='save_recipe') bookId=null;
+    if(name==='save_recipe'&&out.研读.解锁) bookId=null;
     $('status').textContent=r.摘要;
+    if(r.成长) $('growth').textContent=生产成长说明(r.成长)+
+      (r.首次登记&&!r.首次研发?'。已有同类用料的配方，本次只计生产实践。':'');
     $('status').className='';
     const x=r.产物??r.工具;
     $('desc').textContent=x?[x.名称,x.大境界+x.品质+'品',x.描述,x.生产词条?.toString(),x.效果&&JSON.stringify(x.效果)].filter(Boolean).join(' · '):'';
@@ -109,7 +113,7 @@ $('book').onclick=()=>run('generate_recipe',target());
 $('foundation').onclick=()=>run('generate_recipe',{form:'丹药',keywords:['筑基丹方']});
 $('supply').onclick=()=>{
   for(const k of 固定材料) 库存().物品[k]=(库存().物品[k]??0)+10;
-  $('values').textContent=$('desc').textContent='';
+  $('growth').textContent=$('values').textContent=$('desc').textContent='';
   $('status').textContent='试用库存已添加凝基草、寒露珠、金线蕊各十份。';draw();
 };
 $('learn').onclick=()=>{库存().物品[bookId]=1;run('save_recipe',{bookId})};

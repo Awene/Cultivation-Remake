@@ -293,3 +293,7 @@ dialog .main{padding-inline:20px}
   .bio .line strong{font-size:18px}.bio .muted,.statline,.states{margin-top:3px}
   .tabs,.tabs button{min-height:37px}
 }
+
+.practice{margin:0 0 18px;padding:12px 15px;border:1px solid var(--line);border-radius:10px}
+.practice h3{margin-top:0}.practice .line{flex-wrap:wrap;margin:7px 0}.practice strong{color:var(--green)}
+.practice .hint{margin:12px 0 0}

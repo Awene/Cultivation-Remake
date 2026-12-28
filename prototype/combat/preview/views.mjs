@@ -145,6 +145,20 @@ function 分组(events) {
   }
   return groups;
 }
+function 实践明细(units,f,filter=''){
+  if(!f) return '';
+  const 显示=n=>!filter||n===filter;
+  const 结束=!!f.结局;
+  const rows=结束?(f.技艺成长??[]).filter(x=>显示(x.人物)):
+    Object.entries(f.存档?.战况?.技艺实践??{}).filter(([人])=>显示(人)).flatMap(([人物,表])=>
+      Object.entries(表).map(([技艺,次数])=>({人物,技艺,有效次数:Object.values(次数).reduce((a,b)=>a+b,0)})));
+  if(!rows.length)return '';
+  return '<div class="practice">'+title('battle',结束?'战后技艺成长':'技艺实践 · 待战后结算')+
+    rows.map(x=>'<div class="line">'+unitName(units,x.人物)+'<b>'+esc(x.技艺)+'</b><span class="muted">'+x.有效次数+' 次</span>'+
+      (结束?'<span class="grow"></span><span>'+fmt(x.原值)+' → '+fmt(x.新值)+'</span><strong>+'+fmt(x.实得)+'</strong>':'')+'</div>').join('')+
+    '<p class="hint">'+(结束?'熟练度已计入人物，未满一点的部分留到下次。':'每人每轮每门最多记一次。战斗结束后按使用次数分配，每人全场合计最多为本境基数的 2%。')+'</p></div>';
+}
+
 export function 战报(units,f,filter,verbose) {
   const match=e=>e.目标===filter || e.来源===filter || e.阵法ID===filter || e.目标列表?.includes(filter)
     || e.维持者?.includes(filter) || f.阵法索引[e.阵法ID??e.行动者]?.维持者.includes(filter);
@@ -174,7 +188,7 @@ export function 战报(units,f,filter,verbose) {
       ${hit?`<div class="roll">攻骰 ${hit.攻骰} + ${hit.攻加值} = <b>${hit.攻分}</b> <i>/</i> ${hit.守骰===null?'放弃防御':'守骰 '+hit.守骰+' + '+hit.守加值+(hit.难度?' + '+hit.难度:'')+' = <b>'+hit.守分+'</b>'}</div>`:''}
       </div>${I('down')}</summary><div class="lines">${detail||'跳过'}</div></details>`;
   }).join('');
-  return sequence(units,f)+(rows||empty('当前没有匹配的行动，试试展开明细或切换单位'));
+  return (f.结局?实践明细(units,f,filter):'')+sequence(units,f)+(rows||empty('当前没有匹配的行动，试试展开明细或切换单位'));
 }
 
 export function 决策(units,f,filter) {
@@ -211,7 +225,7 @@ export function 统计(units,frames) {
     a.cost+=e.消耗?.寿命??0;
   }
   const max=Math.max(1,...rows.map(r=>r.damage));
-  return `<div class="chart">${title('chart','累计直接伤害')}${rows.sort((a,b)=>b.damage-a.damage).map(r=>`<div class="line t${r.u.队}">${badge(r.u,r.u.label??r.u.id)}${meter(r.damage,max,'skill')}<b>${fmt(r.damage)}</b></div>`).join('')}
+  return 实践明细(units,frames.at(-1))+`<div class="chart">${title('chart','累计直接伤害')}${rows.sort((a,b)=>b.damage-a.damage).map(r=>`<div class="line t${r.u.队}">${badge(r.u,r.u.label??r.u.id)}${meter(r.damage,max,'skill')}<b>${fmt(r.damage)}</b></div>`).join('')}
     <table><thead><tr><th>单位</th><th>命中</th><th>承伤</th><th>治疗</th><th>削阵</th><th>用物</th><th>耗寿</th></tr></thead><tbody>
     ${rows.map(r=>`<tr title="${esc(r.u.id)}"><td>${esc(r.u.label??r.u.id)}</td><td>${r.u.label?'—':r.hits+'/'+r.count}</td><td>${fmt(r.taken)}</td><td>${fmt(r.heal)}</td><td>${fmt(r.breach)}</td><td>${r.items}</td><td>${r.cost} 年</td></tr>`).join('')}</tbody></table>
     <p class="hint">统计至当前回放位置。阵法单独统计直接伤害、反伤和治疗。削阵为攻击实际扣除的阵法灵气。周期损耗见战报，治疗含结构修复，耗寿只计动作付费。</p></div>`;

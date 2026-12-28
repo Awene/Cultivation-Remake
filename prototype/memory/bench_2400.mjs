@@ -5,11 +5,12 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { MemoryEngine, MEMORY_TOOL_DEFS, estimateTokens } from './memory.mjs'
 import { createWorldSystem, parseYaml } from '../world/index.mjs'
 import { deepseekKey } from '../p0/planner.mjs'
 
-const REMAKE = 'd:/application/Tavern/settings/git/世界书/Cultivation-Remake'
+const REMAKE = fileURLToPath(new URL('../../',import.meta.url))
 const LIVE = process.argv.includes('--live')
 
 // ---------------------------------------------------------------------

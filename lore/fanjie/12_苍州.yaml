@@ -470,10 +470,9 @@ nodes:
     roster:
       - name: 鹿鸣川
         role: 白鹿灵谷谷主·万妖盟调停长老
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_001
         summary: "坐镇白鹿灵谷近两百年的白鹿族长者，霜发清瘦、语调沉稳，常替万妖盟各族裁断领地旧案，也亲自把关对泽州巫族的援兵交涉。"
-        tool: generate_character
-        args: { 姓名: 鹿鸣川, 种族: 妖族, 原身: 祥瑞, L: 4.2, 元阴: null, 元阳: false, 同阶实力: 强大, 战斗倾向: [咒法, 阵法, 御物], 生产倾向: [医术, 培育], 生平: [名门弟子, 潜心钻研] }
       - name: 雪茸音
         role: 回春医阁主事·大医修
         mode: blueprint
@@ -598,10 +597,9 @@ nodes:
         args: { 姓名: 金万算, 种族: 妖族, 原身: 走兽, L: 4.2, 元阴: null, 元阳: false, 同阶实力: 强大, 战斗倾向: [御物, 阵法, 幻术], 生产倾向: [炼器, 制符], 生平: [商贾出身, 博采众长] }
       - name: 花九铃
         role: 万舶银庄与招财夜坊东家
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_006
         summary: "耳坠九枚小铜铃的锦狸族女长老，掌管港内灵石借贷、押货典当与后山招财夜坊的暗市抽成，眼力毒辣，一眼能辨出掺假灵矿与伪造法宝。"
-        tool: generate_character
-        args: { 姓名: 花九铃, 种族: 妖族, 原身: 走兽, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [幻术, 御物, 咒法], 生产倾向: [制符], 生平: [商贾出身] }
       - name: 狸破浪
         role: 铁爪船坞总匠头·护航水师统领
         mode: blueprint
@@ -827,10 +825,9 @@ nodes:
     roster:
       - name: 龙归芸
         role: 万妖盟潜龙族族长
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_002
         summary: "坐镇潜龙镜泽的化神期潜龙族族长，沉静威严、谋略深远，与梧桐火庭凰韶音并称万妖盟双柱，主掌东线水林防务与盟中重大决断。"
-        tool: generate_character
-        args: { 姓名: 龙归芸, 种族: 妖族, 原身: 龙族, L: 5.0, 元阴: false, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 阵法, 炼体], 生平: [名门弟子, 身经百战] }
       - name: 龙沧渊
         role: 潜龙族镇东大长老
         mode: blueprint
@@ -956,10 +953,9 @@ nodes:
         args: { 姓名: 苍朔, 种族: 妖族, 原身: 走兽, L: 4.2, 元阴: null, 元阳: false, 同阶实力: 致命, 战斗倾向: [炼体, 御物, 咒法], 生平: [身经百战, 生死搏杀] }
       - name: 银绯
         role: 霜月猎军统领·断笼暗哨主官
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_007
         summary: "出手迅烈如霜刃的银发狼族女将，常年带精锐夜袭青州边境、从千形宗囚车里劫救被抓小妖，在东线妖兵中威望极高。"
-        tool: generate_character
-        args: { 姓名: 银绯, 种族: 妖族, 原身: 走兽, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [炼体, 御物], 生平: [身经百战, 专精一道] }
       - name: 灰岩
         role: 寒铁军械与阵石长老
         mode: blueprint
@@ -1190,10 +1186,9 @@ nodes:
     roster:
       - name: 凰韶音
         role: 万妖盟落凤族族长
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_003
         summary: "坐镇梧桐火庭的化神期落凤族族长，端庄威严、气势如烈火藏锋，统筹北线防务与火脉灵矿，与潜龙族龙归芸共撑万妖盟最高话语权。"
-        tool: generate_character
-        args: { 姓名: 凰韶音, 种族: 妖族, 原身: 飞禽, L: 5.0, 元阴: false, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 阵法, 御物], 生平: [名门弟子, 身经百战] }
       - name: 凤烈穹
         role: 刑火与矿务大长老
         mode: blueprint
@@ -1202,10 +1197,9 @@ nodes:
         args: { 姓名: 凤烈穹, 种族: 妖族, 原身: 飞禽, L: 4.2, 元阴: null, 元阳: false, 同阶实力: 强大, 战斗倾向: [咒法, 炼体, 御物], 生产倾向: [炼器], 生平: [身经百战, 匠人传承] }
       - name: 凤长歌
         role: 万妖盟落凤族族长长女·北线巡防总督
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_004
         summary: "凰韶音长女，修为已至元婴初期，常年穿行于寒霜崖堡与风翎栖崖之间督战巡空，处事干练沉稳，已被视为落凤族下一代接班人。"
-        tool: generate_character
-        args: { 姓名: 凤长歌, 种族: 妖族, 原身: 飞禽, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 咒法, 炼体], 生平: [世家子弟, 身经百战] }
       - name: 凰明朔
         role: 冰火丹阁长老
         mode: blueprint
@@ -1214,10 +1208,9 @@ nodes:
         args: { 姓名: 凰明朔, 种族: 妖族, 原身: 飞禽, L: 3.4, 元阴: null, 元阳: true, 同阶实力: 普通, 战斗倾向: [咒法, 阵法], 生产倾向: [炼丹, 医术], 生平: [潜心钻研] }
       - name: 凰千羽
         role: 万妖盟落凤族小公主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_12_005
         summary: "凰韶音幼女，天资出众、性子灵动好胜，兼领祭巢外围巡护与灵禽培育之职，常趁隙溜出火庭去浅绛丘原与锦狸港见世面。"
-        tool: generate_character
-        args: { 姓名: 凰千羽, 种族: 妖族, 原身: 飞禽, L: 3.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 御物, 幻术], 生平: [世家子弟] }
 
     public:
       overview: >-

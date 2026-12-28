@@ -72,8 +72,12 @@ export function 读取心法(p, 库, 阶段) {
 
 // 只取当前佩戴、境界允许、未损坏的修炼装备。双修另读内衣与袜装。
 export function 修炼配装(存档,p,双修=false) {
+  return 有效装备(存档,p,双修?['饰品一','饰品二','内衣','袜装']:['饰品一','饰品二'])
+}
+
+// 战外统一按持有实例和当前槽位读取，未指定槽位时遍历整套配装。
+export function 有效装备(存档,p,slots=Object.keys(p.战斗配装?.装备栏??{})) {
   const 装备栏={}
-  const slots=双修?['饰品一','饰品二','内衣','袜装']:['饰品一','饰品二']
   for (const 槽 of slots) {
     const opt=p.战斗配装?.装备栏?.[槽]
     const id=typeof opt==='string'?opt:opt?.装备ID??opt?.名称

@@ -11,7 +11,7 @@ const base={大境界:'筑基',品质:'玄'};
 const pill={...base,类型:'消耗品',形式:'丹药'};
 test('所有境界品质和类别按单件取整，低阶保底，高价合计越界拒绝',()=>{
   for(const [k,row] of Object.entries(价格系数)) for(const [L,realm] of 大境界.entries()) for(const [q,品质] of 品质表.entries()){
-    const 类型=({防具:'外套',火焰:'工具',生产工具:'工具',配方典籍:'典籍',丹药:'消耗品',毒物:'消耗品',灵酒:'消耗品',符箓:'消耗品'})[k]??k;
+    const 类型=({防具:'外套',火焰:'工具',生产工具:'工具',配方典籍:'典籍',丹药:'消耗品',毒物:'消耗品',蛊虫:'消耗品',灵酒:'消耗品',符箓:'消耗品'})[k]??k;
     const r=估值({类型,大境界:realm,品质,形式:k,子类:k,内容:{配方ID:'方'}},{来源:k});
     assert.equal(r.类别,k);
     assert.equal(r.单价,Math.max(1,Math.round(10**L*row[q])));

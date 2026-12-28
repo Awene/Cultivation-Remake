@@ -545,16 +545,14 @@ nodes:
     roster:
       - name: 侯衍
         role: 宗主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_11_001
         summary: "千形宗当代宗主，化神中期修为，城府深沉、算计周密，一手推动对苍州与辰州的双线扩张，同时借互不侵犯条约稳住青丘与五毒教。"
-        tool: generate_character
-        args: { 姓名: 侯衍, 种族: 人族, L: 5.2, 元阴: null, 元阳: true, 同阶实力: 致命, 战斗倾向: [幻术, 咒法, 御物], 生产倾向: [驯兽, 炼器], 生平: [名门弟子] }
       - name: 萧无骨
         role: 千形宗育殿长老
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_11_002
         summary: "元婴中期女修，掌管育殿兽窟与血脉培育成法，言语轻柔却手段狠辣，专责为西线大军培育耐杀耐寒的改形战兽。"
-        tool: generate_character
-        args: { 姓名: 萧无骨, 种族: 人族, L: 4.2, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 幻术, 御物], 生产倾向: [驯兽, 培育], 生平: [驯兽师, 名门弟子] }
       - name: 柳青鸾
         role: 千形宗改殿长老
         mode: blueprint
@@ -698,10 +696,9 @@ nodes:
         args: { 姓名: 田殊兰, 种族: 人族, L: 5.0, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [咒法, 幻术, 阵法], 生产倾向: [炼丹, 驯兽, 医术], 生平: [名门弟子] }
       - name: 蓝幽月
         role: 五毒教圣女
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_11_004
         summary: "金丹后期女修，教主亲传与下任教主人选，外冷内细，掌管圣女阁试毒典籍与教中年轻弟子考校，对外界绫国与青丘的风物颇有好奇。"
-        tool: generate_character
-        args: { 姓名: 蓝幽月, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 幻术, 御物], 生产倾向: [炼丹, 培育], 生平: [名门弟子] }
       - name: 佘青丝
         role: 五毒教灵蛇部长老
         mode: blueprint
@@ -891,10 +888,9 @@ nodes:
     roster:
       - name: 苏晴韵
         role: 青丘狐族族长
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_11_005
         summary: "青丘当代族长，化神前期女妖修，仪态温雅而决断冷峻，亲手促成青州三方互不侵犯条约，一面稳守中立，一面暗中维系与苍州旧亲的退路。"
-        tool: generate_character
-        args: { 姓名: 苏晴韵, 种族: 妖族, 原身: 青丘灵狐, L: 5.0, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [幻术, 神识, 咒法], 生产倾向: [炼丹, 制符], 生平: [名门弟子] }
       - name: 苏凝香
         role: 青丘狐族少主
         mode: blueprint

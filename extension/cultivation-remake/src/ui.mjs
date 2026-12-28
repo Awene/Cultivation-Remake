@@ -1,6 +1,26 @@
 // 方案 D 最小可观测 UI（绝不修改 TT 全局 Agent 开关、绝不劫持非目标卡发送键）
 import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat, escapeHtml } from './host-tt.mjs'
 import { inspectProfileBadge } from './transport.mjs'
+import { managementOptions } from '../lib/npc/importance.mjs'
+
+export function fillManagementCommand(input,command) {
+  if (!input || !command || input.disabled || input.readOnly) return
+  if (!input.value.split(/\r?\n/).some(line=>line.trim()===command)) {
+    input.value+=(input.value && !input.value.endsWith('\n')?'\n':'')+command
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  input.focus()
+}
+
+// 只读最后一楼已选候选的 MVU。旧楼面板没有修改当前人物的权限。
+export function currentRoster(chat) {
+  const msg=chat?.at(-1)
+  if (!msg || msg.is_user || msg.is_system) return []
+  const swipe=msg.swipe_id ?? 0
+  const vars=msg.variables?.[swipe]
+  if (!vars?.remake_meta?.commitVersion || vars.remake_meta.swipe!==swipe) return []
+  return managementOptions(vars.stat_data)
+}
 
 export function mountPlanDUI({ st, controller }) {
   const getCtx = () => SillyTavern.getContext()
@@ -28,6 +48,7 @@ export function mountPlanDUI({ st, controller }) {
       </div>
       <div class="remake-d-row">
         <label><input id="remake_d_disable_think" type="checkbox" checked /> DeepSeek 自动关闭思考（TT 原生 include_reasoning=false）</label>
+        <label><input id="remake_d_auto_chapters" type="checkbox" checked /> 自动章节总结与封卷（达到条件后额外调用一次规划连接）</label>
       </div>
     `
     settingsHost.appendChild(settingsBox)
@@ -42,6 +63,14 @@ export function mountPlanDUI({ st, controller }) {
     <button id="remake_d_run_btn" type="button" class="remake-d-btn">⚔ 本格行动</button>
     <button id="remake_d_stop_btn" type="button" class="remake-d-btn danger" disabled>停止</button>
     <button id="remake_d_retry_settle_btn" type="button" class="remake-d-btn" disabled>仅重试结算</button>
+    <details class="remake-roster">
+      <summary>人物志</summary>
+      <div class="remake-d-row">
+        <select aria-label="选择已建档人物" class="text_pole"></select>
+        <span class="remake-roster-actions"></span>
+      </div>
+      <small></small>
+    </details>
     <span id="remake_d_status_text" class="remake-d-status"></span>
     <details class="remake-d-diag">
       <summary style="cursor:pointer;">诊断日志（仅脱敏摘要，不含密钥与提示词）</summary>
@@ -51,6 +80,37 @@ export function mountPlanDUI({ st, controller }) {
   if (sendForm && sendForm.parentElement) {
     sendForm.parentElement.insertBefore(actionBar, sendForm)
   }
+
+  const roster=actionBar.querySelector('.remake-roster')
+  const select=roster.querySelector('select')
+  function refreshRoster() {
+    const list=currentRoster(st.chat)
+    const selected=list.find(x=>x.id===select.value) ?? list[0]
+    select.replaceChildren(...list.map(x=>new Option((x.followed?'⭐ ':'')+x.label+' · '+(x.level || '待定级')+(x.locked?' · 已锁定':''),x.id)))
+    select.hidden=!selected
+    if (selected) select.value=selected.id
+    const actions=roster.querySelector('.remake-roster-actions')
+    actions.replaceChildren()
+    for (const a of selected?.actions ?? []) {
+      const btn=document.createElement('button')
+      btn.className='remake-d-btn'
+      btn.type='button'
+      btn.textContent=a.title
+      btn.disabled=controller.isRunning()
+      btn.onclick=()=>{
+        const live=currentRoster(st.chat).find(x=>x.id===selected.id)
+        if (!isBoundSingleChat(getCtx()) || controller.isRunning() || !live?.actions.some(x=>x.command===a.command)) return refreshRoster()
+        fillManagementCommand(document.querySelector('#send_textarea'),a.command)
+      }
+      actions.append(btn)
+    }
+    roster.querySelector('small').textContent=!selected?'本轮结算后可查看已建档人物。'
+      :!selected.level?'旧档将在下次结算时补齐等级。'
+      :!selected.actions.length?'称呼无法唯一识别，暂不能调级。'
+      :'点击填入指令，经「本格行动」发送后生效。关注可优先查看离场近况，锁定可阻止自动升级。'
+  }
+  select.onchange=refreshRoster
+  roster.ontoggle=()=>{ if (roster.open) refreshRoster() }
 
   function refreshUI(update = null) {
     if (update?.stageText) lastStageText = update.stageText
@@ -63,6 +123,8 @@ export function mountPlanDUI({ st, controller }) {
       const badgeEl = settingsBox.querySelector('#remake_d_profile_badge')
       const bindCb = settingsBox.querySelector('#remake_d_bind_char')
       const thinkCb = settingsBox.querySelector('#remake_d_disable_think')
+      const chapterCb = settingsBox.querySelector('#remake_d_auto_chapters')
+      if (chapterCb) chapterCb.checked = cfg.autoChapters !== false
 
       if (sel) {
         const currentVal = cfg.profileId || ''
@@ -90,6 +152,7 @@ export function mountPlanDUI({ st, controller }) {
     const bound = isBoundSingleChat(ctx)
     actionBar.classList.toggle('hidden', !bound)
     if (!bound) return
+    if (roster.open) refreshRoster()
 
     const running = controller.isRunning()
     const hasDraft = controller.hasPendingDraft()
@@ -108,6 +171,7 @@ export function mountPlanDUI({ st, controller }) {
   if (settingsBox) {
     settingsBox.querySelector('#remake_d_profile_sel')?.addEventListener('change', (e) => {
       const ctx = getCtx()
+      controller.cancelChapters()
       ensureExtensionSettings(ctx).profileId = e.target.value
       ctx.saveSettingsDebounced?.()
       refreshUI()
@@ -120,6 +184,14 @@ export function mountPlanDUI({ st, controller }) {
       const cfg = ensureExtensionSettings(ctx)
       cfg.boundCharacters ??= {}
       cfg.boundCharacters[key] = Boolean(e.target.checked)
+      if (!e.target.checked) controller.cancelChapters()
+      ctx.saveSettingsDebounced?.()
+      refreshUI()
+    })
+    settingsBox.querySelector('#remake_d_auto_chapters')?.addEventListener('change', (e) => {
+      const ctx = getCtx()
+      ensureExtensionSettings(ctx).autoChapters = Boolean(e.target.checked)
+      if (!e.target.checked) controller.cancelChapters()
       ctx.saveSettingsDebounced?.()
       refreshUI()
     })
@@ -155,6 +227,7 @@ export function mountPlanDUI({ st, controller }) {
   })
 
   st.eventSource.on(st.event_types.CHAT_CHANGED, () => refreshUI())
+  st.eventSource.on(st.event_types.MESSAGE_SWIPED, () => refreshUI())
   refreshUI()
   return { refreshUI }
 }

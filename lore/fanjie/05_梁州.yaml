@@ -370,10 +370,9 @@ nodes:
     roster:
       - name: 苏绮绮
         role: 萝武门掌门·玉锻仙子
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_05_001
         summary: "元婴后期女修，面容柔雅却筋骨如神玉百炼，近身拳掌刚猛无俦，亲率三脉稳守梁州东南抗魔前线，护短重诺。"
-        tool: generate_character
-        args: { 姓名: 苏绮绮, 种族: 人族, L: 4.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [炼体, 御物], 生平: [名门传承] }
       - name: 谢小磬
         role: 锻骨脉脉主
         mode: blueprint
@@ -513,10 +512,9 @@ nodes:
     roster:
       - name: 公输冶
         role: 千机门门主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_05_002
         summary: "化神中期男修，白发束铁簪、十指常沾机油与金屑，醉心构筑能硬抗域外天魔的巨型灵枢战傀，极少理俗务却一言定宗门大计。"
-        tool: generate_character
-        args: { 姓名: 公输冶, 种族: 人族, L: 5.2, 元阴: null, 元阳: false, 同阶实力: 致命, 战斗倾向: [御物, 阵法, 咒法], 生产倾向: [炼器], 生平: [匠人传承] }
       - name: 诸葛巧
         role: 外务阁长老
         mode: blueprint
@@ -645,16 +643,14 @@ nodes:
     roster:
       - name: 李道玄
         role: 问道仙宗宗主
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_05_003
         summary: "化神后期男修，气质清肃从容，平日深居主峰参悟大道并监控绝地天通界壁异动，一旦星州方向现大魔端倪便亲自落子调度正道仙盟。"
-        tool: generate_character
-        args: { 姓名: 李道玄, 种族: 人族, L: 5.4, 元阴: null, 元阳: false, 同阶实力: 致命, 战斗倾向: [咒法, 阵法, 御物], 生产倾向: [炼丹, 制符], 生平: [名门传承] }
       - name: 洛雪铃
         role: 问道仙宗圣女
-        mode: blueprint
+        mode: preset
+        npcId: npc_fj_05_004
         summary: "金丹后期女修，清雅灵透、悟性冠绝年轻一代，兼修清心剑诀与护魂神通，常代表宗门巡视云池京国师馆与南线大营安定军心。"
-        tool: generate_character
-        args: { 姓名: 洛雪铃, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [御物, 咒法, 神识], 生平: [名门传承] }
       - name: 林素水
         role: 万法峰峰主
         mode: blueprint

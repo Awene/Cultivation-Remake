@@ -11,6 +11,18 @@ import { parseYaml } from './yaml-lite.mjs'
 
 const REALM_BY_L = ['凡人', '炼气', '筑基', '金丹', '元婴', '化神', '炼虚', '合体', '大乘']
 
+// 规划、正文、结算和楼末展示共用同一份地域与知情筛选。
+export function localRumors(node, rows = []) {
+  if (!node) return []
+  const available = (rows || []).filter(r => {
+    if (!r || r.heardByPlayer || (r.status && r.status !== '流传中')) return false
+    return r.originNodeId === node.id || r.spreadScope === '全凡界' ||
+      (r.spreadScope === '本州' && r.domainId === node.domainId)
+  })
+  // 新到旧排列。本州与全凡界同题撞车时沿用先传来的那一条。
+  return available.filter((r,i)=>!r.title || available.findLastIndex(x=>x.title===r.title)===i).slice(0,3)
+}
+
 export function normalizeLoreInput(input) {
   const out = { domains: {}, areas: {}, nodes: {} }
   if (!input) return out
@@ -70,7 +82,22 @@ export function validateLorePack(lorePack, graph) {
   for (const [id, n] of Object.entries(lorePack.nodes || {})) {
     if (graph && !graph.nodeById.has(id)) errors.push(`未知节点 ID：${id}`)
     checkWildQ(`节点 ${id}`, n.gm?.ecology)
+    const seenSites = new Set()
+    const studies = n.gm?.studies ?? []
+    if (!Array.isArray(studies)) errors.push(`节点 ${id} 现场机缘须为列表`)
+    else for (const s of studies) {
+      if (!s || typeof s.site !== 'string' || !s.site.trim() || seenSites.has(s.site)
+        || (s.place !== undefined && (typeof s.place !== 'string' || !s.place.trim()))
+        || (s.rubbing !== undefined && typeof s.rubbing !== 'boolean')
+        || Boolean(s.book) === Boolean(s.bookId)) {
+        errors.push(`节点 ${id} 现场机缘须有唯一名称、有效地点和唯一书目`)
+      }
+      seenSites.add(s?.site)
+    }
     for (const r of n.roster || []) {
+      if (r.mode === 'preset' && (!r.npcId || r.tool || r.args)) {
+        errors.push(`节点 ${id} 人物「${r.name}」预设须指定 npcId，不能同时生成蓝图`)
+      }
       if (r.mode === 'blueprint' && (!r.tool || !r.args)) {
         errors.push(`节点 ${id} 人物「${r.name}」blueprint 缺少 tool/args`)
       }
@@ -281,18 +308,11 @@ export function createLoreProvider(graph, customLoreInput = {}) {
   }
 
   function assembleRumors(node, custom, dynamicRumors = []) {
-    const freshDynamic = (dynamicRumors || []).filter(r => {
-      if (!r || r.heardByPlayer) return false
-      if (r.status && r.status !== '流传中') return false
-      if (r.originNodeId === node.id) return true
-      if (r.spreadScope === '全凡界') return true
-      if (r.spreadScope === '本州' && r.domainId === node.domainId) return true
-      return false
-    })
+    const freshDynamic = localRumors(node, dynamicRumors)
     if (freshDynamic.length > 0) {
       return {
         source: 'dynamic',
-        items: freshDynamic.slice(0, 3).map(r => `[动态·${r.spreadScope || '本地'}] ${r.text}`)
+        items: freshDynamic.map(r => `[动态·${r.spreadScope || '本地'}] ${r.text}`)
       }
     }
     const hooks = custom?.public?.loreHooks || []
@@ -385,6 +405,7 @@ export function createLoreProvider(graph, customLoreInput = {}) {
           combatEnv: env.combatEnv,
           ecology: env.ecology,
           tension: env.tension,
+          studies: custom.gm?.studies || [],
           gmLayers: allLayers,
           secrets: custom.gm?.secrets || [],
           availableNpcs: custom.gm?.resources?.npcs || [],

@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+:root{font-family:"Microsoft YaHei",sans-serif;color:#243c3b;background:#f2f1ea;font-size:15px;line-height:1.6}
+body{margin:0;background:radial-gradient(ellipse at 90% 0%,#b7cecb55,transparent 50%);min-height:100vh}
+main{max-width:1070px;margin:auto;padding:26px clamp(16px,4vw,45px) 72px}
+.mast,.heading,nav,#wallet,#bag div{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mast{color:#506463;letter-spacing:.13em;font-size:13px;border-bottom:1px solid #b9c3b9;padding-bottom:15px}
+.heading{margin:26px 0 20px}
+h1,h2{font-family:"STSong","SimSun",serif;margin:0;line-height:1.2}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:.13em}
+h2{font-size:21px}
+p{margin:.6em 0;line-height:1.85}
+.heading p,.aside p,.note{font-size:14px;color:#586d6a}
+.columns{display:grid;grid-template-columns:1.22fr 1fr;gap:28px;align-items:start}
+.scene>p{font-size:17px;margin-top:0;font-family:"SimSun",serif}
+.report{padding:.8em 1em;border:1px solid #cad3ca;border-left:3px solid #60847e;border-radius:4px;color:#335952}
+summary,button{cursor:pointer}
+section,.cr-loot{padding:22px;background:#fffef9;border:1px solid #d5d8c9;box-shadow:0 4px 12px #203a2c07;border-radius:10px}
+.cr-loot header{font-size:18px}.cr-loot header small{font-size:13px}
+.cr-loot summary{color:#8d5b27}.cr-loot-row:hover{background:#e7efea}.cr-loot-row small{font-size:12px}
+.cr-loot-row input[type=checkbox]{accent-color:#285954}
+.cr-loot-row label{font-size:14px}.cr-loot-row b{font-weight:500}
+.cr-loot footer{margin-bottom:8px}
+.aside{position:sticky;top:20px;min-width:0}.aside section+section{margin-top:18px}
+textarea,button{font:inherit;color:inherit;background:#fffef9;border:1px solid #a8b6aa;border-radius:6px;padding:.5em 1em}
+textarea{display:block;width:100%;resize:vertical;line-height:1.7;padding:12px;margin:16px 0;background:#fafaf5}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{filter:brightness(.94)}
+#send{background:#21554e;color:#fff;border-color:#21554e}
+#status{margin-top:15px;font-size:14px;color:#735629;overflow-wrap:anywhere}
+#wallet{font-size:22px;color:#946126;margin-top:18px}
+#wallet span,#bag div{font-size:14px;color:#425d55}
+#bag div{border-top:1px solid #e1e3da;padding:9px 0}
+@media(max-width:760px){.columns{grid-template-columns:1fr;gap:8px}.aside{position:static}section,.cr-loot{padding:15px}nav{flex-wrap:wrap}main{padding-top:16px}}

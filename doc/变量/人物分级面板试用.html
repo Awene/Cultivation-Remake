@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物志 · 分级面板试读</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#203d36;--muted:#5a7069;--gold:#91622c;--line:#cecbbd;--paper:#fffdf5;--serif:"Noto Serif CJK SC","Songti SC",SimSun,serif}
+body{margin:0;background:#f1efe5;color:var(--ink);font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:1130px;margin:auto;padding:32px 28px 24px}
+header,.book,nav,.heading,.label,.name{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1,h2,h3,.heading,.prose,nav button,summary,.seal{font-family:var(--serif)}
+h1{font-size:34px;letter-spacing:.12em}h2{font-size:17px;letter-spacing:.04em}h3{font-size:28px;letter-spacing:.12em}
+.seal{background:#9c4634;color:#fff9e4;padding:5px 6px;line-height:1.1;font-size:14px;font-weight:bold;outline:1px solid #9c4634;outline-offset:2px;border-radius:3px;transform:rotate(-4deg);margin:0 18px 0 4px}
+.subtitle{border-left:1px solid #b7b7aa;padding-left:16px;margin-left:14px;letter-spacing:.12em}
+.meta,.caption,footer{font-size:13px;color:var(--muted)}
+button,select,textarea{font:inherit;color:inherit;cursor:pointer}
+nav{margin:24px 0 20px;gap:8px}
+nav button{background:transparent;font-size:17px;letter-spacing:.08em;flex:1;border:1px solid #b8bbae;border-radius:4px;padding:11px 2px;font-weight:700}
+nav small{color:var(--gold);margin-right:13px}nav button:hover{border-color:#376955}
+nav [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}nav [aria-pressed=true] small{color:#ead29a}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) 334px;align-items:start;gap:22px}
+article,aside{border-radius:5px;border:1px solid var(--line)}
+article{padding:32px 42px 38px;background:var(--paper);box-shadow:0 3px 10px #4d493809}
+.heading{gap:12px;font-size:14px;color:var(--gold);font-weight:bold;letter-spacing:.12em}
+.heading i{height:1px;background:#dcd2ba;flex:1}
+.prose{font-size:18px;line-height:2.05;letter-spacing:.04em;text-align:justify;color:#302f27;white-space:pre-line}
+#before{margin-top:20px}
+#portrait{margin:24px 0;background:#f4f6ee;border:1px solid #bac9ba;border-top:3px solid #739380;border-radius:3px}
+#portrait[hidden]{display:none}#portrait.t1{background:#edf4ed;border-color:#adbfac;border-top-color:#356c56}
+#portrait.t2{background:#fbf5e6;border-color:#d9c69e;border-top-color:#9f7131}
+.cardHead{position:relative;padding:17px 24px 13px;overflow:hidden}
+.cardHead svg{height:108px;position:absolute;bottom:-4px;right:-5px;opacity:.42;color:#548067}
+.cardHead>div{position:relative}
+.t2 svg{color:#9d7946}
+.label{font-size:13px;letter-spacing:.12em;gap:10px;color:var(--gold)}
+.label span+span{border-left:1px solid #c3ba9c;padding-left:10px}
+.name{gap:10px;flex-wrap:wrap}.name span{font-size:14px;color:var(--muted)}
+dl{margin:0 24px 14px}
+.row{display:grid;grid-template-columns:5em 1fr;padding:9px 0;border-top:1px solid #52654126;gap:8px}
+dt{font-size:14px;font-weight:600;color:#496859;line-height:1.85}
+dd{margin:0;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.row.new dt{color:var(--gold)}.new dt::before{content:"◆";font-size:8px;vertical-align:middle;margin-right:5px}
+details{border-top:1px solid #52654126}
+summary{cursor:pointer;padding:11px 24px;font-weight:bold;letter-spacing:.08em;font-size:14px}
+aside{background:#faf9f3;padding:21px 23px}
+.caption{color:var(--gold);letter-spacing:.18em;margin-bottom:13px}
+h2 b{display:inline-block;color:#7d6a49;font-weight:normal;margin-right:10px}
+aside p{font-size:13px;color:var(--muted);margin-top:7px}
+hr{border:0;border-top:1px solid #dbd9ca;margin:18px 0}
+select,textarea{display:block;width:100%;border:1px solid #c9cbbb;background:var(--paper);padding:7px 9px;border-radius:3px;font-size:14px}
+select{margin-top:10px}textarea{cursor:text;resize:vertical;line-height:1.55;margin-top:3px}
+label{font-size:13px;display:block;margin-top:10px}
+input{accent-color:var(--ink);vertical-align:middle;margin:0 4px 2px 0}
+aside button{width:100%;padding:8px 12px;margin-top:14px;border:1px solid #92a69b;border-radius:3px;background:transparent;font-size:14px}
+aside button:hover{background:#e3eadf}
+#next,#submit{background:var(--ink);color:var(--paper)}
+aside button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #aa6935;outline-offset:2px}
+footer{text-align:center;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:880px){.spread{grid-template-columns:1fr}aside{padding:20px 24px}main{max-width:740px}}
+@media(max-width:580px){main{padding:20px 12px}h1{font-size:28px}.meta{display:none}nav small{display:none}nav button{font-size:15px}nav{gap:5px;margin:18px 0 14px}article{padding:20px 16px}.prose{font-size:17px}.cardHead{padding:12px 15px}.cardHead svg{height:71px;opacity:.22}dl{margin:0 14px 10px}.row{grid-template-columns:1fr;gap:1px;padding:7px 0}summary{padding:10px 14px}aside{padding:17px}#portrait{margin:17px 0}.name{gap:5px}h3{font-size:24px}.name span{font-size:13px}}</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="book"><span class="seal">本格<br>修仙</span><h1>人物志</h1><span class="subtitle">正文面板试读</span></div>
+  <div class="meta">离线样稿　·　不写入存档</div>
+</header>
+<nav aria-label="人物等级">
+  <button data-tier="0"><small>壹</small>普通人物</button>
+  <button data-tier="1"><small>贰</small>重要人物</button>
+  <button data-tier="2"><small>叁</small>核心人物</button>
+</nav>
+<div class="spread">
+  <article>
+    <div class="heading"><span id="place"></span><i></i><span id="scene"></span></div>
+    <p class="prose" id="before"></p>
+    <section id="portrait" aria-label="正文中的人物面板"></section>
+    <p class="prose" id="after"></p>
+  </article>
+  <aside>
+    <div class="caption">模拟三段交接</div>
+    <h2><b>一</b>规划登场方式</h2>
+    <label class="select"><select id="mode" aria-label="登场方式"></select></label>
+    <p id="plan"></p>
+    <div id="manual" hidden>
+      <button id="insert">填入调级指令</button>
+      <label>模拟玩家输入框<textarea id="command" rows="2"></textarea></label>
+      <button id="submit">模拟发送</button>
+    </div>
+    <hr>
+    <h2><b>二</b>试写 Gemini 补录</h2>
+    <p id="hint"></p>
+    <div id="editor"></div>
+    <hr>
+    <h2><b>三</b>核验本轮结果</h2>
+    <label id="choice"><input id="accept" type="checkbox" checked>正文已满足升级条件</label>
+    <p id="result" role="status"></p>
+    <button id="next" hidden>试读下一轮补升</button>
+    <button id="reset">恢复本例原稿</button>
+  </aside>
+</div>
+<footer>示例人物 · 林小满　／　面板仅展示本段已经公开的资料。每种情境独立试写。</footer>
+</main>
+<template id="herb">
+<svg aria-hidden="true" viewBox="0 0 164 95" fill="none">
+<circle cx="105" cy="41" r="31" fill="currentColor" opacity=".075"/>
+<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 94Q64 84 114 12M57 74Q72 60 71 18M77 57Q99 44 149 46M98 34Q108 22 139 11M40 85Q56 69 51 45M88 45Q96 30 89 8M63 70Q91 60 125 75" stroke-width="1.6"/>
+<path fill="currentColor" fill-opacity=".28" d="M72 37Q64 31 63 7Q76 18 72 37ZM69 50Q70 27 86 23Q79 47 69 50ZM62 66Q45 51 49 31Q64 43 62 66ZM47 78Q43 57 22 54Q37 74 47 78ZM91 40Q78 25 89 6Q98 24 91 40ZM102 29Q101 8 122 3Q116 16 102 29ZM112 23Q130 5 149 10Q134 22 112 23ZM105 48Q119 30 151 31Q135 48 105 48ZM94 50Q128 42 147 61Q114 61 94 50ZM87 67Q113 58 134 77Q109 79 87 67ZM74 70Q98 69 106 92Q84 85 74 70Z"/>
+<path d="M88 51Q123 50 139 57M93 66Q118 68 129 74M94 50Q118 37 145 32M72 36L65 12M92 35L89 12M46 76L25 56" stroke-width=".75"/>
+</g></svg></template>
+<script type="importmap">{"imports":{}}</script>
+<script type="module">const $ = id=>document.getElementById(id)
+const levels = ['普通人物','重要人物','核心人物']
+const scenes = [
+  {
+    place:'回春堂 · 柜前', title:'药铺初遇', identity:'药铺学徒',
+    lead:'午后的日头照进药铺。你屈指叩了叩柜台，柜后探出半张脸来。\n“我叫林小满。掌柜出诊去了，您若信得过我，把方子给我瞧一眼？”',
+    end:'他把空秤盘放平，又将你递来的药方捋了捋，移到窗下亮处。',
+    fields:[['相貌','左眉尾有一道浅疤，笑时那半截眉毛总要先挑起来。'],['衣着','青布短衫，袖口扎着细绳，指尖还沾着药粉。']]
+  },
+  {
+    place:'回春堂 · 后院', title:'灯下托付', identity:'回春堂学徒',
+    lead:'灯芯噼啪一响。林小满从怀里摸出一本薄册，封皮上印着两枚褪色的手印。\n“闹疫那年，掌柜把我从渡口捡回来。我跟了他七年，头一次见他连脉也摸不准。明早您去南渡，能带上我么？”',
+    turning:'你应了下来，把渡船的时辰写在册子末页。',
+    end:'他看了两遍，把薄册仔细塞回怀里。起身走到门边，又回头问了一句：“船上让带药炉么？”',
+    fields:[['来历','七年前流落南渡，回春堂掌柜收留了他，教他辨药。'],['所求','想随你回南渡，查清这场旧疫为何又起。'],['牵挂','救过他性命的掌柜，如今也染了病。']]
+  },
+  {
+    place:'南渡 · 旧药庐', title:'风雪拜师', identity:'亲传弟子',
+    lead:'林小满捧起拜师茶，茶盏上那道裂纹已经用铜钉锔好了。\n“师父，等我学成了，想沿河设几处药庐。往后再闹病，穷人家也能就近看上大夫。”',
+    turning:'你接过茶，喝了一口。他伏地行完了最后一礼。',
+    end:'门外积雪簌簌落下。林小满起身去扶那扇歪斜的门，仰头打量了片刻：“这根梁，明日就得换。”',
+    fields:[['师徒之缘','你在南渡旧药庐受了他的拜师茶，正式收他为亲传弟子。'],['心愿','沿河开设药庐，叫两岸穷苦人家也能求医。'],['眼前打算','先修好南渡这间旧药庐，开春便能接诊。']]
+  }
+]
+const oldFields = [
+  ['旧日印象','左眉尾一道浅疤，笑时眉梢微挑。'],
+  ['一同走过','你曾带他从回春堂渡江寻药，合力救下染疫的掌柜。']
+]
+const options = [
+  ['first','首次正式登场'], ['up','普通人物 → 重要人物'],
+  ['core','重要人物 → 核心人物'], ['jump','普通人物 → 核心人物'],
+  ['again','同级重逢'], ['late','本轮临场转折'], ['follow','下一轮主动补升'], ['manual','玩家指定升级']
+]
+let tier=1, mode='up', fields=[], sent=false
+const upgrading=()=>['up','core','jump','late','follow','manual'].includes(mode)
+const command=()=>'（将林小满的人物重要性提升为'+levels[tier]+'）'
+const el=(tag,text,cls)=>{
+  const node=document.createElement(tag)
+  if(text!=null) node.textContent=text
+  if(cls) node.className=cls
+  return node
+}
+function rows(list, marked=false){
+  const dl=el('dl')
+  for(const [key,value] of list){
+    if(!value.trim())continue
+    const row=el('div',null,marked?'row new':'row')
+    row.append(el('dt',key),el('dd',value))
+    dl.append(row)
+  }
+  return dl
+}
+function render(){
+  const scene=scenes[tier], card=$('portrait')
+  const late=mode==='late', declined=upgrading() && !late && !$('accept').checked
+  const again=mode==='again'
+  const follow=mode==='follow', manual=mode==='manual'
+  const prior = mode==='jump' ? 0 : tier-1
+  const priorRows=oldFields.slice(0,Math.max(0,prior+1))
+  $('place').textContent=scene.place
+  $('scene').textContent=again?'故人重逢':scene.title
+  $('before').textContent=again?'隔着药铺门口那排晒干的紫苏，你一眼就认出了林小满。'
+    :scene.lead+(scene.turning && !declined?'\n'+scene.turning:'')
+  $('after').textContent=again?'他从柜台后探出头来，左边的眉梢先挑了一下。“好久不见。”'
+    : declined ? (tier===1?'你摇了摇头。“留下来照看掌柜。南渡的事，我先去探个究竟。”':'你将茶盏轻轻推了回去。“这一礼，等你想清楚再拜。”')
+    :scene.end
+  if(again && tier===2) $('after').textContent='他搁下手中的药杵，掀帘迎了出来。“师父，您回来了！”'
+  if(follow){
+    $('scene').textContent=tier===1?'次日启程':'修缮药庐'
+    $('before').textContent=tier===1?'天才蒙蒙亮，林小满就抱着药炉等在门外。他展开昨夜记下船期的册子，指了指东边。':'翌日，林小满踩着梯子量屋梁。听见你的脚步，他低头唤了声“师父”。'
+    $('after').textContent=tier===1?'“再不走就误船了。”':'“这根梁要换。您帮我扶一扶梯子。”'
+  }
+  if(manual){
+    $('place').textContent='回春堂 · 柜前'
+    $('scene').textContent='午后理药'
+    $('before').textContent='林小满将晒好的甘草装进柜斗。门前风铃响了两声，他抬起头来。'
+    $('after').textContent='“掌柜在后院，您稍坐。”'
+  }
+  card.className='t'+tier
+  card.replaceChildren()
+  if(manual && !sent){
+    card.hidden=true
+    $('result').textContent='林小满仍是普通人物。点击填入指令不会调级，删除后不生效。'
+    return
+  }
+  card.hidden=late || declined
+  if(late || declined){
+    $('result').textContent=late?'本轮记下'+(tier===1?'同行约定':'师徒关系')+'，保留'+levels[prior]+'等级。下一轮 DS 可以依据这段已选正文重新判断。'
+      :follow?'本轮未通过补升核验。保留上轮事实和原等级。'
+      :'沿用'+levels[prior]+'。撤销本次补录和升级面板，原档不变。'
+    return
+  }
+  const head=el('div',null,'cardHead')
+  head.append($('herb').content.cloneNode(true))
+  const label=el('div',null,'label')
+  label.append(el('span',levels[tier]),el('span',again?'重逢':follow?'接续补录':upgrading()?'档案补录':'初见'))
+  const name=el('div',null,'name')
+  name.append(el('h3','林小满'),el('span',manual?'药铺学徒':scene.identity))
+  head.append(label,name)
+  card.append(head)
+  const entries = fields.filter(([,v])=>v.trim())
+  if(!again) card.append(rows(entries,upgrading()))
+  const history = again ? [...oldFields.slice(0,tier),...scene.fields] : manual ? oldFields.slice(0,1) : upgrading() ? priorRows : []
+  if(history.length){
+    const details=el('details')
+    details.append(el('summary',again?'展开已知档案':'查看此前已知的资料'),rows(history))
+    card.append(details)
+  }
+  $('result').textContent=again?'沿用原档，默认折叠。持续同场交谈不重复弹出面板。'
+    :manual?'按玩家指令升为'+levels[tier]+'。林小满仍是药铺学徒，身份、修为和好感保持不变。'
+    :follow?'上轮的'+(tier===1?'同行约定':'拜师礼')+'已核实。本轮补升为'+levels[tier]+'，不重复演出，也不改上轮正文。'
+    :upgrading()?'采用'+levels[tier]+'面板，新增 '+entries.length+' 项公开资料。保留往事与原有数值。'
+    :'按'+levels[tier]+'直接登场。仅显示当前已知的 '+entries.length+' 项描写。'
+}
+function setup(submitted=false){
+  sent=submitted
+  const manual=mode==='manual'
+  const scene=scenes[tier], canEdit=mode!=='again' && mode!=='late' && (!manual || sent)
+  $('accept').checked=true
+  $('choice').hidden=!upgrading() || !canEdit || manual
+  $('choice').lastChild.textContent=mode==='follow'?'已核实上轮事实，允许补升':'正文已满足升级条件'
+  $('next').hidden=mode!=='late'
+  $('manual').hidden=!manual || sent
+  $('insert').textContent='填入升为'+levels[tier]+'的指令'
+  $('command').value=''
+  $('submit').disabled=true
+  $('plan').textContent=mode==='late'?'事先没有预留面板。转折在正文里自然发生，本轮只核验事实。'
+    :mode==='follow'?'DS 读取上轮已选正文，确认'+(tier===1?'两人已约好同行':'拜师礼已完成')+'。本轮补写档案即可。'
+    :manual?'玩家指定从普通人物升为'+levels[tier]+'。本例只模拟输入和发送，不连接酒馆。'
+    :mode==='again'?'旧人再次进入场景，不重写外貌与往事。'
+    :mode==='jump'?'一次跨两级。合并所缺字段，只展示一张核心人物面板。'
+    :upgrading()?'先预留升级位置。承诺或拜师确实成立后，才采用补录。'
+    :'直接使用本级面板，已有资料由程序带入。'
+  $('hint').textContent=!canEdit?'本轮没有补录请求。':'改写下方文字可即时试读。清空某项即可隐藏，旧档不受影响。'
+  fields=scene.fields.map(row=>[...row])
+  if(manual){
+    fields=[['做事习惯','晒过的药材，他都先掰开一截，确认芯里也干透了才肯装柜。'],['眼前所求','想趁掌柜在店里，学会独自核对一张药方。']]
+    if(tier===2) fields.push(['心愿','有朝一日，能像掌柜一样独自出诊。'])
+  }
+  if(mode==='jump') fields.unshift(['往事','他曾随你渡江寻药，救回了养大他的掌柜。'])
+  if(tier>0 && mode==='first') fields.unshift(['相貌','左眉尾一道浅疤，笑时眉梢微挑。'])
+  $('editor').replaceChildren()
+  if(canEdit){
+    fields.forEach(([key,value],i)=>{
+      const label=el('label',key), input=el('textarea')
+      input.value=value
+      input.rows=2
+      input.maxLength=160
+      input.oninput=()=>{fields[i][1]=input.value;render()}
+      label.append(input)
+      $('editor').append(label)
+    })
+  }
+  render()
+}
+function selectTier(value){
+  tier=value
+  mode=['first','up','core'][tier]
+  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(+button.dataset.tier===tier))
+  $('mode').replaceChildren()
+  for(const [key,text] of options){
+    if((key==='up' && tier!==1) || (['core','jump'].includes(key) && tier!==2) || (['late','follow','manual'].includes(key) && tier===0))continue
+    $('mode').append(new Option(text,key))
+  }
+  $('mode').value=mode
+  setup()
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>selectTier(+button.dataset.tier)
+$('mode').onchange=()=>{mode=$('mode').value;setup()}
+$('accept').onchange=render
+$('next').onclick=()=>{mode='follow';$('mode').value=mode;setup()}
+const hasCommand=()=>$('command').value.split(/\r?\n/).some(line=>line.trim()===command())
+$('command').oninput=()=>{$('submit').disabled=!hasCommand()}
+$('insert').onclick=()=>{
+  const input=$('command')
+  if(!hasCommand())input.value+=(input.value?'\n':'')+command()
+  input.oninput()
+  input.focus()
+}
+$('submit').onclick=()=>{if(hasCommand())setup(true)}
+$('reset').onclick=()=>setup()
+selectTier(1)</script>
+</body>
+</html>

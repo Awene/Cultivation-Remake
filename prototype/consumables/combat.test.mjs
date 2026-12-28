@@ -13,6 +13,31 @@ function add(s,关键词,params={},name='顾青',id='符') {
 }
 const use=(s,目标,骰序=[15,2])=>resolveRound(s,{顾青:{额外:{类型:'使用',目标,物品:'符'}}},{骰序});
 const find=(r,k)=>r.战报.find(e=>e.事件===k);
+test('跨入战斗的潜伏按已过轮数发作，当轮不提前扣血，永久叙述不衰减',()=>{
+  const s=scene(),p=s.人物.顾青.资源池;
+  p.潜伏=[{剩余秒数:1,状态:{名称:'中毒',层数:3,来源:'秦烈',效果:{}}}];
+  p.常规状态=[{名称:'叙述',显示名:'烙印',叙述:'记得来路。',层数:1,永久:true,来源:'秦烈',效果:{}}];
+  const a=resolveRound(s,{}),q=a.战况.人物.顾青.资源池;
+  assert.equal(q.潜伏,undefined);
+  assert.deepEqual(q.常规状态.map(x=>x.层数),[1,3]);
+  assert.ok(!a.轮前.顾青.状态.includes('中毒'));
+  assert.equal(a.轮后.顾青.气血,a.轮前.顾青.气血);
+  const b=resolveRound(a.战况,{});
+  assert.equal(b.轮后.顾青.气血,a.轮后.顾青.气血-3);
+  assert.equal(b.战况.人物.顾青.资源池.常规状态[0].永久,true);
+});
+test('战中延时毒物命中后进入潜伏，叙述蛊禁止用战斗动作绕开下毒判定',()=>{
+  const s=scene();
+  add(s,['中毒','迟发'],{形式:'毒物',L:2});
+  const r=use(s,'秦烈'),pool=r.战况.人物.秦烈.资源池;
+  assert.equal(pool.潜伏[0].剩余秒数,7199);
+  assert.ok(!r.轮后.秦烈.状态.includes('中毒'));
+  const t=scene();
+  add(t,[],{形式:'蛊虫',叙述:'不许说出山门方位。'});
+  const fail=use(t,'秦烈');
+  assert.equal(fail.战况.人物.顾青.持有.物品.符,1);
+  assert.match(JSON.stringify(fail.战报),/只在战外/);
+});
 test('战斗使用修炼丹不生效，保留库存',()=>{
   for(const 词 of ['修为丹','降谴丹','根骨洗髓丹']){
     const s=scene();

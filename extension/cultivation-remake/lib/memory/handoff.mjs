@@ -5,6 +5,7 @@
 // 3. 本地毫秒级展开：把 ID 替换为真实公开地点卡 + MVU 可感知底座 + 点菜 MVU 物件 + 已解锁人物卡 + 创作抓手，输出零 JSON、零内部 ID 的中文【本轮创作简报】。
 
 import { estimateTokens } from './memory.mjs'
+import { milestonesFor, milestoneText } from './milestones.mjs'
 
 export const SUBMIT_HANDOFF_TOOL = {
   type: 'function',
@@ -139,6 +140,7 @@ export function compileGeminiBrief(handoff, {
   mem,
   mvuState,
   characterLoresById = {},
+  milestonePeopleById = {},
   panelsById = {},
   allowNsfw = false
 }) {
@@ -322,25 +324,25 @@ export function compileGeminiBrief(handoff, {
 
   // 6. 按 refs.events 展开准许带出的记忆 + 强制校验 knownBy 与 audience 一致性！
   const memLines = []
+  const present=new Set((handoff.refs?.characters || []).map(r=>r.id).filter(id=>characterLoresById[id] && mvuState.npcs?.[id]))
   for (const evRef of handoff.refs?.events || []) {
     const ev = mem.eventById.get(evRef.id)
     if (!ev) { securityLog.push(`忽略未知事件ID: ${evRef.id}`); continue }
-    const knownSet = new Set(ev.knownBy || [])
-    // 检查 audience 里有没有不在 knownBy 中的在场人物 → 若有则强行剔除并记安检拦截！
-    const safeAudience = []
-    for (const a of evRef.audience || []) {
-      if (a === 'player' || knownSet.has(a)) safeAudience.push(a)
-      else securityLog.push(`🛡️ 拦截越权记忆放行：事件 ${ev.id} 不在 ${a} 的 knownBy 中，已从该角色可见范围剥离`)
-    }
-    const audLabel = safeAudience.length === 1 && safeAudience[0] === 'player'
-      ? '仅主角内心知晓（在场他人不知）'
-      : `共知范围：${safeAudience.map(id => id === 'player' ? '主角' : (characterLoresById[id]?.name || id)).join('、')}`
-
-    if (evRef.mode === 'quote' && evRef.quote) {
-      memLines.push(`- [${audLabel}] ${ev.summary}｜必须核准的原话：「${evRef.quote}」`)
-    } else {
-      memLines.push(`- [${audLabel}] ${ev.summary}`)
-    }
+    if (ev.status==='corrected' || ev.floor>mem.archive?.currentFloor) continue
+    const known=new Set(Array.isArray(ev.knownBy)?ev.knownBy:[])
+    const requested=new Set(Array.isArray(evRef.audience)?evRef.audience:[])
+    const cut=evRef.cutawayNpcId
+    // 默认主角视角。短暂切镜仅放行指定出场者本人的记忆，绝不顺带授权主角。
+    const allowed=[...requested].filter(id=>known.has(id) && (cut
+      ? id===cut && present.has(id)
+      : known.has('player') && (id==='player' || present.has(id))))
+    if (allowed.length!==requested.size) securityLog.push('拦截越权记忆放行 '+ev.id+'（检查出场与 knownBy）')
+    if (!allowed.length) continue
+    const names=allowed.map(id=>id==='player'?'主角':characterLoresById[id].name).join('、')
+    const scope=cut?'仅限切镜中的'+names+'，不可转为主角认知':'仅限'+names+'调用'
+    // 原句只从事件的核验记录取。未保存、错引或拼接时退回摘要。
+    const quote=evRef.mode==='quote' && ev.quote && (!evRef.quote || evRef.quote===ev.quote) ? ev.quote : ''
+    memLines.push(`- [${scope}｜${ev.status==='fulfilled'?'已履行':ev.status==='expired'?'已失效':'当时记录'}] ${ev.summary}${quote?'｜当时原话「'+quote+'」':''}`)
   }
 
   // 7. 组装零 JSON、零内部 ID 的中文【本轮创作简报】
@@ -380,6 +382,16 @@ export function compileGeminiBrief(handoff, {
       ? ` 【在此拍新场景开始前单独一行插入 <panel id="${pid}"/>，只插一次】`
       : emitPanel && card?.type === 'items'
       ? ` 【在此拍物品亮相处单独一行插入 <panel id="${pid}"/>，只插一次。依照已公开的物品与报价叙述，不自行补写成交。】`
+      : emitPanel && card?.type === 'quest'
+      ? ` 【在委托进展落定处单独一行插入 <panel id="${pid}"/>，只插一次。待结算时不写成已领奖，交付时按约定写，不追加收益】`
+      : emitPanel && card?.type === 'learning'
+      ? ` 【本拍研习或写书结果落定后单独一行插入 <panel id="${pid}"/>，只插一次。依回执写实际指导者、所得或完成册数，不追加收益或交易】`
+      : emitPanel && card?.type === 'study'
+      ? ` 【本拍研读结果落定后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写所得，现场参悟不获得实物，中断时不授艺，研读分、门槛和熟练度交给面板】`
+      : emitPanel && card?.type === 'field_use'
+      ? ` 【在此拍用物或施术后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写结果，具体消耗和恢复量交给面板】`
+      : emitPanel && card?.type === 'noncombat'
+      ? ` 【在此拍判定结果落定后单独一行插入 <panel id="${pid}"/>，只插一次。依照已定成败描写，具体数值交给面板】`
       : emitPanel && card?.type === 'retraining'
       ? ` 【在此拍${card.data.标题}后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写清人物后果，不另行突破或重算寿命】`
       : emitPanel && card?.type === 'transfer'
@@ -403,8 +415,17 @@ export function compileGeminiBrief(handoff, {
 
   sections.push('', '## 五、不可违背的硬结果红线', ...(handoff.factsLocked || []).map(x => `- ${x}`))
 
-  if (memLines.length) {
-    sections.push('', '## 六、本轮准许自然带出的相关记忆', ...memLines)
+  const common=[]
+  for (const id of present) {
+    const person=milestonePeopleById[id]
+    const rows=milestonesFor(mem,id,person?.grade)
+    if (!rows.length) continue
+    common.push('主角与'+person.name+'的共同经历（仅双方可用）',...rows.map(m=>'- '+milestoneText(mem,m)))
+  }
+  if (memLines.length || common.length) {
+    sections.push('', '## 六、本轮准许自然带出的相关记忆')
+    if (common.length) sections.push('以下往事仅作创作参考，可用于把握称呼、语气与相处习惯，也可完全不提。不要逐条复述、杜撰旧约或让旁人凭空知情。经历描述当时情形，现状以本轮资料为准。',...common)
+    sections.push(...memLines)
   }
 
   sections.push('', '## 七、视角与防全知禁区（严禁越界）', ...(handoff.visibilityGuards || []).map(x => `- ${x}`))
@@ -419,7 +440,7 @@ export function compileGeminiBrief(handoff, {
     `- 禁止自创边界：${(wf.doNotInvent || []).join('；')}`
   )
 
-  if (handoff.profilesToGenerate?.length) {
+  if (handoff.profilesToGenerate?.length && !handoff.gradePlan) {
     sections.push('', '## 九、首次登场人物档案要求')
     for (const pg of handoff.profilesToGenerate) {
       sections.push(`- 人物 ${pg.id} 首次出场时请就地插入 <character_profile id="${pg.id}"> 补全字段：${pg.fields.join('、')}`)

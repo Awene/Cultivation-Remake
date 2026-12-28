@@ -1,7 +1,9 @@
 import { 大境界, 品质系数, 熟练度倍率 } from '../../balance/prices.mjs';
 import { 命中, 层级, 人物气血上限 } from '../../combat/rules.mjs';
 import { 意境技艺, 化神三考 } from '../trials.mjs';
-import { 五维, 突破五维, 技艺读数, 修炼倍率, 参悟试算, 分解修正, 神识命中率 } from '../curves.mjs';
+import { 五维, 突破五维, 技艺读数, 修炼倍率, 参悟试算, 读完收益, 分解修正, 神识命中率 } from '../curves.mjs';
+import { 熟练度效率 } from '../proficiency.mjs';
+import { 技艺基数 } from '../scales.mjs';
 import { 生成人物根基, 天资档位 } from '../../character/talent.mjs';
 import { 五行表 } from '../../equipment/essence.mjs';
 import { 打坐试算, 境界历程, 灵根倍率, 界域浓度 } from '../cultivation.mjs';
@@ -84,12 +86,18 @@ function skills() {
   const 大 = el('rank').value, 小 = el('stage').value;
   const stage = { 大境界: 大, 小境界: 小 };
   const B = 技艺读数(stage, 0).B;
-  const { 成功率, 获取比例, 成功所得: perBook } = 参悟试算(num('wisdom'), num('book'), num('threshold'));
+  const { 研读分, 达标, 还差 } = 参悟试算(num('wisdom'), 技艺读数(stage, num('initial')).判定分, num('threshold'));
+  const { 获取比例, 所得 } = 读完收益(num('wisdom'), num('book'));
+  const D = 技艺基数(大境界.indexOf(大));
+  const gain = t => 达标 ? Math.round(所得 * 熟练度效率(D, t)) : 0;
+  const perBook = gain(num('initial'));
   const count = num('count');
-  const buttons = [...document.querySelectorAll('.presets button')];
+  const buttons = [...document.querySelectorAll('#bookCounts button')];
   for (const b of buttons) b.classList.toggle('active', +b.textContent === count);
   const counts = [...new Set([count, ...buttons.map(b => +b.textContent)])].sort((a, b) => a - b);
-  const value = n => num('initial') + n * perBook;
+  const totals = [num('initial')];
+  for (let i = 0; i < counts.at(-1); i++) totals.push(totals[i] + gain(totals[i]));
+  const value = n => totals[n];
   if (!Number.isSafeInteger(value(counts.at(-1)))) {
     el('total').textContent = '累计熟练度超出整数精度，请调低已有熟练度、每本技艺值或本数。';
     for (const k of ['metrics','sample','next']) el(k).replaceChildren();
@@ -97,7 +105,7 @@ function skills() {
   }
   const T = value(count);
   const current = 技艺读数(stage, T);
-  el('metrics').innerHTML = [['参悟成功率',percent(成功率)], ['技艺获取比例',percent(获取比例)], ['每本成功所得',fmt(perBook)]].map(([k,n]) =>
+  el('metrics').innerHTML = [['研读分 ' + 研读分,达标 ? '达标' : '差 ' + 还差 + ' 分'], ['技艺获取比例',percent(获取比例)], ['首本实得',fmt(perBook)]].map(([k,n]) =>
     '<div>' + k + '<b>' + n + '</b></div>').join('');
   el('total').textContent = '技艺基数 ' + fmt(B * 熟练度倍率) + '　·　累计熟练度 ' + fmt(T);
   el('sample').innerHTML = rows([['本数','熟练度','判定分','威力加值','命中率'], ...counts.map(n => {
@@ -519,7 +527,7 @@ document.querySelectorAll('#budgetCases button').forEach((b,i)=>b.onclick=()=>{
 });
 function render() {
   if (!el('settings').checkValidity()) return;
-  if (['start','ref','count','initial','book','wisdom','spirit','defender','sense','bone'].some(k => !Number.isSafeInteger(num(k) + 50))) return;
+  if (['start','ref','count','initial','book','threshold','wisdom','spirit','defender','sense','bone'].some(k => !Number.isSafeInteger(num(k) + 50))) return;
   attributes();
   budget();
   skills();
@@ -527,7 +535,7 @@ function render() {
   meditation();
   showBreakthrough();
 }
-for (const b of document.querySelectorAll('.presets:not(#budgetCases) button')) b.onclick = () => {
+for (const b of document.querySelectorAll('#bookCounts button')) b.onclick = () => {
   el('count').value = b.textContent;
   render();
 };

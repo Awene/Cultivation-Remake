@@ -142,7 +142,8 @@ export function 创建装备效果工具(环境) {
   const { 类型, 境界, 品质, 额外百分比 = 0, 随机 = Math.random } = 环境;
   if (!类型表.includes(类型)) throw new Error('未知装备类型');
   const b = { ...预算({ 境界, 品质, 额外百分比 }), 额外百分比 };
-  const pool = 模板.filter(x => 适用装备(x, 类型, 环境.能进攻));
+  // 仅点名场景时加入对应模板，保留普通装备的随机词池和权重。
+  const pool = 模板.filter(x => !x.专用 && 适用装备(x, 类型, 环境.能进攻));
   // 同一规格的起价不随返还额变化，按模板缓存，避免每个空位重复反查。
   const prices = new Map(pool.map(t => [t, 起价(b, t)]));
   const sorted = [...pool].sort((a, d) => prices.get(a) - prices.get(d));
@@ -168,6 +169,12 @@ export function 创建装备效果工具(环境) {
       // 商店和掉落可自然出现修炼词条。人物初始配装保留原来的战斗取向。
       const 随机修炼=!环境.穿戴者 && !适配对象 && !意图 && (!倾向 || 倾向==='辅助');
       const 可选 = pool.filter(t => (!t.修炼 || 随机修炼 || 意图?.指定.includes(t)) && 可搭配(t, debt));
+      for (const t of 意图?.指定 ?? []) {
+        if (t.专用 && 适用装备(t, 类型, 环境.能进攻) && 可搭配(t, debt)) {
+          可选.push(t);
+          prices.set(t, 起价(b,t));
+        }
+      }
       const plan = 意图 && (意图.指定.length || 意图.线索.size)
         ? 组合候选(意图, 可选, 资金, 精确 ? 上限 : 1, 权重, 随机)
         : { list: [], hits: new Set() };
@@ -221,7 +228,7 @@ export function 创建装备效果工具(环境) {
       list.forEach((t, i) => t.写入(装备, bill.正面[i].数值));
       校验触发效果(装备.触发效果);
       const 词条 = list.map((t, i) => ({ 名称: t.名称, 触发: t.触发,
-        ...(t.附加条件 && { 条件: t.附加条件 }), 效果: bill.正面[i].文本,
+        ...(t.附加条件 && { 条件: t.附加条件 }), 效果: t.编号==='P51'?t.名称+装备.效果[t.名称]:bill.正面[i].文本,
         描述: 词条描述(t, bill.正面[i].数值, 类型) }));
       if (debt) {
         装备.代价 = { 参数: debt.参数, 数值: debt.代价值 };

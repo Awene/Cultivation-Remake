@@ -27,5 +27,9 @@ button:active{transform:translateY(1px)}.fill,nav button[aria-pressed=true]{colo
 #essence{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:14px;font-variant-numeric:tabular-nums}
 #essence div{min-width:0;overflow-wrap:anywhere}i{display:block;height:5px;border-radius:2px;margin-top:6px}
 #log{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;white-space:pre-line;overflow-wrap:anywhere}
+#steps{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+#storyFields label+label{margin-top:12px}
+#phase,#main,#fieldLog{overflow-wrap:anywhere;white-space:pre-line}
+#fieldLog{color:var(--muted);font-size:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f5f4ed;padding:12px}.code{min-width:0}
 @media(max-width:780px){body{padding:18px 12px}main{display:block}form{margin-bottom:14px}form,article,.code{padding:17px}nav{gap:5px}nav button{font-size:13px;padding:6px 8px}h1{font-size:25px}.triple{grid-template-columns:repeat(2,minmax(0,1fr))}.triple label:last-child{grid-column:1/-1}a{font-size:13px}#name{font-size:25px}}

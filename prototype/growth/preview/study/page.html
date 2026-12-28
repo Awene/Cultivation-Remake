@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>藏经阁 · 典籍参悟试用</title>
+<style>/* STYLES */</style>
+<body><main>
+<header><div><small>本格修仙　/　典籍参悟试用</small><h1>藏经阁</h1></div>
+<div><b id="clock"></b><p>独立样本 · 不写入酒馆</p></div></header>
+<div class="settings">
+<label>读者境界<select id="level"></select></label>
+<label>悟性<input id="wisdom" type="number" min="0" max="100" value="10"></label>
+<label><input type="checkbox" id="wear"><span id="charm"></span></label>
+<button id="reset">重置试读</button>
+</div>
+<div class="grid">
+<aside>
+<h2>现场与随身书册</h2>
+<nav id="shelf" aria-label="现场机缘和持有典籍"></nav>
+<details open><summary>添加试读本</summary>
+<label>书名<input id="name" maxlength="36" placeholder="例如　松风剑诀"></label>
+<div class="pair"><label>类别<select id="kind"><option>技艺</option><option>功法</option></select></label>
+<label>内容<select id="subject"></select></label></div>
+<div class="pair"><label>境界<select id="realm"></select></label><label>品质<select id="quality"></select></label></div>
+<label>完整度（%）<input id="integrity" type="number" min="1" max="100" value="100"></label>
+<button id="add">收入书册</button></details>
+</aside>
+<div>
+<article>
+<div class="line"><span id="tag"></span><span id="stage"></span></div>
+<h2 id="title"></h2><p id="desc"></p>
+<div id="stats"></div></article>
+<section>
+<div id="detail"></div>
+<p id="rule"></p>
+<div class="buttons"><button id="read">研读整册</button></div>
+<p id="error" role="alert"></p>
+</section>
+<section>
+<div class="line"><h2>抄录与默写</h2><b id="wallet"></b></div>
+<div class="row"><label>书稿<select id="source"></select></label>
+<label>册数<input id="copies" type="number" value="1" min="1" max="9999"></label></div>
+<p id="price"></p><button id="scribe">动笔写书</button>
+</section>
+<section><h2>技艺研习</h2>
+<div class="pair"><label>方式<select id="mode"><option value="solo">自行磨炼</option><option value="learn">向同门请教</option><option value="teach">指导同门</option></select></label>
+<label>技艺<select id="skill"></select></label></div>
+<div class="pair"><label>时长<input id="duration" type="number" min="1" value="30"></label>
+<label>单位<select id="unit"><option>日</option><option>月</option><option>年</option><option>时辰</option><option>刻</option><option>分</option><option>秒</option></select></label></div>
+<p id="levels"></p><p id="forecast"></p><button id="train">开始研习</button>
+</section>
+<section><h2>行动记录</h2><div id="log" aria-live="polite"></div></section>
+<details><summary>最近一次工具回执</summary><pre id="receipt"></pre></details>
+</div></div>
+<footer>切换试读条件会保留已读记录与所得。未达门槛不耗时，读完一次结算。刷新将清空本页样本。</footer>
+</main><!-- MODULES --><script type="module">/* ENTRY */</script></body></html>
