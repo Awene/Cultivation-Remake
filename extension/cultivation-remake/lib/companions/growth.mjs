@@ -1,6 +1,8 @@
-import { 境界历程, 境界标尺, 每年秒数 } from '../growth/cultivation.mjs';
-import { 技艺基数 } from '../growth/scales.mjs';
-import { 层级 } from '../combat/rules.mjs';
+import { 境界历程, 境界标尺, 每年秒数, 修炼来源 } from '../growth/cultivation.mjs';
+import { 辅助折算, 器具喂养加成 } from '../crafting/production.mjs';
+import { 大境界 } from '../balance/prices.mjs';
+import { 技艺基数, 越阶 } from '../growth/scales.mjs';
+import { 层级, 连续修正 } from '../combat/rules.mjs';
 import { 精华总量 } from '../equipment/essence.mjs';
 import { 元素, 兽尸, 存素材 } from '../inventory/materials.mjs';
 import { 进化伙伴 } from './generate.mjs';
@@ -57,18 +59,41 @@ function 进境(save,主人,目标,供给,按时){
   return {突破,剩余,进度:{...u.修炼进度}};
 }
 
-export function 推进灵兽时间(save,秒){
-  if(!秒) return [];
+export function 推进灵兽时间(save,秒,上轮出战){
+  if(!秒 && !上轮出战) return [];
+  const 记录=(表,主人,目标)=>Object.entries(表??{}).find(([id,x])=>
+    x.类别==='灵兽'&&x.主人===主人&&(x.原名??id)===目标)?.[1];
   const 事件=[];
   for(const [主人,p] of Object.entries(save.人物)){
     for(const [目标,u] of Object.entries(p.持有?.灵兽??{})){
       if(!u.寿元||u.修炼进度?.修炼进度==null) continue;
-      if(Object.entries(save.战况?.出战记录??{}).some(([id,x])=>x.类别==='灵兽'&&x.主人===主人&&(x.原名??id)===目标)) continue;
-      const r=进境(save,主人,目标,秒,true);
+      // 在战时不重定价、不换招。累计到回写后再结算，零秒停战也须清账。
+      const active=记录(save.战况?.出战记录,主人,目标);
+      if(active){
+        active.待结秒=(active.待结秒??0)+秒;
+        continue;
+      }
+      const span=秒+(记录(上轮出战,主人,目标)?.待结秒??0);
+      if(!span) continue;
+      const r=进境(save,主人,目标,span,true);
       if(r.突破.length||r.寿尽) 事件.push({主人,目标,...r});
     }
   }
   return 事件;
+}
+
+// 以本批素材定跨境折减，灵兽中途升阶不会改变下一份的成长量。
+function 喂养增益(save,p,素材){
+  const 个人=连续修正(100,'喂养效率',修炼来源(save,p))-100;
+  let 最大=个人,器具;
+  for(const [id,n] of Object.entries(p.持有.物品??{})){
+    if(!Number.isSafeInteger(n)||n<1) continue;
+    const x=save.物品库?.[id],加成=器具喂养加成(x);
+    if(!加成||越阶(p.修炼进度.大境界,x.大境界)) continue;
+    const 值=加成*辅助折算(大境界.indexOf(素材.大境界),大境界.indexOf(x.大境界));
+    if(值>最大+1e-9){最大=值;器具=x.名称;}
+  }
+  return {喂养倍率:1+Number(最大.toFixed(6))/100,...(器具&&{驯兽器具:器具})};
 }
 
 export function 喂养(save,主人,目标,x,数量){
@@ -80,11 +105,12 @@ export function 喂养(save,主人,目标,x,数量){
   const 行=u.成长?.五行;
   const 契合=元素.includes(行)?x.五行精华[行]/总量:0.2;
   const 水平=T/技艺基数(L(p.修炼进度));
-  const 每份=总量*(1+0.5*契合)*(1+0.5*水平/(0.4+水平));
+  const 增益=喂养增益(save,p,x);
+  const 每份=总量*(1+0.5*契合)*(1+0.5*水平/(0.4+水平))*增益.喂养倍率;
   const 供给=每份*数量;
   if(!Number.isFinite(供给)||供给>Number.MAX_SAFE_INTEGER) throw Error('喂养量超出范围');
   const {剩余,突破,进度}=进境(save,主人,目标,供给,false);
   const 消耗=数量-Math.floor(剩余/每份+1e-10);
   if(!消耗) throw Error('灵兽已至最高境界满修为');
-  return {突破,进度,消耗,每份};
+  return {突破,进度,消耗,每份,...增益};
 }

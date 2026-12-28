@@ -1,4 +1,4 @@
-import { currentClothing, findNpc, installNpc } from './registry.mjs'
+import { currentPublic, currentClothing, findNpc, installNpc } from './registry.mjs'
 import { 境界名称 } from '../growth/breakthrough.mjs'
 import { gradeFields, inlineFields, validateAndStageSettlement } from '../settlement/mvu-commit.mjs'
 import { publicFields, settleGrades } from './importance.mjs'
@@ -24,28 +24,31 @@ function missingFields(p, lore, first) {
 }
 
 // refs 决定本轮出场，presentNpcIds 只描述楼末。未被选用的试算不进入恢复草稿。
-export function planAppearances(registry, save, plan, mvu, lores, startPanel, outfit, mood) {
+export function planAppearances(registry, save, plan, mvu, lores, startPanel, outfit, mood, initial=save) {
   const selected = new Map()
   const requests = new Map()
   for (const ref of plan.refs.characters ?? []) {
     const {id} = ref
     const draft = registry.contactDraft(id,save)
-    const p = draft?.人物 ?? findNpc(save,id)
+    const p = findNpc(save,id) ?? draft?.人物
     if (!p) throw Error('未准备人物 ' + id + '，请先调用 prepare_character，听闻则移出 refs.characters')
     const entry = registry.entries.get(id)
     const info = p.npc信息
     const name = draft?.name ?? entry.name
     const lore = lores[id] ?? entry
-    const pub = lore.layers?.public ?? {}
-    const look = info.外貌 || pub.appearance
-    const changed = info.外貌 && pub.appearance && info.外貌 !== pub.appearance
+    const opening=initial.人物[name] ?? draft?.人物 ?? p
+    const pub = currentPublic(entry,opening,lore.layers?.public) ?? {}
+    const look = opening.npc信息.外貌 || pub.appearance
+    const changed = look && pub.appearance && look !== pub.appearance
     // 只在编译简报时读取已授权的切面，绝不将整份人物书塞进交接或草稿。
     lores[id] = {
       name, marital:lore.marital,
       layers:{...lore.layers, public:{
-        ...pub, identity:pub.identity || entry.summary || entry.role || p.身份?.join('、') || '本场人物',
+        ...pub, identity:p.身份 ? p.身份.join('、') || '未任职' : pub.identity || entry.summary || entry.role || '本场人物',
         appearance:look || '待按本场所见描写', manner:info.性格 || pub.manner || '按本场言行描写',
-        ...(changed && {appearanceDetails:undefined})
+        ...((changed || !(draft || ref.fields?.includes('appearance'))) && {appearanceDetails:undefined}),
+        ...(!ref.fields?.includes('clothing') && {stylePreference:undefined}),
+        ...(pub.voice && !ref.fields?.includes('manner') && {voice:{style:pub.voice.style}})
       }}
     }
     const clothes = draft ? info.着装 : currentClothing(info,outfit(save,name))
@@ -87,19 +90,19 @@ export function profileInstructions(drafts, requests, grades) {
     ...drafts.filter(d=>!requests.some(r=>r.id===d.id)).map(d=>
       d.name+'实际亮相后单独插入一次 <panel id="'+d.panelId+'"/>（'+d.人物.npc信息.重要性+'）。'),
     ...grades.returns.map(r=>'重逢 '+r.id+' 实际再次出场时插入 <panel id="'+r.panelId+'"/>（折叠旧档）。'),
-    ...(grades.orders.length ? ['管理指令仅整理档案，绝不写入剧情，不据此让人出场、改变关系或好感。'] : []),
+    ...(grades.orders.length ? ['管理指令只用于整理档案。'] : []),
     ...requests.map(r=>{
       const c=grades.changes.find(c=>c.profileId===r.id)
-      const when=c?.direct?'初见时，尚未成立的关系不得提前补写'
-        :!c?'实际出场时':c.source==='玩家'?(c.offstage?'仅在末尾整理已公开资料，不安排出场':'按玩家指定补录')
-        :c.source==='本轮'?'仅在「'+c.evidence+'」确实成立后补录，未成立则整块省略'
-        :'出场时接续已确认关系补录，勿重演前事'
+      const when=c?.direct?'初见时，只写已成立的关系'
+        :!c?'实际出场时':c.source==='玩家'?(c.offstage?'仅在末尾整理已公开资料':'按玩家指定补录')
+        :c.source==='本轮'?'在「'+c.evidence+'」成立后补录'
+        :'出场时接续已确认的关系补录'
       const markup=r.fields.length?'<character_profile id="'+(r.characterId ?? r.id)+'"'+(r.panelId?' panelId="'+r.panelId+'"':'')+'>'+
         r.fields.map(f=>'<'+f+'>简短'+fieldNames[f]+'</'+f+'>').join('')+'</character_profile>':'<panel id="'+r.panelId+'"/>'
       return r.name+'（'+(r.grade || '旧档')+'）'+when+'，就地插入 '+markup
     }),
-    ...(requests.length?['每份档案只写一次，不另插同号面板。面板可独立描写公开细节，未知项省略，不泄露秘密，不改写旧档或代替关系事件。自述和传言写清来源。']:[]),
-    ...(drafts.length ? ['人物仅被提到、未实际出场时，省略其档案与面板。临时路人写在正文即可。'] : [])
+    ...(requests.length?['每份档案连同面板写一次。只补已公开的细节，未知项省略，自述和传言注明来源。']:[]),
+    ...(drafts.length ? ['仅为实际出场者补档。临时路人写在正文即可。'] : [])
   ]
 }
 
@@ -170,6 +173,22 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
   for (const [i,u] of (Array.isArray(proposal.npcUpdates) ? proposal.npcUpdates : []).entries()) {
     const name = String(u?.name || '').trim()
     const path = 'npcUpdates['+i+']'
+    const target=stagedSave.人物[name]
+    const id=target?.人物ID
+    if (target?.npc信息 && context.interactions) {
+      const {present,contacted,dead}=context.interactions
+      const quoted=typeof u.quote==='string' && u.quote.trim().length>=2 && visible.includes(u.quote.trim())
+      // 重逢可以由主线出场面板或在场核验确认，后续 settlePresence 仍会逐条核实原句。
+      const met=present.has(id) || drafts.some(d=>d.id===id && !omitted.has(id))
+      const returned=grades.returns.some(r=>r.id===id && panels[r.panelId]?.kind==='return') ||
+        proposal.presenceReviews?.some(r=>r.id===id && !r.atStart && r.quote && visible.includes(r.quote.trim()))
+      if (dead(target)) {
+        if (!met || !quoted)
+          return {ok:false,errors:[{path,reason:'已故人物仅允许记录本轮在场时发生的生前事实，须附正文原句'}]}
+      } else if (!met && !returned && !(contacted.has(id) && quoted)) {
+        return {ok:false,errors:[{path,reason:'缺席人物没有本轮实际互动，已送达的通信须附原句'}]}
+      }
+    }
     if (grades.orders.some(o=>o.id===stagedSave.人物[name]?.人物ID) &&
       (u.affinityDelta || Object.keys(u.fields ?? {}).length) &&
       (typeof u.quote!=='string' || u.quote.trim().length<2 || !visible.includes(u.quote.trim())))

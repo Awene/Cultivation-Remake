@@ -1,12 +1,12 @@
 import { 写入技艺 } from './proficiency.mjs';
 import { 层级 } from '../combat/rules.mjs';
 import { 技艺分组, 技艺表 } from '../noncombat/check.mjs';
-import { 境界标尺, 每年秒数 } from './cultivation.mjs';
+import { 境界标尺, 每年秒数, 研习倍率 } from './cultivation.mjs';
 import { 技艺基数, 技艺参考 } from './scales.mjs';
 import { 计算时长, 同步推进时间, 时长文本 } from './clock.mjs';
-import { 专精年数, 工作量, 自练增量 } from './self-training.mjs';
+import { 专精年数, 专精占比, 工作量, 自练增量, 自练后 } from './self-training.mjs';
 
-export { 专精占比, 工作量, 自练后 } from './self-training.mjs';
+export { 专精占比, 工作量, 自练后 };
 const 专精=技艺参考.专精;
 export const 指导效率=(差额,K)=>1+Math.min(1,Math.max(0,差额/(专精*K)));
 
@@ -62,7 +62,8 @@ export function 研习结算(input,who,args,在场=[]){
   // 凡人没有打坐年数，练习按炼气前期的时间标尺，基数仍为凡人。
   const 计划秒数=计算时长(input.时间,args);
   const out=同步推进时间(input,npcName?[who,npcName]:[who],计划秒数);
-  const 工作=工作量(专精)*out.elapsedSeconds/每年秒数/专精年数(阶段);
+  const 倍率=研习倍率(input,p);
+  const 工作=工作量(专精)*out.elapsedSeconds/每年秒数/专精年数(阶段)*倍率;
   const 增量=研习增量(原值+余,师值,K,工作);
   let 点数=余+增量;
   if(Math.abs(点数-Math.round(点数))<1e-9) 点数=Math.round(点数);
@@ -71,6 +72,6 @@ export function 研习结算(input,who,args,在场=[]){
   写入技艺(out.save.人物[学员],技艺分组(技艺),技艺,新值,余量);
   const 摘要=学员+(指导者?'在'+指导者+'指导下研习':'自行磨炼')+技艺+时长文本(out.elapsedSeconds)+
     (out.reason?'，因'+out.reason+'中断':'')+(实得?'，熟练度增加 '+实得:'，不足一点的进益已累计')+'。';
-  return {...out,变化:out.各人变化[who],研习:{技艺,学员,指导者,计划秒数,原值,实得,新值,余量,摘要,
+  return {...out,变化:out.各人变化[who],研习:{技艺,学员,指导者,研习倍率:倍率,计划秒数,原值,实得,新值,余量,摘要,
     初始效率:指导效率(师值-原值-余,K),最终效率:指导效率(师值-新值-余量,K)}};
 }

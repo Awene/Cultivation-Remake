@@ -1,5 +1,5 @@
 // 纯数值试算。调用方提供已核实可用的辅助、实际熟练度和有序素材，不修改存档。
-import { 大境界, 品质系数, 预算 } from '../balance/prices.mjs';
+import { 大境界, 品质系数, 预算, 兑换 } from '../balance/prices.mjs';
 import { 拟名 } from './names.mjs';
 import { 技艺成长 } from '../growth/proficiency.mjs';
 import { 技艺换算 } from '../growth/scales.mjs';
@@ -11,7 +11,16 @@ const 五行 = ['木','火','土','金','水'];
 const 难度 = [1,2,3,5,7];
 const 整分 = x => Math.floor(x + 1e-9);
 const 限制 = (x,min,max) => Math.min(max,Math.max(min,x));
+// 低一境减半、低两境取四分之一，差三境起无效。
+export const 辅助折算=(目标L,来源L)=>[1,0.5,0.25][Math.max(0,目标L-来源L)]??0;
 const 上限 = {工具:1.25,火焰:1,功法:0.75,阵法:0.75,灵兽:0.75,傀儡:0.75,设施:0.75};
+
+// 驯兽器具按同品质心法的单项预算折算，直接从实物导出，不另存数值。
+export function 器具喂养加成(x){
+  if(x?.类型!=='工具'||x.子类!=='器具'||x.生产特长!=='驯兽') return 0;
+  const b=预算({境界:x.大境界,品质:x.品质});
+  return 兑换(b,'P53',b.总额/2).数值;
+}
 
 function 品阶(x) {
   const L = 大境界.indexOf(x.大境界 ?? x.修炼进度?.大境界);
@@ -58,8 +67,7 @@ export function 生产辅助(目标L,技艺,辅助={}) {
         } else if (x.类型==='工具') throw Error('生产工具不能充当伙伴');
         const {L,Q} = 品阶(x);
         if (匹配生产特长(x,技艺)) {
-          const 差 = Math.max(0,目标L-L);
-          const 效率 = [1,0.5,0.25][差] ?? 0;
+          const 效率 = 辅助折算(目标L,L);
           比例 = (Q+1)/5 * 效率;
           if (x.类型==='工具') {
             const 方案 = 生产词条预算(x.品质);

@@ -3,10 +3,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {createPlanDTurnSession,PLAN_D_PLANNER_TOOLS} from './cultivation-remake/src/slice-session.mjs'
 import {执行生产,生产工具集} from './cultivation-remake/lib/crafting/tools.mjs'
+import {执行典籍} from './cultivation-remake/lib/growth/books.mjs'
 import {生成伙伴} from './cultivation-remake/lib/companions/generate.mjs'
 import {生成功法} from './cultivation-remake/lib/arts/generate.mjs'
 import {大境界} from './cultivation-remake/lib/balance/prices.mjs'
 
+import {每年秒数} from './cultivation-remake/lib/growth/cultivation.mjs'
 const read=k=>JSON.parse(fs.readFileSync(new URL('./cultivation-remake/data/'+k+'.json',import.meta.url),'utf8'))
 const data={rawGraph:read('fanjie_graph'),loreDomains:read('lore_domains'),hanPreset:read('preset_han'),hanLore:read('lore_han')}
 const who='沈青舟',session=previousStat=>createPlanDTurnSession(data,{previousStat,playerInput:'按这批材料炼制'})
@@ -165,20 +167,54 @@ test('炼成饰品、体质与聚灵阵可跨楼使用，收阵后地点不变',
 })
 test('规划入口可见，商店只创建定义，持有典籍后才能学习，学习后可跨楼复刻',()=>{
   assert.ok(生产工具集.every(t=>PLAN_D_PLANNER_TOOLS.includes(t)))
+  assert.equal(PLAN_D_PLANNER_TOOLS.filter(t=>t.function.name==='study_book').length,1)
+  assert.ok(!PLAN_D_PLANNER_TOOLS.some(t=>t.function.name==='save_recipe'))
   const s=session(),before=state(s)
   const r=send(s,'generate_recipe',shop),x=r.result.生产
   assert.deepEqual(bag(state(s)),bag(before))
-  assert.equal(s.execPlannerTool('save_recipe',{step:2,bookId:x.bookId}).accepted,false)
+  assert.equal(s.execPlannerTool('study_book',{step:2,bookId:x.bookId}).accepted,false)
   assert.equal(s.execPlannerTool('craft_batch',{step:2,recipeId:x.配方ID}).accepted,false)
   const old=commit(s,r.panelId)
   const {save}=fixture()
   assert.deepEqual(old.配方库,save.配方库)
   bag(save).物品[x.bookId]=1
-  const t=session(save),learn=send(t,'save_recipe',{step:1,bookId:x.bookId})
+  const t=session(save),learn=send(t,'study_book',{step:1,bookId:x.bookId})
+  const learned=learn.result.研读.配方
+  assert.equal(learned.配方ID,x.配方ID)
+  assert.deepEqual(learned.用料,x.用料)
+  assert.equal(learned.估值.单价,x.估值.单价)
+  assert.equal(learn.result.生产,undefined)
+  assert.deepEqual(send(t,'study_book',{step:1,bookId:x.bookId}),learn)
   const next=session(commit(t,learn.panelId))
-  const batch=send(next,'craft_batch',{step:1,quantity:3,recipeId:x.配方ID})
+  assert.equal(bag(state(next)).物品[x.bookId],1)
+  assert.deepEqual(bag(state(next)).配方,[x.配方ID])
+  assert.equal(next.execPlannerTool('study_book',{step:1,bookId:x.bookId}).accepted,false)
+  const batch=send(next,'craft_batch',{step:1,quantity:3,recipeId:learned.配方ID})
   assert.deepEqual(batch.result.生产.产物,x.产物)
   assert.equal(bag(state(next)).物品[old.配方库[x.配方ID].产物ID],3)
+})
+test('残方跨楼只保留研读记录和技艺，补读全本才返回配方并允许复刻',()=>{
+  const {save,生产:full}=fixture()
+  const trial=session(save)
+  const partial=send(trial,'generate_recipe',{...shop,completeness:65})
+  const {配方ID,bookId}=partial.result.生产
+  assert.equal(配方ID,full.配方ID)
+  const grant=send(trial,'manage_inventory',{step:2,actions:[bookId,full.bookId].map(id=>({op:'获得',origin:'探索',id}))})
+  const read=send(trial,'study_book',{step:3,bookId})
+  assert.equal(read.result.研读.仅感悟,true)
+  assert.ok(read.result.研读.实得>0)
+  assert.equal(read.result.研读.配方,undefined)
+  const next=session(commit(trial,partial.panelId,grant.panelId,read.panelId))
+  const p=state(next).人物[who]
+  assert.equal(p.研读进度[bookId],true)
+  assert.equal(p.技艺.生产类.炼丹,read.result.研读.原值+read.result.研读.实得)
+  assert.ok(!p.持有.配方?.includes(配方ID))
+  assert.equal(next.execPlannerTool('study_book',{step:1,bookId}).accepted,false)
+  assert.equal(next.execPlannerTool('craft_batch',{step:1,recipeId:配方ID}).accepted,false)
+  const learn=send(next,'study_book',{step:1,bookId:full.bookId})
+  assert.equal(learn.result.研读.配方.配方ID,配方ID)
+  const following=session(commit(next,learn.panelId))
+  assert.deepEqual(send(following,'craft_batch',{step:1,recipeId:配方ID}).result.生产.产物,full.产物)
 })
 test('自由研发一件加九件，重试幂等，跨回合复刻与配方去重',()=>{
   const {save,ids,args}=fixture(),s=session(save)
@@ -387,7 +423,7 @@ test('筑基丹方固定登记、物品与知识分离，跨楼复刻后突破�
   bag(old).物品[r.bookId]=1
   for(const id of r.材料) bag(old).物品[id]=3
   const t=session(old)
-  const learned=send(t,'save_recipe',{step:1,bookId:r.bookId})
+  const learned=send(t,'study_book',{step:1,bookId:r.bookId})
   const batch=send(t,'craft_batch',{step:2,quantity:2,recipeId:r.配方ID})
   const after=commit(t,learned.panelId,batch.panelId)
   assert.equal(bag(after).物品[r.产物ID],2)
@@ -463,7 +499,7 @@ test('首次研发按人物、形式与用料组合判定，换序、换效果�
   assert.equal(other.生产.技艺,'制符')
   assert.ok(other.生产.首次研发)
   bag(save).物品[生产.bookId]=1
-  const read=执行生产(save,who,'save_recipe',{step:1,bookId:生产.bookId})
+  const read=执行典籍(save,who,'study_book',{step:1,bookId:生产.bookId})
   const after=make(read.save)
   assert.equal(after.生产.首次研发,false)
   assert.equal(after.生产.成长.原值,read.save.人物[who].技艺.生产类.炼丹)
@@ -527,4 +563,203 @@ test('各种成品沿用对应的生产技艺，器具和傀儡按炼器结算',
     assert.equal(g.计件,1)
     assert.deepEqual(r.save.人物[who].技艺.生产类,{...save.人物[who].技艺.生产类,[skill]:g.新值})
   }
+})
+
+test('炼制期间灵兽寿尽，遗骸、成品和配方跨楼均能按原编号读取',()=>{
+  for (const batch of [false,true]) {
+    const {save,args}=fixture()
+    let t=session(save),recipeId
+    if(batch){
+      const made=send(t,'craft_item',args)
+      recipeId=made.result.生产.配方ID
+      t=session(commit(t,made.panelId))
+    }
+    send(t,'encounter_beast',野兽请求)
+    send(t,'noncombat_check',{step:2,scene:'驯服妖兽',targetName:'雪团'})
+    const pre=state(t),life=bag(pre).灵兽.雪团.寿元
+    Object.assign(life,{年龄:life.寿命-1,年内已过秒:每年秒数-1})
+    const s=session(pre)
+    const r=batch?send(s,'craft_batch',{step:1,recipeId,quantity:10}):send(s,'craft_item',args)
+    assert.equal(r.result.生产.实际,10)
+    const after=state(s),id=Object.keys(bag(after).物品).find(k=>after.物品库[k]?.名称==='雪团的尸体')
+    assert.ok(id)
+    for(const current of [s,session(commit(s,r.panelId))]){
+      const x=state(current)
+      assert.equal(bag(x).物品[id],1)
+      assert.equal(x.物品库[id].名称,'雪团的尸体')
+      assert.ok(x.物品库[x.配方库[r.result.生产.配方ID].产物ID])
+      send(current,'inspect_inventory',{})
+    }
+  }
+})
+
+test('同一主人的同名傀儡不干扰灵兽喂养和自然突破',()=>{
+  const {save,ids}=fixture(),s=session(save)
+  send(s,'craft_item',{step:1,form:'傀儡',keywords:['灼烧'],specialty:'炼丹',trait:'精工',materialIds:ids,quantity:1})
+  const beast=Object.keys(bag(state(s)).傀儡).at(-1)
+  send(s,'encounter_beast',{...野兽请求,step:2,beast})
+  send(s,'noncombat_check',{step:3,scene:'驯服妖兽',targetName:beast})
+  const initial=state(s),t=session(initial)
+  const r=send(t,'feed_beast',{step:1,beast,materialId:ids[0],quantity:12})
+  assert.ok(r.result.生产.突破.length)
+  assert.deepEqual(bag(state(t)).傀儡[beast],bag(initial).傀儡[beast])
+  bag(initial).灵兽[beast].修炼进度.修炼进度=99.9999999
+  const u=session(initial)
+  send(u,'advance_scene',{step:1,mode:'wait',duration:{unit:'日',value:1}})
+  assert.ok(bag(state(u)).灵兽[beast].修炼进度.修炼进度<99)
+})
+
+test('登记配方或器具为即时操作，同楼普通剧情仍可推进一分钟',()=>{
+  for(const [name,a] of [['generate_recipe',shop],['generate_production_tool',
+    {step:1,form:'器具',realm:'筑基',quality:'黄',specialty:'炼丹'}]]){
+    const s=session(),r=send(s,name,a)
+    assert.equal(r.result.elapsedSeconds,0)
+    const hand=send(s,'submit_plan_handoff',{elapsedSeconds:60,stopAt:'看过货样',
+      beats:[{order:1,summary:'店主介绍货样',panelId:r.panelId}]})
+    assert.equal(hand.elapsedSeconds,60)
+  }
+})
+
+test('在落盘前拦截悬空持有项，避免损坏下一楼的背包查询',()=>{
+  const pre=structuredClone(base)
+  pre.presentNpcIds=[]
+  bag(pre).物品['物品/缺失']=1
+  const s=session(pre)
+  send(s,'submit_plan_handoff',{elapsedSeconds:0,beats:[{order:1,summary:'稍作停留'}],stopAt:'等候'})
+  s.buildSettlementUserMessage('你停下脚步。')
+  const r=s.execSettlementTool('submit_settlement',{verdict:'OK'})
+  assert.equal(r.accepted,false)
+  assert.match(JSON.stringify(r.errors),/物品库缺少/)
+  assert.throws(()=>s.getCommitCandidate(),/尚未通过/)
+})
+
+test('传本点名聚灵后，交付、研读、当次打坐依次生效',()=>{
+  const save=structuredClone(base),p=save.人物[who]
+  p.属性.悟性=10
+  p.战斗配装.装备栏={}
+  p.运转功法={}
+  const s=session(save)
+  const spec={step:1,realm:'筑基',quality:'凡',name:'寒潭聚气图',artType:'阵法',keywords:['聚灵']}
+  const book=send(s,'generate_book',spec).result.书目
+  assert.ok(book.聚灵>0)
+  const formationId=book.典籍.内容.功法ID
+  const 坐={step:2,duration:{unit:'时辰',value:1},formationId}
+  assert.equal(s.execPlannerTool('meditate',坐).accepted,false)
+  send(s,'manage_inventory',{step:2,actions:[{op:'获得',id:book.bookId,origin:'任务奖励'}]})
+  assert.equal(send(s,'study_book',{step:3,bookId:book.bookId}).result.研读.结果,'读完')
+  const out=send(s,'meditate',{...坐,step:4})
+  assert.equal(out.result.修炼.阵法.聚灵,book.聚灵)
+  assert.equal(state(s).地点.灵气浓度,save.地点.灵气浓度)
+})
+
+test('双修让利与增份额方向互斥，同名传本复用也要匹配方向与类型',()=>{
+  const spec={step:1,realm:'筑基',quality:'地',name:'同心诀',artType:'心法'}
+  const book=(s,keywords,artType='心法')=>执行典籍(s,who,'generate_book',{...spec,artType,keywords})
+  for(const [k,other,sign] of [['双修让利','双修分配比例','-'],['双修分配比例','双修让利','+']]){
+    const r=book(base,[k,'参悟所得'])
+    assert.ok(r.书目.修炼词条.some(x=>x.startsWith('双修分配比例'+sign)))
+    assert.deepEqual(book(r.save,[k]).书目,r.书目)
+    assert.throws(()=>book(r.save,[other]),/内容不符/)
+    const 残={...spec,completeness:80}
+    const copy=执行典籍(r.save,who,'generate_book',残)
+    assert.ok(copy.书目.修炼词条.some(x=>x.startsWith('双修分配比例'+sign)))
+    assert.throws(()=>执行典籍(r.save,who,'generate_book',{...残,keywords:[other]}),/原书与残本/)
+    assert.throws(()=>book(base,[k,other]),/方向/)
+    assert.throws(()=>book(base,[k],'阵法'),/聚灵/)
+  }
+  assert.throws(()=>book(base,['聚灵']),/阵法/)
+  assert.throws(()=>book(base,['聚灵','排毒效率'],'阵法'),/聚灵/)
+})
+
+test('灵兽联动能登记、制谱、炼制和重铸，仍须满足放出灵兽的触发条件',()=>{
+  const {save,args}=改铸样本()
+  const s=session(save)
+  const spec={form:'装备',subtype:'幡类',keywords:['灵兽增伤']}
+  const 档={realm:'筑基',quality:'玄'}
+  const 登记=send(s,'generate_item',{step:1,...档,...spec}).result.背包.明细[0].定义
+  const 配方=send(s,'generate_recipe',{step:2,...档,...spec}).result.生产.产物
+  const 研制=send(s,'craft_item',{step:3,...spec,materialIds:args.materialIds,quantity:1}).result.生产.产物
+  const 改铸=send(s,'evolve_equipment',{equipmentId:args.equipmentId,materialIds:args.materialIds,step:4,operations:['重铸'],keywords:spec.keywords}).result.生产.产物
+  for(const x of [登记,配方,研制,改铸]){
+    const e=x.触发效果.find(e=>e.触发==='放出后')
+    assert.deepEqual(e.条件,{类别:'灵兽'})
+    assert.equal(e.施加状态.参数,'伤害')
+    assert.ok(parseFloat(e.施加状态.数值)>0)
+    assert.equal(x.效果?.伤害,undefined)
+  }
+})
+
+test('第一步先学心法与阵法，生产按生效时点计分，跨楼复刻只保留运转心法',()=>{
+  const {save,args}=fixture()
+  save.人物[who].属性.悟性=10
+  save.人物[who].运转功法={}
+  const s=session(save),ids=[]
+  const run=(name,a)=>{
+    const params={...a,step:ids.length+1}
+    const r=send(s,name,params)
+    assert.deepEqual(send(s,name,params),r)
+    ids.push(r.panelId)
+    return r.result
+  }
+  const 学=(name,artType)=>{
+    const b=run('generate_book',{name,artType,keywords:['炼丹辅助'],quality:'凡',realm:'筑基'}).书目
+    assert.match(b.生产辅助,/^炼丹辅助\+/)
+    run('manage_inventory',{actions:[{op:'获得',id:b.bookId,origin:'任务奖励'}]})
+    assert.equal(run('study_book',{bookId:b.bookId}).研读.结果,'读完')
+    return b.典籍.内容.功法ID
+  }
+  const artId=学('抱朴丹经','心法'),formationId=学('凝丹阵图','阵法')
+  const list=send(s,'inspect_crafting',{}).功法
+  assert.equal(list.find(x=>x.功法ID===artId).运转中,false)
+  assert.equal(list.find(x=>x.功法ID===formationId).formationId,formationId)
+  assert.equal(执行生产(state(s),who,'craft_item',args).生产.术法辅助,undefined)
+  run('switch_heart_method',{artId})
+  const out=run('craft_item',{...args,formationId}).生产
+  assert.deepEqual(out.术法辅助.map(x=>x.名称),['抱朴丹经','凝丹阵图'])
+  for(const x of out.术法辅助) assert.ok(x.分数>0&&x.分数<=0.75)
+  const next=session(commit(s,...ids))
+  const batch=send(next,'craft_batch',{step:1,recipeId:out.配方ID,quantity:1}).result.生产
+  assert.deepEqual(batch.术法辅助,[out.术法辅助[0]])
+  assert.deepEqual(batch.产物,out.产物)
+})
+
+test('四种生产辅助均能提高实际得分，选错阵、未学、越境或多填辅助拒绝且不耗时消料',()=>{
+  for(const [技艺,form,keywords] of [['炼丹','丹药',['回血']],['炼器','装备',['吸血']],['制符','符箓',['回血']],['医术','毒物',['中毒']]]){
+    const {save,args}=fixture(),p=save.人物[who],h=p.持有
+    if(技艺==='医术'){
+      save.物品库.药杵={...save.物品库.炼丹,生产特长:'医术',名称:'药杵'}
+      h.物品.药杵=1
+    }
+    p.技艺.生产类[技艺]=100000
+    const make=(类型,key=技艺+'辅助',L=2)=>生成功法({L,Q:4,类型,关键词:[key]},{随机:()=>.5}).功法
+    Object.assign(save.功法库,{经:make('心法'),阵:make('阵法'),错:make('阵法','聚灵'),高:make('阵法',技艺+'辅助',8),未知:make('阵法')})
+    h.功法.push('经','阵','错','高')
+    const spec={...args,form,keywords,...(form==='装备'&&{subtype:'刀剑'}),quantity:1}
+    const run=extra=>执行生产(save,who,'craft_item',{...spec,...extra}).生产
+    p.运转功法={}
+    const 无=run({})
+    p.运转功法.心法='经'
+    const 有=run({formationId:'阵'})
+    assert.ok(有.表现>无.表现,技艺)
+    assert.equal(有.术法辅助.length,2)
+    const before=structuredClone(save)
+    for(const formationId of ['经','错','高','未知','无']) assert.throws(()=>run({formationId}),/阵法/)
+    assert.throws(()=>run({辅助:1}))
+    assert.deepEqual(save,before)
+  }
+})
+
+test('炼器术法兼顾材料加工和改铸，按主材境界折减，过低的显式阵法不扣料',()=>{
+  const {save,args,key}=改铸样本(),p=save.人物[who]
+  const make=(类型,L)=>生成功法({L,Q:4,类型,关键词:['炼器辅助']},{随机:()=>.35}).功法
+  Object.assign(save.功法库,{经:make('心法',2),阵:make('阵法',2)})
+  p.持有.功法.push('经','阵')
+  p.运转功法={心法:'经'}
+  const a=执行生产(save,who,'process_material',{step:1,materialId:key,name:'银晶',formationId:'阵'}).生产
+  const b=执行生产(save,who,'evolve_equipment',{...args,formationId:'阵'}).生产
+  assert.deepEqual(a.术法辅助,b.术法辅助)
+  for(const x of b.术法辅助) assert.ok(x.分数>0&&x.分数<=0.375)
+  save.物品库[key].大境界='化神'
+  assert.throws(()=>执行生产(save,who,'process_material',{step:1,materialId:key,name:'银晶',formationId:'阵'}),/炼器/)
+  assert.equal(p.持有.物品[key],100)
 })

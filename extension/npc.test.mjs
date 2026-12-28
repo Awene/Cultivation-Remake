@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { buildNpcCatalog } from './build-npcs.mjs'
 import { createNpcRegistry } from '../prototype/npc/registry.mjs'
+import { 体质词条 } from '../prototype/character/physique.mjs'
 import { dailyPlan } from '../prototype/npc/activity.mjs'
 import { hashText, parseInlineProfiles } from '../prototype/settlement/mvu-commit.mjs'
 import { previousCommittedProse, renderProseWithBattlePanels } from './cultivation-remake/src/host-tt.mjs'
@@ -50,10 +51,20 @@ test('离线包逐一核对名单、蓝图、预设与定稿签名，韩映雪�
       assert.equal(daily.生产方向[0],'炼器')
       assert.ok(daily.万分比.生产经营>0 && daily.万分比.其他事务>0)
     }
-    if (e.mode==='preset') assert.deepEqual(d.人物.技艺,e.preset.人物.技艺)
+    assert.deepEqual(r.体质.效果,d.人物.体质.效果)
+    if (e.mode==='preset') {
+      assert.deepEqual(d.人物.技艺,e.preset.人物.技艺)
+      const expected=copy(e.preset.人物.体质)
+      const 表=体质词条(d.人物.修炼进度.大境界)
+      for (const k of Object.keys(expected.效果??{})) expected.效果[k]=表.find(t=>t.字段===k).数值
+      assert.deepEqual(d.人物.体质,expected)
+    } else {
+      assert.equal(Object.keys(d.人物.体质.效果??{}).length,['凡体','灵体','道体','仙体'].indexOf(r.体质.品阶))
+    }
     for (const id of Object.keys({...d.功法库,...d.物品库}))
       assert.ok(id.startsWith(e.id+'/')||id.startsWith(e.name+'/'),id)
   }
+  assert.deepEqual(copy(catalog),data.npcCatalog)
   assert.equal(registry.drafts.size,catalog.length)
   assert.equal(registry.drafts.get(han).物品库['韩映雪/武器一'].名称,'飞雪重剑')
   assert.deepEqual(save.人物,{})

@@ -1,9 +1,12 @@
+import { 生成功法 } from '../../../arts/generate.mjs';
+import { 切换心法 } from '../../../growth/practice.mjs';
 import { 生成装备 } from '../../../equipment/generate.mjs';
 import { 主五行 } from '../../../combat/rules.mjs';
 import { 生产成长说明 } from '../../production.mjs';
 import { 改铸工序 } from '../../evolve.mjs';
 import { 生成人物 } from '../../../character/generate.mjs';
 import { 时刻文本 } from '../../../growth/clock.mjs';
+import { 执行典籍 } from '../../../growth/books.mjs';
 import { 取样 } from '../../names.mjs';
 import { 执行生产, 查询生产 } from '../../tools.mjs';
 const $=id=>document.getElementById(id),who='沈青舟';
@@ -27,6 +30,21 @@ for(const specialty of ['炼丹','制符','炼器','医术']){
   save=r.save;
   库存().物品[r.生产.物品ID]=1;
 }
+const 原心法=save.人物[who].运转功法.心法;
+$('heart').add(new Option('原有心法',原心法));
+for(const [技艺,心,阵] of [['炼丹','抱朴丹经','凝丹阵'],['制符','云篆经','定墨阵'],['炼器','百炼经','聚火阵'],['医术','青囊经','合药阵']]){
+  for(const [类型,名称,栏] of [['心法',心,'heart'],['阵法',阵,'formation']]){
+    save.功法库[名称]=生成功法({L:3,Q:4,类型,名称,关键词:[技艺+'辅助']},{随机:取样(名称)}).功法;
+    库存().功法.push(名称);
+    $(栏).add(new Option(技艺+' · '+名称,名称));
+  }
+}
+$('heart').onchange=()=>{
+  const r=切换心法(save,who,{step,artId:$('heart').value});
+  save=r.save;step++;
+  $('status').textContent='运转《'+r.心法.当前心法+'》';
+  draw();
+};
 const 样品=[
  ['回春丹','丹药','回血'],['破军符','符箓','伤害'],['吸血剑','装备','吸血',{subtype:'刀剑',shape:'长剑'}],
  ['丹炉','器具','精工',{specialty:'炼丹'}],['灵火','火焰','调和',{specialty:'炼器'}],
@@ -72,24 +90,28 @@ function draw(prefer){
   }).join('　');
 }
 function run(name,fields){
-  const args={step,...fields};
+  const 布阵=['craft_item','craft_batch','evolve_equipment'].includes(name)&&$('formation').value;
+  const args={step,...fields,...(布阵&&{formationId:布阵})};
   const trace={name,args};
   $('growth').textContent=$('values').textContent='';
   try{
-    const out=执行生产(save,who,name,args);
+    const 执行=name==='study_book'?执行典籍:执行生产;
+    const out=执行(save,who,name,args);
     save=out.save;step++;
-    const r=out.生产;
-    if(r.bookId) bookId=r.bookId;
-    if(r.bookId&&r.来源==='特殊'){固定材料=r.材料;$('supply').disabled=false;}
-    if(name==='save_recipe'&&out.研读.解锁) bookId=null;
-    $('status').textContent=r.摘要;
-    if(r.成长) $('growth').textContent=生产成长说明(r.成长)+
+    const r=out.生产??out.研读.配方;
+    if(out.生产?.bookId) bookId=r.bookId;
+    if(out.生产?.来源==='特殊'&&r.bookId){固定材料=r.材料;$('supply').disabled=false;}
+    if(out.研读?.已读) bookId=null;
+    if(布阵) $('formation').value='';
+    $('status').textContent=[(out.研读??out.生产).摘要,...(r?.术法辅助??[]).map(x=>x.名称+' +'+Number(x.分数.toFixed(4))+' 分')].join(' · ');
+    if(out.研读?.实得) $('growth').textContent=out.研读.技艺+' +'+out.研读.实得;
+    if(r?.成长) $('growth').textContent=生产成长说明(r.成长)+
       (r.首次登记&&!r.首次研发?'。已有同类用料的配方，本次只计生产实践。':'');
     $('status').className='';
-    const x=r.产物??r.工具;
+    const x=r?.产物??r?.工具;
     $('desc').textContent=x?[x.名称,x.大境界+x.品质+'品',x.描述,x.生产词条?.toString(),x.效果&&JSON.stringify(x.效果)].filter(Boolean).join(' · '):'';
-    if(r.估值) $('values').textContent=Object.entries(r.估值).map(([k,n])=>k+' '+(typeof n==='number'?n.toLocaleString('zh-CN')+' 灵石':n)).join('　');
-    trace.result=r;draw(r.配方ID);
+    if(r?.估值) $('values').textContent=Object.entries(r.估值).map(([k,n])=>k+' '+(typeof n==='number'?n.toLocaleString('zh-CN')+' 灵石':n)).join('　');
+    trace.result=out.研读??out.生产;draw(r?.配方ID);
   }catch(e){
     $('status').className='bad';$('status').textContent=trace.error=e.message;$('desc').textContent='';
   }
@@ -116,6 +138,6 @@ $('supply').onclick=()=>{
   $('growth').textContent=$('values').textContent=$('desc').textContent='';
   $('status').textContent='试用库存已添加凝基草、寒露珠、金线蕊各十份。';draw();
 };
-$('learn').onclick=()=>{库存().物品[bookId]=1;run('save_recipe',{bookId})};
+$('learn').onclick=()=>{库存().物品[bookId]??=1;run('study_book',{bookId})};
 for(const [k,form] of [['tool','器具'],['fire','火焰']]) $(k).onclick=()=>run('generate_production_tool',{realm:'筑基',quality:'地',form,specialty:'炼丹'});
 draw();

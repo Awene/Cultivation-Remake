@@ -8,7 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { 创建样本 } from '../character/profile/model.mjs'
+import { 雪谷样本 } from '../character/valley.mjs'
 import { 个人战后收获 } from '../combat/experience.mjs'
 import { 连续战斗 } from '../combat/session.mjs'
 import { 读数 } from '../combat/rules.mjs'
@@ -411,21 +411,14 @@ export function createVerticalSliceEngine() {
     }
   }
 
-  const shenSample = 创建样本({
-    姓名: '沈青舟', L: 4.0, 天资: '天骄', 同阶实力: '强大', 五行倾向: '水', 元阳: true,
-    战斗倾向: ['御物', '咒法'], 生平: ['名门弟子'], 关键词: ['寒霜', '穿透']
-  }, 409)
-  const enemySample = 创建样本({
-    姓名: '厉无常', L: 4.2, 天资: '精英', 同阶实力: '强大', 五行倾向: '火', 元阳: true,
-    战斗倾向: ['御物', '咒法'], 生平: ['身经百战', '机关师'], 关键词: ['灼烧']
-  }, 217)
+  const {shenSample,enemySample,han} = 雪谷样本(hanPreset)
 
   const initialSave = {
     地点: { 世界: '凡界', 地域: '04 · 辰州', 节点: 'loc_fj_04_001', 节点名: '天玄剑宗', 具体地点: '剑麓外山雪谷' },
     人物: {
-      沈青舟: structuredClone(shenSample.p),
+      沈青舟: structuredClone(shenSample.人物),
       韩映雪: {
-        ...structuredClone(hanPreset.人物),
+        ...han,
         人物ID: 'npc_fj_04_002',
         npc信息: {
           性格: '短促直白、护短不纵容',
@@ -437,7 +430,7 @@ export function createVerticalSliceEngine() {
         }
       },
       厉无常: {
-        ...structuredClone(enemySample.p),
+        ...structuredClone(enemySample.人物),
         人物ID: 'npc_enemy_li',
         npc信息: {
           性格: '',
@@ -450,14 +443,14 @@ export function createVerticalSliceEngine() {
       }
     },
     功法库: {
-      ...structuredClone(shenSample.数据.功法库),
+      ...structuredClone(shenSample.功法库),
       ...structuredClone(hanPreset.功法库),
-      ...structuredClone(enemySample.数据.功法库)
+      ...structuredClone(enemySample.功法库)
     },
     物品库: {
-      ...structuredClone(shenSample.数据.物品库),
+      ...structuredClone(shenSample.物品库),
       ...structuredClone(hanPreset.物品库),
-      ...structuredClone(enemySample.数据.物品库)
+      ...structuredClone(enemySample.物品库)
     }
   }
   for (const [id, ov] of Object.entries(hanPreset.签名覆写.物品)) Object.assign(initialSave.物品库[id], ov)

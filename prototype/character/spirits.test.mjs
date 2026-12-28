@@ -102,7 +102,7 @@ test('战中离体随持有者入场并施法，归器不再行动、受击或�
   assert.ok(r.顺序.includes('凝霜'));
   assert.ok(r.轮后.凝霜.灵气<r.轮前.凝霜.灵气);
   const next=r.存档;
-  next.战况.参战.凝霜.已用保命=['续命'];
+  next.战况.参战.凝霜.已用辅助=true;
   next.战况.环境伤害=[{名称:'火雨',大境界:'炼气',目标:['凝霜']}];
   call(next,'归器');
   assert.equal(读取战斗状态(next,'凝霜').玩家参战中,false);
@@ -114,7 +114,7 @@ test('战中离体随持有者入场并施法，归器不再行动、受击或�
   assert.ok(!out.战报.some(x=>x.目标==='凝霜'));
   assert.equal(out.轮后.凝霜.气血,r.轮后.凝霜.气血);
   assert.equal(call(out.存档,'离体').已参战,true);
-  assert.deepEqual(out.存档.战况.参战.凝霜.已用保命,['续命']);
+  assert.equal(out.存档.战况.参战.凝霜.已用辅助,true);
   assert.equal(out.存档.战况.参战.凝霜.待入场,undefined);
 });
 

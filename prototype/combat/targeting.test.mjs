@@ -82,7 +82,7 @@ test('死斗正面无效时可挑落有威胁的武器，切磋和可以直接�
   assert.equal(first(act(s),'命中').目标类型,'人物');
 });
 
-test('敌方能按目标俘获玩家，真实离场并写入拘禁，不改变气血', () => {
+test('敌方能按目标俘获玩家，保留离场、俘虏和原气血，终局解除战斗拘禁', () => {
   const s = scene('顾青','秦烈');
   s.人物.顾青.资源池.气血损失 = 19;
   s.参战.秦烈.战斗目标 = target;
@@ -91,7 +91,7 @@ test('敌方能按目标俘获玩家，真实离场并写入拘禁，不改变�
   assert.equal(first(r,'俘获').成功,true);
   assert.equal(r.轮后.顾青.离场,'被俘获');
   assert.equal(r.轮后.顾青.气血,1);
-  assert.equal(r.存档.人物.顾青.资源池.常规状态.find(x => x.名称 === '被拘禁').来源,'秦烈');
+  assert.equal(r.存档.人物.顾青.资源池.常规状态.some(x => x.名称 === '被拘禁'),false);
   assert.equal(r.结局.俘虏[0].俘获者,'秦烈');
   assert.equal(r.存档.战况,undefined);
   assert.equal(first(act({ ...s, 类型:'切磋' }),'俘获'),undefined);

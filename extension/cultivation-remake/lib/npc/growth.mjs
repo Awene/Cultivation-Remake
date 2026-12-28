@@ -1,6 +1,6 @@
 // 只推进离场者的个人数据。状态、衰老和死亡由同一个时钟按实际经过的秒数处理。
 import { 层级 } from '../combat/rules.mjs'
-import { 境界标尺, 每年秒数, 打坐试算, 灵根倍率 } from '../growth/cultivation.mjs'
+import { 境界标尺, 每年秒数, 打坐试算, 灵根倍率, 研习倍率 } from '../growth/cultivation.mjs'
 import { 突破预览, 突破结算 } from '../growth/breakthrough.mjs'
 import { 技艺基数 } from '../growth/scales.mjs'
 import { 写入技艺 } from '../growth/proficiency.mjs'
@@ -32,16 +32,17 @@ export function startGrowth(p,r) {
   studyBase(p,r)
 }
 
-function study(p,r) {
+function study(save,p,r) {
   const stage=境界标尺(p.修炼进度)
   const K=技艺基数(层级(stage.大境界,stage.小境界))
+  const 倍率=研习倍率(save,p)
   const seconds=divide(r.累计秒.技艺研习-r.研习起点,r.研习权重)
   for (const [k,b] of Object.entries(r.研习基准)) {
     // 委托只增加实践基准。自练以该基准及本阶累计工时重算，不能把上楼自练所得再次作为起点。
     const t=seconds[k]??0
     if (!t && !r.收益.完工) continue
     let gain=b.余量
-    if (t) gain+=自练后(b.整点+b.余量,K,t/每年秒数,专精年数(stage))-(b.整点+b.余量)
+    if (t) gain+=自练后(b.整点+b.余量,K,t/每年秒数*倍率,专精年数(stage))-(b.整点+b.余量)
     if (Math.abs(gain-Math.round(gain))<1e-9) gain=Math.round(gain)
     const next=b.整点+Math.floor(gain)
     const added=next-p.技艺[b.组][k]
@@ -104,7 +105,7 @@ export function applyGrowth(save,name,r,{budget,result},alive) {
   const p=save.人物[name]
   r.累计秒=budget
   earn(save,p,r)
-  study(p,r)
+  study(save,p,r)
   if (!result) return false
   p.修炼进度=result.进度
   r.收益.修为=result.修为

@@ -1,6 +1,5 @@
 import { 大境界, 品质系数 } from '../balance/prices.mjs';
-import { 主五行 } from '../combat/rules.mjs';
-import { 生成装备 } from '../equipment/generate.mjs';
+import { 生成装备成品 } from '../equipment/generate.mjs';
 import { 精华总量 } from '../equipment/essence.mjs';
 import { 原装词条, 重算原装效果 } from '../effects/generate.mjs';
 import { 适用装备 } from '../effects/catalog.mjs';
@@ -44,18 +43,17 @@ export function 改铸方案(原件,实例,a,分析){
   if(有('重铸')||改型){
     const 关键词=a.keywords?.map(k=>k==='冰冻'?'冻结':k).sort();
     const 随机=取样([a.materialIds,L,Q,物.类型,a.subtype??物.子类,关键词]);
-    const r=生成装备({L,Q,位置:物.类型,子类:a.subtype??物.子类,关键词,
+    const 装备=生成装备成品({L,Q,位置:物.类型,子类:a.subtype??物.子类,关键词,
       ...(!改型&&{攻击动作:原件.攻击动作??{}})},
       {随机,制造精华:物.五行精华,额外百分比:物.制造加成??0,描述分类:a.shape});
-    if(r.未匹配?.length||r.需外部提供?.length) throw Error('重铸无法兑现指定词条或缺少联动前提');
     if(改型){
       delete 物.攻击动作;
-      for(const k of ['子类','攻击动作','名称','描述']) if(r.装备[k]) 物[k]=r.装备[k];
+      for(const k of ['子类','攻击动作','名称','描述']) if(装备[k]) 物[k]=装备[k];
     }
     if(有('重铸')){
       for(const k of ['效果','触发效果','代价']){
         delete 物[k];
-        if(r.装备[k]) 物[k]=r.装备[k];
+        if(装备[k]) 物[k]=装备[k];
       }
     }
   }

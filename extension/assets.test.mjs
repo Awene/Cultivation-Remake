@@ -95,7 +95,7 @@ test('物品卡转义，点击只填草稿并保留原输入',()=>{
   let click
   const input={value:'先问价',dispatchEvent(){},focus(){}}
   const original=structuredClone(c)
-  绑定展示({querySelectorAll:()=>[{dataset:{itemRef:row(a).ref},addEventListener:(e,fn)=>click=fn}]},c.panels,()=>input)
+  绑定展示({querySelectorAll:()=>[{dataset:{itemRef:row(a).ref,itemIntent:row(a).意图},addEventListener:(e,fn)=>click=fn}]},c.panels,()=>input)
   click();click()
   assert.ok(input.value.startsWith('先问价')&&input.value.split(row(a).ref).length===2)
   assert.deepEqual(c,original)
@@ -122,4 +122,44 @@ test('未交付的临时货样不占物品库，正式保留可以解除',()=>{
   assert.equal(c.finalSave.保留展示,undefined)
   reject(session(c.finalSave,[],5),buy(ref))
   send(session(c.finalSave,最近展示([msg(c)]),5),'change_assets',buy(ref))
+})
+
+test('同楼同一展示引用先询问后购买，点击各自按钮匹配实际意图',()=>{
+  const s=session(),a=show(s,[{form:'筑基丹',intent:'询问',storage:'保留'}]),ref=row(a).ref
+  const b=show(s,[{ref,quote:200,intent:'购买'}],2)
+  const c=commit(s,[a,b])
+  const input={value:'',focus(){},dispatchEvent(){}}
+  for(const itemIntent of ['购买','询问']){
+    const root={}
+    renderProseWithBattlePanels(root,'<panel id="1"/><panel id="2"/>','',1,c.panels)
+    const html=root.innerHTML
+    assert.ok(html.includes('data-item-intent="'+itemIntent+'"'))
+    const btn={dataset:{itemRef:ref,itemIntent},addEventListener(name,fn){this.click=fn}}
+    绑定展示({querySelectorAll:()=>[btn]},c.panels,()=>input)
+    btn.click()
+    assert.ok(input.value.startsWith('我想'+itemIntent))
+    input.value=''
+  }
+})
+
+test('穿戴或绑定的 NPC 私物只能询问，不可承诺出售或发奖，闲置实例可交割',()=>{
+  for(const mode of ['穿戴','绑定','空闲']){
+    const pre=state(session()),p=pre.人物[npc],id=p.战斗配装.装备栏.上装
+    pre.presentNpcIds=[p.人物ID]
+    if(mode!=='穿戴') delete p.战斗配装.装备栏.上装
+    if(mode==='绑定') p.持有.装备[id].本源ID='器灵'
+    const s=session(pre),item={kind:'装备',id,npcName:npc}
+    show(s,[{...item,intent:'询问'}])
+    const allow=mode==='空闲'
+    const sale=s.execPlannerTool('show_items',{step:2,scene:'商议',items:[{...item,quote:10}]})
+    assert.equal(sale.accepted,allow,sale.error)
+    const title='试剑', t=session(pre)
+    const q=t.execPlannerTool('manage_quest',{step:1,title,op:'接取',npcName:npc,
+      terms:{goal:'试剑',delivery:'当面回答',rewards:[{kind:'装备',id}]}})
+    assert.equal(q.accepted,allow,q.error)
+    if(allow){
+      send(t,'manage_quest',{step:2,title,op:'达成',progress:'试毕'})
+      send(t,'manage_quest',{step:3,title,op:'交付',npcName:npc})
+    }
+  }
 })

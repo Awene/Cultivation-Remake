@@ -5,6 +5,8 @@ import { 层级 } from '../combat/rules.mjs';
 import { 五行表 } from '../equipment/essence.mjs';
 import { 五维, 先天总点, 先天单项上限, 突破五维 } from '../growth/curves.mjs';
 import { 生成元阴元阳 } from './traits.mjs';
+import { 生成体质, 体质参数 } from './physique.mjs';
+import { 取样 } from '../crafting/names.mjs';
 
 const 境界表 = new Map([[0, { 大境界: '凡人', 小境界: '凡人' }]]);
 for (const 大 of 大境界.slice(1)) {
@@ -37,7 +39,7 @@ export const 灵根分布 = {
   绝世: [0, 0, 10, 90],
 };
 
-const 体质档位 = ['凡体', '灵体', '道体', '仙体'];
+const 体质档位 = 体质参数.properties.品阶.enum;
 export const 体质分布 = {
   劣等: [95, 5, 0, 0],
   普通: [60, 35, 5, 0],
@@ -46,7 +48,7 @@ export const 体质分布 = {
   绝世: [0, 0, 30, 70],
 };
 
-// 自定义开局前的示例。效果沿用战斗的常驻修正，不能直接改写永久五维。
+// 开局试选页面展示的固定样例。人物生成走共享词条池。
 export const 体质库 = {
   凡体: [{ 名称: '凡骨' }],
   灵体: [
@@ -113,6 +115,7 @@ function 先天五维(天资, 品阶, 随机, 偏向) {
 export const 人物根基参数 = {
   ...种族参数,
   L: { type: 'number', enum: [...境界表.keys()] },
+  体质: 体质参数,
   天资: { type: 'string', enum: 天资档位 },
   五行倾向: { type: 'string', enum: 五行表 },
   元阴: { type: ['boolean', 'null'], description: '保有 true，已失 false，无 null。两项均省略则随机。' },
@@ -143,9 +146,10 @@ export function 生成人物根基(请求, 环境 = {}) {
   const 灵根分位 = L === 0 ? undefined : 随机();
   const 灵根 = L === 0 ? { 品阶: '未检测', 五行: ['未知'] } : 抽灵根(天资, 五行倾向, 灵根分位, 随机);
   const 互补 = L !== 0 && 随机() < 0.5;
-  const 品阶 = 抽档(体质档位, 体质分布[天资], 互补 ? 灵根分位 : 随机(), 互补);
-  const 候选 = 体质库[品阶];
-  const 体质 = { 品阶, ...structuredClone(候选[Math.floor(随机() * 候选.length)]) };
+  const 默认品阶 = 抽档(体质档位, 体质分布[天资], 互补 ? 灵根分位 : 随机(), 互补);
+  // 独立抽取体质，指定名称、词条或改变抽取次数均不扰动其余人物生成。
+  const 体质 = 生成体质(请求.体质 === undefined ? {品阶:默认品阶} : 请求.体质, 取样(['体质',随机()]), 境界.大境界);
+  const 品阶 = 体质.品阶;
 
   const 先天属性 = 先天五维(天资, 品阶, 随机, 偏向);
   let 属性 = { ...先天属性 };

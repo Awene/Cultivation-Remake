@@ -17,7 +17,7 @@ function step(s,n,a){
 }
 function plan(s,move,refs=[]){
  if(move)step(s,'advance_scene',{step:1,...(typeof move==='number'?{mode:'wait',duration:{value:move,unit:'秒'}}:move)})
- step(s,'submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:[]},refs:{characters:refs.map(id=>({id,fields:[]}))},beats:[{order:1,summary:'谷中小憩',panelId:move?'1':''}]})
+ step(s,'submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:[]},refs:{characters:refs.map(id=>({id,fields:[]}))},stopAt:'等待回应',beats:[{order:1,summary:'谷中小憩',panelId:move?'1':''}]})
  return s
 }
 function submit(s,prose,reviews=[]){
@@ -29,7 +29,7 @@ function submit(s,prose,reviews=[]){
 function depart(contact,task,who=base){
  const s=plan(session({previousStat:who}),0,[han])
  const quote='韩映雪挥手辞别。'
- return submit(s,quote+(contact?.quote??'')+(task?.quote??''),[{id:han,status:'离场',quote,contact,task}]).finalSave
+ return submit(s,quote+(contact?.quote??'')+(task?.quote??''),[{id:han,status:'离场',quote,...(contact&&{contact}),...(task&&{task})}]).finalSave
 }
 const work={activity:'修炼',days:3,quote:'她打算独自修炼三日。'}
 const wait=(previousStat,seconds)=>plan(session({previousStat}),seconds)
@@ -153,11 +153,10 @@ test('明确约期独立于普通联系。两日后到镇外候见，要实际�
   assert.deepEqual(events(wait(pkg.finalSave,day)).offers,[])
 })
 
-test('玉简、寄信与留音石分别按约定发信日和运输时间送达，未入包、未挤占普通名额',()=>{
+test('玉简和书信分别按约定发信日和运输时间送达，未入包、未挤占普通名额',()=>{
   for(const [channel,quote,seconds] of [
     ['配对传讯玉简','我们各执一枚配对传讯玉简，三日后传讯到剑麓迎仙镇。',0],
     ['青鸟信驿','三日后通过青鸟信驿寄到剑麓迎仙镇，已安排妥当。',day],
-    ['留音石','约好三日后托青鸟信驿将留音石寄到剑麓迎仙镇。',day]
   ]){
     const x=depart({channel,quote,nodeId:town,days:3})
     const y=submit(travel(x),text).finalSave

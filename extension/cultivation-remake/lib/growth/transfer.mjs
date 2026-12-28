@@ -1,6 +1,6 @@
-import { 人物气血上限, 层级, 连续修正, 特效修正 } from '../combat/rules.mjs'
+import { 人物气血上限, 层级, 连续修正 } from '../combat/rules.mjs'
 import { 行动者, 修为入账 } from './practice.mjs'
-import { 境界标尺, 修炼配装, 灵根倍率, 读取心法 } from './cultivation.mjs'
+import { 修炼来源, 灵根倍率 } from './cultivation.mjs'
 import { 境界名称 } from './breakthrough.mjs'
 
 // fromName 扣进度，toName 的实际所得受修为和天谴上限约束。效率词条只读实际施术者。
@@ -29,13 +29,7 @@ export const 转移工具集=[
 ]
 
 function 效率修正(save,p,key) {
-  const id=p.运转功法?.心法
-  let 运转=[]
-  if (id!=null) {
-    读取心法(p,save.功法库,境界标尺(p.修炼进度))
-    运转=特效修正(save.功法库[id],'运转时')
-  }
-  const 来源=[...运转,...修炼配装(save,p)]
+  const 来源=修炼来源(save,p)
   if (key==='夺灵效率') 来源.push(p.体质)
   return 连续修正(1,key,来源)
 }

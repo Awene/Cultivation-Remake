@@ -171,7 +171,7 @@ test('⑤ 协议边界：拒绝“副作用工具 + 终止工具”同批混排�
               role: 'assistant',
               content: null,
               tool_calls: [
-                { id: 'c1', type: 'function', function: { name: 'advance_battle', arguments: '{"rounds":3,"battleType":"死斗","allyJoin":false}' } },
+                { id: 'c1', type: 'function', function: { name: 'advance_battle', arguments: '{"rounds":3}' } },
                 { id: 'c2', type: 'function', function: { name: 'submit_plan_handoff', arguments: '{}' } }
               ]
             }
@@ -182,14 +182,14 @@ test('⑤ 协议边界：拒绝“副作用工具 + 终止工具”同批混排�
         return {
           choices: [{
             finish_reason: 'tool_calls',
-            message: { role: 'assistant', content: null, tool_calls: [{ id: 'c3', type: 'function', function: { name: 'advance_battle', arguments: '{"rounds":3,"battleType":"死斗","allyJoin":false}' } }] }
+            message: { role: 'assistant', content: null, tool_calls: [{ id: 'c3', type: 'function', function: { name: 'advance_battle', arguments: '{"rounds":3}' } }] }
           }]
         }
       }
       return {
         choices: [{
           finish_reason: 'tool_calls',
-          message: { role: 'assistant', content: null, tool_calls: [{ id: 'c4', type: 'function', function: { name: 'submit_plan_handoff', arguments: '{}' } }] }
+          message: { role: 'assistant', content: null, tool_calls: [{ id: 'c4', type: 'function', function: { name: 'submit_plan_handoff', arguments: JSON.stringify({elapsedSeconds:0,beats:[{order:1,summary:'停步'}],stopAt:'等待回应'}) } }] }
         }]
       }
     }
@@ -240,24 +240,32 @@ test('⑤ 协议边界：拒绝“副作用工具 + 终止工具”同批混排�
   assert.equal(resDup.status, 'PAUSED_PROTOCOL_ERROR')
 })
 
-test('⑥ 故障注入修复 1：advance_battle 同参数幂等重放，改参数（3轮死斗→1轮切磋）干净回滚重算', () => {
+function openFight(s){
+  const r=s.execPlannerTool('create_battle',{battleType:'死斗',participants:[{id:'player',team:1},{id:'npc_enemy_li',team:2,will:'死战'}]})
+  assert.ok(r.accepted,r.error)
+}
+test('⑥ 旧参数不能强拉不在场人物，同参重放，改参不覆盖战果', () => {
   const session = createPlanDTurnSession(staticData)
-  const r1 = session.execPlannerTool('advance_battle', { rounds: 3, battleType: '死斗', allyJoin: false })
-  const r1Replay = session.execPlannerTool('advance_battle', { rounds: 3, battleType: '死斗', allyJoin: false })
-  assert.equal(session.getStats().battleExecCount, 1) // 幂等重放不重算
-  assert.equal(r1Replay.actionSig, r1.actionSig)
-
-  const r2 = session.execPlannerTool('advance_battle', { rounds: 1, battleType: '切磋', allyJoin: false })
-  assert.equal(session.getStats().battleExecCount, 2) // 改参数干净回滚并重新计算！
-  assert.notEqual(r2.actionSig, r1.actionSig)
-  assert.equal(r2.roundsSettled, 1)
-  assert.ok(session.getStats().shenHpLoss < 21658) // 1 轮切磋伤势少于 2 轮死斗重伤
+  const old={rounds:1,battleType:'切磋',allyJoin:false}
+  const previousStat={...session.exportRecoveryDraft().stagedSave,presentNpcIds:[]}
+  const alone=createPlanDTurnSession(staticData,{previousStat})
+  assert.equal(alone.execPlannerTool('advance_battle',old).accepted,false)
+  openFight(session)
+  const first=session.execPlannerTool('advance_battle',{rounds:3})
+  assert.ok(first.roundsSettled)
+  assert.deepEqual(session.execPlannerTool('advance_battle',{rounds:3}),first)
+  const after=session.exportRecoveryDraft().stagedSave
+  for(const params of [old,{rounds:1}])assert.equal(session.execPlannerTool('advance_battle',params).accepted,false)
+  assert.deepEqual(session.exportRecoveryDraft().stagedSave,after)
+  assert.equal(session.getStats().battleExecCount,1)
 })
 
 test('⑦ 故障注入修复 2 + 实战瑕疵修复：panel 去重、participants 串 ID 拦截、结算 3 次硬停（第 4 次必拒）', () => {
   const session = createPlanDTurnSession(staticData)
-  session.execPlannerTool('advance_battle', { rounds: 3, battleType: '死斗', allyJoin: false })
+  openFight(session)
+  session.execPlannerTool('advance_battle', { rounds: 3 })
   const handoff = session.execPlannerTool('submit_plan_handoff', {
+    elapsedSeconds: 0,
     scene: { nodeId: 'loc_fj_04_001', specificPlace: '剑麓外山雪谷', timeAnchor: '7217年12月6日', timeAdvance: '数息', presentNpcIds: ['npc_fj_04_002', 'npc_enemy_li'] },
     refs: { locations: ['loc_fj_04_001'], characters: [{ id: 'npc_fj_04_002', fields: ['appearance', 'manner'] }], events: [], mvu: [] },
     beats: [
@@ -273,7 +281,7 @@ test('⑦ 故障注入修复 2 + 实战瑕疵修复：panel 去重、participant
   assert.equal(handoff.accepted, true)
   // 编译器自动去重，简报中 <panel id="1"/> 在节拍区仅出现一次
   const brief = session.getGeminiBriefText()
-  assert.equal(brief.match(/全篇仅此一处/g)?.length, 1)
+  assert.equal(brief.match(/<panel id="1"\/>/g)?.length, 1)
 
   // 正文若仍输出两处 <panel id="1"/>，parseInlineProfiles 自动折叠成 1 处
   const dupProse = '第一段。\n<panel id="1"/>\n第二段。\n<panel id="1"/>\n结尾。'
@@ -373,15 +381,25 @@ test('⑧ 故障注入修复 3：atomicCommit 非破坏性合并 + 记忆故障�
   assert.equal(blocked.reason, 'VERSION_CONFLICT')
 })
 
-test('⑨ 重载恢复与「仅重试结算」：持久化草稿不含密钥，恢复后零战斗重演并保留硬伤 21658', () => {
+test('⑨ 重载恢复与「仅重试结算」：持久化草稿不含密钥，恢复后零战斗重演并保留原战损', () => {
   const storage = makeMemoryStorage()
   const rec = createLocalRecoveryStore(storage)
 
   // 原始回合：打完战斗 → 导出草稿并落 localStorage
   const s1 = createPlanDTurnSession(staticData)
-  s1.execPlannerTool('advance_battle', { rounds: 3, battleType: '死斗', allyJoin: false })
+  openFight(s1)
+  s1.execPlannerTool('advance_battle', { rounds: 3 })
+  const handoff=s1.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,
+    scene:{presentNpcIds:['npc_enemy_li','npc_fj_04_002']},
+    refs:{characters:[{id:'npc_enemy_li'},{id:'npc_fj_04_002'}]},
+    profilesToGenerate:[{id:'npc_enemy_li',fields:['appearance','personality']}],
+    beats:[{order:1,summary:'雪谷重伤停手',panelId:'1'}],stopAt:'停手'})
+  assert.ok(handoff.accepted,handoff.error)
   const rawProse = '雪谷重伤停手。\n<character_profile id="npc_enemy_li"><appearance>阴鸷灼疤</appearance><clothing>鹿纹短衫</clothing><personality>阴冷</personality><background>千形宗执事</background></character_profile>\n<panel id="1"/>'
   const draft = s1.exportRecoveryDraft({ chatId: 'chat_reload', targetFloor: 2, targetSwipe: 0, rawProse, status: 'PENDING_SETTLEMENT' })
+  const hpLoss = draft.stagedSave.人物.沈青舟.资源池.气血损失
+  assert.equal(draft.stagedSave.人物.沈青舟.体质.效果.受伤倍率, '-5.52%')
+  assert.equal(hpLoss, 21770)
   rec.saveDraft('chat_reload', draft)
   rec.appendDiagnostic('chat_reload', { stage: 'settle', status: 'TIMEOUT', elapsedMs: 60000, summary: '模拟结算超时' })
 
@@ -401,7 +419,7 @@ test('⑨ 重载恢复与「仅重试结算」：持久化草稿不含密钥，�
   assert.equal(ok.accepted, true)
   const pkg = s2.getCommitCandidate()
   assert.equal(s2.getStats().battleExecCount, 0) // 零重演战斗！
-  assert.equal(pkg.finalSave.人物.沈青舟.资源池.气血损失, 21658) // 原战果完整保留！
+  assert.equal(pkg.finalSave.人物.沈青舟.资源池.气血损失, hpLoss) // 原战果完整保留！
   assert.equal(pkg.finalSave.人物.厉无常.npc信息.外貌, '阴鸷灼疤')
 })
 
@@ -435,4 +453,53 @@ test('⑩ 独占锁防并发、旧 finally 不误释放新锁、未绑定卡与�
     extensionSettings: { cultivationRemakePlanD: { boundCharacters: { 'remake.png': true } } }
   }
   assert.equal(isBoundSingleChat(groupCtx), false)
+})
+
+test('终止工具必须独占整批，截断、过滤和超时均不执行，即使返回了可解析参数',async()=>{
+  const route=validateProfileRoute(VALID_CUSTOM_FLASH)
+  const call=(args,i)=>({id:'c'+i,type:'function',function:{name:'submit_settlement',arguments:JSON.stringify(args)}})
+  const ok={verdict:'OK'}, conflict={verdict:'HARD_CONFLICT',conflicts:['矛盾']}
+  for(const [finish,args,late=false] of [['length',[ok]],['content_filter',[ok]],['tool_calls',[ok,conflict]],
+    ['tool_calls',[conflict,ok]],['tool_calls',[ok],true],['tool_calls',[null]],
+    ['tool_calls',[{...ok,memoryOps:{addEvents:{}}}]],['tool_calls',[{...ok,verdict:'NO'}]]]){
+    let calls=0
+    const r=await runPlanDToolLoop({stage:'settle',route,tools:PLAN_D_SETTLEMENT_TOOLS,
+      terminalTool:'submit_settlement',maxTurns:1,perRequestTimeoutMs:late?5:1000,
+      systemPrompt:'核验',userContent:'正文',execTool(){calls++;return {accepted:true}},
+      hostSendRequest:async()=>{
+        if(late) await new Promise(resolve=>setTimeout(resolve,25))
+        return {choices:[{finish_reason:finish,message:{role:'assistant',tool_calls:args.map(call)}}]}
+      }})
+    assert.equal(calls,0)
+    assert.notEqual(r.status,'TERMINAL_ACCEPTED')
+    if(late) assert.equal(r.status,'TIMEOUT')
+  }
+})
+
+test('只填时长或跳号不放行，正文面板按实际行动顺序，遗漏面板仍允许补尾',()=>{
+  const s=createPlanDTurnSession(staticData)
+  assert.equal(s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:301}).accepted,false)
+  for(const step of [1,2]) assert.ok(s.execPlannerTool('advance_scene',
+    {step,mode:'wait',duration:{unit:'秒',value:1}}).accepted)
+  const hand={elapsedSeconds:0,stopAt:'等候',beats:[1,2].map(order=>({order,summary:'等候',panelId:String(order)}))}
+  assert.equal(s.execPlannerTool('submit_plan_handoff',{...hand,beats:[...hand.beats].reverse()}).accepted,false)
+  assert.ok(s.execPlannerTool('submit_plan_handoff',hand).accepted)
+  assert.throws(()=>s.parseStory('等候。<panel id="2"/><panel id="1"/>'),/顺序/)
+  assert.ok(s.parseStory('等候。<panel id="1"/>').cleanProse)
+  assert.equal(s.parseStory('等候。<panel id="1"/><panel id="1"/><panel id="2"/>').cleanProse.match(/<panel/g).length,2)
+})
+
+test('传授灵兽按序重试不重复结算，规划与结算查询同一地点',()=>{
+  const s=createPlanDTurnSession(staticData)
+  const find=fn=>fn('search_nodes',{query:'天玄剑宗'}).items[0].id
+  assert.equal(find(s.execPlannerTool),'loc_fj_04_001')
+  const a={step:1,beast:'乘风',artId:'沈青舟/心法',slot:1}
+  const r=s.execPlannerTool('teach_beast',a)
+  assert.ok(r.accepted,r.error)
+  assert.deepEqual(s.execPlannerTool('teach_beast',a),r)
+  assert.ok(s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,
+    beats:[{order:1,summary:'传授',panelId:r.panelId}],stopAt:'传授结束'}).accepted)
+  s.buildSettlementUserMessage('你向乘风传功。<panel id="1"/>')
+  assert.equal(find(s.execSettlementTool),'loc_fj_04_001')
+  assert.ok(s.execSettlementTool('submit_settlement',{verdict:'OK'}).accepted)
 })

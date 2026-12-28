@@ -120,7 +120,7 @@ function liveEntries(save) {
 
 export function newsContext(current,known) {
   return [
-    ...(current.length ? ['当地传闻，可完全略过。只在流传日期之后、有合理消息渠道时使用。读者看过不等于主角听过。不得当成事实、已接委托或替玩家决定行动。',
+    ...(current.length ? ['当地传闻，流传后可由知情者提起，真伪待查。',
       ...current.map(r=>r.published.年+'年'+r.published.月+'月'+r.published.日+'日 · '+r.spreadScope+' · '+r.text)] : []),
     ...known.map(r=>'主角已听说，真伪待查。'+r.text)
   ]
@@ -135,9 +135,9 @@ export const rumorSchema={
   }
 }
 
-// 已经听过的传闻不再自动注入，玩家明确点出标题时仍可追查。
-export function recalledNews(save,input) {
-  return liveEntries(save).filter(r=>r.heardByPlayer && input?.includes(r.title)).slice(0,3)
+// 规划只看仍然有效的已听闻索引，决定本轮追查哪些旧闻。
+export function knownNews(save) {
+  return liveEntries(save).filter(r=>r.heardByPlayer)
 }
 
 export function rumorInstructions(news) {

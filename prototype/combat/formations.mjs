@@ -30,9 +30,7 @@ export function 管理阵法(state, { names, learned, present, random, stats, lo
     used.add(id);
     if (!id.trim() || Object.hasOwn(参战,id) || Object.hasOwn(state.集群 ?? {},id) ||
         !f || !Object.hasOwn(功法库,f.功法) || art(f).类型 !== '阵法') throw new Error('阵法ID或功法无效 ' + id);
-    const 随行技能 = Array.isArray(f.维持者) && f.维持者.some(n=>['灵兽','傀儡'].includes(人物[n]?.类别));
-    const spell = 校验功法(art(f),state.状态库,{随行技能});
-    const cap = spell.基础数值.灵气容量;
+    const spell = art(f);
     f.维持者 ??= [];
     // 移除境界不足的维持者。原本有主的阵法不能因此变成环境阵法。
     if (Array.isArray(f.维持者) && f.维持者.length) {
@@ -43,6 +41,9 @@ export function 管理阵法(state, { names, learned, present, random, stats, lo
         continue;
       }
     }
+    // 功法索引已按各自身份校验过灵兽、化形者的传承技能和普通功法。无主阵单独校验。
+    const known = learned.get(f.维持者[0])?.get(f.功法);
+    const cap = (known ?? 校验功法(spell,state.状态库)).基础数值.灵气容量;
     f.阵营 ??= 参战[f.维持者[0]]?.阵营 ?? '无主';
     f.灵气 ??= cap;
     f.已结阵 ??= !f.维持者.length || f.灵气 === cap;

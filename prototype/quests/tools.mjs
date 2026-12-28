@@ -1,7 +1,7 @@
 // 委托只管约定和交割。剧情目标由规划按已有事实判断，财物沿用背包和资产规则。
 import { 时间戳, 时刻文本 } from '../growth/clock.mjs'
 import { 文字, 选项, 生成字段, 生成定义 } from '../inventory/generate.mjs'
-import { 工具, 检查, 同行, 操作 } from '../inventory/tools.mjs'
+import { 工具, 检查, 同行, 操作, 检查装备转让 } from '../inventory/tools.mjs'
 import { 执行资产 } from '../inventory/assets.mjs'
 import { 物品定义, 装备类型 } from '../combat/items.mjs'
 import { 赏金倍率, 奖品预算加成, 参考报酬, 奖品估价 } from './rewards.mjs'
@@ -60,7 +60,7 @@ export function 查询委托(save,args={}) {
 export function 委托提示(save) {
   const entries=Object.entries(save.历练??{})
   if(!entries.length) return []
-  return ['未结委托（仅作剧情资料，详查 inspect_quests）\n'+entries.map(([名,q])=>
+  return ['未结委托（仅作剧情资料，详查选历练委托组）\n'+entries.map(([名,q])=>
     [名,q.状态,q.委托方,q.目标,q.进展,q.交付,q.截止&&期限(q.截止)].filter(Boolean).join('｜')).join('\n')]
 }
 
@@ -95,6 +95,7 @@ function 登记物资(save,holder,items) {
     if(!holder && !/^(物品|制造|特殊|典籍|药材)\//.test(id)) throw Error('组织奖品须用已登记的货样')
     if(gear && (quantity!==1 || (holder && (!instance || (instance.来源??'正式')!=='正式'))))
       throw Error('装备按一件正式实例交接，组织发奖用单件货样')
+    if(instance && (holder.npc信息 || instance.本源ID)) 检查装备转让(holder,id,instance)
     const def=物品定义(save.物品库,defId)
     if(gear!==装备类型.includes(def.类型)) throw Error('委托物资类别不符')
     return {类别:kind,编号:id,物品ID:defId,数量:quantity,名称:def.名称}

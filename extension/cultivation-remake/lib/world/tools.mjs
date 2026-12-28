@@ -6,6 +6,12 @@
 
 import { compassDirection, distG, formatDays, formatDistance, getRealmProfile, gToLi, TIER_RANK } from './graph.mjs'
 
+export function isNodeHidden(node, overrides = {}, discoveredSet = new Set(), lore = null) {
+  const ov = overrides.nodes?.[node.id]
+  const hidden = typeof ov?.hidden === 'boolean' ? ov.hidden : Boolean(node.hidden || lore?.hidden)
+  return hidden && !discoveredSet.has(node.id)
+}
+
 export function createWorldTools(graph, loreProvider) {
   // “黑市”“瀑布”也是普通名词。仅在完整输入旧名时识别，保留同名地点的歧义保护。
   const oldNames = new Map()
@@ -24,12 +30,6 @@ export function createWorldTools(graph, loreProvider) {
   function resolveId(ref) {
     if (!ref || graph.nodeById.has(ref)) return ref
     return namedNode(String(ref).trim())?.id ?? ref
-  }
-
-  function isNodeHidden(node, overrides = {}, discoveredSet = new Set()) {
-    const ov = overrides.nodes?.[node.id]
-    const hidden = typeof ov?.hidden === 'boolean' ? ov.hidden : Boolean(node.hidden)
-    return hidden && !discoveredSet.has(node.id)
   }
 
   function resolveDomainFilter(domainInput) {
@@ -68,7 +68,7 @@ export function createWorldTools(graph, loreProvider) {
 
     const hits = []
     for (const node of graph.nodes) {
-      const hiddenNow = isNodeHidden(node, overrides, discoveredSet)
+      const hiddenNow = isNodeHidden(node, overrides, discoveredSet, loreProvider.pack.nodes[node.id])
       if (!includeHidden && hiddenNow) continue
       if (domId && node.domainId !== domId) continue
       if (type && node.type !== type) continue
@@ -131,14 +131,18 @@ export function createWorldTools(graph, loreProvider) {
     const node = graph.nodeById.get(nodeId)
     if (!node) return { ok: false, error: `未知节点 ID：${nodeId}` }
     const discoveredSet = new Set(discoveredIds)
-    const hiddenNow = isNodeHidden(node, overrides, discoveredSet)
+    const hiddenNow = isNodeHidden(node, overrides, discoveredSet, loreProvider.pack.nodes[node.id])
     if (mode === 'writer' && hiddenNow) {
       return { ok: false, error: `节点 ${nodeId} 尚未被玩家发现，正文阶段禁止直接读取` }
     }
     const lore = loreProvider.getNodeLore(nodeId, { mode, overrides })
     const domLore = loreProvider.getDomainLore(node.domainId)
     const areaLores = (node.areas || []).map(aid => loreProvider.getAreaLore(aid)).filter(Boolean)
-    const directEdges = (graph.adj.get(nodeId) || []).map(e => ({
+    const directEdges = (graph.adj.get(nodeId) || []).filter(e => {
+      if (mode !== 'writer') return true
+      const target = graph.nodeById.get(e.to)
+      return target && !isNodeHidden(target,overrides,discoveredSet,loreProvider.pack.nodes[e.to])
+    }).map(e => ({
       routeId: e.routeId,
       routeName: e.routeName,
       modeTag: e.modeTag,

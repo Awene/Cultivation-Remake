@@ -1,3 +1,4 @@
+import { 校验功效声明 } from '../consumables/story.mjs';
 import { 校验触发效果 } from './triggers.mjs';
 import { 校验单效 } from './consumables.mjs';
 import { 校验装备修炼词条 } from '../effects/practice.mjs';
@@ -79,6 +80,10 @@ export function 物品定义(库, id) {
     throw new Error('物品定义无效 ' + id);
   if (Object.hasOwn(def,'价值') && (!Number.isSafeInteger(def.价值)||def.价值<1)) throw Error('价值须为正整数灵石');
   if (Object.hasOwn(def,'制造加成') && (!Number.isInteger(def.制造加成) || Math.abs(def.制造加成)>50 || def.制造加成%10)) throw Error('制造加成须在 ±50% 内，按 10% 分档');
+  校验功效声明(def.描述);
+  if (def.类型==='杂物' && /传[音讯]符/.test(def.名称) &&
+      /用过的|已(?:读|焚|听完)|残符|(?:反复|多次|重复)(?:收听|播放|听取)|可复听/.test(def.名称+def.描述))
+    throw Error('临时符信阅后自焚');
   校验触发效果(def.触发效果);
   校验装备修炼词条(def);
   校验装备场景词条(def);

@@ -34,8 +34,8 @@ function use(s, effects, target, n = '顾青') {
 const reject = { 类型: '跳过' };
 const guard = { 类型: '保护', 目标: '沈砚' };
 
-test('40 个词条示例可以直接读入，未知事件或错误的操作组合被拒绝', () => {
-  assert.equal(Object.keys(cards).length, 40);
+test('39 个词条示例可以直接读入，未知事件或错误的操作组合被拒绝', () => {
+  assert.equal(Object.keys(cards).length, 39);
   for (const [id, d] of Object.entries(cards)) {
     校验触发效果(d.触发效果);
     if (d.特殊效果) {
@@ -91,17 +91,16 @@ test('T14 格挡未被穿透才蓄力，T15 只奖励有效闪避', () => {
   assert.deepEqual(triggered(run(s, {}, [1, 20])), []);
 });
 
-test('T17 续命玉按场次计，存读档和换轮不补次数，切磋和留手不耗次数', () => {
+test('致命伤害按实扣结算，只有留手或切磋按落败处理', () => {
+  assert.throws(() => 校验触发效果([{触发:'致命伤害前',保留气血:1}]), /触发效果无效/);
   const s = sample();
-  wear(s, '顾青', 17);
   s.人物.顾青.资源池.气血损失 = 18;
-  const a = run(s);
-  assert.equal(a.轮后.顾青.气血, 1);
-  assert.equal(a.轮后.顾青.离场, undefined);
-  assert.equal(run(JSON.parse(JSON.stringify(a.战况))).轮后.顾青.离场, '死亡');
+  const fatal = run(s).轮后.顾青;
+  assert.equal(fatal.气血, 0);
+  assert.equal(fatal.离场, '死亡');
   assert.equal(run(s, { 类型: '留手' }).轮后.顾青.离场, '落败');
   s.类型 = '切磋';
-  assert.equal(events(run(s), '保命').length, 0);
+  assert.equal(run(s).轮后.顾青.离场, '落败');
 });
 
 test('T18 反伤与吸血均按穿过护盾的实扣气血算，反伤不会相互触发', () => {

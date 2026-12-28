@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import example from '../combat/example.json' with {type:'json'};
+import { 生成生产工具 } from '../crafting/production.mjs';
 import { 执行生产 } from '../crafting/tools.mjs';
+import { 生成装备 } from '../equipment/generate.mjs';
 import { 生成功法 } from '../arts/generate.mjs';
 import { 推进时间, 同步推进时间 } from '../growth/clock.mjs';
 import { 每年秒数 as 年 } from '../growth/cultivation.mjs';
@@ -169,4 +171,46 @@ test('加工只看炼器门槛，成功守恒可炼纯，失败先降品质再�
   assert.equal(c.生产.成功,false);
   assert.equal(c.生产.产物.大境界,'凡人');
   assert.equal(c.生产.产物.品质,'凡');
+});
+
+test('喂养以主人心法、饰品和驯兽器具中的最强加成结算，不影响自然成长',()=>{
+  const s=数据(),p=s.人物[who],h=p.持有;
+  p.运转功法={};
+  p.战斗配装={装备栏:{}};
+  p.体质={效果:{研习效率:'+30%'}};
+  const 无=喂(s).生产;
+  const 自然=推进时间(s,who,年).save;
+  assert.equal(无.喂养倍率,1);
+  const 心=生成功法({类型:'心法',L:1,Q:0,五行:'混沌',关键词:['喂养效率']},{随机:取样(5)}).功法;
+  s.功法库.饲灵=心;
+  h.功法.push('饲灵');
+  p.运转功法.心法='饲灵';
+  const 心值=喂(s).生产.喂养倍率;
+  assert.ok(心值>1);
+  const 工具=(生产特长,大境界)=>生成生产工具({子类:'器具',大境界,品质:'天',生产特长});
+  for(const [k,x] of Object.entries({炉:工具('炼丹','炼气'),铃:工具('驯兽','炼气'),高:工具('驯兽','大乘')})){
+    s.物品库[k]=x;
+    h.物品[k]=1;
+  }
+  const 器=喂(s).生产;
+  assert.ok(器.喂养倍率>心值);
+  assert.equal(器.驯兽器具,s.物品库.铃.名称);
+  assert.ok(Math.abs(器.每份-无.每份*器.喂养倍率)<1e-10);
+  delete h.物品.铃;
+  assert.equal(喂(s).生产.喂养倍率,心值);
+  h.物品.铃=2;
+  const 玉=生成装备({L:1,Q:4,子类:'佩饰',关键词:['喂养效率']},{随机:取样(6)}).装备;
+  s.物品库.佩=玉;
+  h.装备.佩={物品ID:'佩',完整度:100};
+  p.战斗配装.装备栏.饰品一='佩';
+  const 佩=喂(s).生产;
+  assert.ok(佩.喂养倍率>器.喂养倍率);
+  assert.equal(佩.驯兽器具,undefined);
+  assert.ok(Math.abs(佩.喂养倍率-1-parseFloat(玉.效果.喂养效率)/100)<1e-10);
+  const a=喂(s,40),b=喂(喂(s,17).save,23);
+  assert.equal(兽(a.save).修炼进度.小境界,兽(b.save).修炼进度.小境界);
+  assert.ok(Math.abs(兽(a.save).修炼进度.修炼进度-兽(b.save).修炼进度.修炼进度)<1e-8);
+  assert.deepEqual(兽(推进时间(s,who,年).save).修炼进度,兽(自然).修炼进度);
+  h.装备.佩.完整度=0;
+  assert.equal(喂(s).生产.喂养倍率,器.喂养倍率);
 });

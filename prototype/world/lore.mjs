@@ -8,6 +8,7 @@
 // 6. 规划前「软绿灯」轻量关键词预扫描（仅给 DeepSeek 50~80 字 brief 索引，绝不越权直通 Gemini）。
 
 import { parseYaml } from './yaml-lite.mjs'
+import { isNodeHidden } from './tools.mjs'
 
 const REALM_BY_L = ['凡人', '炼气', '筑基', '金丹', '元婴', '化神', '炼虚', '合体', '大乘']
 
@@ -340,9 +341,7 @@ export function createLoreProvider(graph, customLoreInput = {}) {
     const custom = nodeLoreMap[nodeId]
     const effectiveName = ov.name || custom?.name || node.name
     const effectiveTier = ov.tier || custom?.tier || node.tier
-    const effectiveHidden = typeof ov.hidden === 'boolean'
-      ? ov.hidden
-      : (typeof custom?.hidden === 'boolean' ? custom.hidden : Boolean(node.hidden))
+    const effectiveHidden = isNodeHidden(node,overrides,undefined,custom)
     const statusNote = ov.statusNote || ''
     const env = resolveEffectiveEnv(nodeId, specificPlace)
 
@@ -613,8 +612,7 @@ export function createLoreProvider(graph, customLoreInput = {}) {
       const nl = nodeLoreMap[n.id]
       const ov = overrides.nodes?.[n.id] || {}
       const effTier = ov.tier || nl?.tier || n.tier
-      const effHidden = typeof ov.hidden === 'boolean' ? ov.hidden : (typeof nl?.hidden === 'boolean' ? nl.hidden : Boolean(n.hidden))
-      if (effHidden && !discSet.has(n.id)) continue
+      if (isNodeHidden(n,overrides,discSet,nl)) continue
       const trigMode = nl?.trigger?.mode || (effTier === '低' ? 'spatial_only' : 'auto')
       if (trigMode === 'spatial_only') continue
       const effName = ov.name || nl?.name || n.name

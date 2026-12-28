@@ -1,15 +1,18 @@
+import { 工具 } from '../inventory/tools.mjs';
 import { 素材文案 } from '../inventory/material-names.mjs';
 import { 取素材, 元素 } from '../inventory/materials.mjs';
 import { 灵兽操作, 灵兽清单 } from '../companions/tools.mjs';
 import { 加工素材 } from './process.mjs';
 import { 装备入库 } from '../inventory/stock.mjs';
-import { 生产估值 } from '../economy/value.mjs';
+import { 配方详情, 生产参考价 } from './recipe.mjs';
 import { 大境界, 品质系数 } from '../balance/prices.mjs';
+import { 生产辅助词 } from '../effects/practice.mjs';
+import { 建立功法索引 } from '../combat/arts.mjs';
 import { 生产词条池, 工具技艺, 物品定义, 装备类型 } from '../combat/items.mjs';
 import { 主五行, 层级, 傀儡参数 } from '../combat/rules.mjs';
 import { 重算技能 } from '../companions/skills.mjs';
 import { 生成伙伴 } from '../companions/generate.mjs';
-import { 生成装备 } from '../equipment/generate.mjs';
+import { 生成装备成品 } from '../equipment/generate.mjs';
 import { 子类模板 } from '../equipment/types.mjs';
 import { 精华总量 } from '../equipment/essence.mjs';
 import { 筑基丹关键词, 筑基物品, 筑基丹方, 筑基丹方ID, 筑基丹书ID } from '../consumables/foundation.mjs';
@@ -17,11 +20,10 @@ import { 生成消耗品 } from '../consumables/generate.mjs';
 import { 形式表 } from '../consumables/catalog.mjs';
 import { 叙述字段, 叙述参数 } from '../consumables/story.mjs';
 import { 推进时间 } from '../growth/clock.mjs';
-import { 研读 } from '../growth/study.mjs';
 import { 写入技艺 } from '../growth/proficiency.mjs';
-import { 分析生产, 生成生产工具, 工序计划, 生产成长, 成品精华 } from './production.mjs';
+import { 分析生产, 辅助折算, 器具喂养加成, 生成生产工具, 工序计划, 生产成长, 成品精华 } from './production.mjs';
 import { 改铸方案, 改铸工序 } from './evolve.mjs';
-import { 取样, 拟名, 丹名 } from './names.mjs';
+import { 取样, 拟名 } from './names.mjs';
 
 const 品质表=Object.keys(品质系数);
 const 文本={type:'string',minLength:1,maxLength:96};
@@ -34,36 +36,33 @@ const 目标={
   shape:{...文本,description:'指定装备外形如长剑、弯刀、阵旗，必须与子类相符。'},
   slot:{...选项(['内衣','袜装']),description:'制作常服、法衣等穿戴件时可指定内衣或袜装部位。'},
   subtype:{...文本,description:'装备子类如刀剑、法衣、阵器，或傀儡原型。'},
-  keywords:{...列表(5),description:'只填效果偏好，如回血、吸血。装备可选一项固定场景判定，如隐匿判定。丹药可单选修为丹、降谴丹、突破加成丹、突破辅助丹，筑基起可填根骨洗髓丹等五维洗髓丹，维度在炼成时固定。饰品可选修炼速度、排毒效率、传功效率、夺灵效率、参悟减难、参悟所得。饰品、内衣和袜装还可选双修速度、双修分配比例。器具和火焰只填生产词条。'},
+  keywords:{...列表(5),description:'只填效果偏好，如回血、吸血。装备可选一项固定场景判定，如隐匿判定。丹药可单选修为丹、降谴丹、突破加成丹、突破辅助丹，筑基起可填根骨洗髓丹等五维洗髓丹，维度在炼成时固定。饰品可选修炼速度、排毒效率、传功效率、夺灵效率、参悟减难、参悟所得、研习效率、喂养效率。饰品、内衣和袜装还可选双修速度、双修分配比例。器具和火焰只填生产词条。'},
   specialty:{...选项(工具技艺),description:'成品器具、火焰或傀儡的生产特长。'},
   trait:{...选项(生产词条池),description:'仅用于傀儡，须同时有生产特长。'},
 };
 const 品阶={realm:选项(大境界),quality:选项(品质表)};
-const 批次={quantity:{type:'integer',minimum:1,maximum:9999,description:'目标总数，含首件。'},
+const formationId={...文本,description:'本次布阵时填 inspect_crafting 中已学且对应工序的生产阵法 ID。运转中的对应心法自动生效。'};
+const 批次={formationId,quantity:{type:'integer',minimum:1,maximum:9999,description:'目标总数，含首件。'},
   toolId:文本,fireId:文本,beast:文本,puppet:文本};
 const 材料={...列表(5),description:'有序物品ID，第一项主材限定成品境界和品质上限，后续辅材，每种每份一个。'};
-function 工具(name,description,properties,required){
-  return {type:'function',function:{name,description,parameters:{type:'object',properties,required,additionalProperties:false}}};
-}
 export const 生产工具集=[
   工具('inspect_crafting','查询玩家装备、素材、工具、协作伙伴、随行灵兽与本地野兽、典籍、已学功法和配方、修炼丹药。',{},[]),
   工具('process_material','战外用一份素材加工一份新素材，耗一时辰。name 写合理产物如妖丹或钢，element 可选提纯方向。至少填一项。炼器不足会降品或降境。',{
-    ...工序,materialId:文本,name:文本,element:选项(元素)},['step','materialId']),
+    ...工序,formationId,materialId:文本,name:文本,element:选项(元素)},['step','materialId']),
   工具('encounter_beast','仅当剧情实际遇见新妖兽时登记于本地，beast 为唯一名称，species 为物种。已有个体不得重建。收服另用 noncombat_check。',{
     ...工序,beast:文本,species:文本,...品阶,stage:选项(['前期','中期','后期'])},['step','beast','species','realm','quality']),
-  工具('feed_beast','给持有的灵兽喂素材，直接增加修为，自动突破。不能喂丹药。',{
+  工具('feed_beast','给持有的灵兽喂素材，直接增加修为，自动突破。喂养效率取运转心法、佩戴饰品、持有的可用驯兽器具中最高值。',{
     ...工序,beast:文本,materialId:文本,quantity:批次.quantity},['step','beast','materialId']),
   工具('teach_beast','向灵兽传授主人已学功法 artId 或持有典籍 bookId 中的功法，二选一。须明确指定被覆盖的原槽位。',{
     ...工序,beast:文本,slot:{type:'integer',minimum:1,maximum:2},artId:文本,bookId:文本},['step','beast','slot']),
   工具('set_companion','战外设置唯一出战位，beast 填灵兽或傀儡名称，收回时省略。',{
     ...工序,kind:选项(['灵兽','傀儡','收回']),beast:文本},['step','kind']),
   工具('generate_recipe','为商店或传承创建普通配方典籍定义，不交付、不学会、不赠送成品。给 materialIds 或 realm 和 quality。普通方可指定完整度 completeness，残方只增加技艺。固定筑基丹方仅填 step、form 丹药、keywords ["筑基丹方"]。',{...工序,...目标,...品阶,materialIds:材料,completeness:{type:'integer',minimum:1,maximum:100}},['step','form']),
-  工具('generate_production_tool','为商店创建器具或火焰定义，不交付玩家，名称按用途自动生成。',{...工序,...品阶,form:选项(['器具','火焰']),specialty:目标.specialty,keywords:列表(2,选项(生产词条池))},['step','form','specialty','realm','quality']),
-  工具('save_recipe','研读持有的配方书，与 study_book 共用研读门槛和耗时，二选一。自创成功已自动保存。',{...工序,bookId:文本},['step','bookId']),
+  工具('generate_production_tool','为商店创建器具或火焰定义，不交付玩家，名称按用途自动生成。驯兽器具自带喂养加成。',{...工序,...品阶,form:选项(['器具','火焰']),specialty:目标.specialty,keywords:列表(2,选项(生产词条池))},['step','form','specialty','realm','quality']),
   工具('craft_item','战外自由研发。按背包 ID 依序投料，成功即保存配方。目标数大于一时先试制一件，再稳定复刻余量。',{...工序,...目标,...批次,materialIds:材料},['step','form','materialIds']),
   工具('craft_batch','战外按已掌握的固定配方批量生产，不重算成品。工具可省略自动选用，伙伴按持有名指定。',{...工序,...批次,recipeId:文本},['step','recipeId']),
   工具('evolve_equipment','战外按装备实例ID改铸，多道工序一次投料。升阶默认至主材境界，升品默认至主材品质，重塑按材料改五行，重铸用 keywords 替换整组效果与代价，精炼提高预算，改形可填外观、名称或描述，修复回满完整度。',{
-    ...工序,...品阶,equipmentId:文本,operations:列表(7,选项(改铸工序)),materialIds:材料,
+    ...工序,formationId,...品阶,equipmentId:文本,operations:列表(7,选项(改铸工序)),materialIds:材料,
     keywords:目标.keywords,shape:目标.shape,subtype:目标.subtype,name:文本,description:文本,
     toolId:文本,fireId:文本,beast:文本,puppet:文本},['step','equipmentId','operations','materialIds']),
 ];
@@ -103,7 +102,7 @@ function 技艺名(a){
   if(a.form==='装备'&&!Object.hasOwn(子类模板,a.subtype)) throw Error('装备子类可选 '+Object.keys(子类模板).join('、'));
   return ({丹药:'炼丹',灵酒:'炼丹',毒物:'医术',蛊虫:'医术',符箓:'制符'})[a.form]??'炼器';
 }
-const 书名={丹药:'丹方',灵酒:'酒方',符箓:'符谱',毒物:'药方',蛊虫:'蛊方',装备:'铸谱',傀儡:'机巧图',器具:'制器图',火焰:'炼火诀'};
+const 书名={丹药:'丹方',灵酒:'酒方',符箓:'符谱',毒物:'药方',蛊虫:'蛊方',爆珠:'炼珠图',其他:'制法',装备:'铸谱',傀儡:'机巧图',器具:'制器图',火焰:'炼火诀'};
 function 成品(save,a,分析,品质,加成,种子){
   const 故事=叙述参数(a);
   const L=分析.L,Q=品质表.indexOf(品质),大=大境界[L];
@@ -113,9 +112,8 @@ function 成品(save,a,分析,品质,加成,种子){
   const 基本={L,Q,五行,关键词};
   const 已用=Object.values(save.物品库).map(x=>x.名称);
   if(a.form==='装备'){
-    const r=生成装备({...基本,子类:a.subtype,...(a.slot&&{位置:a.slot})},{...环境,描述分类:a.shape});
-    if(r.未匹配?.length||r.需外部提供?.length) throw Error('装备生成器无法兑现指定词条，请更换关键词');
-    return {物品:r.装备};
+    const 装备=生成装备成品({...基本,子类:a.subtype,...(a.slot&&{位置:a.slot})},{...环境,描述分类:a.shape});
+    return {物品:装备};
   }
   if(a.form==='傀儡'){
     const r=生成伙伴({类别:'傀儡',L,Q,关键词,...(五行!=='混沌'&&{五行}),...(a.subtype&&{原型:a.subtype}),
@@ -134,8 +132,7 @@ function 成品(save,a,分析,品质,加成,种子){
     const 名文=拟名({形式:a.form,技艺:a.specialty,品质,五行,词条:关键词[0]??'精工',种子:[种子,a.specialty,关键词],已用});
     return {物品:生成生产工具({...名文,大境界:大,品质,子类:a.form,生产特长:a.specialty,生产词条:关键词})};
   }
-  const {物品}=生成消耗品({...基本,...故事,形式:a.form},环境);
-  物品.名称=丹名(物品.名称,a.form,五行,种子,已用);
+  const {物品}=生成消耗品({...基本,...故事,形式:a.form},{...环境,命名种子:种子,已用});
   return {物品};
 }
 
@@ -162,11 +159,11 @@ function 材料表(save,ids){
     return {...x,物品ID};
   });
 }
-function 记录配方(save,a,分析,品质,加成,来源){
+function 记录配方(save,a,分析,品质,加成,来源,预制){
   const 材料=[...a.materialIds];
   const 技艺=技艺名(a);
   const 种子=[材料,a.form,a.subtype??''];
-  const 定义=成品(save,a,分析,品质,加成,种子);
+  const 定义=预制??成品(save,a,分析,品质,加成,种子);
   const 物=定义.物品??定义.傀儡.单位;
   const {名称,描述,...数值}=物;
   const 配方库=save.配方库??={};
@@ -186,14 +183,6 @@ function 记录配方(save,a,分析,品质,加成,来源){
     ...(定义.傀儡?定义:{产物ID:登记(save,物)})};
   return id;
 }
-function 配方详情(save,id){
-  const x=自有(save.配方库,id);
-  if(!x) throw Error('找不到配方');
-  const 产物=x.傀儡?{名称:x.傀儡.名称,...x.傀儡.单位}:物品定义(save.物品库,x.产物ID);
-  return {配方ID:id,来源:x.来源,名称:x.名称,技艺:x.技艺,形式:x.形式,材料:x.材料,产物,
-    用料:x.材料.map(k=>save.物品库[k]?.名称??k),
-    ...(x.傀儡?{战斗技能:Object.values(x.傀儡.功法库).map(t=>({名称:t.名称,效果:t.特殊效果}))}:{产物ID:x.产物ID})};
-}
 function 掌握(p,id){
   const ids=p.持有.配方??=[];
   if(ids.includes(id)) return false;
@@ -204,14 +193,51 @@ export function 查询生产(save,who){
   const p=save.人物[who],h=p.持有;
   const 物品=Object.entries(h.物品??{}).flatMap(([物品ID,数量])=>{
     const x=save.物品库[物品ID];
-    return x&&(x.类型==='素材'||x.类型==='工具'||x.内容?.配方ID||x.内容?.功法ID)?[{物品ID,数量,...x}]:[];
+    const 喂养=器具喂养加成(x);
+    return x&&(x.类型==='素材'||x.类型==='工具'||x.内容?.配方ID||x.内容?.功法ID)?[{物品ID,数量,...x,...(喂养&&{喂养效率:'+'+喂养+'%'})}]:[];
   });
   const 伙伴=['灵兽','傀儡'].flatMap(类别=>Object.entries(h[类别]??{}).flatMap(([名称,x])=>x.生产特长?
     [{类别,名称,大境界:x.大境界??x.修炼进度.大境界,品质:x.品质,生产特长:x.生产特长,生产词条:x.生产词条,战斗技能:x.技能.map(id=>save.功法库[id]?.名称??id)}]:[]));
   const 装备=Object.entries(h.装备??{}).flatMap(([装备ID,x])=>(x.来源??'正式')==='正式'
     ?[{装备ID,完整度:x.完整度,...save.物品库[x.物品ID]}]:[]);
-  const 功法=(h.功法??[]).map(功法ID=>({功法ID,名称:save.功法库?.[功法ID]?.名称}));
+  const 可用=建立功法索引({...save,参战:{[who]:{}}}).get(who);
+  const 功法=(h.功法??[]).map(功法ID=>{
+    const 术=save.功法库[功法ID],词=生产辅助词(可用.get(功法ID));
+    return {功法ID,名称:术.名称,...(词&&{类型:术.类型,大境界:术.大境界,生产辅助:词.修正+词.数值,
+      ...(术.类型==='阵法'?{formationId:功法ID}:{运转中:p.运转功法?.心法===功法ID})})};
+  });
   return {技艺:p.技艺.生产类,物品,伙伴,装备,功法,出战配置:p.出战配置,...灵兽清单(save,h),配方:(h.配方??[]).map(id=>配方详情(save,id))};
+}
+// 生产按行动开始时已学、未越阶的功法取值。仅传递强度，分数和总上限仍由生产辅助统一结算。
+function 生产术法(save,who,技艺,目标L,formationId){
+  const 心法=save.人物[who].运转功法?.心法;
+  if(心法==null&&formationId==null) return {};
+  const 可用=建立功法索引({...save,参战:{[who]:{}}}).get(who);
+  const 结果={};
+  for(const [槽,类型,id] of [['功法','心法',心法],['阵法','阵法',formationId]]){
+    if(id==null) continue;
+    const 术=可用.get(id);
+    // 自动来源缺席时按无加成处理。显式布阵须在耗时投料前核实资格。
+    if(槽==='功法'&&!术) continue;
+    if(术?.类型!==类型) throw Error('请选本人已学且境界允许的'+类型);
+    const 词=生产辅助词(术);
+    const 强度=词?.修正===技艺+'辅助'?parseFloat(词.数值)/100*辅助折算(目标L,大境界.indexOf(术.大境界)):0;
+    if(强度) 结果[槽]={名称:术.名称,强度};
+    else if(槽==='阵法') throw Error('须选择能辅助本次'+技艺+'的阵法');
+  }
+  return 结果;
+}
+
+function 工序分析(save,who,技艺,素材,a,其他){
+  const 术法=生产术法(save,who,技艺,大境界.indexOf(素材[0].大境界),a.formationId);
+  const 辅助={...其他};
+  for(const [槽,x] of Object.entries(术法)) 辅助[槽]=x.强度;
+  const p=save.人物[who];
+  const 分析=分析生产({人物L:层级(p.修炼进度.大境界,p.修炼进度.小境界),熟练度:p.技艺.生产类[技艺],技艺,素材,辅助});
+  if(Object.keys(术法).length){
+    分析.术法辅助=Object.entries(术法).map(([槽,x])=>({类型:槽==='功法'?'心法':槽,名称:x.名称,分数:分析.助力.明细[槽]}));
+  }
+  return 分析;
 }
 function 辅助表(save,h,技艺,a,目标L){
   const out={};
@@ -221,8 +247,8 @@ function 辅助表(save,h,技艺,a,目标L){
       return Number.isSafeInteger(n)&&n>0&&x?.类型==='工具'&&x.子类===子类&&x.生产特长===技艺;
     });
     const 分=k=>{
-      const x=save.物品库[k],差=Math.max(0,目标L-大境界.indexOf(x.大境界));
-      return (品质表.indexOf(x.品质)+1)*([1,0.5,0.25][差]??0);
+      const x=save.物品库[k];
+      return (品质表.indexOf(x.品质)+1)*辅助折算(目标L,大境界.indexOf(x.大境界));
     };
     const 选=id?候选.find(([k])=>k===id):候选.sort(([a],[b])=>分(b)-分(a))[0];
     if(!选&&(id||槽==='工具')) throw Error('缺少可用的'+技艺+子类);
@@ -272,7 +298,7 @@ function 登记筑基丹方(save,a){
   if(a.form!=='丹药'||a.keywords.length!==1||Object.keys(a).some(k=>!['step','form','keywords'].includes(k)))
     throw Error('筑基丹方固定用料与品阶，只填 form 丹药和 keywords ["筑基丹方"]');
   const 库=save.配方库??={};
-  for(const [表,id,定义] of [[库,筑基丹方ID,筑基丹方],...Object.entries(筑基物品).map(([k,v])=>[save.物品库,k,物品定义(筑基物品,k)])]){
+  for(const [表,id,定义] of [[库,筑基丹方ID,筑基丹方],...Object.keys(筑基物品).map(k=>[save.物品库,k,物品定义(筑基物品,k)])]){
     if(Object.hasOwn(表,id)){
       if(固定内容(表[id])!==固定内容(定义)) throw Error('固定条目编号冲突 '+id);
       continue;
@@ -283,14 +309,15 @@ function 登记筑基丹方(save,a){
 }
 
 // 仅将配方与商品定义写入库。物品的购买、赠送或剧情发放由持有系统处理。
-function 典籍与工具(save,p,name,a){
+function 典籍与工具(save,name,a){
   if(name==='generate_production_tool'){
     const 种子=[a.realm,a.quality,a.form,a.specialty,a.keywords, Object.keys(save.物品库).length];
     const 随机=取样(种子),五行=a.form==='火焰'?'火':'金木水火土'[Math.floor(随机()*5)];
     const 词条=a.keywords??[生产词条池[Math.floor(随机()*生产词条池.length)]];
     const 文字=拟名({形式:a.form,技艺:a.specialty,品质:a.quality,五行,种子,词条:词条[0],已用:Object.values(save.物品库).map(x=>x.名称)});
     const 工具=生成生产工具({...文字,大境界:a.realm,品质:a.quality,子类:a.form,生产特长:a.specialty,生产词条:词条});
-    return {工具,物品ID:登记(save,工具),摘要:'已拟定商品「'+工具.名称+'」，未交付玩家。'};
+    const 加成=器具喂养加成(工具);
+    return {工具,物品ID:登记(save,工具),...(加成&&{喂养效率:'+'+加成+'%'}),摘要:'已拟定商品「'+工具.名称+'」，未交付玩家。'};
   }
   const materialIds=备料(save,a);
   const 素材=材料表(save,materialIds);
@@ -348,30 +375,20 @@ function 改铸(input,who,a,分析){
     成长=结转生产(actor,分析,'炼器',物,1);
   }
   const 摘要=完成?'「'+原件.名称+'」完成'+a.operations.join('、')+'，成为'+物.大境界+物.品质+'品「'+物.名称+'」，完整度 '+完整度+'，炼器 +'+成长.实得:'改铸中断，保留原装备';
-  out.生产={摘要,装备ID:a.equipmentId,原件,产物:next.物品库[target.物品ID],产物ID:target.物品ID,
+  out.生产={摘要,...(分析.术法辅助&&{术法辅助:分析.术法辅助}),装备ID:a.equipmentId,原件,产物:next.物品库[target.物品ID],产物ID:target.物品ID,
     完整度:target.完整度,表现,附加难度,实际:Number(完成),材料:a.materialIds,消耗,技艺:'炼器',技艺收益:成长?.实得??0,首次研发:false,...(成长&&{成长})};
   return out;
 }
 
 export function 执行生产(input,who,name,a){
   const out=生产结算(input,who,name,a);
-  if(out.生产&&(out.生产.产物||out.生产.工具)){
-    try {out.生产.估值=生产估值(out.save.物品库,out.生产)}
-    catch(e){out.生产.估值={未估价:e.message}}
-  }
+  if(out.生产?.产物||out.生产?.工具) out.生产.估值=生产参考价(out.save,out.生产);
   return out;
 }
 
 function 生产结算(input,who,name,a){
   检查(name,a);
   if(input.战况) throw Error('战斗中无法生产');
-  if(name==='save_recipe'){
-    const id=自有(input.物品库,a.bookId)?.内容?.配方ID;
-    if(!id) throw Error('该典籍没有配方');
-    const out=研读(input,who,a);
-    out.生产={...(out.研读.解锁?配方详情(out.save,id):{}),摘要:out.研读.摘要};
-    return out;
-  }
   const save=structuredClone(input),p=save.人物[who],h=p.持有;
   if(name==='inspect_crafting') return 查询生产(save,who);
   if(['feed_beast','teach_beast','set_companion','encounter_beast'].includes(name))
@@ -379,16 +396,15 @@ function 生产结算(input,who,name,a){
   if(name==='process_material'){
     if(save.在途) throw Error('请先结束赶路');
     const x=取素材(save,h,a.materialId,1);
-    const 分析=分析生产({人物L:层级(p.修炼进度.大境界,p.修炼进度.小境界),
-      熟练度:p.技艺.生产类.炼器,技艺:'炼器',素材:[x]});
+    const 分析=工序分析(save,who,'炼器',[x],a);
     return 加工素材(input,who,a,x,分析);
   }
   if(a.keywords?.some(k=>筑基丹关键词.includes(k))){
     if(name!=='generate_recipe') throw Error('筑基丹只能学习固定筑基丹方后用 craft_batch 炼制');
-    return {save,elapsedSeconds:0,变化:{},生产:登记筑基丹方(save,a)};
+    return {save,elapsedSeconds:0,变化:{},生产:{即时:true,...登记筑基丹方(save,a)}};
   }
   if(!['craft_item','craft_batch','evolve_equipment'].includes(name))
-    return {save,elapsedSeconds:0,变化:{},生产:典籍与工具(save,p,name,a)};
+    return {save,elapsedSeconds:0,变化:{},生产:{即时:true,...典籍与工具(save,name,a)}};
   if(save.在途) throw Error('请先结束赶路');
   const 改=name==='evolve_equipment',自由=name==='craft_item'||改;
   if(!自由&&!h.配方?.includes(a.recipeId)) throw Error('未掌握该配方');
@@ -405,10 +421,8 @@ function 生产结算(input,who,name,a){
       throw Error('旧筑基丹配方不可复刻，请学习固定筑基丹方');
   }
   for(const x of 素材) 取素材(save,h,x.物品ID,数量);
-  const 人物L=层级(p.修炼进度.大境界,p.修炼进度.小境界);
-  const 熟练度=p.技艺.生产类[技艺];
   const 辅助=辅助表(save,h,技艺,a,大境界.indexOf(素材[0].大境界));
-  const 分析=分析生产({人物L,熟练度,技艺,素材,辅助});
+  const 分析=工序分析(save,who,技艺,素材,a,辅助);
   if(改) return 改铸(input,who,a,分析);
   // 沿用试算默认值。装备和机关单独成形，普通消耗品一炉八份。
   const 形式=自由?a.form:配方.形式;
@@ -417,12 +431,8 @@ function 生产结算(input,who,name,a){
   const plan=工序计划(分析,计划);
   if(!自由&&!plan.复刻.可复刻) throw Error('未达稳定复刻门槛，还差 '+(-plan.复刻.表现)+' 分');
   let id=a.recipeId,首次登记=false,首次研发=false;
-  if(plan.研发?.成功){
-    id=记录配方(save,a,分析,plan.研发.品质,plan.研发.额外百分比,'自创');
-    首次登记=!h.配方?.includes(id);
-    首次研发=首次登记&&!已知用料(save,p,形式,ids);
-  }
-  // 预先验证生成结果，推进时间后只交付已完成的炉次。中断未完成的一炉也已经投料。
+  // 先试制校验，实际完炉后才在计时结果上分配编号，保留期间新增的遗骸等定义。
+  const 预制=plan.研发?.成功?成品(save,a,分析,plan.研发.品质,plan.研发.额外百分比,[ids,a.form,a.subtype??'']):null;
   const out=推进时间(input,who,plan.总分钟*60);
   const next=out.save,actor=next.人物[who];
   const 每炉秒=plan.单炉分钟*60;
@@ -434,9 +444,12 @@ function 生产结算(input,who,name,a){
   for(const k of ids) if((actor.持有.物品[k]-=消耗)===0) delete actor.持有.物品[k];
   let detail,成长;
   if(实际){
-    next.配方库=save.配方库;
-    next.物品库=save.物品库;
-    if(自由) 掌握(actor,id);
+    if(预制){
+      id=记录配方(next,a,分析,plan.研发.品质,plan.研发.额外百分比,'自创',预制);
+      首次登记=!h.配方?.includes(id);
+      首次研发=首次登记&&!已知用料(save,p,形式,ids);
+      掌握(actor,id);
+    }
     detail=配方详情(next,id);
     入库(next,actor,next.配方库[id],实际);
     成长=结转生产(actor,分析,技艺,detail.产物,实际,首次研发);
@@ -447,7 +460,7 @@ function 生产结算(input,who,name,a){
     实际&&首次登记?'掌握《'+detail.名称+'》':'',
     实际&&实际<数量&&!out.reason?'未达稳定复刻门槛，停止追加生产':'',
     '每种素材消耗 '+消耗+' 份',技艺+' +'+技艺收益].filter(Boolean).join('，');
-  out.生产={摘要,技艺,技艺收益,首次登记:!!实际&&首次登记,首次研发:!!成长?.首次研发,...(成长&&{成长}),实际,消耗,完炉,材料:ids,
+  out.生产={摘要,...(分析.术法辅助&&{术法辅助:分析.术法辅助}),技艺,技艺收益,首次登记:!!实际&&首次登记,首次研发:!!成长?.首次研发,...(成长&&{成长}),实际,消耗,完炉,材料:ids,
     辅助:Object.fromEntries(Object.entries(辅助).map(([k,v])=>[k,v.名称??(k==='灵兽'?a.beast:a.puppet)])),
     表现:plan.研发?.表现??plan.复刻?.表现,可复刻:!!实际&&plan.复刻.可复刻,...detail};
   return out;

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本格修仙 · 月下问道 · 先天根基</title>
+<link rel="stylesheet" href="月下问道.css">
+</head>
+<body>
+<main class="moon">
+  <div class="wash" aria-hidden="true"></div>
+  <aside class="imagezone">
+    <div class="art"><img data-portrait src="../朱砂开局/画稿/女剑修.webp" alt="剑修立绘"></div>
+    <div class="brand">本格修仙<i class="brandsign"></i></div>
+    <div class="choices" aria-label="性别">
+      <button data-sex="女" aria-pressed="true"><i class="portrait"><img src="../朱砂开局/画稿/女剑修.webp" alt=""></i><span>女</span></button>
+      <button data-sex="男" aria-pressed="false"><i class="portrait"><img src="../朱砂开局/画稿/男剑修.webp" alt=""></i><span>男</span></button>
+    </div>
+    <div class="identity">
+      <div class="name">
+        <input aria-label="姓名" data-name maxlength="10" value="苏照月" spellcheck="false">
+        <button data-action="dice" aria-label="随机姓名"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="m3 19 10-16 16 10-10 16Zm13-3h.1M14 10h.1M18 22h.1M10 17h.1M22 15h.1"/></svg></button>
+      </div>
+      <button class="disc" data-action="realm">出身与境界<i class="dash"></i><span data-text="realm">炼气前期</span><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12l10 9 10-9"/></svg></button>
+    </div>
+  </aside>
+  <article class="settings">
+    <header class="bar">
+      <button class="progress" data-action="steps" aria-label="开局流程，第 4 步，共 8 步"><b>04</b><small>/ 08</small><span class="phases" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+      <div class="tools">
+        <button data-action="preset" aria-label="开局预设"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M8 7h17v17H8a3 3 0 0 0 0 6h19M8 7a3 3 0 0 0 0-6h-1Q5 1 5 5v23M12 12h9m-9 5h5"/></svg>开局预设</button>
+        <button data-action="theme" aria-label="日夜切换"><svg class="ic sky-night" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3a13 13 0 1 0 12 18Q12 24 17 3Zm7 1 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg><svg class="ic sky-sun" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9a7 7 0 1 0 .01 0M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3"/></svg><span data-text="theme">夜间</span></button>
+      </div>
+    </header>
+    <div class="title">
+      <h1>先天根基</h1>
+      <button class="budget" data-action="budget">剩余点数<strong data-text="left">20</strong><small>/ 20</small><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12l10 9 10-9"/></svg></button>
+    </div>
+    <section>
+      <div class="label"><h2>种族</h2><span data-text="raceHint">五维分配均衡，无额外偏向。</span></div>
+      <div class="races"><button data-race="人族" aria-pressed="true"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28Q3 21 11 18l1-2C5 6 10 4 16 4s11 4 4 12l1 2q8 3 7 10M10 19l9 10m3-10-6 6M9 9q8-1 10-4m-6-1q3-6 6 0"/></svg>人族</button>
+        <button data-race="神族" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1Q17 14 31 16 17 18 16 31 14 18 1 16 14 14 16 1Zm0 10 3 5-3 6-3-6ZM5 10l5-5m12 0 5 5m0 12-5 5M5 22l5 5"/></svg>神族</button>
+        <button data-race="巫族" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7l3-4-3-2-3 2 3 4Zm0 22c-8-7-3-9 0-17 3 8 8 10 0 17Zm-7-9Q0 13 5 4q0 7 6 8m12 8q9-7 4-16 0 7-6 8"/></svg>巫族</button>
+        <button data-race="妖族" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5q7 4 11 8 4-4 11-8l-2 12 3 1q-7 1-12 10Q11 19 4 18l3-1Zm5 10 3 2m9-2-3 2m-3-2v5M8 9l3 2m13-2-3 2"/></svg>妖族</button>
+        <button data-race="灵族" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 26C8 19 12 10 16 4c4 6 8 15 0 22ZM9 14l-6-4c0 7 3 15 13 16 10-1 13-9 13-16l-6 4M2 20q3 9 14 8 11 1 14-8"/></svg>灵族</button>
+        <button data-race="冥族" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M19 4A13 13 0 1 0 28 22Q8 25 19 4ZM6 17q0-6 5-8m13-2 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg>冥族</button>
+        <button data-race="物化生灵" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M14 21L6 10 16 2l10 8-8 11ZM10 10l6-5 6 5-6 8Zm6-1v3m-4 10h8m-8 3-2 5m10-5 2 5m-6-6v6"/></svg>物化生灵</button>
+        <button data-race="魔族" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29C6 29 1 20 7 10q0 6 5 7-4-7 6-15-1 6 5 11l1-5c9 16-2 20-8 21ZM16 29q-8-3 1-12 9 12-1 12Z"/></svg>魔族</button>
+        <button data-race="域外异类" aria-pressed="false"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16Q16-1 30 16 16 33 2 16 16 4 2 16ZM16 9l4 7-4 7-4-7ZM8 7q8-6 16 0M8 25q8 6 16 0"/></svg>域外异类</button></div>
+    </section>
+    <section>
+      <div class="label"><h2>灵根</h2><div class="support"><span data-text="elements">金木水火</span><span data-text="root">四灵根</span><b><span data-text="rootCost">0</span> 点</b><button data-action="guide" aria-label="查看灵根点数规则"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2a14 14 0 1 0 .01 0M11 12a5 5 0 1 1 8 4q-3 2-3 4m0 3v1"/></svg></button></div></div>
+      <div class="stars">
+        <svg class="orbit" viewBox="0 0 600 52" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32Q160 1 294 20T600 11" stroke="currentColor" fill="none"/><path d="M0 16Q180 36 332 22T600 29" stroke="currentColor" fill="none" stroke-dasharray="2 4"/></svg>
+        <button class="element" data-el="金" aria-pressed="true"><span class="coin"><svg class="halo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 9a28 28 0 0 1 40 37M48 55A28 28 0 0 1 8 18" stroke-width="1.4"/><path d="M11 6a37 37 0 0 0-6 8m53 36q-3 6-7 9"/><circle cx="11" cy="14" r="2" fill="currentColor"/><circle cx="53" cy="50" r="2" fill="currentColor"/></svg><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l4 9-3 14h-2l-3-14ZM16 10v12M6 11Q10 19 13 21Q5 18 6 11ZM26 11Q22 19 19 21Q27 18 26 11ZM6 22q10 5 20 0m-12 6h4"/></svg></span><span>金</span></button>
+        <button class="element" data-el="木" aria-pressed="true"><span class="coin"><svg class="halo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 9a28 28 0 0 1 40 37M48 55A28 28 0 0 1 8 18" stroke-width="1.4"/><path d="M11 6a37 37 0 0 0-6 8m53 36q-3 6-7 9"/><circle cx="11" cy="14" r="2" fill="currentColor"/><circle cx="53" cy="50" r="2" fill="currentColor"/></svg><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 30Q13 15 20 8M16 19Q10 8 26 3Q28 15 16 19ZM15 24Q3 25 4 11Q15 13 15 24ZM17 26Q20 20 27 19Q24 25 17 26Z"/></svg></span><span>木</span></button>
+        <button class="element" data-el="水" aria-pressed="true"><span class="coin"><svg class="halo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 9a28 28 0 0 1 40 37M48 55A28 28 0 0 1 8 18" stroke-width="1.4"/><path d="M11 6a37 37 0 0 0-6 8m53 36q-3 6-7 9"/><circle cx="11" cy="14" r="2" fill="currentColor"/><circle cx="53" cy="50" r="2" fill="currentColor"/></svg><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C16 8 6 14 6 20a10 10 0 0 0 20 0c0-6-10-12-10-18ZM12 25q-6-4 1-9M21 13c-1 10-6 5-4 10 2 5 8 0 6-5"/></svg></span><span>水</span></button>
+        <button class="element" data-el="火" aria-pressed="true"><span class="coin"><svg class="halo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 9a28 28 0 0 1 40 37M48 55A28 28 0 0 1 8 18" stroke-width="1.4"/><path d="M11 6a37 37 0 0 0-6 8m53 36q-3 6-7 9"/><circle cx="11" cy="14" r="2" fill="currentColor"/><circle cx="53" cy="50" r="2" fill="currentColor"/></svg><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29C3 28 4 17 9 11q0 5 3 6 5-6 2-15c8 4 10 10 9 16q3-3 3-6 7 15-10 17ZM16 29c-7-3 2-9 2-13 0 3 8 9-2 13Z"/></svg></span><span>火</span></button>
+        <button class="element" data-el="土" aria-pressed="false"><span class="coin"><svg class="halo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 9a28 28 0 0 1 40 37M48 55A28 28 0 0 1 8 18" stroke-width="1.4"/><path d="M11 6a37 37 0 0 0-6 8m53 36q-3 6-7 9"/><circle cx="11" cy="14" r="2" fill="currentColor"/><circle cx="53" cy="50" r="2" fill="currentColor"/></svg><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24 9 12l4 5L19 4l11 20ZM6 24l5-4m0 5 7-12 3 5 2-2 4 8M8 28h16M6 9a2 2 0 1 0 .1 0"/></svg></span><span>土</span></button>
+        <button class="element" data-el="混沌" aria-pressed="false"><span class="coin"><svg class="halo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><path d="M16 9a28 28 0 0 1 40 37M48 55A28 28 0 0 1 8 18" stroke-width="1.4"/><path d="M11 6a37 37 0 0 0-6 8m53 36q-3 6-7 9"/><circle cx="11" cy="14" r="2" fill="currentColor"/><circle cx="53" cy="50" r="2" fill="currentColor"/></svg><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a12 12 0 1 1-.1 0M16 4c-7 1-9 10-1 12s6 11 1 12M16 9a1 1 0 1 0 .1 0M16 21a1 1 0 1 0 .1 0M9 6l-3-3m17 23 3 3"/></svg></span><span>混沌</span></button>
+      </div>
+    </section>
+    <section>
+      <div class="label"><h2>体质</h2><span data-text="bodyHint">无额外加成</span></div>
+      <div class="phys"><button data-body="凡骨" aria-label="凡骨，0点" aria-pressed="true">凡骨<small>0</small></button>
+        <button data-body="先天剑体" aria-label="先天剑体，3点" aria-pressed="false">先天剑体<small>3</small></button>
+        <button data-body="通透玲珑心" aria-label="通透玲珑心，3点" aria-pressed="false">通透玲珑心<small>3</small></button>
+        <button data-body="天雷殛体" aria-label="天雷殛体，6点" aria-pressed="false">天雷殛体<small>6</small></button>
+        <button data-body="荒古圣体" aria-label="荒古圣体，6点" aria-pressed="false">荒古圣体<small>6</small></button>
+        <button data-body="虚空幻灭体" aria-label="虚空幻灭体，10点" aria-pressed="false">虚空幻灭体<small>10</small></button>
+        <button data-body="不死不灭躯" aria-label="不死不灭躯，10点" aria-pressed="false">不死不灭躯<small>10</small></button></div>
+    </section>
+    <footer class="nav">
+      <button data-action="prev"><svg class="ic " viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4 10 16l12 12"/></svg>上一步</button>
+      <button class="next" data-action="next">
+        <svg aria-hidden="true" viewBox="0 0 160 52" preserveAspectRatio="none" fill="currentColor"><path d="M5 47 21 44 3 43l9-2-6-4 3-7 6-2-10-1 6-2-2-9 10-1-10-3 6-4Q77 7 129 3l23 1-16 4 22-1-22 6 12-1-1 7 8 1-14 2 12 3-3 4-4 1 1 7 8 3-23 2 17 1-13 2Q90 44 5 47Zm23 2q100-3 115-1ZM13 6l45-3 9 1Z"/><path opacity=".44" d="M0 21 29 6l122-2 7 11-6 26L14 45Z"/></svg>
+        下一步
+      </button>
+    </footer>
+  </article>
+</main>
+<script src="先天根基.js"></script>
+</body>
+</html>

@@ -201,7 +201,7 @@ export function 考虑求饶(ctx,失败) {
 }
 
 export function 托管主行动(ctx, mana) {
-  const {p,已学,目标} = ctx;
+  const {已学,目标} = ctx;
   const enemies = 筛选敌人(ctx);
   const capture = 目标?.类型 === '俘获';
   if (capture && ctx.嘲讽者 && !enemies.length) return { 类型:'挣脱', 状态:'嘲讽' };

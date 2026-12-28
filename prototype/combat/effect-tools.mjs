@@ -1,7 +1,7 @@
 import { 行动限制, 按量叠加, 强控 } from './status.mjs';
 
 const 本件进攻 = new Set(['出招时', '伤害计算前', '造成气血伤害后', '施加状态前', '施加状态后']);
-export function* 来源列表(v, p, slot, arts, ctx, 时机) {
+export function* 来源列表(v, p, arts, ctx, 时机) {
   if (ctx.本件) {
     const item = ctx.本件;
     if (item.装备.触发效果?.length)

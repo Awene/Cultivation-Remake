@@ -25,23 +25,10 @@ export function 拟名({形式,技艺,五行,品质,词条,种子,已用=[]}){
     const 前=pick(行),纹=pick(纹名),后=pick(尾);
     const 组合=['凡','黄'].includes(品质)?[前,纹,工]:[前+纹,纹+前,前+工,工+前,纹];
     const 头=组合[Math.floor(rng()*组合.length)]??前;
-    if(头.slice(0,2)===头.slice(2,4)) continue;
+    if(new Set(头+后).size!==(头+后).length) continue;
     const 名称=头+后;
-    if(/(.)\1/u.test(名称)||已用.includes(名称)) continue;
+    if(已用.includes(名称)) continue;
     return {名称,描述:(形式==='火焰'?'焰心呈':'灵光呈')+pick(颜色[五行])+'色。'+文};
   }
   throw Error('同类器名已用尽');
-}
-export function 丹名(原名,形式,五行,种子,已用){
-  const rand=取样(['药名',种子]),前缀=(行名[五行]+' '+纹名).split(' ');
-  const 尾={丹药:'丹',灵酒:'酒',符箓:'符',毒物:'散',蛊虫:'蛊',爆珠:'珠'}[形式];
-  if(!尾) return 原名;
-  const j=Math.floor(rand()*前缀.length);
-  for(let i=0;i<前缀.length;i++){
-    const 前=前缀[(i+j)%前缀.length];
-    if(原名.includes(前)) continue;
-    const 名称=前+原名.slice(原名.endsWith('洗髓丹')?-5:-3);
-    if(!已用.includes(名称)&&!/(.)\1/u.test(名称)) return 名称;
-  }
-  return 原名;
 }

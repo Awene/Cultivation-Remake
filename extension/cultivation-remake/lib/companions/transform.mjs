@@ -7,6 +7,7 @@ import { 建立功法索引 } from '../combat/arts.mjs';
 import { 单位集群, 取独立单位 } from '../combat/companions.mjs';
 import { 展开集群, 汇总集群 } from '../combat/groups.mjs';
 import { 原型库 } from './catalog.mjs';
+import { 推进灵兽时间 } from './growth.mjs';
 
 const 文本={type:'string',minLength:1};
 const 字段={目标:文本,主人:文本,姓名:文本,序号:{type:'integer',minimum:1}};
@@ -56,6 +57,37 @@ function 定位(save,{目标,主人}) {
   return matches[0];
 }
 
+// 出战只取持有群的第一只，但整群都暂停成长。化形提前结束这条出战记录，
+// 在拆群和判断门槛之前结清它，既不重走世界时钟，也不提前结算其他出战单位。
+function 结清出战时间(save,目标,{table,u,id,owner}) {
+  if(!owner || !id)return u;
+  const s=save.战况,record=s.出战记录[id],秒=record.待结秒??0;
+  if(!Number.isSafeInteger(秒) || 秒<0)throw Error('灵兽待结秒无效');
+  if(!秒)return u;
+  const body=s.人物[id];
+  if(!body || ['死亡','寿尽','被俘获'].includes(s.参战[id]?.离场))throw Error('该灵兽当前无法化形');
+  const 燃寿=u.寿元.寿命-body.寿元.寿命;
+  const [事件]=推进灵兽时间({...save,战况:undefined},0,{[id]:record});
+  if(事件?.寿尽)throw Error('寿尽的灵兽无法化形');
+  const next=table[目标];
+  // 战斗消耗的寿命只属于出战个体。实时伤势、状态、外装和参战配置保持不变。
+  body.寿元={...next.寿元,寿命:next.寿元.寿命-燃寿};
+  body.修炼进度=next.修炼进度;
+  if(事件?.突破.length){
+    const {人物模板:t}=单位集群('灵兽',next,'化形');
+    Object.assign(body,{属性:t.属性,天然攻击:t.天然攻击,天然防御:t.天然防御,技艺:t.技艺});
+    const 换招=key=>next.技能[u.技能.indexOf(key)]??key;
+    for(const [k,key] of Object.entries(body.运转功法??{}))body.运转功法[k]=换招(key);
+    for(const f of Object.values(s.阵法??{})){
+      if(!f.维持者.includes(id) || 换招(f.功法)===f.功法)continue;
+      if(f.维持者.length===1)f.功法=换招(f.功法);
+      else f.维持者=f.维持者.filter(n=>n!==id);
+    }
+    body.持有.功法=next.技能;
+  }
+  return next;
+}
+
 // 阵法、嘲讽、保护和指定战斗目标使用参战 ID。先按旧 ID 一次性转换，避免集群重排时串号。
 function 改名(save,ids) {
   const s=save.战况;
@@ -101,7 +133,8 @@ export function 化形灵兽(请求,{存档,随机=Math.random}={}) {
     if(typeof x!=='string' || !x.trim() || x!==x.trim() || x in Object.prototype)throw Error('名称无效');
   const save=structuredClone(存档),s=save.战况;
   save.人物??={};
-  const {table,u,id,owner}=定位(save,请求);
+  const source=定位(save,请求),{table,id,owner}=source;
+  const u=结清出战时间(save,目标,source);
   const permit=化形许可(u);
   if(!permit.允许)throw Error(u.品质+'品灵兽需要达到'+permit.最低境界+'才能化形');
   if(Object.hasOwn(save.人物,姓名) || Object.hasOwn(s?.集群??{},姓名) || Object.hasOwn(s?.阵法??{},姓名)
@@ -120,7 +153,8 @@ export function 化形灵兽(请求,{存档,随机=Math.random}={}) {
     for(let i=序号+1;i<=group.数量;i++)ids.set(id+'#'+i,id+'#'+(i-1));
     if(members.length){
       s.集群[id]=汇总集群(members,true);
-      if(s.遭遇记录?.[id])s.遭遇记录[id].数量=members.length;
+      const record=s.遭遇记录?.[id];
+      if(record)(record.单位??record).数量=members.length;
     }else delete s.集群[id];
   }else if(id) {
     live={人物:s.人物[id],参战:s.参战[id]};
@@ -152,6 +186,7 @@ export function 化形灵兽(请求,{存档,随机=Math.random}={}) {
     改名(save,ids);
   }
   存档.人物=save.人物;
+  if(save.功法库)存档.功法库=save.功法库;
   if(save.野生灵兽)存档.野生灵兽=save.野生灵兽;
   if(s)存档.战况=s;
   return {姓名,人物:person,原主人:owner,参战:!!s?.参战[姓名],最低境界:permit.最低境界};

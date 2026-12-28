@@ -1,0 +1,76 @@
+/* 立绘下的签条与分期画屏 */
+#book .identity .realmPicker{
+  position:relative;isolation:isolate;min-height:42px;gap:10px;padding:0 22px;
+  font:16px/1.3 var(--kai);letter-spacing:.08em;color:var(--soft);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--paper) 74%,transparent) 18% 82%,transparent)
+}
+#book .realmPicker:after{content:'';position:absolute;inset:auto 0 1px;height:1px;background:linear-gradient(90deg,transparent,var(--etch) 25%,var(--rule) 65%,transparent)}
+#book .realmPicker i{width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--etch);box-shadow:inset 0 0 0 1px var(--paper);background:var(--etch)}
+#book .realmPicker b,#book .realmPicker em{font:18px var(--kai);color:var(--ink);letter-spacing:.12em}
+#book .realmPicker em{margin-left:-4px}
+#book .realmPicker .ic{width:14px;height:14px;color:var(--etch)}
+#book .realmPicker:is(:hover,:focus-visible) :is(b,em,.ic){color:var(--red)}
+#dialog[data-panel=realm]{width:min(686px,95vw);--gap:clamp(14px,3.8vw,32px)}
+#dialog[data-panel=realm] .glassBody{padding-block:14px 20px}
+.realmPage{container-type:inline-size}
+.realmScreens{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));
+  height:clamp(173px,35cqw,219px);margin:10px 0 0;border-block:1px solid var(--rim);
+  background:var(--paper);box-shadow:0 4px 18px #37301f0c
+}
+.realmScreens:before,.realmScreens:after{content:'';position:absolute;inset:0;z-index:-1}
+.realmScreens:before{background:var(--mountains) center 36%/cover no-repeat;filter:saturate(.65)}
+.realmScreens:after{background:linear-gradient(var(--paper) 0%,color-mix(in srgb,var(--paper) 86%,transparent) 24%,transparent 71%)}
+[data-theme=dark] .realmScreens:before{filter:saturate(.6) brightness(.68) hue-rotate(9deg)}
+#dialog .realmScreens button{
+  display:flex;position:relative;align-items:flex-start;padding:0;gap:0;isolation:isolate;
+  border-inline-start:1px solid var(--rim);box-shadow:inset 2px 0 0 var(--ice),inset -3px 0 6px #3f331b11;
+  background:linear-gradient(90deg,var(--ice),transparent 36%,#382d1d0b);font:clamp(20px,4.5cqw,28px)/1 var(--kai)
+}
+#dialog .realmScreens button:last-child{border-inline-end:1px solid var(--rim)}
+.realmScreens button span{position:relative;writing-mode:vertical-rl;margin-top:19px;letter-spacing:.18em;text-shadow:0 0 6px var(--paper),0 0 10px var(--paper)}
+#dialog .realmScreens button:before{content:'';position:absolute;inset:-6px 3px auto;z-index:-1;height:clamp(93px,19cqw,119px);clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);
+  background:linear-gradient(100deg,#8c271d,#b43b2c 56%,#94261c);opacity:0;transform-origin:top}
+#dialog .realmScreens button i{position:absolute;inset:0 7px auto;height:clamp(81px,16.7cqw,104px);border:1px solid #efc98e91;border-bottom:0;opacity:0;pointer-events:none}
+#dialog .realmScreens button i:after{content:'';position:absolute;top:calc(100% - 3px);left:50%;width:6px;height:6px;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #ffe1a2;background:#efc98e91;box-shadow:inset 0 0 0 2px #9d3023}
+#dialog .realmScreens [aria-pressed=true]{box-shadow:inset 0 0 0 1px #b78b50,0 3px 10px #58331121;z-index:1}
+#dialog .realmScreens button[aria-pressed=true] :is(i,span),#dialog .realmScreens button[aria-pressed=true]:before{opacity:1;text-shadow:none;color:#fff6dc}
+#dialog .realmScreens button[aria-pressed=false]:hover{background-color:var(--ice);color:var(--ruby)}
+.realmSteps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:clamp(12px,3.8cqw,24px) 0;isolation:isolate}
+.realmSteps:before{content:'';position:absolute;left:16.67%;right:16.67%;height:1px;top:50%;background:linear-gradient(to right,transparent 11%,var(--rim) 18% 32%,transparent 39% 61%,var(--rim) 68% 82%,transparent 89%);z-index:-1}
+#dialog .realmSteps button{justify-self:center;gap:clamp(2px,1.45cqw,9px);min-height:48px;min-width:0;position:relative;padding:0 clamp(4px,2.2cqw,16px);color:var(--soft);font:clamp(16px,3.6cqw,22px)/1.2 var(--kai);letter-spacing:.07em}
+
+#dialog .realmSteps button:is([aria-pressed=true],:hover){color:var(--ruby)}
+#dialog .realmSteps svg{width:clamp(34px,8cqw,49px);height:auto;color:var(--etch)}
+#dialog .realmSteps [aria-pressed=true] svg{color:inherit;filter:drop-shadow(0 1px 4px #ac482322)}
+#dialog .realmSteps [aria-pressed=true] span{position:relative}
+#dialog .realmSteps [aria-pressed=true] span:after{content:'';position:absolute;inset:auto 0 -4px;height:1px;background:linear-gradient(90deg,transparent,var(--ruby),transparent)}
+.realmSteps p{display:none}
+.realmSteps.mortalStage button,.realmSteps.mortalStage:before{visibility:hidden}
+.realmSteps.mortalStage p{display:block;position:absolute;text-align:center;width:100%;margin:0;font:clamp(15px,3.8cqw,20px) var(--kai);letter-spacing:.05em;color:var(--soft)}
+.realmEnd{display:flex;align-items:center;justify-content:space-between;position:relative;padding:13px 0 0;border-top:1px solid var(--rim)}
+.realmEnd output{display:flex;align-items:center;gap:10px;font:clamp(20px,5cqw,29px) var(--flow);letter-spacing:.07em;color:var(--ink)}
+.realmEnd output:before{content:'所选';writing-mode:vertical-rl;border-radius:2px;letter-spacing:.07em;padding:3px 2px 2px;border:1px solid var(--ruby);font:13px/1 var(--kai);color:var(--ruby);transform:rotate(-3deg)}
+@container(max-width:420px){
+  #dialog .realmScreens button:before{inset-inline:1px}
+  #dialog .realmScreens button i{inset-inline:4px}
+  #dialog .realmSteps button{padding-inline:3px}
+  .realmEnd{padding-top:9px}
+  .realmEnd output{gap:6px}
+}
+@media(max-height:540px){
+  #dialog[data-panel=realm] .glassBody{padding-block:4px 12px}
+  .realmScreens{height:130px}
+  #dialog .realmScreens button{font-size:20px}
+  #dialog .realmScreens button:before{height:90px}
+  #dialog .realmScreens button i{height:78px}
+  .realmSteps{padding:6px 0}
+  .realmEnd{padding-top:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #book[data-motion=on]+#dialog[open] .realmScreens button span{animation:ink-on .36s calc(.045s * var(--order)) backwards}
+  #book[data-motion=on]+#dialog[open] .realmScreens [aria-pressed=true]:before{animation:hang-scroll .36s cubic-bezier(.2,.72,.2,1) backwards}
+  #book[data-motion=on]+#dialog[open] .realmScreens [aria-pressed=true] i{animation:ink-on .25s .14s backwards}
+  #book[data-motion=on]+#dialog[open] .realmSteps [aria-pressed=true] .lunarRing{transform-origin:center;animation:slow-orbit 18s linear infinite}
+}
+@keyframes hang-scroll{from{opacity:0;transform:scaleY(.2)}}

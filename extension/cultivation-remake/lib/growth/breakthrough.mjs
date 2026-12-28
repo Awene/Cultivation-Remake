@@ -6,6 +6,7 @@ import { 读取物品, 扣除一件 } from '../combat/items.mjs'
 import { 是突破丹药 } from '../combat/consumables.mjs'
 import { 辅助用途, 意境技艺, 化神三考, 化神质量, 心魔质量 } from './trials.mjs'
 import { 大境难度, 道基质量, 金丹质量, 质量奖励 } from './major.mjs'
+import { 重算体质 } from '../character/physique.mjs'
 import { 发放点数, 分配预览 } from './attributes.mjs'
 
 const 用丹参数 = {
@@ -259,9 +260,13 @@ export function 突破结算(input,name,args) {
   const 丹药=preview.选用加成丹
   const save=structuredClone(input), p=save.人物[name], r=p.修炼进度
   const {强度,难度,差额,还差,达标:成功}=preview.判定阶段 ?? 丹药?.服用后 ?? preview
+  let 体质变化
   if (成功) {
     const to=下一阶段(r)
-    if (to.大境界!==r.大境界) delete r.已洗髓
+    if (to.大境界!==r.大境界) {
+      delete r.已洗髓
+      体质变化=重算体质(p.体质,to.大境界)
+    }
     r.大境界=to.大境界
     r.小境界=to.小境界
     r.修炼进度=0
@@ -273,7 +278,7 @@ export function 突破结算(input,name,args) {
   }
   const 突破={原境界:preview.当前境界,目标境界:preview.目标境界,当前境界:境界名称(r),
     ...(preview.凡界反噬 ? {凡界反噬:preview.凡界反噬} : preview.引气入体 ? {引气入体:true,灵根:preview.灵根} : {修正:preview.修正,强度,难度,差额,还差}),
-    成功,增寿:成功?preview.成功增寿:0,寿命:p.寿元.寿命}
+    成功,...(体质变化 && {体质变化}),增寿:成功?preview.成功增寿:0,寿命:p.寿元.寿命}
   if (丹药) {
     const 剩余=扣除一件(p.持有.物品,丹药.pillId)
     突破.服用={pillId:丹药.pillId,名称:丹药.名称,剩余,...(!preview.凡界反噬 && {加成:丹药.突破强度,服用前强度:preview.强度})}

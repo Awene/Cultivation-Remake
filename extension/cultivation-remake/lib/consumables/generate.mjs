@@ -4,6 +4,7 @@ import { 主五行 } from '../combat/rules.mjs';
 import { 物品定义 } from '../combat/items.mjs';
 import { 五行表, 分配五行精华 } from '../equipment/essence.mjs';
 import { 方向 } from '../effects/catalog.mjs';
+import { 消耗品名 } from './names.mjs';
 import { 战斗词池, 形式表 } from './catalog.mjs';
 import { 延时表, 叙述字段, 校验叙述 } from './story.mjs';
 import { 筑基丹 } from './foundation.mjs';
@@ -104,10 +105,6 @@ function 生成代价(b, 名称) {
   return { 副作用:{名称,层数}, 返还 };
 }
 
-const 词头 = {
-  金:['金羽','白虹','鸣锋'], 木:['青藤','松风','碧叶'], 水:['玄冰','寒潭','沧浪'],
-  火:['赤霞','丹阳','朱焰'], 土:['黄庭','厚土','磐岩'], 混沌:['无相','太初','归一'],
-};
 const 对应 = { 流血:'金',中毒:'木',寒霜:'水',灼烧:'火',重压:'土' };
 const 定量 = new Set(['A11','A02血','A02灵','A02修','A14','A03血','A03火','A03毒','A03蚀','A03霜','A03压','A07单']);
 
@@ -120,12 +117,19 @@ export function 生成消耗品(input, 环境 = {}) {
     return n;
   };
   const 境界 = 大境界[L], 品质 = 品质表[Q];
+  // 沿用原有抽样次数，避免调整名称影响人物后续的配装。已有名称直接沿用。
+  const 取名=(形式,五行,五行精华,字根,选效签)=>{
+    if(input.名称) return input.名称;
+    const 简名=!!字根&&Q<2&&L<3;
+    const 种子=[L,Q,环境.命名种子,简名?选效签??五行精华:rng(),input.叙述,input.持续??'一日',延时];
+    return 消耗品名({形式,五行,字根,种子,简名,已用:环境.已用});
+  };
   const 前缀=延时===7200?'一时辰后发作，':延时?'一日后发作，':'';
   if (input.叙述) {
     const 形式=input.形式??'蛊虫', form=形式表[形式];
     const 五行精华=环境.制造精华??分配五行精华({L,Q,五行:input.五行},[1,1,1,1,1],rng);
     const 五行=主五行(五行精华),持续=input.持续??'一日';
-    const 物品={名称:input.名称??抽(词头[五行],rng)+'牵念'+form.后缀,描述:input.描述??抽(form.描述,rng),
+    const 物品={名称:取名(形式,五行,五行精华),描述:input.描述??抽(form.描述,rng),
       类型:'消耗品',形式,大境界:境界,品质,五行精华,效果:{施加状态:{名称:'叙述',叙述:input.叙述,持续,...(延时&&{延时})}}};
     校验叙述(物品);
     const 基础=预算({境界,品质}).总额;
@@ -144,7 +148,7 @@ export function 生成消耗品(input, 环境 = {}) {
     const {字根,效果,说明}=生成专用药效(药名,L,Q,环境.额外百分比);
     const 五行精华=环境.制造精华 ?? 分配五行精华({L,Q,五行:input.五行},[1,1,1,1,1],rng);
     const 五行=主五行(五行精华);
-    const 名称=input.名称 ?? ((Q>=2 || L>=3 ? 抽(词头[五行],rng) : '')+字根+'丹');
+    const 名称=取名('丹药',五行,五行精华,字根);
     const 物品={名称,描述:input.描述??抽(形式表.丹药.描述,rng),类型:'消耗品',形式:'丹药',大境界:境界,品质,五行精华,效果,
       ...(环境.额外百分比&&!效果.洗髓&&!主效.名称.startsWith('突破')&&{制造加成:环境.额外百分比})};
     const 基础=预算({境界,品质}).总额, 总额=预算({境界,品质,额外百分比:物品.制造加成}).总额;
@@ -173,11 +177,12 @@ export function 生成消耗品(input, 环境 = {}) {
     return [{t,n,weight}];
   });
   if (!available.length) throw new Error(负面 ? '代价无法增强这个词条，请换效果或调整品质' : '预算不足，请提高品质或调整消耗');
-  let roll = rng() * available.reduce((s,x) => s + x.weight,0);
+  const 选效签=rng();
+  let roll = 选效签 * available.reduce((s,x) => s + x.weight,0);
   const {t,n} = available.find(x => (roll -= x.weight) < 0) ?? available.at(-1);
   const 五行精华 = 环境.制造精华 ?? 分配五行精华({L,Q,五行:input.五行 ?? 对应[t.名称],倾向:倾向 ?? t.倾向},[1,1,1,1,1],rng);
   const 五行 = 主五行(五行精华);
-  const 名称 = input.名称 ?? ((Q >= 2 || L >= 3 ? 抽(词头[五行],rng) : '') + t.字根 + form.后缀);
+  const 名称 = 取名(形式,五行,五行精华,t.字根,选效签);
   const 描述 = input.描述 ?? 抽(form.描述,rng);
   const 物品 = { 名称, 描述, 类型:'消耗品', 形式, 大境界:境界, 品质, 五行精华,
     ...(环境.额外百分比&&{制造加成:环境.额外百分比}),

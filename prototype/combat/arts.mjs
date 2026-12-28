@@ -1,5 +1,5 @@
 import { 校验触发效果 } from './triggers.mjs';
-import { 心法修炼项, 合法修炼值 } from '../effects/practice.mjs';
+import { 心法修炼项, 合法修炼值, 生产辅助项 } from '../effects/practice.mjs';
 import { 是场景词条, 合法场景值 } from '../noncombat/scenes.mjs';
 import { 越阶 } from '../growth/scales.mjs';
 import { 基数, 层级, 攻击技艺, 读取消耗, 基础寿耗 } from './rules.mjs';
@@ -16,7 +16,7 @@ const 出招项 = ['命中', '动作消耗', '待施加层数'];
 const 进攻项 = ['暴击门槛', '暴击倍率', '完整度损失', '五行克制倍率', '对阵法伤害'];
 const 常驻项 = [...攻击项, ...出招项, ...进攻项, '减免', '灵防', '遁速', '闪避', ...Object.values(攻击技艺),
   '格挡判定', '受伤倍率', '干扰判定', '俘获判定', '挣脱判定', '逃跑速度', '追击速度', '精神抵抗', '攻击范围',
-  '本次恢复量', '聚气回复量', '周期效果量', '偏转灵气代价', '结阵注灵量', '阵法坚韧度', '结构损失', '控制抵抗'];
+  '本次恢复量', '聚气回复量', '周期效果量', '偏转灵气代价', '结阵注灵量', '阵法坚韧度', '控制抵抗'];
 const 非空 = s => typeof s === 'string' && s.trim().length > 0;
 const 对象 = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 export const 主动类型 = ['近身', '御物', '咒法', '神识', '幻术', '辅助'];
@@ -122,6 +122,13 @@ function 检查特效(术, 效果, 状态库) {
       throw Error(修正+'仅限运转心法，须为 +1 或 +2');
     return;
   }
+  if (生产辅助项.includes(修正)) {
+    const 心法=术.类型==='心法'&&触发==='运转时'&&Object.keys(效果).length===3;
+    const 阵法=术.类型==='阵法'&&触发==='阵法自身'&&效果.目标==='本阵'&&Object.keys(效果).length===4;
+    if (!(心法||阵法)||typeof 数值!=='string'||!/^\+\d+(?:\.\d+)?%$/.test(数值)||!(parseFloat(数值)>0&&parseFloat(数值)<=100))
+      throw Error('生产辅助须为运转心法或本阵的有效强度');
+    return;
+  }
   if (心法修炼项.includes(修正)) {
     if (术.类型 !== '心法' || 触发 !== '运转时' || Object.keys(效果).length !== 3 ||
         !合法修炼值(修正,数值))
@@ -222,6 +229,7 @@ export function 校验功法(术, 状态库, { 随行技能 = false } = {}) {
       || 特效.length < (随行技能 ? 2 : 上限条数 + 1)) throw new Error('功法代价或补偿词条无效');
   }
   if (!Array.isArray(特效) || 特效.length > 上限条数 + (术.代价 ? 1 : 0)) throw new Error('功法特效数量无效');
+  if (特效.filter(e=>生产辅助项.includes(e?.修正)).length>1) throw Error('每门功法至多一项生产辅助');
   if (特效.filter(e=>是场景词条(e?.修正)).length>1) throw Error('每门心法至多一项场景判定');
   for (const e of 特效) 检查特效(术, e, 状态库);
   const scales = 特效.some(e => e.数值?.endsWith('×n'));

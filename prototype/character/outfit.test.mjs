@@ -36,7 +36,7 @@ test('男女款共用发簪分类，七类女款不进男款的试穿和单件�
   }
 });
 
-test('人物工具只增加两个可空布尔字段，禁止指定性别、穿搭或体质', () => {
+test('元阴元阳可省略，禁止手填性别、穿搭或无品阶的体质', () => {
   const fields = 人物工具定义.function.parameters;
   for (const key of ['元阴', '元阳']) {
     assert.deepEqual(fields.properties[key].type, ['boolean','null']);
@@ -44,7 +44,8 @@ test('人物工具只增加两个可空布尔字段，禁止指定性别、穿�
     assert.ok(!Object.hasOwn(装备工具定义.function.parameters.properties, key));
     for (const bad of [0, 'false', 'null', [], {}]) assert.throws(() => 生成人物({ ...base, [key]: bad }), /仅接受/);
   }
-  for (const key of ['性别', '体质', '穿搭', '衣样']) {
+  assert.throws(() => 生成人物({ ...base, 体质: '女' }), /体质/);
+  for (const key of ['性别', '穿搭', '衣样']) {
     assert.throws(() => 生成人物({ ...base, [key]: '女' }), /不接受/);
   }
 });

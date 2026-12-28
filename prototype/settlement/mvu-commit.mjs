@@ -170,6 +170,8 @@ export function validateAndStageSettlement(proposal, {
   }
 
   // 4. 校验并应用人物叙事补丁（只允许叙事字段；Layer 1 自动钳制好感；Layer 2 拦截幻觉人名/越权字段）
+  if (proposal.npcUpdates!==undefined && !Array.isArray(proposal.npcUpdates))
+    errors.push({path:'npcUpdates',reason:'须为人物变更数组'})
   const npcUpdates = Array.isArray(proposal.npcUpdates) ? proposal.npcUpdates : []
   const updatedNpcNames = new Set()
 
@@ -183,6 +185,14 @@ export function validateAndStageSettlement(proposal, {
         reason: `人物「${name || '(空)'}」不在当前暂存存档的人物表中，禁止凭空写脏人物。`,
         validNames: validCharNames
       })
+      continue
+    }
+    if (updatedNpcNames.has(name)) {
+      errors.push({path:basePath,reason:name+' 每轮只允许一项人物变更，请合并好感和叙事字段'})
+      continue
+    }
+    if (u.fields!==undefined && (!u.fields || typeof u.fields!=='object' || Array.isArray(u.fields))) {
+      errors.push({path:basePath+'.fields',reason:'叙事字段须为对象'})
       continue
     }
     updatedNpcNames.add(name)
@@ -205,9 +215,9 @@ export function validateAndStageSettlement(proposal, {
     }
 
     // 好感度增量：Layer 1 程序自动钳制单次 [-10, +10] 与总值 [-100, +100]
-    if (u.affinityDelta !== undefined && u.affinityDelta !== null) {
-      const rawDelta = Number(u.affinityDelta)
-      if (!Number.isFinite(rawDelta)) {
+    if (u.affinityDelta !== undefined) {
+      const rawDelta = u.affinityDelta
+      if (!Number.isSafeInteger(rawDelta)) {
         errors.push({ path: `${basePath}.affinityDelta`, reason: `好感度变化必须为数字，收到：${u.affinityDelta}` })
       } else {
         let delta = Math.round(rawDelta)
@@ -227,7 +237,11 @@ export function validateAndStageSettlement(proposal, {
     for (const [k, v] of Object.entries(u.fields || {})) {
       if (!ALLOWED_NPC_NARRATIVE_FIELDS.has(k)) continue
       if (k === '道侣') {
-        const want = Boolean(v)
+        if (typeof v!=='boolean') {
+          errors.push({path:basePath+'.fields.道侣',reason:'道侣须为布尔值'})
+          continue
+        }
+        const want = v
         if (want && !target.npc信息.道侣 && target.npc信息.好感度 < 60) {
           errors.push({
             path: `${basePath}.fields.道侣`,
@@ -273,17 +287,22 @@ export function validateAndStageSettlement(proposal, {
       validEntityIds.add(cid)
     }
   }
-  const memOps = proposal.memoryOps || {}
+  const memOps = proposal.memoryOps===undefined ? {} : proposal.memoryOps
+  if (!memOps || typeof memOps!=='object' || Array.isArray(memOps))
+    return {ok:false,errors:[{path:'memoryOps',reason:'记忆提案须为对象'}],autoRepairs}
+  for (const key of ['addEvents','updateEvents','milestones']) {
+    if (memOps[key]!==undefined && !Array.isArray(memOps[key]))
+      errors.push({path:'memoryOps.'+key,reason:'须为数组'})
+  }
   const newEvents = []
   const updatedEvents = []
   const validQuote = text => typeof text==='string' && text.trim().length>=2 &&
     text.length<=300 && !/[<>]/.test(text) && visibleProse.includes(text.trim())
 
   const addList = Array.isArray(memOps.addEvents) ? memOps.addEvents : []
-  if (addList.length > 3) {
-    autoRepairs.push(`[Layer1 事件限流] 单轮新增 ${addList.length} 条事件超过上限，仅保留前 3 条最高价值事件`)
-  }
-  for (let i = 0; i < Math.min(3, addList.length); i++) {
+  if (addList.length>2)
+    return {ok:false,errors:[{path:'memoryOps.addEvents',reason:'单轮最多新增两件重要事实，请择取后重新提交'}],autoRepairs}
+  for (let i = 0; i < addList.length; i++) {
     const ev = addList[i]
     const pth = `memoryOps.addEvents[${i}]`
     if (!ev?.summary || String(ev.summary).trim().length < 8) {

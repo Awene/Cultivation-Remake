@@ -8,7 +8,7 @@ const channels={
   神识传音:/神识传音|传音入密/,
   万里传音符: /(?<!十万里)(?:传音符|传讯符)/, 十万里传音符:/十万里传[音讯]符/,
   配对传讯玉简: /配对|成对|一对|各执|一人一枚/, 青鸟信驿:/青鸟信驿|青鸟驿/,
-  留音石:/留音石/, 亲访:/亲自|拜访|登门|赴约|来找|会合|相见|碰面|赶来|寻你/
+  亲访:/亲自|拜访|登门|赴约|来找|会合|相见|碰面|赶来|寻你/
 }
 export const contactSchema={
   type:'object',additionalProperties:false,required:['channel','quote'],
@@ -45,17 +45,16 @@ export function departureContact(p,location,task,raw,world,evidence) {
       !evidence(quote) || !channels[channel].test(quote) ||
       /未配对|没有配对|不能传讯|无法传讯|灵讯隔绝|封讯|拒绝赴约/.test(quote) ||
       (channel==='配对传讯玉简' && !/玉简/.test(quote)) ||
-      (channel==='神识传音' && !/能感知|可感知|感应得到|互相感应/.test(quote)) ||
-      (channel==='留音石' && !/驿|寄递/.test(quote)))
+      (channel==='神识传音' && !/能感知|可感知|感应得到|互相感应/.test(quote)))
     throw Error('联络约定须有对应渠道和本轮分别时的主线原句，不能用切镜或人物关系代替')
   if(days!==undefined && (!Number.isInteger(days) || days<1 || days>36500 || !quotedNumber(quote,days,'[日天](?:之)?后')))
     throw Error('约定天数须有主线原句，未定日期请省略 days')
   if(localLi!==undefined && (!Number.isFinite(localLi) || localLi<0 || !quotedNumber(quote,localLi,'里')))
     throw Error('同地间距须有明确里数')
-  const visit=channel==='亲访',post=['青鸟信驿','留音石'].includes(channel)
+  const visit=channel==='亲访',post=channel==='青鸟信驿'
   const same=nodeId===location.节点
   const q=queryContact(world,{fromNodeId:location.节点,toNodeId:nodeId,realm:p.修炼进度.大境界,
-    purpose:visit?'本人到场':channel==='留音石'?'留音':'口信',paired:channel==='配对传讯玉简',localLi},{via:channel})
+    purpose:visit?'本人到场':'口信',paired:channel==='配对传讯玉简',localLi},{via:channel})
   if(!same && !quote.includes(q.目标)) throw Error('异地收取处须有约定的公开地点名称')
   if(!visit && !post && q.建议!==channel) throw Error('约定渠道超距、间距未知或在此地不可用，不能替换为更高级符信')
   if(task?.活动==='赶路' && !visit) throw Error('行踪未定时不能用出发点试算传讯')
@@ -178,9 +177,8 @@ export function planOutreach(save,{start,plan,dead,world}) {
 export function outreachInstructions({offers},save) {
   if(!offers.length) return []
   return [
-    '## 本轮主线末尾的来讯与来访',
-    '在主线行动结束后、别处切镜之前，按下列每条资料各写一次 <contact id="人物ID">短段正文</contact>，只写纯文本，约四十至百字。写出对方的口吻，不重复列表，不写编号。按发信时已知情况写，勿编造危机、奖励、交易、约定或限期。',
-    '神识传音、符信和玉简可写短讯本身。书信和留音石仅通知可领取，未拆读不透露内容。亲访只写抵达候见或留下的口信，错过约期不假定对方仍在等候。不写已经重逢，不能隔空说出求见者的心事。不要替主角回应、读信、接任务或出手。以下资料仅供写作。',
+    '【本轮主线末尾的来讯与来访】每条依送达时刻各写一次，放在切镜前。使用对应 id，格式 <contact id="人物ID">纯文本</contact>，约40至100字。',
+    '传音、符信和玉简可写短讯。书信只写待领取的通知。来访写到候见或留言，主角的回应留给玩家。',
     ...offers.map(x=>{
       const p=Object.values(save.人物).find(p=>p.人物ID===x.人物ID)
       return JSON.stringify({id:x.人物ID,称呼:x.称呼,方式:x.渠道,最早送抵:时刻文本(x.送抵),

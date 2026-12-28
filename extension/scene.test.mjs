@@ -20,7 +20,13 @@ const wait={mode:'wait',step:1,duration:{unit:'时辰',value:1}}
 const local={mode:'local',step:1,specificPlace:'迎客堂',duration:{unit:'分',value:15}}
 const sit={step:1,duration:{unit:'月',value:1}}
 const travel={step:1,mode:'travel',method:'御空',nodeId:'loc_fj_04_017'}
-const battle={rounds:1,battleType:'切磋',allyJoin:false}
+const battle={rounds:1}
+function openFight(s,ally=false){
+  const participants=[{id:'player',team:1},{id:'npc_enemy_li',team:2}]
+  if(ally)participants.push({id:'npc_fj_04_002',team:1})
+  const result=s.execPlannerTool('create_battle',{battleType:'切磋',participants})
+  assert.ok(result.accepted,result.error)
+}
 function commit(s,prose='一段正文',extra={}) {
   s.buildSettlementUserMessage(prose)
   assert.equal(s.execSettlementTool('submit_settlement',{verdict:'OK',...extra}).accepted,true)
@@ -138,9 +144,12 @@ test('对在场 NPC 下毒，普通交谈、离场、跨楼及等待重试共用
 test('战斗中旁观 NPC 继续耗层，改为参战及同参重试不重复计时',()=>{
   const previousStat=state(session())
   previousStat.人物.韩映雪.资源池.常规状态=[{名称:'中毒',层数:7,来源:'沈青舟',效果:{}}]
-  const s=session({previousStat})
-  for (const allyJoin of [false,true,true]) {
-    const r=s.execPlannerTool('advance_battle',{...battle,allyJoin})
+  previousStat.presentNpcIds=['npc_fj_04_002','npc_enemy_li']
+  for (const allyJoin of [false,true]) {
+    const s=session({previousStat})
+    openFight(s,allyJoin)
+    const r=s.execPlannerTool('advance_battle',battle)
+    assert.deepEqual(s.execPlannerTool('advance_battle',battle),r)
     assert.equal(r.elapsedSeconds,1)
     const p=state(s).人物.韩映雪
     assert.equal(p.资源池.常规状态.find(x=>x.名称==='中毒')?.层数,6)
@@ -466,6 +475,7 @@ test('判定拒绝伪造、缺参、越权和战斗中调用，正常失败占�
   assert.deepEqual(state(s),before)
   assert.equal(check(s,{...barrier,step:2,scene:'属性判定',attribute:'悟性'}).result.非战斗.成长,null)
   const fight=session()
+  openFight(fight)
   fight.execPlannerTool('advance_battle',battle)
   assert.equal(check(fight,barrier).accepted,false)
 })
@@ -553,6 +563,7 @@ test('散功卸下越阶装备、停止越阶功法，恢复草稿和再读档�
 test('散功后当楼可以按新境界参战，交战中不能再散功或摘取灵根',()=>{
   const s=session(),toName='沈青舟'
   assert.ok(s.execPlannerTool('disperse_cultivation',{step:1,toName}).accepted)
+  openFight(s)
   const fight=s.execPlannerTool('advance_battle',battle)
   assert.equal(fight.roundsSettled,1)
   const before=state(s)
@@ -1187,7 +1198,7 @@ test('化神准备仅取三段不同的已知旧事，意境分配与药效只�
   const ev=(id,floor,type,extra={})=>({id,summary:id,floor,type,status:'active',knownBy:['player'],...extra})
   const memoryArchive={events:[ev('往事',1,'见闻'),ev('约定',2,'约定'),ev('故人',3,'见闻',{importance:'高'}),
     ev('秘密',4,'借物',{knownBy:['npc']}),ev('撤销',5,'借物',{status:'corrected'}),ev('未来',99999,'见闻')]}
-  const s=session({previousStat,memoryArchive})
+  const s=session({previousStat,memoryArchive,floor:6})
   const before=state(s)
   const query=args=>s.execPlannerTool('check_breakthrough',args)
   const args={intentSkills:['医术','炼丹','神识'],assistPillId:'aid'}
@@ -1288,14 +1299,20 @@ test('化神未选三门意境时不生成突破面板',()=>{
   assert.deepEqual(state(s).人物.沈青舟.修炼进度,previousStat.人物.沈青舟.修炼进度)
 })
 
-test('先转场再战斗，战斗改参仅重算战斗，跨楼保留时钟与未结束的战况',()=>{
+test('先转场再战斗，拒绝改参重算战果，跨楼保留时钟与未结束的战况',()=>{
   const s=session()
   assert.equal(s.execPlannerTool('advance_scene',local).accepted,true)
-  s.execPlannerTool('advance_battle',{...battle,rounds:2})
+  openFight(s)
   const r=s.execPlannerTool('advance_battle',battle)
+  assert.equal(s.execPlannerTool('advance_battle',{rounds:2}).accepted,false)
   assert.equal(r.panelId,'2')
   assert.equal(s.execPlannerTool('advance_scene',{...wait,step:2}).accepted,false)
   assert.equal(plan(s,0,'1','2').elapsedSeconds,901)
+  const facts=s.exportRecoveryDraft().handoffObj.factsLocked
+  assert.ok(facts.findIndex(x=>x.includes('15分后'))>0)
+  assert.ok(facts.findIndex(x=>x.includes('切磋经过'))>facts.findIndex(x=>x.includes('15分后')))
+  const brief=s.getGeminiBriefText()
+  assert.match(brief,/剑麓外山雪谷[\s\S]*迎客堂[\s\S]*<panel id="1"\/>[\s\S]*酉时过5分1秒[\s\S]*切磋经过1秒[\s\S]*<panel id="2"\/>/)
   assert.equal(state(s).地点.具体地点,local.specificPlace)
   const pkg=commit(s)
   const next=session({previousStat:pkg.finalSave})
@@ -1379,6 +1396,7 @@ test('师徒研习、写书共享行动序号和面板，撤回重试及跨楼�
 
 test('雪谷战斗跨楼累计，终局与草稿重放不重复结算，面板只展示玩家收获',()=>{
   const s=session(),before=state(s)
+  openFight(s)
   const first=s.execPlannerTool('advance_battle',battle)
   assert.equal(first.ended,false)
   assert.equal(first.技艺成长,undefined)
@@ -1406,4 +1424,52 @@ test('雪谷战斗跨楼累计，终局与草稿重放不重复结算，面板�
   assert.equal(after.人物.沈青舟.技艺.战斗类.御物,x.原值+x.实得)
   assert.equal(after.人物.沈青舟.技艺余量.御物,x.余量)
   assert.ok(after.人物.厉无常.技艺.战斗类.御物>before.人物.厉无常.技艺.战斗类.御物)
+})
+
+test('在场旁观 NPC 寿尽不打断玩家，跨楼不能重新登场',()=>{
+  const previousStat=state(session()), life=previousStat.人物.韩映雪.寿元
+  previousStat.presentNpcIds=['npc_fj_04_002','npc_enemy_li']
+  Object.assign(life,{年龄:life.寿命-1,年内已过秒:31535999})
+  const s=session({previousStat})
+  const r=s.execPlannerTool('advance_scene',{step:1,mode:'wait',duration:{value:1,unit:'日'}})
+  assert.equal(r.result.elapsedSeconds,86400)
+  assert.ok(plan(s,0,'1').accepted)
+  const next=commit(s).finalSave
+  assert.equal(next.人物.韩映雪.寿元.年龄,life.寿命)
+  const t=session({previousStat:next})
+  assert.equal(t.execPlannerTool('prepare_character',{id:'npc_fj_04_002'}).accepted,false)
+  assert.ok(plan(t,0).accepted)
+  t.buildSettlementUserMessage('你独自望着山间的积雪。')
+  assert.equal(t.execSettlementTool('submit_settlement',{verdict:'OK',npcUpdates:[
+    {name:'韩映雪',fields:{道侣:true},affinityDelta:10,quote:'你独自望着山间的积雪'}
+  ]}).accepted,false)
+})
+
+test('中断后不能以等待或换场补足时长，同参重试仍返回原回执',()=>{
+  const previousStat=state(session()),p=previousStat.人物.沈青舟
+  Object.assign(p.修炼进度,{小境界:'后期',修炼进度:99.999999999})
+  if(p.境界) p.境界.小境界='后期'
+  const s=session({previousStat}),a={step:1,duration:{value:30,unit:'日'}}
+  const r=s.execPlannerTool('meditate',a)
+  assert.equal(r.result.elapsedSeconds,1)
+  assert.match(r.result.reason,/大境界突破/)
+  assert.equal(s.execPlannerTool('advance_scene',{step:2,mode:'wait',duration:{unit:'秒',value:2591999}}).accepted,false)
+  assert.equal(s.execPlannerTool('advance_scene',{...local,step:2}).accepted,false)
+  assert.deepEqual(s.execPlannerTool('meditate',a),r)
+  assert.equal(plan(s,0,'1').elapsedSeconds,1)
+})
+
+test('打坐和长期双修保留灵兽寿尽回执与面板，过期出战引用不再进简报',()=>{
+  for(const [name,extra] of [['meditate',{}],['dual_cultivate',{mode:'long',npcName:'韩映雪'}]]){
+    const previousStat=state(session()),life=previousStat.人物.沈青舟.持有.灵兽.乘风.寿元
+    previousStat.presentNpcIds=['npc_fj_04_002']
+    Object.assign(life,{年龄:life.寿命-1,年内已过秒:31535999})
+    const s=session({previousStat})
+    const r=s.execPlannerTool(name,{step:1,duration:{unit:'日',value:2},...extra})
+    assert.ok(r.result.变化.灵兽.some(x=>x.寿尽))
+    assert.match(JSON.stringify(s.exportRecoveryDraft().panelsById),/寿尽/)
+    assert.ok(s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,stopAt:'修炼结束',
+      refs:{mvu:[{owner:'沈青舟',key:'乘风'}]},beats:[{order:1,summary:'修炼',panelId:'1'}]}).accepted)
+    assert.doesNotMatch(s.getGeminiBriefText(),/乘风/)
+  }
 })

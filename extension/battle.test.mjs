@@ -14,6 +14,100 @@ const open=(s,ids,battleType='切磋')=>s.execPlannerTool('create_battle',{battl
 const play=(s,args={})=>s.execPlannerTool('advance_battle',args)
 const inspect=s=>s.execPlannerTool('inspect_battle',{}).result
 
+test('人物被俘后战内跨楼保留拘禁，终局只留俘虏关系和只读清单',()=>{
+  const ids=['player',han,li],previousStat=state(make())
+  previousStat.presentNpcIds=[han,li]
+  delete previousStat.人物.沈青舟.出战配置
+  delete previousStat.人物.厉无常.出战配置
+  const s=make({previousStat})
+  assert.ok(open(s,ids,'死斗').accepted)
+  assert.equal(play(s,{orders:ids.map(skip)}).ended,false)
+  const before=state(s)
+  before.人物.韩映雪.资源池.常规状态.push({名称:'强化',类型:'强化',显示名:'擒拿',层数:2,效果:{俘获判定:'+100'}})
+  const t=make({previousStat:before})
+  const capture=play(t,{orders:[skip('player'),{...skip(han),主要:{类型:'俘获',目标:'player'}},skip(li)]})
+  assert.equal(capture.ended,false,capture.error)
+  assert.equal(state(t).战况.参战.沈青舟.离场,'被俘获')
+  const restrained=x=>x.人物.沈青舟.资源池.常规状态.find(e=>e.名称==='被拘禁')
+  assert.equal(restrained(state(t)).来源,'韩映雪')
+  assert.ok(t.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:[han,li]},
+    beats:[{order:1,summary:'沈青舟被俘',panelId:capture.panelId}],stopAt:'交手未止'}).accepted)
+  t.buildSettlementUserMessage('韩映雪擒住了沈青舟。<panel id="1"/>')
+  assert.ok(t.execSettlementTool('submit_settlement',{verdict:'OK'}).accepted)
+  const next=copy(t.getCommitCandidate().finalSave)
+  assert.equal(restrained(next).来源,'韩映雪')
+  next.战况.环境伤害=[{名称:'落雷',大境界:'大乘',目标:['厉无常']}]
+  const u=make({previousStat:next})
+  assert.equal(play(u,{orders:[skip('player')]}).accepted,false)
+  const end=play(u,{orders:[skip(han),skip(li)]})
+  assert.equal(end.ended,true,end.error)
+  assert.deepEqual(end.ending.俘虏,[{名称:'沈青舟',俘获者:'韩映雪'}])
+  assert.equal(restrained(state(u)),undefined)
+  assert.equal(u.getStats().panelsById[end.panelId].loot.只读,true)
+  assert.equal(restrained(next).来源,'韩映雪')
+})
+
+test('查询阵法后可用阵法或维持者 ID 手动破阵、普通攻阵，错令不走时钟',()=>{
+  const previousStat=state(make())
+  previousStat.presentNpcIds=[han]
+  delete previousStat.人物.沈青舟.出战配置
+  previousStat.功法库.守山阵={名称:'守山阵',描述:'借山势化解冲击。',类型:'阵法',五行:'土',大境界:'炼气',品质:'凡',
+    基础数值:{灵气容量:20,坚韧度:4},特殊效果:[{触发:'运转时',修正:'减免',数值:'+3'}]}
+  previousStat.人物.韩映雪.持有.功法.push('守山阵')
+  const s=make({previousStat})
+  assert.ok(open(s,['player',han]).accepted)
+  const first=play(s,{orders:[skip('player'),{...skip(han),额外:{类型:'结阵',功法:'守山阵'}}]})
+  assert.equal(first.ended,false,first.error)
+  const second=make({previousStat:copy(state(s))})
+  assert.equal(play(second,{orders:[skip('player'),skip(han)]}).ended,false)
+  const next=copy(state(second)),[id]=Object.keys(next.战况.阵法)
+  next.人物.沈青舟.资源池.常规状态.push({名称:'强化',类型:'强化',显示名:'凝神',层数:2,效果:{命中:'+100'}})
+  for (const 目标 of [id,han]) for (const 破阵 of [true,false]) {
+    const t=make({previousStat:next}),before=state(t)
+    assert.deepEqual(inspect(t).阵法,[{id,team:2,维持者:[han]}])
+    const order=主要=>play(t,{orders:[{...skip('player'),主要},skip(han)]})
+    const attack={类型:'攻击',目标,方式:'破阵'}
+    for (const bad of [{目标:'不存在'},{目标:'player'},{功法:'守山阵'},{类型:'干扰'},
+        {类型:'精准',部位:'头部'},{目标类型:'阵法',方式:'幻术'}])
+      assert.equal(order({...attack,...bad}).accepted,false)
+    assert.equal(play(t,{orders:[{...skip(han),主要:attack}]}).accepted,false)
+    assert.deepEqual(state(t),before)
+    const r=order(破阵?attack:{...attack,方式:'近身',目标类型:'阵法'})
+    assert.equal(r.elapsedSeconds,1,r.error)
+    assert.ok(r.roundReports[0].includes(' → '+id+'·守山阵'))
+    assert.equal(r.roundReports[0].includes('破阵 → '),破阵)
+    assert.match(r.roundReports[0],/守山阵 · 阵破/)
+    assert.equal(inspect(t).阵法,undefined)
+    assert.equal(state(t).人物.韩映雪.资源池.气血损失,0)
+  }
+})
+
+test('以伤换伤仅接受本楼玩家的肯定声明，模型伪造、否定、讨论、错目标与跨楼沿用均拒绝',()=>{
+  const exchange={类型:'以伤换伤',目标:han,方式:'近身'}
+  const args={orders:[{...skip('player'),主要:exchange},skip(han)]}
+  for(const playerInput of ['正常交手。','我不要以伤换伤','我不会放弃防御，以伤换伤','什么是以伤换伤？',
+      '以伤换伤？','如果他出手，我就以伤换伤','韩映雪说：“以伤换伤！”','我与厉无常以伤换伤']){
+    const s=make({playerInput}),before=state(s)
+    assert.ok(open(s,['player',han]).accepted)
+    assert.match(play(s,args).error,/明确声明/)
+    assert.equal(play(s,{...args,玩家声明以伤换伤:true}).accepted,false)
+    assert.equal(play(s,{...args,玩家输入:'以伤换伤'}).accepted,false)
+    assert.deepEqual(state(s),before)
+  }
+  for(const playerInput of ['以伤换伤！','我放弃防御，以伤换伤。','我本轮放弃防御与韩映雪以伤换伤。']){
+    const s=make({playerInput})
+    assert.ok(open(s,['player',han]).accepted)
+    assert.equal(play(s,{orders:[{id:han,主要:{...exchange,目标:'player'}}]}).accepted,false)
+    assert.equal(play(s,{orders:[{id:'player',主要:{...exchange,目标:'player'}}]}).accepted,false)
+    const r=play(s,args)
+    assert.equal(r.elapsedSeconds,1,r.error)
+    assert.match(r.roundReports[0],/沈青舟本轮放弃闪避和格挡/)
+    assert.deepEqual(play(s,args),r)
+    const next=make({previousStat:copy(state(s)),playerInput:'继续。'})
+    assert.match(play(next,args).error,/明确声明/)
+  }
+})
+
 test('规划只开放通用战斗参数。不能省略对手、越权改骰、将离场人物或未准备的角色拉入战局',()=>{
   const tools=new Map(PLAN_D_PLANNER_TOOLS.map(t=>[t.function.name,t.function.parameters]))
   assert.ok(tools.has('create_battle') && tools.has('inspect_battle'))
@@ -104,7 +198,7 @@ test('按本场对手身份遮蔽备用装备。只引用亮出的佩剑，点�
   const r=play(s,{orders:[skip('player'),{...skip(han),准备:{装备栏:{武器一:key}}}]})
   assert.equal(r.roundsSettled,1,r.error)
   const plan=s.execPlannerTool('submit_plan_handoff',{
-    scene:{presentNpcIds:[han]},refs:{characters:[{id:han,fields:['appearance']}],
+    elapsedSeconds:0,scene:{presentNpcIds:[han]},refs:{characters:[{id:han,fields:['appearance']}],
       mvu:['飞雪重剑','寒潭暗剑'].map(key=>({owner:'韩映雪',key}))},
     beats:[{order:1,summary:'二人试招。',panelId:r.panelId}],stopAt:'一招后'
   })
@@ -178,4 +272,78 @@ test('引擎判定的求饶跨楼保留。接受不消耗时间、不造战利�
   const v=make({previousStat})
   assert.equal(play(v,{event:'拒绝求饶'}).elapsedSeconds,1)
   assert.equal(state(v).战况?.待回应,undefined)
+})
+
+test('观战、参战和等待同一秒，中毒耗层、伤害和旁观寿元一致',()=>{
+  for(const ids of [[han,li],['player',han],null]){
+    const previousStat=state(make())
+    previousStat.presentNpcIds=[han,li]
+    previousStat.人物.沈青舟.资源池.常规状态=[{名称:'中毒',层数:7,来源:'韩映雪',效果:{}}]
+    const s=make({previousStat})
+    if(ids) assert.ok(open(s,ids).accepted)
+    const r=ids ? play(s,{rounds:1,orders:ids.map(skip)}) :
+      s.execPlannerTool('advance_scene',{step:1,mode:'wait',duration:{value:1,unit:'秒'}})
+    assert.ok(r.panelId,r.error)
+    const {沈青舟:p,韩映雪:n}=state(s).人物
+    assert.equal(p.资源池.常规状态[0].层数,6)
+    assert.equal(p.资源池.气血损失,7)
+    assert.equal(n.寿元.年内已过秒,1)
+    assert.equal(p.寿元.年内已过秒,1)
+  }
+})
+
+test('玩家余寿一秒，连续托管预停并撤销试算，手动单轮如实寿尽',()=>{
+  const previousStat=state(make()), life=previousStat.人物.沈青舟.寿元
+  previousStat.presentNpcIds=[han,li]
+  Object.assign(life,{年龄:life.寿命-1,年内已过秒:31535999})
+  for(const rounds of [1,3]){
+    const s=make({previousStat}), ids=['player',han]
+    assert.ok(open(s,ids).accepted)
+    const r=play(s,{rounds,orders:ids.map(skip)})
+    assert.equal(r.roundsSettled,rounds===1?1:0)
+    assert.equal(r.stopReason,'玩家遇险')
+    if(rounds===1) assert.equal(r.玩家死亡.死因,'寿尽')
+    else assert.deepEqual(state(s).人物.沈青舟.寿元,life)
+  }
+})
+
+test('出战灵兽跨楼结转，零秒停战不漏秒，手动第二秒寿尽，托管提前预停',()=>{
+  const ids=['player',han],orders=ids.map(skip)
+  for(const mode of ['停战','跨楼','连续']){
+    const previousStat=state(make())
+    previousStat.presentNpcIds=[han,li]
+    const pet=x=>x.人物.沈青舟.持有.灵兽.乘风
+    const life=pet(previousStat).寿元
+    Object.assign(life,{年龄:life.寿命-1,年内已过秒:31535998})
+    let s=make({previousStat})
+    assert.ok(open(s,ids).accepted)
+    const r=play(s,{orders,rounds:mode==='连续'?2:1})
+    assert.ok(r.panelId,r.error)
+    if(mode==='连续'){
+      assert.equal(r.stopReason,'同伴遇险')
+      assert.equal(r.elapsedSeconds,1)
+      assert.equal(state(s).战况.出战记录.乘风.待结秒,1)
+      assert.equal(state(s).战况.参战.乘风.离场,undefined)
+    }
+    {
+      assert.ok(s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:[han,li]},
+        beats:[{order:1,summary:'一招',panelId:r.panelId}],stopAt:'停手'}).accepted)
+      s.buildSettlementUserMessage('韩映雪与沈青舟交锋一招。<panel id="1"/>')
+      assert.ok(s.execSettlementTool('submit_settlement',{verdict:'OK'}).accepted)
+      s=make({previousStat:copy(s.getCommitCandidate().finalSave)})
+      const next=play(s,mode==='停战'?{event:'停战'}:{orders})
+      assert.ok(next.panelId,next.error)
+    }
+    const end=state(s)
+    if(mode==='停战') assert.equal(pet(end).寿元.年内已过秒,31535999)
+    else {
+      if(end.战况) {
+        assert.equal(end.战况.参战.乘风.离场,'寿尽')
+        const ended=make({previousStat:{...end,presentNpcIds:[han,li]}})
+        assert.ok(play(ended,{event:'停战'}).ended)
+        s=ended
+      }
+      assert.equal(!!pet(state(s)),false)
+    }
+  }
 })

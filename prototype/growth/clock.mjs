@@ -70,16 +70,19 @@ export function 时长文本(n) {
 }
 
 // 参战者由战斗引擎逐轮结算。终局会删除战况，须传入本批开战时的名单。
-export function 记时(save, name, seconds, 参战=save.战况?.参战) {
+export function 记时(save, name, seconds, 参战=save.战况?.参战, 上轮出战) {
   save.时间 = 加时(save.时间, seconds)
-  年龄推进(save.人物[name].寿元,seconds)
-  推进灵兽时间(save,seconds)
-  if (参战) {
-    const 已结算=new Set([name])
-    for (const [n,slot] of Object.entries(参战))
-      if (!slot.离场 || slot.离场==='收回') 已结算.add(n)
-    推进旁人状态(save,已结算,seconds)
+  推进灵兽时间(save,seconds,上轮出战)
+  if (!seconds) return
+  if (!参战) { 年龄推进(save.人物[name].寿元,seconds); return }
+  const 已结算=new Set()
+  for (const [n,slot] of Object.entries(参战)) {
+    if (slot.离场 && slot.离场!=='收回') continue
+    已结算.add(n)
+    const life=save.人物[n]?.寿元
+    if(life) 年龄推进(life,seconds)
   }
+  推进旁人状态(save,已结算,seconds,name)
 }
 function 年龄推进(life,seconds) {
   const total = (life.年内已过秒 ?? 0)+seconds
@@ -214,26 +217,28 @@ export function 补算离场时间(save,name) {
   }
 }
 
-// 按实际走过的时间补算已建档 NPC 的限时状态。旁人不打断行动，也不改变修炼分段。
-function 推进旁人状态(save,已计时,seconds) {
+// 旁观者也消耗寿元和限时状态。寿尽或伤亡只停止本人时钟，离场者沿用独立游标。
+function 推进旁人状态(save,已计时,seconds,玩家名) {
   if (!seconds) return
   for (const [name,p] of Object.entries(save.人物)) {
-    if (已计时.has(name) || !p.npc信息) continue
-    if (p.npc信息.离场?.状态==='离场') {
+    if (已计时.has(name) || (!p.npc信息 && name!==玩家名)) continue
+    if (p.npc信息?.离场?.状态==='离场') {
       补算离场时间(save,name)
       continue
     }
-    if (!p.资源池?.潜伏?.length && !p.资源池?.常规状态?.some(x=>每次消耗(x)>0)) continue
+    if (!p.寿元 || !p.资源池) continue
     const c=人物时钟(save,name)
     if (!c.limits.气血 || c.left<=0) continue
-    let left=seconds
+    const elapsed=Math.min(seconds,c.left)
+    let left=elapsed
     while (left>0 && (c.pool.常规状态.length || c.pool.潜伏?.length)) {
       const part=状态段(c.pool,c.read(),left)
       if (!part.active.length && !c.pool.潜伏?.length) break
       结算状态段(c,part,part.span,false)
-      if (c.pool.气血损失>=c.limits.气血上限) break
       left-=part.span
+      if (c.pool.气血损失>=c.limits.气血上限) break
     }
+    年龄推进(c.life,c.pool.气血损失>=c.limits.气血上限?elapsed-left:elapsed)
   }
 }
 

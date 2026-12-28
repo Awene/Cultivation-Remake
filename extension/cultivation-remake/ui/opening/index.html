@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>本格修仙 · 月下问道 · 行囊</title>
+  <link rel="stylesheet" href="opening.css">
+  <link rel="stylesheet" href="cinema.css">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="folio.css">
+  <link rel="stylesheet" href="foundation.css">
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="realm.css">
+  <link rel="stylesheet" href="supplies.css">
+  <link rel="stylesheet" href="picker.css">
+  <link rel="stylesheet" href="confirmation.css">
+</head>
+<body>
+  <main class="moon" id="book" data-step="0">
+    <div class="wash" aria-hidden="true"></div>
+    <canvas id="air" aria-hidden="true"></canvas>
+    <aside class="imagezone" id="scene"></aside>
+    <article class="settings" id="workspace">
+      <header class="bar">
+        <div id="progress"></div>
+        <div class="tools">
+          <button data-a="motion" id="motion" aria-label="画面动效"></button>
+          <button data-a="presets" id="library" aria-label="开局预设"></button>
+          <button data-a="theme" id="theme" aria-label="切换夜间模式"></button>
+        </div>
+      </header>
+      <div class="title" id="heading"></div>
+      <div id="fields"></div>
+      <footer class="nav" id="foot"></footer>
+    </article>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div role="status" id="notice"></div>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+  <script type="module" src="opening.mjs"></script>
+</body>
+</html>

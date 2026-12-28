@@ -86,7 +86,7 @@ export function 灵兽操作(save,who,name,a){
   }
   const 旧技=out.save.功法库[after.技能[a.slot-1]].名称;
   const {单位}=进化伙伴({主人:who,目标:a.beast,技能改造:[{槽位:a.slot,功法ID:id}]},
-    {存档:out.save,随机:取样([a.beast,a.slot,id])});
+    {存档:out.save,目标类别:'灵兽',随机:取样([a.beast,a.slot,id])});
   out.生产={摘要:a.beast+'第'+a.slot+'槽以「'+art.名称+'」替换「'+旧技+'」，用时'+时辰+'时辰',
     判定,槽位:a.slot,功法ID:单位.技能[a.slot-1]};
   return out;

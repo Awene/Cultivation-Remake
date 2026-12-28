@@ -6,6 +6,7 @@
 //    - 正文仅见：公开风貌、门外/门内过滤后的地标（聚焦当前具体地标）、秘境仅已抵达层实景、动态未听闻传闻、隐蔽隔离后的周边地标，以及规划显式放行的远方地点公开层。
 // 3. 精确统计每层字数与估算 Token，方便直接调参定标。
 
+import { isNodeHidden } from './tools.mjs'
 import { compassDirection, distG, formatDistance, getRealmProfile, TIER_RANK } from './graph.mjs'
 
 export function estimateTokens(text = '') {
@@ -48,12 +49,6 @@ function formatLandmarksForContext(lore, { forPlanner = false } = {}) {
 }
 
 export function createVisionEngine(graph, loreProvider, tools) {
-  function isNodeHidden(node, overrides = {}, discoveredSet = new Set()) {
-    const ov = overrides.nodes?.[node.id]
-    const hidden = typeof ov?.hidden === 'boolean' ? ov.hidden : Boolean(node.hidden)
-    return hidden && !discoveredSet.has(node.id)
-  }
-
   function effectiveTier(node, overrides = {}) {
     return overrides.nodes?.[node.id]?.tier || node.tier
   }
@@ -116,7 +111,7 @@ export function createVisionEngine(graph, loreProvider, tools) {
       if (!inL1) continue
       const tier = effectiveTier(n, overrides)
       if (!cfg.l1IncludeLow && tier === '低') continue
-      const hiddenNow = isNodeHidden(n, overrides, discoveredSet)
+      const hiddenNow = isNodeHidden(n, overrides, discoveredSet, loreProvider.pack.nodes[n.id])
       l1All.push({
         id: n.id,
         name: overrides.nodes?.[n.id]?.name || n.name,
@@ -143,7 +138,7 @@ export function createVisionEngine(graph, loreProvider, tools) {
       const tier = effectiveTier(n, overrides)
       if (tier === '低') continue
       if (!cfg.l2IncludeMid && tier === '中') continue
-      const hiddenNow = isNodeHidden(n, overrides, discoveredSet)
+      const hiddenNow = isNodeHidden(n, overrides, discoveredSet, loreProvider.pack.nodes[n.id])
       const d = distG(current.coord, n.coord)
       l2All.push({
         id: n.id,
@@ -306,7 +301,7 @@ export function createVisionEngine(graph, loreProvider, tools) {
 
     const greenLines = []
     if (softGreenHits.length) {
-      greenLines.push(`## [软绿灯 · 对话提及远方索引]（仅喂规划；如需深聊请调 get_location 展开并在大纲显式放行给正文）`)
+      greenLines.push(`## [软绿灯 · 对话提及远方索引]（仅喂规划；详查选地点回查组，由大纲明确放行给正文）`)
       for (const h of softGreenHits) {
         const flags = [h.hasRoster ? '含人物表' : '', h.hasLayers ? '含秘境分层' : '', h.hasSecrets ? '含暗面' : ''].filter(Boolean).join('/')
         greenLines.push(`- ${h.id} ${h.name}（${h.kind}${h.domain ? '·' + h.domain : ''}｜命中词「${h.matchedKey}」${flags ? '｜' + flags : ''}）：${h.brief}`)
@@ -316,7 +311,7 @@ export function createVisionEngine(graph, loreProvider, tools) {
 
     const questLines = []
     if (questBriefs.length) {
-      questLines.push(`## [活跃远方任务空间锚点]（如需细步路线请调 query_travel）`)
+      questLines.push(`## [活跃远方任务空间锚点]（详细路线选地点回查组）`)
       for (const qb of questBriefs) {
         questLines.push(`- 《${qb.title}》目标：${qb.targetDomain}·${qb.targetName}(${qb.targetId})｜${qb.direction}${qb.distanceText}｜飞越:${qb.domains.join('→')}${qb.hazards.length ? `｜⚠️险地:${qb.hazards.join('/')}` : ''}｜商路:${qb.commercialPreview}`)
       }
@@ -366,7 +361,7 @@ export function createVisionEngine(graph, loreProvider, tools) {
     if (travelTargetId && travelTargetId !== current.id && graph.nodeById.has(travelTargetId)) citedSet.add(travelTargetId)
     for (const cid of citedSet) {
       const n = graph.nodeById.get(cid)
-      if (isNodeHidden(n, overrides, discoveredSet)) continue
+      if (isNodeHidden(n, overrides, discoveredSet, loreProvider.pack.nodes[n.id])) continue
       const wl = loreProvider.getNodeLore(cid, { mode: 'writer', isInside: false, overrides })
       extraWriterLines.push(`【本轮规划放行 · ${n.domain}·${wl.name}】${wl.brief}${wl.overview ? ' ' + wl.overview : ''}${wl.dangerHint ? '（外围凶险：' + wl.dangerHint + '）' : ''}`)
     }

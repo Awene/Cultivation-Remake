@@ -4,6 +4,7 @@ import { 方向, 规范词, 提取灵根 } from '../effects/catalog.mjs';
 import { 分离代价 } from '../effects/drawbacks.mjs';
 import { 读取联动 } from '../effects/profile.mjs';
 import { 补全功法文案 } from './flavor.mjs';
+import { 生产辅助项 } from '../effects/practice.mjs';
 import { 功法词池, 匹配, 抽取, 生成特效 } from './effects.mjs';
 import { 是场景词条 } from '../noncombat/scenes.mjs';
 
@@ -16,7 +17,7 @@ const 字段 = {
   类型: { type: 'string', enum: 功法类型 }, 五行: { type: 'string', enum: 五行表 },
   倾向: { type: 'string', enum: 方向 },
   关键词: { type: 'array', items: { type: 'string' },
-    description: '效果、条件或代价，如增伤、火灵根、降低命中。心法可选排毒效率、修炼速度、双修速度、双修分配比例、双修让利、夺灵效率、传功效率、参悟减难、参悟所得或一项固定场景判定，如察觉判定。阵法可选聚灵。简朴偏数值。主动默认耗灵气，可选消耗气血、燃寿、无消耗。高消耗限灵气、气血。' },
+    description: '效果、条件或代价，如增伤、火灵根、降低命中。心法可选排毒效率、修炼速度、双修速度、双修分配比例、双修让利、夺灵效率、传功效率、参悟减难、参悟所得、研习效率、喂养效率或一项固定场景判定，如察觉判定。阵法可选聚灵。心法、阵法可选炼丹辅助、炼器辅助、制符辅助或医术辅助。简朴偏数值。主动默认耗灵气，可选消耗气血、燃寿、无消耗。高消耗限灵气、气血。' },
   适配对象: { type: 'string', description: '玩家或人物姓名，偏好擅长的技艺和已有联动。' },
   名称: { type: 'string' }, 描述: { type: 'string' },
 };
@@ -109,6 +110,9 @@ export function 生成功法(request, 环境 = {}) {
   const 费用 = keys.filter(k => 费用词.includes(k));
   const 简朴 = keys.includes('简朴');
   const 意图 = 分离代价(keys.filter(k => !费用.includes(k) && k !== '简朴'));
+  const 生产=意图.正面.filter(k=>生产辅助项.includes(k));
+  if (生产.length>1 || (生产.length && request.类型 && !['心法','阵法'].includes(request.类型)))
+    throw Error('生产辅助仅限心法与阵法，每门只选一项');
   const 场景=意图.正面.filter(是场景词条);
   if (场景.length>1 || (场景.length && request.类型 && request.类型!=='心法'))
     throw Error('非战斗判定词条仅限心法，每门只选一个场景');

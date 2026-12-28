@@ -502,8 +502,8 @@ try {
   if (!savedVar?.stat_data || !savedVar?.remake_meta?.commitVersion) {
     throw new Error('磁盘 JSONL 缺失 stat_data 或 remake_meta.commitVersion')
   }
-  if (savedVar.stat_data.人物?.沈青舟?.资源池?.气血损失 !== 21658) {
-    throw new Error(`气血损失不匹配：期望 21658，实际 ${savedVar.stat_data.人物?.沈青舟?.资源池?.气血损失}`)
+  if (savedVar.stat_data.人物?.沈青舟?.资源池?.气血损失 !== 21770) {
+    throw new Error(`气血损失不匹配：期望 21770，实际 ${savedVar.stat_data.人物?.沈青舟?.资源池?.气血损失}`)
   }
   if (lastRow.mes.includes('<story_end/>') || lastRow.mes.includes('<character_profile')) {
     throw new Error('磁盘正文仍残留内部标签')

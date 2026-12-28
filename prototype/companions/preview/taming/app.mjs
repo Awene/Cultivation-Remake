@@ -21,8 +21,8 @@ function raise(){
   const [年,次数,数量]=numbers.map(x=>x.valueAsNumber)
   const 名称=data[q].个体[Number($('pick').value)-1].名称
   const r=试养(trial,名称,{人物L:阶段[$('actor').selectedIndex].L,炼器:$('smith').value,L:$('material').selectedIndex,
-    Q:$('quality').selectedIndex,行:$('element').value,次数,年,数量})
-  $('pet').textContent=名称+' · '+r.初始.成长.五行+'行 · 驯兽'+labels[k]
+    Q:$('quality').selectedIndex,行:$('element').value,次数,年,数量,驯兽铃:$('bell').checked})
+  $('pet').textContent=名称+' · '+r.初始.成长.五行+'行 · 驯兽'+labels[k]+(r.喂养倍率>1?' · 喂养效率 ×'+Number(r.喂养倍率.toFixed(4)):'')
   const x=r.素材,总=Object.values(x.五行精华).reduce((a,b)=>a+b)
   $('essence').replaceChildren(...[...'金木水火土'].map(行=>{
     const el=node('span',行+' '+x.五行精华[行].toLocaleString('zh-CN'))
@@ -125,7 +125,7 @@ $('reset').onclick=()=>{
   $('soul').value=10
   $('material').selectedIndex=$('quality').selectedIndex=2
   $('smith').selectedIndex=3
-  $('years').value=10;$('food').value=25;$('passes').value=1
+  $('bell').checked=false;$('years').value=10;$('food').value=25;$('passes').value=1
   q=4;k=3;$('pick').value=42
   draw()
 }

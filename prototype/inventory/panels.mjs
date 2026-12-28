@@ -28,13 +28,13 @@ export function 展示卡(panel){
       row.参考价!=null?'参考价 '+row.参考价.toLocaleString('zh-CN')+' 灵石':''].filter(Boolean);
     return '<article><details><summary>'+转义(x.名称)+' ×'+row.剩余+'　'+转义(说明.join(' · '))+'</summary>'+
       '<p>'+转义(x.描述)+'</p>'+lines+'</details><footer><span>'+转义(价.join('　'))+'</span>'+
-      '<button type="button" data-item-ref="'+转义(row.ref)+'">填写'+转义(row.意图)+'意向</button></footer></article>';
+      '<button type="button" data-item-intent="'+转义(row.意图)+'" data-item-ref="'+转义(row.ref)+'">填写'+转义(row.意图)+'意向</button></footer></article>';
   }).join('')+'<small>展示时的快照 · 点击只填入输入框，发送后按剧情结算。</small></section>';
 }
 export function 绑定展示(root,panels,input){
   const rows=Object.values(panels??{}).filter(p=>p.type==='items').flatMap(p=>p.data.条目);
   for(const b of root.querySelectorAll?.('.remake-items button[data-item-ref]')??[]){
-    const row=rows.find(r=>r.ref===b.dataset.itemRef);
+    const row=rows.find(r=>r.ref===b.dataset.itemRef && r.意图===b.dataset.itemIntent);
     if(!row) continue;
     b.addEventListener('click',()=>{
       const box=input();

@@ -1,3 +1,4 @@
+import { 体质读数, 重算体质 } from '../character/physique.mjs'
 import { 生成人物, 人物工具定义 } from '../character/generate.mjs'
 import { hashText } from '../settlement/mvu-commit.mjs'
 import { 境界名称 } from '../growth/breakthrough.mjs'
@@ -54,6 +55,29 @@ export function findNpc(save, id) {
   return Object.values(save.人物).find(p => p.npc信息 && p.人物ID === id)
 }
 
+// 人物书中旧体质的外显特征只适用于原身，不能把这些特征直接移植给新体质。
+export function currentPublic(entry,p,pub=entry?.layers?.public) {
+  const before=entry?.preset?.人物.体质?.名称, now=p?.体质?.名称
+  if (!pub || !before || !now || before===now) return pub
+  const result={...pub,identity:pub.identity?.replaceAll(before,now)}
+  for (const k of ['appearance','appearanceDetails','stylePreference']) {
+    if (pub[k]?.includes(before)) result[k]=pub[k].split(/(?<=[。！？])/u).filter(s=>!s.includes(before)).join('')
+  }
+  return result
+}
+
+function identify(entry,p,物品库,outfit) {
+  const {name,id}=entry
+  const pub = entry.layers?.public
+  p.人物ID = id
+  p.待分配 ??= 0
+  p.npc信息 = {
+    外貌:pub?.appearance || '', 着装:outfit({人物:{[name]:p},物品库},name),
+    性格:pub?.manner || '', 好感度:0, 道侣:false, 关系:'初见',
+    重要性:entry.importance ?? '普通人物', 重要性锁定:false
+  }
+}
+
 // 用人物 ID 固定本次候选的生成结果。预设从不经过生成器。
 function materialize(entry, seed, outfit) {
   const {name, id, mode} = entry
@@ -61,6 +85,8 @@ function materialize(entry, seed, outfit) {
   if (mode === 'preset') {
     if (entry.preset?.人物?.姓名 !== name) throw Error('缺失或错配的定稿预设 ' + id)
     bundle = structuredClone(entry.preset)
+    // 定稿锁定词条种类和顺序。只在登场副本内折算当前大境界的强度。
+    重算体质(bundle.人物.体质,bundle.人物.修炼进度.大境界)
     for (const key of ['物品','功法']) {
       for (const [ref, override] of Object.entries(bundle.签名覆写?.[key] ?? {})) {
         const def = bundle[key+'库'][ref]
@@ -73,14 +99,7 @@ function materialize(entry, seed, outfit) {
     bundle = 生成人物(entry.args,{人物ID:id, 随机:() => (state=(Math.imul(state,1664525)+1013904223)>>>0)/2**32})
   }
   const {人物:p,物品库,功法库} = bundle
-  const pub = entry.layers?.public
-  p.人物ID = id
-  p.待分配 ??= 0
-  p.npc信息 = {
-    外貌:pub?.appearance || '', 着装:outfit({人物:{[name]:p},物品库},name),
-    性格:pub?.manner || '', 好感度:0, 道侣:false, 关系:'初见',
-    重要性:entry.importance ?? '普通人物', 重要性锁定:false
-  }
+  identify(entry,p,物品库,outfit)
   const prior = entry.previous
   if (prior) {
     if (prior.appearance) p.npc信息.外貌 = prior.appearance
@@ -104,6 +123,26 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
   }
   const drafts = new Map(restored.map(d => [d.id,d]))
   const prepared = new Map()
+  function newId(n) {
+    if (typeof n!=='string' || !n || n !== n.trim() || /[<>/\r\n]/.test(n) || n in Object.prototype || n === 'prototype') throw Error('请提供合法姓名')
+    const id = 'npc_new_' + hashText(seed + '/' + n)
+    const known = [...entries.values()].filter(e => e.id !== id && [e.name,e.title,...(e.aliases||[])].includes(n))
+    if (known.length) throw Error('已有同名或使用此别名的人物，请核对 ID ' + known.map(e=>e.id).join('、'))
+    return id
+  }
+  // 化形沿用灵兽转出的人物根基。仅补齐首次登场所需字段，待整笔行动成功后再登记。
+  function transformed(state,name) {
+    const id=newId(name), entry={name,id}, p=state.人物[name]
+    if (entries.has(id) || drafts.has(id)) throw Error('此人已经建档或正在准备登场')
+    identify(entry,p,state.物品库,outfit)
+    p.npc信息.关系='灵兽化形'
+    const draft={id,name,人物:structuredClone(p),物品库:{},功法库:{}}
+    return {id,register(){
+      entries.set(id,entry)
+      drafts.set(id,draft)
+      prepared.set(name,id)
+    }}
+  }
   function contactDraft(id,state) {
     const draft=drafts.get(id), origin=entries.get(id)?.origin
     if (draft && origin && !findNpc(state,id)) {
@@ -120,13 +159,15 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
     const current = p ?? drafts.get(id)?.人物
     const life=!p && entry.origin && contactLife(entry.origin.row,state.时间,时间戳)
     return {
-      id,name,role,title,homeNodeId,faction,mode, 已登场:Boolean(p && !drafts.has(id)),
+      id,name,role:current?.身份 ? current.身份.join('、') : role,title,homeNodeId,faction,mode, 已登场:Boolean(p && !drafts.has(id)),
       重要性:current?.npc信息.重要性 ?? entry.importance ?? '普通人物',
       重要性锁定:!!current?.npc信息.重要性锁定,
       ...(detail && !p && {简述:entry.summary}),
       ...(current && {境界:境界名称(current.修炼进度), 已故:dead(current), 关系:current.npc信息.关系}),
       ...(life && {已故:life.年龄>=life.寿命}),
-      ...(current && detail && {外貌:current.npc信息.外貌, 身份:current.身份,
+      ...(current && detail && {外貌:current.npc信息.外貌, 身份:current.身份 ?? (role?[role]:[]), 灵根:current.灵根,
+        ...(current.体质 && {体质:体质读数(current.体质)}),
+        ...(current.本源ID && {器灵状态:current.离体本源?'离体':'附器'}),
         着装:p ? currentClothing(current.npc信息,outfit(state,name)) : current.npc信息.着装,
         性格:current.npc信息.性格, 生平:current.生平, 公开档案:current.npc信息.公开档案,
         属性:current.属性, 技艺:current.技艺, 资源池:current.资源池})
@@ -138,17 +179,14 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
       if (!q && !nodeId) throw Error('请提供人物关键词或常驻节点 ID')
       const items = [...entries.values()].filter(e => (!e.origin || q===e.name || q===e.id || findNpc(state,e.id)) &&
         (!nodeId || e.homeNodeId === nodeId) &&
-        [e.id,e.name,e.title,e.role,e.faction,e.homeNodeId,e.home,...(e.aliases||[])].some(v=>v?.includes(q)))
+        [e.id,e.name,e.title,e.role,e.faction,e.homeNodeId,e.home,...(e.aliases||[]),...(state.人物[e.name]?.身份??[])].some(v=>v?.includes(q)))
       return {items:items.slice(0,20).map(e=>describe(e,state,false)),total:items.length}
     }
     if (fromPrevious !== undefined && (!create || id)) throw Error('已有角色直接按 ID 读档，不能用路人引文重写')
     if (name === 'prepare_character' && create) {
       if (id) throw Error('id 与 create 只能选一项')
-      const n = create.姓名?.trim()
-      if (!n || n !== create.姓名 || /[<>/\r\n]/.test(n) || n in Object.prototype || n === 'prototype') throw Error('请提供合法姓名')
-      id = 'npc_new_' + hashText(seed + '/' + n)
-      const known = [...entries.values()].filter(e => e.id !== id && [e.name,e.title,...(e.aliases||[])].includes(n))
-      if (known.length) throw Error('已有同名或使用此别名的人物，请核对 ID ' + known.map(e=>e.id).join('、'))
+      const n = create.姓名
+      id = newId(n)
       const previous = fromPrevious === undefined ? null : previousFacts(fromPrevious,n,previousProse,playerInput)
       if (entries.has(id) && JSON.stringify(entries.get(id).previous ?? null) !== JSON.stringify(previous))
         throw Error('本轮已经准备过此人，请复用原 ID，不能更换引文重抽')
@@ -228,7 +266,7 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
     })
     return {working,ids:[...ids],involved}
   }
-  return {entries,drafts,execute,actionParticipants,contactDraft}
+  return {entries,drafts,execute,actionParticipants,contactDraft,transformed}
 }
 
 // 只有核验通过的草稿才把随身物品、功法定义一起带入候选存档。

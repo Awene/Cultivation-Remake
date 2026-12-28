@@ -1,6 +1,6 @@
 import { 人物气血上限 } from '../combat/rules.mjs'
 import { 建立功法索引 } from '../combat/arts.mjs'
-import { 心法可选项 } from '../effects/practice.mjs'
+import { 心法可选项, 阵法聚灵 } from '../effects/practice.mjs'
 import { 打坐试算, 读取心法, 境界标尺, 灵根倍率 } from './cultivation.mjs'
 import { 突破预览, 突破结算, 境界名称, 对抗, 突破参数 } from './breakthrough.mjs'
 import { 推进时间, 计算时长, 战外读数 } from './clock.mjs'
@@ -28,8 +28,7 @@ export function 可用心法(save,name) {
 export function 可用聚灵阵(save,name) {
   const arts=建立功法索引({...save,参战:{[name]:{}}}).get(name)
   return [...arts].flatMap(([id,a])=>{
-    if (a.类型!=='阵法') return []
-    const 聚灵=Math.max(0,...(a.特殊效果??[]).map(e=>e.触发==='阵法自身'?e.聚灵??0:0))
+    const 聚灵=阵法聚灵(a)
     return 聚灵 ? [{id,名称:a.名称,聚灵}] : []
   })
 }
@@ -150,6 +149,7 @@ export function 打坐结算(input,name,args,env={}) {
     save=out.save
     elapsedSeconds+=out.elapsedSeconds
     累计修为+=save.人物[name].修炼进度.修炼进度-r.修炼进度
+    if(out.变化.灵兽) (变化.灵兽??=[]).push(...out.变化.灵兽)
     状态结束.push(...out.变化.状态结束??[])
     if (out.reason) {reason=out.reason;break}
   }

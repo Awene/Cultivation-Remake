@@ -12,7 +12,7 @@ const modes = ['wait','local','travel']
 const methods = ['陆海通行','御空']
 export const 转场工具 = {type:'function',function:{
   name:'advance_scene',
-  description:'原地等待用 wait，填 duration 或 until（dayOffset 为今天起的天数）。同节点换景用 local，填 specificPlace 和 duration。跨节点用 travel，只填 nodeId 和 method，由图谱算耗时。打坐用 meditate。先看回执，再写大纲。',
+  description:'原地等待用 wait，填 duration 或 until（dayOffset 为今天起的天数）。同节点换景用 local，填 specificPlace 和 duration。跨节点用 travel，只填 nodeId 和 method，由图谱算耗时。打坐请选修炼突破组，勿用等待代替。先看回执，再写大纲。',
   parameters:{type:'object',additionalProperties:false,required:['step','mode'],properties:{
     step,mode:{type:'string',enum:modes},duration,
     until:{type:'object',additionalProperties:false,required:['dayOffset','时辰'],properties:{
@@ -124,10 +124,17 @@ export function 切换场景(save, name, args, env={}) {
   return out
 }
 
-export function 时空面板(save, id, out) {
-  const {地域,世界,节点名,具体地点}=save.地点
+export function 地点文本({地域,世界,节点名,具体地点}) {
   const place=[世界,地域?.replace(/^\d+\s*·\s*/,''),节点名,具体地点].filter(Boolean)
-  const data={时间:时刻文本(save.时间),地点:[...new Set(place)].join(' · ')}
+  return [...new Set(place)].join(' · ')
+}
+
+function 显示体质变化(rows,事件) {
+  if (事件.体质变化) rows.push('体质 · '+Object.entries(事件.体质变化).map(([k,[原,新]])=>k+' '+原+' → '+新).join(' · '))
+}
+
+export function 时空面板(save, id, out) {
+  const data={时间:时刻文本(save.时间),地点:地点文本(save.地点)}
   if (save.天气) data.天气=save.天气
   if (out?.重修) {
     const x=out.重修
@@ -143,6 +150,7 @@ export function 时空面板(save, id, out) {
     }
     rows.push('年龄 '+x.年龄+' 岁 · 寿命 '+x.原寿命+' → '+x.寿命+' 岁 · 剩余 '+x.余寿+' 年',
       '气血 '+x.气血+'/'+x.气血上限+' · 灵气 '+x.灵气+'/'+x.灵气上限)
+    显示体质变化(rows,x)
     if (x.停运.length) rows.push('停运 · '+x.停运.join('、'))
     if (x.卸下.length) rows.push('卸回背包 · '+x.卸下.join('、'))
     return {id,type:'retraining',data}
@@ -160,7 +168,10 @@ export function 时空面板(save, id, out) {
     if (x.天谴截断) data.变化.push('受天谴上限限制，另有 '+fmt(x.天谴截断)+' 点无法吸收')
     if (x.天谴提示) data.变化.push(x.天谴提示)
     if (x.方式==='夺灵' && x.溢出) data.变化.push('溢出仍计天谴 · 按 '+fmt(x.计谴基数)+' 点计算')
-    for (const b of x.自动突破) data.变化.push(x.接收+' · '+b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败')+'，'+对抗说明(b))
+    for (const b of x.自动突破) {
+      data.变化.push(x.接收+' · '+b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败')+'，'+对抗说明(b))
+      显示体质变化(data.变化,b)
+    }
     if (out.reason) data.变化.push(out.reason)
     return {id,type:'transfer',data}
   }
@@ -178,7 +189,10 @@ export function 时空面板(save, id, out) {
     for (const x of 双方) {
       data.变化.push(x.人物+' · 修为 +'+fmt(x.修为)+' 个百分点'+(x.额外入账?'（含额外 '+fmt(x.额外入账)+'）':'')+' · '+x.当前境界+' '+fmt(x.修炼进度)+'%')
       if (x.转出.length) data.变化.push(x.人物+'已失'+x.转出.join('、'))
-      for (const b of x.自动突破) data.变化.push(x.人物+' · '+b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败'))
+      for (const b of x.自动突破) {
+        data.变化.push(x.人物+' · '+b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败'))
+        显示体质变化(data.变化,b)
+      }
       if (x.状态结束.length) data.变化.push(x.人物+' · '+x.状态结束.join('、')+'结束')
     }
     if (out.reason) data.变化.push(out.reason)
@@ -193,7 +207,10 @@ export function 时空面板(save, id, out) {
       data.变化.push(维度+' '+原值+' → '+现值+'（+'+所得+'）','药力 '+f.药力+' · 洗髓上限 '+上限+' · 本境机会已用')
     } else for (const [k,n] of Object.entries(out.变化)) if (typeof n==='number'&&n)
       data.变化.push(k+' '+(n>0?'+':'')+Number(n.toPrecision(6))+(k==='修为'?' 个百分点':k==='寿命'?' 年':''))
-    for (const b of f.自动突破) data.变化.push(b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败')+'，'+对抗说明(b))
+    for (const b of f.自动突破) {
+      data.变化.push(b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败')+'，'+对抗说明(b))
+      显示体质变化(data.变化,b)
+    }
     data.变化.push(f.当前境界+' · 进度 '+Number(out.修炼进度.toPrecision(6))+'% · 丹毒 '+Number(f.丹毒.toPrecision(6))+' · 天谴 '+Number(f.天谴.toPrecision(6)))
     if (out.reason) data.变化.push(out.reason)
     return {id,type:'medicine',data}
@@ -216,6 +233,7 @@ export function 时空面板(save, id, out) {
     data.标题=(b.引气入体?'引气入体':b.成功?'突破成功':'突破失败')+' · '+b.原境界+' → '+b.目标境界
     if (b.人物) data.标题=b.人物+' · '+data.标题
     data.变化=[对抗说明(b),'当前 '+b.当前境界,'修炼进度 '+out.修炼进度+'%']
+    显示体质变化(data.变化,b)
     const m=b.修正
     if (m) {
       data.变化.push(m.灵根+'基础强度 '+m.灵根强度)
@@ -255,6 +273,7 @@ export function 时空面板(save, id, out) {
       if (r.阵法) data.变化.push(r.阵法.名称+' · 本次打坐灵气浓度 +'+r.阵法.聚灵+'%')
       for (const b of r.自动突破) {
         data.变化.push(时长文本(b.经过秒数)+' · '+b.原境界+' → '+b.目标境界+' · '+(b.成功?'成功':'失败')+'，'+对抗说明(b))
+        显示体质变化(data.变化,b)
       }
       data.变化.push(r.当前境界+' · 进度 '+Number(out.修炼进度.toPrecision(6))+'% · 丹毒 '+Number(r.丹毒.toPrecision(5)))
       if (r.排毒完成) data.变化.push('丹毒已排尽')

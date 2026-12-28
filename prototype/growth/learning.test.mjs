@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { 生成体质 } from '../character/physique.mjs';
 import { 生成人物 } from '../character/generate.mjs';
 import { 取样 } from '../crafting/names.mjs';
 import { 执行生产 } from '../crafting/tools.mjs';
 import { 功法类型, 校验功法 } from '../combat/arts.mjs';
+import { 生成装备 } from '../equipment/generate.mjs';
 import { 生成功法 } from '../arts/generate.mjs';
 import { 执行典籍 } from './books.mjs';
 import { 时间戳 } from './clock.mjs';
@@ -145,13 +147,14 @@ test('默写没有书的已学功法只登记一次，同一功法不得通过�
   assert.throws(()=>读(t.save,t.抄录.bookId),/已掌握/);
 });
 
-test('残方经两个入口均只给技艺，完整方解锁后可默写，不能凭残方生产',()=>{
+test('残方只给技艺，完整方解锁后可默写，不能凭残方生产',()=>{
   const q={step:1,form:'丹药',realm:'筑基',quality:'凡'};
   const a=执行生产(base,'甲','generate_recipe',{...q,completeness:70});
   const {bookId,配方ID}=a.生产;
   a.save.人物.甲.持有.物品[bookId]=1;
-  const r=执行生产(a.save,'甲','save_recipe',{step:2,bookId});
-  assert.deepEqual(r.研读,读(a.save,bookId).研读);
+  const r=读(a.save,bookId);
+  assert.equal(r.研读.配方,undefined);
+  assert.equal(r.研读.解锁,undefined);
   assert.equal(r.研读.实得,490);
   assert.ok(!r.save.人物.甲.持有.配方?.includes(配方ID));
   assert.throws(()=>抄(r.save,{recipeId:配方ID}),/尚未掌握/);
@@ -160,6 +163,8 @@ test('残方经两个入口均只给技艺，完整方解锁后可默写，不�
   assert.equal(full.生产.配方ID,配方ID);
   full.save.人物.甲.持有.物品[full.生产.bookId]=1;
   const learnt=读(full.save,full.生产.bookId);
+  assert.equal(learnt.研读.配方.配方ID,配方ID);
+  assert.deepEqual(learnt.研读.配方.产物,full.生产.产物);
   assert.equal(抄(learnt.save,{recipeId:配方ID}).抄录.bookId,full.生产.bookId);
 });
 
@@ -185,4 +190,40 @@ test('抄本与全本报价相同，寿尽恰在成书当秒则不扣费、不�
   assert.equal(out.抄录.完成册数,0);
   assert.equal(out.抄录.支出,0);
   assert.deepEqual(out.save.人物.甲.持有,save.人物.甲.持有);
+});
+
+test('自练与师徒研习按学员取最强，提升有效工作量，读书与时钟不变',()=>{
+  const s=structuredClone(base),p=s.人物.甲;
+  p.体质=生成体质({品阶:'灵体',关键词:['研习效率']},取样(1));
+  const 根=1+parseFloat(p.体质.效果.研习效率)/100;
+  assert.ok(根>1);
+  assert.equal(练(s,10).研习.研习倍率,根);
+  const 心法=生成功法({类型:'心法',L:2,Q:2,关键词:['研习效率']},{随机:取样(2)}).功法;
+  s.功法库.练功=心法;
+  p.持有.功法.push('练功');
+  p.运转功法.心法='练功';
+  const 心=1+parseFloat(心法.特殊效果[0].数值)/100;
+  assert.ok(心>根);
+  assert.ok(Math.abs(练(s,10).研习.研习倍率-心)<1e-10);
+  const 玉=生成装备({L:2,Q:4,子类:'佩饰',关键词:['研习效率']},{随机:取样(3)}).装备;
+  s.物品库.佩=玉;
+  p.持有.装备.佩={物品ID:'佩',完整度:100};
+  p.战斗配装.装备栏.饰品一='佩';
+  const 倍=1+parseFloat(玉.效果.研习效率)/100;
+  assert.ok(倍>心);
+  for(const opts of [{},{npcName:'乙'}]){
+    const day=练(s,100,opts),split=练(练(s,50,opts).save,50,opts);
+    const plain=练(base,0,{...opts,duration:{unit:'秒',value:Math.round(100*86400*倍)}});
+    assert.ok(Math.abs(day.研习.研习倍率-倍)<1e-10);
+    assert.equal(day.研习.实得,plain.研习.实得);
+    assert.equal(day.研习.新值,split.研习.新值);
+    assert.ok(Math.abs(day.研习.余量-split.研习.余量)<1e-7);
+    assert.equal(day.elapsedSeconds,100*86400);
+  }
+  assert.equal(练(s,10,{npcName:'乙',mode:'teach'}).研习.研习倍率,1);
+  const {save,bookId}=取书(书,s),旧=取书(书,base);
+  assert.equal(读(save,bookId).研读.实得,读(旧.save,旧.bookId).研读.实得);
+  p.持有.装备.佩.完整度=0;
+  delete p.运转功法.心法;
+  assert.equal(练(s,10).研习.研习倍率,根);
 });

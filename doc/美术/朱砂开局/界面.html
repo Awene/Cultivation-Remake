@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>本格修仙 · 朱砂开局</title>
+<style>/*STYLE*/</style>
+<!--IMPORTS-->
+</head>
+<body>
+<main id="book" data-step="0">
+  <div id="frame" aria-hidden="true"></div>
+  <header>
+    <button class="brand" data-a="step" data-v="0" aria-label="返回封面"><i>修</i>本格修仙</button>
+    <div class="tools"><button id="library" data-a="presets"></button><button id="theme" data-a="theme"></button></div>
+  </header>
+  <section id="cover" aria-label="本格修仙封面">
+    <div class="swordwoman" role="img" aria-label="云上剑影，月下持剑的女修"></div>
+    <div class="coverText">
+      <div id="crest" aria-hidden="true"></div>
+      <h1>本格<span>修仙</span><i>凡界</i></h1>
+      <p>万法归一　·　道由心生</p>
+      <div id="enter"></div>
+    </div>
+  </section>
+  <section id="inner" hidden>
+    <nav id="progress" aria-label="自定义开局步骤"></nav>
+    <div id="workspace">
+      <div class="heading"><h2 id="title"></h2><div id="meter"></div></div>
+      <div id="fields"></div>
+    </div>
+    <footer id="foot"></footer>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div role="status" id="notice"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<script type="module">/*APP*/</script>
+</body></html>

@@ -40,8 +40,8 @@ test('单条全额无附加费，双条允许任意分配、闲置或留下阶�
   assert.equal(分配(setup(), []).剩余, 30);
   assert.equal(分配(setup('天', '炼气', -100), []).剩余, 0);
   assert.equal(兑换(b, 'P01值', 9.99).可用, false);
-  assert.equal(兑换(b, 'A13', 19).可用, false);
-  assert.equal(兑换(b, 'A13', 30).实价, 20);
+  assert.equal(兑换(b, 'A07全', 24).可用, false);
+  assert.equal(兑换(b, 'A07全', 30).实价, 25);
 });
 
 test('比例与递减保留两位小数，百分点、点数与倍率分别计量', () => {
@@ -81,7 +81,7 @@ test('负面独立占位且只按原价返还，最多提高基础预算的四�
   assert.equal(result.可用预算, 35);
   assert.equal(result.剩余, 5);
   assert.equal(代价返还(b, 'A04血', 100).返还, 7.5);
-  assert.throws(() => 代价返还(b, 'A13', 1), /负面/);
+  assert.throws(() => 代价返还(b, 'A07全', 1), /负面/);
   assert.throws(() => 分配(setup(), [buy('P01', 10), { 编号: 'P01', 代价值: 10 }]), /合并/);
 });
 

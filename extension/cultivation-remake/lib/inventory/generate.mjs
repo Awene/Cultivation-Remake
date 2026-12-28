@@ -3,7 +3,7 @@ import { 生成消耗品 } from '../consumables/generate.mjs';
 import { 形式表 } from '../consumables/catalog.mjs';
 import { 叙述字段, 叙述参数 } from '../consumables/story.mjs';
 import { 筑基丹关键词, 筑基丹, 筑基丹ID } from '../consumables/foundation.mjs';
-import { 生成装备 } from '../equipment/generate.mjs';
+import { 生成装备成品 } from '../equipment/generate.mjs';
 import { 子类模板 } from '../equipment/types.mjs';
 import { 分配五行精华, 五行表 } from '../equipment/essence.mjs';
 import { 素材类别, 素材文案 } from './material-names.mjs';
@@ -19,9 +19,9 @@ export const 生成字段={
   realm:选项(大境界),quality:选项(品质表),element:选项(五行表),
   materialKind:{...选项(素材类别),description:'仅素材，指定来源类别，名称可留空自动拟定。'},
   name:文字,description:文字,subtype:选项(Object.keys(子类模板)),shape:文字,
-  keywords:{type:'array',items:文字,minItems:1,maxItems:5,description:'装备可选一项固定场景判定，如隐匿判定。洗髓丹限筑基起，填一种如根骨洗髓丹，亦可用悟性、气感、机敏、神魂。只写洗髓丹则生成时抽定一项。'},
+  keywords:{type:'array',items:文字,minItems:1,maxItems:5,description:'装备可选一项固定场景判定，如隐匿判定。饰品可选研习效率、喂养效率等修炼词条。洗髓丹限筑基起，填一种如根骨洗髓丹，亦可用悟性、气感、机敏、神魂。只写洗髓丹则生成时抽定一项。'},
 };
-const 标准=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+export const 标准=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
   ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export function 登记物品(save,x){
   const 库=save.物品库;
@@ -71,9 +71,8 @@ export function 生成定义(save,a,{额外百分比=0}={}){
   }
   const opts={L,Q,...(element&&{五行:element}),...(name&&{名称:name}),...(description&&{描述:description}),...(keywords&&{关键词:keywords})};
   if(form==='装备'){
-    const r=生成装备({...opts,子类:subtype},{随机,描述分类:shape,额外百分比});
-    if(r.未匹配?.length||r.需外部提供?.length) throw Error('无法兑现装备关键词');
-    return 登记物品(save,r.装备);
+    const 装备=生成装备成品({...opts,子类:subtype},{随机,描述分类:shape,额外百分比});
+    return 登记物品(save,装备);
   }
   return 登记物品(save,生成消耗品({...opts,...故事,形式:form},{随机,额外百分比}).物品);
 }

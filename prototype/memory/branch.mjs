@@ -35,7 +35,7 @@ function replay(events,delta,prose) {
 }
 
 // end 为本轮玩家消息的下标，恢复结算时同样排除正在处理的回复。
-export function readMemoryBranch(chat,end=chat.length,{index=true,summarize=false}={}) {
+export function readMemoryBranch(chat,end=chat.length,{index=true,summarize=false,canRead=null}={}) {
   const events=new Map()
   const milestones=new Map()
   const rows=[]
@@ -50,6 +50,11 @@ export function readMemoryBranch(chat,end=chat.length,{index=true,summarize=fals
     // 旧版没有父分支标记，只读取当前选中、正文仍匹配的候选。
     if (Object.hasOwn(meta,'memoryParent') && meta.memoryParent!==key)
       throw Error('第 '+i+' 楼与前面的已选候选不属于同一分支，请从分歧处继续或切回原候选。')
+    if (meta.inputHash) {
+      const input=chat[i-1]
+      if (!input?.is_user || input.is_system || hashText(input.mes)!==meta.inputHash)
+        throw Error('第 '+i+' 楼对应的玩家行动已变更，请恢复原消息或切回相应候选。')
+    }
     const next=sourceKey(msg,meta,i,swipe,key)
     if (!next) continue
     key=next
@@ -63,6 +68,21 @@ export function readMemoryBranch(chat,end=chat.length,{index=true,summarize=fals
       paired:Boolean(chat[i-1]?.is_user && !chat[i-1].is_system)})
   }
   const {archive,pending}=readChapters(rows,{summarize})
+  // 只有前台规划需要原文。索引只记已核验的助手楼号，实际读取时再核对活动分支。
+  const floors=canRead && new Set(rows.filter(({paired,meta,floor,swipe,msg})=>
+    paired && meta.floor===floor && meta.inputHash && Object.hasOwn(meta,'memoryParent') &&
+    !msg.variables[swipe].remake_pending).map(r=>r.floor))
+  const readFloor=floors && {
+    has:floor=>floors.has(floor),
+    get(floor) {
+      if (!floors.has(floor) || !canRead() || chat.length!==end ||
+          readMemoryBranch(chat,end,{index:false}).key!==key) return
+      const msg=chat[floor], slot=msg.variables?.[msg.swipe_id??0]
+      if (!slot?.remake_meta?.inputHash || slot.remake_pending) return
+      return {floor,text:msg.mes}
+    }
+  }
   return {key,archive:{events:[...events.values()],npcMilestones:Object.fromEntries(milestones),...archive},
+    ...(readFloor && {readFloor}),
     ...(summarize && {pending})}
 }

@@ -135,6 +135,17 @@ export const SUBMIT_HANDOFF_TOOL = {
 // ---------------------------------------------------------------------
 // 扩展安检 + 编译器：校验 handoff、执行权限过滤、生成零 JSON 中文【本轮创作简报】
 // ---------------------------------------------------------------------
+const panelPositions = {
+  scene:'新场景开始前', items:'物品亮相处', quest:'委托进展落定后',
+  learning:'研习或写书结果落定后', study:'研读结果落定后', field_use:'用物或施术后',
+  noncombat:'判定结果落定后', transfer:'修为转移结算后', dual:'双修结算后',
+  physique:'体质变化后', medicine:'服药结算后', heart:'切换心法后', cultivation:'打坐结束后',
+  breakthrough:'突破结果揭晓后', battle:'此段交锋结束处'
+}
+function panelPosition(card) {
+  return card?.type==='retraining' ? card.data.标题+'后' : panelPositions[card?.type]??'结果落定处'
+}
+
 export function compileGeminiBrief(handoff, {
   world,
   mem,
@@ -142,6 +153,7 @@ export function compileGeminiBrief(handoff, {
   characterLoresById = {},
   milestonePeopleById = {},
   panelsById = {},
+  timeline, worldRules, factCues = {},
   allowNsfw = false
 }) {
   const securityLog = []
@@ -163,18 +175,19 @@ export function compileGeminiBrief(handoff, {
 
   // 2. 自动构建「MVU 可感知状态底座」（不暴露裸公式与敌方隐匿底牌）
   const p = mvuState.player
-  const baseLines = [
+  const baseLines = timeline?.start ?? [
     `- 时间与地点：${handoff.scene.timeAnchor}（本轮流逝：${handoff.scene.timeAdvance}）｜${world.graph.nodeById.get(handoff.scene.nodeId)?.name || handoff.scene.nodeId} · ${handoff.scene.specificPlace}`,
     `- 主角可感知状态：${p.姓名}（${p.境界}），当前着装：${p.着装}；配装武器：${p.武器外观}；气色状态：${p.气色}；灵石余量：${p.灵石量级}。`
   ]
 
   // 3. 按 refs.locations 展开地点公开资料（绝不带 gm.secrets）
   const locPublicLines = []
-  for (const locId of handoff.refs?.locations || []) {
-    const node = world.lore.pack.nodes[locId]
-    if (!node) { securityLog.push(`忽略未知地点ID: ${locId}`); continue }
-    locPublicLines.push(`- ${node.name}（公开表象）：${node.public?.overview || ''}`)
-    const lm = (node.public?.landmarks || []).find(l => l.name === handoff.scene.specificPlace || (handoff.scene.specificPlace || '').includes(l.name))
+  for (const locId of new Set(handoff.refs?.locations)) {
+    if (timeline?.visited.has(locId)) continue
+    const {node} = world.tools.getLocation({nodeId:locId,mode:'writer'})
+    if (!node) { securityLog.push(`忽略未知或未发现的地点ID: ${locId}`); continue }
+    locPublicLines.push(`- ${node.name}：${node.overview || node.brief || ''}`)
+    const lm = (node.landmarks || []).find(l => l.name === handoff.scene.specificPlace || (handoff.scene.specificPlace || '').includes(l.name))
     if (lm) locPublicLines.push(`- 当前地标【${lm.name}】：${lm.desc}`)
   }
 
@@ -206,7 +219,9 @@ export function compileGeminiBrief(handoff, {
     const canNsfw = Boolean(allowNsfw && handoff.scene?.nsfwActive && cLore.layers?.nsfw?.gate?.nsfwOnly === true)
     if (canNsfw) allowed.add('nsfw')
 
-    const header = `- ${cLore.name}（${cMvu.可见境界} · ${cLore.layers.public.identity}｜与主角关系：${cMvu.关系}｜实时着装：${cMvu.着装}｜气色：${cMvu.气色}）`
+    const intro = [cMvu.可见境界,cLore.layers.public.identity,cMvu.关系 && '与主角关系：'+cMvu.关系,
+      cMvu.着装 && '实时着装：'+cMvu.着装,cMvu.气色].filter(Boolean)
+    const header = '- '+cLore.name+'（'+intro.join('｜')+'）'
     const sub = []
     for (const f of ref.fields || []) {
       if (!allowed.has(f)) {
@@ -233,9 +248,8 @@ export function compileGeminiBrief(handoff, {
         sub.push(`  · 言行习惯：${cLore.layers.public.manner}`)
         const v = cLore.layers.public.voice
         if (v) {
-          const samples = Array.isArray(v.samples) && v.samples.length ? `｜原声例句：${v.samples.map(s => `「${s}」`).join(' / ')}` : ''
-          const avoid = v.avoid ? `｜避忌：${v.avoid}` : ''
-          sub.push(`  · 声口定调：${v.style || ''}${samples}${avoid}`)
+          const samples = Array.isArray(v.samples) && v.samples.length ? `｜原声例句：「${v.samples[0]}」` : ''
+          sub.push(`  · 声口定调：${v.style || ''}${samples}`)
         }
       }
       if (f === 'deep' && cLore.layers.deep) {
@@ -314,7 +328,7 @@ export function compileGeminiBrief(handoff, {
       continue
     }
     if (!mvuByOwner.has(owner)) mvuByOwner.set(owner, [])
-    mvuByOwner.get(owner).push(`  · 【${item.名称}】（${item.类别}·${item.品阶}）：${item.外观与表现}`)
+    mvuByOwner.get(owner).push(`  · 【${item.名称}】（${[item.类别,item.品阶].filter(Boolean).join('·')}）：${item.外观与表现}`)
   }
   const mvuRefLines = []
   for (const [owner, lines] of mvuByOwner.entries()) {
@@ -345,24 +359,29 @@ export function compileGeminiBrief(handoff, {
     memLines.push(`- [${scope}｜${ev.status==='fulfilled'?'已履行':ev.status==='expired'?'已失效':'当时记录'}] ${ev.summary}${quote?'｜当时原话「'+quote+'」':''}`)
   }
 
-  // 7. 组装零 JSON、零内部 ID 的中文【本轮创作简报】
-  const sections = [
-    '【本轮创作简报（文风隔离声明）】',
-    '以下仅为本轮必须遵循的客观事实、场面调度与创作抓手，严禁照搬其中句式、词藻或干瘪节奏；请完全按当前预设文风、叙事视角与人物口吻自然落笔创作。',
-    '',
-    '## 一、实时场景与可感知底座',
-    ...baseLines,
-    ...(locPublicLines.length ? locPublicLines : []),
-    '',
-    '## 二、在场人物（已按实时状态与关系门控裁切）',
-    ...(charLines.length ? charLines : ['- （无在场重要人物）'])
-  ]
-
-  if (mvuRefLines.length) {
-    sections.push('', '## 三、本轮涉及的物品与功法外观（按归属严格区分，严禁张冠李戴）', ...mvuRefLines)
+  // 人物、记忆和场景均为裁切后的资料。细节与格式只在实际使用时出现。
+  const sections = []
+  function block(title, lines) {
+    const items = lines.filter(Boolean)
+    if (items.length) sections.push('【'+title+'】', ...items)
   }
-
-  sections.push('', '## 四、本轮剧情节拍（严格按先后顺序推进）')
+  if (worldRules) block('凡界', [worldRules])
+  sections.push('沿用当前预设的文风和视角。人物依亲历、听闻与推断行动。按事件顺序写到停笔处。')
+  block(timeline?'起点':'场景', baseLines)
+  block('相关地点',locPublicLines)
+  block('出场人物',charLines)
+  block('物品与功法',mvuRefLines)
+  const common=[]
+  for (const id of present) {
+    const person=milestonePeopleById[id]
+    const rows=milestonesFor(mem,id,person?.grade)
+    if (rows.length) common.push('主角与'+person.name+'的共同经历（仅双方可用）',...rows.map(m=>'- '+milestoneText(mem,m)))
+  }
+  block('往事，按需取用', [...common,...memLines])
+  const wf=handoff.writingFuel || {}
+  block('本轮依据', [...(timeline?timeline.given:handoff.factsLocked??[]),...(handoff.visibilityGuards??[]),...(wf.doNotInvent??[])])
+  block('可用细节', [...(wf.sensory??[]),...(wf.subtextCues??[]),wf.pacing])
+  sections.push('【本轮经过】')
   // 对同编号 panelId 去重：只保留最后一个引用该 panelId 的拍，防 Gemini 在正文里重复输出两次 <panel id="1"/>
   const beatsList = handoff.beats || []
   const lastBeatIndexByPanel = new Map()
@@ -378,76 +397,25 @@ export function compileGeminiBrief(handoff, {
       securityLog.push(`面板占位去重：节拍${b.order}重复标注 panelId=${pid}，已仅保留于最后落定拍`)
     }
     const card = panelsById[pid]
-    const panelNote = emitPanel && card?.type === 'scene'
-      ? ` 【在此拍新场景开始前单独一行插入 <panel id="${pid}"/>，只插一次】`
-      : emitPanel && card?.type === 'items'
-      ? ` 【在此拍物品亮相处单独一行插入 <panel id="${pid}"/>，只插一次。依照已公开的物品与报价叙述，不自行补写成交。】`
-      : emitPanel && card?.type === 'quest'
-      ? ` 【在委托进展落定处单独一行插入 <panel id="${pid}"/>，只插一次。待结算时不写成已领奖，交付时按约定写，不追加收益】`
-      : emitPanel && card?.type === 'learning'
-      ? ` 【本拍研习或写书结果落定后单独一行插入 <panel id="${pid}"/>，只插一次。依回执写实际指导者、所得或完成册数，不追加收益或交易】`
-      : emitPanel && card?.type === 'study'
-      ? ` 【本拍研读结果落定后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写所得，现场参悟不获得实物，中断时不授艺，研读分、门槛和熟练度交给面板】`
-      : emitPanel && card?.type === 'field_use'
-      ? ` 【在此拍用物或施术后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写结果，具体消耗和恢复量交给面板】`
-      : emitPanel && card?.type === 'noncombat'
-      ? ` 【在此拍判定结果落定后单独一行插入 <panel id="${pid}"/>，只插一次。依照已定成败描写，具体数值交给面板】`
-      : emitPanel && card?.type === 'retraining'
-      ? ` 【在此拍${card.data.标题}后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写清人物后果，不另行突破或重算寿命】`
-      : emitPanel && card?.type === 'transfer'
-      ? ` 【在此拍修为转移结算后单独一行插入 <panel id="${pid}"/>，只插一次。按回执写清双方后果，具体数值交给面板】`
-      : emitPanel && card?.type === 'dual'
-      ? ` 【在此拍双修结算后单独一行插入 <panel id="${pid}"/>，只插一次。双方修为与中断按回执叙述】`
-      : emitPanel && card?.type === 'medicine'
-      ? ` 【在此拍服药结算后单独一行插入 <panel id="${pid}"/>，只插一次。药力和突破按回执叙述】`
-      : emitPanel && card?.type === 'heart'
-      ? ` 【在此拍切换心法后单独一行插入 <panel id="${pid}"/>，只插一次】`
-      : emitPanel && card?.type === 'cultivation'
-      ? ` 【在此拍打坐结束后单独一行插入 <panel id="${pid}"/>，只插一次】`
-      : emitPanel && card?.type === 'breakthrough'
-      ? ` 【在此拍突破结果揭晓后单独一行插入 <panel id="${pid}"/>，只插一次。成败以回执为准，正文省略强度和难度数值】`
-      : emitPanel
-      ? ` 【请在此拍结果落定处单独一行插入占位符：<panel id="${pid}"/>（全篇仅此一处，切勿重复插入；精确骰值与数值战报由程序在面板内呈现，正文中只用定性文学描写伤势、破甲与消耗，勿照念数字）】`
-      : ''
-    const nf = b.newFacts?.length ? `（自此拍起生效：${b.newFacts.join('；')}）` : ''
-    sections.push(`${b.order}. ${b.summary}${nf}${panelNote}`)
+    const observers = b.observableBy?.map(id=>id==='player'?'主角':present.has(id)?characterLoresById[id].name:null).filter(Boolean)
+    const scope = observers ? '〔'+(observers.length?'仅'+[...new Set(observers)].join('、')+'感知':'仅读者可见')+'〕' : ''
+    const frame = emitPanel && timeline?.byPanel.get(pid)
+    const nf = b.newFacts?.length ? '（此刻起：'+b.newFacts.join('；')+'）' : ''
+    sections.push(b.order+'. '+scope+b.summary+nf)
+    for(const cue of new Set(b.record)) if (Object.hasOwn(factCues,cue)) sections.push(factCues[cue])
+    if(frame) sections.push('  '+frame.at,...frame.details.map(line=>'  '+line))
+    if (emitPanel) sections.push('  '+panelPosition(card)+'，单独一行 <panel id="'+pid+'"/>')
   })
-
-  sections.push('', '## 五、不可违背的硬结果红线', ...(handoff.factsLocked || []).map(x => `- ${x}`))
-
-  const common=[]
-  for (const id of present) {
-    const person=milestonePeopleById[id]
-    const rows=milestonesFor(mem,id,person?.grade)
-    if (!rows.length) continue
-    common.push('主角与'+person.name+'的共同经历（仅双方可用）',...rows.map(m=>'- '+milestoneText(mem,m)))
-  }
-  if (memLines.length || common.length) {
-    sections.push('', '## 六、本轮准许自然带出的相关记忆')
-    if (common.length) sections.push('以下往事仅作创作参考，可用于把握称呼、语气与相处习惯，也可完全不提。不要逐条复述、杜撰旧约或让旁人凭空知情。经历描述当时情形，现状以本轮资料为准。',...common)
-    sections.push(...memLines)
-  }
-
-  sections.push('', '## 七、视角与防全知禁区（严禁越界）', ...(handoff.visibilityGuards || []).map(x => `- ${x}`))
-
-  const wf = handoff.writingFuel || {}
-  sections.push(
-    '',
-    '## 八、多维度创作抓手（供丰满正文，请自然融入勿机械罗列）',
-    `- 环境感官物象：${(wf.sensory || []).join('；')}`,
-    `- 人物微动作与潜台词提示：${(wf.subtextCues || []).join('；')}`,
-    `- 情绪梯度与节奏：${wf.pacing || '自然推进'}`,
-    `- 禁止自创边界：${(wf.doNotInvent || []).join('；')}`
-  )
+  if(timeline) block('段末',timeline.end)
 
   if (handoff.profilesToGenerate?.length && !handoff.gradePlan) {
-    sections.push('', '## 九、首次登场人物档案要求')
+    sections.push('【初见档案】')
     for (const pg of handoff.profilesToGenerate) {
       sections.push(`- 人物 ${pg.id} 首次出场时请就地插入 <character_profile id="${pg.id}"> 补全字段：${pg.fields.join('、')}`)
     }
   }
 
-  sections.push('', '## 停笔位置', `- ${handoff.stopAt}`)
+  sections.push('【停笔】'+handoff.stopAt)
 
   const briefText = sections.join('\n')
   return {

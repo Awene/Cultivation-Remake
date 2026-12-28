@@ -23,7 +23,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <button id="clear" type="button">重置</button><span id="result" role="status"></span>
 </div>
 <div class="layout"><nav aria-label="目录"></nav><article>
-<div id="summary">按编号查阅效果设计与接入进度。点击词条里的 <a class="ref" href="#E12">E12</a> 等编号可跳到对应条目。<br>T01～T40 可展开查看本地原型参数，数值仅供测试。P33 已并入 P32。P40 需传入底价。<a href="效果预算试算.html">试算战斗效果预算 ↗</a></div>
+<div id="summary">按编号查阅效果设计与接入进度。点击词条里的 <a class="ref" href="#E12">E12</a> 等编号可跳到对应条目。<br>T01～T16、T18～T40 可展开查看本地原型参数，数值仅供测试。P33 已并入 P32。P40 需传入底价。<a href="效果预算试算.html">试算战斗效果预算 ↗</a></div>
 <div id="none" hidden>未找到匹配项。试试“灵气”“蓄力”或“格挡”，也可以切回全部进度。</div>
 <section id="section-1" class="t-group"><h2>词条示例</h2>
 <p>先看玩家实际能读到的词条。T 表示模板，P 表示可调参数，E 表示触发时机，A 表示操作。各模板仅在支持的时机和来源中生效。</p>
@@ -189,7 +189,8 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 </tbody>
 </table>
-<h3>护甲、格挡与保命</h3>
+<h3>护甲与格挡</h3>
+<p>替死、免死、锁血与复活均不入效果池。伤害照常经过防御、护盾和减伤。切磋与主动留手按落败处理，傀儡结构耗尽则停机。</p>
 <table class="indexed">
 <thead>
 <tr>
@@ -272,19 +273,6 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
   "效果": {
     "暴击倍率": "-10%"
   }
-}</pre></details></td>
-<td>现有</td>
-</tr>
-<tr id="T17">
-<td>T17</td>
-<td>续命玉 · 每场一次，受到致命气血伤害时保留 1 点气血</td>
-<td>E16 → A13 保命，按场次计数<details><summary>查看参数</summary><pre>{
-  "触发效果": [
-    {
-      "触发": "致命伤害前",
-      "保留气血": 1
-    }
-  ]
 }</pre></details></td>
 <td>现有</td>
 </tr>
@@ -1099,7 +1087,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </table>
 </section>
 <section id="section-3" class=""><h2>触发时机</h2>
-<p><strong>每条触发效果每轮最多发动一次。</strong> 按持有者、来源实例和词条位置分别计次。共享同一功法的两个人、同名的两件装备各有自己的次数。读数、试算和常驻修正不占次数。条件满足即生效。续命玉另受每场一次限制。</p>
+<p><strong>每条触发效果每轮最多发动一次。</strong> 按持有者、来源实例和词条位置分别计次。共享同一功法的两个人、同名的两件装备各有自己的次数。读数、试算和常驻修正不占次数。条件满足即生效。</p>
 <ol>
 <li>选定行动与目标，校验并支付费用。保护先确定实际受击者，再按目标结算命中、格挡、破甲、减免、偏转和实际损失。</li>
 <li>结算命中附效。同一命中附效覆盖本招实际命中且仍在场的目标。武器和功法分别附加灼烧时，T24 只强化第一份附效，范围内各命中者共用该判定。吸血按整招实扣气血总和算一次。</li>
@@ -1207,12 +1195,6 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>E15</td>
 <td>实际伤害结算后</td>
 <td>吸血取整招实扣气血之和。直接受击可反伤，替友方承伤后可得护盾，灵兽造成气血伤害可为主人回灵</td>
-<td>现有</td>
-</tr>
-<tr id="E16">
-<td>E16</td>
-<td>致命气血伤害落账前</td>
-<td>即将实扣的伤害、当前气血、落败或死亡语义。仅死亡风险触发保命</td>
 <td>现有</td>
 </tr>
 <tr id="E17">
@@ -1350,7 +1332,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 </tbody>
 </table>
-<p>编号方便查找。结算时先判 E16 致命伤害，再记录 E15 实际伤害。E08 表示已有命中附效实际生效的位置。E27、E29 等同时列出两个时机，配置时选择其中一个。</p>
+<p>编号方便查找。E15 记录实际伤害。E08 表示已有命中附效实际生效的位置。E27、E29 等同时列出两个时机，配置时选择其中一个。</p>
 </section>
 <section id="section-4" class=""><h2>效果操作</h2>
 <p>模板负责常见搭配。DS 只提交关键词。程序为每条词条选择一个操作，并核定触发时机、条件和强度。表中的括号列出目前已有的特例。</p>
@@ -1434,12 +1416,6 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>A12</td>
 <td>反还部分伤害</td>
 <td>持有者仍在场时，按直接攻击实扣气血反伤。反伤本身不再引起反伤</td>
-<td>现有</td>
-</tr>
-<tr id="A13">
-<td>A13</td>
-<td>拦截致命气血伤害</td>
-<td>每条保命效果每场一次，保留指定气血。留手、切磋落败、寿尽、被俘、傀儡停机另行处理</td>
 <td>现有</td>
 </tr>
 <tr id="A14">
@@ -1809,7 +1785,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 <tr>
 <td>目标余 6 血，偏转后预计扣 50，攻击选择留手</td>
-<td>最终实扣 5，吸血按 5 计算，不触发击杀或濒死保命</td>
+<td>最终实扣 5，吸血按 5 计算，不触发击杀</td>
 </tr>
 <tr>
 <td>主动破甲击碎法袍</td>

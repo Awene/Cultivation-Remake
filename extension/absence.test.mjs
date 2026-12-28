@@ -35,7 +35,7 @@ function action(s,name,args) {
 function plan(s,{ids=[],refs=ids,seconds=0,panels=[]}={}) {
   return action(s,'submit_plan_handoff',{elapsedSeconds:seconds,scene:{presentNpcIds:ids},
     refs:{characters:refs.map(id=>({id,fields:[]}))},
-    beats:(panels.length?panels:['']).map((panelId,i)=>({order:i+1,summary:'谷中一事',panelId}))})
+    stopAt:'等待回应',beats:(panels.length?panels:['']).map((panelId,i)=>({order:i+1,summary:'谷中一事',panelId}))})
 }
 const review=(s,presenceReviews)=>s.execSettlementTool('submit_settlement',{verdict:'OK',presenceReviews})
 function finish(s,prose,reviews=[]) {
@@ -371,9 +371,17 @@ test('离场期间延时发作，跨楼正好走到发作时刻不会提前扣�
 })
 
 test('改选战斗阵容和重放回执，从同一战前记录分别计算参战与离场时间',()=>{
-  const s=session({previousStat:base([])})
-  for (const allyJoin of [false,true,true,false]) {
-    const r=s.execPlannerTool('advance_battle',{rounds:1,battleType:'切磋',allyJoin})
+  let s
+  for (const allyJoin of [true,false]) {
+    s=session({previousStat:base([li])})
+    const participants=[{id:'player',team:1},{id:li,team:2}]
+    if(allyJoin){
+      assert.ok(s.execPlannerTool('prepare_character',{id:han}).accepted)
+      participants.push({id:han,team:1})
+    }
+    assert.ok(s.execPlannerTool('create_battle',{battleType:'切磋',participants}).accepted)
+    const r=s.execPlannerTool('advance_battle',{rounds:1})
+    assert.deepEqual(s.execPlannerTool('advance_battle',{rounds:1}),r)
     assert.equal(r.elapsedSeconds,1)
     const row=record(state(s))
     assert.equal(row.状态,allyJoin ? '重逢' : '离场')
@@ -420,4 +428,18 @@ test('沿用生平、实际技艺和修炼取值，先养伤后赶路，凡人�
   assert.equal(r.累计秒.养伤,3*day)
   p.修炼进度.大境界='凡人'
   assert.equal(dailyPlan(p).万分比.修炼,0)
+})
+
+test('离场研习只读本人效率，累计时间拆分与整段一致，委托工钱不随研习翻倍',()=>{
+  const s=base(),p=person(s)
+  const plain=pass(depart(reload(s)),每年秒数)
+  p.体质={品阶:'灵体',名称:'知微灵体',效果:{研习效率:'+20%'}}
+  const away=depart(s),whole=pass(away,每年秒数)
+  const split=pass(pass(away,123456),每年秒数-123456)
+  const r=record(whole),t=Math.floor(r.累计秒.技艺研习*2/3)
+  const expected=自练后(p.技艺.战斗类.御物,技艺基数(4.2),t/每年秒数*1.2,境界标尺(p.修炼进度).标准年数*专精占比)
+  assert.equal(person(whole).技艺.战斗类.御物,Math.floor(expected))
+  assert.ok(person(whole).技艺.战斗类.御物>person(plain).技艺.战斗类.御物)
+  assert.equal(r.收益.工钱,record(plain).收益.工钱)
+  assert.deepEqual(person(split),person(whole))
 })

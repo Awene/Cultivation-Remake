@@ -219,11 +219,12 @@ export function 登记伙伴(存档,{名称,类别,单位,功法库},{主人,所
   return 副本;
 }
 
-function 查目标(存档,{目标,主人}) {
+function 查目标(存档,{目标,主人},目标类别) {
   const list=[];
   for (const name of 主人 ? [主人] : [undefined,...Object.keys(存档.人物 ?? {})]) {
     if (name && !存档.人物?.[name]?.持有 && !主人) continue;
     for (const 类别 of 类别表) {
+      if (目标类别 && 类别!==目标类别) continue;
       const [容器,k]=存放处(存档,类别,name);
       const 表=容器[k];
       if (表 && Object.hasOwn(表,目标)) list.push({类别,表,人物:存档.人物?.[name],持有者:name});
@@ -234,11 +235,11 @@ function 查目标(存档,{目标,主人}) {
 }
 
 // 在副本完成技能定价和参战校验后一次提交。只替换持有表条目，保留其他单位的引用。
-export function 进化伙伴(请求,{存档,随机:源,自动突破=false}={}) {
+export function 进化伙伴(请求,{存档,随机:源,自动突破=false,目标类别}={}) {
   检查(请求,进化字段);
   if (!存档 || !请求.目标) throw new Error('进化需要存档和目标');
   const {目标,名称=目标,技能改造=[]}=请求;
-  const {类别,表,人物,持有者}=查目标(存档,请求);
+  const {类别,表,人物,持有者}=查目标(存档,请求,自动突破?'灵兽':目标类别);
   const records = 存档.战况;
   if (持有者 ? Object.entries(records?.出战记录 ?? {}).some(([id,r])=>
     r.主人===持有者 && r.类别===类别 && (r.原名 ?? id)===目标)

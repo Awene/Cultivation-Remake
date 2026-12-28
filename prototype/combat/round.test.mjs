@@ -348,18 +348,20 @@ test('失能挣脱成功才执行原额外动作，恐惧和疯狂仍然限制�
   assert.equal(events(run(s, plans, [20, 1, 20]), '逃跑').length, 0);
 });
 
-test('被拘禁记录随人物存档，跨轮停战不释放，解除拘禁后才能重新参战', () => {
+test('拘禁在战中跨轮保存，停战后仅保留俘虏结局，人物可再次参战', () => {
   const { 人物, 功法库, 类型, 参战, 状态库 } = sample();
   const 开战 = { 类型, 参战, 状态库 };
   const a = 结算战斗({ 人物, 功法库 }, { 秦烈: { 主要: { 类型: '俘获', 目标: '沈砚' } } }, { 开战, 骰序: [20, 1] });
+  const during = a.存档.人物.沈砚.资源池.常规状态;
+  assert.deepEqual(during, [{ 名称: '被拘禁', 来源: '秦烈', 效果: {}, 层数: 1 }]);
+  during.push({ 名称: '禁疗', 来源: '秦烈', 效果: {}, 层数: 2 });
   const b = 结算战斗(JSON.parse(JSON.stringify(a.存档)), {}, { 战斗事件: { 类型: '停战', 同意阵营: ['青岚', '赤霄'] } });
   assert.deepEqual(b.结局.俘虏, [{ 名称: '沈砚', 俘获者: '秦烈' }]);
   assert.ok(!('战况' in b.存档));
   const pool = b.存档.人物.沈砚.资源池;
   assert.equal(pool.气血损失, 人物.沈砚.资源池.气血损失);
-  assert.deepEqual(pool.常规状态, [{ 名称: '被拘禁', 来源: '秦烈', 效果: {}, 层数: 1 }]);
-  assert.throws(() => 结算战斗(b.存档, {}, { 开战 }), /被拘禁/);
-  pool.常规状态 = [];
+  assert.deepEqual(pool.常规状态, [during[1]]);
+  assert.equal(b.轮后.沈砚.离场, '被俘获');
   assert.ok(结算战斗(b.存档, {}, { 开战 }).顺序.includes('沈砚'));
 });
 

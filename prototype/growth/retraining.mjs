@@ -7,6 +7,7 @@ import { 境界标尺 } from './cultivation.mjs'
 import { 战外读数 } from './clock.mjs'
 import { 五维 } from './curves.mjs'
 import { 越阶 } from './scales.mjs'
+import { 重算体质 } from '../character/physique.mjs'
 import { 核对化神奖励 } from './trials.mjs'
 
 const 散功='disperse_cultivation',换根='replace_spiritual_root'
@@ -31,8 +32,9 @@ function 人物(save,name) {
   return p
 }
 
-function 取灵根(root) {
-  const n=['','单灵根','双灵根','三灵根','四灵根','五灵根'].indexOf(root?.品阶)
+export const 灵根品阶=['无灵根','单灵根','双灵根','三灵根','四灵根','五灵根']
+export function 取灵根(root) {
+  const n=灵根品阶.indexOf(root?.品阶)
   const xs=root?.五行
   if (n<1 || !Array.isArray(xs) || xs.length!==n || new Set(xs).size!==n || !xs.every(x=>五行表.includes(x)) ||
       (root.变异名!==undefined && (n!==1 || typeof root.变异名!=='string' || !root.变异名.trim())))
@@ -104,13 +106,16 @@ function 处理(input,method,args,试算) {
     donor.灵根={品阶:'无灵根',五行:['无']}
     donor.资源池.气血损失=人物气血上限(donor)
   }
-  let 原,撤回技艺={}
+  let 原,体质变化,撤回技艺={}
   if (凡人) {
-    save=突破结算(save,name,{step:1}).save
+    const out=突破结算(save,name,{step:1})
+    save=out.save
+    体质变化=out.突破.体质变化
   } else {
     原=战外读数(save,name)()
     撤回技艺=撤回突破(p)
     delete p.修炼进度.已洗髓
+    if (p.修炼进度.大境界!=='炼气') 体质变化=重算体质(p.体质,'炼气')
     Object.assign(p.修炼进度,{大境界:'炼气',小境界:'前期',修炼进度:0})
     p.寿元.寿命=Math.min(p.寿元.寿命,p.寿元.年龄+100)
     if (p.境界) p.境界={大境界:'炼气',小境界:'前期'}
@@ -121,7 +126,7 @@ function 处理(input,method,args,试算) {
   const {气血上限,灵气上限}=新
   const 气血=气血上限-after.资源池.气血损失,灵气=灵气上限-after.资源池.灵气损失
   const 重修={方式:换灵根?'换灵根':'散功',人物:name,...(换灵根 && {被摘取者:source,来源死亡:true}),
-    ...前,撤回技艺,停运,卸下,引气入体:凡人,当前境界:境界名称(after.修炼进度),修炼进度:after.修炼进度.修炼进度,
+    ...前,...(体质变化 && {体质变化}),撤回技艺,停运,卸下,引气入体:凡人,当前境界:境界名称(after.修炼进度),修炼进度:after.修炼进度.修炼进度,
     灵根:after.灵根,属性:after.属性,年龄:life.年龄,寿命:life.寿命,余寿:life.寿命-life.年龄,气血,气血上限,灵气,灵气上限}
   return {save,elapsedSeconds:0,重修,变化:{寿命:life.寿命-前.原寿命,待分配:(after.待分配??0)-前.原待分配},
     ...(换灵根 && {reason:source+'被摘取灵根，当场死亡'})}

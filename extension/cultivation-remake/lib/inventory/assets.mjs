@@ -1,5 +1,5 @@
-import { 生成定义, 生成字段, 登记物品, 文字, 选项 } from './generate.mjs';
-import { 工具, 检查, 同行, 操作, 获得 } from './tools.mjs';
+import { 标准, 生成定义, 生成字段, 登记物品, 文字, 选项 } from './generate.mjs';
+import { 工具, 检查, 同行, 操作, 获得, 检查装备转让 } from './tools.mjs';
 import { 装备类型, 物品定义, 读取装备, 读取物品 } from '../combat/items.mjs';
 import { 估值 } from '../economy/value.mjs';
 import { 筑基丹ID } from '../consumables/foundation.mjs';
@@ -22,11 +22,7 @@ export const 资产工具集=[
   工具('collect_loot','玩家发来【搜刮 …】标记且现场允许取走时使用一次。只填 step，程序从本次玩家输入核对战后清单、原主与数量。不可另外生成或转账。',{step},['step']),
 ];
 export const 资产行动=资产工具集.map(t=>t.function.name);
-const 同定义=(a,b)=>{
-  const key=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
-    ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
-  return key(a)===key(b);
-};
+const 同定义=(a,b)=>标准(a)===标准(b);
 const own=(o,k)=>Object.hasOwn(o??{},k)?o[k]:undefined;
 
 // 当前候选楼层只传入最近的展示快照。原快照不扣量，核销记录跟随新楼的 MVU。
@@ -69,10 +65,11 @@ function 展示一项(save,a,scene,ref,panels,在场,临时){
     throw Error('展示须选一组生成参数、货样 ID 或真实 NPC 持有项');
   let x,完整度,物品ID;
   if(npcName){
-    const h=同行(save,npcName,在场).持有;
+    const npc=同行(save,npcName,在场), h=npc.持有;
     if(kind==='装备'){
       const v=own(h.装备,id);
       if(!v||(v.来源??'正式')!=='正式') throw Error('没有该正式装备');
+      if((intent??(quote!=null?'购买':'询问'))!=='询问') 检查装备转让(npc,id,v);
       x=物品定义(save.物品库,v.物品ID);
       完整度=读取装备(v,save.物品库).完整度;
     }else{

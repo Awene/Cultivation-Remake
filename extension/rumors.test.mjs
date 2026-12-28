@@ -19,12 +19,12 @@ function pass(x,days){
   advanceRumors(y,x.时间,world)
   return y
 }
-function plan(s,days=0) {
+function plan(s,days=0,rumors=[]) {
   if(days){
     const result=s.execPlannerTool('advance_scene',{mode:'wait',step:1,duration:{unit:'日',value:days}})
     assert.ok(result.accepted,result.error)
   }
-  const r=s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{},beats:[{order:1,summary:'山中',panelId:days?'1':''}]})
+  const r=s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{},refs:{rumors},stopAt:'等待回应',beats:[{order:1,summary:'山中',panelId:days?'1':''}]})
   assert.ok(r.accepted,r.error)
   return s
 }
@@ -67,7 +67,7 @@ test('时间到了才有新消息。忽略不会接委托、发奖励或让主�
   assert.doesNotMatch(el.innerHTML,/<img/)
 })
 
-test('只有主线原句可以核验听闻，听闻后不复读，玩家提到标题仍可追查、结案',()=>{
+test('只有主线原句可以核验听闻，听闻后不复读，规划可按编号追查代词所指并结案',()=>{
   const s=plan(session(),30),[news]=localNews(state(s),world)
   const quote='你听见脚夫们在谈论「'+news.title+'」'
   const story=spent+quote+'，谁也说不清真伪。'
@@ -83,11 +83,13 @@ test('只有主线原句可以核验听闻，听闻后不复读，玩家提到�
   assert.equal(x.panels.rumor,undefined)
   assert.equal(x.finalSave.传闻.条目.find(r=>r.id===news.id).heardByPlayer,true)
   const quiet=session({previousStat:x.finalSave})
-  assert.ok(!quiet.buildPlanningUserMessage().includes(news.text))
+  assert.ok(quiet.buildPlanningUserMessage().includes(news.id))
   assert.ok(!plan(quiet).getGeminiBriefText().includes(news.text))
-  const t=session({previousStat:x.finalSave,playerInput:'查查'+news.title+'的来历'})
+  const deny=session({previousStat:x.finalSave,playerInput:'暂时不去追查'+news.title})
+  assert.ok(!plan(deny).getGeminiBriefText().includes(news.text))
+  const t=session({previousStat:x.finalSave,playerInput:'查查上次说的那件事'})
   assert.ok(t.buildPlanningUserMessage().includes(news.text))
-  assert.ok(plan(t).getGeminiBriefText().includes(news.text))
+  assert.ok(plan(t,0,[news.id]).getGeminiBriefText().includes(news.text))
   const done='你向当事人核实了「'+news.title+'」的原委'
   const y=commit(t,done+'。',{rumorReviews:[{...heard,status:'解决',quote:done}]})
   assert.equal(y.finalSave.传闻.条目.find(r=>r.id===news.id).status,'已解决')

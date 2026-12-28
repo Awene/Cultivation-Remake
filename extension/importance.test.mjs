@@ -21,7 +21,7 @@ function prep(s,id) {
 }
 function plan(s,ids=[],promotions=[],presentNpcIds=ids) {
   return s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds},
-    refs:{characters:ids.map(id=>({id,fields:[]}))},beats:[{order:1,summary:'药铺内交谈。'}],promotions})
+    refs:{characters:ids.map(id=>({id,fields:[]}))},stopAt:'等待回应',beats:[{order:1,summary:'药铺内交谈。'}],promotions})
 }
 function verify(s,extra={}) {
   return s.execSettlementTool('submit_settlement',{verdict:'OK',...extra})
@@ -315,12 +315,12 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
     characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
     extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{雪谷:true}}},
     ConnectionManagerRequestService:{async sendRequest(_,messages) {
-      const planning=calls.length===0
-      const name=planning?'submit_plan_handoff':'submit_settlement'
+      const choosing=calls.length===0,planning=calls.length===1
+      const name=choosing?'load_tool_groups':planning?'submit_plan_handoff':'submit_settlement'
       calls.push(name)
-      if (!planning) assert.match(messages[1].content,/一生行医/)
-      const args=planning?{elapsedSeconds:0,scene:{presentNpcIds:[id]},refs:{characters:[{id,fields:[]}]},
-        beats:[{order:1,summary:'拜师礼成'}],promotions:[grade(id)]}:
+      if (!choosing && !planning) assert.match(messages[1].content,/一生行医/)
+      const args=choosing?{groups:[]}:planning?{elapsedSeconds:0,scene:{presentNpcIds:[id]},refs:{characters:[{id,fields:[]}]},
+        stopAt:'等待回应',beats:[{order:1,summary:'拜师礼成'}],promotions:[grade(id)]}:
         {verdict:'OK',promotionReviews:[{id,quote}],npcUpdates:[{name:'林小满',fields:{关系:'正式师徒'}}],
           memoryOps:{addEvents:[{type:'关系转折',participants:['player',id],knownBy:['player',id],keywords:['拜师'],summary:quote}]}}
       return {choices:[{finish_reason:'tool_calls',message:{role:'assistant',content:null,
@@ -350,7 +350,7 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
   const out=await controller.retrySettlementOnly()
   assert.equal(out.ok,true,JSON.stringify(out))
   assert.equal(out.alreadyCommitted,true)
-  assert.deepEqual(calls,['submit_plan_handoff','Gemini','submit_settlement','submit_settlement'])
+  assert.deepEqual(calls,['load_tool_groups','submit_plan_handoff','Gemini','submit_settlement'])
   assert.equal(chat.length,3)
   assert.doesNotMatch(chat[2].mes,/character_profile|一生行医/)
   const v=chat[2].variables[0]

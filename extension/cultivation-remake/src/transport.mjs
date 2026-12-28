@@ -203,6 +203,7 @@ export async function sendToolTurn({
     if (timedOut || timerController.signal.aborted) {
       throw new TransportError('TIMEOUT', `单次模型请求超时（>${timeoutMs}ms）`, { cause: err })
     }
+    if (isAbortFailure(err,signal)) throw new TransportError('ABORTED','宿主已取消规划或结算请求',{cause:err})
     throw new TransportError('HTTP_OR_PROVIDER_ERROR', `模型请求失败：${err?.message || String(err)}`, { cause: err })
   } finally {
     clearTimeout(timer)
@@ -210,6 +211,7 @@ export async function sendToolTurn({
 
   // 返回后再次复核是否已取消或配置已变
   if (signal?.aborted) throw new TransportError('ABORTED', '请求返回时本轮已取消，丢弃回包')
+  if (timedOut || Date.now()-t0>timeoutMs) throw new TransportError('TIMEOUT', '宿主请求超时，已丢弃迟到的回包')
   if (typeof getLiveProfile === 'function') {
     const live = getLiveProfile(route.profileId)
     const liveRoute = validateProfileRoute(live, { allowUnverifiedSource: !route.verified })

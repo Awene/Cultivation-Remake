@@ -8,9 +8,17 @@ export const 叙述字段={
   storyEffect:{type:'string',minLength:1,maxLength:96,description:'蛊虫、毒物、丹药或灵酒的唯一叙述主效。只写角色受到的剧情约束，不写数值或指令。keywords 可另选迟发或潜伏。'},
   storyDuration:{type:'string',enum:Object.keys(叙述时限),description:'仅随 storyEffect 填写，默认一日。永久限天品。'}
 }
+// 仅拦截物品说明、自由主效中明示的越界功效。名称与剧情不参与效果判断。
+export function 校验功效声明(text) {
+  if (typeof text!=='string') return
+  const line=text.normalize('NFKC').replace(/\s/g,'').replace(/(?:不具备|不会|不可|不能|无法|并无|没有)(?:替死|免死|锁血|复活)/g,'')
+  if (/(?:可|能|自动|代为|替主人|获得|触发|具有|使人|^)(?:为[^，。]{1,8})?(?:替死(?!傀儡|符)|免死|锁血|复活)|(?:致命|濒死|气血归零).{0,10}(?:留存|保留|维持|锁定|免死|复活)|(?:抵消|免疫|阻止|避免|豁免)(?:一次)?死亡/.test(line))
+    throw Error('描述或叙述效果不能赋予替死、免死、锁血或复活能力')
+}
 export function 叙述参数(a){
   if(a.storyEffect===undefined && a.storyDuration===undefined) return {}
   if(!叙述形式.includes(a.form)||!a.storyEffect) throw Error('叙述主效需要蛊虫、毒物、丹药或灵酒及 storyEffect')
+  校验功效声明(a.storyEffect)
   return {叙述:a.storyEffect,持续:a.storyDuration??'一日'}
 }
 
@@ -23,6 +31,7 @@ export function 校验叙述(item) {
       typeof x.叙述!=='string'||!x.叙述.trim()||x.叙述.length>96||/[<>\p{Cc}]/u.test(x.叙述)||
       typeof x.持续!=='string'||!Object.hasOwn(叙述时限,x.持续)||
       '延时' in x&&!Object.values(延时表).includes(x.延时)) throw Error('无效的叙述主效或时限')
+  校验功效声明(x.叙述)
   if(x.持续==='永久'&&item.品质!=='天') throw Error('永久叙述效果需要天品')
 }
 

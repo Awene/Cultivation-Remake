@@ -55,7 +55,7 @@ test('被夺灵致死后锁定结果，DS 交接、Gemini 收尾、结算恢复�
   plan(s)
   const brief=s.getGeminiBriefText()
   assert.match(brief,/沈青舟被夺灵抽尽修为，当场死亡/)
-  assert.match(brief,/不得安排援军救回/)
+  assert.match(brief,/本世终结。写清死因/)
   assert.doesNotMatch(brief,/携仙丹救走主角|山下的援兵赶到|<panel id="reincarnation"/)
   const prose='沈青舟被抽尽修为，气息断绝。<panel id="1"/>'
   const restored=session({restoredDraft:reload(s.exportRecoveryDraft({rawProse:prose}))})
@@ -102,15 +102,19 @@ test('战斗以实际离场为准，切磋剩 1 气血不会因四舍五入触�
   const save=setup(),p=save.人物.沈青舟
   p.资源池.气血损失=战外读数(save,'沈青舟')().气血上限-1
   p.资源池.常规状态=[{名称:'中毒',层数:1000000}]
-  const fight=(s,battleType)=>s.execPlannerTool('advance_battle',{rounds:1,battleType,allyJoin:false})
+  const open=(s,battleType)=>s.execPlannerTool('create_battle',{battleType,participants:[{id:'player',team:1},{id:'npc_enemy_li',team:2}]})
+  const fight=(s,battleType)=>{
+    assert.ok(open(s,battleType).accepted)
+    return s.execPlannerTool('advance_battle',{rounds:1})
+  }
   const t=session({previousStat:save}),r=fight(t,'切磋')
   assert.equal(r.postStatus.沈青舟.curHp,1)
   assert.equal(r.postStatus.沈青舟.mood,'重创垂危')
   assert.equal(ending(t),undefined)
   const s=session({previousStat:save}),death=fight(s,'死斗')
   assert.equal(death.玩家死亡.死因,'战死')
-  assert.deepEqual(fight(s,'死斗'),death)
-  assert.equal(fight(s,'切磋').accepted,false)
+  assert.deepEqual(s.execPlannerTool('advance_battle',{rounds:1}),death)
+  assert.equal(open(s,'切磋').accepted,false)
   plan(s)
   const html=render(commit(s,'他倒地身亡。<panel id="1"/>'),'他倒地身亡。<panel id="1"/>')
   assert.match(html,/remake-battle-panel[\s\S]+remake-reincarnation[\s\S]+战死/)
@@ -149,7 +153,7 @@ test('当前候选死亡后扩展在调用模型前停止，其他候选仍可�
   save.人物.沈青舟.寿元.寿命=0
   const msg={swipe_id:0,variables:[save,setup()].map(stat_data=>({stat_data,remake_meta:{commitVersion:'v'}}))}
   const st={chat:[msg],eventSource:{on(){}},event_types:{}}
-  const ctx={characterId:0,characters:[{name:'测试',data:{extensions:{cultivation_remake_bound:true}}}]}
+  const ctx={getCurrentChatId:()=>'test',characterId:0,characters:[{name:'测试',data:{extensions:{cultivation_remake_bound:true}}}]}
   const old=globalThis.SillyTavern
   try{
     globalThis.SillyTavern={getContext:()=>ctx}

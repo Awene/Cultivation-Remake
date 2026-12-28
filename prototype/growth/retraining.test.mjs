@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { 时空面板 } from './scene.mjs'
 import { 重修结算, 重修预览 } from './retraining.mjs'
 import { 突破结算 } from './breakthrough.mjs'
 import { 分配结算 } from './attributes.mjs'
@@ -183,4 +184,55 @@ test('战中、同名、死人、来源灵根无效、接收者缺失先天值�
     assert.throws(()=>换根(old))
     assert.deepEqual(old,before)
   }
+})
+
+test('散功、换根与再突破只按当前大境界重算原词条，反复升降不叠预算',()=>{
+  const s=样例(), p=s.人物.甲
+  p.体质=生成人物根基({L:4,体质:{品阶:'仙体',名称:'并蒂仙体',关键词:['双修分配比例','双修速度','增伤']},元阴:false,元阳:null}).体质
+  const before=structuredClone(s)
+  const 炼气={双修分配比例:'+6.52%',双修速度:'+5.05%',伤害:'+4.95%'}
+  assert.deepEqual(p.体质.效果,{双修分配比例:'+8.15%',双修速度:'+6.37%',伤害:'+6.28%'})
+  for(const op of [散功,换根]){
+    const out=op(s)
+    assert.deepEqual(out.save.人物.甲.体质,{...p.体质,效果:炼气})
+    assert.deepEqual(out.重修.体质变化.伤害,['+6.28%','+4.95%'])
+    assert.match(时空面板(out.save,'1',out).data.变化.join(''),/伤害 \+6\.28% → \+4\.95%/)
+  }
+  assert.deepEqual(s,before)
+  let next=散功(s).save
+  next.物品库.g={名称:'筑基丹',效果:{突破门槛:'筑基'},类型:'消耗品',形式:'丹药',大境界:'筑基',品质:'黄',描述:'试用'}
+  next.人物.甲.持有.物品.g=2
+  for(let round=0;round<2;round++){
+    for(let phase=0;phase<3;phase++){
+      const a=next.人物.甲
+      assert.deepEqual(a.体质.效果,炼气)
+      a.修炼进度.修炼进度=100
+      const out=突破结算(next,'甲',{step:1,...(phase===2?{gatePillId:'g'}:{})})
+      assert.ok(out.突破.成功)
+      if(phase!==2) assert.equal(out.突破.体质变化,undefined)
+      else {
+        assert.deepEqual(out.突破.体质变化.伤害,['+4.95%','+5.4%'])
+        assert.match(时空面板(out.save,'2',out).data.变化.join(''),/伤害 \+4\.95% → \+5\.4%/)
+      }
+      assert.deepEqual(a.体质.效果,炼气)
+      next=out.save
+    }
+    assert.deepEqual(next.人物.甲.体质,{...p.体质,效果:{双修分配比例:'+7.08%',双修速度:'+5.5%',伤害:'+5.4%'}})
+    next=散功(next).save
+  }
+  assert.deepEqual(next.人物.甲.体质.效果,炼气)
+})
+
+test('凡人引气只更新实际数值词条，凡界强冲失败保留原体质',()=>{
+  const s=样例(),p=s.人物.甲
+  p.体质={品阶:'道体',名称:'月隐道体',效果:{伤害:'+4.49%'},叙述效果:'听见草木低语',元阳:false}
+  p.修炼进度={大境界:'凡人',小境界:'凡人',修炼进度:0,丹毒:0,天谴:0}
+  const after=突破结算(s,'甲',{step:1})
+  assert.deepEqual(after.save.人物.甲.体质,{...p.体质,效果:{伤害:'+4.95%'}})
+  p.修炼进度={大境界:'化神',小境界:'后期',修炼进度:100,丹毒:0,天谴:0}
+  p.体质.效果.伤害='+6.71%'
+  const fail=突破结算(s,'甲',{step:1})
+  assert.equal(fail.突破.成功,false)
+  assert.equal(fail.突破.体质变化,undefined)
+  assert.deepEqual(fail.save.人物.甲.体质,p.体质)
 })

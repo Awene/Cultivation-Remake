@@ -42,7 +42,7 @@ export const 轮次种子 = (轮次, 初值 = 1) => (初值 + Math.imul(轮次, 
 // 一次调用只消费一份指令。输入不变，调用方可丢弃本轮或用同一输入重放。
 export function resolveRound(战况, 指令, {
   种子 = 轮次种子(战况.已过轮数 ?? 0), 骰序 = [], 战斗事件, 玩家名, 玩家声明以伤换伤, 保留名, 自动战斗 = false,
-  物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false, 常驻参战者, 记录实践,
+  物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false, 常驻参战者, 记录实践, 轮末寿尽,
 } = {}) {
   if (!['仅NPC','全部','关闭'].includes(自动用物)) throw new Error('自动用物应为仅NPC、全部或关闭');
   if (![false, true, '改令'].includes(自动战斗)) throw new Error('自动战斗应为布尔值或改令');
@@ -234,7 +234,7 @@ export function resolveRound(战况, 指令, {
       const v = stats(n);
       ctx.自身读数 = v;
       if (ctx.目标 && 参战[ctx.目标]) ctx.目标读数 = stats(ctx.目标);
-      return 来源列表(v, 人物[n], 参战[n], learned.get(n), {...ctx, 运转阵法:fields.running(n)}, event);
+      return 来源列表(v, 人物[n], learned.get(n), {...ctx, 运转阵法:fields.running(n)}, event);
     },
     选择目标: (n, target) => present(target) && !allies(n, target) ? target
       : names.find(id => present(id) && !allies(n, id)),
@@ -476,17 +476,6 @@ export function resolveRound(战况, 指令, {
     const { 气血 } = stats(n);
     if (damage > 0) 受创.add(n);
     const stop = spare || next.类型 === '切磋';
-    if (!stop && damage >= 气血 && 人物[n].类别 !== '傀儡') {
-      const ctx = { 目标: n };
-      for (const item of triggers.候选(n, '致命伤害前', ctx)) {
-        if (参战[n].已用保命?.includes(item.key) || !triggers.提交(n, item, ctx)) continue;
-        (参战[n].已用保命 ??= []).push(item.key);
-        const loss = Math.max(0, 气血 - item.e.保留气血);
-        人物[n].资源池.气血损失 += loss;
-        log('保命', n + ' 保留气血 ' + (气血 - loss), { 目标: n, 保留气血: 气血 - loss });
-        return loss;
-      }
-    }
     const loss = Math.min(气血 - (stop ? 1 : 0), damage);
     人物[n].资源池.气血损失 += loss;
     if (damage >= 气血) leave(n, stop ? '落败' : 人物[n].类别 === '傀儡' ? '损坏' : '死亡');
@@ -1737,6 +1726,8 @@ export function resolveRound(战况, 指令, {
     actor = n;
     if (ticking(n)) settleStatus(n, endedDuringTurns);
     if (ticking(n)) 推进潜伏(人物[n].资源池,1);
+    // 正式时钟在提交试算轮后加龄。这里先判自然寿限，供托管危险预停及战斗离场使用。
+    if (ticking(n) && 轮末寿尽?.(人物[n].寿元, next.出战记录?.[参战[n].集群 ?? n])) leave(n,'寿尽');
     if (present(n) && !endedDuringTurns) triggers.emit(n, '轮末');
   }
 
@@ -1821,7 +1812,6 @@ export function resolveRound(战况, 指令, {
         }
       }
       人物[n].资源池.战斗状态 = [];
-      delete 参战[n].已用保命;
       delete 参战[n].上次出招;
       delete 参战[n].已见释放层数;
       delete 参战[n].已用辅助;

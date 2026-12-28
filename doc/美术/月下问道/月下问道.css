@@ -1,0 +1,174 @@
+:root{
+ --paper:#f9fafc;--ink:#242d40;--soft:#57647a;--red:#ad3131;--mark:#b34436;--etch:#9d8056;--pale:#c2c8d2;--thin:#dce0e6;--light:#ffffff;--wash:#c7d1e0;
+ --kai:"STKaiti","Kaiti SC","KaiTi","FangSong",serif;--song:"STZhongsong","Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;--flow:"STXingkai","华文行楷",var(--kai);
+ color-scheme:light
+}
+:root[data-theme=dark]{--paper:#1d2535;--ink:#f0ede8;--soft:#b5c0d4;--red:#ff9f8c;--mark:#f6aa90;--etch:#dbc093;--pale:#778298;--thin:#445064;--light:#252f44;--wash:#566580;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--song)}
+.moon,.moon *{box-sizing:border-box}
+.moon{width:100%;margin:auto;min-height:clamp(745px,100svh,936px);position:relative;isolation:isolate;display:grid;grid-template-columns:46.8% 53.2%;overflow:hidden}
+.moon h1,.moon h2,.moon p{margin:0}
+.moon button,.moon input{font:inherit;line-height:1.35;padding:0;color:inherit;border:0;background:transparent;appearance:none;border-radius:0}
+.moon button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:color .18s,background .18s}
+.moon button:focus-visible,.moon input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.moon button:hover,.moon button[aria-pressed=true]{color:var(--red)}
+.moon svg{display:block;pointer-events:none}
+.moon .ic{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.moon .wash{
+  position:absolute;inset:0;z-index:-3;pointer-events:none;
+  background:url("../雪谷三式/画稿/玉阙.png") 62% 50% / cover no-repeat;
+  opacity:.35;
+  mask-image:linear-gradient(178deg,#000e 1%,#0009 27%,#0005 54%,#0009 79%,#000);
+}
+[data-theme=dark] .moon .wash{opacity:.19;filter:saturate(1.12) contrast(1.06)}
+.moon .settings{text-shadow:0 0 6px var(--paper),0 0 12px var(--paper)}
+.moon button{text-shadow:inherit}
+.moon .next,.moon .tools button span{text-shadow:none}
+.moon .bar,.moon .label,.moon .budget{color:color-mix(in srgb,var(--soft) 65%,var(--ink))}
+@media(max-width:760px){
+  .moon .wash{top:clamp(291px,83vw,435px);background-position:74% center;mask-image:linear-gradient(transparent,#0009 16%,#0006 58%,#0009 83%,#000e)}
+}
+.moon .imagezone{position:relative;isolation:isolate}
+.moon .art{position:absolute;inset:0 -22% 0 0;pointer-events:none;z-index:-2;mask-image:linear-gradient(90deg,black 0% 51%,#000e 61%,#0006 73%,#0001 84%,transparent 91%),linear-gradient(0deg,transparent 1%,rgba(0,0,0,.1) 7%,#0009 19%,black 36%);mask-composite:intersect}
+.moon .art img{width:100%;height:100%;object-fit:cover;object-position:67% 0;filter:saturate(.93)}
+[data-theme=dark] .moon .art img{filter:brightness(.76) contrast(1.1) saturate(.91)}
+.moon .brand{position:absolute;left:5.5%;top:22px;font:clamp(24px,2.25vw,34px) var(--flow);letter-spacing:.055em;color:#343440;text-shadow:0 0 20px #ffffff,0 0 8px #ffffff}
+.moon .brandsign{display:inline-block;width:6px;height:15px;background:#b53930;border-radius:2px;transform:translateY(-3px) rotate(5deg);margin-left:4px}
+[data-theme=dark] .moon .brand{color:#fff;text-shadow:0 0 10px #222739}
+.moon .identity{position:absolute;bottom:5%;left:0;right:0;display:grid;justify-items:center;gap:8px}
+.moon .name{position:relative;display:flex;justify-content:center;align-items:center}
+.moon .name input{width:5.5em;max-width:30vw;text-align:center;font:clamp(38px,4.5vw,64px)/1.25 var(--flow);letter-spacing:.04em;padding:.03em .12em;color:var(--ink);text-shadow:0 0 18px var(--paper),0 0 12px var(--paper)}
+.moon .name input:focus{background:color-mix(in srgb,var(--paper) 80%,transparent);outline:none;box-shadow:0 1px var(--red)}
+.moon .name button{position:absolute;left:91%;width:43px;height:43px;color:var(--red)}
+.moon .name button .ic{width:23px;height:23px}
+.moon .name button:hover .ic{transform:rotate(-18deg)}
+.moon .identity>.disc{min-height:34px;color:var(--soft);font-size:15px;letter-spacing:.08em;padding:0 14px;gap:11px}
+.moon .disc .ic{width:15px;height:15px}
+.moon .disc .dash{width:4px;height:4px;border-radius:50%;background:var(--etch)}
+.moon .choices{display:flex;align-items:center;gap:0;position:absolute;left:5.6%;top:44%;flex-direction:column;gap:15px}
+.moon .choices button{position:relative;width:54px;height:54px;isolation:isolate;border-radius:50%;background:var(--paper);box-shadow:0 3px 18px #131a3028}
+.moon .choices img{width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;border-radius:50%;transform:scale(1);filter:saturate(.35)}
+.moon .choices button:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid #ffffffa0}
+.moon .choices button[aria-pressed=true]:before{border-color:var(--mark);box-shadow:0 0 0 1px white,0 0 0 3px #fff8}
+.moon .choices button[aria-pressed=true] img{filter:none}
+.moon .choices button span{position:absolute;bottom:-3px;right:-5px;display:grid;place-items:center;width:22px;height:22px;color:var(--ink);background:var(--paper);font:15px var(--kai);border-radius:50%}
+.moon .choices button[aria-pressed=true] span{background:#b23935;color:white}
+.moon .portrait{display:flex;position:absolute;inset:2px;overflow:hidden;border-radius:50%}
+.moon .choices .portrait img{width:100%;height:100%;object-position:center top;transform:scale(2.35);transform-origin:53% 15%}
+.moon .choices [data-sex=女] .portrait img{transform-origin:55% 22%}
+.moon .settings{position:relative;padding:clamp(18px,2.4vw,35px) clamp(28px,4.6vw,78px) clamp(24px,3vw,46px) 0;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.moon .bar,.moon .title,.moon .label,.moon .nav,.moon .support{display:flex;align-items:center;justify-content:space-between}
+.moon .bar{font-size:14px;color:var(--soft);position:relative}
+.moon .bar button{min-height:34px}
+.moon .tools{display:flex;gap:23px}
+.moon .tools .ic{width:18px;height:18px}
+.moon .sky-sun{display:none}
+[data-theme=dark] .moon .sky-sun{display:block}
+[data-theme=dark] .moon .sky-night{display:none}
+.moon .progress{display:flex;gap:9px;align-items:center}
+.moon .progress b{font:22px Georgia,serif;color:var(--ink)}
+.moon .progress small{font:15px Georgia,serif}
+.moon .phases{display:flex;gap:6px;margin-left:5px;align-items:center;height:18px}
+.moon .phases i{display:block;width:6px;height:6px;border-radius:50%;background:var(--pale)}
+.moon .phases i:nth-child(-n+3){background:var(--ink)}
+.moon .phases i:nth-child(4){background:var(--mark);width:11px;height:11px}
+.moon h1{font:550 clamp(35px,3.7vw,52px)/1.25 var(--kai);letter-spacing:.12em}
+.moon .budget{font-size:14px;color:var(--soft);gap:7px;min-height:42px}
+.moon .budget strong{font:normal clamp(27px,2.6vw,40px) Georgia,serif;color:var(--red);letter-spacing:-.04em;margin-left:4px}
+.moon .budget small{font:16px Georgia,serif}
+.moon .budget .ic{width:14px;height:14px}
+.moon .name button .ic{stroke-width:2.3}
+.moon .label{margin-bottom:12px;font-size:13px;color:var(--soft)}
+.moon .label h2{font-size:clamp(18px,1.78vw,24px);letter-spacing:.17em;line-height:1.5;font-weight:500;color:var(--ink);padding-left:15px;position:relative}
+.moon .label h2:before{position:absolute;content:"";width:4px;top:19%;bottom:19%;left:1px;transform:skewX(-9deg);background:var(--mark);clip-path:polygon(18% 0,84% 7%,98% 80%,24% 100%,0 22%)}
+.moon .races{display:grid;grid-template-columns:repeat(3,1fr);column-gap:10px;row-gap:4px}
+.moon .races button,.moon .phys button{position:relative;justify-content:flex-start;min-height:39px;gap:10px;font-size:clamp(15px,1.43vw,20px);text-align:left;padding-left:15px;letter-spacing:.045em;isolation:isolate}
+.moon .races button:before,.moon .phys button:before{content:"";position:absolute;inset:0 1% 0 0;z-index:-1;opacity:0;background:linear-gradient(90deg,color-mix(in srgb,var(--red) 14%,transparent),color-mix(in srgb,var(--red) 5%,transparent) 70%,transparent);clip-path:polygon(2% 4%,94% 0,83% 14%,100% 23%,95% 60%,98% 87%,75% 83%,88% 98%,0 96%,1% 54%,0 34%)}
+.moon .races button:hover:before,.moon .phys button:hover:before{opacity:.5}
+.moon .races button[aria-pressed=true]:before,.moon .phys button[aria-pressed=true]:before{opacity:1}
+.moon .races .ic{width:24px;height:24px;color:var(--soft);stroke-width:1.2}
+.moon .races button:hover .ic,.moon .races button[aria-pressed=true] .ic{color:currentColor}
+.moon .phys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 3px}
+.moon .phys button{padding-left:10px;font-size:clamp(14px,1.32vw,18px);letter-spacing:0;gap:8px;align-items:baseline;min-height:40px;padding-block:10px}
+.moon .phys button small{font:italic 14px Georgia,serif;color:var(--soft)}
+.moon .phys button[aria-pressed=true] small{color:inherit}
+.moon .phys [aria-pressed=true]:after,.moon .races [aria-pressed=true]:after{position:absolute;content:"";left:0;inset-block:8px;width:2px;background:var(--mark)}
+.moon .nav{margin-top:3px}
+.moon .nav button{font-size:17px;letter-spacing:.14em;min-height:46px}
+.moon .nav .next{color:#fff;isolation:isolate;position:relative;font-size:19px;letter-spacing:.16em;padding:0 30px;min-width:155px;min-height:51px}
+.moon .next svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:#b53531;transition:transform .23s}
+.moon .nav .next:hover svg{transform:scale(1.04)}
+.moon .support{justify-content:flex-end;gap:10px}
+.moon .support .ic{width:16px;height:16px}
+.moon .support b{color:var(--red);font-weight:500}
+.moon .support [data-action=guide]{width:26px;height:28px}
+.moon .stars{position:relative;display:grid;grid-template-columns:repeat(6,1fr);margin-top:2px;padding-block:14px 0}
+.moon .element{position:relative;isolation:isolate;gap:3px;flex-direction:column;height:84px;color:var(--soft);transform:translateY(var(--dy))}
+.moon .orbit{position:absolute;pointer-events:none;left:0;right:0;top:24px;width:100%;height:52px;color:var(--pale)}
+.moon .element .coin{position:relative;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--paper);color:var(--soft);transition:transform .25s}
+.moon .element .coin:before{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid var(--pale)}
+.moon .element .coin .ic{width:30px;height:30px;stroke-width:1.15}
+.moon .element .halo{position:absolute;inset:-7%;width:114%;height:114%;opacity:0}
+.moon .element:hover .coin{transform:translateY(-2px)}
+.moon .element[aria-pressed=true] .coin{color:var(--el);background:var(--paper)}
+.moon .element[aria-pressed=true] .coin:before{border-color:currentColor;opacity:.45}
+.moon .element[aria-pressed=true] .halo{opacity:1}
+.moon .element[aria-pressed=true]{color:var(--el)}
+.moon .element[aria-pressed=true] .coin .ic{fill:color-mix(in srgb,currentColor 10%,transparent)}
+.moon .element>span:last-child{font:18px var(--kai);margin-top:1px}
+.moon .element:nth-of-type(1){--el:#966118;--dy:0px}
+.moon .element:nth-of-type(2){--el:#287566;--dy:-10px}
+.moon .element:nth-of-type(3){--el:#2e689b;--dy:-11px}
+.moon .element:nth-of-type(4){--el:#b93530;--dy:-5px}
+.moon .element:nth-of-type(5){--el:#916447;--dy:0px}
+.moon .element:nth-of-type(6){--el:#74598d;--dy:-9px}
+[data-theme=dark] .moon .element[aria-pressed=true]{color:color-mix(in srgb,var(--el) 46%,white)}
+[data-theme=dark] .moon .element[aria-pressed=true] .coin{color:inherit}
+@media(min-width:1400px){.moon{min-height:clamp(900px,100svh,1120px)}.moon .settings{padding-right:7vw}.moon .art{left:0;right:-16%}.moon .art img{object-position:60% 12%}}
+@media(max-width:1040px){.moon{grid-template-columns:44% 56%}.moon .settings{padding-right:3vw}.moon .phys button{padding-left:6px;gap:5px}.moon .races button{padding-left:10px;gap:8px}.moon .choices{top:52%}.moon .art img{object-position:58% top}.moon .phases{gap:5px}.moon .choices button{width:48px;height:48px}}
+@media(max-width:890px){.moon .phys{grid-template-columns:repeat(3,1fr)}.moon .phys button{font-size:15px}.moon .label{margin-bottom:9px}.moon .settings{gap:14px}.moon .art img{object-position:57% top}.moon .races .ic{width:21px;height:21px}}
+@media(max-width:760px){
+ .moon{display:block;min-height:0}
+ .moon .imagezone{height:clamp(372px,107vw,525px)}
+ .moon .art{inset:0;mask-image:linear-gradient(0deg,transparent 1%,#0002 10%,black 39%)}
+ .moon .art img{object-position:50% 13%}
+ .moon .choices{left:7%;top:40%;gap:16px}
+ .moon .brand{font-size:22px;top:15px;left:5%}
+ .moon .identity{bottom:1%;gap:0}
+ .moon .name input{max-width:none;font-size:40px}
+ .moon .settings{position:static;padding:5px max(5%,18px) 22px;gap:23px}
+ .moon .bar{position:static;order:-1;padding-bottom:0}
+ .moon .tools{position:absolute;right:4%;top:10px;gap:6px}
+ .moon .tools button{background:color-mix(in srgb,var(--paper) 89%,transparent);font-size:13px;gap:5px;padding:2px 10px;border-radius:24px}
+ .moon .tools button{background:color-mix(in srgb,var(--paper) 93%,transparent);color:var(--ink);gap:0;width:38px;height:38px;padding:0;font-size:0}
+ .moon .tools button .ic{width:20px;height:20px}
+ .moon .tools button span{font-size:0}
+ .moon .tools .ic{width:15px;height:15px}
+ .moon .progress{width:100%;justify-content:center;min-height:20px}
+ .moon .progress b,.moon .progress small{font-size:14px}
+ .moon .phases{gap:7px}
+ .moon .phases i{width:5px;height:5px}
+ .moon .phases i:nth-child(4){width:9px;height:9px}
+ .moon .title{margin-top:-12px}
+ .moon h1{font-size:30px;letter-spacing:.06em}
+ .moon .budget{font-size:13px;gap:4px}
+ .moon .budget strong{font-size:24px}
+ .moon .label{font-size:12px;margin-bottom:10px}
+ .moon .label h2{font-size:18px}
+ .moon .races{gap:2px}
+ .moon .races button{padding-left:5px;gap:5px;letter-spacing:0;min-height:42px}
+ .moon .races .ic{width:19px;height:19px}
+ .moon .phys{gap:3px}
+ .moon .phys button{gap:4px;font-size:15px;min-height:43px}
+ .moon .phys button small{font-size:13px}
+ .moon .element .coin{width:45px;height:45px}
+ .moon .element .coin .ic{width:24px;height:24px}
+ .moon .element>span:last-child{font-size:16px}
+ .moon .stars{padding-top:9px}
+ .moon .orbit{top:18px}
+ .moon .support{gap:5px}
+ .moon .nav{margin-top:0}
+}
+@media(max-width:355px){.moon .races button,.moon .phys button{font-size:14px}.moon .races .ic{width:16px}.moon .races button{gap:3px}.moon .phys button{gap:3px;padding-left:4px}.moon .element .coin{width:41px;height:41px}.moon .brand{font-size:20px}.moon .budget .ic{display:none}.moon .tools button{padding-inline:7px}}
+@media(prefers-reduced-motion:reduce){.moon *{transition:none!important}}

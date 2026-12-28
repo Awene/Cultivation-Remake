@@ -9,13 +9,42 @@
 
 import { sendToolTurn, TransportError } from './transport.mjs'
 
+// 入口只核对模型公开参数的形状和取值范围，行动条件和跨字段约束仍由各工具负责。
+export function checkArguments(value,schema,path) {
+  const invalid=()=>{ throw Error(path+' 不符合工具参数声明') }
+  const kind=Array.isArray(value)?'array':value===null?'null':typeof value
+  if (schema.enum && !schema.enum.includes(value)) invalid()
+  if (schema.type==='integer') {
+    if (!Number.isSafeInteger(value)) invalid()
+  } else if (schema.type && ![schema.type].flat().includes(kind)) invalid()
+  if (kind==='object') {
+    if (Object.keys(value).length<schema.minProperties) invalid()
+    for (const key of schema.required??[]) if (!Object.hasOwn(value,key)) throw Error(path+' 缺少 '+key)
+    for (const [key,x] of Object.entries(value)) {
+      if (Object.hasOwn(schema.properties??{},key)) checkArguments(x,schema.properties[key],path+'.'+key)
+      else if (schema.additionalProperties===false) throw Error(path+' 不接受参数 '+key)
+    }
+  } else if (kind==='array') {
+    if (value.length>schema.maxItems) throw Error(path+' 最多允许 '+schema.maxItems+' 项，请择取后重新提交')
+    if (value.length<schema.minItems ||
+        (schema.uniqueItems && new Set(value).size!==value.length)) invalid()
+    if (schema.items) value.forEach((x,i)=>checkArguments(x,schema.items,path+'['+i+']'))
+  } else if (kind==='number') {
+    if (!Number.isFinite(value) || value<schema.minimum || value>schema.maximum || value<=schema.exclusiveMinimum) invalid()
+  } else if (kind==='string') {
+    const size=[...value].length
+    if (size<schema.minLength || size>schema.maxLength) invalid()
+  }
+}
+
 export async function runPlanDToolLoop({
   stage,
   route,
   getLiveProfile,
   systemPrompt,
   userContent,
-  tools,
+  tools: fixedTools,
+  menu = null,
   execTool,
   terminalTool,
   sideEffectTools = [],
@@ -31,11 +60,7 @@ export async function runPlanDToolLoop({
   onEvent = null
 }) {
   const sideSet = new Set(sideEffectTools)
-  const allowedToolNames = new Set((tools || []).map(t => t?.function?.name).filter(Boolean))
-  const messages = [
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: userContent }
-  ]
+  const messages = []
 
   const t0 = Date.now()
   let reqCount = 0
@@ -58,13 +83,22 @@ export async function runPlanDToolLoop({
       const remainingMs = Math.max(5000, totalTimeoutMs - (Date.now() - t0))
       const reqTimeout = Math.min(perRequestTimeoutMs, remainingMs)
 
-      onEvent?.({ type: 'request_start', stage, reqCount })
+      // 发送和执行共用同一轮可见名单。即使本批提出补选，也不能借此执行尚未开放的工具。
+      const view=menu?.current()
+      const tools=view?.tools ?? fixedTools
+      const schemas=new Map((tools??[]).map(t=>[t.function.name,t.function.parameters]))
+      const choosing=!!view?.choosing
+      onEvent?.({ type: 'request_start', stage, reqCount, choosing })
       const turn = await sendToolTurn({
         route,
         getLiveProfile,
-        messages,
+        messages: [
+          { role:'system', content:view?.systemPrompt ?? systemPrompt },
+          { role:'user', content:view?.userContent ?? userContent },
+          ...messages
+        ],
         tools,
-        maxTokens,
+        maxTokens: choosing && disableThinking ? Math.min(maxTokens,384) : maxTokens,
         timeoutMs: reqTimeout,
         signal,
         disableThinking,
@@ -93,8 +127,14 @@ export async function runPlanDToolLoop({
           terminalAttempts,
           usage: usageTotal,
           trace,
-          error: `${stage} 阶段模型未调用终止工具 ${terminalTool} 即结束（finish_reason=${turn.finishReason || 'unknown'}）。`
+          error: choosing?'选组未收到工具调用，本轮尚未执行游戏行动。':`${stage} 阶段模型未调用终止工具 ${terminalTool} 即结束（finish_reason=${turn.finishReason || 'unknown'}）。`
         }
+      }
+
+      if (!['tool_calls','stop'].includes(turn.finishReason)) {
+        trace.push({reqCount,finishReason:turn.finishReason,rejected:'INCOMPLETE_RESPONSE'})
+        return {status:'PAUSED_PROTOCOL_ERROR',stage,elapsedMs:Date.now()-t0,reqCount,terminalAttempts,
+          usage:usageTotal,trace,error:'工具回包未正常结束，已丢弃本批调用（'+turn.finishReason+'）'}
       }
 
       // 校验同批重复 call.id 与“终止工具 + 副作用工具混批”
@@ -127,19 +167,21 @@ export async function runPlanDToolLoop({
         }
       }
 
-      if (hasSideEffect && (hasTerminal || calls.filter(c=>sideSet.has(c.function?.name)).length > 1)) {
-        trace.push({ reqCount, rejected: 'MIXED_TERMINAL_AND_SIDE_EFFECT' })
+      const mixedSelection=menu && calls.length!==1 && calls.some(c=>c.function?.name===menu.name)
+      if (mixedSelection || (hasTerminal && calls.length!==1) || (hasSideEffect && calls.filter(c=>sideSet.has(c.function?.name)).length>1)) {
+        const reason=mixedSelection?'MIXED_GROUP_SELECTION':'MIXED_TERMINAL_AND_SIDE_EFFECT'
+        trace.push({ reqCount, rejected: reason })
         for (const c of calls) {
           messages.push({
             role: 'tool',
             tool_call_id: c.id,
             content: JSON.stringify({
               accepted: false,
-              error: `每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「${terminalTool}」。`
+              error: mixedSelection?'选组必须单独调用。此次整批未执行。':`每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「${terminalTool}」。`
             })
           })
         }
-        onEvent?.({ type: 'batch_rejected', stage, reqCount, reason: 'MIXED_TERMINAL_AND_SIDE_EFFECT' })
+        onEvent?.({ type: 'batch_rejected', stage, reqCount, reason })
         continue
       }
 
@@ -147,19 +189,19 @@ export async function runPlanDToolLoop({
       for (const c of calls) {
         assertAlive()
         const fname = c?.function?.name || ''
-        if (!allowedToolNames.has(fname)) {
+        if (!schemas.has(fname)) {
           trace.push({ reqCount, tool: fname, accepted: false, reason: 'UNKNOWN_TOOL' })
           messages.push({
             role: 'tool',
             tool_call_id: c.id,
-            content: JSON.stringify({ accepted: false, error: `未知工具「${fname}」，仅允许：${[...allowedToolNames].join('、')}` })
+            content: JSON.stringify({ accepted: false, error: menu ? '该工具本次不可用。先单独调用 '+menu.name+' 选择所需组。' : `未知工具「${fname}」，仅允许：${[...schemas.keys()].join('、')}` })
           })
           continue
         }
 
         let parsedArgs
         try {
-          parsedArgs = JSON.parse(c.function.arguments || '{}')
+          parsedArgs = JSON.parse(c.function.arguments)
         } catch (parseErr) {
           trace.push({ reqCount, tool: fname, accepted: false, reason: 'INVALID_JSON' })
           messages.push({
@@ -188,18 +230,32 @@ export async function runPlanDToolLoop({
         }
 
         onEvent?.({ type: 'tool_exec', stage, reqCount, tool: fname })
-        const res = await execTool(fname, parsedArgs, { reqCount, callId: c.id, terminalAttempts })
+        let res
+        try {
+          const schema=schemas.get(fname)
+          checkArguments(parsedArgs,schema??{type:'object'},fname)
+        } catch (error) {
+          res={accepted:false,error:error.message}
+        }
+        res ??= menu && fname===menu.name ? menu.select(parsedArgs)
+          : await execTool(fname, parsedArgs, { reqCount, callId: c.id, terminalAttempts })
         assertAlive()
 
         trace.push({
           reqCount,
           tool: fname,
+          ...(menu && fname===menu.name && res?.accepted && {groups:res.已选}),
           accepted: res?.accepted ?? true,
           action: res?.action,
           verdict: res?.verdict,
           exhausted: res?.exhausted
         })
 
+        // 首次选组没有游戏回执。正式规划从干净的消息历史开始，补选保留此前所有行动回执。
+        if (choosing && fname===menu.name && res?.accepted) {
+          messages.length=0
+          continue
+        }
         if (fname === terminalTool) {
           if (res?.accepted === true) {
             // 收到本地终止工具明确受理：直接跳出循环！零 workspace_finish 额外往返！

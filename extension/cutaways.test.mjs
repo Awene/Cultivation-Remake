@@ -28,7 +28,7 @@ function plan(s,days=0,refs=[]){
     assert.ok(a.accepted,a.error)
   }
   const r=s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:refs},
-    refs:{characters:refs.map(id=>({id,fields:[]}))},beats:[{order:1,summary:'山中',panelId:days?'1':''}]})
+    refs:{characters:refs.map(id=>({id,fields:[]}))},stopAt:'等待回应',beats:[{order:1,summary:'山中',panelId:days?'1':''}]})
   assert.ok(r.accepted,r.error)
   return s
 }
@@ -84,7 +84,7 @@ test('可直写仇敌的意图，只在读者面板出现，不进主线、结�
   assert.ok(offerIds(s).includes(li))
   const brief=s.getGeminiBriefText()
   assert.match(brief,/允许全知叙述/)
-  assert.match(brief,/不得揭开世界书保密剧情/)
+  assert.match(brief,/限本段已开放的经历与内心/)
   const raw=main+'\n'+tag(li,thought)
   assert.ok(!s.buildSettlementUserMessage(raw).includes(thought))
   assert.equal(s.parseStory(raw).cleanProse,main)

@@ -142,7 +142,7 @@ export function mountPlanDUI({ st, controller }) {
       if (bindCb) {
         const key = getCharacterKey(ctx)
         bindCb.disabled = !key
-        bindCb.checked = Boolean(key && cfg.boundCharacters?.[key])
+        bindCb.checked = Boolean(key && isBoundSingleChat(ctx))
       }
       if (thinkCb) {
         thinkCb.checked = cfg.disableThinking !== false
@@ -156,10 +156,12 @@ export function mountPlanDUI({ st, controller }) {
 
     const running = controller.isRunning()
     const hasDraft = controller.hasPendingDraft()
-    actionBar.querySelector('#remake_d_run_btn').disabled = running
+    actionBar.querySelector('#remake_d_run_btn').disabled = running || hasDraft
     actionBar.querySelector('#remake_d_stop_btn').disabled = !running
     actionBar.querySelector('#remake_d_retry_settle_btn').disabled = running || !hasDraft
-    actionBar.querySelector('#remake_d_status_text').textContent = lastStageText
+    actionBar.querySelector('#remake_d_status_text').textContent = !running && hasDraft
+      ? [update?.stageText, controller.pendingNotice()].filter(Boolean).join(' ')
+      : lastStageText
 
     const diags = controller.getDiagnostics()
     actionBar.querySelector('#remake_d_diag_pre').textContent = diags.length
@@ -171,6 +173,7 @@ export function mountPlanDUI({ st, controller }) {
   if (settingsBox) {
     settingsBox.querySelector('#remake_d_profile_sel')?.addEventListener('change', (e) => {
       const ctx = getCtx()
+      controller.cancel()
       controller.cancelChapters()
       ensureExtensionSettings(ctx).profileId = e.target.value
       ctx.saveSettingsDebounced?.()
@@ -184,7 +187,10 @@ export function mountPlanDUI({ st, controller }) {
       const cfg = ensureExtensionSettings(ctx)
       cfg.boundCharacters ??= {}
       cfg.boundCharacters[key] = Boolean(e.target.checked)
-      if (!e.target.checked) controller.cancelChapters()
+      if (!e.target.checked) {
+        controller.cancel()
+        controller.cancelChapters()
+      }
       ctx.saveSettingsDebounced?.()
       refreshUI()
     })
@@ -228,6 +234,9 @@ export function mountPlanDUI({ st, controller }) {
 
   st.eventSource.on(st.event_types.CHAT_CHANGED, () => refreshUI())
   st.eventSource.on(st.event_types.MESSAGE_SWIPED, () => refreshUI())
+  for (const event of [st.event_types.MESSAGE_DELETED, st.event_types.MESSAGE_EDITED]) {
+    if (event) st.eventSource.on(event, () => refreshUI())
+  }
   refreshUI()
   return { refreshUI }
 }

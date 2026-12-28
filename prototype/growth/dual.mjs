@@ -60,6 +60,7 @@ export function 双修结算(input,name,args) {
     if (['傀儡','灵兽'].includes(p.类别)) throw Error('须指定人物')
     return {人物:n,原境界:境界名称(p.修炼进度),修为:0,普通入账:0,额外入账:0,转出:[],自动突破:[],状态结束:[]}
   })
+  const 灵兽=[]
   let save=structuredClone(input),elapsedSeconds=0,reason
   const 分段=[]
   function 检查修满() {
@@ -129,6 +130,7 @@ export function 双修结算(input,name,args) {
     })
     elapsedSeconds+=out.elapsedSeconds
     save=out.save
+    灵兽.push(...out.各人变化[name].灵兽??[])
     for (const x of 双方) x.状态结束.push(...out.各人变化[x.人物].状态结束??[])
     // 同秒死亡优先，另一方也保留此刻进度。正常情况下必须把两人的突破都判完。
     reason=out.reason??检查修满()
@@ -141,6 +143,6 @@ export function 双修结算(input,name,args) {
     x.寿命变化=p.寿元.寿命-old.寿元.寿命
   }
   if (elapsedSeconds>=86400) delete save.天气
-  return {save,elapsedSeconds,reason,变化:{修为:双方[0].修为},修炼进度:双方[0].修炼进度,
+  return {save,elapsedSeconds,reason,变化:{修为:双方[0].修为,...(灵兽.length&&{灵兽})},修炼进度:双方[0].修炼进度,
     双修:{模式:mode,计划秒数:seconds,双方,分段}}
 }

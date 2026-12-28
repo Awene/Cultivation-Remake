@@ -6,7 +6,7 @@
 
 ## 方案 D 调用
 
-规划阶段先用 `inspect_crafting({})` 查真实物品 ID、配方 ID 和伙伴持有名。其余六种调用与转场、修炼共用 step，单独发起，按回执中的 panelId 交接。同一次重试复用原 step 和参数。结算前只改 stagedSave 副本，不二次推进 elapsedSeconds。
+规划阶段先用 `inspect_crafting({})` 查真实物品 ID、配方 ID 和伙伴持有名。下表中的行动与转场、修炼共用 step，单独发起，按回执中的 panelId 交接。同一次重试复用原 step 和参数。结算前只改 stagedSave 副本，不二次推进 elapsedSeconds。
 
 | 函数 | 参数示例 | 作用 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | craft_batch | `{"step":2,"recipeId":"配方/1","quantity":8}` | 仅按已学配方生产，不重新生成效果 |
 | evolve_equipment | `{"step":1,"equipmentId":"旧剑","operations":["升阶","升品","重塑","重铸","改形","修复"],"keywords":["冻结"],"name":"凝霜剑","materialIds":["玄冰晶"]}` | 指定一件正式装备，一次完成所选工序 |
 | generate_recipe | `{"step":1,"form":"丹药","realm":"筑基","quality":"玄","keywords":["回血"]}` | 生成典籍及配方定义。已有用料时用 materialIds 代替 realm、quality |
-| save_recipe | `{"step":2,"bookId":"制造/22"}` | 与 [study_book](../../doc/变量/典籍参悟.md) 共用研读门槛和计时，读完全本才学会，不消耗书本 |
+| [study_book](../../doc/变量/典籍参悟.md) | `{"step":2,"bookId":"制造/22"}` | 研读已持有的配方书，保留书本。全本读完后用回执中的 `研读.配方.配方ID` 复刻。残方仅增加技艺 |
 | generate_production_tool | `{"step":1,"form":"器具","specialty":"炼丹","realm":"筑基","quality":"地","keywords":["增产","熟制"]}` | 生成商品定义。火焰使用 form 火焰 |
 
 普通配方书可在 generate_recipe 传 `"completeness":70` 生成七成残方，只得技艺，不能用于生产。读完全本后可用 scribe_book 按已学 recipeId 默写。固定《筑基丹方》只生成全本。
@@ -28,7 +28,7 @@
 
 自由炼制取第一件素材的境界，成品品质至多与主材相同，表现不足仍可降品。辅材参与五行、生克和材料预算。复刻与改铸也检查主材上限，旧配方越限时拒绝开炉，保留已有物品。
 
-调用 generate_recipe `{"step":1,"form":"丹药","keywords":["筑基丹方"]}` 登记固定条目。定义维护在 [foundation.mjs](../consumables/foundation.mjs)。商品典籍 `典籍/筑基丹方`、知识 `特殊/筑基丹方` 和成品 `特殊/筑基丹` 分开保存。取得典籍后用 save_recipe 学习，再用 craft_batch 按凝基草、寒露珠、金线蕊各一份复刻。不能自由研发或用旧的随机方复刻。旧库存继续按突破门槛校验。百工坊的试用备料仅在预览页生效。
+调用 generate_recipe `{"step":1,"form":"丹药","keywords":["筑基丹方"]}` 登记固定条目。定义维护在 [foundation.mjs](../consumables/foundation.mjs)。商品典籍 `典籍/筑基丹方`、知识 `特殊/筑基丹方` 和成品 `特殊/筑基丹` 分开保存。取得典籍后用 study_book 学习，再用 craft_batch 按凝基草、寒露珠、金线蕊各一份复刻。只允许使用固定配方。百工坊的试用备料仅在预览页生效。
 
 ## 装备改铸
 

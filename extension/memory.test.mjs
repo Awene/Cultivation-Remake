@@ -122,9 +122,9 @@ test('兼容原有候选，履约与过期状态可查，已更正事件不再�
   assert.equal(result.items[0].note,'过期作废')
   assert.match(s.buildPlanningUserMessage(),/已失效.*knownBy:player、npc_fj_04_002/)
   assert.doesNotMatch(s.buildPlanningUserMessage(),/作废的约定/)
-  assert.equal(s.execSettlementTool('search_memory',{query:'作废的约定'}).items.some(e=>e.id==='other'),false)
   prepare(s)
   s.buildSettlementUserMessage(raw)
+  assert.equal(s.execSettlementTool('search_memory',{query:'作废的约定'}).items.some(e=>e.id==='other'),false)
   assert.ok(settle(s,{updateEvents:[{id:'e',addKnownBy:[han],quote:raw}]}).accepted)
   assert.deepEqual(s.getCommitCandidate().memoryDelta.updatedEvents,[])
 })
@@ -133,11 +133,18 @@ function hostFixture(t) {
   const bus=new EventEmitter(), events=new Proxy({},{get:(_,key)=>String(key)})
   const st={chat:[{mes:'初始剧情'}],event_types:events,eventSource:bus,async saveChatConditional(){}}
   const storage=new Map(),store=createLocalRecoveryStore({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})
-  const input={},output={},queue=[],requests=[],briefs=[]
+  const input={},output={},queue=[],requests=[],briefs=[],selections=[]
   const profile={id:'test',api:'custom',mode:'cc',model:'deepseek-flash','api-url':'http://localhost/fixture','secret-id':'fixture'}
   const ctx={characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
     extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{雪谷:true}}},
-    ConnectionManagerRequestService:{async sendRequest(_,messages){
+    ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools}){
+      if (tools.length===1 && tools[0].function.name==='load_tool_groups') {
+        const groups=queue[0]?.[0]==='load_tool_groups'?queue.shift()[1].groups:[]
+        selections.push({messages:structuredClone(messages),groups})
+        return {choices:[{finish_reason:'tool_calls',message:{role:'assistant',content:null,tool_calls:[{
+          id:'choose'+selections.length,type:'function',function:{name:'load_tool_groups',arguments:JSON.stringify({groups})}
+        }]}}]}
+      }
       const [name,args,gate]=queue.shift()
       requests.push([name,structuredClone(messages)])
       if (gate) await gate.promise
@@ -164,8 +171,117 @@ function hostFixture(t) {
     queue.push(['submit_plan_handoff',plan],['submit_settlement',settlement],...after)
     return controller.runFullTurn('我停下来。')
   }
-  return {st,store,storage,controller,requests,briefs,queue,turn}
+  return {ctx,st,store,storage,controller,requests,briefs,queue,turn,selections}
 }
+
+test('结算暂停并重载后拒绝下一轮，保留草稿。仅重试成功后从原进度继续',async t=>{
+  const {st,store,controller,requests,briefs,queue,turn}=hostFixture(t)
+  const time=()=>st.chat.at(-1).variables[0].stat_data.时间
+  assert.ok((await turn('你驻足片刻。',{...planArgs(),elapsedSeconds:301},{verdict:'OK'})).ok)
+  assert.equal(time().秒,6901)
+  const fail=await turn('雪停了。',{...planArgs(),elapsedSeconds:12},{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
+  assert.equal(fail.ok,false)
+  const draft=store.loadDraft('chat')
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  const original=structuredClone(st.chat)
+  assert.ok(controller.hasPendingDraft())
+  await assert.rejects(controller.runFullTurn('继续'),{code:'PENDING_SETTLEMENT'})
+  assert.equal(requests.length,4)
+  assert.equal(briefs.length,2)
+  assert.deepEqual(st.chat,original)
+  assert.deepEqual(store.loadDraft('chat'),draft)
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(time().秒,6913)
+  assert.equal(controller.hasPendingDraft(),false)
+  assert.ok((await turn('你仍在等。',planArgs(),{verdict:'OK'})).ok)
+  assert.equal(time().秒,6913)
+  assert.equal(briefs.length,3)
+})
+
+test('有存档的聊天缺少当前候选结算或缺少 MVU，都不能退回雪谷初始值',async t=>{
+  const {st,controller,turn,requests,storage}=hostFixture(t)
+  await turn('你驻足片刻。',{...planArgs(),elapsedSeconds:301},{verdict:'OK'})
+  const msg=st.chat.at(-1)
+  msg.swipe_id=1
+  await assert.rejects(controller.runFullTurn('继续'),{code:'MISSING_TURN_STATE'})
+  msg.swipe_id=0
+  const stat=msg.variables[0].stat_data
+  delete msg.variables[0].stat_data
+  await assert.rejects(controller.runFullTurn('继续'),{code:'MISSING_TURN_STATE'})
+  msg.variables[0].stat_data=stat
+  await turn('风雪渐止。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
+  storage.clear()
+  await assert.rejects(controller.runFullTurn('继续'),{code:'MISSING_TURN_STATE'})
+  assert.equal(requests.length,4)
+})
+
+test('未结算的候选单独保留草稿，切到已提交候选可继续，切回来仍可重试',async t=>{
+  const {st,store,controller,queue,turn,requests}=hostFixture(t)
+  await turn('你原地等候。',{...planArgs(),elapsedSeconds:301},{verdict:'OK'})
+  const good=st.chat.at(-1)
+  st.chat.length=1
+  await turn('你侧耳倾听。',{...planArgs(),elapsedSeconds:15},{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
+  const msg=st.chat.at(-1), draft=store.loadDraft('chat')
+  const select=i=>{msg.swipe_id=i;msg.mes=msg.swipes[i]}
+  msg.swipes.push(good.mes)
+  msg.variables=[null,good.variables[0]]
+  msg.variables[1].remake_meta.swipe=1
+  select(1)
+  assert.equal(controller.hasPendingDraft(),false)
+  await assert.rejects(controller.retrySettlementOnly(),{code:'NO_PENDING_DRAFT'})
+  assert.equal(requests.length,4)
+  assert.ok((await turn('又过了片刻。',planArgs(),{verdict:'OK'})).ok)
+  assert.equal(st.chat.at(-1).variables[0].stat_data.时间.秒,6901)
+  st.chat.length=3
+  select(0)
+  assert.deepEqual(store.loadDraft('chat'),draft)
+  assert.ok(controller.hasPendingDraft())
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(msg.variables[0].stat_data.时间.秒,6615)
+  assert.equal(msg.variables[1].stat_data.时间.秒,6901)
+})
+
+test('正文第一次保存失败也保有恢复草稿，重试只运行第三步',async t=>{
+  const {st,controller,queue,turn,requests,briefs}=hostFixture(t)
+  st.saveChatConditional=async()=>{throw Error('模拟正文保存断线')}
+  await assert.rejects(turn('风雪渐止。',planArgs(),{verdict:'OK'}),/模拟正文保存断线/)
+  assert.ok(controller.hasPendingDraft())
+  await assert.rejects(controller.runFullTurn('继续'),{code:'PENDING_SETTLEMENT'})
+  st.saveChatConditional=async()=>{}
+  // 首次保存失败时，模拟队列中的结算回复还没用过。
+  assert.equal(queue.length,1)
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(requests.length,2)
+  assert.equal(briefs.length,1)
+})
+
+test('编辑了待结算正文不能沿用旧回执，恢复原文可继续重试',async t=>{
+  const {st,controller,store,requests,turn}=hostFixture(t)
+  await turn('你在风中站定。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
+  const msg=st.chat.at(-1), old=msg.mes
+  msg.mes='改写后的剧情。'
+  assert.equal(controller.hasPendingDraft(),false)
+  await assert.rejects(controller.retrySettlementOnly(),{code:'NO_PENDING_DRAFT'})
+  await assert.rejects(controller.runFullTurn('继续'),{code:'MISSING_TURN_STATE'})
+  assert.equal(requests.length,2)
+  assert.equal(store.loadDraft('chat').cleanProse,old)
+  msg.mes=old
+  assert.equal(controller.hasPendingDraft(),true)
+})
+
+test('浏览器拒写本地存储时提示不要刷新，并保留本页重试能力',async t=>{
+  const {controller,storage,turn,queue,briefs}=hostFixture(t)
+  storage.set=()=>{throw Error('模拟空间不足')}
+  await turn('风雪渐止。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
+  assert.ok(controller.hasPendingDraft())
+  await assert.rejects(controller.runFullTurn('继续'),/请勿刷新/)
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(controller.hasPendingDraft(),false)
+  assert.equal(briefs.length,1)
+})
 
 test('正式宿主跨楼、重载和仅重试结算读取同一批事件，分支变化阻止陈旧草稿提交',async t=>{
   const {st,store,storage,controller,requests,briefs,queue,turn}=hostFixture(t)
@@ -224,7 +340,7 @@ test('正式回合与重试只在落盘后自动成章，规划能检索，正�
   assert.deepEqual(slot.stat_data,stat)
   assert.equal(slot.remake_meta.chronicle.chapter.summary,'断桥旧盟')
   st.chat=structuredClone(st.chat)
-  queue.push(['search_chapters',{query:'断桥',volumeIndex:1}])
+  queue.push(['load_tool_groups',{groups:['地点回查']}],['search_chapters',{query:'断桥',volumeIndex:1}])
   const failed=await turn('雨'.repeat(12000),planArgs(),{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
   assert.equal(failed.ok,false)
   assert.equal(requests.length,6)
@@ -248,7 +364,7 @@ test('里程碑随三段请求提交，重逢自动交给 Gemini，不必逐条 
   const {st,turn,briefs,requests,controller,queue}=hostFixture(t)
   const snow='韩映雪在雪夜给你留了一盏桂花茶。'
   const tea='你替韩映雪把冷透的茶换成了热茶。'
-  const shared=summary=>ev({type:'见闻',summary,participants:['player',han],knownBy:['player',han],keywords:['桂花茶']})
+  const shared=summary=>({type:'见闻',summary,participants:['player',han],knownBy:['player',han],keywords:['桂花茶']})
   const select={npcId:han,newEvent:1}
   const a=await turn(snow,planArgs(),{verdict:'OK',memoryOps:{addEvents:[shared(snow)],milestones:[select]}})
   assert.ok(a.ok,JSON.stringify(a))
@@ -259,7 +375,7 @@ test('里程碑随三段请求提交，重逢自动交给 Gemini，不必逐条 
   assert.equal(b.ok,false)
   assert.match(requests.at(-2)[1][1].content,/共同经历.*\n.*韩映雪.*\n.*桂花茶/)
   assert.match(briefs.at(-1),/主角与韩映雪的共同经历.*\n.*桂花茶/)
-  assert.match(briefs.at(-1),/也可完全不提/)
+  assert.match(briefs.at(-1),/往事，按需取用/)
   assert.doesNotMatch(briefs.at(-1),/ms_f\d+|evt_f\d+/)
   assert.ok(requests.at(-1)[1][1].content.includes(ms.id))
   const text='风雪夜两人曾互相留茶。'
@@ -288,20 +404,347 @@ test('结算拒绝借里程碑共享秘密，修正后仅保存原始事件，�
   const s=session()
   prepare(s,[])
   s.buildSettlementUserMessage('韩映雪独自读了密信。')
-  const bad=settle(s,{addEvents:[ev()],milestones:[{npcId:han,newEvent:1}]})
+  const event={type:'秘密',summary:secret,participants:[han],knownBy:[han],keywords:['密信']}
+  const bad=settle(s,{addEvents:[event],milestones:[{npcId:han,newEvent:1}]})
   assert.equal(bad.accepted,false)
   assert.equal(bad.errors[0].path,'memoryOps.milestones')
-  assert.ok(settle(s,{addEvents:[ev()]}).accepted)
+  assert.ok(settle(s,{addEvents:[event]}).accepted)
   assert.equal(s.getCommitCandidate().memoryDelta.milestones,undefined)
   for (const [status,label] of [['fulfilled','已履行'],['expired','已失效']]) {
     const memoryArchive={events:[ev({status,knownBy:['player',han],summary:promise,note:secret})],
       npcMilestones:{[han]:[{id:'m',eventIds:['e'],text:promise,floor:2}]}}
-    const brief=prepare(session([],{memoryArchive}),[])
+    const brief=prepare(session([],{memoryArchive,floor:3}),[])
     assert.ok(brief.includes(promise+'（'+label+'）'))
     assert.doesNotMatch(brief,/枯井/)
   }
   for (const extra of [{knownBy:[han]},{knownBy:['player',han],status:'corrected'}]) {
     const memoryArchive={events:[ev(extra)],npcMilestones:{[han]:[{id:'m',eventIds:['e'],text:secret,floor:2}]}}
-    assert.doesNotMatch(prepare(session([],{memoryArchive}),[]),/枯井/)
+    assert.doesNotMatch(prepare(session([],{memoryArchive,floor:3}),[]),/枯井/)
   }
+})
+
+for(const lost of [false,true]) test('已核验后保存断线只补存原包，重载仅有正文='+lost,async t=>{
+  const {st,turn,store,controller,requests,briefs}=hostFixture(t)
+  let saves=0,prose
+  st.saveChatConditional=async()=>{
+    if(++saves===1)prose=JSON.stringify(st.chat)
+    else if(saves===2)throw Error('落盘断线')
+  }
+  await assert.rejects(turn('你许下诺言，'+promise+'。',{...planArgs(),elapsedSeconds:301},{verdict:'OK',
+    memoryOps:{addEvents:[{type:'约定',participants:['player'],knownBy:['player'],summary:promise,quote:promise,keywords:['七星簪']}]}}),/落盘断线/)
+  const expected=JSON.parse(JSON.stringify(st.chat.at(-1).variables[0]))
+  st.chat=JSON.parse(lost?prose:JSON.stringify(st.chat))
+  assert.ok(controller.hasPendingDraft())
+  await assert.rejects(controller.runFullTurn('继续'),{code:'PENDING_SETTLEMENT'})
+  const out=await controller.retrySettlementOnly()
+  assert.equal(out.ok,true)
+  assert.equal(requests.length,2)
+  assert.equal(briefs.length,1)
+  assert.equal(out.alreadyCommitted,!lost)
+  assert.equal(saves,3)
+  const saved=JSON.parse(JSON.stringify(st.chat.at(-1).variables[0]))
+  assert.deepEqual(saved,expected)
+  assert.equal(saved.stat_data.时间.秒,6901)
+  assert.equal(readMemoryBranch(st.chat).archive.events.length,1)
+  assert.equal(store.loadDraft('chat'),null)
+  assert.ok((await turn('继续。',planArgs(),{verdict:'OK'})).ok)
+  assert.equal(st.chat.at(-1).variables[0].stat_data.时间.秒,6901)
+})
+
+test('首次和二次保存返回 false 都保留恢复入口，外部版本不得覆盖',async t=>{
+  const {st,turn,controller,requests}=hostFixture(t)
+  st.saveChatConditional=async()=>false
+  await assert.rejects(turn('等待。',planArgs(),{verdict:'OK'}),{code:'SAVE_FAILED'})
+  assert.equal(requests.length,1)
+  await assert.rejects(controller.retrySettlementOnly(),{code:'SAVE_FAILED'})
+  const slot=st.chat.at(-1).variables[0]
+  const version=slot.remake_meta.commitVersion
+  slot.remake_meta.commitVersion='其他版本'
+  st.saveChatConditional=async()=>{}
+  assert.equal((await controller.retrySettlementOnly()).status,'VERSION_CONFLICT')
+  assert.equal(slot.remake_meta.commitVersion,'其他版本')
+  slot.remake_meta.commitVersion=version
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(requests.length,2)
+})
+
+test('首轮暂停遗失本地草稿，或当前存档丢背包、缺动态数据时阻止静默重开',async t=>{
+  const {st,turn,controller,requests,storage}=hostFixture(t)
+  await turn('风雪渐止。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['模拟暂停']})
+  storage.clear()
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  await assert.rejects(controller.runFullTurn('继续'),{code:'MISSING_TURN_STATE'})
+  st.chat.length=1
+  await turn('重开。',planArgs(),{verdict:'OK'})
+  const slot=st.chat.at(-1).variables[0],original=structuredClone(slot.stat_data)
+  for(const drop of [s=>delete s.人物.沈青舟.持有,s=>delete s.人物.沈青舟.持有.灵石,s=>delete s.人物.韩映雪,s=>delete s.物品库]){
+    slot.stat_data=structuredClone(original)
+    drop(slot.stat_data)
+    await assert.rejects(controller.runFullTurn('继续'),{code:'MISSING_TURN_STATE'})
+  }
+  assert.equal(requests.length,4)
+})
+
+test('重试对照本轮玩家身份与原话，改回后只运行第三步',async t=>{
+  const {st,turn,controller,requests,queue}=hostFixture(t)
+  await turn('停下。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['暂停']})
+  const sent=st.chat.at(-2),old={...sent}
+  for(const change of [{mes:'改成动身。'},{is_user:false},{is_system:true}]){
+    Object.assign(sent,{...old,is_system:false,...change})
+    assert.equal(controller.hasPendingDraft(),false)
+    await assert.rejects(controller.retrySettlementOnly(),{code:'NO_PENDING_DRAFT'})
+  }
+  assert.equal(requests.length,2)
+  Object.assign(sent,old,{is_system:false})
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+})
+
+test('仅重试期间切走再切回也失效，原草稿待后续重试',async t=>{
+  const {st,turn,controller,queue}=hostFixture(t)
+  await turn('停下。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['暂停']})
+  const gate=Promise.withResolvers()
+  queue.push(['submit_settlement',{verdict:'OK'},gate])
+  const run=controller.retrySettlementOnly()
+  await new Promise(resolve=>setImmediate(resolve))
+  for(const id of [1,0]){st.chat.at(-1).swipe_id=id;st.eventSource.emit(st.event_types.MESSAGE_SWIPED)}
+  gate.resolve()
+  await assert.rejects(run,{code:'ABORTED'})
+  assert.ok(controller.hasPendingDraft())
+  assert.equal(st.chat.at(-1).variables?.[0]?.remake_meta?.commitVersion,undefined)
+})
+
+for(const mode of ['edit','append','swipeSave'])test('异步结算与保存重新核对目标 '+mode,async t=>{
+  const {st,turn,controller}=hostFixture(t)
+  const el=globalThis.document.querySelector('.mes_text')
+  let saves=0
+  st.saveChatConditional=async()=>{
+    if(++saves===2&&mode==='swipeSave'){
+      st.chat.at(-1).swipe_id=1
+      st.chat.at(-1).mes='另一候选'
+      el.innerHTML='另一候选'
+      st.eventSource.emit(st.event_types.MESSAGE_SWIPED)
+    }
+  }
+  const svc=globalThis.SillyTavern.getContext().ConnectionManagerRequestService,send=svc.sendRequest
+  svc.sendRequest=async(...args)=>{
+    const res=await send(...args)
+    if(args[4].tools.some(t=>t.function.name==='submit_settlement')){
+      if(mode==='edit')st.chat[1].mes='改了想法。'
+      if(mode==='append')st.chat.push({is_user:true,mes:'插楼。'})
+    }
+    return res
+  }
+  await assert.rejects(turn('原候选。',planArgs(),{verdict:'OK'}),e=>['ABORTED','TARGET_CHANGED'].includes(e.code))
+  if(mode==='swipeSave'){
+    assert.equal(el.innerHTML,'另一候选')
+    assert.equal(controller.hasPendingDraft(),false)
+  }else assert.equal(st.chat[2].variables?.[0]?.remake_meta?.commitVersion,undefined)
+})
+
+for (const stage of ['选组','规划']) for (const change of ['解绑','清空连接']) test(stage+'请求返回前'+change+'，丢弃回包且不再发送正文和结算',async t=>{
+  const {turn,ctx,requests,briefs,st,selections}=hostFixture(t)
+  const svc=ctx.ConnectionManagerRequestService,original=svc.sendRequest
+  svc.sendRequest=async(...args)=>{
+    const result=await original(...args)
+    if (stage==='规划' && !requests.length) return result
+    const cfg=ctx.extensionSettings.cultivationRemakePlanD
+    if(change==='解绑') cfg.boundCharacters.雪谷=false
+    else cfg.profileId=''
+    return result
+  }
+  const r=await turn('此文不应生成。',planArgs(),{verdict:'OK'})
+  assert.equal(r.result.status,'ROUTE_CHANGED')
+  assert.equal(selections.length,1)
+  assert.equal(requests.length,stage==='选组'?0:1)
+  assert.equal(briefs.length,0)
+  assert.equal(st.chat.length,1)
+})
+
+test('第一楼主线事实的来源采用实际聊天下标，姓名检索与参与人 ID 一致',async t=>{
+  const {turn,st}=hostFixture(t)
+  const r=await turn('你们约好明晨去断桥。',planArgs(),{verdict:'OK',memoryOps:{addEvents:[
+    {type:'约定',summary:'明晨一同前往断桥赴约',participants:[han,'player'],knownBy:[han,'player'],keywords:['断桥']},
+    {type:'见闻',summary:'你独自回想韩映雪的传闻',participants:['player'],knownBy:['player'],keywords:['传闻']}
+  ]}})
+  assert.ok(r.ok)
+  const {archive}=readMemoryBranch(st.chat)
+  assert.equal(archive.events[0].floor,st.chat.length-1)
+  const s=session(archive.events,{floor:4})
+  const find=participant=>s.execPlannerTool('search_memory',{query:'',participant}).items
+  assert.deepEqual(find('韩映雪'),find(han))
+  assert.equal(find(han).length,1)
+  assert.equal(find(han)[0].floor,2)
+})
+
+test('同一人不能拆单叠加好感，字符串不能写成道侣，修正后按每轮总量钳制',()=>{
+  const s=session()
+  prepare(s)
+  s.buildSettlementUserMessage('韩映雪与你相谈甚欢。')
+  const u={name:'韩映雪',affinityDelta:10}
+  const submit=npcUpdates=>s.execSettlementTool('submit_settlement',{verdict:'OK',npcUpdates})
+  assert.equal(submit([u,u]).accepted,false)
+  assert.equal(submit([{...u,fields:{道侣:'false'}}]).accepted,false)
+  assert.ok(submit([{...u,affinityDelta:20,fields:{道侣:false}}]).accepted)
+  const p=s.getCommitCandidate().finalSave.人物.韩映雪.npc信息
+  assert.equal(p.好感度,62)
+  assert.equal(p.道侣,false)
+})
+
+test('错误事件表和超额事件均明确驳回，重提只保存选中的两条',()=>{
+  const s=session()
+  prepare(s)
+  s.buildSettlementUserMessage('你约好接下来几日都去断桥。')
+  const events=[1,2,3,4].map(i=>({type:'约定',summary:'主角约定第'+i+'日前往断桥赴约',
+    participants:['player'],knownBy:['player'],keywords:['约定']}))
+  assert.equal(settle(s,{addEvents:{}}).accepted,false)
+  assert.equal(settle(s,{addEvents:events}).accepted,false)
+  assert.ok(settle(s,{addEvents:events.slice(2)}).accepted)
+  assert.deepEqual(s.getCommitCandidate().memoryDelta.newEvents.map(x=>x.summary),events.slice(2).map(x=>x.summary))
+})
+
+test('只含档案或未分配编号的正文不进入第三步',async t=>{
+  const {turn,requests,st}=hostFixture(t)
+  await assert.rejects(turn('山中。<panel id="99"/>',planArgs(),{verdict:'OK'}),/未分配/)
+  assert.equal(requests.length,1)
+  assert.equal(st.chat.at(-1).variables?.[0]?.stat_data,undefined)
+  const s=session()
+  prepare(s)
+  assert.throws(()=>s.parseStory('<character_profile id="npc_enemy_li"><appearance>黑衣</appearance></character_profile>'),/主线正文/)
+  assert.throws(()=>s.parseStory('<panel id="99"/>'),/主线正文/)
+})
+
+test('待保存原包损坏或上一楼行动被改写时，拒绝重试且不再发送模型请求',async t=>{
+  const {st,controller,turn,storage,requests}=hostFixture(t)
+  assert.ok((await turn('你在雪中稍作停留。',planArgs(),{verdict:'OK'})).ok)
+  let saves=0
+  st.saveChatConditional=async()=>++saves!==2
+  await assert.rejects(turn('你继续等待。',planArgs(),{verdict:'OK'}),{code:'SAVE_FAILED'})
+  const key=[...storage.keys()].find(k=>k.endsWith(':draft:chat'))
+  const original=storage.get(key),draft=JSON.parse(original)
+  draft.candidate.finalSave.人物.沈青舟.持有.灵石=123456
+  storage.set(key,JSON.stringify(draft))
+  await assert.rejects(controller.retrySettlementOnly(),{code:'DRAFT_CHANGED'})
+  storage.set(key,original)
+  st.chat[1].mes='改过的上轮行动'
+  await assert.rejects(controller.retrySettlementOnly(),/玩家行动已变更/)
+  st.chat[1].mes='我停下来。'
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(requests.length,4)
+  assert.equal(saves,3)
+  assert.notEqual(st.chat.at(-1).variables[0].stat_data.人物.沈青舟.持有.灵石,123456)
+})
+
+test('没有聊天 ID 不发请求，卡片内置绑定仍允许用户显式解绑',async t=>{
+  const {ctx,controller,requests}=hostFixture(t)
+  ctx.getCurrentChatId=()=>''
+  await assert.rejects(controller.runFullTurn('我停下'),{code:'NO_CHAT'})
+  await assert.rejects(controller.retrySettlementOnly(),{code:'NO_CHAT'})
+  ctx.characters[0].data={extensions:{cultivation_remake_bound:true}}
+  ctx.extensionSettings.cultivationRemakePlanD.boundCharacters.雪谷=false
+  await assert.rejects(controller.runFullTurn('我停下'),{code:'UNBOUND_CHAT'})
+  assert.equal(requests.length,0)
+})
+
+test('场外 NPC 不能凭空修改关系，实际重逢后允许凭正文更新',()=>{
+  const previousStat=session().exportRecoveryDraft().stagedSave
+  previousStat.presentNpcIds=[]
+  const s=session([],{previousStat})
+  prepare(s,[],[])
+  s.buildSettlementUserMessage('你独自望着山间的积雪。')
+  const npcUpdates=[{name:'韩映雪',fields:{关系:'并肩同行'}}]
+  assert.equal(s.execSettlementTool('submit_settlement',{verdict:'OK',npcUpdates}).accepted,false)
+  const u=session([],{previousStat})
+  assert.ok(u.execPlannerTool('prepare_character',{id:han}).accepted)
+  prepare(u)
+  const quote='韩映雪走到你身旁'
+  u.buildSettlementUserMessage(quote+'，与你并肩同行。')
+  const r=u.execSettlementTool('submit_settlement',{verdict:'OK',presenceReviews:[{id:han,status:'在场',quote}],npcUpdates})
+  assert.ok(r.accepted,JSON.stringify(r.errors))
+})
+
+test('实际支出后第二次保存失败，重载补存恰好一次，下一轮简报和余额均为零',async t=>{
+  const {st,turn,queue,controller,requests,briefs}=hostFixture(t)
+  const gold=session().exportRecoveryDraft().stagedSave.人物.沈青舟.持有.灵石
+  queue.push(['load_tool_groups',{groups:['物品交易']}],['change_assets',{step:1,reason:'偿还所有欠款',currency:-gold}])
+  const hand=planArgs()
+  hand.beats[0].panelId='1'
+  let saves=0,first
+  st.saveChatConditional=async()=>{
+    if(++saves===1) first=JSON.stringify(st.chat)
+    if(saves===2) throw Error('结算断线')
+  }
+  await assert.rejects(turn('你偿清了欠款。<panel id="1"/>',hand,{verdict:'OK'}),/结算断线/)
+  st.chat=JSON.parse(first)
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(requests.length,3)
+  assert.equal(st.chat.at(-1).variables[0].stat_data.人物.沈青舟.持有.灵石,0)
+  assert.ok((await turn('你收起空钱袋。',planArgs(),{verdict:'OK'})).ok)
+  assert.equal(st.chat.at(-1).variables[0].stat_data.人物.沈青舟.持有.灵石,0)
+  for(const brief of briefs) assert.match(brief,/灵石余量：已无灵石/)
+})
+
+test('存档键顺序重排不影响读取，修改记忆增量或资产内容拒绝续玩',async t=>{
+  const {st,turn,controller,requests}=hostFixture(t)
+  assert.ok((await turn('你停下脚步。',planArgs(),{verdict:'OK'})).ok)
+  const slot=st.chat.at(-1).variables[0]
+  slot.stat_data=Object.fromEntries(Object.entries(slot.stat_data).reverse())
+  slot.remake_meta.memoryDelta.newEvents.push({summary:'伪造记忆'})
+  await assert.rejects(controller.runFullTurn('等候'),{code:'MISSING_TURN_STATE'})
+  slot.remake_meta.memoryDelta.newEvents.pop()
+  slot.stat_data.人物.沈青舟.持有.灵石++
+  await assert.rejects(controller.runFullTurn('等候'),{code:'MISSING_TURN_STATE'})
+  slot.stat_data.人物.沈青舟.持有.灵石--
+  assert.equal(requests.length,2)
+  assert.ok((await turn('你抬起头。',planArgs(),{verdict:'OK'})).ok)
+})
+
+test('宿主三轮模拟。正文诞生器灵，下轮回查后离体，重载归器且物品与身份不丢失',async t=>{
+  const {st,queue,requests,turn,selections,briefs,controller}=hostFixture(t)
+  const save=()=>st.chat.at(-1).variables[0].stat_data
+  const quote='你的赤霞玉折扇里诞生了器灵凝霜。',title='你获任外门执事。'
+  const equipmentId='沈青舟/武器一'
+  const first=await turn(quote+title,planArgs(),{verdict:'OK',
+    spiritBirths:[{id:'player',name:'凝霜',equipmentId,quote}],
+    identityChanges:[{id:'player',add:['外门执事'],quote:title}]})
+  assert.ok(first.ok,first.error)
+  const id=save().人物.凝霜.人物ID
+  const key=save().人物.凝霜.本源ID
+  assert.equal(save().人物.沈青舟.持有.装备[equipmentId].本源ID,key)
+  for(const op of ['离体','归器']) {
+    st.chat=JSON.parse(JSON.stringify(st.chat))
+    queue.push(['load_tool_groups',{groups:op==='离体'?['地点回查','伙伴器灵']:['伙伴器灵']}])
+    if(op==='离体') queue.push(['get_floor_excerpt',{floor:2}])
+    queue.push(['set_artifact_spirit',{step:1,npcName:'凝霜',op}])
+    const args=planArgs([],[han,id])
+    args.beats[0]={order:1,summary:'凝霜'+op,panelId:'1'}
+    const r=await turn('凝霜'+op+'。<panel id="1"/>',args,{verdict:'OK'})
+    assert.ok(r.ok,r.error)
+    const people=save().人物
+    assert.equal(people.凝霜.人物ID,id)
+    assert.deepEqual(people.沈青舟.身份,['外门执事'])
+    const item=people.沈青舟.持有.装备[equipmentId]
+    if(op==='离体') {
+      assert.ok(!item)
+      assert.equal(people.凝霜.离体本源.装备.本源ID,key)
+      const row=requests.at(-2)[1].find(m=>m.role==='tool')
+      assert.equal(JSON.parse(row.content).text,quote+title)
+    } else {
+      assert.equal(item.本源ID,key)
+      assert.ok(!people.凝霜.离体本源)
+    }
+  }
+  const summaries=controller.getDiagnostics().map(row=>row.summary)
+  assert.ok(summaries.some(line=>line.includes('选组 仅常驻')))
+  assert.ok(summaries.some(line=>line.includes('选组 地点回查、伙伴器灵')))
+  assert.doesNotMatch(summaries.join(' '),/赤霞玉折扇|凝霜|外门执事/)
+  assert.equal(selections.length,3)
+  assert.deepEqual(selections[0].groups,[])
+  assert.equal(JSON.parse(selections[1].messages[1].content).上轮已选正文,quote+title)
+  assert.doesNotMatch(JSON.stringify(briefs),/load_tool_groups|【可补选目录】/)
+  assert.ok(requests.filter(([name])=>name==='submit_settlement').every(([,m])=>!JSON.stringify(m).includes('load_tool_groups')))
+  const branch=readMemoryBranch(st.chat,st.chat.length,{canRead:()=>true})
+  assert.equal(branch.readFloor.get(2).text,quote+title)
+  assert.match(branch.readFloor.get(6).text,/凝霜归器/)
+  assert.ok(!branch.readFloor.has(5))
 })

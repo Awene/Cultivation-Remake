@@ -28,6 +28,9 @@ export function makeConnection(p,r,kind,key) {
 }
 
 const 姓='江沈姚温柳程罗周冯褚苏阮谢燕钟杜林池梁孟戚卢裴齐许杨徐宋陆谈顾魏郑秦萧楚卫姜丁韩石叶方易唐夏赵陶辛'
+const 复姓='公孙 司徒 司空 上官 夏侯 欧阳 诸葛 东方 南宫 慕容 闻人 令狐'.split(' ')
+const 单名='砚衡珩岑泠琢晏珏霁筠朔棣弦槐照棠澄朴微芷桓朦笙翎策蘅珂遥璋澈宁洵辞靖荀稷钧绫岭沅'
+const 双名='疏桐 见山 寄舟 寻真 枕流 落英 停云 正则 观澜 采薇 知非 守拙 松年 容与 沧溟 晚照 如晦 佩兰 疏影 清越 北辰 临川 清晏 听雪 任之 玄度 明夷 初晴 修竹 少游 忘机 栖迟 无咎 望舒 云岫 惊鸿'.split(' ')
 const 名首='怀知行闻允清昭望靖若修明念和初长之远书静云景凌松予子承照庭以从映季怀宁嘉定慕砚向亦舒思元心'
 const 名尾='风舟林霜川云鹤山溪言岳白月兰菱真昭庭安野青然远澜枫竹秋峤棠尘雨寒平晖荷渊河岚生淮镜枝舒仪尧'
 
@@ -52,8 +55,9 @@ export function nameConnections(save,catalog,stamp) {
     const random=取样([row.id,'姓名'])
     const pick=chars=>chars[Math.floor(random()*chars.length)]
     for (let i=0;i<100;i++) {
-      const name=pick(姓)+pick(名首)+pick(名尾)
-      if (taken.has(name)) continue
+      const 氏=pick(姓),首=pick(名首),尾=pick(名尾),式=random()
+      const name=式<0.04?pick(复姓)+pick(双名):氏+(式<0.25?pick(单名):式<0.4?pick(双名):首+尾)
+      if (taken.has(name)||new Set(name).size!==name.length) continue
       row.姓名=name
       taken.add(name)
       break

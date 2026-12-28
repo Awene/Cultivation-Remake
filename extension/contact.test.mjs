@@ -47,14 +47,13 @@ test('同城不推定邻近，各境界神识上限与符信分档均含边界',
   assert.match(local('炼气',500001,{paired:true}).建议,/托人/)
 })
 
-test('配对和封讯限制不互相抵消，留音石按实物走驿路，凡人不能凭空用符',()=>{
+test('配对和封讯限制不互相抵消，书信按驿路送达，凡人不能凭空用符',()=>{
   const a={...route,toNodeId:'loc_fj_04_005'}
   assert.equal(queryContact(world,a).建议,'青鸟信驿寄送书信')
   assert.equal(queryContact(world,{...a,paired:true}).建议,'配对传讯玉简')
   assert.equal(queryContact(world,{...route,paired:true,sealed:true}).建议,'青鸟信驿寄送书信')
   assert.equal(queryContact(world,{...route,realm:'凡人',paired:true}).建议,'青鸟信驿寄送书信')
-  assert.equal(queryContact(world,{...route,paired:true,purpose:'留音'}).建议,'青鸟信驿寄送留音石')
-  const post=queryContact(world,{...route,fromNodeId:'loc_fj_15_015',toNodeId:'loc_fj_08_003',purpose:'留音'})
+  const post=queryContact(world,{...route,fromNodeId:'loc_fj_15_015',toNodeId:'loc_fj_08_003'})
   assert.equal(post.驿路估计日数,4)
   assert.match(post.前提,/收信地址/)
 })
@@ -96,9 +95,9 @@ test('临时符信的正文和结算约束一致，不把收信当成重逢或�
   previousStat.presentNpcIds=[]
   const s=session({previousStat,playerInput:'我听一听传音符。'})
   const plan=s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:[]},
-    beats:[{order:1,summary:'传音符捎来问候',panelId:''}]})
+    stopAt:'等待回应',beats:[{order:1,summary:'传音符捎来问候',panelId:''}]})
   assert.ok(plan.accepted,plan.error)
-  assert.match(s.getGeminiBriefText(),/阅后即焚/)
+  assert.match(s.getGeminiBriefText(),/阅后自焚/)
   assert.match(s.buildSettlementUserMessage('你听完传音符的口信，符纸化为灰烬。'),/不记残符/)
   const result=s.execSettlementTool('submit_settlement',{verdict:'OK'})
   assert.ok(result.accepted,JSON.stringify(result.errors))

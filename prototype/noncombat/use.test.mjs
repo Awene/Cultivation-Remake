@@ -250,7 +250,7 @@ test('NPC 中毒按世界时间耗层，分段读档、解毒和多人行动均�
   assert.equal(npc(full).气血损失,178)
   assert.deepEqual(npc(full).常规状态,[])
   assert.deepEqual(full,等(JSON.parse(JSON.stringify(b)),58))
-  assert.deepEqual(full.人物.乙.寿元,a.人物.乙.寿元)
+  assert.deepEqual(full.人物.乙.寿元,{...a.人物.乙.寿元,年内已过秒:60})
   const cured=用(b,{itemId:'丹',targetName:'乙'}).save
   assert.equal(npc(等(cured,58)).气血损失,163)
   assert.equal(npc(a).气血损失,150)

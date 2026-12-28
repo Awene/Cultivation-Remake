@@ -206,36 +206,56 @@ test('高阶传本不可提前读，突破后整册读完，功法入库后不�
   }
 });
 
-test('配方旧入口与读书同判同奖，已学配方换另一本也不重复发放',()=>{
-  const {save,生产:{bookId}}=执行生产(base,who,'generate_recipe',{step:1,form:'丹药',keywords:['筑基丹方']});
+test('读完筑基丹方返回已学配方和估值，已学配方换另一本也不重复发放',()=>{
+  const {save,生产:{bookId,配方ID,材料,产物,估值}}=执行生产(base,who,'generate_recipe',{step:1,form:'丹药',keywords:['筑基丹方']});
   save.人物[who].持有.物品[bookId]=1;
   const low=structuredClone(save),p=low.人物[who];
   p.修炼进度.大境界='炼气';
-  assert.throws(()=>执行生产(low,who,'save_recipe',{step:2,bookId}),/境界/);
   assert.throws(()=>study(low,bookId),/境界/);
-  const out=执行生产(save,who,'save_recipe',{step:2,bookId});
-  assert.deepEqual(out.研读,执行典籍(save,who,'study_book',{step:2,bookId}).研读);
+  const out=study(save,bookId);
+  assert.equal(out.生产,undefined);
+  assert.equal(out.研读.配方.配方ID,配方ID);
+  assert.deepEqual(out.研读.配方.材料,材料);
+  assert.deepEqual(out.研读.配方.产物,产物);
+  assert.equal(out.研读.配方.估值.单价,估值.单价);
+  assert.equal(out.研读.配方.估值.每份用料,估值.每份用料);
   assert.equal(out.研读.实得,Math.round(1000*10000/(10000+save.人物[who].技艺.生产类.炼丹)));
   out.save.物品库.副本=out.save.物品库[bookId];
   out.save.人物[who].持有.物品.副本=1;
   assert.throws(()=>study(out.save,'副本'),/已掌握/);
 });
 
-test('配方书未达标时两种入口均不耗时，达到门槛后收益相同',()=>{
+test('配方书未达标时不耗时，达到门槛后整册计时并按查阅结果结算',()=>{
   const {save,生产:{bookId}}=执行生产(base,who,'generate_recipe',{step:1,form:'丹药',realm:'元婴',quality:'地'});
   const p=save.人物[who];
   p.持有.物品[bookId]=1;
   p.技艺.生产类.炼丹=0;
   p.属性.悟性=19;
   const before=structuredClone(save);
-  const learn=()=>执行生产(save,who,'save_recipe',{step:2,bookId});
-  assert.throws(learn,/还差 0\.2 分/);
   assert.throws(()=>study(save,bookId),/还差 0\.2 分/);
   assert.deepEqual(save,before);
   p.属性.悟性=20;
+  const preview=inspect(save,bookId);
   const direct=study(save,bookId);
   assert.equal(direct.研读.结果,'读完');
-  assert.deepEqual(learn().save,direct.save);
+  assert.equal(direct.elapsedSeconds,preview.需时辰*7200);
+  assert.equal(direct.研读.实得,preview.预计所得);
+});
+
+test('读方中断不解锁、不返配方详情、不扣书或发放技艺',()=>{
+  const {save,生产:{bookId,配方ID}}=执行生产(base,who,'generate_recipe',{step:1,form:'丹药',keywords:['筑基丹方']});
+  save.人物[who].持有.物品[bookId]=1;
+  const life=save.人物[who].寿元;
+  Object.assign(life,{年龄:life.寿命-1,年内已过秒:365*86400-1});
+  const out=study(save,bookId),p=out.save.人物[who];
+  assert.equal(out.reason,'寿尽');
+  assert.equal(out.elapsedSeconds,1);
+  assert.equal(out.研读.实得,0);
+  assert.equal(out.研读.配方,undefined);
+  assert.equal(out.研读.解锁,undefined);
+  assert.ok(!p.持有.配方?.includes(配方ID));
+  assert.equal(p.持有.物品[bookId],1);
+  assert.equal(p.研读进度?.[bookId],undefined);
 });
 
 test('寿尽打断只计时，不给技艺或写入进度',()=>{
@@ -250,16 +270,11 @@ test('寿尽打断只计时，不给技艺或写入进度',()=>{
   assert.equal(out.研读.实得,0);
 });
 
-test('旧存档的已读书继续去重，读过一部分的抵扣时间，拒绝无效记录',()=>{
+test('整册研读仅以 true 去重，数字计数不能抵扣时间或视为完成',()=>{
   const {save,bookId}=owned();
-  save.人物[who].研读进度={[bookId]:2};
+  save.人物[who].研读进度={[bookId]:true};
   assert.throws(()=>study(save,bookId),/已经读完/);
-  save.人物[who].研读进度[bookId]=1;
-  const r=study(save,bookId);
-  assert.equal(r.elapsedSeconds,14400);
-  assert.equal(r.研读.实得,100000);
-  assert.equal(r.save.人物[who].研读进度[bookId],true);
-  for(const 研读进度 of [[],null,{[bookId]:-1},{[bookId]:null},{[bookId]:3}]){
+  for(const 研读进度 of [[],null,...[-1,0,1,2,3,null,false].map(x=>({[bookId]:x}))]){
     save.人物[who].研读进度=研读进度;
     assert.throws(()=>study(save,bookId),/研读进度/);
   }

@@ -58,6 +58,10 @@ function init(){
   物品库.明心佩=玉佩;
   人物.持有.装备.明心佩={物品ID:'明心佩',完整度:100};
   $('wear').checked=false;
+  物品库.知微佩=生成装备({L:1,Q:3,子类:'佩饰',名称:'知微佩',关键词:['研习效率']},{随机:()=>.22}).装备;
+  人物.持有.装备.知微佩={物品ID:'知微佩',完整度:100};
+  $('trainWear').checked=false;
+  文('trainCharm','试戴知微佩 · 研习效率 '+物品库.知微佩.效果.研习效率);
   文('charm','试戴明心佩 · 门槛 −'+Number(玉佩.效果.参悟减难)+'，所得 '+玉佩.效果.参悟所得);
   step=1;
   入包({name:'云篆阵解',realm:'筑基',quality:'凡',skill:'阵法'});
@@ -95,7 +99,9 @@ function draw(){
   if(!Number.isSafeInteger(悟性)||悟性<0||悟性>100) throw Error('悟性试算范围为 0 ～ 100 的整数');
   人().属性.悟性=悟性;
   Object.assign(人().修炼进度,{大境界:境,小境界:期||'凡人'});
-  $('wear').disabled=境==='凡人';
+  $('wear').disabled=$('trainWear').disabled=境==='凡人';
+  if($('trainWear').checked&&!$('trainWear').disabled) 人().战斗配装.装备栏.饰品二='知微佩';
+  else delete 人().战斗配装.装备栏.饰品二;
   if($('wear').checked&&!$('wear').disabled) 人().战斗配装.装备栏.饰品一='明心佩';
   else delete 人().战斗配装.装备栏.饰品一;
   文('clock',时刻文本(save.时间));
@@ -176,7 +182,7 @@ function forecast(){
   预览('forecast','train',()=>{
     const out=执行典籍(save,who,'practice_skill',研习参数(),['同门']);
     const x=out.研习;
-    return x.学员+'预计 +'+fmt(x.实得)+'，练至 '+fmt(x.新值)+'。效率 ×'+fmt(x.初始效率)+' → ×'+fmt(x.最终效率)+'。'+(out.reason??'');
+    return x.学员+'预计 +'+fmt(x.实得)+'，练至 '+fmt(x.新值)+'。研习 ×'+fmt(x.研习倍率)+'，指导 ×'+fmt(x.初始效率)+' → ×'+fmt(x.最终效率)+'。'+(out.reason??'');
   });
 }
 function 行动(name,args){
@@ -212,5 +218,5 @@ $('add').onclick=()=>操作(()=>{
   draw();
 });
 $('reset').onclick=()=>操作(init);
-for(const k of ['level','wisdom','wear']) $(k).oninput=()=>操作(draw);
+for(const k of ['level','wisdom','wear','trainWear']) $(k).oninput=()=>操作(draw);
 操作(init);

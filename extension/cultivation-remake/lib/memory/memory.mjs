@@ -49,12 +49,12 @@ function typePriorityScore(ev) {
 }
 
 export class MemoryEngine {
-  constructor(archive) {
+  constructor(archive, readFloor = null) {
     this.archive = {volumes:[],chapters:[],events:[],...archive}
     this.volumeById = new Map((archive.volumes || []).map(v => [v.id, v]))
-    this.chapterById = new Map((archive.chapters || []).map(c => [c.id, c]))
     this.eventById = new Map((archive.events || []).map(e => [e.id, e]))
-    this.floorMap = new Map(Object.entries(archive.floors || {}).map(([k, v]) => [Number(k), v]))
+    // 正式宿主按需读取聊天。离线原型用独立摘录，不将整线正文复制进记忆或草稿。
+    this.floorMap = readFloor ?? new Map(Object.entries(archive.floors || {}).map(([k, v]) => [Number(k), v]))
     this._eventHaystacks = (archive.events || []).filter(ev=>ev.status!=='corrected' &&
       !(ev.floor>archive.currentFloor)).map(ev => ({
       ev,
@@ -270,7 +270,7 @@ export class MemoryEngine {
     for (const { ev, hay } of this._eventHaystacks) {
       if (status && status !== 'all' && ev.status !== status) continue
       if (era && ev.era !== era) continue
-      if (participant && !(ev.participants || []).includes(participant) && !ev.summary.includes(participant)) continue
+      if (participant && !(ev.participants || []).includes(participant)) continue
       if (nodeName && !(ev.nodeName || '').includes(nodeName) && !ev.summary.includes(nodeName)) continue
 
       let score = 0

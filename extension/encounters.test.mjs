@@ -26,7 +26,7 @@ function tool(s,method,args){
 function plan(s,refs=[],ids=refs,panels=[]){
   return s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:ids},
     refs:{characters:refs.map(id=>({id,fields:[]}))},
-    beats:(panels.length?panels:['']).map((panelId,i)=>({order:i+1,summary:'山中',panelId}))})
+    stopAt:'等待回应',beats:(panels.length?panels:['']).map((panelId,i)=>({order:i+1,summary:'山中',panelId}))})
 }
 function commit(s,prose,extra={}){
   s.buildSettlementUserMessage(prose)

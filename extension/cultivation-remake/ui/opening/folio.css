@@ -1,0 +1,260 @@
+/* 卷首朱印。封面与手势过程中的封皮共用同一套排版。 */
+.moon .unroll{position:relative;gap:0;min-width:200px;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none}
+.moon .unroll:active{cursor:grabbing}
+.moon .unroll::before{content:'';position:absolute;inset:-17% 0;background:radial-gradient(ellipse closest-side,#fffaf0cc,transparent);pointer-events:none}
+.moon .unroll .pullText{width:clamp(144px,13vw,219px);display:grid;justify-items:center;gap:2px;position:relative;color:#592c24;font:clamp(18px,1.65vw,27px)/1.2 var(--kai);letter-spacing:.22em;text-shadow:0 0 6px #fffc}
+.unroll .pullText svg{width:100%;height:16px;stroke:#9b6935;fill:none;stroke-width:1}
+.unroll .trace{stroke-width:1.6;stroke:#982918}
+.unroll .seal{width:clamp(53px,4.4vw,76px);margin-left:-6px;position:relative;filter:drop-shadow(0 3px 5px #60382233);color:#a82e23;transition:transform .35s}
+.unroll:hover .seal{transform:translateX(-6px) rotate(-9deg);color:#bc3629}
+[data-theme=dark] .unroll:before{background:none}
+[data-theme=dark] .unroll .pullText{color:#fff5db;text-shadow:0 2px 6px #0f192d}
+[data-theme=dark] .unroll .pullText :is(svg,.trace){stroke:#ffe6af}
+[data-theme=dark] .unroll .seal{color:#c84334;filter:drop-shadow(0 0 8px #ffe1a73d)}
+.scrollSkin{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;box-shadow:12px 0 34px #32190337}
+.scrollSkin:after{content:'';position:absolute;inset:0 0 0 auto;width:clamp(12px,1.4vw,27px);
+  background:linear-gradient(90deg,#c8a6794f,#fcf8ee 27%,#fff9e5 41%,#e5d5b0 81%,#b38a50 95%,#f7e9be);
+  box-shadow:-8px 0 24px #4d301328}
+.coverCopy{pointer-events:none}
+body:has(.scrollSkin){overflow:hidden;cursor:grabbing}
+body:has(.scrollSkin) #book .settings{pointer-events:none}
+.coverCopy .title:empty{display:none}
+.coverCopy .settings>div:not([class]){display:contents}
+.coverCopy .tools button:first-child .ic{width:21px;height:21px}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=on] .unroll .trace{animation:draw-left 2.3s ease-in-out infinite}
+}
+@keyframes draw-left{0%{transform:translateX(18px);opacity:0}40%,70%{opacity:1}100%{transform:translateX(-6px);opacity:0}}
+@media(max-width:760px){
+  .moon .unroll{min-width:162px}
+  .unroll .seal{width:46px}
+  .moon .unroll .pullText{width:126px;gap:0;font-size:17px}
+  @media(max-height:620px) and (max-aspect-ratio:4/5){
+    :is(#book,.coverCopy)[data-step="0"]{min-height:100dvh}
+    :is(#book,.coverCopy)[data-step="0"] .full{height:calc(100dvh - 171px);min-height:295px}
+  }
+}
+
+/* 翻页位置由窗口统一决定。长列表在操作区内滚动，不把页脚挤出视口。 */
+#book:not([data-step="0"]){
+  --outer:clamp(28px,4.6vw,78px);--left:46.8%;--bottom:clamp(16px,3vw,46px);
+  --foot:calc(64px + var(--bottom));--top-pad:clamp(18px,2.4vw,35px);
+  min-height:0;height:100dvh
+}
+#book:not([data-step="0"]) #foot{
+  position:fixed;z-index:5;left:var(--left);right:var(--outer);bottom:var(--bottom);margin:0
+}
+#book:not([data-step="0"],[data-step="4"]) #workspace{
+  height:calc(100dvh - var(--foot));padding:var(--top-pad) var(--outer) 8px 0;
+  overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;justify-content:space-between;gap:clamp(12px,2vh,18px)
+}
+#book:not([data-step="0"],[data-step="4"]) #workspace>*{flex-shrink:0}
+#book[data-step="1"] #workspace .reserve{flex:1}
+#book[data-step="2"] .landscape .art img{object-position:38% 23%}
+#book[data-step="2"] .imagezone .art{
+  mask-image:linear-gradient(90deg,#000 43%,#000d 55%,#0004 72%,transparent 89%),linear-gradient(0deg,transparent,#0001 13%,#000d 29%,#000 38%)
+}
+#book[data-step="1"] .imagezone .art{
+  mask-image:linear-gradient(90deg,#000 42%,#000d 58%,#0004 75%,transparent 95%),linear-gradient(0deg,transparent,#0008 12%,#000 24%)
+}
+@media(min-width:1400px){#book:not([data-step="0"]){--outer:7vw}}
+@media(max-width:1040px){#book:not([data-step="0"]){--outer:3vw;--left:44%}}
+@media(max-height:780px) and (min-width:761px){
+  #book:not([data-step="0"]){--bottom:16px;--top-pad:15px}
+  #book:not([data-step="0"],[data-step="4"]) #workspace{gap:11px}
+  #book .supply-row{min-height:58px}
+  #book .supply .supHead{margin-bottom:9px}
+  #book .supply-info{padding-block:4px}
+  #book .level{min-height:clamp(48px,8.5vh,64px)}
+  #book .label{margin-bottom:5px}
+}
+@media(max-width:760px){
+  #book:not([data-step="0"]){--outer:max(5vw,16px);--left:var(--outer);--bottom:calc(11px + env(safe-area-inset-bottom));--foot:calc(60px + var(--bottom))}
+  #book:not([data-step="0"],[data-step="4"]){height:auto;min-height:100dvh;overflow:clip;padding-bottom:var(--foot)}
+  #book:not([data-step="0"],[data-step="4"]) #workspace{height:auto;overflow:visible;padding:5px var(--outer) 14px;gap:20px}
+  #book:not([data-step="0"]) #foot:before{content:'';position:absolute;inset:-10px calc(-1 * var(--outer)) calc(-1 * var(--bottom));background:color-mix(in srgb,var(--paper) 95%,transparent);border-top:1px solid var(--rule);z-index:-2;backdrop-filter:blur(12px)}
+  #book[data-step="1"] .landscape{height:clamp(295px,57svh,124vw)}
+  #book[data-step="1"] #workspace{min-height:0;height:auto}
+  #book[data-step="1"] .reserve{padding:1.5vh 0}
+  #book[data-step="2"] .landscape{height:clamp(300px,102vw,490px)}
+  #book:is([data-step="1"],[data-step="2"]) .imagezone .art{mask-image:linear-gradient(black 50%,#000a 73%,transparent 98%)}
+  #book[data-step="2"] .landscape .art img{object-position:50% 44%}
+}
+
+/* 选址页只留一行页眉。地图下方共用一条浏览工具栏。 */
+#book[data-step="4"]{
+  --rail:clamp(48px,6.6vh,68px);
+  --g:clamp(12px,2vw,32px);
+  --info:clamp(163px,calc(100dvh - 59vw - var(--rail) - 46px),390px);
+  display:grid;grid-template-columns:var(--left) minmax(0,1fr);
+  grid-template-rows:var(--rail) minmax(0,1fr) var(--info);
+  grid-template-areas:'title bar' 'map map' 'town choices'
+}
+#book[data-step="4"] #workspace{display:contents}
+#book[data-step="4"] .title{grid-area:title;padding-inline:var(--outer) 3vw;align-items:center;gap:10px;margin:0}
+#book[data-step="4"] h1{letter-spacing:.07em;font:clamp(23px,2.4vw,36px)/1.2 var(--kai)}
+#book[data-step="4"] .budget{gap:4px}
+#book[data-step="4"] .budget>span{display:none}
+#book[data-step="4"] .bar{grid-area:bar;padding-right:var(--outer);z-index:2}
+#book[data-step="4"] .atlasZone{grid-area:map;height:auto;min-height:0}
+#book[data-step="4"] .locheading{grid-area:title;display:none;font-size:14px;letter-spacing:.02em;color:var(--soft)}
+#book[data-step="4"] #localRecord{
+  grid-area:town;position:relative;align-self:stretch;align-content:center;gap:6px;min-width:0;
+  margin:12px var(--g) var(--bottom) var(--outer);
+}
+#localRecord .townArt img{height:clamp(78px,calc(var(--info) - 157px),228px)}
+#localRecord .townName{margin:0}
+#localRecord .townName h2{font-size:clamp(22px,2vw,32px)}
+#localRecord .townName span{white-space:nowrap}
+#book[data-step="4"] .originSuggestions{grid-area:choices;margin:10px var(--outer) 0 0;min-width:0}
+#book[data-step="4"] .local{grid-area:choices;margin:0 var(--outer) var(--foot) 0;align-self:end;font-size:14px}
+#book[data-step="4"] .local input{padding:3px 1px;line-height:1.5;margin-left:0}
+.finder{display:flex;align-items:center;gap:clamp(16px,2.4vw,36px)}
+.moon .finder button{font-size:15px;min-height:33px;gap:6px}
+.moon .finder .recommend{font-size:17px;margin-right:auto}
+.moon .finder .ic{height:17px;width:17px}
+#book .towns{margin-top:6px}
+#book .towns .town{min-height:36px}
+#book[data-step="4"] :is(.alert,.error){position:fixed;z-index:4;bottom:calc(var(--foot) + 4px);left:var(--left);right:var(--outer);background:var(--paper);padding:6px}
+#book[data-step="4"] .atlasZone:not(.fj-wide) .fj-atlas{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;
+  grid-template-rows:minmax(0,1fr) 44px;
+  align-items:center;min-height:0;gap:0 2.2cqw;border-block:1px solid var(--rule)
+}
+.atlasZone:not(.fj-wide) .fj-atlas :is(header,footer){display:contents}
+.atlasZone:not(.fj-wide) .fj-atlas header strong,.atlasZone:not(.fj-wide) .fj-target{display:none}
+.atlasZone:not(.fj-wide) .fj-atlas header span{display:flex;grid-column:1;grid-row:2;padding-left:3cqw;white-space:nowrap}
+.atlasZone:not(.fj-wide) .fj-atlas header span:after{display:none}
+.atlasZone:not(.fj-wide) .fj-atlas .fj-expand{grid-column:2;grid-row:2;margin:0}
+.atlasZone:not(.fj-wide) .fj-atlas a{grid-column:3;grid-row:2}
+.atlasZone:not(.fj-wide) .fj-atlas footer>div{grid-column:4;grid-row:2;padding:0 2cqw 0 1cqw}
+.atlasZone:not(.fj-wide) .fj-stage{grid-row:1;grid-column:1/-1;align-self:stretch}
+.atlasZone:not(.fj-wide) .fj-atlas :is(a,.fj-expand){font-size:14px}
+.atlasZone:not(.fj-wide) .fj-atlas :is(a,.fj-expand) svg{height:17px;width:17px}
+.atlasZone:not(.fj-wide) .fj-atlas footer button{font-size:14px}
+.atlasZone:not(.fj-wide) .fj-atlas footer .fj-return{padding-right:12px}
+@media(min-width:761px){
+  #book[data-step="4"] .title{position:relative}
+  #book[data-step="4"] .title .budget{position:absolute;right:3vw}
+  #book[data-step="4"] .budget>span{display:block}
+  #book[data-step="4"] .locheading{display:flex;align-self:end;justify-self:start;grid-area:map;margin-left:calc(3vw + 140px);height:44px;font-size:14px;z-index:1;pointer-events:none}
+}
+
+@media(min-width:761px) and (aspect-ratio < 3/2), (min-width:761px) and (max-width:1039px){
+  #book[data-step="4"]{--info:clamp(calc(var(--foot) + 90px),calc(100dvh - 59vw - var(--rail) - 46px),400px)}
+  @media(aspect-ratio > 105/100), (max-height:940px){
+    #book[data-step="4"] .towns{display:none}
+    #book[data-step="4"] #localRecord{grid-template-columns:minmax(100px,39%) 1fr;grid-template-rows:auto auto;gap:6px 16px}
+    #localRecord .townArt{grid-row:1/3;align-self:stretch}
+    #localRecord .townArt img{height:100%;position:absolute;inset:0}
+    #localRecord .townName{flex-wrap:wrap;gap:2px 8px}
+    #localRecord .readGazetteer{flex-wrap:wrap;gap:1px;line-height:1.4}
+    .readGazetteer span{font-size:14px;line-height:1.45}
+    .townArt span{font-size:12px;padding:3px 6px;right:5px;bottom:5px}
+    #book[data-step="4"] .originSuggestions{align-self:end;margin-bottom:calc(var(--foot) + 42px)}
+    @media(min-height:824px) and (max-aspect-ratio:1/1){
+      #book[data-step="4"] .towns{display:grid;gap:1px;margin:0}
+      #book .towns .town{min-height:30px;padding-block:2px}
+      #book .finder .recommend .ic{display:none}
+      #book[data-step="4"] #localRecord{grid-template-columns:41% 1fr;gap:8px 14px}
+      .readGazetteer span{-webkit-line-clamp:4;line-height:1.62}
+    }
+  }
+  @media(max-aspect-ratio:105/100) and (min-height:941px){
+    #book[data-step="4"]{--info:clamp(calc(var(--foot) + 186px),calc(100dvh - 59vw - var(--rail) - 46px),400px)}
+    #book[data-step="4"] .originSuggestions{align-self:center;margin-bottom:calc(var(--foot) + 44px)}
+    .finder .recommend .ic{display:none}
+  }
+}
+/* 宽屏将选址信息改放右侧。左栏从总标题下方一直铺到屏底。 */
+@media(min-width:1040px) and (min-aspect-ratio:3/2){
+  #book[data-step="4"]{
+    --rail:clamp(58px,8vh,86px);
+    --sidebar:clamp(356px,31vw,520px);
+    --inset:clamp(18px,2vw,34px);
+    grid-template-columns:minmax(0,1fr) var(--sidebar);
+    grid-template-rows:var(--rail) minmax(0,1fr) auto auto var(--foot);
+    grid-template-areas:'title bar' 'map town' 'map choices' 'map local' 'map end';
+  }
+  #book[data-step="4"] .title{padding-left:var(--inset)}
+  #book[data-step="4"] .bar{padding-inline:var(--inset);gap:12px}
+  #book[data-step="4"] .locheading{grid-area:title;align-self:center;height:auto;display:flex;margin-left:calc(var(--inset) + 14.6vw);font-size:clamp(13px,1.1vw,16px)}
+  #book[data-step="4"] .progress .phases,#book[data-step="4"] .budget>span{display:none}
+  #book[data-step="4"] .bar .tools{gap:10px}
+  #book[data-step="4"] #localRecord{margin:0 var(--inset);min-height:0;grid-template-rows:minmax(0,auto) auto auto;gap:11px}
+  #localRecord .townArt img{height:auto;max-height:min(25vh,240px)}
+  #book[data-step="4"] .originSuggestions{margin:12px var(--inset);align-self:end}
+  #book[data-step="4"] .local{grid-area:local;margin:0 var(--inset) 18px}
+  #book[data-step="4"] #foot{left:calc(100% - var(--sidebar) + var(--inset))}
+  #book[data-step="4"] .finder .recommend .ic{display:none}
+  #book[data-step="4"] .bar{border-bottom:1px solid var(--rule)}
+  @media(max-height:700px){
+    #book[data-step="4"] .towns{display:none}
+    #book[data-step="4"] .finder .recommend .ic{display:block}
+  }
+}
+@media(max-width:760px){
+  #book[data-step="4"]{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:50px minmax(196px,1fr) auto auto auto auto;
+    grid-template-areas:'title bar' 'map map' 'count count' 'town town' 'choices choices' 'local local';
+    padding-bottom:calc(var(--foot) + 4px);min-height:500px;height:100dvh
+  }
+  #book[data-step="4"] .title{justify-content:flex-start;gap:10px;padding-right:0}
+  #book[data-step="4"] .bar{display:flex;gap:11px;position:static}
+  #book[data-step="4"] .tools{position:static;gap:1px}
+  #book[data-step="4"] .bar .tools button{background:none;box-shadow:none;width:32px;padding:0}
+  #book[data-step="4"] .progress .phases{display:none}
+  #book[data-step="4"] .progress{gap:4px}
+  #book[data-step="4"] h1{font-size:20px;letter-spacing:0;white-space:nowrap}
+  #book[data-step="4"] .budget{gap:1px}
+  #book[data-step="4"] .budget strong{font-size:20px}
+  #book[data-step="4"] .budget small{font-size:13px}
+  #book[data-step="4"] .locheading{grid-area:count;display:flex;justify-content:center;font-size:13px;line-height:2.45}
+  #book[data-step="4"] #localRecord{display:grid;grid-template-columns:minmax(100px,38%) 1fr;grid-template-rows:auto auto;gap:4px 14px;margin:4px var(--outer) 8px}
+  #book[data-step="4"] .townArt{grid-row:1/3;align-self:stretch}
+  #book[data-step="4"] .townArt img{height:100%;position:absolute;inset:0}
+  .townArt span{font-size:12px;padding:3px 6px;right:5px;bottom:5px}
+  #localRecord .townName{flex-wrap:wrap;gap:2px}
+  #localRecord .townName span{font-size:13px}
+  #localRecord .readGazetteer{display:grid;gap:2px}
+  .readGazetteer span{font-size:14px;line-height:1.45}
+  .readGazetteer small{font-size:13px}
+  #book[data-step="4"] .originSuggestions{margin:3px var(--outer) 6px}
+  #book[data-step="4"] .local{grid-area:local;margin:2px var(--outer) 12px}
+  #book .finder{gap:16px}
+  #book .finder button{font-size:14px}
+  #book .towns{display:none}
+  .atlasZone:not(.fj-wide) .fj-atlas header span{display:none}
+  .atlasZone:not(.fj-wide) .fj-atlas .fj-expand{grid-column:1;justify-self:start;margin:0 0 0 3cqw}
+  .atlasZone:not(.fj-wide) .fj-atlas a{grid-column:2}
+  .atlasZone:not(.fj-wide) .fj-atlas footer>div{padding-inline:0 1cqw}
+  .atlasZone:not(.fj-wide) .fj-atlas .fj-return svg{display:none}
+  @media(min-height:756px) and (max-aspect-ratio:3/5){
+    #book[data-step="4"] .towns{display:grid;gap:1px;margin:2px 0 0}
+    #book .finder .recommend .ic{display:none}
+    #book .towns .town{min-height:32px;padding-block:2px}
+    .readGazetteer span{-webkit-line-clamp:3}
+  }
+  @media(max-width:390px){
+    #book[data-step="4"] .bar{gap:4px}
+    #book[data-step="4"] .title{gap:3px}
+    #book[data-step="4"] h1{font-size:18px}
+    #book[data-step="4"] .bar .tools button{width:28px;min-width:28px}
+    #book[data-step="4"] .budget .ic{display:none}
+  }
+  @media(max-height:640px){
+    #book[data-step="4"] .locheading,#localRecord .readGazetteer span{display:none}
+    #book[data-step="4"] #localRecord{margin-top:10px}
+  }
+}
+/* 全部宗门共用两行快选区，详细图录从「推荐故乡」进入。 */
+#book[data-step="4"] .towns{grid-auto-rows:36px;row-gap:2px;max-height:74px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;scroll-snap-type:y proximity}
+#book[data-step="4"] .towns .town{scroll-snap-align:start;font-size:clamp(13px,1.6vw,16px);padding-block:2px}
+@media(max-width:760px),(max-height:830px){#book[data-step="4"] .towns{grid-auto-rows:32px;max-height:64px;row-gap:0}#book[data-step="4"] .towns .town{min-height:32px}}
+@media(min-width:761px) and (max-width:960px){
+  #book[data-step="4"] .locheading{font-size:13px;margin-left:calc(3vw + 123px)}
+}
+#book[data-step="4"] .finder .recommend .ic{display:block}
+#book[data-step="4"] .towns{scrollbar-color:var(--etch) transparent}
+#book[data-step="4"] .towns .town{min-width:0}

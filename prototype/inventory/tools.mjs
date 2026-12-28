@@ -1,6 +1,8 @@
+import { 附器中 } from '../character/spirits.mjs';
 import { 装备入库 } from './stock.mjs';
 import { 装备类型, 穿戴部位, 读取装备, 读取物品, 物品定义 } from '../combat/items.mjs';
 import { 读取配装 } from '../combat/equipment.mjs';
+import { 取独立单位 } from '../combat/companions.mjs';
 import { 大境界 } from '../balance/prices.mjs';
 import { 精华总量 } from '../equipment/essence.mjs';
 import { 成品精华 } from '../crafting/production.mjs';
@@ -22,9 +24,13 @@ export function 工具(name,description,properties,required){
   return {type:'function',function:{name,description,parameters:{type:'object',additionalProperties:false,properties,required}}};
 }
 export const 背包工具集=[
-  工具('inspect_inventory','查询玩家背包和装备栏，可用 search 按名称或ID筛选。核对在场NPC明确交出的物品时必须给 npcName 与准确名称或ID。每页20项。',{npcName:文字,search:文字,kind:动作.properties.kind,offset:{type:'integer',minimum:0}},[]),
+  工具('inspect_inventory','查询玩家背包和装备栏，kind 选维修查本人受损装备、傀儡与费用。可用 search 按名称或ID筛选。核对在场NPC明确交出的物品时必须给 npcName 与准确名称或ID。每页20项。',{npcName:文字,search:文字,kind:选项(['物品','装备','维修']),offset:{type:'integer',minimum:0}},[]),
   工具('generate_item','登记新物品，默认不交付。确有外部获得时填 origin 可同时入包。素材、装备和消耗品需 realm、quality，杂物需 name，筑基丹仅用固定 form。已登记物品直接用 manage_inventory。',{step:步,...生成字段,origin:来源,quantity:数量},['step','form']),
   工具('manage_inventory','依序处理一批战外变动。获得只用于已确认的外部来源，须填 origin。交给/收取须填 npcName。交接和丢弃须填 kind。穿戴填 slot，按实例卸下。装备一次一件，先卸下再转出或拆解。不得代替购买、使用、生产、战斗结算。',{step:步,actions:{type:'array',minItems:1,maxItems:20,items:动作}},['step','actions']),
+  工具('repair_items','战外修满本人持有的装备或傀儡。批量填 scope，单件填装备实例 equipmentId 或傀儡名 puppet，三选一。全身只含穿戴，全部含背包备用装备和傀儡。每件受损装备或每具受损傀儡 1 灵石。',{
+    step:步,scope:选项(['全身','全身和傀儡','全部装备','全部傀儡','全部']),equipmentId:文字,puppet:文字,
+    member:{...步,description:'仅指定傀儡集群中的一具时填序号，从1起。省略则修整组。'}
+  },['step']),
 ];
 export const 背包行动=背包工具集.slice(1).map(t=>t.function.name);
 export function 检查(v,d,k){
@@ -44,13 +50,82 @@ export function 检查(v,d,k){
 }
 const 自有=(o,k)=>Object.hasOwn(o??{},k)?o[k]:undefined;
 const 槽中=x=>typeof x==='string'?x:x?.装备ID??x?.名称;
+export function 检查装备转让(holder,id,instance){
+  if(已穿(holder,id)||instance.本源ID) throw Error('请先卸下装备并解除器灵绑定');
+}
 const 已穿=(p,id)=>Object.entries(p.战斗配装?.装备栏??{}).find(([,v])=>槽中(v)===id)?.[0];
+
+// 查价和执行共用同一份范围与损伤计算。群体没有逐个记录时沿用战斗的整数均摊。
+function 维修清单(save,p,{scope,equipmentId,puppet,member}){
+  if([scope,equipmentId,puppet].filter(Boolean).length!==1 || (member&&!puppet))
+    throw Error('维修请指定一个范围、一件装备或一种傀儡，只有傀儡可选成员');
+  const h=p.持有,列表=[];
+  const 装备=h.装备??{},傀儡=h.傀儡??{};
+  if(equipmentId&&!Object.hasOwn(装备,equipmentId)) throw Error('未持有该装备实例');
+  if(puppet&&!Object.hasOwn(傀儡,puppet)) throw Error('未持有该傀儡');
+  if(equipmentId||(scope&&scope!=='全部傀儡')){
+    for(const id of equipmentId?[equipmentId]:Object.keys(装备)){
+      const x=装备[id],槽位=已穿(p,id);
+      if((x.来源??'正式')!=='正式'){
+        if(equipmentId) throw Error('只能维修正式装备');
+        continue;
+      }
+      if((scope==='全身'||scope==='全身和傀儡')&&!槽位) continue;
+      if(!Number.isInteger(x.完整度)||x.完整度<0||x.完整度>100) throw Error('装备完整度无效 '+id);
+      if(x.完整度<100) 列表.push({装备ID:id,名称:读取装备(x,save.物品库).名称,槽位,完整度:x.完整度,费用:1});
+    }
+  }
+  if(puppet||['全部傀儡','全身和傀儡','全部'].includes(scope)){
+    for(const 名称 of puppet?[puppet]:Object.keys(傀儡)){
+      const u=傀儡[名称];
+      const 目标=member?取独立单位('傀儡',u,member).单位:u;
+      const 损失=目标.资源池.结构损失;
+      const 受损数=目标.个体分布
+        ?目标.个体分布.reduce((n,x)=>n+(x.结构损失>0?x.数量:0),0)
+        :Math.min(损失,目标.数量);
+      if(损失>0) 列表.push({傀儡:名称,数量:目标.数量,序号:member,结构损失:损失,受损数,费用:受损数});
+    }
+  }
+  return 列表;
+}
+
+function 快捷维修(save,p,args){
+  const h=p.持有,列表=维修清单(save,p,args);
+  const 费用=列表.reduce((n,x)=>n+x.费用,0);
+  if(!Number.isSafeInteger(费用)||费用<0||!Number.isSafeInteger(h.灵石)||h.灵石<费用)
+    throw Error('维修需要 '+费用+' 灵石，余额不足，整单未执行');
+  const 明细=列表.map(x=>{
+    if(x.装备ID){
+      h.装备[x.装备ID].完整度=100;
+      return {...x,摘要:'「'+x.名称+'」完整度 '+x.完整度+' → 100'};
+    }
+    const u=h.傀儡[x.傀儡];
+    const one=x.序号&&u.数量>1?取独立单位('傀儡',u,x.序号):null;
+    const target=one?.单位??u;
+    target.资源池.结构损失=0;
+    for(const part of target.个体分布??[]) part.结构损失=0;
+    if(one) h.傀儡[x.傀儡]=one.回填(target);
+    return {...x,摘要:'「'+x.傀儡+'」'+(x.序号?'第'+x.序号+'具':x.受损数+'具')+'结构已修复'};
+  });
+  h.灵石-=费用;
+  const 件数=列表.filter(x=>x.装备ID).length,具数=列表.reduce((n,x)=>n+(x.受损数??0),0);
+  const 目标=[件数&&'装备 '+件数+' 件',具数&&'傀儡 '+具数+' 具'].filter(Boolean).join('、');
+  const 摘要=费用?'修复'+目标+'，扣除 '+费用+' 灵石，余 '+h.灵石:'所选目标均完好，未扣灵石';
+  return {save,elapsedSeconds:0,变化:{},背包:{摘要,费用,灵石变化:费用?-费用:0,余额:h.灵石,明细}};
+}
 export function 同行(save,姓名,在场){
   const p=自有(save.人物,姓名);
   if(!p?.npc信息||!在场.includes(p.人物ID)) throw Error('仅可与在场 NPC 交接');
+  if(附器中(p)) throw Error('器灵附器时无法独立交接财物，请先离体');
   return p;
 }
 function 查包(save,p,a){
+  if(a.kind==='维修'){
+    if(a.npcName) throw Error('仅可查询本人的维修清单');
+    const offset=a.offset??0;
+    const list=维修清单(save,p,{scope:'全部'}).filter(x=>!a.search||[x.装备ID,x.名称,x.傀儡].some(k=>k?.includes(a.search)));
+    return {灵石:p.持有.灵石,总项数:list.length,费用:list.reduce((n,x)=>n+x.费用,0),列表:list.slice(offset,offset+20),...(list.length>offset+20&&{下一页:offset+20})};
+  }
   if(a.npcName&&!a.search) throw Error('NPC 仅可按准确名称或 ID 核对交接物');
   const h=p.持有,offset=a.offset??0,列表=[];
   for(const kind of a.kind?[a.kind]:['物品','装备']){
@@ -149,7 +224,7 @@ export function 操作(save,player,a,在场){
     if(!结果.已装备.has(id)) throw Error('不能穿戴越阶装备');
     return {摘要:slot+'穿戴「'+x.名称+'」'+(旧件?'，原装备留在背包':''),装备ID:id,卸下ID:旧件};
   }
-  if(旧槽||v.本源ID) throw Error('请先卸下装备并解除器灵绑定');
+  检查装备转让(from,id,v);
   if(op==='拆解') return 拆解(save,from,id,x);
   if(交接){
     const 库=目标.装备??={};
@@ -167,6 +242,7 @@ export function 执行背包(input,who,name,args,在场=[]){
   if(name==='inspect_inventory') return structuredClone(查包(input,args.npcName?同行(input,args.npcName,在场):input.人物[who],args));
   if(input.战况) throw Error('战斗中请用战斗指令处理物品');
   const save=structuredClone(input),p=save.人物[who];
+  if(name==='repair_items') return 快捷维修(save,p,args);
   const 明细=[];
   if(name==='generate_item'){
     if(args.quantity&&!args.origin) throw Error('仅入包时指定数量');

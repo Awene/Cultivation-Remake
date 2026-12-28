@@ -92,6 +92,11 @@ export function 调整器灵(请求,{存档}={}) {
     const {持有者,装备ID}=请求;
     const bag=存档.人物[持有者]?.持有?.装备;
     if(!持有者 || !装备ID || !Object.hasOwn(bag??{},装备ID))throw Error('请指定持有者和实际装备ID');
+    if(持有者===器灵 || 附器中(存档.人物[持有者]))throw Error('本体须由独立的其他人物持有');
+    for(const q of Object.values(存档.历练??{})){
+      const list=存档.人物[持有者].npc信息 ? (q.委托方===持有者 && q.人物ID ? q.奖品 : null) : q.交物;
+      if(list?.some(x=>x.类别==='装备' && x.编号===装备ID))throw Error('已约定交付的装备不能绑定器灵');
+    }
     const item=bag[装备ID],key='器灵/'+器灵;
     if(spirit.本源ID || spirit.离体本源 || item.本源ID || 查找本源(存档,key).length)throw Error('器灵或装备已有绑定');
     if((item.来源??'正式')!=='正式' || !装备类型.includes(读取装备(item,存档.物品库).类型))throw Error('器灵只能绑定正式装备');

@@ -46,7 +46,7 @@ test('垂直切片 5 模块引擎端到端离线闭环：规划+真战斗 → �
   assert.equal(handoffAck.accepted, true)
 
   const brief = engine.getCompiledBriefForGemini()
-  assert.ok(brief.includes('【本轮创作简报（文风隔离声明）】'))
+  assert.ok(brief.includes('沿用当前预设的文风和视角'))
   assert.ok(brief.includes('<panel id="1"/>'))
   assert.ok(brief.includes('<story_end/>'))
   assert.ok(engine.getSnapshotSummary().securityLog.some(l => l.includes('拦截越权人物切面')))
@@ -81,7 +81,8 @@ test('垂直切片 5 模块引擎端到端离线闭环：规划+真战斗 → �
 
   const pkg = engine.getCommitPackage()
   assert.equal(pkg.action, 'COMMIT')
-  assert.equal(pkg.statData.人物.沈青舟.资源池.气血损失, 21658)
+  assert.equal(engine.getSnapshotSummary().shenHpLossExpected, 21770)
+  assert.equal(pkg.statData.人物.沈青舟.资源池.气血损失, engine.getSnapshotSummary().shenHpLossExpected)
   assert.equal(pkg.statData.人物.韩映雪.npc信息.好感度, 55)
   assert.equal(pkg.statData.人物.厉无常.npc信息.外貌, '左颊灼疤')
   assert.equal(pkg.cleanProse.includes('<character_profile'), false)
