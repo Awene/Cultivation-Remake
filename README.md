@@ -1,10 +1,10 @@
 # 本格修仙 Remake · 换机交接
 
-**2026 年 12 月 28 日，上海时间。** 本页汇总地图与三条游戏开发对话的进度。换机后先看[当前开发进度](doc/进度/Awene/当前开发进度.md)和下方[验证步骤](#新设备怎么核对)。旧版游戏仓库留作参考。
+**2026 年 12 月 29 日，上海时间。** 换机后先拉取 `origin/main`，再看[当前开发进度](doc/进度/Awene/当前开发进度.md)与[验证步骤](#新设备怎么核对)。本轮已接入 TT 自定义开局、楼层状态栏试看、正文面板回读、末尾删楼与重生成。下一步优先讨论长聊天存档体积与回退范围。
 
 在新设备用 Codex 打开 `Cultivation-Remake` 根目录，可以直接发这句话。
 
-> 请先读根目录 README.md 和 AGENTS.md，检查当前分支、工作区及我指定任务的源码。沿用 12 月 27–28 日的决定。以实际文件为准，区分原型、离线验证与实聊结果。保留我的手动修改。先向我简述当前进度，再继续我指定的工作。
+> 请先读根目录 README.md、AGENTS.md 和 doc/进度/Awene/当前开发进度.md，检查当前分支、工作区及我指定任务的源码。按最新交接区分已实现功能、离线验证与真实酒馆实测。保留我的手动修改。先向我简述当前进度，再继续我指定的工作。
 
 ## 先找到要做的事
 
@@ -16,6 +16,7 @@
 | 改地图画面 | [制图技能](.agents/skills/cultivation-region-map/SKILL.md) · [同尺对照](map/合卷/同尺对照.jpg) | [查图与验收](.agents/skills/cultivation-region-map/references/查图与验收.md) |
 | 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [本库前端技能](.agents/skills/README.md) · [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](doc/美术/) · [离线导出脚本](doc/美术/月下问道/导出预览.mjs) |
 | 继续游戏与插件 | [回执与正文面板](doc/变量/工具回执与正文面板草案.md) · [时间地点](doc/变量/时间推进与地点切换工具草案.md) | [游戏原型](prototype/) · [插件源码](extension/cultivation-remake/src/) · [离线构建](extension/build.mjs) |
+| 楼层状态与重生成 | [显示规划](doc/变量/MVU显示与排版规划.md) · [状态栏试看](doc/美术/人物卷/index.html) · [正文诸卷](doc/美术/正文诸卷/index.html) | [状态栏](extension/cultivation-remake/ui/status/) · [原生操作](extension/cultivation-remake/src/native-turn.mjs) · [候选与记忆测试](extension/memory.test.mjs) |
 
 「月下问道」已接入 TT 2.5.1。打开专用卡「本格修仙-Remake」，点「自定义开局」，在确认页另建聊天。旧聊天保留，首条回复保存人物、开篇、初始伙伴与所选功法资材。换机按[打包与安装说明](extension/cultivation-remake/ui/opening/README.md#tt-建档)重建插件与入口卡。下方命令只导出离线试选页，支持封存 JSON 和打开本机完整地图。
 
@@ -95,8 +96,15 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 git status -sb
 node extension/build.mjs --check
 node --test "prototype/world/world.test.mjs" "prototype/settlement/settlement.test.mjs"
-node --test "prototype/**/*.test.mjs" "extension/*.test.mjs"
+node --test --test-concurrency=4 "prototype/**/*.test.mjs" "extension/*.test.mjs"
 node prototype/character/validate_lore.mjs
+```
+
+只复测删楼、重生成、恢复草稿与面板时可运行下列第一条命令。第二条命令用于在库外的新目录生成 TT 扩展及入口卡。首次安装或更新按[TT 建档](extension/cultivation-remake/ui/opening/README.md#tt-建档)操作，保留已有的个人设置与聊天。
+
+```powershell
+node --test extension/memory.test.mjs extension/inline-check.test.mjs extension/status.test.mjs
+node extension/pack-tt.mjs "$env:USERPROFILE\Desktop\月下问道安装包-$(Get-Date -Format yyyyMMdd-HHmmss)"
 ```
 
 完整地图验收在 `map/` 执行。首次使用或锁文件变动后运行 `npm ci` 安装本机依赖。若只查图，按制图技能选只读检查。
@@ -107,7 +115,7 @@ npm.cmd ci
 npm.cmd test
 ```
 
-本轮体质成长接入后用 Node.js 24.13.0 复核，原型与扩展的 **1,146 项离线测试全部通过**，114 份人物世界书校验无误，扩展的浏览器依赖与相对引用检查通过。第一步从 60 个业务工具中按组开放，另有 1 个选组入口。第二步无工具，第三步有 3 个入口。真实酒馆联测待安排。
+2026 年 12 月 29 日从功能提交 `5f8717a` 的干净克隆复核。Node.js 24.13.1 下原型与扩展的 **1,207 项离线测试全部通过**，114 份人物世界书校验无误，扩展的浏览器依赖与相对引用检查通过。TT 打包生成入口卡和包含 17 州、408 处故乡的扩展。真实酒馆联网连续多轮仍待验证。
 
 ## Git 与归档
 
