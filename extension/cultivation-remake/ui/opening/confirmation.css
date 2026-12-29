@@ -1,10 +1,10 @@
 /* 卷尾。左侧题名与身份，右侧按根基、故乡、开篇和行装读完一生的起笔。 */
-#book[data-step="7"] #workspace{gap:clamp(8px,1.55vh,19px);min-width:0}
-#book[data-step="7"] .caption span{display:flex;align-items:center;gap:7px}
-#book[data-step="7"] .caption .ic:first-child{color:var(--etch)}
-#book[data-step="7"] .caption .ic:last-child{width:15px}
-#book[data-step="7"] #heading{gap:clamp(5px,1.1vw,18px)}
-#book[data-step="7"] #heading h1{font:clamp(28px,3.35vw,50px)/1.1 var(--flow);letter-spacing:.08em}
+#book[data-step="10"] #workspace{gap:clamp(8px,1.55vh,19px);min-width:0}
+#book[data-step="10"] .caption span{display:flex;align-items:center;gap:7px}
+#book[data-step="10"] .caption .ic:first-child{color:var(--etch)}
+#book[data-step="10"] .caption .ic:last-child{width:15px}
+#book[data-step="10"] #heading{gap:clamp(5px,1.1vw,18px)}
+#book[data-step="10"] #heading h1{font:clamp(28px,3.35vw,50px)/1.1 var(--flow);letter-spacing:.08em}
 #book .difficultySeal{margin-right:auto;color:var(--red);font:clamp(14px,1.38vw,19px) var(--kai);gap:5px;min-height:32px}
 .difficultySeal svg{width:1.3em}
 .difficultySeal:hover{text-decoration:underline;text-underline-offset:5px}
@@ -76,9 +76,15 @@
 [data-theme=dark] .scenicPage img{opacity:.76}
 .chapterSeal{position:absolute;top:0;left:5%;writing-mode:vertical-rl;background:linear-gradient(#91281e,#b94833);font:clamp(13px,2.9cqw,17px)/1.3 var(--kai);padding:7px 4px 12px;letter-spacing:.16em;color:#fff3cc;text-shadow:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 89%,0 100%)}
 .chapterName{gap:5px;max-width:100%}
+#book .scenicPage:is(:hover,:focus-visible) .chapterName{color:var(--red)}
 .chapterName strong{font:clamp(22px,4.95cqw,33px)/1.12 var(--flow);letter-spacing:.055em}
 .scenicPage small{font:clamp(13px,3cqw,17px)/1.35 var(--kai);color:var(--soft)}
-.lifeScroll .opening{margin:4px 0 clamp(10px,1.6vh,22px);border-left:2px solid var(--gilt);padding:1px 2% 1px 3%;font:clamp(16px,3.35cqw,21px)/1.7 var(--kai);white-space:pre-wrap;overflow-wrap:anywhere;max-height:5.25em;overflow:auto;scrollbar-width:thin}
+.lifeScroll .opening{margin:4px 0 clamp(10px,1.6vh,22px);border-left:2px solid var(--gilt);padding:1px 2% 1px 3%;font:clamp(16px,3.35cqw,21px)/1.7 var(--fang);overflow-wrap:anywhere}
+#book .opening summary{display:flex;align-items:center;justify-content:flex-end;gap:.7em;min-height:42px;user-select:none}
+#book .opening summary span{display:-webkit-box;flex:1;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--ink);font:clamp(16px,3.35cqw,20px)/1.65 var(--fang)}
+#book .opening summary b{display:flex;align-items:center;font-weight:400;color:var(--red);white-space:nowrap}
+#book .opening summary i{font-style:normal}
+#book .opening:not([open]) summary i:last-of-type,#book .opening[open] summary :is(span,i:first-child){display:none}
 .belongingScroll{position:relative;padding:10px 0 4px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px}
 #book .retouch{font:clamp(18px,4.15cqw,25px)/1.3 var(--kai);letter-spacing:.08em;justify-content:start;width:max-content;z-index:1}
 #book .emptyDeparture{justify-self:end;color:var(--soft);font:var(--small) var(--kai)}
@@ -114,37 +120,42 @@
   #book .sealName strong{font-size:19px}
   #book .emptyDeparture{gap:3px}
 }
-@media(min-width:761px) and (max-height:810px){
-  #book[data-step="7"] #workspace{gap:7px}
-  #book[data-step="7"] .destiny{padding-block:4px}
+@media(min-width:761px) and (max-height:960px){
+  #book[data-step="10"] #workspace{gap:7px}
+  #book[data-step="10"] .destiny{padding-block:4px}
   #book .chartButton{width:min(100%,max(172px,23vh))}
   #book .rootScroll{gap:7px}
   #book .twinScenes .scenicPage{padding-top:8vh}
   .lifeNotes{margin:0 0 3px}
-  .lifeScroll .opening{font-size:17px;line-height:1.52;max-height:4.65em;margin-block:1px 7px}
+  .lifeScroll .opening{font-size:17px;line-height:1.65;margin-block:1px 7px}
   .belongingScroll{gap:6px}
 }
+.reviewLine span i{display:inline-block;font-style:normal}
+.reviewLine span i:not(:last-child):after{content:"·";margin-inline:.55em;color:var(--etch)}
+#book .belongingScroll .checkStudy{justify-self:end}
+@media(max-width:480px){
+  #book .belongingScroll .checkStudy{font-size:15px;gap:3px}
+}
 @media(max-width:900px){
-  #book[data-step="7"] .budget>span{display:none}
-  #book[data-step="7"] .budget{gap:3px}
+  #book[data-step="10"] .budget>span{display:none}
+  #book[data-step="10"] .budget{gap:3px}
 }
 @media(max-width:760px){
-  #book[data-step="7"] #workspace{gap:13px}
+  #book[data-step="10"] #workspace{gap:13px}
   .lifeScroll{gap:10px}
-  #book[data-step="7"] .caption span{font-size:16px}
+  #book[data-step="10"] .caption span{font-size:16px}
 }
 @media(max-width:360px){
-  #book[data-step="7"] #heading h1{font-size:24px}
+  #book[data-step="10"] #heading h1{font-size:24px}
   #book .difficultySeal{gap:1px}
   #book .difficultySeal svg{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
   [data-motion=on] .starShape{animation:ink-star .77s cubic-bezier(.19,.74,.19,1) both}
-  [data-motion=on] .twinScenes{animation:ink-land .67s ease-out .09s both}
-  [data-motion=on] .scenicPage img{transition:transform .75s}
-  [data-motion=on] .scenicPage:hover img{transform:scale(1.045)}
+  /* 只淡入画稿，题签、文字和点击区域从首帧起就位。 */
+  [data-motion=on] .scenicPage img{animation:ink-land .3s ease-out backwards}
   [data-motion=on] .tripItem{animation:ink-pack .4s ease-out .21s backwards}
 }
 @keyframes ink-star{from{transform:scale(.05);opacity:.1}}
-@keyframes ink-land{from{clip-path:inset(0 48%);opacity:0}to{clip-path:inset(0);opacity:1}}
+@keyframes ink-land{from{opacity:0}}
 @keyframes ink-pack{from{opacity:0;transform:translateY(6px)}}

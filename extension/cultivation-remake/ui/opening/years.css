@@ -1,0 +1,52 @@
+/* 立绘下沿的名款。让年岁与境界共用一条金线，保留画面高度。 */
+#book .birthLine{
+  display:flex;align-items:center;gap:14px;position:relative;padding:0 14px;max-width:100%;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--paper) 77%,transparent) 13% 87%,transparent)
+}
+#book .birthLine:after{
+  content:"";position:absolute;inset:auto 0 0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--etch) 25%,var(--rule) 75%,transparent)
+}
+#book .identity .birthLine .realmPicker{background:none;padding:0;gap:7px}
+#book .birthLine .realmPicker:after,#book .birthLine .realmPicker i{display:none}
+#book .birthLine .realmPicker span{display:none}
+#book .yearsPicker{gap:7px;min-height:44px;font:16px var(--kai);color:var(--soft)}
+#book .yearsPicker:before{content:'';height:16px;border-left:1px solid var(--etch);margin-right:6px}
+#book .yearsPicker b{font:18px var(--kai);color:var(--ink)}
+#book .yearsPicker .ic{width:14px;height:14px;color:var(--etch)}
+#book .yearsPicker:is(:hover,:focus-visible) :is(b,.ic){color:var(--red)}
+#dialog .yearBook{display:grid;font:18px var(--kai);font-variant-numeric:tabular-nums}
+.yearTitle,.yearLine,.yearLine>div{display:flex;align-items:center}
+.yearTitle{gap:8px;color:var(--ruby);padding-bottom:12px;border-bottom:1px solid var(--etch)}
+.yearTitle b{font:22px var(--kai);letter-spacing:.08em}
+.yearTitle span{margin-left:auto;font-size:16px;color:var(--soft)}
+.yearLine{min-height:64px;gap:1em;border-bottom:1px solid var(--rule)}
+.yearAdvice{font:15px var(--song);color:var(--soft)}
+.yearLine>div{margin-left:auto;color:var(--soft);gap:5px;width:31%}
+#dialog .yearLine input{
+  width:100%;min-width:0;height:42px;text-align:center;color:var(--ink);font:21px var(--kai);
+  background:var(--silk);border:0;border-bottom:1px solid var(--etch);border-radius:0;appearance:textfield;padding:0 3px
+}
+#dialog .yearLine input::-webkit-inner-spin-button{appearance:none}
+#dialog .yearLine input:focus-visible{outline:2px solid var(--etch);outline-offset:2px}
+#dialog .yearLine input::placeholder{font:16px var(--kai);color:var(--soft);opacity:1}
+.yearBook output{text-align:center;margin:19px 0 6px;color:var(--ink);overflow-wrap:anywhere}
+#dialog .yearBook .invalid,#dialog .yearBook .yearAccept{color:var(--ruby)}
+#dialog .yearBook .note{margin:6px 0 16px;line-height:1.65}
+#book .lifeScroll .reviewLine{display:grid;grid-template-columns:3em minmax(0,1fr) 18px;justify-items:start;align-items:center;
+  width:100%;color:var(--ink);gap:5px;padding:6px 2%;font:clamp(16px,3.1cqw,19px)/1.45 var(--kai)}
+#book .reviewLine b{color:var(--soft);font-weight:400;letter-spacing:.15em}
+#book .reviewLine .ic{color:var(--etch);width:15px}
+#book .reviewLine:is(:hover,:focus-visible) span{color:var(--red)}
+#dialog .contents button:last-child{grid-column:1/-1;justify-content:center}
+@media(max-width:480px){
+  .yearLine{min-height:57px;font-size:16px;gap:7px}
+  .yearLine>div{width:34%}
+  .yearAdvice{font-size:13px}
+}
+@media(max-width:360px),(orientation:landscape) and (max-width:870px){
+  #book .birthLine{gap:5px;padding-inline:3px}
+  #book .yearsPicker{gap:4px}
+  #book .yearsPicker span{font-size:14px}
+  #book .identity .birthLine :is(b,em){font-size:16px}
+}

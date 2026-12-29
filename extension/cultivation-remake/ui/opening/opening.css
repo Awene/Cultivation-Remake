@@ -1,6 +1,9 @@
 :root{
  --paper:#f9fafc;--ink:#242d40;--soft:#57647a;--red:#ad3131;--mark:#b34436;--etch:#9d8056;--pale:#c2c8d2;--thin:#dce0e6;--light:#ffffff;--wash:#c7d1e0;
- --kai:"STKaiti","Kaiti SC","KaiTi","FangSong",serif;--song:"STZhongsong","Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;--flow:"STXingkai","华文行楷",var(--kai);
+ --song:"Songti SC","Noto Serif CJK SC","Noto Serif SC","SimSun","宋体",serif;
+ --kai:"KaiTi","楷体","Kaiti SC","STKaiti","FangSong",var(--song);
+ --fang:"FangSong","仿宋","STFangsong",var(--song);
+ --flow:"STXingkai","华文行楷",var(--kai);
  color-scheme:light
 }
 :root[data-theme=dark]{--paper:#1d2535;--ink:#f0ede8;--soft:#b5c0d4;--red:#ff9f8c;--mark:#f6aa90;--etch:#dbc093;--pale:#778298;--thin:#445064;--light:#252f44;--wash:#566580;color-scheme:dark}
@@ -38,15 +41,18 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 var(--song)
 .moon .disc .dash{width:4px;height:4px;border-radius:50%;background:var(--etch)}
 .moon .choices{display:flex;align-items:center;gap:0;position:absolute;left:5.6%;top:44%;flex-direction:column;gap:15px}
 .moon .choices button{position:relative;width:54px;height:54px;isolation:isolate;border-radius:50%;background:var(--paper);box-shadow:0 3px 18px #131a3028}
-.moon .choices img{width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;border-radius:50%;transform:scale(1);filter:saturate(.35)}
+.moon .choices img{filter:saturate(.35)}
 .moon .choices button:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid #ffffffa0}
 .moon .choices button[aria-pressed=true]:before{border-color:var(--mark);box-shadow:0 0 0 1px white,0 0 0 3px #fff8}
 .moon .choices button[aria-pressed=true] img{filter:none}
 .moon .choices button span{position:absolute;bottom:-3px;right:-5px;display:grid;place-items:center;width:22px;height:22px;color:var(--ink);background:var(--paper);font:15px var(--kai);border-radius:50%}
 .moon .choices button[aria-pressed=true] span{background:#b23935;color:white}
-.moon .portrait{display:flex;position:absolute;inset:2px;overflow:hidden;border-radius:50%}
-.moon .choices .portrait img{width:100%;height:100%;object-position:center top;transform:scale(2.35);transform-origin:53% 15%}
-.moon .choices [data-sex=女] .portrait img{transform-origin:55% 22%}
+.moon .portrait{position:absolute;inset:2px;overflow:hidden;border-radius:50%}
+/* 横向对准双眼中点，眼线略高于圆心，给下颌留出位置。 */
+.moon .portrait img,.preset .face img{
+  position:absolute;left:50%;top:45%;width:var(--crop-width);height:auto;max-width:none;
+  transform:translate(calc(-1 * var(--face-x)),calc(-1 * var(--eye-y)))
+}
 .moon .settings{position:relative;padding:clamp(18px,2.4vw,35px) clamp(28px,4.6vw,78px) clamp(24px,3vw,46px) 0;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
 .moon .bar,.moon .title,.moon .label,.moon .nav,.moon .support{display:flex;align-items:center;justify-content:space-between}
 .moon .bar{font-size:14px;color:var(--soft);position:relative}
@@ -291,8 +297,7 @@ dialog .contents{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
 .preset{justify-content:start;gap:16px;border-bottom:1px solid var(--rule);padding:14px 0}
 .preset span{display:grid;gap:6px}
 .preset>.ic{margin-left:auto}
-.preset .face{overflow:hidden;width:54px;height:54px;border-radius:50%;flex:none}
-.preset img{width:100%;height:100%;object-fit:cover;object-position:top;transform:scale(2);transform-origin:51% 18%}
+.preset .face{position:relative;overflow:hidden;width:54px;height:54px;border-radius:50%;flex:none}
 .bill p{padding:10px 0;border-bottom:1px solid var(--rule);margin:0;line-height:1.7}
 .bill p b{flex:none;font-weight:500;color:var(--red)}
 .tabs{gap:4px}

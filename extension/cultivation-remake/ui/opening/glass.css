@@ -60,8 +60,8 @@
   scrollbar-color:var(--rim) transparent;overflow:auto;overscroll-behavior:contain
 }
 #dialog .glassBody>*{flex:none;min-width:0}
-#dialog:has(.supply-detail,.gazetteArt,.endArt) .modalHead .echo{display:none}
-#dialog:has(.supply-detail,.gazetteArt,.endArt) h3{font:clamp(21px,3.5vw,30px)/1.2 var(--kai);letter-spacing:.04em}
+#dialog:has(.gazetteArt,.endArt) .modalHead .echo{display:none}
+#dialog:has(.gazetteArt,.endArt) h3{font:clamp(21px,3.5vw,30px)/1.2 var(--kai);letter-spacing:.04em}
 #dialog .label{min-height:31px;margin-bottom:8px}
 #dialog .label b{display:flex;gap:10px;align-items:center;font:20px var(--kai);letter-spacing:.08em}
 #dialog .label b:before{content:'';width:7px;height:7px;transform:rotate(45deg);box-shadow:0 0 0 1px var(--etch);background:var(--mark);border:2px solid var(--paper);margin:0 1px 0 3px}
@@ -115,9 +115,6 @@
 #dialog .gazetteArt,#dialog .endArt{border-radius:6px}
 #dialog .passage,#dialog .gazetteText{text-indent:2em}
 #dialog .items p,#dialog .passage{user-select:text}
-#dialog .supply-detail dl{border-block:1px solid var(--rim);padding:16px 0}
-#dialog .supply-detail dt{color:var(--ruby)}
-#dialog .supply-detail b{font-weight:500}
 #dialog #notice{position:absolute;bottom:15%;background:var(--ink);color:var(--paper);font-size:15px}
 
 /* 先天分点。刻度、滑块及数值始终同步，按钮用来作单点微调。 */

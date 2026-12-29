@@ -1,4 +1,5 @@
 import { icon } from './icons.mjs';
+import { insignia } from './insignia.mjs';
 
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const trigger='[data-picks]';
@@ -6,6 +7,11 @@ const attrs=(label,parts)=>' role="combobox" aria-expanded="false" aria-haspopup
 
 // 每个选项依次为值、题字、可选图标。原型保留自由输入，仅用候选册提供提示。
 export function choiceField(key,label,parts,current,kit=true){
+  if(kit&&(key==='quality'||key==='study_quality')){
+    return '<div class="qualityRail" role="group" aria-label="品质"><span>品质</span>'+
+      parts.map(([k,title])=>'<label data-rank="'+esc(k)+'"><input type="radio" name="'+key+'" data-spec="'+key+
+        '" value="'+esc(k)+'" aria-label="'+esc(title)+'"'+(current===k?' checked':'')+'><b>'+esc(title)+'</b></label>').join('')+'</div>';
+  }
   const [value,title]=parts.find(([k])=>k===current)??parts[0];
   return '<button type="button" class="pickControl '+(kit?'kitField':'practicePick')+'" '+
     (kit?'data-spec':'data-f')+'="'+key+'" value="'+esc(value)+'"'+attrs(label,parts)+'>'+
@@ -73,7 +79,7 @@ export function bindPickers(art){
     const selected=rows.findIndex(([k])=>k===field.value);
     panel.innerHTML=rows.map(([key,title,symbol],i)=>
       '<div role="option" data-index="'+i+'" id="ink-option-'+i+'" aria-selected="'+(i===selected)+'">'+
-      (symbol?icon(symbol):'<i aria-hidden="true"></i>')+'<span>'+esc(title)+'</span>'+icon('check','pickTick')+'</div>').join('');
+      (symbol?insignia(symbol):'<i aria-hidden="true"></i>')+'<span>'+esc(title)+'</span>'+icon('check','pickTick')+'</div>').join('');
     panel.scrollTop=0;
     position();
     if(current)mark(editable?-1:selected,true);

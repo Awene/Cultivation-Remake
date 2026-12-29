@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef0f4">
+  <title>楼层状态栏 · 本格修仙</title>
+  <link rel="stylesheet" href="画卷.css">
+  <script defer src="样本.js"></script>
+  <script defer src="画卷.js"></script>
+</head>
+<body>
+  <a class="skip" href="#chat">跳至聊天</a>
+  <header>
+    <h1>楼层状态栏 <small>试阅</small></h1>
+    <nav aria-label="切换楼内排版">
+      <button data-mode="side" aria-pressed="true">甲 · 侧绘</button>
+      <button data-mode="wide" aria-pressed="false">乙 · 横卷</button>
+    </nav>
+    <button id="theme"></button>
+  </header>
+  <main id="chat" aria-label="聊天示例"></main>
+  <div role="status" class="sr"></div>
+</body>
+</html>

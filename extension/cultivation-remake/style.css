@@ -1,4 +1,15 @@
 /* 本格修仙 · Plan D 扩展最小 UI 与战报卡片样式 */
+#remake-opening {
+  position:fixed; inset:0; width:100%; height:100%; max-height:none; max-width:none;
+  margin:0; padding:0; border:0; border-radius:0; background:#f9fafc; overflow:hidden;
+}
+#remake-opening iframe {display:block; width:100%; height:100%; border:none}
+#remake-opening>button {
+  position:absolute; right:8px; top:max(10px,env(safe-area-inset-top)); padding:0;
+  width:32px; height:32px; border-radius:50%; background:#fafbf1df; border:1px solid #85705452;
+  color:#643f2a; cursor:pointer; font:24px/1 Georgia,serif
+}
+#remake-opening>button:hover {background:white; color:#a13126}
 .remake-d-settings {
   padding: 10px 12px;
   border: 1px solid rgba(196, 164, 116, 0.35);
@@ -59,6 +70,9 @@
   font-size: 12.5px;
   flex-wrap: wrap;
 }
+
+.remake-d-bar .remake-hero-avatar { position:relative; overflow:hidden; flex:0 0 36px; height:36px; border-radius:50%; border:1px solid #c4a474; }
+.remake-d-bar .remake-hero-avatar[hidden] { display:none; }
 
 .remake-d-bar.hidden {
   display: none !important;
@@ -257,3 +271,55 @@
 .cr-loot-qty{font-size:.9em;white-space:nowrap}
 .cr-loot-row:has(input:disabled){opacity:.6}
 .cr-loot footer{border-top:1px solid var(--loot-edge);padding-top:.7em}
+
+/* 正文中的非战斗判定。原文只存 panel 标记，详情随原楼折叠。 */
+.mes_text details[data-cr-check] {
+  --cc-paper:#f6f7fa;--cc-ink:#242d40;--cc-soft:#526079;
+  --cc-mark:#a33330;--cc-gold:#957444;--cc-jade:#206a61;
+  --cc-rule:color-mix(in srgb,var(--cc-gold) 47%,transparent);
+  --cc-kai:KaiTi,"楷体","Kaiti SC",STKaiti,FangSong,"Songti SC",SimSun,serif;
+  container-type:inline-size;
+  margin:1.05em 0;padding:0;border:0;border-radius:0;border-block:1px solid var(--cc-rule);
+  color:var(--cc-ink);background:var(--cc-paper);text-shadow:none;
+  font:17px/1.65 var(--cc-kai);white-space:normal;overflow-wrap:anywhere;
+}
+@media(prefers-color-scheme:dark){
+  .mes_text details[data-cr-check] {
+    --cc-paper:#202a3d;--cc-ink:#f0ede8;--cc-soft:#becadf;
+    --cc-mark:#ffaaa0;--cc-gold:#d8ba88;--cc-jade:#93dcca;
+  }
+}
+.mes_text [data-cr-check="miss"]{--cc-mark:var(--cc-soft)}
+.mes_text [data-cr-check] summary {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;
+  gap:clamp(13px,3cqi,29px);padding:16px clamp(15px,3.4cqi,32px);
+  list-style:none;cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;
+  background:linear-gradient(104deg,color-mix(in srgb,var(--cc-gold) 10%,transparent),transparent 47%);
+}
+.mes_text [data-cr-check] summary::-webkit-details-marker{display:none}
+.mes_text [data-cr-check] summary:focus-visible{outline:2px solid var(--cc-mark);outline-offset:-3px}
+.mes_text [data-cr-check] [data-cr="seal"] {
+  display:grid;place-items:center;min-width:2.6em;padding:.15em .28em;
+  color:var(--cc-mark);border:1px solid;outline:1px solid;outline-offset:2px;
+  font:clamp(16px,2.6cqi,21px)/1.35 var(--cc-kai);
+  transform:rotate(-4deg);letter-spacing:.045em;white-space:nowrap;
+}
+.mes_text [data-cr-check] [data-cr="what"]{display:grid;gap:3px;min-width:0}
+.mes_text [data-cr-check] [data-cr="caption"]{font:14px/1.3 var(--cc-kai);letter-spacing:.15em;color:var(--cc-soft)}
+.mes_text [data-cr-check] [data-cr="title"]{font:clamp(23px,3.8cqi,32px)/1.25 STXingkai,"华文行楷",var(--cc-kai);letter-spacing:.055em}
+.mes_text [data-cr-check] [data-cr="counts"]{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em clamp(11px,2.8cqi,28px);font:16px/1.45 var(--cc-kai);color:var(--cc-soft)}
+.mes_text [data-cr="counts"] b{color:var(--cc-ink);font:20px/1.3 Georgia,var(--cc-kai);font-variant-numeric:tabular-nums}
+.mes_text [data-cr="counts"] [data-cr="earn"]{color:var(--cc-jade);font-size:18px;padding-left:1em;border-left:1px solid var(--cc-rule)}
+.mes_text [data-cr-check] [data-cr="fold"]{grid-column:4;width:10px;height:10px;margin:0 4px 4px 0;border:solid var(--cc-soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.mes_text [data-cr-check][open] [data-cr="fold"]{transform:rotate(225deg);margin-block:5px 0}
+.mes_text [data-cr-check] summary:hover [data-cr="title"]{color:var(--cc-mark)}
+.mes_text [data-cr-check] [data-cr="body"]{margin:0 3.4%;padding:12px 0 15px;border-top:1px solid var(--cc-rule);font-size:16px;line-height:1.75}
+.mes_text [data-cr-check] [data-cr="result"]{color:var(--cc-mark);margin-bottom:5px;font-size:18px}
+.mes_text [data-cr-check] [data-cr="when"]{margin-top:9px;color:var(--cc-soft);font-size:14px}
+@container(width < 600px){
+  .mes_text [data-cr-check] summary{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;padding-block:13px}
+  .mes_text [data-cr-check] [data-cr="fold"]{grid-column:3;grid-row:1}
+  .mes_text [data-cr-check] [data-cr="counts"]{grid-column:1/-1;justify-content:space-between;font-size:15px}
+  .mes_text [data-cr="counts"] b,.mes_text [data-cr="counts"] [data-cr="earn"]{font-size:16px}
+  .mes_text [data-cr="counts"] [data-cr="earn"]{padding-left:.5em}
+}

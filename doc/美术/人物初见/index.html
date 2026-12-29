@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f9fafc">
+  <title>人物初见 · 本格修仙</title>
+  <link rel="stylesheet" href="初见.css">
+</head>
+<body>
+  <a href="#reading" class="skip">跳至正文</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M11 2a10 10 0 1 0 11 12A9 9 0 0 1 11 2Z M18 2q0 4-4 4 4 0 4 4 0-4 4-4-4 0-4-4Z"/>
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+      </symbol>
+      <symbol id="brush" viewBox="0 0 24 24">
+        <path d="M9 15C12 8 21 1 22 2s-6 12-11 15zM9 15c-6-1-3 5-7 6 7 2 10-1 9-4"/>
+      </symbol>
+      <symbol id="album" viewBox="0 0 24 24">
+        <path d="M2 5h4v14H2zm8-2h4v18h-4zm8 2h4v14h-4z"/>
+      </symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+      <symbol id="peak" viewBox="0 0 48 26">
+        <path d="m2 22 11-13 5 5L29 2l11 15 5 5M11 21l10-10 2 1 6-10m-6 17 7-10 4 6 3-1M8 23h32M6 5h6M9 2h11"/>
+      </symbol>
+      <g id="leaves" fill="currentColor">
+        <path d="M0 0Q-31 13-56 63Q-24 39 0 0M-15 14Q-57 27-78 56Q-34 37-15 14M-9 9Q-27 40-21 75Q-13 61-9 9"/>
+        <path d="M-6 4Q-49-7-104 20Q-67 17-6 4M-37 7Q-76 9-96 40Q-64 16-37 7M-10 2Q-40-21-79-15Q-49-13-10 2"/>
+      </g>
+      <symbol id="bamboo" viewBox="0 0 340 240">
+        <g fill="currentColor">
+          <path d="M341 192Q248 194 198 118Q251 182 341 185ZM203 124Q175 89 157 30Q184 98 208 124Z"/>
+          <path d="M314 180Q238 122 221 28Q246 113 314 175ZM254 162Q171 129 110 140Q166 124 254 162Z"/>
+          <path d="M184 96Q129 56 50 67Q128 49 184 96ZM289 153Q300 63 268-4Q307 64 289 153Z"/>
+        </g>
+        <use href="#leaves" transform="translate(129 66) scale(.96) rotate(-8)"/>
+        <use href="#leaves" transform="translate(93 63) scale(.62) rotate(8)"/>
+        <use href="#leaves" transform="translate(167 54) scale(.67) rotate(37)"/>
+        <use href="#leaves" transform="translate(115 137) scale(.76) rotate(-7)"/>
+        <use href="#leaves" transform="translate(174 137) scale(.8) rotate(-26)"/>
+        <use href="#leaves" transform="translate(247 157) scale(.88) rotate(-30)"/>
+        <use href="#leaves" transform="translate(222 32) scale(.68) rotate(-56)"/>
+        <use href="#leaves" transform="translate(242 93) scale(.72) rotate(-54)"/>
+        <use href="#leaves" transform="translate(245 99) scale(-.72 .72) rotate(-68)"/>
+        <use href="#leaves" transform="translate(283 40) scale(.8) rotate(-12)"/>
+        <use href="#leaves" transform="translate(290 117) scale(-.54 .54)"/>
+        <use href="#leaves" transform="translate(338 188) scale(.87) rotate(-16)"/>
+      </symbol>
+    </defs>
+  </svg>
+  <svg class="hills" aria-hidden="true" viewBox="0 0 1600 330" preserveAspectRatio="none">
+    <path opacity=".4" d="M0 68 93 126 159 93 238 148 266 139 354 180 425 172 525 201 633 190 706 226 801 202 883 215 935 183 984 196 1082 155 1119 165 1244 97 1311 119 1420 68 1469 82 1600 7V330H0Z"/>
+    <path opacity=".52" d="M0 15 42 64 70 54 104 111 139 118 148 143 211 144 258 186 286 181 334 207 436 219 579 251 668 244 780 267 982 215 1039 231 1150 194 1177 200 1264 154 1327 180 1450 92 1524 99 1600 55V330H0Z"/>
+    <path d="M0 108 57 171 82 158 146 193 215 201 284 235 338 240 433 262 528 283 780 300 1095 285 1193 273 1250 244 1292 246 1403 173 1423 189 1478 146 1492 156 1543 109 1600 103V330H0Z"/>
+  </svg>
+  <header class="bar">
+    <h1>人物初见</h1>
+    <nav aria-label="画样">
+      <button type="button" data-layout="card"><span>甲</span>名帖</button>
+      <button type="button" data-layout="slip"><span>乙</span>竖签</button>
+      <button type="button" data-layout="note"><span>丙</span>行间</button>
+      <button type="button" data-layout="all"><svg aria-hidden="true"><use href="#album"/></svg>同览</button>
+    </nav>
+    <div class="tools">
+      <button type="button" id="edit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#brush"/></svg>试填</button>
+      <button type="button" id="theme"><svg aria-hidden="true"><use href="#moon"/></svg><span>夜间</span></button>
+    </div>
+  </header>
+  <main id="reading" tabindex="-1">
+    <section class="story" aria-labelledby="place">
+      <h2 id="place"><svg aria-hidden="true"><use href="#peak"/></svg><span></span></h2>
+      <p class="before"></p>
+      <div id="sheets"></div>
+      <p class="after"></p>
+      <div class="cases" role="group" aria-label="切换试读片段">
+        <button type="button" data-case="shop">药铺掌柜</button>
+        <button type="button" data-case="ferry">渡船客</button>
+        <button type="button" data-case="boy">林小满</button>
+        <button type="button" data-case="guest">只知称呼</button>
+      </div>
+    </section>
+  </main>
+  <dialog aria-labelledby="draft-title">
+    <form method="dialog" id="draft">
+      <h2 id="draft-title">试填人物文字</h2>
+      <p>留空的内容会省略。试填只在本页生效，刷新后恢复样本。</p>
+      <label>称呼<input name="label" maxlength="32" required autocomplete="off" placeholder="如，药铺掌柜…"></label>
+      <label>外貌<textarea name="appearance" rows="3" autocomplete="off"></textarea></label>
+      <label>着装<textarea name="clothing" rows="3" autocomplete="off"></textarea></label>
+      <div class="actions">
+        <button type="submit" value="cancel" formnovalidate>取消</button>
+        <button type="submit" value="apply">试读</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="sr" role="status"></div>
+  <noscript>请启用 JavaScript 后查看三式画样。</noscript>
+  <script src="试读.js"></script>
+</body>
+</html>

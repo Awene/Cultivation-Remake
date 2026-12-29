@@ -1,9 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
+export const meowSource = ['reference','参考预设']
+  .map(dir => new URL('../../'+dir+'/Normal/Meowssiah-2.1.9-3.json', import.meta.url)).find(url=>existsSync(url));
 export const presetName = 'Meowssiah-2.1.9-3-P0';
 export function prepareMeow() {
-  const source = new URL('../../参考预设/Normal/Meowssiah-2.1.9-3.json', import.meta.url);
-  const preset = JSON.parse(readFileSync(source, 'utf8').replace(/^\uFEFF/, ''));
+  if (!meowSource) throw Error('未找到 Meowssiah 参考预设');
+  const preset = JSON.parse(readFileSync(meowSource, 'utf8').replace(/^\uFEFF/, ''));
   const keep = new Set(['😸情绪别太激烈', '😸活人感加强', '📝文风（选一）丨s喵特调一', '⚙️防全知（带思维链）']);
   const prompts = new Map(preset.prompts.map(p => [p.identifier, p]));
   const found = new Set();

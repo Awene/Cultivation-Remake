@@ -225,9 +225,9 @@ body:has(.scrollSkin) #book .settings{pointer-events:none}
   #book .finder{gap:16px}
   #book .finder button{font-size:14px}
   #book .towns{display:none}
-  .atlasZone:not(.fj-wide) .fj-atlas header span{display:none}
-  .atlasZone:not(.fj-wide) .fj-atlas .fj-expand{grid-column:1;justify-self:start;margin:0 0 0 3cqw}
-  .atlasZone:not(.fj-wide) .fj-atlas a{grid-column:2}
+  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) header span{display:none}
+  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) .fj-expand{grid-column:1;justify-self:start;margin:0 0 0 3cqw}
+  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) a{grid-column:2}
   .atlasZone:not(.fj-wide) .fj-atlas footer>div{padding-inline:0 1cqw}
   .atlasZone:not(.fj-wide) .fj-atlas .fj-return svg{display:none}
   @media(min-height:756px) and (max-aspect-ratio:3/5){

@@ -1,0 +1,4 @@
+interface:
+  display_name: "本格修仙 · 界面验收"
+  short_description: "按本地指南检查无障碍、键盘焦点、交互状态、排版、动效和窄屏适配"
+  default_prompt: "用 $web-design-guidelines 检查指定界面，结合本地规则和实际操作，指出文件位置与可复现的问题。"

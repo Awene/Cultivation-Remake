@@ -5,7 +5,7 @@ import { hashText, parseInlineProfiles } from '../settlement/mvu-commit.mjs'
 export const CHAPTER_FLOORS=12, CHAPTER_CHARS=12000, VOLUME_CHAPTERS=15, MAX_OUTLINES=15
 
 export function chapterPosition(stat) {
-  return {era:stat?.人物?.沈青舟?.修炼进度?.大境界,world:stat?.地点?.世界,year:stat?.时间?.年}
+  return {era:stat?.人物?.[stat.玩家名??'沈青舟']?.修炼进度?.大境界,world:stat?.地点?.世界,year:stat?.时间?.年}
 }
 
 function sealReason(before,after) {

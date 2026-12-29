@@ -1,15 +1,15 @@
 import { choiceField, suggestionAttrs } from './picker.mjs';
 import { kinds, slots, slotType, tools, isPartner, nameOf, stackLabel, stoneBags, stones, compatible, generate, destination, acquire, move, options, prototypes, suppliesCost } from './loadout.mjs';
-import { 估值 } from '../../lib/economy/value.mjs';
+import { treasure } from './treasures.mjs';
+import { chip, insignia, symbolFor } from './insignia.mjs';
 import { icon, brush } from './icons.mjs';
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>x.toLocaleString('zh-CN');
 const artKey={装备:'sword',物品:'囊',灵兽:'妖族',傀儡:'机',灵石:'gold',武器:'sword',头部:'冠',上装:'袍',下装:'裳',足部:'靴',饰品:'珮',外套:'披',内衣:'衫',袜装:'袜',消耗品:'elixir',符箓:'charm',素材:'leaf',工具:'box',火焰:'stars'};
-const mark=x=>artKey[x.def?.形式]||artKey[x.def?.子类]||artKey[x.def?.类型]||artKey[x.kind];
+const mark=x=>symbolFor(x.def?.形式||x.def?.子类,artKey[x.def?.类型]||artKey[x.kind]);
 const button=(a,v,t,cls='',attrs='')=>'<button data-a="supply-'+a+'" data-v="'+esc(v)+'" class="'+cls+'" '+attrs+'>'+t+'</button>';
 const aria=t=>'aria-label="'+esc(t)+'"';
-const chip=(key,grade='')=>'<i class="relic" data-rank="'+grade+'">'+icon(key)+'</i>';
 const total=arr=>arr.reduce((n,x)=>n+x.count,0);
 const seed=()=>Math.floor(Math.random()*0x100000000);
 const sessions=new WeakMap();
@@ -50,10 +50,10 @@ function wardrobe(b,u){
     const x=equipped.find(i=>i.place===slot);
     const label=x?nameOf(x):slot;
     return button(x?'held':'slot',x?x.id:slot,
-      chip(artKey[slotType(slot)],x?.def.品质)+'<span>'+(x?'<small>'+slot+'</small>':'')+'<b>'+esc(label)+'</b></span>',
+      chip(x?mark(x):artKey[slotType(slot)],x?.def.品质)+'<span>'+(x?'<small>'+slot+'</small>':'')+'<b>'+esc(label)+'</b></span>',
       'wear'+(x?' worn':u.preferred===slot?' fitting':''),
       'data-place="'+slot+'" title="'+esc(x?slot+' · '+label:'挑选'+slot)+'" '+aria(x?slot+'已装备 · '+label:'挑选'+slot));
-  }).join('')+'<button data-a="skills" class="wear study">'+chip('book')+'<span><b>修习</b></span></button>';
+  }).join('');
 }
 function belongings(b){
   const bag=b.items.filter(i=>i.place==='行囊');
@@ -83,11 +83,11 @@ function form(u){
   function select(k,label=names[k]){
     if(!o[k].length)return '';
     const parts=o[k].map(v=>[v,v?(k==='quality'?v+'品':v):'随缘',
-      k==='position'?artKey[v]:k==='form'?(artKey[v]||({刀剑:'sword',丹药:'elixir',符箓:'charm',灵酒:'elixir',器具:'box'})[v]):undefined]);
+      k==='position'?artKey[v]:k==='form'?symbolFor(v,artKey[v]):k==='realm'?'hill':undefined]);
     return choiceField(k,label,parts,d[k]);
   }
   const input=(k,label,hint,extra='')=>'<label class="kitField '+(k==='prototypeName'?'':'long')+'"><span>'+label+'</span>'+
-    '<input data-spec="'+k+'" '+(extra?'':'aria-label="'+label+'"')+' maxlength="'+(k==='desc'?96:18)+'" autocomplete="off" placeholder="'+hint+'" value="'+esc(d[k])+'" '+extra+'>'+icon('edit')+'</label>';
+    '<input name="kit_'+k+'" data-spec="'+k+'" '+(extra?'':'aria-label="'+label+'"')+' maxlength="'+(k==='desc'?96:18)+'" autocomplete="off" placeholder="'+hint+'…" value="'+esc(d[k])+'" '+extra+'>'+icon('edit')+'</label>';
   return '<div class="kitForm">'+select('position')+select('form',u.kind==='物品'?'种类':'器型')+
     (mate?input('prototypeName','原型',u.kind==='灵兽'?'如青丘狐':'如千机剑匣',suggestionAttrs('原型',prototypes(u.kind)))+select('size'):
       u.kind==='物品'?(tool?select('craft','用途'):d.form==='素材'?select('material'):select('bias')):'')+
@@ -97,7 +97,7 @@ function form(u){
       (mate?select('craft','生产'):'')+input('desc','描述','可写下外观或来历'):'')+'</div>';
 }
 function maker(u){
-  return '<div class="kitTabs">'+kinds.map(k=>button('kind',k,icon(artKey[k])+k,'','aria-pressed="'+(u.kind===k)+'"')).join('')+'</div>'+
+  return '<div class="kitTabs">'+kinds.map(k=>button('kind',k,insignia(artKey[k])+k,'','aria-pressed="'+(u.kind===k)+'"')).join('')+'</div>'+
     (u.kind==='灵石'?'':
     form(u)+'<div class="drawBar">'+button('expand','',(u.expanded?'收起':'更多设定')+icon('select'),'adjustKit','aria-expanded="'+u.expanded+'"')+
     button('roll','',brush+icon('dice')+'<span>随机生成</span>','rollKit')+'</div>');
@@ -144,7 +144,7 @@ function cards(b,u,left){
     const label=nameOf(x);
     return '<div class="pickRow">'+button('view',i,chip(mark(x),x.def?.品质)+
       '<span><b>'+esc(label)+'</b><small>'+esc(displayType(x))+'</small></span>'+
-      '<span class="kitPrice"><b>'+fmt(x.cost)+' 点</b><small>'+fmt(x.price)+' 灵石</small></span>'+
+      '<span class="kitPrice"><b>'+fmt(x.cost)+' 点</b></span>'+
       '<span class="kitEffect">'+esc(x.hint||x.def.描述)+'</span>','offer',aria('查看'+label+'详情'))+
       button('plus',i,icon('plus')+'<small>'+(short?'不足':where)+'</small>','addKit',(short?'disabled ':'')+aria('添加'+label+'至'+where))+'</div>';
   }).join('');
@@ -156,27 +156,23 @@ function cards(b,u,left){
 export function renderSupplies(s,left,portrait,realm){
   const u=editor(s),b=s.basket;
   return '<div class="kit">'+
-    '<section class="kitLeft" aria-label="已携带的资材"><div class="kitPortrait" data-portrait="'+(s.sex?'female':'male')+'">'+
-    '<img src="'+portrait+'" alt=""><div class="kitName"><strong>'+esc(s.name)+'</strong><span>'+realm+'</span></div>'+
+    '<section class="kitLeft" aria-label="已携带的资材"><div class="kitPortrait">'+
+    '<img class="'+(portrait.custom?'customPainting':'')+'" src="'+portrait.src+'" width="1122" height="1402" style="--face-x:'+portrait.x+'%" alt=""><div class="kitName"><strong>'+esc(s.name)+'</strong><span>'+realm+'</span></div>'+
     '<div id="wear">'+wardrobe(b,u)+'</div></div><div id="belongings">'+belongings(b)+'</div></section>'+
-    '<section class="kitRight" aria-label="添置资材"><div class="kitHeading"><h2>添置</h2></div>'+
+    '<section class="kitRight" aria-label="添置资材"><div class="kitHeading"><h2>添置</h2>'+(s.L?'':'<button class="practiceLink" data-a="skills">'+icon('edit')+'技艺倾向</button>')+'</div>'+
     '<div id="maker">'+maker(u)+'</div><div id="offers">'+cards(b,u,left)+'</div></section>'+
     '<div class="kitReceipt" role="status" aria-live="polite"></div></div>';
 }
 
-function detail(x){
-  if(x.kind==='灵石')return '<p class="note">每袋 '+fmt(x.price)+' 枚灵石，每袋 '+x.cost+' 点。共 '+x.count+' 袋，合计 '+fmt(x.price*x.count)+' 枚。</p>';
-  const d=x.def,r=估值(d,{来源:x.kind});
-  const pairs=o=>o&&Object.entries(o).map(([k,v])=>k+' '+v).join('　');
-  const rows=[
-    ['单件估值',fmt(x.price)+' 灵石 · '+fmt(x.cost)+' 点'],
-    ['原型',d.成长?.原型],['体型',d.体型],['擅长',(d.特长||d.成长?.战斗倾向)?.join('、')],
-    ['使用消耗',d.消耗],['攻击动作',pairs(d.攻击动作)],['五行精华',pairs(d.五行精华)],
-    ['估价依据',r.类别+' · '+fmt(r.基数)+' × '+r.系数+(r.用途倍率!==1?' × '+r.用途倍率:'')+(r.完整度?' · 完整度 '+r.完整度+'%':'')]
-  ];
-  return '<div class="supply-detail"><small>'+esc(displayType(x))+'</small><p>'+esc(d.描述)+'</p>'+
-    '<div class="supply-effects">'+x.effects.map(v=>'<p>'+esc(v)+'</p>').join('')+'</div><dl>'+
-    rows.filter(([,v])=>v).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></div>';
+function detail(x,actions=''){
+  if(x.kind==='灵石')return '<p class="note">每袋 '+fmt(x.price)+' 枚灵石，每袋 '+x.cost+' 点。共 '+x.count+' 袋，合计 '+fmt(x.price*x.count)+' 枚。</p>'+actions;
+  const d=x.def,mate=isPartner(x.kind),material=d.类型==='素材';
+  return treasure({name:nameOf(x),key:mark(x),rank:d.品质,realm:d.大境界??d.修炼进度?.大境界,category:x.kind,
+    kind:mate?d.成长?.原型:material?x.effects[0]?.split(' · ')[0]:[d.类型,d.子类||d.形式].filter(Boolean).join(' · '),
+    element:x.element,description:d.描述,stats:[['体型',d.体型],['擅长',(d.特长||d.成长?.战斗倾向)?.join('、')],
+      ['消耗',d.消耗],...Object.entries(d.攻击动作??{})],energy:d.五行精华,
+    heading:mate?'随行本领':x.kind==='装备'?'装备效果':d.类型==='工具'?'生产加成':'使用效果',
+    effects:material?[]:x.effects,price:x.price,cost:x.cost,actions});
 }
 function controls(b,x,left){
   const destinations=x.kind==='装备'?(x.place==='行囊'?compatible(x):['行囊']):
@@ -338,7 +334,9 @@ export function handleSupply(s,action,v,left,{open,toast,modal,button:trigger,mo
   if(action==='supply-roll'){u.draft.seed=seed();draw(u);drawList(false);return}
   if(action==='supply-expand'){u.expanded=!u.expanded;redraw(u,b,left,true);return}
   if(action==='supply-view'&&candidate){
-    open(esc(candidate.name),detail(candidate)+button('plus',v,icon('plus')+'添入 · '+candidate.cost+' 点','light',candidate.cost>left?'disabled':''));return;
+    const where=destination(b,candidate,u.preferred),short=candidate.cost>left;
+    const label=short?'还差 '+(candidate.cost-left)+' 点':where==='行囊'?'收入行囊':isPartner(candidate.kind)?'携带并'+where:'装备至'+where;
+    open(esc(candidate.name),detail(candidate,button('plus',v,label,'takeTreasure',short?'disabled':'')));return;
   }
   if(action==='supply-roster'){
     open('随行'+v,'<div class="kitRoster">'+b.items.filter(i=>i.kind===v).map(i=>
@@ -346,7 +344,7 @@ export function handleSupply(s,action,v,left,{open,toast,modal,button:trigger,mo
       button('kind',v,icon('plus')+'添置'+v,'light'));return;
   }
   if(action==='supply-held'&&item){
-    open(esc(nameOf(item)),detail(item)+controls(b,item,left));return;
+    open(esc(nameOf(item)),detail(item,controls(b,item,left)));return;
   }
   const before=suppliesCost(b);
   let added;

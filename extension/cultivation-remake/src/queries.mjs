@@ -43,7 +43,7 @@ function publicLocation(world,id) {
 }
 
 function previewRoute(world,save,toNodeId) {
-  const fromNodeId=save.地点.节点,realm=save.人物.沈青舟.修炼进度.大境界
+  const fromNodeId=save.地点.节点,realm=save.人物[save.玩家名??'沈青舟'].修炼进度.大境界
   if (save.在途) throw Error('尚在途中，抵达后再按新落点查询')
   if (toNodeId===fromNodeId) throw Error('已在该节点，换景请用 advance_scene 的 local 模式')
   const hidden=id=>{

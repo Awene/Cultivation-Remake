@@ -15,13 +15,23 @@ async function getStaticData() {
 function boot() {
   const recoveryStore = createLocalRecoveryStore(window.localStorage)
   let ui = null
+  let refreshStatus
   const controller = createPlanDController({
     st,
     getStaticData,
     recoveryStore,
-    onUiUpdate: (u) => ui?.refreshUI(u)
+    onUiUpdate: (u) => {
+      ui?.refreshUI(u)
+      refreshStatus?.()
+    }
   })
+  window.cultivationRemakeBeforeGeneration = controller.interceptGeneration
   ui = mountPlanDUI({ st, controller })
+  // 独立加载，状态栏资源缺失时不影响已有开局和结算。
+  import('./ui/status/index.mjs').then(({mountStatus})=>{
+    refreshStatus=mountStatus({st,loadStatic:getStaticData,
+      bound:()=>isBoundSingleChat(SillyTavern.getContext())})
+  }).catch(err=>console.warn('[Cultivation-Remake] 楼层状态栏未加载',err))
 
   // 暴露只读/受控句柄供离线隔离验收脚本调用（绝不暴露密钥）
   window.__CULTIVATION_REMAKE_PLAN_D__ = {
@@ -38,9 +48,10 @@ function boot() {
       cfg.boundCharacters ??= {}
       cfg.boundCharacters[key] = Boolean(flag)
       ui?.refreshUI()
+      refreshStatus?.()
       return true
     },
-    refreshUI: () => ui?.refreshUI()
+    refreshUI: () => { ui?.refreshUI(); refreshStatus?.() }
   }
 }
 

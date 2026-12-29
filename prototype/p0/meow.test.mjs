@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { prepareMeow, checkMeow } from './meow.mjs';
+import { prepareMeow, checkMeow, meowSource } from './meow.mjs';
 
-const source = new URL('../../参考预设/Normal/Meowssiah-2.1.9-3.json', import.meta.url);
-test('Meowssiah 测试副本保留文风和历史，禁用工具与预设脚本', { skip: !existsSync(source) }, () => {
+test('Meowssiah 测试副本保留文风和历史，禁用工具与预设脚本', { skip: !meowSource }, () => {
   const preset = prepareMeow();
   assert.equal(preset.function_calling, false);
   assert.equal(preset.extensions, undefined);

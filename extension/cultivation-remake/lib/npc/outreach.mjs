@@ -123,7 +123,7 @@ export function planOutreach(save,{start,plan,dead,world}) {
   const history=save.联络??{},now=时间戳(save.时间),begin=时间戳(start.time)
   const excluded=new Set([...start.present,...start.contacts,...start.battle,...(plan.scene?.presentNpcIds??[]),
     ...(plan.refs?.characters??[]).map(x=>x.id)])
-  const blocked=!!save.战况 || !!save.在途 || dead(save.人物.沈青舟)
+  const blocked=!!save.战况 || !!save.在途 || dead(save.人物[save.玩家名??'沈青舟'])
   const ready=!history.上次 || (now-时间戳(history.上次)>=10*day && history.间隔回合>=4)
   const offers=[],pool=[],people=new Map()
   for(const [name,p] of Object.entries(save.人物)){

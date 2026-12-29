@@ -62,7 +62,7 @@ export const SUBMIT_HANDOFF_TOOL = {
               items: {
                 type: 'object',
                 properties: {
-                  owner: { type: 'string', description: '归属者姓名（必填！如 "沈青舟"、"韩映雪"、"厉无常"）' },
+                  owner: { type: 'string', description: '归属者姓名（必填，按本轮人物档案填写）' },
                   key: { type: 'string', description: '该归属者本轮实际掏出、穿戴凸显或施展的装备/物品/功法名称' }
                 },
                 required: ['owner', 'key'],

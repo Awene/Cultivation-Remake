@@ -1,0 +1,49 @@
+/* 上传入口贴着性别头像，使用独立命中区。 */
+#book .uploadPortrait{
+  position:absolute;left:4.5%;top:calc(44% - 64px);z-index:3;min-height:38px;gap:6px;
+  padding:5px 12px;color:var(--ink);font:16px var(--kai);
+  background:color-mix(in srgb,var(--paper) 87%,transparent);border:1px solid var(--goldline,var(--pale));
+  border-radius:24px;box-shadow:0 3px 15px #222a3c1c
+}
+#book .uploadPortrait .ic{color:var(--red);width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+#book .uploadPortrait:hover{color:var(--red)}
+#book .customHero .art img.customPainting,#book .kitPortrait>img.customPainting{
+  inset:0;width:100%;height:100%;transform:none;object-fit:cover;object-position:var(--face-x) var(--face-y)
+}
+#book .customHero .art img.customPainting{position:absolute}
+#dialog[data-panel=portrait]{width:min(790px,94vw);--band:clamp(58px,10vh,90px)}
+#dialog[data-panel=portrait] .glassBody{padding-block:10px 16px}
+.cropEditor{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(180px,1fr);gap:15px 26px}
+.cropStage{display:grid;place-items:center;min-width:0;background:color-mix(in srgb,var(--wash) 20%,transparent)}
+.cropPhoto{position:relative;overflow:hidden;width:min(100%,calc(var(--aspect) * min(59dvh,570px)));cursor:crosshair;
+  touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:2px;aspect-ratio:var(--aspect)}
+.cropPhoto:focus-visible{outline:2px solid var(--etch)}
+#dialog .cropPhoto img{display:block;width:100%;height:100%;pointer-events:none}
+.cropRing{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;cursor:move;
+  box-shadow:0 0 0 2000px #0e1423a3,0 0 0 1px #0004,inset 0 0 0 2px #fff,inset 0 0 0 3px #67452366}
+.cropRing i{position:absolute;left:85.355%;top:85.355%;width:30px;height:30px;transform:translate(-50%,-50%);
+  display:grid;place-items:center;cursor:nwse-resize}
+.cropRing i:after{content:'';width:13px;height:13px;border-radius:50%;border:2px solid white;background:#b89051;box-shadow:0 1px 4px #0006}
+.cropPreview{width:min(15vw,148px);aspect-ratio:1;position:relative;overflow:hidden;border-radius:50%;justify-self:center;
+  outline:1px solid var(--etch);outline-offset:4px;box-shadow:0 4px 22px #121d332c}
+.cropControls{display:grid;align-content:center;gap:20px;min-width:0;padding:6px}
+#dialog .cropControls label{display:grid;gap:8px;font:18px var(--kai)}
+#dialog .cropControls input[type=range]{display:block;width:100%;height:27px;min-width:0;appearance:auto;accent-color:var(--ruby);padding:0;background:none;cursor:pointer}
+#dialog .cropControls p{font:15px/1.6 var(--fang);margin:0;color:var(--soft)}
+.cropLinks{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#dialog .cropLinks button{font:16px var(--kai);color:var(--ruby);min-height:36px}
+.cropEditor .pair{grid-column:1/-1}
+#dialog .cropEditor .acceptCrop{color:var(--ruby)}
+@media(min-width:761px) and (max-height:710px){#book .uploadPortrait{top:calc(36% - 54px)}}
+@media(max-width:760px){
+  #book .uploadPortrait{left:5%;top:calc(32% - 49px);min-height:33px;padding:4px 9px;font-size:14px}
+}
+@media(max-width:600px){
+  .cropEditor{grid-template-columns:minmax(0,1fr);gap:12px}
+  .cropPhoto{width:min(100%,calc(var(--aspect) * 45dvh))}
+  .cropControls{grid-template-columns:70px minmax(0,1fr);gap:4px 16px;align-items:center}
+  .cropPreview{width:68px;grid-row:1/3}
+  #dialog .cropControls label{gap:2px;font-size:16px}
+  #dialog .cropControls p{grid-column:1/-1;grid-row:3;font-size:14px}
+  #dialog .cropLinks button{font-size:15px}
+}

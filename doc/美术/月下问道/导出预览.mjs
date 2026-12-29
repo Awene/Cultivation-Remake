@@ -4,6 +4,7 @@ import {readFileSync, writeFileSync, mkdirSync, copyFileSync} from 'node:fs';
 import {join, resolve, dirname, relative, sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {atlasData} from './atlas-data.mjs';
+import {painting} from '../../../extension/cultivation-remake/ui/opening/paintings.mjs';
 
 if(!process.argv[2])throw Error('请指定库外的预览输出目录');
 const root=fileURLToPath(new URL('../../../',import.meta.url));
@@ -33,28 +34,28 @@ const toWebP=path=>'data:image/webp;base64,'+readFileSync(join(root,path)).toStr
 const atlas={...atlasData(),image:toWebP('map/合卷/卷底.webp'),titles:toWebP('map/州界/舒体.webp'),
   viewer:pathToFileURL(join(root,'map/凡界舆图.html')).href};
 const homes=places;
+const catalog=JSON.parse(read(join(base,'data/characters.json'))).map(({name,title,aliases})=>({name,title,aliases}));
 atlas.gazetteer=Object.fromEntries(homes.map(p=>[p.id,atlas.gazetteer[p.id]]));
 const missing=homes.filter(p=>!atlas.points[p.id]||!atlas.gazetteer[p.id]);
 if(missing.length)throw Error('舆图缺少出生地点位或地志 '+missing.map(x=>x.id).join(', '));
-for(const [k,name] of Object.entries({vista:'镜湖问月',snow:'雪谷巡山',inn:'萍水仙缘',sky:'观星台',ascent:'问道路'}))
-  embed(k,join(root,'doc/美术/月下问道/画稿',name+'.webp'));
 function embed(k,p){
   art[k]=[p.endsWith('png')?'image/png':'image/webp',readFileSync(p).toString('base64')];
 }
-for(const [key,filename] of Object.entries({male:'男剑修',female:'女剑修',cover:'封面',cloud:'云山'}))
-  embed(key, join(root,'doc/美术/朱砂开局/画稿',filename+'.webp'));
-for(const [key,filename] of Object.entries({jade:'玉阙'}))
-  embed(key, join(root,'doc/美术/雪谷三式/画稿',filename+'.png'));
-// 预设与固定故事直接内嵌，宗门和城镇图录按需加载。
+// 常用画面直接内嵌，开局选集、九族立绘和各地风物按需加载。
 const landscapes='月下问道风物/';
 mkdirSync(join(out,landscapes),{recursive:true});
+for(const [id,filename] of Object.entries(painting)){
+  const src=join(root,'doc/美术',filename);
+  if(id.startsWith('hero-')||id.startsWith('chapter-'))copyFileSync(src,join(out,landscapes,id+'.webp'));
+  else embed(id,src);
+}
 for(const {id,domain} of places){
   const src=join(root,'map',id.slice(7,9)+'_'+domain,'风物',id+'.webp');
   if(['04_001','04_002','04_005'].includes(id.slice(7)))embed(id,src);
   else copyFileSync(src,join(out,landscapes,id+'.webp'));
 }
 const inline=x=>JSON.stringify(x).replaceAll('<','\\u003c');
-const app=main.replace('/*PREVIEW*/null',()=>inline({places,art,landscapes,atlas}));
+const app=main.replace('/*PREVIEW*/null',()=>inline({places,catalog,art,landscapes,atlas}));
 const html=read(join(ui,'index.html'))
   .replace(/<link rel="stylesheet" href="([a-z-]+\.css)">/g,(_,file)=>'<style>'+read(join(ui,file))+'</style>')
   .replace('<script type="module" src="opening.mjs"></script>',()=>'<script type="importmap">'+inline({imports})+'</script>\n<script type="module">'+app+'</script>');

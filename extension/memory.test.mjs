@@ -174,6 +174,249 @@ function hostFixture(t) {
   return {ctx,st,store,storage,controller,requests,briefs,queue,turn,selections}
 }
 
+// TT 2.5.1 菜单先删末楼，右滑先移动下标。流式的 ENDED 会早于收信，
+// 非流式的 RECEIVED 又可能早于 swipes 初始化。模型请求全由 hostFixture 应答。
+function nativeFixture(t) {
+  const f=hostFixture(t)
+  const {st,controller,queue}=f
+  const emit=(event,...args)=>st.eventSource.emit(event,...args)
+  const removeFrom=i=>{st.chat.length=i;emit('MESSAGE_DELETED',i)}
+  const time=()=>st.chat.at(-1).variables[st.chat.at(-1).swipe_id].stat_data.时间.秒
+  const select=i=>{
+    const msg=st.chat.at(-1)
+    msg.swipe_id=i
+    msg.mes=msg.swipes[i]
+    emit('MESSAGE_SWIPED',st.chat.length-1)
+  }
+  async function roll(type,seconds,{text='你重新望向山道。',settlement={verdict:'OK'},interrupt,blocked=false}={}) {
+    const idle=Promise.withResolvers()
+    st.waitForGenerationIdle=()=>idle.promise
+    const swipe=type==='swipe'
+    if (swipe) {
+      st.chat.at(-1).swipe_id=st.chat.at(-1).swipes.length
+      emit('MESSAGE_SWIPED',st.chat.length-1)
+    }
+    for (const fn of st.eventSource.listeners('GENERATION_STARTED')) await fn(type,{},false)
+    if (!swipe && !st.chat.at(-1).is_user) removeFrom(st.chat.length-1)
+    const input=st.chat.at(swipe?-2:-1)?.mes
+    if (!blocked) queue.push(['submit_plan_handoff',{...planArgs(),elapsedSeconds:seconds}])
+    let aborted=false
+    try {
+      await controller.interceptGeneration([],1024,()=>{aborted=true},type)
+      assert.equal(aborted,blocked)
+      if (!aborted) {
+        const payload={messages:[{role:'user',content:input}]}
+        emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+        assert.ok(payload.messages[0].content.length>input.length)
+        if (interrupt) interrupt()
+        else {
+          queue.push(['submit_settlement',settlement])
+          const mes=text+'<story_end/>'
+          if (swipe) {
+            const msg=st.chat.at(-1)
+            msg.mes=mes
+            msg.swipes.push(mes)
+          } else st.chat.push({mes})
+          emit('GENERATION_ENDED',st.chat.length)
+          emit('MESSAGE_RECEIVED',st.chat.length-1,swipe?'swipe':'normal')
+          const msg=st.chat.at(-1)
+          msg.swipe_id??=0
+          msg.swipes??=[mes]
+          msg.swipes[msg.swipe_id]=msg.mes
+        }
+      }
+    } finally { idle.resolve() }
+    for(let i=0;i<50 && controller.isRunning();i++) await new Promise(r=>setImmediate(r))
+    await new Promise(r=>setImmediate(r))
+    assert.equal(controller.isRunning(),false)
+    assert.equal(queue.length,0)
+  }
+  return {...f,roll,time,select,removeFrom,emit}
+}
+
+test('TT 菜单重生成与右滑都从同一父档重新规划，不重复发言，保留原候选和第三方变量',async t=>{
+  const {st,turn,select,time,roll,requests}=nativeFixture(t)
+  await turn('上山。',{...planArgs(),elapsedSeconds:10},{verdict:'OK'})
+  await turn('原文。',{...planArgs(),elapsedSeconds:25},{verdict:'OK'})
+  st.chat.at(-1).variables[0].other={v:5}
+  const old=structuredClone(st.chat.at(-1).variables[0])
+  await roll('regenerate',3)
+  assert.equal(st.chat.length,5)
+  assert.deepEqual(st.chat.at(-1).swipes,['原文。','你重新望向山道。'])
+  assert.equal(time(),6613)
+  await roll('swipe',7,{text:'你抬眼。'})
+  assert.equal(time(),6617)
+  assert.equal(st.chat.at(-1).swipe_id,2)
+  assert.deepEqual(st.chat.at(-1).variables[0],old)
+  assert.equal(requests.length,8)
+  select(0)
+  assert.equal(time(),6635)
+  await turn('继续。',{...planArgs(),elapsedSeconds:1},{verdict:'OK'})
+  assert.equal(time(),6636)
+})
+
+test('TT 删除末条回复后菜单补生成，整轮删除后从保留回复继续，原开局不可重生成',async t=>{
+  const {st,turn,roll,removeFrom,time,requests}=nativeFixture(t)
+  await roll('regenerate',0,{blocked:true})
+  assert.equal(st.chat[0].mes,'初始剧情')
+  assert.equal(requests.length,0)
+  await turn('等候。',{...planArgs(),elapsedSeconds:10},{verdict:'OK'})
+  await turn('下山。',{...planArgs(),elapsedSeconds:100},{verdict:'OK'})
+  removeFrom(4)
+  await roll('regenerate',4)
+  assert.equal(st.chat.length,5)
+  assert.equal(time(),6614)
+  removeFrom(3)
+  await turn('再等。',{...planArgs(),elapsedSeconds:2},{verdict:'OK'})
+  assert.equal(time(),6612)
+})
+
+test('TT 只删 AI 后留空用本格行动，无需再发一条玩家消息',async t=>{
+  const {st,turn,removeFrom,controller,queue,emit,time}=nativeFixture(t)
+  await turn('等待。',{...planArgs(),elapsedSeconds:10},{verdict:'OK'})
+  removeFrom(2)
+  await assert.rejects(controller.runFullTurn('不同的行动。'),{code:'INPUT_EXISTS'})
+  queue.push(['submit_plan_handoff',{...planArgs(),elapsedSeconds:21}],['submit_settlement',{verdict:'OK'}])
+  st.Generate=async type=>{
+    assert.equal(type,'regenerate')
+    emit('GENERATION_STARTED',type,{},false)
+    await controller.interceptGeneration([],1024,()=>assert.fail(),type)
+    emit('CHAT_COMPLETION_SETTINGS_READY',{messages:[{role:'user',content:st.chat.at(-1).mes}]})
+    const mes='你走出三步。<story_end/>'
+    st.chat.push({mes,swipes:[mes],swipe_id:0})
+    emit('MESSAGE_RECEIVED',2,'normal')
+    return mes
+  }
+  assert.ok((await controller.runFullTurn('')).ok)
+  assert.equal(st.chat.length,3)
+  assert.equal(time(),6621)
+})
+
+test('TT 删除一个候选后保留其余结算、待重试草稿和原判定，整楼删除清理草稿',async t=>{
+  const {st,turn,roll,emit,controller,store,queue,removeFrom,time}=nativeFixture(t)
+  await turn('原文。',{...planArgs(),elapsedSeconds:5},{verdict:'OK'})
+  await roll('swipe',7)
+  await roll('swipe',13,{settlement:{verdict:'HARD_CONFLICT',conflicts:['等待']}})
+  assert.ok(controller.hasPendingDraft())
+  const msg=st.chat.at(-1)
+  msg.swipes.splice(0,1)
+  msg.swipe_id=1
+  emit('MESSAGE_SWIPE_DELETED',{messageId:2,swipeId:0,newSwipeId:1})
+  assert.equal(msg.variables[0].remake_meta.swipe,0)
+  assert.equal(msg.variables[0].stat_data.时间.秒,6607)
+  assert.equal(store.loadDraft('chat',2,1).storySwipe,2)
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(time(),6613)
+  await roll('regenerate',9,{settlement:{verdict:'HARD_CONFLICT',conflicts:['等待']}})
+  assert.ok(controller.hasPendingDraft())
+  removeFrom(1)
+  assert.equal(store.loadDraft('chat'),null)
+})
+
+test('TT 重生成缺连接或停止时保留原候选，手动再删玩家楼不会复活已删除的回复',async t=>{
+  const {st,ctx,turn,roll,emit,removeFrom}=nativeFixture(t)
+  await turn('等候。',planArgs(),{verdict:'OK'})
+  const orig=st.chat.at(-1)
+  ctx.extensionSettings.cultivationRemakePlanD.profileId=''
+  await roll('regenerate',0,{blocked:true})
+  assert.equal(st.chat.at(-1),orig)
+  ctx.extensionSettings.cultivationRemakePlanD.profileId='test'
+  await roll('regenerate',2,{interrupt:()=>emit('GENERATION_STOPPED')})
+  assert.equal(st.chat.at(-1),orig)
+  await roll('regenerate',3,{interrupt:()=>removeFrom(1)})
+  assert.equal(st.chat.length,1)
+})
+
+test('TT 已由酒馆助手移位的变量不再删除第二次，重载后另开分支不改原档',async t=>{
+  const {st,ctx,turn,roll,emit,time}=nativeFixture(t)
+  await turn('原文。',{...planArgs(),elapsedSeconds:12},{verdict:'OK'})
+  await roll('swipe',30)
+  const msg=st.chat.at(-1)
+  msg.swipes.shift()
+  msg.variables.shift()
+  msg.swipe_id=0
+  emit('MESSAGE_SWIPE_DELETED',{message_id:2,swipe_id:0})
+  assert.equal(msg.variables.length,1)
+  assert.equal(msg.variables[0].remake_meta.swipe,0)
+  assert.equal(time(),6630)
+  const original=st.chat
+  st.chat=JSON.parse(JSON.stringify(original))
+  ctx.getCurrentChatId=()=>'chat-branch'
+  emit('CHAT_CHANGED')
+  await turn('旧楼续写。',{...planArgs(),elapsedSeconds:2},{verdict:'OK'})
+  assert.equal(time(),6632)
+  assert.equal(original.length,3)
+  assert.equal(original[2].variables[0].stat_data.时间.秒,6630)
+})
+
+test('TT 重生成拦截器跳过普通发送、后台请求、群聊和无关角色',async t=>{
+  const {ctx,controller,requests,emit}=nativeFixture(t)
+  const bypass=async type=>{
+    emit('GENERATION_STARTED',type,{},false)
+    await controller.interceptGeneration([],1024,()=>assert.fail(type),type)
+  }
+  await bypass('normal')
+  await bypass('quiet')
+  ctx.groupId='group'
+  await bypass('regenerate')
+  delete ctx.groupId
+  ctx.characters[0].name='其他卡'
+  await bypass('swipe')
+  assert.equal(requests.length,0)
+})
+
+test('TT 雪谷破阵面板与候选一起存入 JSON，重生成、重载和回退均不重发阵法熟练度',async t=>{
+  const {st,queue,turn,roll,select,emit,removeFrom}=nativeFixture(t)
+  queue.push(['noncombat_check',{step:1,scene:'破解阵法',realm:'元婴',stage:'前期',difficulty:'寻常'}])
+  const plan=planArgs()
+  plan.beats[0].panelId='1'
+  const prose='你点中阵眼。<panel id="1"/>石门洞开。'
+  assert.ok((await turn(prose,plan,{verdict:'OK'})).ok)
+  const panel=structuredClone(st.chat[2].variables[0].remake_meta.panels[1])
+  assert.equal(panel.type,'noncombat')
+  const check=()=>{
+    const msg=st.chat[2], slot=msg.variables[msg.swipe_id]
+    assert.equal(msg.mes,prose)
+    assert.deepEqual(slot.remake_meta.panels[1],panel)
+    assert.equal(slot.stat_data.人物.沈青舟.技艺.战斗类.阵法,1000)
+    assert.match(document.querySelector('.mes_text').innerHTML,/data-cr-check=.*阵法 \+1000/)
+  }
+  await roll('regenerate',2)
+  assert.equal(st.chat[2].variables[1].remake_meta.panels[1],undefined)
+  assert.equal(st.chat[2].variables[1].stat_data.人物.沈青舟.技艺.战斗类.阵法,0)
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  select(0)
+  check()
+  select(1)
+  assert.doesNotMatch(document.querySelector('.mes_text').innerHTML,/阵法 \+1000/)
+  select(0)
+  await turn('你又看了看石门。',planArgs(),{verdict:'OK'})
+  removeFrom(3)
+  emit('CHARACTER_MESSAGE_RENDERED',2)
+  check()
+  await turn('你走进山洞。',planArgs(),{verdict:'OK'})
+  assert.equal(st.chat[4].variables[0].stat_data.人物.沈青舟.技艺.战斗类.阵法,1000)
+})
+
+test('TT 保存中遗失面板时从同一份待保存包补回，不重算，不覆盖被改写的存档',async t=>{
+  const {st,turn,controller,requests}=hostFixture(t)
+  let count=0
+  st.saveChatConditional=async()=>{
+    if (++count===2) delete st.chat[2].variables[0].remake_meta.panels
+  }
+  await assert.rejects(turn('你稍候。',planArgs(),{verdict:'OK'}),{code:'SAVE_READBACK_MISMATCH'})
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  const slot=st.chat[2].variables[0]
+  slot.stat_data.人物.沈青舟.持有.灵石++
+  await assert.rejects(controller.retrySettlementOnly(),{code:'SAVE_READBACK_MISMATCH'})
+  assert.equal(slot.remake_meta.panels,undefined)
+  slot.stat_data.人物.沈青舟.持有.灵石--
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(slot.remake_meta.panels.start.type,'scene')
+  assert.equal(requests.length,2)
+})
+
 test('结算暂停并重载后拒绝下一轮，保留草稿。仅重试成功后从原进度继续',async t=>{
   const {st,store,controller,requests,briefs,queue,turn}=hostFixture(t)
   const time=()=>st.chat.at(-1).variables[0].stat_data.时间

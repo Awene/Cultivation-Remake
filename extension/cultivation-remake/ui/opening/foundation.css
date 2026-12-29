@@ -4,7 +4,7 @@ html{overscroll-behavior-x:none}
 #book{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
 #book :is(input,textarea,select,.opening,.passage){-webkit-user-select:text;user-select:text}
 #book img{-webkit-user-drag:none}
-#book:not([data-step="0"],[data-step="7"]){--foot:calc(clamp(12px,2.6vh,30px) + env(safe-area-inset-bottom))}
+#book:not([data-step="0"],[data-step="10"]){--foot:calc(clamp(12px,2.6vh,30px) + env(safe-area-inset-bottom))}
 #book #foot:empty{display:none}
 #book #progress:not(:empty){display:flex;align-items:center;justify-content:center;flex-shrink:0;gap:2px}
 #book #progress .turn{color:var(--soft);min-width:29px;width:29px;height:36px;opacity:.82}
@@ -15,7 +15,7 @@ html{overscroll-behavior-x:none}
 #book #progress .progress{width:auto}
 #book .swipeHint{font:15px/1.5 var(--kai);letter-spacing:.1em;color:var(--soft)}
 #book #workspace .reserve{gap:14px}
-#book[data-step="7"] .nav{justify-content:space-between}
+#book[data-step="10"] .nav{justify-content:space-between}
 @media(min-width:761px) and (max-width:1050px){
   #book .bar .tools{gap:6px}
   #book .bar .tools button{gap:4px}
@@ -98,8 +98,10 @@ html{overscroll-behavior-x:none}
 }
 #book .inscribe input::placeholder,#dialog .inscribe input::placeholder{font-size:15px;color:color-mix(in srgb,var(--soft) 84%,transparent)}
 #book .inscribe .ic,#dialog .inscribe .ic{position:absolute;right:3px;top:10px;width:15px;height:15px;stroke-width:1.4;pointer-events:none}
-.rootInk{display:flex;align-items:center;gap:14px;min-height:38px;font-size:14px;color:var(--soft);justify-content:center}
-.rootInk>span{font:16px var(--kai);letter-spacing:.045em}
+/* 同一行容纳变异名输入框或两行提示，凡人的无灵根按钮始终留在左侧。 */
+.rootInk{--root-row:38px;display:flex;align-items:center;gap:14px;min-height:var(--root-row);font-size:14px;color:var(--soft);justify-content:center}
+.rootInk>span{font:16px/calc(var(--root-row) / 2) var(--kai);letter-spacing:.045em;text-align:center;text-wrap:balance}
+.rootInk .mortal{flex:none}
 .rootInk .inscribe{flex:1}
 .mortal,.bodyOps{display:flex;align-items:center;gap:16px}
 .mortal{gap:4px}
@@ -133,14 +135,12 @@ html{overscroll-behavior-x:none}
   #book .inscribe input::placeholder{font-size:14px}
   #book .phys button{font-size:16px;gap:3px}
   #book .phys button small{font-size:13px}
-  .rootInk{gap:5px;flex-wrap:wrap}
-  .rootInk .inscribe{min-width:205px}
+  .rootInk{gap:5px}
 }
 @media(max-width:370px){
   .raceEmblem{display:none}
   #book .phys button{font-size:15px}
   #book .phys button small{font-size:12px}
-  .rootInk .inscribe{min-width:190px}
 }
 
 /* 先天图录。题名、品印和五枚分度小图共用同一张笺面。 */

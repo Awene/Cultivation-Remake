@@ -1,9 +1,9 @@
 /* 第七页把人物留在装备之间。左右共用一张云山底画，左侧只重绘落位的物件。 */
-#book[data-step="6"]{display:block;min-height:100dvh;height:auto;padding:0}
-#book[data-step="6"] #scene{display:none}
-#book[data-step="6"] .wash:before{inset:0;opacity:.57;filter:saturate(.72);mask-image:linear-gradient(138deg,#000 2%,#0002 50%,#0004 81%,#000)}
-[data-theme=dark] #book[data-step="6"] .wash:before{opacity:.18;filter:saturate(.45)}
-#book[data-step="6"] #workspace{
+#book:is([data-step="6"],[data-step="7"]){display:block;min-height:100dvh;height:auto;padding:0}
+#book:is([data-step="6"],[data-step="7"]) #scene{display:none}
+#book:is([data-step="6"],[data-step="7"]) .wash:before{inset:0;opacity:.57;filter:saturate(.72);mask-image:linear-gradient(138deg,#000 2%,#0002 50%,#0004 81%,#000)}
+[data-theme=dark] #book:is([data-step="6"],[data-step="7"]) .wash:before{opacity:.18;filter:saturate(.45)}
+#book:is([data-step="6"],[data-step="7"]) #workspace{
   --columns:minmax(0,1.04fr) minmax(0,1fr);
   --gutter:clamp(23px,4.5vw,86px);--edge-pad:clamp(15px,3vw,55px);
   --fog:color-mix(in srgb,var(--paper) 82%,transparent);
@@ -13,22 +13,20 @@
   padding:clamp(14px,3vh,34px) var(--edge-pad) 20px;
   height:100dvh;max-width:1510px;margin:auto;position:relative
 }
-#book[data-step="6"] #heading{grid-column:1;grid-row:1;margin:0}
-#book[data-step="6"] #heading h1{font:clamp(29px,3.5vw,49px)/1.15 var(--flow);letter-spacing:.1em}
-#book[data-step="6"] #heading h1:after{content:"";display:inline-block;width:6px;height:.65em;margin-left:.22em;transform:rotate(5deg);border-radius:2px;background:#b1372e}
-#book[data-step="6"] .bar{grid-column:2;grid-row:1;order:initial}
-#book[data-step="6"] .tools{position:static}
-#book[data-step="6"] #fields{display:contents}
-#book[data-step="6"] .error{grid-column:1/-1}
+#book:is([data-step="6"],[data-step="7"]) #heading{grid-column:1;grid-row:1;margin:0}
+#book:is([data-step="6"],[data-step="7"]) #heading h1{font:clamp(29px,3.5vw,49px)/1.15 var(--flow);letter-spacing:.1em}
+#book:is([data-step="6"],[data-step="7"]) #heading h1:after{content:"";display:inline-block;width:6px;height:.65em;margin-left:.22em;transform:rotate(5deg);border-radius:2px;background:#b1372e}
+#book:is([data-step="6"],[data-step="7"]) .bar{grid-column:2;grid-row:1;order:initial}
+#book:is([data-step="6"],[data-step="7"]) .tools{position:static}
+#book:is([data-step="6"],[data-step="7"]) #fields{display:contents}
+#book:is([data-step="6"],[data-step="7"]) .error{grid-column:1/-1}
 .kit{grid-column:1/-1;display:grid;grid-template-columns:var(--columns);column-gap:var(--gutter);min-width:0;min-height:580px;position:relative;isolation:isolate}
 .kit:before{content:"";width:1px;position:absolute;left:calc(51% - 1px);height:100%;background:linear-gradient(transparent,var(--goldline) 18% 74%,transparent)}
 .kitLeft,.kitRight{container-type:inline-size;min-width:0;min-height:0}
 .kitLeft{display:grid;grid-template-rows:minmax(305px,1fr) auto}
 .kitPortrait{position:relative;isolation:isolate;min-height:0;border-block:1px solid var(--goldline)}
 /* 各立绘的双眼中点对准两排装备槽的中线，窄屏横向裁切时也以此为锚点。 */
-.kitPortrait{--face-x:53.5%}
-.kitPortrait[data-portrait=female]{--face-x:55%}
-.kitPortrait>img{position:absolute;inset:0 auto 0 calc(50% - var(--face-x));width:100%;height:100%;object-fit:cover;object-position:var(--face-x) 5%;z-index:-3;mask-image:linear-gradient(90deg,transparent,#0009 19%,#000 38% 63%,#0009 83%,transparent),linear-gradient(transparent,black 8% 76%,transparent 101%);mask-composite:intersect}
+.kitPortrait>img{position:absolute;inset:0 auto 0 calc(50% - var(--face-x));width:100%;height:100%;object-fit:cover;object-position:var(--face-x) top;z-index:-3;mask-image:linear-gradient(90deg,transparent,#0009 19%,#000 38% 63%,#0009 83%,transparent),linear-gradient(transparent,black 8% 76%,transparent 101%);mask-composite:intersect}
 [data-theme=dark] .kitPortrait>img{filter:brightness(.79) saturate(.9)}
 .kitPortrait:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,var(--fog) 5%,transparent 33% 67%,var(--fog) 95%),linear-gradient(transparent 73%,var(--fog))}
 .kitName{position:absolute;inset:auto 28% 3%;text-align:center;text-shadow:0 0 6px var(--paper),0 0 14px var(--paper),0 0 23px var(--paper);display:grid;gap:2px}
@@ -68,7 +66,7 @@
 #book .kit .wear.worn:nth-child(n+7) .relic:before{left:1%;right:auto}
 #book .kit .wear.worn b{color:var(--red)}
 #book .kit .wear.worn:is(:hover,:focus-visible) .relic{filter:brightness(1.1)}
-#book .wear.study{color:var(--red)}
+
 .kit :is(.wear,.mate,.packed) span,.kitRoster span{min-width:0;display:grid;gap:1px}
 .kit :is(.wear,.mate,.packed) b,.kitRoster b,.kitRoster small,.offer b,.offer small{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kit .wear:not(.worn){text-shadow:0 1px 3px var(--paper),0 0 4px var(--paper),0 0 8px var(--paper)}
@@ -188,20 +186,11 @@
 #dialog .kitRoster em{margin-left:auto;flex:none}
 #dialog .kitRoster .relic{width:38px}
 #dialog .kitSummary{font-family:var(--kai);color:var(--soft)}
-#dialog:has(.supply-detail) h3{font-size:clamp(20px,4.2vw,32px);overflow-wrap:anywhere}
-#dialog:has(.supply-detail) .echo{display:none}
-#dialog:has(.supply-detail) .glassHead{height:auto;min-height:var(--band)}
-#dialog:has(.supply-detail) .modalHead{min-height:var(--band);padding-block:12px}
-.supply-detail,.supply-summary{overflow-wrap:anywhere}
+.supply-summary{overflow-wrap:anywhere}
 .supply-summary{font-size:15px;color:var(--soft)}
 .supply-summary summary{cursor:pointer;color:var(--red);padding:6px 0}
 .moon .supply-summary button{width:100%;justify-content:space-between;border-top:1px solid var(--rule);min-height:40px;white-space:normal;text-align:left}
 .supply-summary span:last-child{display:flex;gap:6px;align-items:center;flex:none}
-.supply-detail p{line-height:1.75;margin:10px 0}
-.supply-detail dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15px;line-height:1.65;margin-bottom:0}
-.supply-detail :is(dt,dd){margin:0}
-.supply-detail dt{color:var(--soft)}
-.supply-effects{padding:2px 0;color:var(--red);border-block:1px solid var(--rule)}
 
 @container (max-width:420px){
   #book .wear{gap:5px;padding-inline:1px}
@@ -226,18 +215,18 @@
   #book .kitTabs button .ic{width:16px}
 }
 @media(min-width:731px) and (max-width:1020px){
-  #book[data-step="6"] #workspace{--gutter:3.7vw;--edge-pad:2vw}
-  #book[data-step="6"] .bar .tools button span{display:none}
-  #book[data-step="6"] .bar .tools{gap:2px}
-  #book[data-step="6"] .bar .tools button{background:none;width:32px}
-  #book[data-step="6"] .progress .phases{gap:4px}
+  #book:is([data-step="6"],[data-step="7"]) #workspace{--gutter:3.7vw;--edge-pad:2vw}
+  #book:is([data-step="6"],[data-step="7"]) .bar .tools button span{display:none}
+  #book:is([data-step="6"],[data-step="7"]) .bar .tools{gap:2px}
+  #book:is([data-step="6"],[data-step="7"]) .bar .tools button{background:none;width:32px}
+  #book:is([data-step="6"],[data-step="7"]) .progress .phases{gap:4px}
 }
 @media(max-width:730px){
-  #book[data-step="6"] #workspace{display:flex;flex-direction:column;justify-content:start;gap:10px;padding:6px 4vw 26px;height:auto;min-height:100dvh;overflow:visible}
-  #book[data-step="6"] .bar{order:-2}
-  #book[data-step="6"] #heading{order:-1;position:sticky;top:0;z-index:5;padding:5px 0;background:linear-gradient(90deg,transparent,var(--fog) 20% 88%,transparent);backdrop-filter:blur(12px)}
-  #book[data-step="6"] .tools button{background:none}
-  #book[data-step="6"] .kit{display:block}
+  #book:is([data-step="6"],[data-step="7"]) #workspace{display:flex;flex-direction:column;justify-content:start;gap:10px;padding:6px 4vw 26px;height:auto;min-height:100dvh;overflow:visible}
+  #book:is([data-step="6"],[data-step="7"]) .bar{order:-2}
+  #book:is([data-step="6"],[data-step="7"]) #heading{order:-1;position:sticky;top:0;z-index:5;padding:5px 0;background:linear-gradient(90deg,transparent,var(--fog) 20% 88%,transparent);backdrop-filter:blur(12px)}
+  #book:is([data-step="6"],[data-step="7"]) .tools button{background:none}
+  #book:is([data-step="6"],[data-step="7"]) .kit{display:block}
   .kit:before{display:none}
   .kitLeft{grid-template-rows:clamp(304px,82vw,460px) auto}
   .kitRight{padding-top:20px;scroll-margin-top:44px;overflow:visible;border-top:1px solid var(--goldline)}
@@ -245,15 +234,15 @@
   #book .emptyBag{min-height:45px}
   .kit .mates{padding-block:6px}
   .kit .bagHead{padding-block:7px}
-  #book[data-step="6"] .kitTabs button{min-height:43px}
+  #book:is([data-step="6"],[data-step="7"]) .kitTabs button{min-height:43px}
 }
 @media(max-width:385px){
-  #book[data-step="6"] .bar .phases{display:none}
+  #book:is([data-step="6"],[data-step="7"]) .bar .phases{display:none}
   .kit .mate .relic{display:none}
 }
 @media(min-width:731px) and (max-height:705px){
-  #book[data-step="6"] #workspace{padding-block:8px;row-gap:7px}
-  #book[data-step="6"] .kit{min-height:515px}
+  #book:is([data-step="6"],[data-step="7"]) #workspace{padding-block:8px;row-gap:7px}
+  #book:is([data-step="6"],[data-step="7"]) .kit{min-height:515px}
   #book .kitRight{gap:7px}
   .kitForm{gap:6px 12px;margin-top:8px}
   .pickRow{min-height:77px}

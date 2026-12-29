@@ -40,7 +40,7 @@ export function factContext(save,entries,prose,debuts,ids) {
   const rows=[]
   for (const id of new Set(['player',...ids])) {
     const draft=debuts.find(d=>d.id===id)
-    const p=id==='player'?save.人物.沈青舟:findNpc(save,id)??draft?.人物
+    const p=id==='player'?save.人物[save.玩家名??'沈青舟']:findNpc(save,id)??draft?.人物
     if (!p) continue
     const role=entries.get(id)?.role
     const equipment=gear(draft && !findNpc(save,id)?draft:save,p,prose)
@@ -101,9 +101,9 @@ export function settleStoryFacts(save,proposal,{prose,entries,catalog,seed,dead,
   const seen=new Set()
   function person(key,row) {
     const {id,quote}=row
-    const p=id==='player'?save.人物.沈青舟:here.has(id) && findNpc(save,id)
+    const p=id==='player'?save.人物[save.玩家名??'沈青舟']:here.has(id) && findNpc(save,id)
     if (!p || dead(p)) throw Error('请核对存活且在场的人物 ID '+id)
-    const name=id==='player'?'沈青舟':entries.get(id)?.name??p.姓名
+    const name=id==='player'?(save.玩家名??'沈青舟'):entries.get(id)?.name??p.姓名
     const aliases=id==='player'?[name,'你','我']:[name,p.npc信息.称呼]
     if (!quote.trim() || /[<>]/.test(quote) || !prose.includes(quote) || !aliases.some(n=>n && quote.includes(n)))
       throw Error('须引用本轮主线中含当事人的连续原文 '+id)

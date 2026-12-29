@@ -1,7 +1,44 @@
 // 方案 D 最小可观测 UI（绝不修改 TT 全局 Agent 开关、绝不劫持非目标卡发送键）
 import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat, escapeHtml } from './host-tt.mjs'
 import { inspectProfileBadge } from './transport.mjs'
+import { frameAvatar, validatePortrait } from '../ui/opening/portrait.mjs'
 import { managementOptions } from '../lib/npc/importance.mjs'
+
+function openCreator(ctx,controller) {
+  const source=ctx.getCurrentChatId?.()
+  if (!source || !isBoundSingleChat(ctx) || controller.isRunning() || controller.hasPendingDraft()) return
+  const dialog=document.createElement('dialog')
+  dialog.id='remake-opening'
+  dialog.setAttribute('aria-label','月下问道 · 自定义开局')
+  const frame=document.createElement('iframe')
+  frame.title='本格修仙 · 月下问道'
+  const close=document.createElement('button')
+  close.type='button'
+  close.textContent='×'
+  close.setAttribute('aria-label','关闭自定义开局')
+  const mayClose=()=>!close.disabled&&frame.remakeOpening?.mayClose?.()!==false
+  close.onclick=()=>{if(mayClose())dialog.close()}
+  dialog.oncancel=e=>{if(!mayClose())e.preventDefault()}
+  dialog.onclose=()=>dialog.remove()
+  // 仅本次打开的同源页面持有回调。不会从聊天正文监听建档消息。
+  frame.remakeOpening={
+    card:ctx.characters[ctx.characterId].name,
+    profile:inspectProfileBadge(ctx.extensionSettings.connectionManager?.profiles?.find(p=>p.id===ensureExtensionSettings(ctx).profileId)).text,
+    async start(choices) {
+      if (!dialog.open || close.disabled) return
+      close.disabled=true
+      try {
+        await controller.startOpening(choices,source)
+        dialog.close()
+      } finally { close.disabled=false }
+    }
+  }
+  frame.src=new URL('../ui/opening/index.html?tt',import.meta.url).href
+  dialog.append(frame,close)
+  document.body.append(dialog)
+  dialog.showModal()
+  frame.focus()
+}
 
 export function fillManagementCommand(input,command) {
   if (!input || !command || input.disabled || input.readOnly) return
@@ -60,6 +97,8 @@ export function mountPlanDUI({ st, controller }) {
   actionBar.id = 'remake_plan_d_bar'
   actionBar.className = 'remake-d-bar hidden'
   actionBar.innerHTML = `
+    <span class="remake-hero-avatar" hidden><img alt="主角头像"></span>
+    <button id="remake_d_opening" type="button" class="remake-d-btn">自定义开局</button>
     <button id="remake_d_run_btn" type="button" class="remake-d-btn">⚔ 本格行动</button>
     <button id="remake_d_stop_btn" type="button" class="remake-d-btn danger" disabled>停止</button>
     <button id="remake_d_retry_settle_btn" type="button" class="remake-d-btn" disabled>仅重试结算</button>
@@ -152,10 +191,27 @@ export function mountPlanDUI({ st, controller }) {
     const bound = isBoundSingleChat(ctx)
     actionBar.classList.toggle('hidden', !bound)
     if (!bound) return
+    // 立绘只随首楼保存一次，不写入每轮角色数值，也不改动 TT 的全局头像。
+    const badge=actionBar.querySelector('.remake-hero-avatar')
+    const photo=st.chat[0]?.extra?.remakePortrait
+    if (badge.photo!==photo) {
+      badge.photo=photo
+      const img=badge.querySelector('img')
+      badge.hidden=true
+      img.removeAttribute('src')
+      if (photo) {
+        try {
+          validatePortrait(photo)
+          frameAvatar(img,photo)
+          badge.hidden=false
+        } catch { /* 无效的旧聊天附件不影响行动栏 */ }
+      }
+    }
     if (roster.open) refreshRoster()
 
     const running = controller.isRunning()
     const hasDraft = controller.hasPendingDraft()
+    actionBar.querySelector('#remake_d_opening').disabled=running || hasDraft || !ctx.getCurrentChatId?.()
     actionBar.querySelector('#remake_d_run_btn').disabled = running || hasDraft
     actionBar.querySelector('#remake_d_stop_btn').disabled = !running
     actionBar.querySelector('#remake_d_retry_settle_btn').disabled = running || !hasDraft
@@ -209,6 +265,7 @@ export function mountPlanDUI({ st, controller }) {
     })
   }
 
+  actionBar.querySelector('#remake_d_opening').onclick=()=>openCreator(getCtx(),controller)
   actionBar.querySelector('#remake_d_run_btn')?.addEventListener('click', async () => {
     const inputEl = document.querySelector('#send_textarea')
     const text = inputEl?.value || ''

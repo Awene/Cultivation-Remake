@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>本格修仙 · 月下问道 · 行囊</title>
+  <title>本格修仙 · 月下问道 · 自定义开局</title>
   <link rel="stylesheet" href="opening.css">
   <link rel="stylesheet" href="cinema.css">
   <link rel="stylesheet" href="atlas.css">
@@ -15,6 +15,13 @@
   <link rel="stylesheet" href="supplies.css">
   <link rel="stylesheet" href="picker.css">
   <link rel="stylesheet" href="confirmation.css">
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="years.css">
+  <link rel="stylesheet" href="stories.css">
+  <link rel="stylesheet" href="study-kit.css">
+  <link rel="stylesheet" href="partners.css">
+  <link rel="stylesheet" href="portrait.css">
+  <link rel="stylesheet" href="treasures.css">
 </head>
 <body>
   <main class="moon" id="book" data-step="0">
@@ -37,6 +44,7 @@
   </main>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div role="status" id="notice"></div>
+  <input type="file" id="portraitFile" accept="image/jpeg,image/png,image/webp" hidden>
   <input type="file" id="file" accept="application/json,.json" hidden>
   <script type="module" src="opening.mjs"></script>
 </body>

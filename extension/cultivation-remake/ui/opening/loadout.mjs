@@ -10,12 +10,12 @@ import { 生成伙伴, 生成伙伴工具定义 } from '../../lib/companions/gen
 import { 原型库 } from '../../lib/companions/catalog.mjs';
 import { 取样 } from '../../lib/crafting/names.mjs';
 import { 估值, 品质表 } from '../../lib/economy/value.mjs';
+import { maxPoints, openingCost } from './opening-prices.mjs';
 
 export const kinds=['装备','物品','灵兽','傀儡','灵石'];
 export const slots=['武器一','头部','上装','下装','足部','饰品一','武器二','外套','内衣','袜装','饰品二'];
 export const slotType=slot=>slot.replace(/[一二]$/,'');
 export const isPartner=kind=>kind==='灵兽'||kind==='傀儡';
-export const unit=L=>10**Math.floor(L);
 export const nameOf=x=>x.alias||x.name;
 export const amount=x=>x.kind==='灵石'?x.count*x.price:x.count;
 export const stoneBags=[{cost:1,price:100},{cost:5,price:1000},{cost:10,price:5000},{cost:20,price:10000}];
@@ -105,7 +105,7 @@ export function generate(d,seed,level){
   }
   const price=估值(def,{来源:kind}).单价;
   return {kind,spec,seed,name:name??def.名称,def,skills,element,effects,hint:hint||effects.join(' · '),
-    price,cost:Math.ceil(price/unit(level))};
+    price,cost:openingCost(kind,def,level)};
 }
 
 // 同一批次可重复添入。装备逐件编号，同一物品按定义合并，伙伴同名时另取后缀。
@@ -166,9 +166,10 @@ export function supplyDefinitions(b){
   return result;
 }
 
+// 试选 7 及更早版本曾用市价换算开局点数。只在校验旧封存时复原当时的计价。
+const oldUnit=L=>10**Math.floor(L);
 // 试选 2 至 4 的六件货样只用于读取旧档。
 function oldOffer(seed,L,batch,slot){
-  if(!slot)return {id:'cash-'+L,seed:0,L,batch:0,slot,price:unit(L),cost:1};
   const id=[seed,L,batch,slot].join('-');
   const 随机=取样(['开局资材',id]);
   const pick=xs=>xs[Math.floor(随机()*xs.length)];
@@ -188,7 +189,7 @@ function oldOffer(seed,L,batch,slot){
   const price=估值(def).单价;
   const effects=r.词条.map(v=>typeof v==='string'?v:v.描述);
   const hint=r.装备?r.词条.map(v=>v.效果||v.描述).join(' · '):effects.join(' ');
-  return {id,seed,L,batch,slot,def,price,cost:Math.ceil(price/unit(L)),effects,hint};
+  return {def,price,effects,hint};
 }
 
 function previous(ref,level){
@@ -197,28 +198,32 @@ function previous(ref,level){
   if(!slot)return generate({kind:'灵石'},0,level);
   const x=oldOffer(seed,L,batch,slot);
   const kind=slot>3?'装备':'物品';
-  return {kind,name:x.def.名称,price:x.price,cost:x.cost,def:x.def,effects:x.effects,hint:x.hint,
+  return {kind,name:x.def.名称,...x,cost:openingCost(kind,x.def,level),
     legacy:{seed,L,batch,slot}};
 }
 
-export function restoreBasket(raw,realm){
+export function restoreBasket(raw,realm,oldPrices=false){
   const b=newBasket();
   if(Array.isArray(raw)){
     assert(raw.length===6&&raw.every(v=>v===0));
     return b;
   }
-  assert(raw&&Array.isArray(raw.items)&&raw.items.length<=40);
+  assert(raw&&Array.isArray(raw.items)&&raw.items.length<=maxPoints);
   const old=raw.serial===undefined;
   assert(uint(old?raw.batch:raw.serial));
   const ids=new Set(),names=new Set(),used=new Set();
+  let quantity=0;
   for(const row of raw.items){
-    assert(row&&uint(row.count)&&row.count>=1&&row.count<=40);
+    assert(row&&uint(row.count)&&row.count>=1);
+    quantity+=row.count;
+    assert(quantity<=maxPoints);
     const x=old||row.legacy?previous(old?row:row.legacy,realm):generate(row.spec,row.seed,realm);
-    // 旧封存按当时的境界核价，读取后保留已花的点数，每点转为一袋百枚。
-    const oldCash=x.kind==='灵石'&&(old||row.spec?.bag===undefined);
-    assert(row.price===(oldCash?unit(realm):x.price)&&row.cost===x.cost&&JSON.stringify(row.def)===JSON.stringify(x.def));
+    // 先按封存版本校验，随后只保留现行开局点数。早期灵石袋每点转为一袋百枚。
+    const oldCash=oldPrices&&x.kind==='灵石'&&(old||row.spec?.bag===undefined);
+    const cost=oldPrices&&x.kind!=='灵石'?Math.ceil(x.price/oldUnit(realm)):x.cost;
+    assert(row.price===(oldCash?oldUnit(realm):x.price)&&row.cost===cost&&JSON.stringify(row.def)===JSON.stringify(x.def));
     if(old){
-      for(let i=0;i<row.count;i++)acquire(b,x,40-suppliesCost(b));
+      for(let i=0;i<row.count;i++)acquire(b,x,x.cost);
       continue;
     }
     const {id,count,place,alias}=row;
@@ -228,7 +233,8 @@ export function restoreBasket(raw,realm){
     if(isPartner(x.kind)){
       assert(count===1&&['待命','出战'].includes(place));
       if(alias!==undefined){
-        assert(typeof alias==='string'&&alias.startsWith(x.name+'·')&&/^\d{1,2}$/.test(alias.slice(x.name.length+1)));
+        const suffix=typeof alias==='string'&&alias.slice(x.name.length+1);
+        assert(suffix&&alias.startsWith(x.name+'·')&&/^[1-9]\d*$/.test(suffix)&&+suffix>=2&&+suffix<=maxPoints);
         x.alias=alias;
       }
       assert(!names.has(nameOf(x)));names.add(nameOf(x));
@@ -239,7 +245,6 @@ export function restoreBasket(raw,realm){
     b.items.push({...x,id,count,place});
   }
   if(!old)b.serial=raw.serial;
-  assert(suppliesCost(b)<=40);
   supplyDefinitions(b);
   return b;
 }

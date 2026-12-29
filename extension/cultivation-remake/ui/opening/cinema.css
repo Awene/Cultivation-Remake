@@ -6,6 +6,15 @@
 .moon:has(#scene[data-image="inn"]){--paper:#fffaf1;--edge:#faf1e6;--aura:#fae4ce;--ink:#3b2821;--soft:#725548}
 .moon:has(#scene[data-image="snow"]){--paper:#f7f9fc;--edge:#f1f5fa;--aura:#d8e2f0}
 .moon:has(#scene[data-image="jade"]){--paper:#f6faf9;--aura:#d8eee9}
+.moon:has(#scene:is([data-image="chapter-embers"],[data-image="chapter-covenant"],[data-image="chapter-errand"])){
+  --paper:#fcf7ef;--edge:#faf2e9;--aura:#efd9ca;--ink:#372822;--soft:#71544a
+}
+.moon:has(#scene:is([data-image="chapter-keys"],[data-image="chapter-grotto"],[data-image="chapter-dream"])){
+  --paper:#f6f8fb;--edge:#f0f4f8;--aura:#cfdeeb;--ink:#212c42;--soft:#4d5c73
+}
+.moon:has(#scene:is([data-image="chapter-spring"],[data-image="chapter-cakes"],[data-image="chapter-disc"],[data-image="chapter-needles"])){
+  --paper:#f8faf6;--edge:#f0f6f1;--aura:#dae9db;--ink:#223635;--soft:#50665f
+}
 [data-theme=dark] :is(#book,.coverCopy).moon{--paper:#182133;--ink:#f4efe5;--soft:#c4cadd;--aura:#24344e;--edge:#202d41;--red:#ffafa1}
 [data-theme=dark] #book[data-step="2"]{--paper:#231f23;--edge:#302629;--aura:#332626}
 .moon .wash,.moon[data-step] .wash,[data-theme=dark] .moon[data-step] .wash{
@@ -44,6 +53,18 @@
   content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 16% at 10% 0%,color-mix(in srgb,var(--paper) 67%,transparent),transparent);pointer-events:none
 }
 .moon .identity{z-index:2}
+/* 画框与姓名共用中线。横向裁切与画面平移都按每幅原画的双眼中点定位。 */
+#book .hero .art{right:0;overflow:hidden}
+#book .hero .art img{
+  position:relative;left:50%;width:var(--frame-width);transform:translateX(calc(-1 * var(--face-x)));
+  object-position:var(--face-x) top
+}
+@media(min-width:761px){
+  #book .hero .art{bottom:5%;mask-image:linear-gradient(90deg,black 58%,#000b 74%,transparent 100%),linear-gradient(0deg,transparent,#0001 9%,#0009 23%,#000 42%);mask-composite:intersect}
+}
+@media(max-width:760px){
+  #book .hero .art img{width:max(112%,var(--frame-width))}
+}
 .moon .caption strong{color:var(--ink)}
 #book .reserve{gap:14px}
 #book .reserve .ic{width:37px;height:37px;stroke-width:1}

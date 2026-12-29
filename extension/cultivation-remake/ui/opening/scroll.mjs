@@ -113,11 +113,11 @@ export function bindScroll(book,motion,show){
 }
 
 // 正文翻页只在松手并通过校验后换页。短拖和误触不重新创建地图或表单。
-export function bindPaging(book,motion,names,canTurn,show){
+export function bindPaging(book,motion,names,canTurn,show,adjacent){
   const html=document.documentElement;
   const page=()=>Number(book.dataset.step);
-  const blocked=()=>document.querySelector('dialog[open],.scrollSkin,.fj-wide');
-  const interactive='input,select,textarea,[contenteditable],.fj-stage,.tools,a,[role="combobox"],[role="slider"]';
+  const blocked=()=>document.querySelector('dialog[open],.scrollSkin');
+  const interactive='input,select,textarea,[contenteditable],.tools,a,[role="combobox"],[role="slider"]';
   const rail=document.createElement('div');
   rail.className='pageEdge';
   rail.setAttribute('aria-hidden','true');
@@ -136,7 +136,7 @@ export function bindPaging(book,motion,names,canTurn,show){
     if(last&&motion.enabled())rebound=book.animate([{transform:last},{transform:'none'}],{duration:205,easing:'ease-out'});
   }
   function turn(dir){
-    const next=page()+dir;
+    const next=adjacent(page(),dir);
     if(pending||blocked()||!page()||!canTurn(next)){restore();return}
     const draw=()=>{clear();show(next)};
     transition?.skipTransition();
@@ -163,7 +163,7 @@ export function bindPaging(book,motion,names,canTurn,show){
     suppress=false;
     if(drag)cancel();
     if(!page()||blocked()||pending||!e.isPrimary||e.button!==0||!book.contains(e.target)||e.target.closest(interactive))return;
-    drag={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,page:page()};
+    drag={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,page:page(),map:!!e.target.closest('.fj-stage')};
   },true);
   book.addEventListener('dragstart',e=>{if(!e.target.closest('a'))e.preventDefault()});
   window.addEventListener('pointermove',e=>{
@@ -172,10 +172,13 @@ export function bindPaging(book,motion,names,canTurn,show){
     if(page()!==drag.page||blocked())return cancel();
     if(!drag.dir){
       if(Math.max(Math.abs(dx),dy)<9)return;
-      if(Math.abs(dx)<dy*1.35)return cancel();
+      if(Math.abs(dx)<dy*1.35){
+        if(drag.map)suppress=true; // 纵拖后松手也不能误点州域。
+        return cancel();
+      }
       suppress=true;
       const dir=Math.sign(dx);
-      if(!names[page()+dir])return cancel();
+      if(!names[adjacent(page(),dir)])return cancel();
       if(!book.isConnected||!e.buttons)return cancel();
       drag.dir=dir;
       book.setPointerCapture(e.pointerId);
@@ -183,7 +186,7 @@ export function bindPaging(book,motion,names,canTurn,show){
       transition?.skipTransition();
       if(motion.enabled()){
         html.dataset.pulling=dir>0?'forward':'back';
-        rail.textContent=names[page()+dir];
+        rail.textContent=names[adjacent(page(),dir)];
         rail.hidden=false;
       }
     }
@@ -212,7 +215,7 @@ export function bindPaging(book,motion,names,canTurn,show){
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&drag){cancel();return}
     if(!page()||blocked()||drag||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
-       e.target.closest(interactive+',.fj-atlas'))return;
+       e.target.closest(interactive))return;
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();
     if(!e.repeat)turn(e.key==='ArrowRight'?1:-1);

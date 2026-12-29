@@ -14,10 +14,10 @@
 | 调整地点、范围、线路 | [地图编辑器](map/凡界舆图编辑器.html) · [操作说明](map/编图/使用说明.md) | 先导出当前完整工程，再改标点和设计线 |
 | 修改地志、配图 | [地志说明](map/地志/说明.md) · [十七州索引](map/README.md) | [地点世界书](lore/fanjie/) · [凡界图谱](map/编图/凡界图谱.json) |
 | 改地图画面 | [制图技能](.agents/skills/cultivation-region-map/SKILL.md) · [同尺对照](map/合卷/同尺对照.jpg) | [查图与验收](.agents/skills/cultivation-region-map/references/查图与验收.md) |
-| 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](doc/美术/) · [离线导出脚本](doc/美术/月下问道/导出预览.mjs) |
+| 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [本库前端技能](.agents/skills/README.md) · [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](doc/美术/) · [离线导出脚本](doc/美术/月下问道/导出预览.mjs) |
 | 继续游戏与插件 | [回执与正文面板](doc/变量/工具回执与正文面板草案.md) · [时间地点](doc/变量/时间推进与地点切换工具草案.md) | [游戏原型](prototype/) · [插件源码](extension/cultivation-remake/src/) · [离线构建](extension/build.mjs) |
 
-「月下问道」目前是八页开局预览，支持试选与封存 JSON，尚未接入酒馆开局写档。在新电脑上从仓库根目录运行下面的命令，生成的离线页会指向本机的完整地图。
+「月下问道」已接入 TT 2.5.1。打开专用卡「本格修仙-Remake」，点「自定义开局」，在确认页另建聊天。旧聊天保留，首条回复保存人物、开篇、初始伙伴与所选功法资材。换机按[打包与安装说明](extension/cultivation-remake/ui/opening/README.md#tt-建档)重建插件与入口卡。下方命令只导出离线试选页，支持封存 JSON 和打开本机完整地图。
 
 ```powershell
 node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下问道预览"
@@ -80,6 +80,10 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 | 游戏地图与检索 | [世界模块](prototype/world/)按稳定编号定位和寻路。地理、世界书和叙事公开信息分开。 | 逐项验证旧名检索、跨州通行和隐蔽信息隔离。改原型后注意核对[扩展构建脚本](extension/build.mjs)生成的浏览器副本，勿只改构建产物。 |
 
 **保留的数值决定**　Remake 1.0 从新档起步。散功退至炼气前期，保留先天五维和日常技艺，余寿至多百年。洗髓丹从筑基起每个大境界限一次，五维共享。天谴到 100 时传功、夺灵不再获得修为，须先降低天谴才能突破。具体条件见[成长曲线](doc/变量/人物成长曲线.md)和 [growth 源码](prototype/growth/)。
+
+**重生成与回退**　在已绑定的单人聊天里用「本格行动」发送新行动。TT 2.5.1 的「重新生成」和右滑到新候选都会沿用玩家原话，从这次行动之前的存档重新规划。左右切回已有候选只读取对应的存档与正文面板。要保留本次结果并补做失败的结算，请点「仅重试结算」。
+
+只删除最后一条角色回复时，可用酒馆的「重新生成」，也可留空点击「本格行动」。要改选行动，可从玩家消息开始删除到末尾，再从上一条已结算回复续写。删掉的候选和草稿不会保留。升级插件时要一起更新 `manifest.json` 并重新加载酒馆。
 
 **验收边界**　雪谷切片、隔离环境与故障注入通过的部分只说明相应场景。真实酒馆连续多轮还要检查 MVU 跨楼、切分支后的记忆、重生成与撤销、保存失败后的重试和权限隔离。按作者授权安排实聊，日常验收走离线测试。
 

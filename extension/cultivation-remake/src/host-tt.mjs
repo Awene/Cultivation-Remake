@@ -24,6 +24,9 @@ import { atomicCommit, parseInlineProfiles, hashText } from '../lib/settlement/m
 import { readMemoryBranch } from '../lib/memory/branch.mjs'
 import { createChronicleWorker } from './chronicle.mjs'
 import { 已故, 本世终止提示 } from './reincarnation.mjs'
+import { buildOpening, openingMessage, stateHash } from './opening-state.mjs'
+import { inlineCheck, formatChecks } from './inline-check.mjs'
+import { bindNativeTurns } from './native-turn.mjs'
 
 export const SETTINGS_KEY = 'cultivationRemakePlanD'
 
@@ -70,6 +73,10 @@ export function previousCommittedProse(msg) {
 
 function timeCard(panel) {
   const d = panel.data
+  if (panel.type === 'noncombat') {
+    const card = inlineCheck(d, escapeHtml)
+    if (card) return card
+  }
   const detail = [d.天气, d.经过时间 && '经过 '+d.经过时间, ...(d.变化 || [])].filter(Boolean)
   return '<aside class="remake-time-panel"><strong>'+ (d.标题?escapeHtml(d.标题)+' · ':panel.type==='cultivation'?'打坐结算 · ':'')
     +escapeHtml(d.时间)+'</strong><div>'+escapeHtml(d.地点)+'</div>'
@@ -111,6 +118,9 @@ function characterCard({data,continued,grade,kind,history}) {
     fields(data)+(old?'<details><summary>此前已知</summary>'+old+'</details>':'')+'</details>'
 }
 
+// 只记住已绘制的 DOM，不复制存档。TT 替换节点后旧记录随节点释放。
+const renderedPanels=new WeakMap()
+
 // 本楼候选的快照是唯一显示来源。漏标时补到末尾，不重放工具。
 export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, panels, messageFormatting) {
   if (!mesEl) return false
@@ -149,6 +159,7 @@ export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, 
     (panels?.reincarnation ? reincarnationCard(panels.reincarnation) : '')
   绑定展示(mesEl,panels,()=>document.querySelector('#send_textarea'))
   绑定遗留(mesEl,panels,()=>document.querySelector('#send_textarea'))
+  if (mesEl.firstChild) renderedPanels.set(mesEl,{panels,first:mesEl.firstChild})
   return Boolean(opening || tokenMap.size || missing.length || panels?.end || panels?.cutaways || panels?.rumor || panels?.reincarnation)
 }
 
@@ -253,7 +264,6 @@ function createChatStoreAdapter({ st, ctx, chatId, floor, playerInput, recoveryS
 }
 
 const getCtx = () => SillyTavern.getContext()
-const stateHash = slot => hashText(stableJson([slot.stat_data,slot.remake_meta.memoryDelta,slot.remake_meta.panels]))
 const draftHash = draft => hashText(stableJson(draft))
 
 function keepDraft(store,chatId,draft) {
@@ -266,10 +276,50 @@ function matchesInput(msg,input) {
 
 // 新开局才允许生成默认资产。已提交的动态字段缺失时不能用初值覆盖。
 function validState(slot) {
-  const s=slot?.stat_data, p=s?.人物?.沈青舟, meta=slot?.remake_meta
+  const s=slot?.stat_data, p=s?.人物?.[s.玩家名??'沈青舟'], meta=slot?.remake_meta
   return !!(s?.时间 && s.地点?.节点 && s.物品库 && s.功法库 && p?.修炼进度 && p.寿元 &&
     p.资源池 && p.持有?.物品 && p.持有.装备 && Number.isFinite(p.持有.灵石) &&
     (!meta?.statHash || stateHash(slot)===meta.statHash))
+}
+
+// 只替换本次 doNewChat 新建的单人卡首条问候。旧聊天和未决草稿不属于开局操作。
+export async function startOpening({st,getStaticData,choices,source,context=getCtx}) {
+  const card=getCharacterKey(context())
+  const active=id=>{
+    const ctx=context()
+    return card && getCharacterKey(ctx)===card && isBoundSingleChat(ctx) &&
+      ctx.getCurrentChatId?.()===id && !st.isGenerating?.()
+  }
+  const check=()=>{
+    if (!source || !active(source)) throw Error('原聊天或绑定已改变，或酒馆正在生成。请返回原聊天再开局。')
+  }
+  check()
+  const data=await getStaticData()
+  const result=buildOpening(data,choices)
+  const message=openingMessage(result,st.name2 || context().characters[context().characterId].name)
+  check()
+  await st.flushDebouncedChatSave?.()
+  check()
+  await st.doNewChat({deleteCurrentChat:false})
+  const id=context().getCurrentChatId?.()
+  if (!id || id===source || !active(id) || st.chat.length>1 ||
+      st.chat.some(m=>m.is_user || m.is_system || Object.values(m.variables??{}).some(v=>v?.remake_meta || v?.remake_pending)))
+    throw Error('未能确认空白新聊天，已停止写入。')
+  const original=st.chat.slice()
+  st.replaceChatContents([message])
+  try {
+    if (await st.saveChatConditional()===false) throw Error('酒馆未保存新开局。')
+  } catch (err) {
+    if (active(id) && st.chat[0]===message) st.replaceChatContents(original)
+    throw err
+  }
+  if (!active(id)) throw Error('保存期间已切换聊天，请回到新聊天检查开局。')
+  await st.reloadCurrentChat()
+  const slot=st.chat[0]?.variables?.[0]
+  if (!active(id) || st.chat.length!==1 || previousCommittedProse(st.chat[0])!==result.prose ||
+      slot?.remake_meta?.commitVersion!==message.variables[0].remake_meta.commitVersion || !validState(slot))
+    throw Error('开局写后回读不一致，请检查新聊天。原聊天仍保留。')
+  return id
 }
 
 async function saveChat(st) {
@@ -296,6 +346,7 @@ function assertTarget(st,lock,draft,msg) {
  */
 export function createPlanDController({ st, getStaticData, recoveryStore, onUiUpdate = null }) {
   const coordinator = createTurnCoordinator()
+  let opening=false
   const bus = st.eventSource
   const events = st.event_types
 
@@ -342,23 +393,94 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
     onUiUpdate?.()
   })
 
-  // 页面重载或切换候选时按该候选的快照显示时空、打坐与战报面板
-  bus.on(events.CHARACTER_MESSAGE_RENDERED, (mesId) => {
-    const ctx = getCtx()
-    if (!isBoundSingleChat(ctx)) return
+  function floorPanels(mesId) {
     const msg = st.chat?.[mesId]
-    if (!msg || msg.is_user) return
+    if (!msg || msg.is_user || msg.is_system || typeof msg.mes !== 'string') return
     const swipe = msg.swipe_id ?? 0
-    const panels = msg.variables?.[swipe]?.remake_meta?.panels
+    const slot = msg.variables?.[swipe]
+    const meta = slot?.remake_meta
+    const input = st.chat[mesId-1]
+    if (!meta?.panels || slot.remake_pending ||
+        (meta.swipe != null && meta.swipe !== swipe) ||
+        (meta.floor != null && meta.floor !== Number(mesId)) ||
+        (meta.inputHash && (!input?.is_user || input.is_system || typeof input.mes!=='string' || hashText(input.mes)!==meta.inputHash)) ||
+        (meta.textHash && meta.textHash !== hashText(msg.mes))) return
+    return meta.panels
+  }
+
+  // 批量载入和虚拟滚动会重新格式化楼层，但不一定触发单楼事件。
+  // 挂在 TT 的显示阶段，不把 HTML 写入 mes、候选、存档或模型上下文。
+  const formatter = getCtx().messageFormatter
+  formatter?.addHook?.((html, {messageId, isSystem, isUser, isReasoning}) => {
+    if (isSystem || isUser || isReasoning || !/<panel\s/i.test(html) || !isBoundSingleChat(getCtx())) return html
+    const panels = floorPanels(messageId)
+    return panels ? formatChecks(html, panels, escapeHtml) : html
+  }, {stage: formatter.stage.AFTER_MARKDOWN})
+
+  // 页面重载或切换候选时按该候选的快照显示时空、打坐与战报面板
+  function renderFloor(mesId) {
+    if (!isBoundSingleChat(getCtx())) return
+    const panels = floorPanels(mesId)
     if (!panels || !Object.keys(panels).length) return
-    const mesEl = document.querySelector(`.mes[mesid="${mesId}"] .mes_text`)
+    const msg = st.chat[mesId]
+    const mesEl = document.querySelector(`#chat .mes[mesid="${mesId}"] .mes_text`)
+    const last=renderedPanels.get(mesEl)
+    if (!mesEl || (last?.panels===panels && last.first===mesEl.firstChild)) return
     renderProseWithBattlePanels(mesEl, msg.mes, msg.name || '', mesId, panels, st.messageFormatting)
     if (mesEl?.querySelector?.('[data-loot-id]')) 更新战场(st.chat,mesEl)
+  }
+  bus.on(events.CHARACTER_MESSAGE_RENDERED, renderFloor)
+  bus.on(events.MESSAGE_SWIPED,renderFloor)
+
+  // TT 批量载入、虚拟滚动、尾部撤回都可能跳过逐楼事件。
+  // 同一画面只恢复一次，避免把玩家已经展开的判定和物品选择重置。
+  let scheduled=false
+  function restorePanels() {
+    if (scheduled || typeof requestAnimationFrame !== 'function') return
+    scheduled=true
+    requestAnimationFrame(() => {
+      scheduled=false
+      if (!isBoundSingleChat(getCtx())) return
+      for (const row of document.querySelectorAll('#chat .mes[mesid]')) {
+        renderFloor(Number(row.getAttribute('mesid')))
+      }
+    })
+  }
+  for (const key of ['CHAT_CHANGED','MORE_MESSAGES_LOADED','MESSAGE_DELETED','MESSAGE_SWIPE_DELETED']) {
+    if (events[key]) bus.on(events[key],restorePanels)
+  }
+  const area=globalThis.document?.getElementById?.('chat')
+  // 只有尾部确实被删除才更新其余楼的剩余量，单纯滚动不清空已勾选的战利品。
+  if (area && events.MESSAGE_DELETED) bus.on(events.MESSAGE_DELETED,()=>{
+    if (isBoundSingleChat(getCtx())) 更新战场(st.chat,area)
   })
+  if (area && typeof MutationObserver==='function') new MutationObserver(changes=>{
+    if (changes.some(c=>[...c.addedNodes].some(n=>n.nodeType===1 &&
+        (n.matches('.mes,.mes_text') || n.querySelector('.mes_text'))))) restorePanels()
+  }).observe(area,{childList:true,subtree:true})
+  restorePanels()
 
   function notify(stageText, extra = {}) {
     onUiUpdate?.({ stageText, running: coordinator.isRunning(), ...extra })
   }
+
+  let ownRegeneration=false
+  const interceptGeneration=bindNativeTurns({
+    st,notify,ownsGeneration:()=>ownRegeneration,
+    chatId:()=>{const ctx=getCtx();return isBoundSingleChat(ctx) && ctx.getCurrentChatId?.()},
+    run:(input,native)=>runFullTurn(input,{native}),
+    cancel:reason=>{chronicle.cancel();coordinator.cancelActive(reason)},
+    dropDrafts:(id,floor,swipe)=>recoveryStore?.remapDrafts?.(id,draft=>{
+      if (swipe===undefined) return draft.targetFloor<floor ? draft : null
+      if (draft.targetFloor!==floor || draft.targetSwipe<swipe) return draft
+      if (draft.targetSwipe===swipe) return null
+      // storySwipe 仍是原判定的种子，只移动酒馆中的写回位置。
+      const {recoveryHash,...body}=draft
+      if (recoveryHash!==draftHash(body)) return null
+      body.targetSwipe--
+      return {...body,recoveryHash:draftHash(body)}
+    })
+  })
 
   function selectedDraft(chatId, matchText = true) {
     const floor = st.chat.length - 1
@@ -380,43 +502,62 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
   }
 
   // 只有没有本格存档的新聊天才走初始样例。不能把空候选或损坏的存档当作新档。
-  function checkTurnStart(chatId) {
-    const msg = st.chat.at(-1)
-    const draft = selectedDraft(chatId, false)
-    if (draft && draft.cleanProse===msg.mes && matchesInput(st.chat.at(-2),draft.playerInput))
+  function checkTurnStart(chatId, end=st.chat.length) {
+    const msg = st.chat[end-1]
+    const draft = recoveryStore?.loadDraft(chatId,end-1,msg?.swipe_id??0)
+    if (draft && draft.cleanProse===msg?.mes && matchesInput(st.chat[end-2],draft.playerInput))
       throw new TransportError('PENDING_SETTLEMENT', pendingNotice(chatId))
     const swipe = msg?.swipe_id ?? 0
     const current = msg?.variables?.[swipe]
     const meta = current?.remake_meta
-    if (!meta && !draft && !st.chat.some(m => m?.is_user ||
-        Object.values(m?.variables ?? {}).some(v => v?.remake_meta || v?.remake_pending))) return
+    if (!meta && !draft && !st.chat.slice(0,end).some(m => m?.is_user ||
+        Object.values(m?.variables ?? {}).some(v => v?.remake_meta || v?.remake_pending))) {
+      const ctx=getCtx()
+      if (ctx.characters?.[ctx.characterId]?.data?.extensions?.cultivation_remake_opening)
+        throw new TransportError('NO_OPENING','请先点击「自定义开局」创建人物。')
+      return
+    }
     const save = current?.stat_data
-    const input=st.chat.at(-2)
-    if (!meta?.commitVersion || !validState(current) ||
+    const input=st.chat[end-2]
+    if (!meta?.commitVersion || current.remake_pending || !validState(current) ||
         (meta.inputHash && (!input?.is_user || input.is_system || hashText(input.mes)!==meta.inputHash)) ||
         (meta.swipe != null && meta.swipe !== swipe) ||
-        (meta.floor != null && meta.floor !== st.chat.length - 1) ||
+        (meta.floor != null && meta.floor !== end - 1) ||
         (meta.textHash && meta.textHash !== hashText(msg.mes))) {
       throw new TransportError('MISSING_TURN_STATE', '当前回复缺少匹配的存档，已停止本格行动。请切回已结算的候选或恢复上一条已结算的回复。')
     }
-    if (已故(save.人物.沈青舟)) throw new TransportError('LIFE_ENDED', 本世终止提示)
+    if (已故(save.人物[save.玩家名??'沈青舟'])) throw new TransportError('LIFE_ENDED', 本世终止提示)
   }
 
   /**
    * 执行一轮完整方案 D 回合：规划（插件自控循环）→ 正文（TT 普通流式生成）→ 结算（插件自控循环）→ 原子写盘。
    */
-  async function runFullTurn(rawInput, { allowUnverifiedSource = false } = {}) {
+  async function runFullTurn(rawInput, { allowUnverifiedSource = false, native = null } = {}) {
+    if (opening) throw Error('正在创建新聊天。')
     const ctx = getCtx()
     if (!isBoundSingleChat(ctx)) {
       throw new TransportError('UNBOUND_CHAT', '当前聊天未绑定本格修仙卡（或为群聊），已跳过接管。')
     }
-    const playerInput = String(rawInput ?? '').trim()
-    if (!playerInput || playerInput.startsWith('/')) {
+    const requested=String(rawInput??'').trim()
+    const pendingInput=native?.input ?? (st.chat.at(-1)?.is_user ? st.chat.at(-1) : null)
+    const playerInput=pendingInput ? pendingInput.mes : requested
+    if (pendingInput && !native && requested && requested!==String(playerInput).trim())
+      throw new TransportError('INPUT_EXISTS','末楼已有玩家行动。留空点击「本格行动」补回复，或先在酒馆编辑、删除该行动。')
+    if (typeof playerInput!=='string' || !playerInput.trim() || playerInput.trimStart().startsWith('/') || pendingInput?.is_system) {
       throw new TransportError('INVALID_INPUT', '请输入行动内容（斜杠命令交由原生聊天处理）。')
     }
     const chatId = ctx.getCurrentChatId?.()
     if (!chatId || !String(chatId).trim()) throw new TransportError('NO_CHAT','请先打开已保存的单人聊天。')
-    checkTurnStart(chatId)
+    const firstIndex=native ? native.floor-1 : st.chat.length-Number(!!pendingInput)
+    const history=st.chat
+    const stillHere=()=>history===st.chat && getCtx().getCurrentChatId?.()===chatId &&
+      (native ? native.valid() : history.length===firstIndex+Number(!!pendingInput)) &&
+      (!pendingInput || (history[firstIndex]===pendingInput && matchesInput(pendingInput,playerInput)))
+    function checkBase() {
+      if (!stillHere()) throw new TransportError('CHAT_MUTATED_DURING_PLAN','本轮玩家行动或聊天已变化。')
+      checkTurnStart(chatId,firstIndex)
+    }
+    checkBase()
 
     const cfg = ensureExtensionSettings(ctx)
     const profile = getLiveProfile(cfg.profileId)
@@ -430,21 +571,20 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
       await chronicle.beginTurn()
       const staticData = await getStaticData()
       lock.assertActive()
-      checkTurnStart(chatId)
-      const firstIndex = st.chat.length
+      checkBase()
       const prevMsg = st.chat[firstIndex - 1]
       const prev = prevMsg?.variables?.[prevMsg.swipe_id ?? 0]
       const baseCommitVersion = prev?.remake_meta?.commitVersion || null
-      const history=st.chat
-      const branch=readMemoryBranch(history,firstIndex,{
-        canRead:()=>!lock.signal.aborted && st.chat===history && getCtx().getCurrentChatId?.()===chatId
+      const prefix=pendingInput ? history.slice(0,firstIndex) : history
+      const branch=readMemoryBranch(prefix,firstIndex,{
+        canRead:()=>!lock.signal.aborted && stillHere() && (!pendingInput || prefix.every((m,i)=>m===history[i]))
       })
       const session = createPlanDTurnSession(staticData, {
         memoryArchive:branch.archive, memoryParent:branch.key, readFloor:branch.readFloor,
         floor: firstIndex + 1,
-        swipe: 0,
+        swipe: native?.swipe??0,
         playerInput,
-        recentPanels: baseCommitVersion ? 最近展示(st.chat) : [],
+        recentPanels: baseCommitVersion ? 最近展示(prefix) : [],
         previousStat: baseCommitVersion ? prev.stat_data : null,
         previousProse: previousCommittedProse(prevMsg),
         baseCommitVersion
@@ -489,7 +629,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
       }
 
       getLiveProfile(route.profileId)
-      if (st.chat.length !== firstIndex || readMemoryBranch(st.chat,firstIndex,{index:false}).key!==branch.key) {
+      if (!stillHere() || readMemoryBranch(st.chat,firstIndex,{index:false}).key!==branch.key) {
         throw new TransportError('CHAT_MUTATED_DURING_PLAN', '规划期间聊天楼层发生意外变化，已中止正文生成。')
       }
 
@@ -525,7 +665,8 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
 
       const onReceive = (index, type) => {
         if ((getCtx().getCurrentChatId?.() || 'default') !== chatId) return
-        if (type !== 'normal' || index !== firstIndex + 1) return
+        if (index!==firstIndex+1 || (native?.type==='swipe' ? type!=='swipe' :
+            type!=='normal' && !(pendingInput && type==='regenerate'))) return
         const msg = st.chat[index]
         if (!msg || msg.is_user || msg.is_system) return
         seen.set(index, { message: msg, swipe: msg.swipe_id ?? 0, raw: msg.mes })
@@ -539,9 +680,17 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
       let targetCandidate = null
       const tProse = Date.now()
       try {
-        const textarea = document.querySelector('#send_textarea')
-        if (textarea) textarea.value = playerInput
-        const genResult = await st.Generate('normal', { signal: lock.signal })
+        let genResult
+        if (native) {
+          await native.generate()
+        } else {
+          const textarea = document.querySelector('#send_textarea')
+          if (!pendingInput && textarea) textarea.value = playerInput
+          ownRegeneration=!!pendingInput
+          try {
+            genResult = await st.Generate(pendingInput?'regenerate':'normal', { signal: lock.signal })
+          } finally { ownRegeneration=false }
+        }
         if (payloadViolation) throw new TransportError('PAYLOAD_VIOLATION', payloadViolation)
         lock.assertActive()
 
@@ -550,6 +699,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         if (
           (getCtx().getCurrentChatId?.() || 'default') !== chatId ||
           !targetCandidate ||
+          (native && (native.discard || native.stopped || targetCandidate.swipe!==native.swipe)) ||
           liveChat.length !== targetIndex + 1 ||
           !matchesInput(liveChat[targetIndex - 1],playerInput) ||
           liveChat[targetIndex] !== targetCandidate.message ||
@@ -561,7 +711,8 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         if (injectCount !== 1) {
           throw new TransportError('INJECT_COUNT_MISMATCH', `期望正文请求注入 1 次，实际 ${injectCount} 次。`)
         }
-        storyWithoutMarker = readBoundedStory(genResult)
+        // 原生操作的 Generate Promise 归 TT 持有，等其空闲后核验同一条收信事件与最终正文。
+        storyWithoutMarker = readBoundedStory(native ? liveChat[targetIndex].mes : genResult)
         if (storyWithoutMarker !== readBoundedStory(targetCandidate.raw)) {
           throw new TransportError('STORY_MISMATCH', 'Generate 返回正文与楼层实际内容不一致。')
         }
@@ -642,6 +793,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
    * 零战斗重演、零正文重写，仅重跑结算核验与幂等落盘！
    */
   async function retrySettlementOnly({ allowUnverifiedSource = false } = {}) {
+    if (opening) throw Error('正在创建新聊天。')
     const ctx = getCtx()
     if (!isBoundSingleChat(ctx)) throw new TransportError('UNBOUND_CHAT', '当前聊天未绑定本格修仙卡。')
     const chatId = ctx.getCurrentChatId?.()
@@ -668,9 +820,11 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
         const staticData=await getStaticData()
         assertTarget(st,lock,draft,targetMsg)
         const branch=readMemoryBranch(st.chat,draft.targetFloor-1)
+        const prior=st.chat[draft.targetFloor-2]
         const session=createPlanDTurnSession(staticData, {
           memoryArchive:branch.archive,memoryParent:branch.key,
           floor:draft.storyFloor,swipe:draft.storySwipe,playerInput:draft.playerInput,
+          previousStat:draft.baseCommitVersion ? prior?.variables?.[prior.swipe_id??0]?.stat_data : null,
           baseCommitVersion:draft.baseCommitVersion,restoredDraft:draft
         })
         outcome=await runSettlementAndCommit({
@@ -696,11 +850,28 @@ export function createPlanDController({ st, getStaticData, recoveryStore, onUiUp
   }
 
   return {
+    async startOpening(choices,source) {
+      if (opening || coordinator.isRunning() || selectedDraft(source)) throw Error('请先完成当前回合。')
+      opening=true
+      chronicle.cancel()
+      try {
+        notify('正在保存开局…')
+        await startOpening({st,getStaticData,choices,source})
+        notify('开局已保存，可以输入第一步行动。')
+      } catch(err) {
+        notify('开局未确认，请检查聊天。')
+        throw err
+      } finally {
+        opening=false
+        onUiUpdate?.()
+      }
+    },
     runFullTurn,
+    interceptGeneration,
     retrySettlementOnly,
     cancelChapters: chronicle.cancel,
     cancel: () => coordinator.cancelActive('用户点击停止'),
-    isRunning: () => coordinator.isRunning(),
+    isRunning: () => opening || coordinator.isRunning(),
     hasPendingDraft: () => Boolean(selectedDraft(getCtx().getCurrentChatId?.() || 'default')),
     pendingNotice,
     getDiagnostics: () => recoveryStore.loadDiagnostics(getCtx().getCurrentChatId?.())
@@ -798,10 +969,20 @@ async function persistCandidate({ctx,st,chatId,draft,targetMsg,lock,recoveryStor
   }
 
   const slot=()=>targetMsg.variables?.[targetSwipe]
-  if (!validState(slot())) throw new TransportError('SAVE_READBACK_MISMATCH','提交后的角色存档缺失或损坏，已保留待保存包。')
+  // 重试同一提交时 atomicCommit 会跳过写入。只在原始校验值证明数值、记忆和面板
+  // 一起吻合时，才从已核验的待保存包补回缺失的面板。不能借重试覆盖其他候选。
+  const saved=slot(), meta=saved?.remake_meta
+  if (commit.alreadyCommitted && meta?.statHash && meta.panels==null && candidate.panels &&
+      meta.floor===targetIndex && meta.swipe===targetSwipe && meta.textHash===candidate.textHash &&
+      stateHash({...saved,remake_meta:{...meta,panels:candidate.panels}})===meta.statHash) {
+    meta.panels=structuredClone(candidate.panels)
+  }
+  const matchesPackage=()=>validState(slot()) &&
+    stableJson(slot().remake_meta?.panels??null)===stableJson(candidate.panels??null)
+  if (!matchesPackage()) throw new TransportError('SAVE_READBACK_MISMATCH','提交后的存档或面板缺失，已保留待保存包。')
   await saveChat(st)
   assertTarget(st,lock,draft,targetMsg)
-  if (slot()?.remake_meta?.commitVersion !== commit.commitVersion || !validState(slot())) {
+  if (slot()?.remake_meta?.commitVersion !== commit.commitVersion || !matchesPackage()) {
     throw new TransportError('SAVE_READBACK_MISMATCH', '保存后楼层 commitVersion 核对失败，请检查存档。')
   }
 
@@ -812,7 +993,7 @@ async function persistCandidate({ctx,st,chatId,draft,targetMsg,lock,recoveryStor
     cleanProse,
     st.chat?.[targetIndex]?.name || DEFAULT_SLICE_SCENE.characterName,
     targetIndex,
-    candidate.panels,
+    slot().remake_meta.panels,
     st.messageFormatting
   )
   更新战场(st.chat)
