@@ -1,6 +1,6 @@
 # 本格修仙 Remake · 换机交接
 
-**2026 年 12 月 29 日，上海时间。** 换机后先拉取 `origin/main`，再看[当前开发进度](doc/进度/Awene/当前开发进度.md)与[验证步骤](#新设备怎么核对)。本轮已接入 TT 自定义开局、楼层状态栏试看、正文面板回读、末尾删楼与重生成。下一步优先讨论长聊天存档体积与回退范围。
+**2026 年 12 月 30 日凌晨，上海时间。** 换机后先拉取 `origin/main`，再读[四个开发对话的交接与下一步](doc/进度/Awene/当前开发进度.md)和[新设备核对步骤](#新设备怎么核对)。本轮已更新自定义开局、长聊天、按需渲染、日夜与图标。新版人物志和正文画稿仍在独立试阅，真实 TT 连续多轮验收放最后。
 
 在新设备用 Codex 打开 `Cultivation-Remake` 根目录，可以直接发这句话。
 
@@ -16,9 +16,10 @@
 | 改地图画面 | [制图技能](.agents/skills/cultivation-region-map/SKILL.md) · [同尺对照](map/合卷/同尺对照.jpg) | [查图与验收](.agents/skills/cultivation-region-map/references/查图与验收.md) |
 | 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [本库前端技能](.agents/skills/README.md) · [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](doc/美术/) · [离线导出脚本](doc/美术/月下问道/导出预览.mjs) |
 | 继续游戏与插件 | [回执与正文面板](doc/变量/工具回执与正文面板草案.md) · [时间地点](doc/变量/时间推进与地点切换工具草案.md) | [游戏原型](prototype/) · [插件源码](extension/cultivation-remake/src/) · [离线构建](extension/build.mjs) |
+| 继续新版 MVU 与正文 | [山河人物志 · 随行](doc/美术/山河人物志/index.html#demo=1&tab=随行) · [历练委托](doc/美术/历练委托/index.html) · [生产加工](doc/美术/生产加工/index.html) | [正文取数索引](doc/变量/正文面板与MVU取数索引.md) · [图标与日夜](extension/cultivation-remake/ui/README.md) |
 | 楼层状态与重生成 | [显示规划](doc/变量/MVU显示与排版规划.md) · [状态栏试看](doc/美术/人物卷/index.html) · [正文诸卷](doc/美术/正文诸卷/index.html) | [状态栏](extension/cultivation-remake/ui/status/) · [原生操作](extension/cultivation-remake/src/native-turn.mjs) · [候选与记忆测试](extension/memory.test.mjs) |
 
-「月下问道」已接入 TT 2.5.1。打开专用卡「本格修仙-Remake」，点「自定义开局」，在确认页另建聊天。旧聊天保留，首条回复保存人物、开篇、初始伙伴与所选功法资材。换机按[打包与安装说明](extension/cultivation-remake/ui/opening/README.md#tt-建档)重建插件与入口卡。下方命令只导出离线试选页，支持封存 JSON 和打开本机完整地图。
+「月下问道」已接入 TT 2.5.1。打开专用卡「本格修仙-Remake」，点击雨景进入「自定义开局」。选用预设或读取封存可直接到确认页。点「确认开篇」并选「发送开局设定」，扩展在当前聊天保存初始状态，以玩家身份发送开局信息并触发 AI 写下第一幕。已有进度的聊天只可试选与封存。换机按[打包与安装说明](extension/cultivation-remake/ui/opening/README.md#tt-建档)重建插件与入口卡。下方命令只导出离线试选页，支持封存 JSON 和打开本机完整地图。
 
 ```powershell
 node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下问道预览"
@@ -82,6 +83,8 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 
 **保留的数值决定**　Remake 1.0 从新档起步。散功退至炼气前期，保留先天五维和日常技艺，余寿至多百年。洗髓丹从筑基起每个大境界限一次，五维共享。天谴到 100 时传功、夺灵不再获得修为，须先降低天谴才能突破。具体条件见[成长曲线](doc/变量/人物成长曲线.md)和 [growth 源码](prototype/growth/)。
 
+**长聊天保留范围**　见[自定义开局说明](extension/cultivation-remake/ui/opening/README.md)。按已结算 AI 回复计数，正常保留最近 300 条，超过预算时缩短。升级前备份重要旧档，删楼前先确认目标楼有可读取的「本楼」状态。
+
 **重生成与回退**　在已绑定的单人聊天里用「本格行动」发送新行动。TT 2.5.1 的「重新生成」和右滑到新候选都会沿用玩家原话，从这次行动之前的存档重新规划。左右切回已有候选只读取对应的存档与正文面板。要保留本次结果并补做失败的结算，请点「仅重试结算」。
 
 只删除最后一条角色回复时，可用酒馆的「重新生成」，也可留空点击「本格行动」。要改选行动，可从玩家消息开始删除到末尾，再从上一条已结算回复续写。删掉的候选和草稿不会保留。升级插件时要一起更新 `manifest.json` 并重新加载酒馆。
@@ -115,7 +118,7 @@ npm.cmd ci
 npm.cmd test
 ```
 
-2026 年 12 月 29 日从功能提交 `5f8717a` 的干净克隆复核。Node.js 24.13.1 下原型与扩展的 **1,207 项离线测试全部通过**，114 份人物世界书校验无误，扩展的浏览器依赖与相对引用检查通过。TT 打包生成入口卡和包含 17 州、408 处故乡的扩展。真实酒馆联网连续多轮仍待验证。
+2026 年 12 月 30 日从功能提交 `d33731c` 的独立本地克隆复核。Node.js 24.13.0 下原型与扩展的 **1,244 项离线测试全部通过**，114 份人物世界书校验无误，扩展的浏览器依赖与相对引用检查通过。TT 打包生成入口卡和包含 17 州、408 处故乡的扩展。长聊天压测、入口动效复测和验收范围见[交接记录](doc/进度/Awene/当前开发进度.md#另一台设备如何验证)。
 
 ## Git 与归档
 
