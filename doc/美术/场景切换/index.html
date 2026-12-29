@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f8">
+  <title>场景切换 · 本格修仙</title>
+  <link rel="stylesheet" href="../楼首时地/时地.css">
+  <link rel="stylesheet" href="转场.css">
+  <script defer src="../../../map/地志/介绍.js"></script>
+  <script defer src="../楼首时地/天候.js"></script>
+  <script defer src="../楼首时地/横卷.js"></script>
+  <script defer src="等候.js"></script>
+  <script defer src="样例.js"></script>
+  <script defer src="试阅.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳至正文</a>
+  <header class="mast">
+    <h1>本格修仙<span>试阅</span></h1>
+    <div class="prefs">
+      <button id="theme" type="button" aria-pressed="false">夜读</button>
+      <button id="pause" type="button" aria-pressed="false">暂停动效</button>
+    </div>
+  </header>
+  <main id="reading" tabindex="-1">
+    <div class="previewBar">
+      <nav id="situations" aria-label="转场情境">
+        <button type="button" data-kind="wait">原地等候</button>
+        <button type="button" data-kind="local">当地换景</button>
+        <button type="button" data-kind="travel">跨地赶路</button>
+        <button type="button" data-kind="stop">途中中断</button>
+      </nav>
+      <div id="position" role="group" aria-label="正文中的位置">
+        <button type="button" data-start="0">正文中段</button>
+        <button type="button" data-start="1">楼首合并</button>
+      </div>
+    </div>
+    <article aria-label="正文试阅">
+      <div id="departure" role="group" aria-label="楼首时地" hidden></div>
+      <p id="before"></p>
+      <section id="scene" aria-label="场景切换">
+        <div id="banner" hidden></div>
+        <div id="waiting" hidden></div>
+        <div id="near" hidden>
+          <div class="arrival">
+            <div id="localRegion"></div>
+            <h2 id="localPlace"></h2>
+          </div>
+          <div class="moment">
+            <span id="localDate"></span><strong id="localHour"></strong>
+          </div>
+        </div>
+        <div id="journey">
+          <span id="halt" hidden><span>行程中断</span><strong id="reason"></strong></span>
+          <span id="travelLine" hidden>
+            <svg viewBox="0 0 32 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4">
+              <path d="m2 10 15 3L30 2l-7 17-6-2-5 7 1-9zM13 15 30 2M17 17l-4-2M2 19h5M5 22h2"/>
+            </svg>
+            <span id="route"></span>
+          </span>
+          <span id="duration"></span><span id="sky"></span>
+          <span id="changes"></span>
+        </div>
+      </section>
+      <p id="story"></p>
+    </article>
+    <section class="controls" aria-labelledby="lab">
+      <h2 id="lab">转场试调</h2>
+      <div class="tools">
+        <label>情境<select name="sample" id="sample"></select></label>
+        <label>天气短语<input id="phrase" name="phrase" type="text" maxlength="32" autocomplete="off" placeholder="留空或试填风雪…"></label>
+      </div>
+      <p id="explain" role="status"></p>
+    </section>
+    <noscript>开启 JavaScript 后即可查看转场。</noscript>
+  </main>
+</body>
+</html>

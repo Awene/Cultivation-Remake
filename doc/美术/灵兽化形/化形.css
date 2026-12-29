@@ -1,0 +1,78 @@
+:root{--mist:#f9f6ee;--mount:#edf1f3;--thread:#be8e4f;--rock:#5b7181;--blush:#a53527;--red:#9d3629}
+:root[data-theme=night]{--mist:#242c39;--mount:#19283b;--thread:#d8ad6d;--rock:#93a4b3;--blush:#f4ae89}
+.mast{max-width:1120px}
+.mast small{font:17px var(--kai);color:var(--soft);border-left:1px solid var(--line);padding-left:16px;margin-left:20px}
+main{max-width:940px;margin-top:clamp(16px,4vh,38px)}
+article{padding:1px 0}
+p.story{font:19px/1.9 var(--song);margin:25px 6%;text-indent:2em}
+.scroll{position:relative;display:grid;align-items:center;grid-template-columns:1fr 1fr 1fr 1fr 1fr;isolation:isolate;background:linear-gradient(97deg,var(--mist),var(--mount));border-block:1px solid var(--line);padding:9px 3%;min-height:142px}
+.scroll:before{content:"";position:absolute;inset:0;z-index:-1;background:center 93% / 100% auto no-repeat url("../朱砂开局/画稿/云山.webp");opacity:.58;mask-image:linear-gradient(90deg,black,transparent 35% 65%,black)}
+[data-theme=night] .scroll:before{opacity:.24;mix-blend-mode:luminosity}
+.scroll svg{display:block;width:100%;overflow:visible}
+.scroll .origin{display:block;width:min(100%,132px);justify-self:center}
+.scroll .origin img{display:block;width:80%;height:auto;margin:auto}
+.scroll .left,.scroll .right{position:relative;text-align:center;min-width:0}
+.scroll h2{font-size:clamp(30px,4.45cqi,44px);letter-spacing:.06em;overflow-wrap:anywhere}
+.scroll .long h2{font-size:clamp(21px,4cqi,38px);letter-spacing:.02em}
+
+.scroll .left h2{color:var(--soft)}
+.scroll .right h2{color:var(--ink)}
+.scroll .under{font:17px/1.5 var(--kai);color:var(--soft);margin-top:5px}
+.scroll .right .under{color:var(--blush)}
+
+.lace{position:relative;display:flex;align-items:center;justify-content:center}
+.lace .wave{position:absolute;left:-7%;width:114%;z-index:-1;pointer-events:none;top:50%;transform:translateY(-50%)}
+.seal{display:inline-block;white-space:nowrap;color:#fff4d8;background:var(--red);font:17px/1.1 var(--kai);letter-spacing:.13em;outline:1px solid #f4d5ac;outline-offset:-3px;padding:7px 5px 4px;writing-mode:vertical-rl;transform:rotate(-3deg);border:1px solid #922d23;border-radius:2px}
+.caption{text-align:center;letter-spacing:.08em;font:16px/1.45 var(--kai);color:var(--gold);position:absolute;left:0;right:0;bottom:12px}
+.caption:before,.caption:after{content:"";display:inline-block;height:1px;background:var(--line);vertical-align:middle;width:26px;margin-inline:10px}
+.meet{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 13px;padding:13px 4%}
+.meet:before,.meet:after{content:"";flex:1;height:1px;background:linear-gradient(to right,transparent,var(--line))}
+.meet:after{transform:scaleX(-1)}
+.meet strong{font:26px/1.3 var(--flow);letter-spacing:.04em;overflow-wrap:anywhere}
+.meet span{font:17px var(--kai);color:var(--gold)}
+.meet small{font:16px var(--kai);color:var(--soft)}
+.scroll .spark{background:var(--thread);width:4px;height:4px;position:absolute;opacity:0;left:0;top:50%;transform:rotate(45deg);box-shadow:0 0 5px #fec870}
+@media(prefers-reduced-motion:no-preference){
+ .play .spark{animation:sparks 1.38s var(--t) cubic-bezier(.35,0,.32,1) both}
+ .play .origin{animation:flight 2.5s ease-out both;transform-origin:56% 50%}
+ .play .person,.play .right{animation:appear 1.2s .83s both}
+ .play .seal{animation:imprint .6s .56s both}
+}
+@keyframes flight{0%{opacity:.4;transform:translate(-5px,5px)}27%{opacity:1;transform:translate(3px,-5px)}100%{opacity:1;transform:none}}
+@keyframes sparks{0%{opacity:0;left:-122%;top:var(--high)}16%,75%{opacity:1}45%{top:calc(50% + var(--bend))}100%{opacity:0;left:220%;top:var(--low)}}
+@keyframes appear{0%{opacity:.12;transform:translateY(4px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes imprint{0%{opacity:0;transform:rotate(-12deg) scale(1.3)}72%{opacity:1;transform:rotate(-3deg) scale(.97)}100%{opacity:1;transform:rotate(-3deg)}}
+.tools45{border-top:1px solid var(--line);display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;margin:24px auto 0;padding-top:12px;font:16px/1.6 var(--kai);color:var(--soft)}
+#replay{margin-left:auto;color:var(--gold)}
+button:disabled{opacity:.52}
+#source{color:var(--soft);font:16px/1.7 var(--kai);margin:14px auto 0;overflow-wrap:anywhere}
+#source{margin-top:6px}#source summary{cursor:pointer;color:var(--gold);padding-block:8px}
+#source p{padding-left:1em}
+#source summary:focus-visible{outline:2px solid var(--seal)}
+@container(max-width:850px){
+ .scroll{padding:12px 2% 35px;min-height:142px;grid-template-columns:1.1fr 1fr .72fr 1fr 1.1fr}
+ .scroll .under{font-size:16px}.caption{bottom:10px}
+}
+@container(max-width:575px){
+ p.story{font-size:17px;margin-block:18px}
+ .scroll{grid-template-columns:1fr .45fr 1fr;padding:7px 4% 38px;gap:0}
+ .scroll .origin,.scroll svg.person{width:min(100%,104px);justify-self:center}
+ .scroll .right,.scroll .person{grid-column:3}.scroll .person{grid-row:1}
+ .scroll .left{grid-row:2;grid-column:1}.lace{grid-column:2;grid-row:1/3}
+ .scroll .right{grid-row:2}.scroll h2{font-size:26px}
+
+ .scroll .long h2{font-size:clamp(20px,7.15cqi,26px)}
+ .scroll .under{white-space:nowrap;font-size:14px;margin-top:1px}
+ .scroll .left,.scroll .right{align-self:start}
+ .caption{font-size:14px;letter-spacing:.04em}
+ .meet{gap:7px;font-size:16px}.meet strong{font-size:22px}
+ .caption:before,.caption:after{width:14px;margin-inline:4px}
+ .scroll:before{background-size:auto 100%;opacity:.33}
+}
+@media(max-width:660px){
+ .mast small{display:none}.prefs button{padding-inline:5px}h1{font-size:27px}
+ nav{font-size:clamp(15px,4.2vw,16px);gap:2px;justify-content:space-evenly}nav button{padding-inline:3px}
+ .tools45{gap:4px 12px}
+ #replay{margin-left:0}
+ .tools45 p{flex:1 1 180px}
+}

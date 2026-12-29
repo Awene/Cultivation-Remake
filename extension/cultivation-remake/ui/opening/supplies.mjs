@@ -1,13 +1,11 @@
 import { choiceField, suggestionAttrs } from './picker.mjs';
 import { kinds, slots, slotType, tools, isPartner, nameOf, stackLabel, stoneBags, stones, compatible, generate, destination, acquire, move, options, prototypes, suppliesCost } from './loadout.mjs';
 import { treasure } from './treasures.mjs';
-import { chip, insignia, symbolFor } from './insignia.mjs';
+import { chip } from './insignia.mjs';
 import { icon, brush } from './icons.mjs';
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>x.toLocaleString('zh-CN');
-const artKey={装备:'sword',物品:'囊',灵兽:'妖族',傀儡:'机',灵石:'gold',武器:'sword',头部:'冠',上装:'袍',下装:'裳',足部:'靴',饰品:'珮',外套:'披',内衣:'衫',袜装:'袜',消耗品:'elixir',符箓:'charm',素材:'leaf',工具:'box',火焰:'stars'};
-const mark=x=>symbolFor(x.def?.形式||x.def?.子类,artKey[x.def?.类型]||artKey[x.kind]);
 const button=(a,v,t,cls='',attrs='')=>'<button data-a="supply-'+a+'" data-v="'+esc(v)+'" class="'+cls+'" '+attrs+'>'+t+'</button>';
 const aria=t=>'aria-label="'+esc(t)+'"';
 const total=arr=>arr.reduce((n,x)=>n+x.count,0);
@@ -50,7 +48,7 @@ function wardrobe(b,u){
     const x=equipped.find(i=>i.place===slot);
     const label=x?nameOf(x):slot;
     return button(x?'held':'slot',x?x.id:slot,
-      chip(x?mark(x):artKey[slotType(slot)],x?.def.品质)+'<span>'+(x?'<small>'+slot+'</small>':'')+'<b>'+esc(label)+'</b></span>',
+      chip(x,x?undefined:{empty:true,type:slotType(slot)})+'<span>'+(x?'<small>'+slot+'</small>':'')+'<b>'+esc(label)+'</b></span>',
       'wear'+(x?' worn':u.preferred===slot?' fitting':''),
       'data-place="'+slot+'" title="'+esc(x?slot+' · '+label:'挑选'+slot)+'" '+aria(x?slot+'已装备 · '+label:'挑选'+slot));
   }).join('');
@@ -62,7 +60,7 @@ function belongings(b){
     const all=b.items.filter(x=>x.kind===kind);
     const active=all.find(x=>x.place==='出战'),x=active||all[0];
     return '<div class="mate" data-place="'+kind+'">'+button(x?'roster':'kind',kind,
-      chip(artKey[kind],x?.def.品质)+'<span><small>'+kind+(all.length?' · '+all.length:'')+(active?'　<em>出战</em>':x?'　待命':'')+'</small>'+
+      chip(x,x?undefined:{empty:true,kind})+'<span><small>'+kind+(all.length?' · '+all.length:'')+(active?'　<em>出战</em>':x?'　待命':'')+'</small>'+
       '<b>'+esc(x?nameOf(x):'未携带')+'</b></span>','',aria(x?'查看随行'+kind:'挑选'+kind))+
       button('kind',kind,icon('plus'),'inkPlus',aria('添置'+kind))+'</div>';
   };
@@ -71,7 +69,7 @@ function belongings(b){
     button('kind','灵石',icon('gold')+'灵石 <b>'+fmt(cash)+'</b>','coins','data-place="灵石"')+
     button('kind','物品',icon('plus'),'inkPlus',aria('往行囊添置物品'))+'</div>'+
     '<div class="bagList">'+(bag.length?bag.slice().reverse().map(x=>button('held',x.id,
-    chip(mark(x),x.def.品质)+'<span><b>'+esc(nameOf(x))+'</b><small>'+esc(x.def.子类||x.def.形式||x.def.类型)+(x.kind==='装备'?' · 未穿戴':'')+'</small></span>'+
+    chip(x)+'<span><b>'+esc(nameOf(x))+'</b><small>'+esc(x.def.子类||x.def.形式||x.def.类型)+(x.kind==='装备'?' · 未穿戴':'')+'</small></span>'+
     (x.count>1?'<em>×'+x.count+'</em>':''),'packed','data-pack="'+x.id+'" title="'+esc(nameOf(x))+'"')).join(''):
     button('kind','物品',icon('囊')+'行囊尚空，挑几件随身物品','emptyBag'))+'</div>';
 }
@@ -83,7 +81,7 @@ function form(u){
   function select(k,label=names[k]){
     if(!o[k].length)return '';
     const parts=o[k].map(v=>[v,v?(k==='quality'?v+'品':v):'随缘',
-      k==='position'?artKey[v]:k==='form'?symbolFor(v,artKey[v]):k==='realm'?'hill':undefined]);
+      k==='position'?{类型:v,empty:true}:k==='form'&&v?{类型:u.kind==='装备'?d.position:'物品',形式:v}:k==='realm'?'hill':undefined]);
     return choiceField(k,label,parts,d[k]);
   }
   const input=(k,label,hint,extra='')=>'<label class="kitField '+(k==='prototypeName'?'':'long')+'"><span>'+label+'</span>'+
@@ -97,7 +95,7 @@ function form(u){
       (mate?select('craft','生产'):'')+input('desc','描述','可写下外观或来历'):'')+'</div>';
 }
 function maker(u){
-  return '<div class="kitTabs">'+kinds.map(k=>button('kind',k,insignia(artKey[k])+k,'','aria-pressed="'+(u.kind===k)+'"')).join('')+'</div>'+
+  return '<div class="kitTabs">'+kinds.map(k=>button('kind',k,RemakeIcons.icon({kind:k},{size:25})+k,'','aria-pressed="'+(u.kind===k)+'"')).join('')+'</div>'+
     (u.kind==='灵石'?'':
     form(u)+'<div class="drawBar">'+button('expand','',(u.expanded?'收起':'更多设定')+icon('select'),'adjustKit','aria-expanded="'+u.expanded+'"')+
     button('roll','',brush+icon('dice')+'<span>随机生成</span>','rollKit')+'</div>');
@@ -106,26 +104,12 @@ function displayType(x){
   return [x.def?.大境界??x.def?.修炼进度?.大境界,x.def?.品质&&x.def.品质+'品',x.def?.子类||x.def?.形式||x.def?.类型||x.kind,x.element].filter(Boolean).join(' · ');
 }
 // 四只锦囊按档位分别计数，行囊与封存只汇总所持灵石。
-function pouch(i){
-  return '<svg class="pouch" viewBox="0 0 80 80" aria-hidden="true">'+
-    '<path fill="currentColor" d="M28 24 22 8Q31 13 39 5Q47 12 57 7L51 24C64 37 77 60 56 69Q40 76 23 69C3 60 16 37 28 24Z"/>'+
-    '<path fill="#fff" opacity=".2" d="M33 24 29 12 38 8 36 25Q16 57 32 70C7 65 16 42 33 24Z"/>'+
-    '<path fill="#2c1c23" opacity=".19" d="M45 24 50 12 48 25Q74 68 30 71C65 78 83 60 49 24Z"/>'+
-    '<g fill="none" stroke="#ffe5af" stroke-linejoin="round" stroke-linecap="round">'+
-    '<path d="M23 10Q32 16 39 8Q49 15 56 9M27 22 52 24M26 25 53 21M18 51q2 14 21 17 19-1 23-17"/>'+
-    '<path stroke-width="1.65" d="M50 23q14-15 14-8t-14 8q18-3 14 4t-14-4q20 11 19 24M28 23Q15 28 11 43"/>'+
-    '<path stroke="#af803f" d="M69 43v11m-2-2 2-8 3 8M11 42 8 51m3-8v9m0-9 2 7"/>'+
-    (i>0?'<path d="M23 49Q28 35 40 31Q52 35 57 49Q52 61 40 64Q28 61 23 49Z"/>':'')+
-    (i>1?'<path d="M15 52h11l-6-4 6-5h-8m46 9H54l6-4-6-5h7M34 27l6 6 6-6M34 68l6-6 6 6"/>':'')+
-    (i>2?'<path stroke-width="2" d="M17 58q23 22 46 0M21 38 35 28m10 0 13 10"/>':'')+
-    '<path fill="#fff0c9" fill-opacity=".22" stroke-width="1.5" d="m40 37 8 8-8 13-8-13Z M32 45h16m-8-8-3 8 3 13 3-13Z"/></g></svg>';
-}
 function purse(b,u,left){
   const spent=b.items.reduce((n,x)=>x.kind==='灵石'?n+x.cost*x.count:n,0);
   const rows=u.list.map((x,i)=>{
     const held=b.items.find(r=>r.kind==='灵石'&&r.cost===x.cost);
     const label=fmt(x.price)+' 枚灵石';
-    return '<div class="bagTier" data-filled="'+!!held+'">'+pouch(i)+
+    return '<div class="bagTier" data-filled="'+!!held+'">'+RemakeIcons.icon(null,{kind:'灵石袋',tier:i})+
       '<div class="bagValue"><span><b>'+fmt(x.price)+'</b> 枚灵石</span><small>'+x.cost+' 点 / 袋</small></div>'+
       '<div class="bagSteps">'+button('minus',held?.id,icon('minus'),'takeBag',aria('退回一袋'+label)+(held?'':' disabled'))+
       '<span>'+(held?.count||0)+' 袋</span>'+button('plus',i,icon('plus'),'addBag',aria('添入一袋'+label)+(x.cost>left?' disabled':''))+
@@ -142,7 +126,7 @@ function cards(b,u,left){
     const where=destination(b,x,u.preferred);
     const short=x.cost>left;
     const label=nameOf(x);
-    return '<div class="pickRow">'+button('view',i,chip(mark(x),x.def?.品质)+
+    return '<div class="pickRow">'+button('view',i,chip(x)+
       '<span><b>'+esc(label)+'</b><small>'+esc(displayType(x))+'</small></span>'+
       '<span class="kitPrice"><b>'+fmt(x.cost)+' 点</b></span>'+
       '<span class="kitEffect">'+esc(x.hint||x.def.描述)+'</span>','offer',aria('查看'+label+'详情'))+
@@ -159,7 +143,7 @@ export function renderSupplies(s,left,portrait,realm){
     '<section class="kitLeft" aria-label="已携带的资材"><div class="kitPortrait">'+
     '<img class="'+(portrait.custom?'customPainting':'')+'" src="'+portrait.src+'" width="1122" height="1402" style="--face-x:'+portrait.x+'%" alt=""><div class="kitName"><strong>'+esc(s.name)+'</strong><span>'+realm+'</span></div>'+
     '<div id="wear">'+wardrobe(b,u)+'</div></div><div id="belongings">'+belongings(b)+'</div></section>'+
-    '<section class="kitRight" aria-label="添置资材"><div class="kitHeading"><h2>添置</h2>'+(s.L?'':'<button class="practiceLink" data-a="skills">'+icon('edit')+'技艺倾向</button>')+'</div>'+
+    '<section class="kitRight" aria-label="添置资材"><div class="kitHeading"><h2>添置</h2>'+(s.L?'':'<button class="practiceLink" data-a="skills">'+icon('edit')+'技艺修习</button>')+'</div>'+
     '<div id="maker">'+maker(u)+'</div><div id="offers">'+cards(b,u,left)+'</div></section>'+
     '<div class="kitReceipt" role="status" aria-live="polite"></div></div>';
 }
@@ -167,7 +151,7 @@ export function renderSupplies(s,left,portrait,realm){
 function detail(x,actions=''){
   if(x.kind==='灵石')return '<p class="note">每袋 '+fmt(x.price)+' 枚灵石，每袋 '+x.cost+' 点。共 '+x.count+' 袋，合计 '+fmt(x.price*x.count)+' 枚。</p>'+actions;
   const d=x.def,mate=isPartner(x.kind),material=d.类型==='素材';
-  return treasure({name:nameOf(x),key:mark(x),rank:d.品质,realm:d.大境界??d.修炼进度?.大境界,category:x.kind,
+  return treasure({name:nameOf(x),art:x,rank:d.品质,realm:d.大境界??d.修炼进度?.大境界,category:x.kind,
     kind:mate?d.成长?.原型:material?x.effects[0]?.split(' · ')[0]:[d.类型,d.子类||d.形式].filter(Boolean).join(' · '),
     element:x.element,description:d.描述,stats:[['体型',d.体型],['擅长',(d.特长||d.成长?.战斗倾向)?.join('、')],
       ['消耗',d.消耗],...Object.entries(d.攻击动作??{})],energy:d.五行精华,
@@ -197,9 +181,9 @@ export function renderSupplySummary(b){
   const top=[gear[0],active,...gear.slice(1),...rest].filter(Boolean);
   const cash=stones(b),limit=cash?3:4;
   const gallery=top.slice(0,limit).map(x=>button('info',x.id,
-    chip(mark(x),x.def.品质)+'<span><small>'+x.place+(x.count>1?' × '+x.count:'')+'</small><b>'+esc(nameOf(x))+'</b></span>',
+    chip(x)+'<span><small>'+x.place+(x.count>1?' × '+x.count:'')+'</small><b>'+esc(nameOf(x))+'</b></span>',
     'tripItem'+(slots.includes(x.place)?' worn':''),aria('查看'+nameOf(x))+' title="'+esc(stackLabel(x))+'"')).join('')+
-    (cash?'<span class="tripItem">'+chip('gold')+'<span><small>灵石</small><b>'+fmt(cash)+'</b></span></span>':'');
+    (cash?'<span class="tripItem">'+chip({kind:'灵石'})+'<span><small>灵石</small><b>'+fmt(cash)+'</b></span></span>':'');
   const total=b.items.reduce((n,x)=>n+x.price*x.count,0);
   return '<section class="belongingScroll">'+edit+'<div class="tripGallery">'+gallery+'</div>'+
     '<details class="supply-summary"><summary>行装明细'+(top.length>limit?' · 另有 '+(top.length-limit)+' 项':'')+icon('select')+'</summary>'+
@@ -218,6 +202,9 @@ export function packSummary(b){
 }
 
 // 重绘候选，不替换正在进行中文输入的文本框。未添入的草稿仅在本次试选期间有效。
+export function refreshSupplyOffers(s,left){
+  redraw(editor(s),s.basket,left,false);
+}
 function redraw(u,b,left,formToo){
   if(formToo)document.getElementById('maker').innerHTML=maker(u);
   document.getElementById('offers').innerHTML=cards(b,u,left);
@@ -265,7 +252,7 @@ function arrive(x,from,on){
   const receipt=document.querySelector('.kitReceipt');
   const message=(x.kind==='灵石'?fmt(x.price)+' 枚灵石':nameOf(x))+'　'+(x.place==='出战'?'已出战':x.place==='待命'?'待命':x.place==='行囊'?'收入行囊':x.place==='灵石'?'入袋':'装备至'+x.place);
   const fallback=!visible(end);
-  receipt.innerHTML=fallback?button('locate',x.id,chip(mark(x),x.def?.品质)+'<span>'+esc(message)+'</span>'+icon('next')):esc(message);
+  receipt.innerHTML=fallback?button('locate',x.id,chip(x)+'<span>'+esc(message)+'</span>'+icon('next')):esc(message);
   clearTimeout(receiptTimer);
   receipt.classList.toggle('on',fallback);
   if(fallback){
@@ -278,7 +265,7 @@ function arrive(x,from,on){
   const dx=r.left+r.width/2-x0,dy=r.top+r.height/2-y0;
   const stamp=document.createElement('div');
   stamp.className='kitFlight';stamp.setAttribute('aria-hidden','true');
-  stamp.innerHTML=chip(mark(x),x.def?.品质);
+  stamp.innerHTML=chip(x);
   stamp.style.left=x0+'px';stamp.style.top=y0+'px';
   document.body.append(stamp);
   const arc=Math.min(88,Math.max(0,Math.min(y0,y0+dy)-32),Math.abs(dx)*.23);
@@ -340,7 +327,7 @@ export function handleSupply(s,action,v,left,{open,toast,modal,button:trigger,mo
   }
   if(action==='supply-roster'){
     open('随行'+v,'<div class="kitRoster">'+b.items.filter(i=>i.kind===v).map(i=>
-      button('held',i.id,chip(mark(i),i.def.品质)+'<span><b>'+esc(nameOf(i))+'</b><small>'+esc(i.hint)+'</small></span><em>'+i.place+'</em>'+icon('next'),'light')).join('')+'</div>'+
+      button('held',i.id,chip(i)+'<span><b>'+esc(nameOf(i))+'</b><small>'+esc(i.hint)+'</small></span><em>'+i.place+'</em>'+icon('next'),'light')).join('')+'</div>'+
       button('kind',v,icon('plus')+'添置'+v,'light'));return;
   }
   if(action==='supply-held'&&item){

@@ -215,25 +215,25 @@ test('最高预算可用满 120 份单点资材，超过 40 的堆叠可回读�
   assert.throws(()=>buildOpening(data,c),/资材/)
 })
 
-test('同类运转取第一门，改运和退款不丢失功法，多门攻击招式与阵法同存',()=>{
+test('同类自动运转首门已学，跳过典籍，退回后按原顺序递补，多门攻击招式与阵法同存',()=>{
   const c=choices()
   const item=(type,i,book=false)=>({...art,type,title:type+i,seed:21+i,book})
   c.kit.items=[item('心法',0,true),item('心法',1),item('心法',2),item('近身',1),item('近身',2),item('阵法',3)]
   assert.equal(studyPlan(c).slots.心法,1)
   const cost=kitCost(c)
-  changeStudy(c,'kit-equip',2)
+  assert.throws(()=>changeStudy(c,'kit-equip',2))
   assert.equal(kitCost(c),cost)
-  assert.match(kitLabel(c),/心法2（运转）、心法1（已学）/)
+  assert.match(kitLabel(c),/心法1（已学）、心法2（已学）/)
   const {save}=buildOpening(data,parseChoices(reload({版本:choiceVersion,选择:c}),data.rawGraph.nodes.filter(isHome)))
   const p=save.人物[hero],known=建立功法索引({...save,参战:{[hero]:{}}}).get(hero)
   assert.equal(known.size,5)
-  assert.equal(known.get(p.运转功法.心法).名称,'心法2')
+  assert.equal(known.get(p.运转功法.心法).名称,'心法1')
   assert.equal([...known.values()].filter(x=>x.类型==='近身').length,2)
   assert.equal([...known.values()].filter(x=>x.类型==='阵法').length,1)
   assert.ok(!('阵法' in p.运转功法))
   changeStudy(c,'kit-remove',1)
   const next=buildOpening(data,c).save
-  assert.equal(next.功法库[next.人物[hero].运转功法.心法].名称,'心法1')
+  assert.equal(next.功法库[next.人物[hero].运转功法.心法].名称,'心法2')
   assert.equal(kitCost(c),cost-2)
   assert.throws(()=>changeStudy(c,'kit-add',0,item('身法',4),1),/不足/)
 })
@@ -288,4 +288,21 @@ test('头像圆框约束在图内，立绘随封存与首楼保存，不写入�
   assert.ok(!JSON.stringify(msg.variables).includes('data:image'))
   for(const patch of [{x:0},{r:0},{r:1500},{w:10000},{image:'https://example.com/xxx'},{image:'data:image/svg+xml;base64,AAAA'}])
     assert.throws(()=>buildOpening(data,{...c,portrait:{...p,...patch}}),/立绘/)
+})
+
+test('开局清单合计四类所学，保留分类和退款，三种被动各取最先学会的一门',()=>{
+  const c=choices()
+  c.training={御物:3,医术:5}
+  const book={...art,type:'心法',title:'初卷',book:true}
+  const types=['心法','身法','护体']
+  c.kit.items=[book,recipe,...[1,2].flatMap(i=>types.map(type=>({...art,type,title:type+i,seed:i+41})))]
+  const html=renderStudy(c,availablePoints(c),String)
+  assert.doesNotMatch(html,/技艺倾向|运转功法|改运|kit-equip|kit-slot|尚未运转/)
+  for(const kind of ['全部','技艺','功法','配方','典籍'])assert.ok(html.includes('data-a="kit-filter" data-v="'+kind+'"'))
+  assert.ok(html.includes('10 项 · '+(kitCost(c)+8)+' 点'))
+  assert.match(html,/data-a="train-refund" data-v="御物"/)
+  assert.equal((html.match(/data-a="kit-remove"/g)||[]).length,8)
+  const {save}=buildOpening(data,c)
+  for(const type of types)assert.equal(save.功法库[save.人物[hero].运转功法[type]].名称,type+1)
+  assert.equal(save.人物[hero].持有.功法.length,6)
 })

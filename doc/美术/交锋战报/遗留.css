@@ -1,0 +1,296 @@
+/* 遗留单独成卷。浅色纸面陈列物件，右页显示当次回执的说明。 */
+#loot{
+  --pad:clamp(12px,2.4cqw,26px);--blue:#265f87;--amethyst:#805085;
+  margin:18px 0 0;scroll-margin-top:9px;border-block:1px solid var(--inset);
+  background:linear-gradient(108deg,var(--shade),transparent 43%),var(--sheet);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;box-shadow:0 7px 18px #14203312
+}
+#loot button,#loot input,#loot select{font-family:var(--kai)}
+#loot :is(button,input,select):focus-visible{outline-offset:-2px}
+#loot button:disabled{opacity:.5}
+.cacheTitle,#kinds,#kinds button,.scopes,#leafNav,#leaves,.takeCount,#bulk,.cacheFoot,.writeHead,.from{display:flex;align-items:center}
+[data-theme=night] #loot{--blue:#9fd7ff;--amethyst:#e4bdfa}
+.cacheTitle{
+  position:relative;isolation:isolate;padding:10px var(--pad);gap:16px;min-height:58px;
+  border-bottom:1px solid var(--line);box-shadow:inset 0 -3px var(--sheet),inset 0 -4px var(--line);
+  background:linear-gradient(95deg,var(--sheet),var(--shade))
+}
+.cacheTitle::before{content:'';position:absolute;inset:0 0 4px;z-index:-1;background:url('画稿/雪谷.png') center 37%/cover;opacity:.18;mask:linear-gradient(90deg,transparent 12%,black 54%,transparent)}
+.cacheTitle h2{font:clamp(26px,3.1cqw,32px)/1.15 var(--flow);letter-spacing:.09em;white-space:nowrap;color:var(--ink)}
+.cacheSeal{display:grid;place-items:center;border:1px solid #ecbb84;border-radius:2px;box-shadow:inset 0 0 0 2px #aa3924,inset 0 0 0 3px #f8d9ac;
+  background:#a33321;color:#fff6df;width:35px;height:38px;font:24px var(--flow);transform:rotate(-5deg)}
+.filigree{flex:1;position:relative;height:1px;background:linear-gradient(90deg,transparent,var(--line),var(--inset))}
+.filigree::after{content:'';position:absolute;right:0;top:-3px;width:7px;height:7px;transform:rotate(45deg);background:var(--inset);box-shadow:-6px 6px 0 -2px var(--thread)}
+#lootMeta{font-size:16px;color:var(--soft);line-height:1.35}
+#kinds{justify-content:flex-start;gap:clamp(5px,1.5cqw,19px);margin-inline:var(--pad);border-bottom:1px solid var(--line)}
+#kinds button{gap:7px;font-size:18px;min-height:42px;padding-inline:.7em;position:relative;white-space:nowrap}
+#kinds small{font-size:14px;color:var(--soft)}
+#kinds button[aria-pressed=true]{background:linear-gradient(transparent,var(--hover));box-shadow:inset 0 -2px var(--seal)}
+#kinds button[aria-pressed=true]::after{content:'';position:absolute;width:7px;height:7px;bottom:-2.5px;left:50%;background:currentColor;transform:rotate(45deg)}
+#kinds button[aria-pressed=true] small{color:inherit}
+#kinds button[data-kind="已选"]{margin-left:auto;color:var(--jade)}
+#kinds button[data-kind="已选"][aria-pressed=true]{color:var(--seal)}
+.scopes{gap:10px;padding:7px var(--pad);font-size:16px}
+.scopes :is(input,select),.takeCount input{
+  min-height:38px;border:1px solid var(--line);border-radius:2px;padding:3px 10px;background-color:var(--highlight);color:var(--ink)
+}
+.scopes select{max-width:23%;min-width:120px}
+.scopes input{margin-left:auto;flex:1;max-width:259px}
+.scopes input::placeholder,#draft::placeholder{color:var(--soft);opacity:.9}
+#resetScope{color:var(--metal);white-space:nowrap}
+.displayCase{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(236px,26.8cqw,278px);gap:14px;margin-inline:var(--pad)
+}
+.cabinet{
+  --cols:6;--reserve:5;--cell:78px;--gutter:5px;
+  display:flex;flex-direction:column;min-width:0;min-height:390px;
+  color:var(--ink);background:linear-gradient(150deg,var(--shade),var(--sheet));border:1px solid var(--line);
+  padding:6px 6px 0;box-shadow:inset 0 0 0 2px var(--sheet)
+}
+/* 分页保留这一整页的高度。耐久度、选中角标和物品名称都在格子内固定排布。 */
+#inventory{
+  display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gutter);
+  grid-auto-rows:var(--cell);align-content:start
+}
+#inventory.paged{grid-template-rows:repeat(var(--reserve),var(--cell))}
+#inventory.few{--cols:4;--cell:94px}
+#inventory.few:not(:has(.lootTile:nth-child(10))){--cols:3}
+#inventory.few:not(:has(.lootTile:nth-child(5))){--cols:2}
+@container(min-width:721px){#inventory:not(.paged):not(.few):not(:has(.lootTile:nth-child(16))){--cols:5;--cell:94px}}
+#inventory:empty{display:none}
+.lootTile{min-width:0;position:relative}
+#loot .pick{
+  display:grid;width:100%;height:100%;min-height:0;position:relative;align-content:center;justify-content:center;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:max-content 19px;
+  align-items:center;gap:4px 8px;padding:3px 3px 6px;
+  border:1px solid var(--edge);border-radius:2px;box-shadow:0 1px 2px #3519000a;
+  color:var(--ink);background:linear-gradient(150deg,var(--highlight),var(--sheet));line-height:1.12
+}
+#loot .examined .pick,#loot .pick:hover{
+  border-color:var(--metal);background:linear-gradient(145deg,var(--highlight),var(--shade));
+  box-shadow:inset 0 0 0 2px var(--highlight),inset 0 0 0 3px var(--inset)
+}
+#loot .pick[aria-pressed=true]{
+  color:var(--ink);border-color:var(--jade);
+  background:linear-gradient(135deg,var(--highlight),color-mix(in srgb,var(--jade) 16%,var(--sheet)))
+}
+#loot .examined .pick[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--highlight),inset 0 0 0 3px var(--jade)}
+#loot .pick[aria-pressed=true]::before{
+  content:'';position:absolute;right:0;top:0;width:21px;height:21px;background:#206656;clip-path:polygon(0 0,100% 0,100% 100%)
+}
+#loot .pick[aria-pressed=true]::after{
+  content:'';position:absolute;right:2px;top:3px;width:8px;height:4px;border:solid #fff7e6;
+  border-width:0 0 2px 2px;transform:rotate(-45deg)
+}
+.lootIcon{display:inline-flex;align-items:center;justify-content:center}
+.pick .lootIcon{position:relative;justify-self:end;max-width:100%;filter:drop-shadow(0 1px 1px #28160026)}
+.pick .lootIcon img{width:41px;height:auto;max-width:100%}
+#inventory.few .lootIcon img{width:45px}
+#loot .pick.stack{grid-template-columns:minmax(0,40px) max-content;column-gap:2px}
+#loot .stack .itemTags{margin-right:auto;justify-self:start}
+#loot .stack .lootIcon{justify-self:center}
+#loot .stack .lootIcon img{width:clamp(28px,3.5cqw,36px);max-width:100%}
+#loot .stack .amount{font-size:13px;padding-right:3px}
+.itemTags{display:grid;justify-self:start;gap:3px;text-align:left;white-space:nowrap}
+.quality{font:600 14px/1.1 var(--kai);color:var(--soft)}
+.quality[data-grade="天"]{color:var(--seal)}
+.quality[data-grade="地"]{color:var(--amethyst)}
+.quality[data-grade="玄"]{color:var(--blue)}
+.quality[data-grade="黄"]{color:var(--metal)}
+.realm{font:14px/1.2 var(--kai);color:var(--soft)}
+.pick .itemName{
+  grid-column:1/-1;width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:15px/19px var(--kai);text-align:center;letter-spacing:0
+}
+.wear{position:absolute;inset:auto 13% 3px;height:2px;background:linear-gradient(90deg,var(--jade),#80ab90) left/var(--intact) 100% no-repeat,var(--edge)}
+.wear.ruined{background:var(--seal)}
+.lootIcon .amount:not(:empty){position:absolute;bottom:-1px;right:-1px;padding:1px 3px;color:#fff9e9;font:12px/1.15 var(--kai);white-space:nowrap;background:#8d3124f5;border:1px solid #efcf9b}
+.itemTags .amount{font-size:14px;color:var(--jade)}
+#leafNav{margin-top:auto;justify-content:space-between;min-height:39px;padding-inline:7px;gap:5px;font-size:15px;color:var(--soft)}
+#leaves button{min-height:39px;display:grid;place-items:center;color:var(--metal)}
+#leaf{background-color:var(--sheet);color:var(--ink);border:1px solid var(--line);min-height:30px;text-align:center}
+.emptyList{margin:auto;padding:30px 10px;text-align:center;color:var(--soft)}
+/* 右页不参与左页的行高计算。长说明在纸页内部滚动。 */
+#examine{
+  contain:size;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 17px 14px;
+  border:1px solid var(--inset);background:linear-gradient(155deg,var(--sheet),transparent 70%),var(--shade);
+  box-shadow:inset 0 0 0 3px var(--sheet),inset 0 0 0 4px var(--line)
+}
+#examine>*{flex-shrink:0;max-width:100%}
+#examine #togglePick{margin-top:auto}
+@container(min-width:721px){
+  #examine .flavor{flex:0 1 auto;min-height:42px;width:100%;overflow:auto}
+  .displayCase:has(#inventory:not(.paged)) .relic{width:76px}
+  .displayCase:has(#inventory:not(.paged)) .relic img{width:56px;height:56px}
+  .displayCase:has(#inventory:not(.paged)) #examine{gap:7px;padding-block:17px 12px}
+  .displayCase:has(#inventory:not(.paged)) .relicInfo{gap:3px}
+}
+.relic{position:relative;width:98px;aspect-ratio:1;display:grid;place-items:center;margin:8px 0 10px;border:1px solid var(--inset);border-radius:50%}
+.relic::before,.relic::after{content:'';border-radius:50%;position:absolute;inset:-7px;pointer-events:none}
+.relic::before{border:1px solid var(--line);background:repeating-conic-gradient(var(--metal) 0 1deg,transparent 1deg 15deg);mask:radial-gradient(closest-side,transparent 92%,black 93%)}
+.relic::after{border:1px solid var(--inset);border-radius:0;transform:rotate(45deg);inset:11%;clip-path:polygon(0 0,30% 0,30% 70%,0 70%,0 100%,100% 100%,100% 70%,70% 70%,70% 30%,100% 30%,100% 0,0 0)}
+.relic .lootIcon{position:relative;z-index:1;filter:drop-shadow(0 5px 4px #23140940)}
+.relic img{width:72px;height:72px}
+.relicInfo{display:grid;gap:4px;min-width:0}
+.relicInfo h3{font:clamp(21px,2.45cqw,27px)/1.24 var(--flow);color:var(--seal)}
+.itemType,.condition,.from,.flavor,.takeCount{font-size:15px;line-height:1.45}
+.from{gap:7px;justify-content:center}
+.from .portrait{width:27px;border-radius:50%;border:1px solid var(--inset);margin:0}
+.itemType,.flavor{color:var(--soft)}
+.flavor{text-align:left;text-wrap:pretty;border-top:1px solid var(--line);padding-top:7px}
+.condition{color:var(--jade)}
+.condition.broken,.blocked{color:var(--seal)}
+.takeCount{gap:4px 8px;flex-wrap:wrap;justify-content:center}
+.takeCount input{width:85px;padding-inline:4px;font-size:16px;text-align:center}
+.takeCount small{flex-basis:100%;color:var(--soft)}
+.takeCount button,#togglePick{border:1px solid var(--inset);min-height:38px;color:var(--metal)}
+.takeCount button{padding-inline:7px}
+#togglePick{width:100%;font-size:17px;min-height:42px;background-color:var(--field)}
+#togglePick:hover{color:var(--seal)}
+#bulk{gap:5px;flex-wrap:wrap}
+#bulk button{color:var(--metal);padding:2px 10px;font-size:16px;min-height:44px}
+#bulk button:first-child{padding-left:0}
+#bulk #clearPicks{margin-left:auto;color:var(--seal)}
+#basket,#onlyRead{margin-inline:var(--pad);padding:5px 0 14px}
+#onlyRead{text-align:center;color:var(--soft);font-size:16px;padding-top:12px}
+.cacheFoot{border-top:1px solid var(--line);justify-content:space-between;gap:10px;padding-top:10px}
+.cacheFoot>div{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}
+#picked{font-size:19px;color:var(--jade)}
+#listNote{font-size:15px;color:var(--soft);line-height:1.35}
+#loot #confirmLoot{
+  font:21px/1.3 var(--flow);min-height:46px;white-space:nowrap;color:#fff2da;
+  background:linear-gradient(125deg,#972f20,#ab4024);padding-inline:22px;
+  box-shadow:inset 0 0 0 3px #993123,inset 0 0 0 4px #e2bd83;letter-spacing:.05em
+}
+#confirmLoot:hover:not(:disabled){filter:brightness(1.13)}
+#loot #confirmLoot:focus-visible{outline-color:#fff}
+#composer{margin-top:18px;padding:12px 3%;border-block:1px solid var(--line);background:var(--veil)}
+.writeHead{gap:5px 15px;flex-wrap:wrap;min-height:44px;margin-bottom:6px}
+.writeHead label{font:23px/1.3 var(--flow);color:var(--metal)}
+#notice{font-size:16px;color:var(--jade)}
+#undoDraft{margin-left:auto;font-size:16px;color:var(--seal)}
+#draft{display:block;width:100%;padding:10px 14px;font:17px/1.7 var(--kai);color:var(--ink);border:1px solid var(--line);background:var(--field);resize:vertical;min-height:100px;overflow-wrap:anywhere}
+#draftHint{font-size:15px;color:var(--soft)}
+
+@container(max-width:977px){
+  #loot{--pad:14px}
+  .displayCase{gap:9px;grid-template-columns:minmax(0,1fr) 232px}
+  #examine{padding-inline:13px}
+  #inventory:not(.few) .itemName{font-size:14px}
+  #loot .pick{column-gap:6px}
+  .scopes{gap:6px}
+  .scopes select{min-width:104px;padding-inline:5px}
+  #listNote{font-size:14px}
+  .takeCount label{font-size:14px}
+  .takeCount input{width:78px}
+}
+@container(max-width:909px){
+  .cabinet{--cols:5;--reserve:6;--cell:75px;--gutter:4px}
+  #kinds{gap:2px;justify-content:space-between}
+  #kinds button{font-size:16px;padding-inline:7px}
+  #kinds small{font-size:13px}
+  #listNote{width:100%}
+}
+@container(max-width:805px){
+  .cabinet{--cell:73px}
+  .displayCase{grid-template-columns:minmax(0,1fr) 205px}
+  #loot .pick{column-gap:4px}
+  .pick .lootIcon img{width:36px}
+  .itemTags .amount,.realm,.quality{font-size:13px}
+  #inventory.few .lootIcon img{width:41px}
+  .scopes{flex-wrap:wrap}
+  .scopes select,.scopes input{flex:1;min-width:88px;max-width:100%;font-size:15px}
+  .scopes input{min-width:110px}
+  .scopes #resetScope{padding-inline:3px}
+  #bulk{justify-content:space-between}
+  #bulk button{font-size:15px;padding:0 4px}
+  #bulk #clearPicks{margin-left:0}
+}
+@container(max-width:720px){
+  #loot{--pad:10px}
+  .cacheTitle{gap:12px;padding-block:10px}
+  #lootMeta{font-size:15px}
+  .displayCase{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cabinet{--cols:6;--reserve:5;min-height:0}
+  #inventory.few{--cell:84px}
+  #examine{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:6px 12px;align-content:start;text-align:left;
+    height:207px;padding:14px}
+  .relic{width:70px;margin:7px auto;grid-row:1}
+  .relic img{width:51px;height:51px}
+  .relicInfo{grid-column:2;gap:2px}
+  .from{justify-content:flex-start}
+  .flavor,.takeCount,.emptyDetail{grid-column:1/-1}
+  #examine #togglePick{grid-row:1;grid-column:3;white-space:nowrap;margin:0}
+  .takeCount small{flex-basis:auto}
+  #kinds button{gap:4px}
+  .cacheFoot{padding-top:10px}
+}
+@container(max-width:620px){
+  .cabinet{--cols:5;--reserve:6}
+  .scopes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-block:6px}
+  .scopes #search{grid-row:2;grid-column:1/6;width:100%;margin:0}
+  .scopes select{width:100%;min-width:0;font-size:14px;padding-inline:2px;grid-column:span 2}
+  .scopes:has(#owner[hidden]) select{grid-column:span 3}
+  .scopes #resetScope{font-size:14px;grid-column:6;grid-row:2}
+}
+@container(max-width:545px){
+  #loot{--pad:8px}
+  .cacheTitle{gap:7px;flex-wrap:wrap}
+  .cacheSeal{width:27px;height:31px;font-size:20px}
+  .cacheTitle h2{font-size:24px}
+  #lootMeta{font-size:14px;flex-basis:100%;text-wrap:balance}
+  #kinds{justify-content:space-around;flex-wrap:wrap}
+  #kinds button{font-size:15px;flex:1 1 28%;justify-content:center;gap:6px;padding-inline:3px;min-height:38px}
+  .cabinet{--cols:4;--reserve:8;--gutter:3px;padding:4px 4px 0}
+  #leafNav{padding-inline:3px;gap:3px;font-size:14px;flex-wrap:wrap;justify-content:space-around}
+  #leaves button{padding-inline:8px}
+  #examine{grid-template-columns:73px minmax(0,1fr) auto;gap:7px 10px;padding:12px}
+  .relic{width:58px}
+  .relic img{width:44px;height:44px}
+  .flavor,.itemType,.condition,.from{font-size:14px}
+  .from .portrait{width:21px}
+  #togglePick{font-size:15px;padding-inline:6px}
+  .takeCount{gap:5px}
+  .takeCount small{font-size:13px}
+  #bulk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px 0 8px}
+  #bulk button{border:1px solid var(--line);min-height:38px}
+  .cacheFoot{flex-wrap:wrap;padding-top:6px}
+  #picked{font-size:17px}
+  #listNote{font-size:14px}
+  #confirmLoot{width:100%}
+}
+@container(max-width:423px){
+  .cabinet{--cols:3;--reserve:10}
+  #inventory.few{--cols:3}
+}
+@container(max-width:365px){
+  #examine{grid-template-columns:66px minmax(0,1fr);height:255px}
+  #examine #togglePick{grid-row:auto;grid-column:1/-1}
+  .pick .itemName{font-size:13px}
+  #leafNav{font-size:13px;gap:0}
+  #matches{flex-basis:100%;text-align:center;padding-top:4px}
+  #loot .stack .amount{font-size:12px;padding-right:1px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .pick[aria-pressed=true]::after{animation:checkIn .19s ease-out both}
+  html:not(.still) .pick .lootIcon{transition:transform .13s ease-out}
+  html:not(.still) .examined .pick .lootIcon{transform:translateY(-1px)}
+}
+@keyframes checkIn{from{opacity:0;transform:rotate(-45deg) scale(.4)}to{opacity:1;transform:rotate(-45deg) scale(1)}}
+
+/* 独自对阵多人时，由居中的头像填满单人一侧。 */
+[data-layout=group] .squad:has(.camp:only-of-type){grid-template-rows:max-content 1fr}
+[data-layout=group] .squad:has(.camp:only-of-type) .fighter{
+  height:100%;flex-direction:column;justify-content:center;align-items:center;padding:14px;gap:18px
+}
+[data-layout=group] .squad:has(.camp:only-of-type) .portrait{
+  display:block;width:clamp(70px,11cqw,95px);box-shadow:0 0 0 3px var(--sheet),0 0 0 4px var(--inset),0 3px 15px #2723192b
+}
+[data-layout=group] .squad:has(.camp:only-of-type) .fighter>.readout{width:92%;flex:none;display:flex;flex-direction:column;gap:6px}
+[data-layout=group] .squad:has(.camp:only-of-type) .fighter .name{justify-content:center}
+[data-layout=group] .squad:has(.camp:only-of-type) .name strong{font:clamp(19px,2.6cqw,26px) var(--flow)}
+[data-layout=group] .squad:has(.camp:only-of-type) .fighter .bar{order:0}
+@container(max-width:490px){
+  [data-layout=group] .squad:has(.camp:only-of-type) .fighter{padding:10px 4px}
+}

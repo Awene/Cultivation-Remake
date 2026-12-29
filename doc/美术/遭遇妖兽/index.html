@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>40 遭遇妖兽 · 本格修仙试阅</title>
+<link rel="stylesheet" href="../楼首时地/时地.css">
+<link rel="stylesheet" href="../伙伴进化/进化.css">
+<link rel="stylesheet" href="遭遇.css">
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="../共用/技能对照.js"></script>
+<script defer src="样例.js"></script>
+<script defer src="试阅.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至试阅</a>
+<header class="mast">
+  <h1>本格修仙<span>试阅</span><small>40 · 遭遇妖兽</small></h1>
+  <div class="prefs">
+    <button type="button" id="theme">夜读</button>
+    <button type="button" id="motion">关闭动效</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <nav id="cases" aria-label="遭遇案例"></nav>
+  <article id="prose" aria-label="正文试阅">
+    <p class="story" id="before"></p>
+    <section id="encounter" aria-label="遭遇妖兽">
+      <div id="scenery" aria-hidden="true"><img id="scene" alt="" width="1536" height="1024" fetchpriority="high"><div id="airborne"></div></div>
+      <div class="arrival">
+        <h2><span class="wild-seal">初遇</span><span id="name"></span><span id="species"></span></h2>
+        <div class="facts"><span id="realm"></span><span id="rank"></span><span id="state"></span></div>
+        <button id="inspect" type="button" aria-haspopup="dialog" aria-controls="dossier">
+          <svg aria-hidden="true" viewBox="0 0 28 26" width="24" height="23"><path d="M14 6Q9 3 2 4v16q6-1 12 2 6-3 12-2V4q-6-1-12 2v16M6 8l4 1m-4 3 4 1m-4 3 4 1m8-8 4-1m-4 5 4-1m-4 5 4-1"/></svg>
+          查看兽谱
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="m7 4 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+    <p class="story" id="after"></p>
+  </article>
+  <section class="preview" aria-labelledby="trial">
+    <h2 id="trial">遭遇试调</h2>
+    <div class="variants">
+      <div class="switches" role="group" aria-label="当次公开范围">
+        <button type="button" data-level="known">已知招式</button>
+        <button type="button" data-level="seen">仅见外形</button>
+        <button type="button" data-level="raw">仅用回执</button>
+      </div>
+      <button type="button" id="replay">重播动效</button>
+    </div>
+    <p id="hint" role="status"></p>
+    <details id="receipt">
+      <summary>核对当次回执</summary>
+      <p id="when"></p><p id="what"></p>
+    </details>
+  </section>
+</main>
+<dialog id="dossier" aria-labelledby="dossier-name">
+  <div class="sheet">
+    <header class="sheet-head">
+      <div id="emblem"></div>
+      <div class="identity">
+        <h2 id="dossier-name"></h2>
+        <div id="labels"></div>
+      </div>
+    </header>
+    <div class="page-body">
+      <p id="appearance"></p>
+      <dl id="traits"></dl>
+      <section id="moves-section" aria-labelledby="moves-heading">
+        <h3 id="moves-heading">已知招式</h3>
+        <div id="known-skills"></div>
+      </section>
+    </div>
+  </div>
+  <button id="close-sheet" aria-label="关闭兽谱" type="button" autofocus>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M5 5 19 19M5 19 19 5"/></svg>
+  </button>
+</dialog>
+</body>
+</html>

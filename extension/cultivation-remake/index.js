@@ -22,7 +22,8 @@ function boot() {
     recoveryStore,
     onUiUpdate: (u) => {
       ui?.refreshUI(u)
-      refreshStatus?.()
+      // 工具循环的进度只更新行动栏，状态栏随提交、聊天事件和节点变化刷新。
+      if(!u?.running)refreshStatus?.()
     }
   })
   window.cultivationRemakeBeforeGeneration = controller.interceptGeneration

@@ -17,7 +17,7 @@ export function 最近展示(chat){
 const 转义=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const 文本=v=>Array.isArray(v)?v.map(文本).join('、'):
   v&&typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+文本(x)).join(' · '):String(v);
-export function 展示卡(panel){
+export function 展示卡(panel,renderIcon){
   const {标题,条目}=panel.data;
   return '<section class="remake-items"><strong>'+转义(标题)+'</strong>'+条目.map(row=>{
     const x=row.定义;
@@ -26,7 +26,7 @@ export function 展示卡(panel){
     const 说明=[x.大境界,x.品质&&x.品质+'品',x.子类??x.形式??x.类型,row.完整度!=null?'完整度 '+row.完整度:'',row.持有者,row.保留?'已保留':''].filter(Boolean);
     const 价=[row.报价!=null?'报价 '+row.报价.toLocaleString('zh-CN')+' 灵石':'',
       row.参考价!=null?'参考价 '+row.参考价.toLocaleString('zh-CN')+' 灵石':''].filter(Boolean);
-    return '<article><details><summary>'+转义(x.名称)+' ×'+row.剩余+'　'+转义(说明.join(' · '))+'</summary>'+
+    return '<article><details><summary>'+(renderIcon?.(x)??'')+转义(x.名称)+' ×'+row.剩余+'　'+转义(说明.join(' · '))+'</summary>'+
       '<p>'+转义(x.描述)+'</p>'+lines+'</details><footer><span>'+转义(价.join('　'))+'</span>'+
       '<button type="button" data-item-intent="'+转义(row.意图)+'" data-item-ref="'+转义(row.ref)+'">填写'+转义(row.意图)+'意向</button></footer></article>';
   }).join('')+'<small>展示时的快照 · 点击只填入输入框，发送后按剧情结算。</small></section>';

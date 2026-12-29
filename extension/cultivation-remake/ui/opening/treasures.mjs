@@ -16,11 +16,11 @@ function essence(o){
     parts.map(([k,v])=>'<span><i style="background:'+tones[k]+'"></i>'+esc(k)+' '+esc(v)+'</span>').join('')+'</div></div></div>';
 }
 // 先展示会发生的效果，把基础读数、施放消耗和成品用料分开放置。
-export function treasure({name,key,rank,realm,category,kind,element,description,stats=[],effects=[],heading,energy,materials,price,cost,note,actions=''}){
+export function treasure({name,art,rank,realm,category,kind,element,description,stats=[],effects=[],heading,energy,materials,price,cost,note,actions=''}){
   const lines=effects.filter(Boolean).map(t=>'<li>'+esc(t).replace(/([+−-]?\d+(?:,\d{3})*(?:\.\d+)?%?)/g,'<strong>$1</strong>')+'</li>').join('');
   const facts=stats.filter(([,v])=>v!==undefined&&v!==null&&v!==''&&v!==0);
   return '<section class="treasure" data-rank="'+esc(rank)+'">'+
-    '<div class="treasureSky"><div class="grandSeal" aria-hidden="true">'+stars+chip(key,rank)+'</div>'+
+    '<div class="treasureSky"><div class="grandSeal" aria-hidden="true">'+stars+chip(art??{名称:name,类型:kind,品质:rank,五行:element,五行精华:energy,类别:category})+'</div>'+
       '<div class="treasureTitle"><div><b>'+esc(rank)+'品</b>'+esc(realm)+'<i></i>'+esc(category)+'</div>'+
       '<h4>'+esc(name)+'</h4><span>'+esc(kind)+(element?'<i></i><span class="elementSign" style="--ess:'+tones[element]+'">'+esc(element)+'</span>':'')+'</span></div></div>'+
     '<div class="treasureBody">'+

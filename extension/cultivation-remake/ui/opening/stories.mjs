@@ -9,8 +9,8 @@ import { icon } from './icons.mjs';
 // 旧卡正文取自 tavern_helper_template-main/src/自定义开局/config/stories.ts 的 body。
 // 通用篇只写局部场景，不预定故乡地貌、门派组织或开智条件。机缘由玩家在开篇后决定。
 export const stories=[
-  {name:'雪谷巡山',category:'标准开局',art:'snow',tag:'剑脉巡山，冰崖遇伏',roles:['天玄剑宗飞雪剑脉弟子'],
-    requires:{domains:{'04':'辰州'},cultivator:true},
+  {name:'雪谷巡山',category:'剧情开局',art:'snow',tag:'剑脉巡山，冰崖遇伏',roles:['天玄剑宗飞雪剑脉弟子'],
+    requires:{homes:{loc_fj_04_001:'天玄剑宗'},cultivator:true},
     id:'loc_fj_04_001',spot:'剑麓外山雪谷',date:[7217,12,6,'申时',6600],
     text:[
       '冬末，剑麓外山又落了一场雪。',
@@ -254,8 +254,14 @@ function catalog(s,category,{open,esc,modal,art}){
     const html='<button type="button" class="storyEntry" data-a="story-choose" data-v="'+i+'" aria-pressed="'+chosen+'"'+(locked?' disabled':'')+'>'+
       '<span class="storyMoon"><span><img alt="" width="72" height="72" loading="lazy"'+storyCrop(a)+' src="'+esc(art(a.art||'cloud'))+'"></span></span>'+
       '<span class="storyCopy"><b>'+esc(a.name)+(changed?'<em>改</em>':'')+'</b><span>'+esc(a.tag||role)+'</span><small>'+status+'</small></span></button>';
-    return {html,key,locked};
+    return {html,key,locked,homeRequired:a.requires?.homes&&!Object.hasOwn(a.requires.homes,s.loc)};
   }).sort((a,b)=>Number(a.locked)-Number(b.locked));
+  if(rows.length===1){
+    const {html,homeRequired}=rows[0];
+    const back=homeRequired?'<button type="button" class="storyHome" data-a="jump" data-v="4">'+icon('map')+'返回选择出生地'+icon('next')+'</button>':'';
+    open(category+'选集','<div class="storySingle">'+html+back+'</div>');
+    return;
+  }
   open(category+'选集','<div class="storyIndex">'+
     '<div class="storyFilters"><label>'+icon('search')+'<input aria-label="查找开篇" type="search" name="find-story" autocomplete="off" placeholder="搜篇名、身份、条件…"></label>'+
     '<button type="button" aria-pressed="false" class="onlyStories">'+icon('check')+'只看可选</button>'+

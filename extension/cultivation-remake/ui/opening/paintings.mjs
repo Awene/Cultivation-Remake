@@ -1,4 +1,8 @@
 export const painting={
+  footwear:'月下问道/画稿/树下听雨·双履.webp',
+  backdrop:'月下问道/画稿/树下听雨·遮挡底景.webp',
+  eyelids:'月下问道/画稿/树下听雨·合眸.webp',
+  rain:'月下问道/画稿/树下听雨.webp',
   vista:'月下问道/画稿/镜湖问月.webp',snow:'月下问道/画稿/雪谷巡山.webp',inn:'月下问道/画稿/萍水仙缘.webp',
   cover:'朱砂开局/画稿/封面.webp',meeting:'月下问道/画稿/山门相逢.webp',jade:'雪谷三式/画稿/玉阙.png',
   ascent:'月下问道/画稿/问道路.webp',sky:'月下问道/画稿/观星台.webp',

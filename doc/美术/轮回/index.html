@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>47 轮回 · 楼末试阅</title>
+<style>
+:root {
+  --paper:#f4f5f8;--veil:#fafbfcef;--ink:#242d40;--soft:#52607a;--seal:#a9302b;--gold:#886333;
+  --line:#80603552;--edge:#54658232;--hover:#a8723111;--field:#fff9;
+  --kai:KaiTi,"楷体","Kaiti SC",STKaiti,FangSong,serif;
+  --flow:STXingkai,"华文行楷",var(--kai);
+  --song:"Songti SC",SimSun,"宋体",serif;
+  color-scheme:light
+}
+:root[data-theme=night] {
+  --paper:#151f32;--veil:#1b293ef5;--ink:#f0ede8;--soft:#bdc9dc;--seal:#ffab92;--gold:#e4c697;
+  --line:#ceae785c;--edge:#a7badc44;--hover:#ead39916;--field:#24334bd9;color-scheme:dark
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{background:var(--paper);color:var(--ink);font:18px/1.6 var(--kai);min-height:100vh;padding:0 max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:center bottom/cover no-repeat url("../朱砂开局/画稿/云山.webp");opacity:.19}
+[data-theme=night] body::before{filter:grayscale(.4);opacity:.09}
+button,select,input{font:inherit;color:inherit;max-width:100%;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{cursor:pointer}
+button{background:none;border:none;padding:.25em .55em;min-height:42px}
+button:disabled{cursor:default}
+button:hover:not(:disabled),select:hover{background-color:var(--hover);color:var(--seal)}
+button:active{opacity:.75}
+button[aria-pressed=true]{color:var(--seal)}
+:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+.skip{position:fixed;top:10px;clip-path:inset(100%);background:var(--paper);padding:8px;color:var(--ink);z-index:10}
+.skip:focus{clip-path:none}
+.skip:not(:focus){pointer-events:none}
+.mast,.prefs,nav,.heading,.when,.choices,.tools{display:flex;align-items:center}
+.mast{max-width:1150px;margin:auto;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 0 16px;gap:.25em;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+h1,h2,h3{font-weight:400;line-height:1.25;text-wrap:balance;font-family:var(--flow)}
+h1{font-size:34px}
+h1 span{display:inline-block;font:15px/1 var(--kai);padding:4px 3px;margin-left:.55em;color:var(--seal);border:1px solid currentColor;vertical-align:middle;transform:rotate(-4deg)}
+.prefs{font-size:16px;gap:.6em}
+.prefs button+button{border-left:1px solid var(--line);padding-left:1em}
+main{max-width:960px;margin:clamp(16px,5vh,54px) auto 0}
+article{background:var(--veil);box-shadow:0 16px 52px #20304b12;container-type:inline-size}
+:root{--etch:#98794b;--red:var(--seal);--page:#fffaf2;--ruler:#9c774d61;--writing:#382d2a;--quiet:#644e40;--stamp:#9f3029;--faint-gold:#886333}
+:root[data-theme=night]{--etch:#dbc093;--page:#192638;--writing:#fff3df;--quiet:#ebd9bd;--stamp:#ffb797;--ruler:#d8ba7f70;--faint-gold:#d9bd92}
+main{margin-top:clamp(16px,4vh,36px);max-width:940px}
+.mast{max-width:1120px}
+.mast h1{display:flex;align-items:center;white-space:nowrap}
+.mast h1 small{font:18px/1.4 var(--kai);color:var(--soft);padding-left:18px;margin-left:20px;border-left:1px solid var(--line)}
+.switches{display:flex;justify-content:flex-end;gap:15px;flex-wrap:wrap;align-items:center;margin:0 0 22px}
+label{font-size:16px;display:flex;align-items:center;gap:12px;color:var(--soft)}
+select{padding:4px 18px 4px 6px;background-color:var(--paper);border:0;border-bottom:1px solid var(--line);color:var(--ink);min-height:42px}
+select:hover{color:var(--seal)}
+article{container-type:inline-size;background:var(--veil);box-shadow:0 16px 54px #20304b12;padding-top:1px}
+#prose{font:19px/2 var(--song);text-indent:2em;padding:clamp(20px,3cqi,36px) 5%}
+#mock{padding-bottom:1px}
+.case{position:relative;isolation:isolate;background-color:var(--page);color:var(--writing);border-block:1px solid var(--ruler);overflow:hidden}
+.case::before,.case::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.case::before{left:37%;background:url("../雪谷三式/画稿/鹤信.png") center / cover no-repeat;mask-image:linear-gradient(90deg,transparent,black 32%);filter:saturate(.76)}
+.case::after{background:linear-gradient(90deg,var(--page) 7%,transparent 65%);box-shadow:inset 0 0 32px #9860360a}
+[data-theme=night] .case::before{filter:grayscale(.24) brightness(.86);opacity:.89;mix-blend-mode:luminosity}
+[data-theme=night] .case::after{background:linear-gradient(90deg,var(--page) 12%,transparent 80%),linear-gradient(0deg,#192638ba,transparent 80%)}
+.legend{display:flex;gap:18px;align-items:center}
+.legend h2{font-size:clamp(36px,5.9cqi,56px);letter-spacing:.08em}
+.signet{writing-mode:vertical-rl;white-space:nowrap;letter-spacing:.11em;font:16px/1 var(--kai);color:#fff0d4;background-color:#a12f23;padding:6px 4px 4px;box-shadow:0 0 0 1px #8b231a,inset 0 0 0 1px #f2cda5;border:2px solid #a33326;transform:rotate(-3deg);border-radius:2px 3px 1px 4px}
+.record{padding:32px 5.8% 28px;width:57%;overflow-wrap:anywhere}
+.life{font:clamp(18px,2.25cqi,22px)/1.65 var(--kai);margin:15px 0 7px}
+.life span{display:inline-block}
+.life span+span::before{content:'·';color:var(--faint-gold);margin-inline:.35em}
+.life span:last-child{color:var(--stamp)}
+.time,.where{font:17px/1.65 var(--kai);color:var(--quiet)}
+.where{margin-top:13px;display:flex;align-items:center;gap:.7em}
+.where::before{content:"";height:1px;width:24px;background:currentColor}
+footer{color:var(--soft);font-size:15px;text-align:center;letter-spacing:.14em;padding:15px 0 16px}
+footer::before,footer::after{display:inline-block;content:"";vertical-align:middle;width:clamp(2em,9%,6em);height:1px;background:linear-gradient(90deg,transparent,var(--line));margin:0 1em}
+footer::after{transform:scaleX(-1)}
+@container (max-width:790px){
+.case::before{left:33%;background-size:105% auto;background-position:right center;mask-image:linear-gradient(90deg,transparent 2%,black 46%),linear-gradient(0deg,transparent,black 30%,black 70%,transparent);mask-composite:intersect}
+.record{width:65%;padding-block:22px}
+}
+@container (max-width:610px){
+.case::before{left:0;background-size:100% auto;background-position:center 12%;height:47cqi;mask-image:linear-gradient(0deg,transparent,black 38%)}
+.case::after{background:linear-gradient(0deg,var(--page) 10%,transparent 75%)}
+[data-theme=night] .case::after{background:linear-gradient(0deg,var(--page) 15%,transparent 95%)}
+.record{width:100%;text-align:center;padding:38cqi 4% 20px}
+.legend,.where{justify-content:center}
+.legend h2{font-size:39px;letter-spacing:.07em}
+.signet{font-size:13px;letter-spacing:.05em}
+.life{margin-top:9px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 9px}.life span+span::before{display:none}.life span:last-child{flex-basis:100%;margin-top:3px}
+.time,.where{font-size:16px}
+.where{margin-top:12px}
+.where::before{display:none}
+#prose{font-size:17px}
+}
+@media (max-width:720px){
+.switches{gap:10px;margin-bottom:14px}
+label{width:100%;justify-content:flex-end}
+select{flex:1}
+.mast h1 small{font-size:16px;margin-left:12px;padding-left:12px}
+h1{font-size:28px}
+.prefs button{font-size:16px}
+}
+@media(max-width:400px){
+.mast h1 small{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#reading">跳至试阅</a>
+<header class="mast"><h1>本格修仙<span>试阅</span><small>47 · 轮回</small></h1><div class="prefs"><button id="theme" type="button" aria-pressed="false">夜读</button></div></header>
+<main id="reading" tabindex="-1">
+<div class="switches">
+<label>结局样例<select name="cause" id="cause"></select></label>
+</div>
+<article aria-label="正文与结局面板">
+<p id="prose"></p>
+<section class="case" aria-label="此世结局"><div class="record">
+<div class="legend"><h2 data-value="姓名"></h2><span class="signet">此世已终</span></div>
+<div class="life"><span data-value="境界"></span><span data-value="年龄"></span><span data-value="死因"></span></div>
+<div class="where" data-value="地点"></div><div class="time" data-value="时间"></div>
+</div></section><footer>轮回尚未开放</footer>
+</article>
+</main>
+<script>
+// 离线结局回执。对应的试阅正文为示意。
+const cases=[
+  {
+    "姓名": "沈青舟",
+    "死因": "凡界反噬，寿尽",
+    "年龄": 228,
+    "境界": "化神后期",
+    "时间": "修仙历7217年12月6日申时",
+    "地点": "天玄剑宗 · 剑麓外山雪谷"
+  },
+  {
+    "姓名": "沈青舟",
+    "死因": "战死",
+    "年龄": 228,
+    "境界": "元婴前期",
+    "时间": "修仙历7217年12月6日申时",
+    "地点": "天玄剑宗 · 剑麓外山雪谷"
+  },
+  {
+    "姓名": "沈青舟",
+    "死因": "寿尽",
+    "年龄": 229,
+    "境界": "元婴前期",
+    "时间": "修仙历7217年12月6日申时",
+    "地点": "天玄剑宗 · 剑麓外山雪谷"
+  },
+  {
+    "姓名": "沈青舟",
+    "死因": "气血耗尽",
+    "年龄": 228,
+    "境界": "元婴前期",
+    "时间": "修仙历7217年12月6日申时",
+    "地点": "天玄剑宗 · 剑麓外山雪谷"
+  },
+  {
+    "姓名": "沈青舟",
+    "死因": "被夺灵致死",
+    "年龄": 228,
+    "境界": "元婴前期",
+    "时间": "修仙历7217年12月6日申时",
+    "地点": "天玄剑宗 · 剑麓外山雪谷"
+  },
+  {
+    "姓名": "沈青舟",
+    "死因": "被摘取灵根致死",
+    "年龄": 228,
+    "境界": "元婴前期",
+    "时间": "修仙历7217年12月6日申时",
+    "地点": "天玄剑宗 · 剑麓外山雪谷"
+  }
+]
+const narratives=[
+'雷声歇了。沈青舟最后一口气散在雪里，头顶那道天门始终没有打开。',
+'沈青舟倒下时，剑还握在手里。对面那人等了许久，才弯腰拾起自己的断刃。',
+'沈青舟合上双眼。炉上的水刚刚烧开，壶嘴里逸出一缕白汽。',
+'沈青舟扶着石壁坐下，呼吸一点点轻了。落在他掌心的雪，再也没有化开。',
+'最后一缕灵力离体，沈青舟气息断绝。谷口的铜铃还在响。',
+'灵根离体，沈青舟当场殒命。衣袖从石台边垂了下来。'
+]
+const $=id=>document.getElementById(id)
+const params=new URLSearchParams(location.hash.slice(1))
+let night=RemakeTheme.dark
+cases.forEach((d,i)=>$('cause').add(new Option(d.死因,i)))
+$('cause').selectedIndex=Number.isInteger(+params.get('case'))&&cases[+params.get('case')]?+params.get('case'):0
+function render(){
+ const index=$('cause').selectedIndex,d=cases[index]
+ document.documentElement.dataset.theme=night?'night':'day'
+ document.querySelector('meta[name=theme-color]').content=night?'#151f32':'#f4f5f8'
+ $('theme').setAttribute('aria-pressed',String(night))
+ $('prose').textContent=narratives[index]
+ for(const el of document.querySelectorAll('[data-value]'))el.textContent=d[el.dataset.value]+(el.dataset.value==='年龄'?' 岁':'')
+ try{history.replaceState(null,'','#case='+index+(night?'&night=1':''))}catch{}
+}
+$('cause').onchange=render
+$('theme').onclick=RemakeTheme.toggle
+RemakeTheme.onChange(value=>{night=value;render()})
+render()
+</script>
+</body>
+</html>

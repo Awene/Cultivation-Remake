@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),root=document.documentElement;
 const hash=new URLSearchParams(location.hash.slice(1));
 let index=Math.max(0,pages.findIndex(e=>e.id===hash.get('panel')));
 let all=hash.get('view')==='all',narrow=hash.has('slim');
-let night=hash.has('theme')?hash.get('theme')==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+let night=RemakeTheme.dark;
 const compact=matchMedia('(max-width:840px)');
 const htmlButton=(key,text)=>icon(key)+'<span>'+text+'</span>';
 const number=n=>String(n).padStart(2,'0');
@@ -96,7 +96,8 @@ function menu(open){
   }
 }
 $('#mode').onclick=()=>{menu(false);all=!all;go(index)};
-$('#theme').onclick=()=>{night=!night;setTheme();save()};
+$('#theme').onclick=RemakeTheme.toggle
+RemakeTheme.onChange(value=>{night=value;setTheme();save()})
 $('#narrow').onclick=()=>{narrow=!narrow;go(index)};
 $('#prev').onclick=()=>go(index-1);
 $('#next').onclick=()=>go(index+1);

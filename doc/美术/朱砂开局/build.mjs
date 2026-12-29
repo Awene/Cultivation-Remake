@@ -24,6 +24,7 @@ const data=graph.nodes.filter(n=>!n.hidden).map(({id,domain,name,type})=>({id,do
 const images=['男剑修','女剑修','封面','云山'].map(name=>'画稿/'+name+'.webp').map(f=>readFileSync(new URL(f,dir)).toString('base64'));
 const safe=x=>JSON.stringify(x).replaceAll('<','\\u003c');
 const output=read('界面.html').replace('/*STYLE*/',()=>read('开局.css'))
+  .replace('</head>',()=>'<script data-remake-preview>'+read(new URL('extension/cultivation-remake/ui/theme.js',root))+'</script></head>')
   .replace('<!--IMPORTS-->',()=>'<script type="importmap">'+JSON.stringify({imports:sources})+'</script>')
   .replace('/*APP*/',()=>['const places='+safe(data)+';','const pictures='+safe(images)+';',read('纹样.js'),main].join('\n'));
 const file=process.argv[2]?resolve(process.argv[2]):fileURLToPath(new URL('本格修仙·朱砂开局.html',dir));

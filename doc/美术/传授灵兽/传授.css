@@ -1,0 +1,112 @@
+:root{--leaf:#186b60}
+:root[data-theme=night]{--leaf:#9ad5c5}
+nav{margin-bottom:20px}
+#lesson{margin:0}
+#success{border-block:1px solid var(--rule);background:linear-gradient(145deg,var(--detail) 30%,var(--ivory));position:relative;isolation:isolate;padding:0 3.7% 24px}
+#success:before{content:"";position:absolute;inset:0;z-index:-1;background:url("../朱砂开局/画稿/云山.webp") center 91%/100% auto no-repeat;opacity:.37;mask-image:linear-gradient(90deg,#0006,transparent 35%,black 70%,#0005)}
+[data-theme=night] #success:before{mix-blend-mode:luminosity;opacity:.25}
+.lesson-head,.elapsed,.test-heading,.test-options,.notice,#brief,.names-only{display:flex;align-items:center}
+.lesson-head{gap:15px;padding:10px 0 8px}
+.companion-art img{display:block;width:80%;height:auto;margin:auto}
+.companion-art{display:block;flex:none;width:75px;margin-right:-4px;overflow:visible}
+[data-theme=night] .companion-art{filter:drop-shadow(0 0 5px #ffe5b330)}
+.lesson-head h2{font-size:32px;gap:13px}
+.seal{color:#fff6e2;background:#a43428;outline:1px solid #f1d2a6;outline-offset:-3px;border:1px solid #802b26;letter-spacing:.06em;font:16px/1 var(--kai);border-radius:2px;padding:6px 6px 5px 7px;transform:rotate(-3deg);flex:none}
+#slot,.elapsed{font:18px/1.35 var(--kai);white-space:nowrap}
+#slot{margin-left:2px;color:var(--gold);border-left:1px solid var(--line);padding-left:15px}
+.filigree{flex:1;height:1px;margin:0 6px;background:linear-gradient(to right,var(--border),transparent);position:relative}
+.filigree:before{content:"";display:block;width:5px;height:5px;background:var(--thread);transform:translateY(-2px) rotate(45deg)}
+.elapsed{gap:8px;color:var(--soft);text-shadow:0 0 5px var(--detail)}
+.elapsed svg{color:var(--gold)}
+.elapsed strong{font-weight:normal;color:var(--ink)}
+#lesson .transition{position:relative}
+#lesson .transition:after{content:"";opacity:0;position:absolute;top:54%;left:13%;width:8px;height:8px;transform:rotate(45deg);background:#ffe798;box-shadow:0 0 8px 2px var(--thread)}
+#lesson .latter .stats b{color:var(--leaf)}
+#lesson .effects{line-height:1.55}
+#lesson .timing:after,#skill-switch .switch-name:before{content:" · "}
+#lesson .latter .effects{color:var(--leaf)}
+#lesson .latter:after{border-color:var(--bronze)}
+.names-only{justify-content:center;gap:20px;margin:0 auto;padding:4px 0 3px;font:25px/1.3 var(--flow);overflow-wrap:anywhere;text-align:center}
+.names-only :is(.old-name,.new-name){min-width:0}
+.names-only img{vertical-align:middle;margin-inline-end:6px}
+.old-name{color:var(--soft)}
+.link{color:var(--gold);font:24px var(--kai)}
+.new-name{color:var(--leaf);font-weight:400}
+#brief{justify-content:center;margin:0 5%;gap:18px;padding:6px 0}
+#brief:before,#brief:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--thread))}
+#brief:after{transform:rotate(180deg)}
+.notice{gap:13px;flex-wrap:wrap;justify-content:center;font:18px/1.5 var(--kai)}
+.notice svg{width:34px;height:34px;color:var(--gold)}
+.outcome{font:25px/1.4 var(--flow);color:var(--gold);letter-spacing:.04em}
+.loss .outcome,.loss svg{color:var(--soft)}
+.spent{color:var(--soft);font-size:16px}
+.spent:before{content:"·";margin-right:12px;color:var(--thread)}
+#skill-switch{gap:8px}
+#skill-switch button{padding-inline:7px;max-width:49%;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+.controls42{margin:26px 4% 0}
+.test-heading{gap:15px;margin-bottom:4px}
+.test-heading h3{font:22px/1.3 var(--kai);color:var(--gold);letter-spacing:.08em}
+.test-heading:after{content:"";height:1px;background:var(--line);flex:1}
+#replay{font:16px var(--kai);color:var(--gold);order:1}
+.test-options{gap:8px 22px;flex-wrap:wrap}
+#hint{font-size:16px}
+#source{font:16px/1.65 var(--kai);color:var(--soft);overflow-wrap:anywhere}
+#source summary{color:var(--gold);cursor:pointer;padding-block:8px;width:fit-content}
+.source-body{border-left:2px solid var(--line);margin:4px 0;padding:5px 0 5px 15px}
+#lines{margin:0;padding-left:1.2em}
+@media(prefers-reduced-motion:no-preference){
+ .play .companion-art{animation:lift 1.2s ease-out both}
+ .play .seal{animation:stamp .46s ease-out}
+ #lesson.play .transition:after{animation:pass .85s .14s ease-in-out both}
+ #lesson.play .notice{animation:appear .4s ease-out}
+}
+@keyframes stamp{from{opacity:.25;scale:1.22}65%{opacity:1;scale:.95}to{scale:1}}
+@keyframes pass{from{opacity:0;left:12%}40%{opacity:1}to{opacity:0;left:83%}}
+@keyframes appear{from{opacity:.3}to{opacity:1}}
+@container(max-width:800px){
+ #success{padding:0 2.8% 18px}
+ .lesson-head{gap:11px}
+ .lesson-head h2{font-size:28px}
+ .companion-art{width:66px}
+ #slot,.elapsed{font-size:17px}
+}
+@container(max-width:560px){
+ .lesson-head{gap:8px;padding-block:12px}
+ .lesson-head h2{gap:7px;font-size:24px}
+ .seal{font-size:14px;padding:5px}
+ #slot{padding-left:9px}
+ .elapsed{margin-left:auto;gap:4px}
+ .elapsed svg{width:19px}
+ .companion-art{width:49px}
+ #slot,.elapsed{font-size:15px}
+ .filigree{display:none}
+ #lesson .effects{line-height:1.4;text-wrap:balance;justify-content:center}
+ #lesson .timing{display:block}
+ #lesson .timing:after{content:none}
+ #brief{margin:0 2%;gap:9px}
+ .notice{gap:4px 9px;font-size:16px}
+ .notice svg{width:27px}
+ .outcome{font-size:22px}
+ .spent{flex-basis:100%;text-align:center;font-size:15px}
+ .spent:before{display:none}
+ .names-only{font-size:21px;gap:10px}
+}
+@container(max-width:368px){
+ .companion-art{width:40px;margin-left:-3px}
+ .elapsed svg{display:none}
+ .lesson-head{gap:6px}
+ .lesson-head h2{font-size:22px}
+ .seal{font-size:13px;padding:5px 4px}
+ #slot{font-size:14px;padding-left:6px}
+ .elapsed{gap:2px;font-size:14px}
+ #lesson .duel .skill-title h4{letter-spacing:0}
+}
+@media(max-width:530px){
+ .test-options{gap:1px}
+ .controls42{margin:18px 2% 0}
+ #hint,#source{font-size:15px}
+ nav button{padding-inline:1px;font-size:15px}
+ #skill-switch button{display:grid;justify-items:center;gap:3px;font-size:16px;max-width:none;flex:1}
+ #skill-switch .switch-name{display:block;line-height:1.35}
+ #skill-switch .switch-name:before{content:none}
+}

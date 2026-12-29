@@ -55,12 +55,13 @@ all('details').forEach(d => d.ontoggle = () => {
 all('nav button').forEach(b => b.onclick = () => view(b.dataset.view));
 all('.enter').forEach(b => b.onclick = () => {view('story'); one('nav [data-view="story"]').focus({preventScroll:true});});
 all('.tabs button').forEach(b => b.onclick = () => statusPage(all('button', b.parentElement).indexOf(b)));
-one('#dark').onclick = () => {
-  const on = body.classList.toggle('dark');
+one('#dark').onclick = RemakeTheme.toggle;
+RemakeTheme.subscribe(on => {
+  body.classList.toggle('dark',on);
   pressed(one('#dark'), on);
   one('#dark use').setAttribute('href', on ? '#sun' : '#moon');
   one('#dark span').textContent = on ? '浅色底' : '深色底';
-};
+});
 one('#reset').onclick = () => {
   field('input','沈青舟');
   field('select','水木双灵根');

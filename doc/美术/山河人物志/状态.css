@@ -1,0 +1,68 @@
+/* 只用原有一行。角标为层数，左上角的箭头区分增减。 */
+.conditionBar{--per:4;display:flex;align-items:center;position:relative;width:100%;height:100%;min-height:0}
+.effectButton,.effectText{--state:var(--soft);--tone:var(--gold)}
+[data-kind="增益"]{--state:var(--jade);--tone:var(--jade)}
+[data-kind="减益"]{--state:var(--red);--tone:var(--red)}
+.effectButton[data-glyph=frost]{--tone:var(--blue)}
+.effectButton[data-glyph=shield]{--tone:var(--gold)}
+.effectButton[data-glyph=feather]{--tone:var(--blue)}
+.effectButton[data-glyph=blade]{--tone:var(--gold)}
+.effectIcon{width:35px;aspect-ratio:1;display:grid;place-items:center;flex:none;position:relative;border-radius:7px 3px;
+  color:var(--tone);border:1px solid color-mix(in srgb,currentColor 56%,transparent);
+  background:linear-gradient(150deg,var(--paper),color-mix(in srgb,currentColor 18%,var(--paper)));
+  box-shadow:inset 0 0 0 2px var(--surface),0 1px 4px var(--wash)}
+.effectIcon svg{display:block;width:86%;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.effectIcon .fill{fill:color-mix(in srgb,currentColor 20%,transparent)}
+.effectIcon svg.sign{position:absolute;top:-4px;left:-4px;width:13px;height:13px;background:var(--state);stroke:var(--paper);stroke-width:2.8;border-radius:50%;box-shadow:0 0 0 1px var(--paper)}
+.effectIcon i{position:absolute;bottom:-4px;right:-4px;min-width:15px;max-width:42px;text-align:center;color:var(--ink);
+  font:600 12px/15px var(--number);background:var(--paper);border:1px solid var(--thin);border-radius:4px 1px;white-space:nowrap}
+.effectIcon i.many{left:50%;right:auto;transform:translateX(-50%);min-width:100%;width:max-content;max-width:none;
+  font:600 12px/14px var(--number);letter-spacing:-.025em;padding:0 2px;color:var(--tone);
+  border-color:color-mix(in srgb,var(--tone) 48%,var(--paper));box-shadow:0 1px 2px var(--wash)}
+.effectIcon:has(.many)>svg:first-child{transform:translateY(-12%) scale(.83)}
+.effectTrack{display:flex;flex:auto;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;align-items:center;height:100%}
+.effectTrack.dragging{scroll-snap-type:none;cursor:grabbing}
+.effectTrack.dragging>*{cursor:inherit}
+.effectButton{flex:0 0 calc(100% / min(var(--total),var(--per)));scroll-snap-align:start;justify-content:center;gap:9px;font:16px var(--kai);padding:5px}
+.effectName,.singleNote{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.effectName{color:var(--ink)}
+.effectButton:is(:hover,[aria-expanded=true]) .effectName{color:var(--state);text-decoration:underline;text-underline-offset:4px}
+.effectButton:is(:hover,[aria-expanded=true]) .effectIcon{border-color:currentColor}
+.conditionBar>.small{display:none;flex:none;color:var(--gold);min-height:40px;width:26px}
+.conditionBar>.small .ic{width:16px;height:20px}
+.conditionBar:has(.effectButton:nth-child(5))>.small{display:inline-flex}
+.singleNote{flex:1;font:16px var(--fang);color:var(--soft);text-align:left}
+.effectButton:only-child .effectName{max-width:55%}
+.characterSheet.sparse .conditionBar{flex:1}
+.effectReading{position:absolute;z-index:3;bottom:100%;left:0;right:0;max-height:180px;overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(145deg,var(--tint),transparent),var(--paper);border:1px solid var(--thin);border-radius:5px;
+  box-shadow:0 5px 20px var(--shadow);padding:5px 14px 12px}
+.effectText header{display:flex;align-items:center;color:var(--state);gap:10px}
+.effectText header h3{font:21px var(--kai);overflow-wrap:anywhere}
+.effectText header span{font:15px var(--kai);flex:none}
+.effectText header button{margin-left:auto;flex:none;margin-right:-9px}
+.effectText p{font:16px/1.6 var(--fang);overflow-wrap:anywhere;white-space:pre-line}
+.effectText small{display:block;color:var(--soft);font:15px var(--kai);margin-top:6px}
+.fixedConditions span{font-size:16px}
+.fixedConditions small{flex:none}
+@container(max-width:750px){
+  .conditionBar{--per:3}
+  .conditionBar:has(.effectButton:nth-child(4))>.small{display:inline-flex}
+  .conditionBar>.small{width:24px}
+  .effectButton{font-size:15px;gap:7px;padding-inline:4px}
+  .effectIcon{width:31px}
+}
+@container(max-width:610px){
+  .characterSheet.sparse .conditionBar{flex:none;height:auto;position:static}
+  .sparse .brief{position:relative}
+  .sparse .effectReading{bottom:auto;top:76%;right:0;left:auto;width:80cqi}
+  .sparse .effectButton{flex-wrap:wrap;row-gap:5px}
+  .sparse .singleNote{flex-basis:100%;text-align:center;font-size:14px}
+}
+@container(max-width:347px){
+  .conditionBar{--per:2}
+  .conditionBar:has(.effectButton:nth-child(3))>.small{display:inline-flex}
+}
+@media(max-width:480px){
+  .fixedConditions{flex-wrap:wrap}
+}

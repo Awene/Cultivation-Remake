@@ -6,7 +6,7 @@ const panels=[];
 function show(id,scene,items){
   const {展示}=执行资产(saves[0],who,'show_items',{step:1,scene,items},{panels,前缀:'展'+id,在场:[]});
   panels.push(展示);
-  $(id).innerHTML=展示卡(展示);
+  $(id).innerHTML=展示卡(展示,def=>RemakeIcons.icon(def,{size:30}));
   绑定展示($(id),[展示],()=>$('draft'));
 }
 show('cards','青溪坊 · 柜上所见',[

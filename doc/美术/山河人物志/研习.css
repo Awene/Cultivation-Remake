@@ -1,0 +1,582 @@
+/* 修行占用同一页幅。列表与卷文各自承载长内容，切换时不挤动下方页签。 */
+.studySpread{
+  display:grid;grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);
+  position:relative;flex:1;min-height:0;gap:5%;margin:0 var(--sides)
+}
+.studySpread:before{content:"";position:absolute;top:3%;bottom:3%;left:48.57%;width:1px;
+  background:linear-gradient(transparent,var(--thin) 18% 82%,transparent)}
+.studyList,.studyReading{
+  overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;min-height:0;
+  display:flex;flex-direction:column;justify-content:safe center;padding:4px 0
+}
+.studyReading{gap:8px;user-select:text;padding:8px 0 10px}
+.studyReading>*{flex:none}
+.studyRule{display:flex;align-items:center;gap:10px;color:var(--gold);font:17px/1.35 var(--kai);min-height:24px}
+.studyRule i{flex:1;background:linear-gradient(90deg,var(--thin),var(--rule));height:1px}
+.studyRule i:before{content:"";background:var(--earth);width:4px;height:4px;display:block;transform:translateY(-1.5px) rotate(45deg)}
+.studyRule small{font:14px var(--kai)}
+.studyList button[aria-pressed=true]{color:var(--red);background:linear-gradient(90deg,transparent,var(--tint) 22% 78%,transparent)}
+.studyList button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 6% 0;height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent)}
+.studyList button[aria-pressed=true] small{color:currentColor}
+.studyList button:hover:not([aria-pressed=true]){background:radial-gradient(ellipse,var(--wash),transparent)}
+/* 一张四景画稿，取其一景。保留画中月、鹤等的原始比例。 */
+.frontispiece{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;gap:7px;
+  min-height:104px;padding:6px 35% 6px 6px;--art-x:0%;--art-y:0%;text-shadow:0 1px 3px var(--paper),0 0 7px var(--paper)
+}
+[data-art=wind]{--art-x:100%}
+[data-art=waterfall]{--art-y:100%}
+[data-art=maple]{--art-x:100%;--art-y:100%}
+.frontispiece:before,.skillTitle:before,.recipeProduct:before,.gearHeading:before,.packHeading:before{content:"";position:absolute;z-index:-1;inset:-3px 0 -3px auto;aspect-ratio:2/1;max-width:91%;
+  background-image:url("./功法四景.png");background-position:var(--art-x) var(--art-y);background-size:200% 200%;background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 43% 94%,transparent),linear-gradient(transparent,#000 11% 86%,transparent);mask-composite:intersect}
+[data-theme=night] :is(.frontispiece,.skillTitle,.recipeProduct,.gearHeading,.packHeading):before{opacity:.8;filter:brightness(.83);mask-image:linear-gradient(90deg,transparent 5%,#000 60% 89%,transparent),linear-gradient(transparent,#000 16% 80%,transparent)}
+.frontispiece h3,.skillTitle h3{font:clamp(25px,3.8cqi,34px)/1.14 var(--flow);letter-spacing:.04em}
+.folioMeta{display:flex;align-items:center}
+.folioMeta{gap:9px;font:16px/1.4 var(--kai);color:var(--gold)}
+.folioMeta i:not(.element){width:1px;background:var(--thin);height:14px}
+.studyReading p{font:17px/1.55 var(--fang);text-wrap:pretty;padding:0 3px;white-space:pre-wrap}
+@media(prefers-reduced-motion:no-preference){
+  .studyReading{animation:turnScript .23s ease-out}
+}
+@keyframes turnScript{from{opacity:.4;transform:translateY(4px)}}
+@container(max-width:790px){
+  .studySpread{margin-inline:36px;gap:4%;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .studySpread:before{left:50%}
+  .studyReading p{font-size:16px}
+  .frontispiece{min-height:98px;padding-right:30%}
+  .frontispiece:before{mask-image:linear-gradient(90deg,transparent 15%,#000 62% 93%,transparent),linear-gradient(transparent,#000 10% 85%,transparent)}
+}
+@container(max-width:690px){
+  .studySpread{margin-inline:32px}
+  .studyRule{font-size:16px}
+  .frontispiece{min-height:79px}
+  .studyReading{gap:6px;padding-block:6px}
+  .studyReading p{font-size:15px}
+}
+@container(max-width:610px){
+  .studySpread{display:flex;flex-direction:column;gap:0;margin-inline:var(--sides)}
+  .studySpread:before{display:none}
+  .studyList{flex:none;max-height:58%;padding:3px 0;border-bottom:1px solid var(--rule)}
+  .studyRule{gap:5px;justify-content:center;min-height:20px;font-size:14px}
+  .studyRule small{font-size:13px}
+  .studyReading{flex:1;gap:5px;padding-block:5px}
+  .frontispiece{min-height:74px;padding-left:2px;padding-right:34%;gap:4px}
+  .frontispiece h3{font-size:25px}
+  .folioMeta{font-size:15px}
+  .studyReading p{font-size:15px;line-height:1.44;padding:0}
+}
+
+@container(max-width:338px){
+  .studySpread{margin-inline:26px}
+  .studyReading p{font-size:14px}
+  .frontispiece{min-height:68px}
+}
+
+/* 技艺图谱。四环对应同阶四档，数值由同一条折线换算。 */
+.craftPage{
+  flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.94fr) minmax(0,1fr);
+  align-items:stretch;margin:0 var(--sides);gap:17px;padding:13px 0
+}
+.wheelPair{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;position:relative;
+  align-content:center;justify-items:stretch;--web:var(--blue)
+}
+.wheelTabs{display:none}
+.wheelGroup{display:flex;align-items:center;flex-direction:column;gap:4px}
+.wheelGroup[data-group=生产类]{--web:var(--jade)}
+.wheelGroup h3{
+  display:flex;align-items:center;gap:10px;color:var(--web);letter-spacing:.1em;
+  font:22px/1.3 var(--flow);width:88%;justify-content:center
+}
+.wheelGroup h3:before,.wheelGroup h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--thin))}
+.wheelGroup h3:after{transform:scaleX(-1)}
+.skillWheel{width:100%;max-width:252px;position:relative;aspect-ratio:1}
+.skillWheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wheelWeb{fill:color-mix(in srgb,var(--web) 2.5%,transparent);stroke:var(--thin);stroke-width:1}
+.wheelWeb circle{fill:none;stroke-dasharray:1 4}
+.wheelWeb polygon:first-of-type{stroke:var(--earth)}
+.wheelWeb path{fill:none}
+.wheelWeb .chosen{stroke:var(--red);stroke-dasharray:3 3}
+.wheelFill{stroke:var(--web);stroke-width:2;stroke-linejoin:round;fill:color-mix(in srgb,var(--web) 22%,transparent)}
+.wheelDots{fill:var(--web);stroke:var(--paper);stroke-width:1.2}
+.wheelDots .selectedDot{stroke:var(--red);fill:var(--paper);stroke-width:1.5}
+.wheelDots .masterStar{fill:#d9901c;stroke:var(--gold);stroke-width:1}
+.wheelHit{fill:transparent;cursor:pointer}
+.wheelHit path:hover{fill:color-mix(in srgb,var(--web) 7%,transparent)}
+.axisLabel{
+  position:absolute;min-height:42px;width:22%;flex-direction:column;line-height:1.2;
+  gap:2px;transform:translate(-50%,-50%);font-size:16px;white-space:nowrap
+}
+.axisLabel:nth-of-type(1){left:50%;top:0;transform:translateX(-50%)}
+.axisLabel:nth-of-type(2){left:89%;top:29%}
+.axisLabel:nth-of-type(3){left:89%;top:71%}
+.axisLabel:nth-of-type(4){left:50%;bottom:0;transform:translateX(-50%)}
+.axisLabel:nth-of-type(5){left:11%;top:71%}
+.axisLabel:nth-of-type(6){left:11%;top:29%}
+.axisLabel b{font:14px/1.2 var(--number);color:var(--web);font-variant-numeric:lining-nums}
+.axisLabel[aria-pressed=true]{color:var(--red);background:radial-gradient(ellipse,var(--tint),transparent 72%)}
+.axisLabel[aria-pressed=true] b,.axisLabel:hover b{color:inherit}
+.axisLabel[aria-pressed=true] span{box-shadow:0 1px currentColor}
+.wheelLegend{grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--soft);margin-top:9px}
+.wheelLegend svg{width:17px;height:17px;margin:0 4px 0 16px;fill:#cf861a}
+.skillDetail{
+  min-height:0;position:relative;display:flex;flex-direction:column;justify-content:safe center;
+  gap:14px;padding-left:18px;user-select:text;overflow:auto;scrollbar-width:thin
+}
+.skillDetail:before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(transparent,var(--thin) 14% 86%,transparent)}
+.skillDetail>*{flex:none}
+.skillTitle{position:relative;isolation:isolate;display:grid;justify-items:start;gap:6px;font:16px/1.22 var(--kai);color:var(--soft)}
+.skillTitle:before{background-position:var(--art-x,0%) var(--art-y,0%);max-width:58%;opacity:.86}
+.skillTitle>div{display:flex;gap:11px;align-items:center}
+.skillTitle h3{color:var(--ink)}
+.skillTitle em{color:var(--gold);font:15px/1.3 var(--kai);border:1px solid var(--thin);padding:0 4px}
+.skillTitle b{color:var(--blue);font:19px/1.2 var(--number);font-variant-numeric:lining-nums}
+.skillTitle>*{text-shadow:0 0 4px var(--paper),0 0 8px var(--paper)}
+@container(min-width:611px){
+  .skillTitle span{background:linear-gradient(90deg,transparent,var(--glow) 36% 88%,transparent);padding-right:14px}
+}
+.tierScale .studyRule small{color:var(--gold)}
+.tierScale .studyRule small:empty{display:none}
+.tierScale ol{list-style:none;padding:0;margin:10px 0 0;position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+.tierScale ol:before{content:"";position:absolute;top:50%;left:12.5%;right:12.5%;height:2px;background:linear-gradient(to right,var(--jade) max(0%,(var(--reached) * 4 - 100%) / 3),var(--rule) max(0%,(var(--reached) * 4 - 100%) / 3))}
+.tierScale li{display:grid;justify-items:center;grid-template-rows:19px 9px 19px;align-items:center;gap:5px;color:var(--soft);font-size:15px}
+.tierScale li i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--soft);background:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+.tierScale li.passed i{border-color:currentColor;background:currentColor}
+.tierScale .passed{color:var(--jade)}
+.tierScale li span{font:14px/1.2 var(--number);font-variant-numeric:lining-nums}
+.skillLinks{color:var(--soft);font-size:15px;border-top:1px solid var(--thin);padding-top:3px}
+.skillLinks p{padding-block:8px}
+.skillJump{min-height:40px;gap:6px;white-space:nowrap;width:100%;justify-content:start;font-size:16px;color:var(--ink)}
+.skillJump .ic{color:var(--gold)}
+.skillJump .ic:last-child{width:15px}
+.skillJump b{margin-left:auto;overflow:hidden;text-overflow:ellipsis;color:var(--gold);font-size:15px}
+.skillJump:hover b{color:inherit}
+.skillJump b span+span{display:none}
+@container(max-width:835px){
+  .craftPage{gap:10px;margin-inline:34px;grid-template-columns:minmax(0,1.93fr) minmax(0,1fr)}
+  .wheelPair{column-gap:6px}
+  .axisLabel{font-size:15px}
+  .axisLabel b{font-size:13px}
+  .wheelGroup{gap:8px}
+  .skillDetail{padding-left:11px}
+  .skillTitle:before{max-width:48%}
+  .tierScale li span,.tierScale .studyRule small,.skillJump b{font-size:13px}
+  .skillJump{font-size:15px}
+}
+@container(max-width:730px){
+  .craftPage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .wheelPair{grid-template-columns:1fr;justify-items:center}
+  .wheelGroup{width:100%}
+  .wheelGroup[data-current=false],.wheelGroup h3{display:none}
+  .wheelTabs{display:flex;justify-content:center;align-items:center;gap:16px;margin-bottom:3px}
+  .wheelTabs button{padding:0 11px;font-size:17px;min-height:36px}
+  .wheelTabs button[aria-pressed=true]{color:var(--red);background:linear-gradient(transparent,var(--tint));box-shadow:inset 0 -2px var(--red)}
+  .wheelLegend{margin-top:6px;font-size:13px}
+  .skillDetail{padding-left:18px}
+}
+@container(max-width:610px){
+  .craftPage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:2px 0 6px;margin-inline:var(--sides)}
+  .wheelPair{min-height:0;grid-template-rows:auto minmax(0,1fr);align-items:center;align-content:stretch}
+  .wheelTabs{width:100%;justify-content:start;gap:9px;margin-bottom:0}
+  .wheelTabs button{min-height:35px;font-size:15px;padding:0 6px}
+  .wheelGroup{height:100%;max-height:225px;align-items:center;justify-content:center}
+  .skillWheel{height:100%;width:auto}
+  .axisLabel{font-size:15px;min-height:36px}
+  .axisLabel b{font-size:13px}
+  .wheelLegend{position:absolute;top:4px;right:0;font-size:12px;gap:0}
+  .wheelLegend svg{width:14px;height:14px;margin-inline:6px 1px}
+  .skillDetail{border-top:1px solid var(--thin);padding:6px 0 0;gap:6px;align-self:end}
+  .skillDetail:before,.skillTitle:before{display:none}
+  .skillTitle{display:flex;align-items:center;justify-content:space-between;gap:5px}
+  .skillTitle>div{gap:6px}
+  .skillTitle h3{font-size:24px}
+  .skillTitle em{font-size:13px;padding:0 3px}
+  .skillTitle span{font-size:14px}
+  .skillTitle b{font-size:16px}
+  .tierScale .studyRule{font-size:14px;min-height:17px;justify-content:start}
+  .tierScale ol{margin-top:2px}
+  .tierScale li{font-size:14px;gap:2px;grid-template-rows:17px 9px 17px}
+  .skillLinks{display:flex;gap:4%;padding-top:0}
+  .skillJump{font-size:14px;min-height:36px;gap:2px;flex:1}
+  .skillJump:only-child{gap:6px}
+  .skillJump:not(:only-child) .ic:first-child,.skillJump:not(:only-child) b span:first-child{display:none}
+  .skillJump:not(:only-child) b span+span{display:inline}
+}
+@container(max-width:405px){
+  .skillTitle span{display:grid;justify-items:center}
+  .wheelLegend span{display:none}
+}
+
+/* 按行囊核对用料，制作指令留在草稿。 */
+#inspect[data-mode=配方] header h2{font-size:clamp(20px,5vw,26px);letter-spacing:.03em}
+.recipeSheet{padding:8px var(--margin) 10px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.recipeSheet nav{display:flex;flex-wrap:wrap;align-items:center;column-gap:1em;border-bottom:1px solid var(--thin)}
+.recipeChoice{--diameter:24px;min-height:46px;font-size:16px;gap:6px}
+.recipeChoice[aria-pressed=true]{color:var(--red);box-shadow:inset 0 -2px currentColor;background:linear-gradient(transparent,var(--tint))}
+.recipeSheet p{font:17px/1.7 var(--fang);color:var(--soft)}
+.recipeProduct{position:relative;isolation:isolate;display:grid;align-content:center;gap:6px;min-height:100px;color:var(--soft);font-size:16px}
+.recipeProduct{grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+.recipeProduct>.rm-item-art{grid-row:1/3;align-self:center;--diameter:46px}
+.materialList .rm-item-art{--diameter:26px;flex:none}
+.recipeProduct h3{font:29px/1.25 var(--flow);color:var(--ink);max-width:72%;text-shadow:0 0 4px var(--paper)}
+.recipeProduct:before{inset:0 0 0 auto;background-position:var(--art-x,0%) var(--art-y,0%);max-width:55%}
+.measureRecipe,.batchStep,.materialList div{display:flex;align-items:center;gap:12px}
+.measureRecipe{margin:10px 0 3px}
+.measureRecipe h3{flex:1}
+.batchStep{gap:4px}
+.batchStep .small{color:var(--gold);border:1px solid var(--thin);border-radius:50%}
+.batchStep .ic{width:16px;height:16px}
+.batchStep output{min-width:62px;text-align:center}
+.materialList{width:100%;border-collapse:collapse;text-align:right;font-size:17px}
+.materialList :is(th,td){padding:8px 3px;font-weight:400}
+.materialList th:first-child{width:41%;text-align:left;padding-left:0}
+.materialList th:nth-child(2){width:16%}
+.materialList th:nth-child(3){width:23%}
+.materialList td{white-space:nowrap}
+.materialList thead{color:var(--soft);font-size:15px}
+.materialList thead th{padding-block:4px}
+.materialList tbody tr{border-top:1px solid var(--rule)}
+.materialList tbody div{gap:9px}
+.materialList small{color:var(--gold);font-family:var(--kai);flex:none}
+.materialList td:not(:last-child){font-family:var(--number)}
+.materialList [data-balance],#stockNote{color:var(--jade)}
+.materialList .short :is(small,td:last-child),#stockNote.short{color:var(--red)}
+.recipeAction>div{flex:1}
+#stockNote{display:flex;flex-wrap:wrap;column-gap:.7em}
+#stockNote span{color:var(--soft);font-size:.93em;align-self:baseline}
+.recipeAction small{display:block;margin-top:2px}
+#inspect .recipeAction .apply{min-height:42px;letter-spacing:.18em;text-indent:.18em;font-size:19px}
+#trialComposer:not([hidden]){
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 16px;
+  margin-top:12px;padding:12px 20px 9px;border:1px solid var(--thin);border-radius:12px;
+  background:var(--glow);box-shadow:0 4px 16px var(--shadow);color:var(--soft)
+}
+#trialInput{
+  width:100%;padding:6px 10px;resize:vertical;color:var(--ink);font:17px/1.45 var(--kai);
+  border-radius:5px;border:1px solid var(--thin);background:var(--paper)
+}
+#trialInput:focus{outline:2px solid var(--blue);outline-offset:-1px}
+#copyDraft{color:var(--red);padding:0 8px;border:1px solid var(--thin);border-radius:4px}
+#draftNote{grid-column:2/-1}
+@media(max-width:500px){
+  .recipeSheet nav{column-gap:10px}
+  .recipeChoice{font-size:15px;--diameter:20px;min-height:41px}
+  .recipeSheet p,.materialList{font-size:16px}
+  .materialList th:first-child{width:45%}
+  .materialList td{font-size:15px}
+  .materialList tbody div{gap:5px}
+  .materialList tbody .rm-item-art{--diameter:21px}
+  .materialList small,.materialList thead,.recipeAction small{font-size:14px}
+  #stockNote{font-size:16px}
+  #inspect .recipeAction .apply{min-width:78px}
+  #trialComposer:not([hidden]){grid-template-columns:1fr auto;gap:6px;padding:10px 13px}
+  #trialInput{grid-area:2/1/3/3}
+  #draftNote{grid-column:1/-1}
+}
+
+@media(max-width:420px){
+  .materialList.wide tbody div{display:grid;grid-template-columns:auto 1fr;gap:1px 5px;font-size:14px}
+  .materialList.wide .rm-item-art{grid-area:1/1/3/2}
+  .materialList.wide td{font-size:14px;padding-inline:3px}
+}
+@media(max-width:365px){
+  .materialList :is(th,td){padding-inline:1px}
+  .materialList td{font-size:14px}
+  .materialList tbody div{gap:3px}
+  .materialList.wide tbody div{display:flex;flex-wrap:wrap;gap:2px 5px}
+  .recipeProduct h3{font-size:24px;max-width:86%}
+  .batchStep output{font-size:16px}
+}
+@media(max-height:440px) and (min-height:230px){
+  #inspect[open][data-mode=配方]{display:flex}
+  #inspect[data-mode=配方] :is(header,footer){padding-block:5px}
+  #inspect[data-mode=配方] header h2{font-size:21px}
+  .recipeProduct{min-height:74px}
+}
+
+/* 十种所学，一次只展开一类。卷首与分类不会随长名单滚走。 */
+.artBook{margin:0 var(--sides);display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 0}
+.artKinds{
+  display:grid;grid-template-columns:repeat(10,minmax(0,1fr));flex:none;
+  align-items:stretch;border-bottom:1px solid var(--thin);--diameter:38px
+}
+.artKinds:has(.artPlan){grid-template-columns:repeat(10,minmax(0,1fr)) 1.15fr}
+.artKind,.artKinds .artPlan{position:relative;flex-direction:column;gap:7px;padding:6px 0 8px;font-size:17px}
+.kindSeal{position:relative}
+.kindSeal small{
+  position:absolute;bottom:-4px;right:-8px;min-width:19px;height:19px;padding:0 4px;
+  display:grid;place-items:center;font:600 12px/1 var(--number);font-variant-numeric:lining-nums;
+  color:#65421e;border-radius:14px;border:1px solid #b38a53;background:linear-gradient(#fffcf2,#f1e1c4);
+  box-shadow:0 0 0 1px var(--paper),0 2px 4px #28190028
+}
+.artKind[aria-pressed=true]{color:var(--red);background:linear-gradient(transparent,var(--tint))}
+.artKind[aria-pressed=true] small{color:#fff8e6;background:#ae3428;border-color:#f6d5a1}
+.artKind[aria-pressed=true]:after{content:"";position:absolute;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--red) 20% 80%,transparent)}
+.artKind:is(:nth-child(3),:nth-child(9)):before,.artKinds .artPlan:before{
+  content:"";position:absolute;right:0;top:12%;height:72%;width:1px;background:linear-gradient(transparent,var(--thin) 24% 76%,transparent)
+}
+.artPlan{font-size:16px;gap:6px;color:var(--gold)}
+.artKinds .artPlan{font-size:15px;padding-left:5px}
+.artKinds .artPlan:before{left:0}
+.artKinds .artPlan b{line-height:23px}
+.artKinds .artPlan span,.battleSeal{
+  display:grid;place-items:center;width:var(--diameter);height:var(--diameter);border-radius:50%;
+  color:#ffe2a5;border:1px solid #b99456;box-shadow:inset 0 0 0 2px #233346,inset 0 0 0 3px #d8b47b99;
+  background:linear-gradient(155deg,#425974,#182435 76%)
+}
+.artKinds .artPlan .ic{width:61%;height:61%}
+.artKinds .artPlan:is(:hover,:focus-visible) span{background:#952a20;box-shadow:inset 0 0 0 2px #952a20,inset 0 0 0 3px #f8d089}
+.artKind:is(:hover,:focus-visible) .rm-item-art,.artKind[aria-pressed=true] .rm-item-art{outline:1px solid var(--red);outline-offset:1px}
+.artRows{
+  position:relative;overflow:auto;overscroll-behavior:contain;display:grid;flex:1;min-height:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;align-content:start;
+  grid-auto-rows:max(56px,25%);padding-inline:4px 9px
+}
+@container(min-width:681px){
+  .artRows:not(:has(.moveRow:nth-child(7))){grid-auto-rows:calc(100% / 3)}
+  .artRows:not(:has(.moveRow:nth-child(7))) .artLink{--diameter:39px}
+}
+.moveRow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule)}
+.artLink{text-align:left;flex:1;height:100%;gap:13px;padding-inline:3px;justify-content:flex-start;--diameter:34px}
+.artLink b{display:block;line-height:1.35;font-size:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.artLink small{display:flex;align-items:center;margin-top:2px;gap:8px;color:var(--soft);font:15px/1.35 var(--kai);white-space:nowrap}
+.artLink small>*{flex:none}
+.artLink small i{height:.9em;width:1px;background:var(--thin)}
+[data-quality]{font-style:normal;color:var(--gold)}
+[data-quality=玄]{color:var(--blue)}
+[data-quality=地]{color:#875287}
+[data-theme=night] [data-quality=地]{color:#e1a6e5}
+[data-quality=天]{color:var(--red)}
+.artSwitch,.equipArt,.artLock{flex:none;font:15px/1.35 var(--kai);color:var(--soft)}
+.artSwitch{display:flex;gap:6px;min-height:42px}
+.artSwitch i{display:flex;align-items:center;width:32px;height:18px;border-radius:16px;background:color-mix(in srgb,var(--soft) 55%,var(--paper));padding:3px}
+.artSwitch i:before{content:"";height:12px;width:12px;border-radius:50%;background:white;box-shadow:0 1px 4px #10182629}
+.artSwitch[aria-checked=true]{color:var(--jade)}
+.artSwitch[aria-checked=true] i{background:var(--jade)}
+.artSwitch[aria-checked=true] i:before{transform:translateX(14px)}
+[data-theme=night] .artSwitch[aria-checked=true] i:before{background:var(--paper)}
+.equipArt{position:relative;min-width:65px;color:var(--gold)}
+.equipArt:before{content:"";position:absolute;inset:4px 0;border:1px solid var(--thin);border-radius:3px;background:var(--tint)}
+.equipArt[aria-pressed=true]{color:var(--jade)}
+.equipArt[aria-pressed=true]:before{border-color:currentColor;background:color-mix(in srgb,currentColor 6%,transparent)}
+.equipArt span+span{display:none}
+@media(hover:hover){
+  .equipArt:hover span:first-child{display:none}
+  .equipArt:hover span+span{display:inline}
+}
+.equipArt:focus-visible span:first-child{display:none}
+.equipArt:focus-visible span+span{display:inline}
+.equipArt:hover:before{border-color:currentColor}
+.artRows,.artScroll,.artPlanBody{scrollbar-width:thin;scrollbar-color:var(--earth) var(--rule)}
+@supports selector(::-webkit-scrollbar){
+  :is(.artRows,.artScroll,.artPlanBody){scrollbar-width:auto;scrollbar-color:auto}
+  :is(.artRows,.artScroll,.artPlanBody)::-webkit-scrollbar{width:5px}
+  :is(.artRows,.artScroll,.artPlanBody)::-webkit-scrollbar-track{background:var(--rule);border-radius:3px}
+  :is(.artRows,.artScroll,.artPlanBody)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--gold) 68%,transparent);border-radius:3px}
+}
+@container(max-width:790px){
+  .artBook{margin-inline:34px}
+  .artKinds{--diameter:33px}
+  .artKind{font-size:16px}
+  .artKinds .artPlan{font-size:14px;padding-left:2px}
+  .artRows{column-gap:3%}
+  .artLink{gap:10px}
+  .artLink b{font-size:17px}
+  .artLink small{font-size:14px;gap:5px}
+  .artLink .moveRealm{display:none}
+  .artSwitch{gap:4px;font-size:14px}
+}
+@container(max-width:680px){
+  .artBook{margin-inline:29px}
+  .artKinds{--diameter:27px;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .artKinds:has(.artPlan){grid-template-columns:repeat(5,minmax(0,1fr)) 52px}
+  .artKind{flex-direction:row;gap:12px;padding:3px 0;min-height:43px}
+  .kindSeal small{font-size:11px;min-width:16px;height:16px;right:-7px;bottom:-3px;padding-inline:3px}
+  .artKind[aria-pressed=true]:after{bottom:-1px}
+  .artKind:is(:nth-child(3),:nth-child(9)):before{display:none}
+  .artKinds .artPlan{grid-area:1/6/3;gap:4px;font-size:15px}
+  .artKinds .artPlan b{width:2.1em;line-height:1.25}
+  .artRows{grid-template-columns:1fr;grid-auto-rows:max(54px,20%);padding-right:8px}
+  .artLink b{font-size:17px}
+  .artLink small{gap:7px}
+  .artLink .moveRealm{display:inline}
+  .artLink{gap:12px}
+}
+@container(max-width:500px){
+  .artKinds{row-gap:2px;padding-bottom:3px}
+  .artKinds:has(.artPlan){grid-template-columns:repeat(5,minmax(0,1fr)) 44px}
+  .artKind{flex-direction:column;gap:4px;font-size:15px;min-height:57px}
+  .artKinds .artPlan{font-size:14px;gap:6px}
+  .moveRow{gap:3px}
+  .artLink small{font-size:13px;gap:5px}
+  .artLink .moveRealm{display:none}
+  .artLock{font-size:13px}
+}
+@container(max-width:360px){
+  .artKinds{--diameter:24px}
+  .artKinds:has(.artPlan){grid-template-columns:repeat(5,minmax(0,1fr)) 39px}
+  .artLink small{gap:4px;font-size:12px}
+  .artLink{gap:7px;padding-inline:0}
+  .artSwitch{flex-direction:column;gap:2px;font-size:12px;min-width:42px}
+  .equipArt{min-width:49px;font-size:14px}
+  .artRows{padding-right:3px}
+}
+
+/* 功法图鉴和战斗总览沿用开局的雪谷与星轨，题图随品阶变色。 */
+#inspect:is([data-mode=功法],[data-mode=战斗配置]){
+  --foil:#f6d598;--sea:#234b60;--rim:#d6b578;
+  width:min(526px,95vw);border-color:var(--rim);border-radius:9px;
+  max-height:min(93dvh,850px);box-shadow:0 18px 70px #08182f55,0 0 0 3px #2233473d;
+  overflow:hidden
+}
+#inspect[data-mode=战斗配置]{width:min(594px,95vw)}
+#inspect:is([data-mode=功法],[data-mode=战斗配置]) header{
+  padding:0;border:0;height:0;z-index:1;display:block
+}
+#inspect:is([data-mode=功法],[data-mode=战斗配置]) header:before{display:none}
+#inspect:is([data-mode=功法],[data-mode=战斗配置]) header :is(h2,span){
+  position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px
+}
+#inspect:is([data-mode=功法],[data-mode=战斗配置]) header .small{
+  position:absolute;right:13px;top:13px;color:#fff4de;background:#0d1b2ea1;
+  border-radius:50%;border:1px solid #ebd3a16b
+}
+#inspect:is([data-mode=功法],[data-mode=战斗配置]) header .small:hover{background:#9b3325}
+#inspect:is([data-mode=功法],[data-mode=战斗配置]) header .small:focus-visible{outline-color:#ffe6ae}
+.folioCrest[data-rank=黄]{--foil:#ffdc89;--sea:#7d512d}
+.folioCrest[data-rank=玄]{--foil:#b3eeff;--sea:#186086}
+.folioCrest[data-rank=地]{--foil:#edd1ff;--sea:#633e78}
+.folioCrest[data-rank=天]{--foil:#ffdf89;--sea:#8b3229}
+.folioCrest,.planSky{
+  position:relative;isolation:isolate;display:flex;align-items:center;flex:none;
+  background:radial-gradient(ellipse at 38% 100%,var(--sea),#112137 92%);
+  color:#fffaf0;border-bottom:2px solid var(--foil);text-shadow:0 1px 4px #00132d;
+  padding:20px 52px 19px 27px;gap:26px
+}
+.folioCrest:before,.planSky:before,.folioCrest:after,.planSky:after{
+  content:"";pointer-events:none;position:absolute;inset:0;z-index:-1
+}
+.folioCrest:before,.planSky:before{background:var(--snow) 68% 24%/cover;mix-blend-mode:luminosity;opacity:.4}
+.folioCrest:after,.planSky:after{
+  background:linear-gradient(110deg,#0b12232b,#0b172a69 47%,#0b142460 70%,transparent),
+    linear-gradient(transparent 78%,#07162869)
+}
+.grandSeal{flex:none;position:relative;display:grid;place-items:center;width:33%;aspect-ratio:1;color:var(--foil)}
+.grandSeal .starTracks{position:absolute;width:118%;height:auto;filter:drop-shadow(0 0 3px var(--foil))}
+.grandSeal .rm-item-art{
+  width:58%;height:auto;position:relative;
+  box-shadow:0 0 0 1px var(--foil),0 0 22px color-mix(in srgb,var(--foil) 40%,transparent),0 3px 9px #081128
+}
+.artTitle{flex:1;font:18px/1.35 var(--kai);letter-spacing:.06em}
+.artTitle>div,.artTitle>span{display:flex;align-items:center;gap:12px;color:#ffefcf}
+.artTitle>div{font-size:16px}
+.artTitle b{color:var(--foil);border:1px solid currentColor;line-height:1.25;padding:2px 6px;border-radius:2px;background:#13213655}
+.artTitle h3,.planSky h3{font:clamp(27px,7vw,39px)/1.14 var(--flow);letter-spacing:.045em;margin:11px 0}
+.artTitle>span:before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--foil)}
+.folioCrest .artTitle .element{font-size:16px;width:25px;height:25px;border-color:#fff0c799;color:#fff;background:var(--sign,#977031)}
+.artTitle .element[data-kind=木]{--sign:#28685b}
+.artTitle .element[data-kind=水]{--sign:#316594}
+.artTitle .element[data-kind=火]{--sign:#a43d31}
+.artTitle .element[data-kind=土]{--sign:#85523d}
+.artScroll,.artPlanBody{
+  min-height:0;padding:20px var(--margin);overflow:auto;overscroll-behavior:contain;
+  font:18px/1.67 var(--fang);background:linear-gradient(var(--wash),transparent 85px)
+}
+.artScroll:focus-visible,.artPlanBody:focus-visible{outline:1px solid var(--gold);outline-offset:-3px}
+.artStats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;padding-bottom:15px;margin-bottom:12px;border-bottom:1px solid var(--thin)}
+.artStats>div+div{border-left:1px solid var(--thin)}
+.artStats dt{font:16px var(--kai);color:var(--soft)}
+.artStats dd{font:25px/1.2 var(--number);font-variant-numeric:lining-nums;color:var(--jade);margin-top:5px}
+.artScroll .studyRule,.artPlanBody .studyRule{color:var(--red);font-size:18px;letter-spacing:.09em}
+.artScroll .studyRule i,.artPlanBody .studyRule i{background:linear-gradient(90deg,var(--thin),transparent)}
+.artEffects{list-style:none;margin:7px 0 0;padding:0}
+.artEffects li{position:relative;text-wrap:pretty;padding-left:17px;margin:5px 0;font:18px/1.6 var(--kai)}
+.artEffects li:before{content:"";width:6px;height:6px;position:absolute;left:1px;top:.62em;background:var(--earth);transform:rotate(45deg)}
+.artEffects strong{color:var(--jade);font:600 .96em var(--number);font-variant-numeric:lining-nums}
+.artNeed{color:var(--jade);font:16px/1.6 var(--kai);padding-left:16px}
+.artText{padding-left:13px;margin:16px 0 2px;border-left:2px solid var(--thin);color:var(--soft);text-wrap:pretty}
+.artText:first-child{border:0;padding:0;margin:0;color:var(--ink)}
+.artText p:only-child{text-wrap:balance}
+.artText p+p{margin-top:.7em}
+#inspect[data-mode=功法] footer{justify-content:space-between;flex:none;padding-block:14px;background:linear-gradient(var(--tint),transparent)}
+#inspect[data-mode=功法] footer span{display:flex;align-items:center;gap:9px;font-size:16px;color:var(--soft)}
+#inspect[data-mode=功法] footer span:before{content:"";flex:none;border:1px solid currentColor;transform:rotate(45deg);width:6px;height:6px}
+#inspect[data-mode=功法] footer .lit{color:var(--jade)}
+#inspect[data-mode=功法] footer .lit:before{background:currentColor}
+#inspect[data-mode=功法] footer .apply{
+  flex:none;background:linear-gradient(126deg,#b74131,#92291e);font-size:18px;
+  letter-spacing:.08em;padding:8px 19px;min-height:44px;box-shadow:inset 0 0 0 3px #a13426,inset 0 0 0 4px #e9b57b9c
+}
+#inspect[data-mode=功法] footer .apply:hover{background:#84251d}
+
+/* 总览只读，三个常驻位保留空位，招式与阵法只列已启用的条目。 */
+.planSky{padding:18px var(--margin);gap:20px;--diameter:56px}
+.planSky:before{background-position:center 39%;opacity:.55}
+.planSky:after{background:linear-gradient(95deg,#091728a8 0%,#17273c88 42%,transparent)}
+.battleSeal{flex:none;position:relative;color:var(--foil);box-shadow:inset 0 0 0 3px #1b3546,inset 0 0 0 4px #d8b47b99,0 0 14px #ffda8d55}
+.battleSeal .ic{width:58%;height:58%}
+.planSky h3{font-size:31px;margin:0 0 4px;letter-spacing:.09em}
+.planSky span{font-size:16px;color:#ffedc7;display:block;max-width:65vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.artPlanBody{font:17px/1.4 var(--kai);padding-block:14px}
+.artPlanBody .studyRule small{color:var(--gold);letter-spacing:.04em;font-size:15px}
+.planSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 19px}
+.planSlots>div{display:flex;flex-direction:column;position:relative;text-align:center;padding-inline:4px}
+.planSlots>div+div{border-left:1px solid var(--thin)}
+.planSlots dt{font-size:15px;color:var(--gold);margin:49px 0 2px}
+.planSlots dd{--diameter:42px}
+.planSlots dd .rm-item-art{position:absolute;left:50%;top:0;transform:translateX(-50%);box-shadow:0 2px 6px var(--shadow)}
+.planSlots dd [data-empty]{opacity:.5}
+.artPlanBody ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:7px 15px}
+.artPlanBody li{display:flex;align-items:center;gap:6px;line-height:1.35;--diameter:24px;max-width:100%}
+.planMoves ul{width:100%}
+.planMoves li{min-width:calc((100% - 30px) / 3)}
+.planArrays li{min-width:calc((100% - 15px) / 2)}
+@media(max-width:585px){
+  .planMoves li{min-width:calc((100% - 15px) / 2)}
+}
+.planMoves{margin:6px 0 15px}
+.planMoves>div{display:grid;grid-template-columns:3em 1fr;gap:8px;padding:6px 0}
+.planMoves>div+div{border-top:1px solid var(--rule)}
+.planMoves dt{color:var(--jade);font-size:16px;line-height:24px;letter-spacing:.11em}
+.planMoves dd{display:flex}
+.planArrays{margin:10px 0 2px}
+.artPlanBody p{font:15px/1.6 var(--kai);color:var(--soft);margin:10px 0 13px}
+.artPlanBody .planNote{font-size:14px;margin:16px 0 0;padding-top:9px;border-top:1px solid var(--thin)}
+@media(max-width:500px){
+  #inspect:is([data-mode=功法],[data-mode=战斗配置]) header .small{top:8px;right:8px;min-height:34px;width:34px}
+  .folioCrest{gap:14px;padding:20px 37px 18px 14px}
+  .artTitle{font-size:16px}
+  .artTitle>div,.artTitle>span{gap:7px;font-size:14px}
+  .artTitle h3{margin:8px 0;font-size:clamp(22px,6.7vw,31px);letter-spacing:0}
+  .folioCrest .artTitle .element{width:22px;height:22px;font-size:14px}
+  .artStats dt{font-size:14px}
+  .artStats dd{font-size:19px}
+  .artEffects li,.artScroll,.artPlanBody{font-size:16px}
+  .artScroll,.artPlanBody{padding-block:14px}
+  #inspect[data-mode=功法] footer span{font-size:14px}
+  #inspect[data-mode=功法] footer .apply{font-size:16px;padding-inline:13px}
+  .planSky{padding-block:13px;--diameter:46px;gap:14px}
+  .planSky h3{font-size:26px}
+  .planSlots dd{font-size:15px;--diameter:36px}
+  .planSlots dt{margin-top:41px}
+  .planSlots{margin-bottom:16px}
+  .planMoves>div{grid-template-columns:2.4em 1fr}
+  .planMoves dt{letter-spacing:0}
+  .artPlanBody ul{gap:7px 12px}
+  .artPlanBody li{--diameter:21px}
+}
+@media(max-width:365px){
+  .artStats:has(>div:nth-child(4)){grid-template-columns:1fr 1fr;grid-auto-flow:row;row-gap:9px}
+  .artStats>div:nth-child(3){border:0}
+  .artPlanBody,.planSlots dd{font-size:14px}
+}
+@media(max-height:440px){
+  #inspect[open]:is([data-mode=功法],[data-mode=战斗配置]){overflow:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+  .grandSeal .starTracks{animation:trackReveal .62s ease-out}
+  .grandSeal .rm-item-art{animation:sealReveal .32s ease-out}
+}
+@keyframes trackReveal{from{opacity:0;transform:rotate(-21deg)}}
+@keyframes sealReveal{from{opacity:0;transform:scale(.81)}}

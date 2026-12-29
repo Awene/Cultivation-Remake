@@ -59,7 +59,7 @@
   const row=(a,b)=>'<p>'+a+'<span>'+b+'</span></p>';
   const select=(k,label,options)=>'<label>'+label+'<select data-field="'+k+'">'+options.map(o=>'<option '+(s[k]===o?'selected':'')+'>'+o+'</option>').join('')+'</select></label>';
   const actions={
-    theme(){s.dark=!s.dark},
+    theme(){RemakeTheme.toggle()},
     dice(){let n=realNames[s.sex].filter(n=>n!==s.name);s.name=n[Math.floor(Math.random()*n.length)]},
     preset(){popup('开局预设',designs.map((a,i)=>'<button data-set="'+i+'">'+a.name+'　'+a.race+' · '+a.body+'</button>').join(''))},
     budget(){popup('开局预算',row('寻常修行','20 点')+row(s.els.join('')+'灵根','− '+cost()+' 点')+row(s.body,'− '+bodies[s.body][0]+' 点')+row('剩余点数','<em>'+remain()+' 点</em>'))},
@@ -96,5 +96,5 @@
     if(remain()<0){s=old;toast('可用点数不足，请先调整灵根或体质')}
     apply();
   });
-  apply();
+  RemakeTheme.subscribe(dark=>{s.dark=dark;apply()});
 })();

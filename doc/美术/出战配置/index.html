@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>43 出战配置 · 本格修仙试阅</title>
+<link rel="stylesheet" href="../楼首时地/时地.css">
+<link rel="stylesheet" href="出战.css">
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="试阅.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至试阅</a>
+<header class="mast">
+  <h1>本格修仙<span>试阅</span><small>43 · 出战配置</small></h1>
+  <div class="prefs">
+    <button type="button" id="theme" aria-label="夜读" aria-pressed="false">夜读</button>
+    <button type="button" id="motion">关闭动效</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <nav aria-label="出战配置版式">
+    <button type="button" data-layout="all">三式对照</button>
+    <button type="button" data-layout="line">甲<span> · </span>简行</button>
+    <button type="button" data-layout="scroll">乙<span> · </span>横卷</button>
+    <button type="button" data-layout="tally">丙<span> · </span>令签</button>
+  </nav>
+  <div id="scenes" role="group" aria-label="出战情境">
+    <button type="button" data-scene="beast">指定灵兽</button>
+    <button type="button" data-scene="puppet">指定傀儡</button>
+    <button type="button" data-scene="recall">收回伙伴</button>
+    <button type="button" data-scene="series">同楼改派</button>
+  </div>
+  <article id="prose" aria-label="面板试阅"></article>
+  <section class="test" aria-label="出战试调">
+    <div class="test-head">
+      <h3>出战试调</h3>
+      <button type="button" id="replay">重播动效</button>
+    </div>
+    <div id="names">
+      <label>灵兽名<input id="beast" autocomplete="off" placeholder="乘风" value="乘风"></label>
+      <label>傀儡名<input id="puppet-name" autocomplete="off" placeholder="藏雪" value="藏雪"></label>
+      <button type="button" id="reset">恢复原名</button>
+    </div>
+    <p id="note" role="status"></p>
+    <details>
+      <summary>当楼回执</summary>
+      <ol id="receipts"></ol>
+    </details>
+  </section>
+</main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <radialGradient id="moonlight"><stop stop-color="#fffbee"/><stop offset=".82" stop-color="#fff8df"/><stop offset="1" stop-color="#f5d497"/></radialGradient>
+ <linearGradient id="copper" x1="0" y1="0" x2=".7" y2="1">
+   <stop stop-color="#f5dc99"/><stop offset=".27" stop-color="#cb9f57"/><stop offset=".48" stop-color="#82562c"/><stop offset=".8" stop-color="#d8af68"/><stop offset="1" stop-color="#ad713e"/>
+ </linearGradient>
+ <linearGradient id="jade" x1=".3" y1=".1" x2=".62" y2="1">
+   <stop stop-color="#7ec5ba"/><stop offset=".32" stop-color="#3b7071"/><stop offset=".9" stop-color="#203849"/>
+ </linearGradient>
+ <!-- 收回不指代具体伙伴。令牌空悬，缀以青玉和流苏。 -->
+ <symbol id="return-seal" viewBox="0 0 180 150">
+  <circle cx="90" cy="69" r="54" fill="url(#moonlight)" opacity=".6"/>
+  <g fill="none" stroke="var(--thread)">
+    <circle cx="90" cy="69" r="54" stroke-dasharray="70 7 81 18 55 8 68 16"/>
+    <circle cx="90" cy="69" r="48" stroke-dasharray="2 5"/>
+    <path d="M10 77h46M25 82h39M124 61h45M133 65h24M36 108h91M55 114h89"/>
+  </g>
+  <g stroke-linejoin="round" transform="rotate(11 90 67)">
+    <path d="M86 99q-4 26-16 36l14-7-1 10q12-12 11-39" fill="#9d3a2a"/>
+    <path d="M88 106q-3 16-9 22m13-24q0 17-6 25" fill="none" stroke="#eda24e"/>
+    <path d="M90 32C52-2 110 10 90 28S118 1 91 31" fill="none" stroke="#a43927" stroke-width="3"/>
+    <path d="M90 23 117 41V82L90 102 63 82V41Z" fill="url(#copper)" stroke="#825533" stroke-width="2"/>
+    <path d="M90 30 111 44V79L90 95 69 79V44Z" fill="url(#jade)" stroke="#ffdc89" stroke-width="1.8"/>
+    <g fill="none" stroke="#f9db96" stroke-linecap="round" stroke-width="2.5">
+      <path d="M90 43 105 57 90 71 75 57ZM80 73l10 10 10-10"/>
+      <path d="M90 50v14m-7-7h14"/>
+    </g>
+    <circle cx="90" cy="101" r="5" fill="url(#copper)"/>
+  </g>
+ </symbol>
+ <symbol id="flag" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+  <path d="M8 36V7M9 10Q16 5 23 9T36 9L30 16 37 22Q31 25 23 22T9 23Z"/>
+  <path d="M4 36h9M5 13l-3 6M12 12q6-2 9 0M19 19q6 3 10 2"/>
+  <path d="M8 1l3 4-3 4-3-4Z" fill="currentColor"/>
+ </symbol>
+ <symbol id="fold" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M30 28a14 14 0 1 1 3-14M26 14h7V7M26 22h-13m6-6-6 6 6 6"/>
+ </symbol>
+</defs>
+</svg>
+</body>
+</html>

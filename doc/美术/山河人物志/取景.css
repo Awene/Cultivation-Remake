@@ -1,0 +1,90 @@
+/* 体质详情的纹印取自开局器物图谱，品阶沿用灵、道、仙三种印色。 */
+#inspect[data-mode=体质]{width:min(468px,94vw);border-radius:7px;border-color:var(--earth)}
+#inspect[data-mode=体质] header{padding-block:10px;border:0}
+#inspect[data-mode=体质] header:before{display:none}
+#inspect[data-mode=体质] header h2{font:19px var(--kai);color:var(--soft)}
+#inspect[data-mode=体质] header span{font-size:16px}
+.bodyView{--accent:var(--gold);padding-top:0}
+.bodyView[data-grade=道体]{--accent:var(--violet,#88538c)}
+[data-theme=night] .bodyView[data-grade=道体]{--accent:#e2b1ef}
+.bodyView[data-grade=灵体]{--accent:var(--blue)}
+.bodyCrest{display:flex;align-items:center;gap:clamp(20px,5vw,30px);padding:25px calc(var(--margin) + 6px);
+  isolation:isolate;position:relative;margin:0 calc(-1 * var(--margin)) 18px;
+  border-block:1px solid color-mix(in srgb,var(--accent) 42%,transparent)}
+.bodyCrest:before,.bodyCrest:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1}
+.bodyCrest:before{background:linear-gradient(90deg,transparent,var(--paper) 49%,transparent),var(--snow) 60% 48% / cover;opacity:.46}
+[data-theme=night] .bodyCrest:before{opacity:.2}
+.bodyCrest:after{background:linear-gradient(90deg,transparent 4%,var(--glow) 40%,var(--glow) 62%,transparent),linear-gradient(0deg,var(--paper),transparent 45%)}
+.bodyCrest .token{--tone:var(--accent);--diameter:clamp(68px,19vw,94px);color:#ffedb6;
+  background:radial-gradient(circle at 45% 36%,color-mix(in srgb,var(--accent) 63%,#394c62),#1e2b40 71%);
+  box-shadow:inset 0 0 0 2px #b99859,inset 0 0 0 5px #263244,0 0 0 5px var(--glow),0 0 0 6px var(--thin),0 3px 17px var(--shadow)}
+.bodyCrest .token .gilt{stroke:#ffe3a6}
+.bodyCrest .sealRim{color:var(--accent);inset:-12%;width:124%}
+.bodyCrest .sealStroke{filter:drop-shadow(0 0 5px #ffe2a874)}
+.bodyGrade{display:flex;align-items:center;color:var(--accent);gap:8px;font:17px var(--kai);letter-spacing:.15em}
+.bodyGrade:before,.bodyGrade:after{content:"";width:5px;height:5px;transform:rotate(45deg);background:currentColor}
+.bodyCrest h3{font:clamp(27px,7.4vw,38px)/1.35 var(--flow);color:var(--ink);letter-spacing:.05em;margin-top:4px;overflow-wrap:anywhere}
+.bodyView h4{display:flex;align-items:center;gap:12px;color:var(--accent);font:19px var(--kai);letter-spacing:.1em;margin:18px 0 9px}
+.bodyView h4:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--thin),transparent)}
+.bodyView ul{list-style:none;padding:0;margin:0}
+.bodyView li{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,var(--tint),transparent);font:18px var(--kai);padding:9px 13px;margin-top:5px}
+.bodyView li .ic{color:var(--accent);width:23px;height:23px}
+.bodyView li b{color:var(--jade);font:20px var(--number)}
+.bodyView p{overflow-wrap:anywhere;color:var(--soft)}
+@media(max-width:420px){
+  .bodyView li{padding-inline:8px;gap:7px;font-size:16px}
+  .bodyView li b{font-size:17px}
+}
+/* 编辑时的取景框、实际人物卡和名册使用同一组定位参数。 */
+.likeness .paintingWindow .painting,.avatar.custom img,.framing img,.miniCrop img{
+  position:static;display:block;width:100%;height:100%;max-width:none;object-fit:cover;
+  object-position:var(--fx) var(--fy);transform-origin:var(--fx) var(--fy);transform:scale(var(--fz));pointer-events:none
+}
+.artPicker{grid-column:1/-1}
+.composer{display:grid;align-items:center;grid-template-columns:46% minmax(0,1fr);gap:24px}
+.framing,.miniCrop{position:relative;overflow:hidden;background:var(--wash);aspect-ratio:var(--frame-ratio)}
+.framing{width:100%;max-width:calc(33dvh * var(--frame-ratio));justify-self:center;outline:1px solid var(--thin);outline-offset:3px;cursor:grab;touch-action:none;user-select:none}
+.framing:active{cursor:grabbing}
+.framing:focus-visible{outline:2px solid var(--blue)}
+.framing.avatar,.miniCrop.avatar{border-radius:50%;aspect-ratio:1;box-shadow:none}
+.framing.avatar{max-width:33dvh;height:auto}
+.framing:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent calc(100% - 1px),#fff9 0) 0 0/33.333% 100%,linear-gradient(transparent calc(100% - 1px),#fff9 0) 0 0/100% 33.333%}
+.framing:active:after,.framing:focus-visible:after{opacity:1}
+.adjust{display:grid;gap:8px}
+.cropSwitch{display:flex;gap:6px}
+.cropSwitch button{flex:1;display:grid;justify-items:center;gap:6px;padding:6px 0;font-size:16px;border-bottom:2px solid transparent}
+.cropSwitch button[aria-pressed=true]{color:var(--red);border-color:var(--red);background:linear-gradient(transparent,var(--tint))}
+.miniCrop,.miniCrop.avatar{display:block;height:54px;width:auto;align-self:center}
+.adjust label,.artActions,.artSource{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.adjust p,.artSource small{font:15px/1.45 var(--kai);color:var(--soft)}
+.adjust output{font:16px var(--number);color:var(--gold)}
+#cropZoom{width:100%;margin:0;min-height:26px;accent-color:var(--red);cursor:pointer}
+.artActions button:not([hidden]),.adjust [data-crop-reset]{color:var(--red);font-size:16px;min-height:32px}
+.artActions button[hidden]{display:none}
+.artSource{flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--rule);padding-top:10px;font-size:16px}
+.artSource label{color:var(--gold)}
+.artSource input{flex:1;min-width:155px;font:15px var(--kai)}
+.artSource input::file-selector-button{font:16px var(--kai);color:var(--ink);border:1px solid var(--thin);padding:7px;background:var(--tint);cursor:pointer;border-radius:3px}
+.artSource small{order:2;flex-basis:100%}
+.artPreview{padding:5px 3px;text-align:center}
+@media(max-width:570px){
+  .artPicker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+  .artSource{display:contents}
+  .artSource input{min-width:0;width:100%}
+  .artPreview,.artActions,.artSource small{grid-column:1/-1}
+  .artPreview{order:1;padding:5px 0 0}
+  .artActions{order:2;gap:12px}
+  .artSource small{order:3;font-size:14px}
+  .composer{grid-template-columns:1fr;gap:8px}
+  .framing{max-width:min(65vw,calc(23dvh * var(--frame-ratio)))}
+  .framing.avatar{max-width:min(65vw,23dvh)}
+  .adjust{grid-template-columns:auto 1fr auto;gap:6px}
+  .adjust .cropSwitch,.adjust p{grid-column:1/-1}
+  .adjust p{grid-row:3}
+  .adjust label{font-size:0}
+  .adjust output{font-size:14px}
+  .adjust [data-crop-reset]{font-size:15px}
+  .cropSwitch button{display:flex;justify-content:center;font-size:15px}
+  .miniCrop,.miniCrop.avatar{height:34px}
+}

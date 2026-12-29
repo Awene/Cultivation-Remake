@@ -224,6 +224,10 @@
   #book[data-motion=on] .settings :is(.races,.phys) button:before{transition:opacity .24s}
   #book[data-motion=on] + dialog[open]{animation:arrival .32s ease-out}
 }
+/* 雾散时再写题字、落印，等待期间底画可提前解码。 */
+#book[data-step="0"][data-hold] :is(.inkTitle h1 span,.inkTitle h1 i,.front p,.nav){
+  animation-play-state:paused
+}
 @keyframes slow-orbit{to{transform:rotate(360deg)}}
 @keyframes wheel{from{transform:translate(-50%,-44%) rotate(0)}to{transform:translate(-50%,-44%) rotate(360deg)}}
 @keyframes ink-run{from{opacity:.05;clip-path:inset(0 100% 0 0);filter:blur(3px)}to{opacity:1;clip-path:inset(-25%);filter:blur(0)}}

@@ -1,3 +1,5 @@
+import { gateIcon, mountGates } from './gates.mjs';
+
 // 只读正式图籍中 window.图名 = {...} 的数据，不执行阅图器脚本。
 export function atlasIndexFiles(html) {
   return [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)]
@@ -35,7 +37,7 @@ export function atlasView([left,top,w,h], box, W, H) {
   return {x:clamp((a+c)/2,cx-rx,cx+rx),y:clamp((b+d)/2,cy-ry,cy+ry),scale};
 }
 
-export function mountAtlas(container, {towns, selected, onPick, resources}) {
+export function mountAtlas(container, {towns, selected, onPick, resources, art, mode='sects', onMode}) {
   const {image, titles, viewer, bounds:[left,top,w,h], lines, points} = resources;
   const local = towns.filter(p => points[p.id]).map(p => {
     const [x,y] = points[p.id];
@@ -49,7 +51,9 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
   root.className = 'fj-atlas';
   root.setAttribute('aria-label','凡界舆图');
   const svg = path => '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>';
-  root.innerHTML = '<header><strong>凡界舆图</strong><span><i>点选州域放大</i>'+
+  root.innerHTML = '<header><strong>凡界舆图</strong><span><i class="fj-modes" role="group" aria-label="全图显示方式">'+
+    '<button type="button" data-mode="sects">'+gateIcon+'宗门</button>'+
+    '<button type="button" data-mode="states">'+svg('M2 19l7-14 5 9 3-6 5 11H2zm5-10 2 2 2-2')+'州域</button></i>'+
     '<button class="fj-locations" data-a="stateTowns" aria-haspopup="dialog"><b></b>'+svg('M5 9l7 7 7-7')+'</button></span>'+
     '<button class="fj-expand" aria-expanded="false">'+
     svg('M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6')+'<b>展开</b></button><a target="_blank" rel="noopener">完整地图'+
@@ -77,6 +81,20 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
   const listen = (el,name,fn) => el.addEventListener(name,fn,{signal:abort.signal});
   const back=find('.fj-return'), hint=find('.fj-hint'), locations=find('.fj-locations');
   let W,H,current,activeState=null;
+  const modes=[...root.querySelectorAll('[data-mode]')];
+  const gates=mountGates(stage,{sites:local.filter(p=>p.type==='宗门'),gazetteer:resources.gazetteer,art,listen,
+    pick(p,keyboard){
+      select(p.id);
+      onPick(p.id);
+      if(keyboard)p.el.focus({preventScroll:true});
+    }
+  });
+  for(const button of modes)listen(button,'click',()=>{
+    if(mode===button.dataset.mode)return;
+    mode=button.dataset.mode;
+    onMode?.(mode,false);
+    paint();
+  });
   function addMark(p, i, state) {
     const b=document.createElement('button');
     b.className=state?'fj-state':'fj-town';
@@ -131,13 +149,20 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
     root.classList.toggle('fj-close',detail);
     back.hidden=!detail;
     hint.hidden=detail;
-    needle.hidden=detail||!current;
+    const showGates=!detail&&mode==='sects';
+    for(const button of modes)button.setAttribute('aria-pressed',String(mode===button.dataset.mode));
+    stage.setAttribute('aria-label',detail?activeState.name+' · 选择出生地':showGates?'选择宗门并放大所在州':'点选州域查看出生地');
+    root.classList.toggle('fj-schools',showGates);
+    marks.hidden=showGates;
+    gates.paint(showGates,current,{x,y,scale,W,H,width:w*scale});
+    needle.hidden=detail||showGates||!current;
     if(current) needle.style.transform='translate3d('+(W/2+(current.x-x)*scale)+'px,'+(H/2+(current.y-y)*scale)+'px,0)';
-    for(const el of [sheet,marks,needle]) for(const a of el.getAnimations())a.cancel();
+    for(const el of [sheet,marks,needle,gates.group]) for(const a of el.getAnimations())a.cancel();
     if(animate&&root.closest('[data-motion]')?.dataset.motion!=='off'&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
       sheet.animate([{transform:before},{transform:sheet.style.transform}],{duration:300,easing:'cubic-bezier(.2,.7,.25,1)'});
-      for(const el of [marks,needle])el.animate([{opacity:0},{opacity:1}],{duration:140,delay:180,fill:'backwards'});
+      for(const el of showGates?[gates.group]:[marks,needle])el.animate([{opacity:0},{opacity:1}],{duration:140,delay:180,fill:'backwards'});
     }
+    if(showGates)return;
     const used=[];
     if (detail) {
       // 先排已选，再排宗门、城市及港口。地名避让不挪动实际落点。
@@ -194,6 +219,7 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
   function focusState(state) {
     const changed=activeState!==state;
     activeState=state;
+    if(changed)onMode?.(mode,!!state);
     if(state){
       locations.dataset.v=state.name;
       locations.querySelector('b').textContent=state.name+' · '+state.count+' 处';
@@ -219,7 +245,11 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
     if(!previous)return;
     const refocus=root.contains(document.activeElement);
     focusState(null);
-    if(refocus)previous.el.focus({preventScroll:true});
+    if(refocus){
+      if(mode==='states')previous.el.focus({preventScroll:true});
+      else if(current?.type==='宗门')gates.focus(current);
+      else modes[0].focus({preventScroll:true});
+    }
   }
   function resize() {
     W=stage.clientWidth;
@@ -236,7 +266,9 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
   listen(wide,'click',()=>expand(!zone.classList.contains('fj-wide')));
   listen(document,'keydown',e=>{
     if(e.defaultPrevented||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;
-    if(activeState&&(e.key==='Escape'||(e.key==='Home'&&root.contains(e.target)))){
+    if(e.key==='Escape'&&gates.dismiss()){
+      e.preventDefault();
+    }else if(activeState&&(e.key==='Escape'||(e.key==='Home'&&root.contains(e.target)))){
       e.preventDefault();
       reset();
     }else if(e.key==='Escape'&&zone.classList.contains('fj-wide')){
@@ -248,7 +280,7 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
   listen(back,'click',reset);
   // 只处理单击。题字和数字由各自按钮响应，横拖统一交给翻页器。
   listen(stage,'click',e=>{
-    if(activeState||e.target!==stage)return;
+    if(mode!=='states'||activeState||e.target!==stage)return;
     // 已选地的实画坐标可能略跨州界，点朱记始终回到其所属州。
     const pin=needle.getBoundingClientRect();
     if(current&&Math.hypot(e.clientX-pin.left-pin.width/2,e.clientY-pin.top-pin.height/2)<10){
@@ -264,7 +296,7 @@ export function mountAtlas(container, {towns, selected, onPick, resources}) {
   observer.observe(stage);
   resize();
   select(selected,false);
-  return {select,destroy(){expand(false);abort.abort();observer.disconnect();root.remove()}};
+  return {select,destroy(){gates.hide();expand(false);abort.abort();observer.disconnect();root.remove()}};
 }
 
 

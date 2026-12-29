@@ -137,7 +137,7 @@ body:has(.scrollSkin) #book .settings{pointer-events:none}
   #book[data-step="4"] .title{position:relative}
   #book[data-step="4"] .title .budget{position:absolute;right:3vw}
   #book[data-step="4"] .budget>span{display:block}
-  #book[data-step="4"] .locheading{display:flex;align-self:end;justify-self:start;grid-area:map;margin-left:calc(3vw + 140px);height:44px;font-size:14px;z-index:1;pointer-events:none}
+  #book[data-step="4"] .locheading{display:flex;align-self:end;justify-self:start;grid-area:map;margin-left:calc(3vw + 165px);height:44px;font-size:14px;z-index:1;pointer-events:none}
 }
 
 @media(min-width:761px) and (aspect-ratio < 3/2), (min-width:761px) and (max-width:1039px){
@@ -225,9 +225,9 @@ body:has(.scrollSkin) #book .settings{pointer-events:none}
   #book .finder{gap:16px}
   #book .finder button{font-size:14px}
   #book .towns{display:none}
-  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) header span{display:none}
-  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) .fj-expand{grid-column:1;justify-self:start;margin:0 0 0 3cqw}
-  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) a{grid-column:2}
+  .atlasZone:not(.fj-wide) .fj-atlas:not(.fj-close) .fj-hint{display:none}
+  .atlasZone:not(.fj-wide) .fj-atlas header span{padding-left:2cqw}
+  .atlasZone:not(.fj-wide) .fj-atlas a{white-space:nowrap}
   .atlasZone:not(.fj-wide) .fj-atlas footer>div{padding-inline:0 1cqw}
   .atlasZone:not(.fj-wide) .fj-atlas .fj-return svg{display:none}
   @media(min-height:756px) and (max-aspect-ratio:3/5){
@@ -253,7 +253,7 @@ body:has(.scrollSkin) #book .settings{pointer-events:none}
 #book[data-step="4"] .towns .town{scroll-snap-align:start;font-size:clamp(13px,1.6vw,16px);padding-block:2px}
 @media(max-width:760px),(max-height:830px){#book[data-step="4"] .towns{grid-auto-rows:32px;max-height:64px;row-gap:0}#book[data-step="4"] .towns .town{min-height:32px}}
 @media(min-width:761px) and (max-width:960px){
-  #book[data-step="4"] .locheading{font-size:13px;margin-left:calc(3vw + 123px)}
+  #book[data-step="4"] .locheading{font-size:13px;margin-left:calc(3vw + 153px)}
 }
 #book[data-step="4"] .finder .recommend .ic{display:block}
 #book[data-step="4"] .towns{scrollbar-color:var(--etch) transparent}

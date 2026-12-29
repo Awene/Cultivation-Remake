@@ -1,4 +1,4 @@
 interface:
   display_name: "本格修仙 · 前端创作"
-  short_description: "先确定视觉主次与构图，再依照本卡画稿、字体和交互习惯制作页面"
-  default_prompt: "用 $frontend-design 设计并实现指定页面，沿用所在界面的视觉语言，检查桌面与窄屏实际呈现。"
+  short_description: "按本卡画稿和交互习惯开发页面，统一接入并验证五行图标库"
+  default_prompt: "用 $frontend-design 制作指定面板，沿用项目视觉语言，用 RemakeIcons 展示物品、技能和伙伴图标，并检查桌面与窄屏效果。"

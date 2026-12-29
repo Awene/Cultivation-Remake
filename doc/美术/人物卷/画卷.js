@@ -9,21 +9,27 @@ const last=messages.findLastIndex(m=>!m.is_user && m.variables?.length)
 const pages=messages.map(()=>({page:'人物',local:false,collapsed:false,swipe:0}))
 const url=new URLSearchParams(location.hash.slice(1))
 let mode=url.get('style')==='wide'?'wide':'side'
-let dark=url.has('night')?url.get('night')==='1':matchMedia('(prefers-color-scheme:dark)').matches
+let dark=RemakeTheme.dark;
 const rank=x=>text(x.大境界)+(x.小境界==='凡人'?'':text(x.小境界))
 const when=t=>`${t.年}年${t.月}月${t.日}日 · ${t.时辰}${t.秒>=6000?'末':''}`
 const where=d=>[...new Set([d.节点名,d.具体地点].filter(Boolean))].map(text).join(' · ')
 const row=(a,b)=>`<div class="record"><span>${text(a)}</span><b>${text(b)}</b></div>`
 const note=x=>`<p class="note">${text(x)}</p>`
-function group(title,body,open=false) {
-  return `<details${open?' open':''}><summary>${text(title)}${icons.next}</summary><div class="inner">${body}</div></details>`
+function group(title,body,open=false,art) {
+  const label=art?'<span class="itemLine">'+RemakeIcons.icon(art,{size:34})+text(title)+'</span>':text(title)
+  return `<details${open?' open':''}><summary>${label}${icons.next}</summary><div class="inner">${body}</div></details>`
 }
 function goods(x) {
-  const rank=[x.大境界,x.品质&&x.品质+'品'].filter(Boolean).join(' · ')
-  const extra=x.研读 || (x.完整度!=null ? '完整度 '+x.完整度+'%' : '')
-  const status=x.运转?'运转中':x.数量?'× '+x.数量:extra||'已学'
+  const rank=[x.大境界,x.品质&&x.品质+'品',x.图标?.element!=='无'&&x.图标?.element].filter(Boolean).join(' · ')
+  const extra=x.研读 || (x.完整度!=null ? '完整度\u00a0'+x.完整度+'%' : '')
+  const status=x.运转?'运转中':x.数量?'×\u00a0'+x.数量:extra||'已学'
   return group([x.槽位||x.类型,x.名称,status].filter(Boolean).join('　'),
-    note(rank+(x.研读?'　'+x.研读:''))+note(x.描述))
+    note(rank+(x.研读?'　'+x.研读:''))+note(x.描述),false,x.图标)
+}
+function companion(b){
+  const skills=b.技能.map(x=>'<span class="itemLine">'+RemakeIcons.icon(x.图标,{size:26})+text(x.名称)+'</span>').join('')
+  const line='<div class="record"><span>技能</span><div class="skillSet">'+(skills||'暂无')+'</div></div>'
+  return group(b.名称+' · '+b.种族+(b.数量>1?' × '+b.数量:''),row('境界与品质',b.境界+' · '+b.品质+'品')+line,true,b.图标)
 }
 function content(page,p) {
   const r=p.修炼进度
@@ -47,8 +53,8 @@ function content(page,p) {
       return row('灵石',fmt(p.灵石)+' 枚')+group('随身物品 · '+p.物品.length,p.物品.map(goods).join('')||note('行囊空空'),true)+
         group('装备 · '+p.装备.length,p.装备.map(goods).join('')||note('暂无装备'),true)
     case '随行':
-      return row('指定出战',p.出战配置?.名称||'未指定')+p.灵兽.map(b=>group(b.名称+' · '+b.种族,
-        row('境界与品质',b.境界+' · '+b.品质+'品')+row('技能',b.技能.join('、')),true)).join('')+note('未携带傀儡')
+      return row('指定出战',p.出战配置?.名称||'未指定')+
+        ([...p.灵兽,...p.傀儡].map(companion).join('')||note('暂无随行灵兽或傀儡'))
     case '人物志':
       return `<h4>在场人物</h4>`+p.在场.map(([a,b])=>row(a,b)).join('')
     case '行迹':
@@ -149,6 +155,7 @@ function design(){
   if(location.hash.slice(1)!==state)location.replace('#'+state)
 }
 document.querySelectorAll('header [data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;design()})
-$('#theme').onclick=()=>{dark=!dark;design()}
+$('#theme').onclick=RemakeTheme.toggle
+RemakeTheme.onChange(value=>{dark=value;design()})
 createChat()
 design()

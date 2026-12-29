@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>42 传授灵兽 · 本格修仙试阅</title>
+<link rel="stylesheet" href="../楼首时地/时地.css">
+<link rel="stylesheet" href="../伙伴进化/进化.css">
+<link rel="stylesheet" href="传授.css">
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="../共用/技能对照.js"></script>
+<script defer src="样例.js"></script>
+<script defer src="试阅.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至试阅</a>
+<header class="mast">
+  <h1>本格修仙<span>试阅</span><small>42 · 传授灵兽</small></h1>
+  <div class="prefs"><button type="button" id="theme" aria-label="夜读">夜读</button><button type="button" id="motion">关闭动效</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <nav aria-label="传授结果">
+    <button type="button" data-example="fox">亲授功法</button>
+    <button type="button" data-example="book">依典传授</button>
+    <button type="button" data-example="stop">传授中断</button>
+    <button type="button" data-example="end">灵兽寿尽</button>
+  </nav>
+  <article id="prose" aria-label="传授灵兽试阅">
+    <p class="story" id="first"></p>
+    <section id="lesson" aria-label="传授灵兽">
+      <div id="success" hidden>
+        <header class="lesson-head">
+          <span class="companion-art" aria-hidden="true"></span>
+          <h2><span class="seal">授技</span><span id="beast"></span></h2>
+          <span id="slot"></span>
+          <span class="filigree" aria-hidden="true"></span>
+          <span class="elapsed">
+            <svg width="24" height="26" viewBox="0 0 28 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M4 3h20M4 27h20M7 3c0 7 1 8 6 12-5 4-6 5-6 12M21 3c0 7-1 8-6 12 5 4 6 5 6 12"/>
+              <path d="M10 8h8l-4 5Zm-1 16 5-4 5 4Zm5-8v2" fill="currentColor" stroke-width="1"/>
+            </svg>
+            用时 <strong id="duration"></strong>
+          </span>
+        </header>
+        <div id="moves"></div>
+      </div>
+      <div id="brief" hidden></div>
+    </section>
+    <p class="story" id="last"></p>
+  </article>
+  <section class="controls42" aria-labelledby="try-title">
+    <div class="test-heading"><h3 id="try-title">授技试调</h3><button type="button" id="replay">重播动效</button></div>
+    <div class="test-options">
+      <label id="old-label"><input id="summary" type="checkbox">仅用原始回执</label>
+      <p id="hint" role="status"></p>
+    </div>
+    <details id="source">
+      <summary>当楼回执</summary>
+      <div class="source-body"><div id="time"></div><ul id="lines"></ul></div>
+    </details>
+  </section>
+</main>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <symbol id="sweep" viewBox="0 0 104 42" fill="none" stroke="currentColor" stroke-linecap="round">
+   <path d="M2 22C32 22 41 15 60 22S88 24 100 19M28 27Q45 16 60 18L99 20" stroke-width="1.1"/>
+   <path d="M76 12L102 20 73 31 88 20Z" stroke="none" fill="currentColor"/>
+   <path d="M20 17l3 4-3 4-3-4Z" fill="currentColor"/>
+ </symbol>
+ <symbol id="broken" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6">
+  <path d="M20 12C15 8 10 8 4 8v22q10-1 16 3 6-4 16-3V8q-7 0-12 2M20 12v21M8 14l8 2M8 19l8 2M8 24l8 2"/>
+  <path d="M27 5h5v17l-2.5-2-2.5 2Z" fill="currentColor"/>
+ </symbol>
+ <symbol id="fallen" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+  <path d="M5 34C17 25 23 19 32 8M9 30Q8 19 15 14l-1 6 5-10C23 7 31 5 36 5q0 11-5 16l-7 1 5 2q-7 6-20 6Z"/>
+  <path d="M25 33h12M30 37h4"/>
+ </symbol>
+</defs>
+</svg>
+</body>
+</html>

@@ -247,6 +247,9 @@
 }
 
 .remake-items{margin:1em 0;padding:1em;border:1px solid #94805d77;border-radius:10px;background:#8475520c}
+.remake-items img.rm-item-art{display:inline-block;width:34px;height:34px;object-fit:contain;vertical-align:middle;flex:none;margin:0;border:0;border-radius:0}
+.remake-items summary img.rm-item-art{margin-inline-end:.5em}
+.cr-loot-row label>span{min-width:0}
 .remake-items article{border-top:1px solid #94805d55;margin:.6em 0;padding-top:.6em;overflow-wrap:anywhere}
 .remake-items details,.remake-items footer{margin:.3em 0}
 .remake-items summary{font-weight:600;cursor:pointer}
@@ -283,11 +286,9 @@
   color:var(--cc-ink);background:var(--cc-paper);text-shadow:none;
   font:17px/1.65 var(--cc-kai);white-space:normal;overflow-wrap:anywhere;
 }
-@media(prefers-color-scheme:dark){
-  .mes_text details[data-cr-check] {
+:where([data-remake-theme=dark]) .mes_text details[data-cr-check] {
     --cc-paper:#202a3d;--cc-ink:#f0ede8;--cc-soft:#becadf;
     --cc-mark:#ffaaa0;--cc-gold:#d8ba88;--cc-jade:#93dcca;
-  }
 }
 .mes_text [data-cr-check="miss"]{--cc-mark:var(--cc-soft)}
 .mes_text [data-cr-check] summary {
@@ -323,3 +324,56 @@
   .mes_text [data-cr="counts"] b,.mes_text [data-cr="counts"] [data-cr="earn"]{font-size:16px}
   .mes_text [data-cr="counts"] [data-cr="earn"]{padding-left:.5em}
 }
+/* 历史楼只留一个键盘可达的入口。 */
+#chat .mes_text button.remake-floor-status {
+  display:block;width:100%;min-height:40px;margin-top:12px;padding:5px 12px;
+  color:inherit;font:inherit;text-align:center;letter-spacing:.12em;cursor:pointer;
+  background:transparent;border:1px solid color-mix(in srgb,currentColor 28%,transparent);
+  border-radius:5px;touch-action:manipulation;overflow-wrap:anywhere;
+}
+#chat .mes_text button.remake-floor-status:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+#chat .mes_text button.remake-floor-status:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+
+/* 仅 Remake 控件和正文面板读取日夜偏好。新挂载的历史楼自动继承，不给每楼挂监听。 */
+:root[data-remake-theme=light] {
+  --remake-scheme:light;--remake-paper:#f9fafc;--remake-ink:#242d40;--remake-soft:#526079;
+  --remake-gold:#79572c;--remake-edge:#b6a07b80;--remake-wash:#eaeef4;
+  --remake-jade:#216a60;--remake-red:#9c3530;--remake-violet:#635387;
+}
+:root[data-remake-theme=dark] {
+  --remake-scheme:dark;--remake-paper:#1d2535;--remake-ink:#f0ede8;--remake-soft:#bdc9dd;
+  --remake-gold:#dbc093;--remake-edge:#d2b77f61;--remake-wash:#293449;
+  --remake-jade:#93dcca;--remake-red:#ffad9c;--remake-violet:#d6ccef;
+}
+[data-remake-theme=dark] #remake-opening{background:var(--remake-paper)}
+[data-remake-theme=dark] #remake-opening>button{background:#202b3ef0;color:var(--remake-gold);border-color:var(--remake-edge)}
+[data-remake-theme=dark] #remake-opening>button:hover{background:#344052;color:var(--remake-ink)}
+.remake-d-title{font-weight:700;color:var(--remake-gold);margin-bottom:6px}
+#remake_d_theme{display:inline-grid;place-items:center;padding:4px;min-width:32px;min-height:30px}
+#remake_d_theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#remake_d_theme:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+[data-remake-theme] :is(.remake-d-bar,.remake-d-settings,.remake-time-panel,.remake-battle-panel,.remake-reincarnation,.remake-items,button.remake-floor-status){
+  color-scheme:var(--remake-scheme);text-shadow:none;color:var(--remake-ink);background-color:var(--remake-paper);
+}
+[data-remake-theme] :is(.remake-d-bar,.remake-d-settings,.remake-items,.remake-battle-panel){border-color:var(--remake-edge)}
+[data-remake-theme] :is(.remake-d-settings,.remake-d-bar) :is(select,.remake-d-diag pre){
+  color:var(--remake-ink);background:var(--remake-wash);border-color:var(--remake-edge)
+}
+[data-remake-theme] :is(.remake-d-status,.remake-d-diag,.remake-roster small,.remake-time-panel small,.remake-battle-panel pre){color:var(--remake-soft)}
+[data-remake-theme] :is(.remake-roster summary,.remake-battle-panel summary,.remake-time-panel>strong){color:var(--remake-gold)}
+[data-remake-theme] .remake-character{--ink:var(--remake-soft)}
+[data-remake-theme] .remake-character[data-grade="重要人物"]{--ink:var(--remake-jade)}
+[data-remake-theme] .remake-character[data-grade="核心人物"]{--ink:var(--remake-gold)}
+[data-remake-theme] .remake-character details,[data-remake-theme] .remake-cutaways section{border-color:var(--remake-edge)}
+[data-remake-theme] .remake-rumor summary{color:var(--remake-jade)}
+[data-remake-theme] .remake-cutaways summary{color:var(--remake-violet)}
+[data-remake-theme] #chat .mes_text button.remake-floor-status{color:var(--remake-soft);background:var(--remake-paper);border-color:var(--remake-edge)}
+[data-remake-theme] #chat .mes_text button.remake-floor-status:hover{background:var(--remake-wash)}
+[data-remake-theme=light] .remake-d-btn{background:#efe7d8;color:#67451f;border-color:#a283534d}
+[data-remake-theme=light] .remake-d-btn:hover:not(:disabled){background:#e7d6b8}
+[data-remake-theme=light] .remake-d-btn.danger,[data-remake-theme=light] .remake-d-badge.err{color:var(--remake-red);background:#f9e5e1}
+[data-remake-theme=light] .remake-d-badge.warn{color:#81560f;background:#fcf0cc}
+[data-remake-theme=light] .remake-d-badge.ok{color:var(--remake-jade);background:#ddefea}
+[data-remake-theme=light] .remake-reincarnation{background:linear-gradient(165deg,#e4eceb,#f8f5ea 65%,#f0eadd)}
+[data-remake-theme=light] .remake-cycle-title{color:var(--remake-gold)}
+[data-remake-theme=light] :is(.remake-cycle-ending,.remake-cycle-place,.remake-cycle-note){color:var(--remake-soft)}

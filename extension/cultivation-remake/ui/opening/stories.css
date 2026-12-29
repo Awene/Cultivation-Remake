@@ -192,3 +192,10 @@
   #dialog:has(.storyIndex) .modalHead h3{font-size:22px}
   #dialog .glassBody:has(.storyIndex){padding-block:0 10px}
 }
+/* 单篇剧情只展示画稿、开篇条件与返回选址入口。 */
+#dialog:has(.storySingle){width:min(458px,94vw)}
+#dialog .storySingle{display:grid;gap:10px}
+#dialog .storySingle .storyEntry{content-visibility:visible;opacity:1;padding-inline:3px}
+#dialog .storySingle .storyEntry:disabled small{color:var(--ruby);font-size:15px}
+#dialog .storyHome{justify-self:end;color:var(--ruby);font:17px var(--kai);gap:6px;min-height:42px}
+#dialog .storyHome .ic{width:19px;height:19px}

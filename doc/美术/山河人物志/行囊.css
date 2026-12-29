@@ -1,0 +1,222 @@
+/* 上沿共用一行分类和灵石。物品按页陈列，说明再长也只滚动右页。 */
+.packPage{
+  display:grid;position:relative;flex:1;min-height:0;grid-template-columns:54% minmax(0,1fr);
+  grid-template-rows:45px 45px minmax(0,1fr);margin:2px var(--sides) 6px;column-gap:5%;
+  --diameter:clamp(40px,min(5.5cqi,calc((var(--leaf-size) - 206px)/3)),51px)
+}
+.packPage:before{content:"";grid-area:1/1/2/3;align-self:end;border-bottom:1px solid var(--thin);pointer-events:none}
+.packPage>.choices{grid-area:1/1/2/3;margin-right:clamp(148px,20%,190px);align-self:stretch;gap:0}
+.packPage>.choices button{height:100%;flex:1;font-size:17px;padding:0;white-space:nowrap;letter-spacing:.04em;text-align:center}
+.packPage>.choices button[aria-pressed=true]{box-shadow:none;position:relative}
+.packPage>.choices button[aria-pressed=true]:after{
+  content:"";position:absolute;height:2px;inset:auto 1px 0;background:linear-gradient(90deg,transparent,currentColor 30% 70%,transparent)
+}
+.packFunds{grid-area:1/2;display:flex;gap:7px;align-items:center;justify-self:end;font:16px var(--kai);color:var(--gold);--diameter:25px}
+.packFunds b,.packPager span,.packCount b,.materialEssence span,.packEffect b{font:17px var(--number);font-variant-numeric:tabular-nums lining-nums}
+.packFunds .shortFunds{display:none}
+.packFunds button.shortFunds{position:relative;color:inherit;font:inherit;min-height:31px}
+.packFunds button.shortFunds span{
+  position:absolute;top:100%;right:0;background:var(--paper);border:1px solid var(--thin);padding:5px 10px;
+  white-space:nowrap;font:15px var(--number);z-index:3;border-radius:4px;box-shadow:0 3px 10px var(--shadow);display:none
+}
+.packFunds button.shortFunds:is(:hover,:focus) span{display:block}
+@container(min-width:751px){
+  .packPage>.choices:has(+.packFunds button){margin-right:207px}
+}
+.packFunds .rm-item-art{box-shadow:0 1px 3px var(--shadow)}
+.packTools{grid-area:2/1;display:flex;align-items:center;gap:12px;font-size:15px;padding-block:4px 0}
+.packTools label{
+  flex:1;max-width:178px;display:flex;align-items:center;gap:6px;color:var(--soft);
+  border-bottom:1px solid var(--thin);padding:0 4px;height:31px
+}
+.packTools label:focus-within{border-color:var(--blue);box-shadow:0 1px var(--blue)}
+.packTools label .ic{width:17px;height:17px}
+.packTools input{width:100%;height:100%;font-size:16px;color:var(--ink)}
+.packTools input::placeholder{color:var(--soft);opacity:.92}
+.packTools input:focus-visible{outline:0}
+.packTools select{
+  font:15px var(--kai);border:0;min-height:31px;cursor:pointer;color:var(--soft);background:var(--paper)
+}
+.packTools select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.packTools small{margin-left:auto;font:15px var(--kai);white-space:nowrap}
+.packPager{display:flex;align-items:center;justify-content:flex-end;gap:1px}
+.packPager span{font-size:15px;color:var(--gold);white-space:nowrap}
+.packPager .small{width:29px;min-height:32px;color:var(--gold)}
+.packPager .small .ic{width:16px;height:16px}
+.packResults{display:contents}
+.packTiles{
+  grid-area:3/1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(0,1fr));gap:3px 1px;padding:4px 0 1px
+}
+.packVacant{
+  place-self:center;position:relative;width:var(--diameter);height:var(--diameter);margin-bottom:23px;
+  border:1px solid var(--rule);border-radius:9%;opacity:.55;background:linear-gradient(145deg,var(--wash),transparent)
+}
+.packVacant:before{content:"";position:absolute;inset:43%;border:1px solid var(--thin);transform:rotate(45deg)}
+.packCell{
+  isolation:isolate;position:relative;flex-direction:column;gap:6px;
+  width:100%;min-height:0;font:15px/1.22 var(--kai);padding:3px 0
+}
+.packCell b{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-wrap:nowrap}
+.packCell b.six{font-size:clamp(12px,1.55cqi,14px)}
+.itemTile{position:relative;display:block;flex:none;border-radius:10%;box-shadow:0 2px 5px var(--shadow)}
+.packCell .rm-item-art{outline:1px solid var(--thin);outline-offset:1px}
+.packCell[aria-pressed=true]{color:var(--red)}
+.packCell[aria-pressed=true]:before{
+  content:"";position:absolute;z-index:-1;inset:0 0 -1px;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--red) 10%,transparent),transparent 74%),linear-gradient(transparent 55%,var(--tint));
+  border-image:linear-gradient(90deg,transparent,var(--red),transparent) 1;border-bottom:1px solid
+}
+.packCell:is([aria-pressed=true],:hover) .rm-item-art{outline-color:var(--red);outline-offset:2px}
+.itemTile small,.packWear{
+  position:absolute;bottom:-2px;right:-5px;min-width:17px;padding:1px 3px;border:1px solid #e2c998;
+  background:#233249;color:#fff8df;border-radius:4px;font:600 12px/1.05 var(--number);font-variant-numeric:lining-nums;
+  white-space:nowrap;box-shadow:0 1px 2px #10254130
+}
+.packWear{background:#902d26}
+.packDetail{grid-area:2/2/4/3;position:relative;display:flex;flex-direction:column;padding:9px 0 3px;min-height:0;user-select:text}
+.packDetail:before{content:"";position:absolute;left:-6%;width:1px;inset-block:2%;background:linear-gradient(transparent,var(--thin) 21% 82%,transparent)}
+.packScroll{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:10px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thin) transparent;padding:3px 2px 9px}
+.packScroll>*{flex:none;overflow-wrap:anywhere}
+.packHeading{
+  position:relative;display:flex;align-items:center;gap:13px;--diameter:58px;min-height:82px;isolation:isolate;
+  text-shadow:0 0 5px var(--paper),0 1px 5px var(--paper)
+}
+.packHeading:before{
+  inset:0 0 0 auto;max-width:53%;background-position:var(--art-x,0%) var(--art-y,0%);
+  mask-image:linear-gradient(90deg,transparent 10%,#000 72% 92%,transparent),linear-gradient(transparent,#000 16% 82%,transparent)
+}
+.packHeading:has(.longName):before{opacity:.55;mask-image:linear-gradient(90deg,transparent 30%,#000 86%,transparent),linear-gradient(transparent,#000 16% 82%,transparent)}
+.packDetail.bookReading .packScroll{gap:8px}
+.packHeading .gearMeta{text-shadow:0 0 4px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper)}
+.packScroll:has(.gearIntegrity){gap:7px}
+.packScroll:has(.gearIntegrity) .packHeading{min-height:65px;--diameter:49px}
+.packScroll .gearEssence h4{display:none}
+.packScroll .gearEssence>div{margin:0}
+.packScroll .gearEssence b{font-size:15px}
+.packScroll .gearEssence>div>span{display:flex;flex-direction:column;align-items:center;gap:1px}
+.packScroll .gearTraits p{font-size:16px;line-height:1.42}
+.packHeading .rm-item-art{margin-left:3px;outline:1px solid var(--thin);outline-offset:2px;box-shadow:0 3px 8px var(--shadow)}
+.packHeading h3{font:29px/1.2 var(--flow);letter-spacing:.025em}
+.packHeading h3.longName{font-size:25px}
+.packHeading .gearMeta{font-size:16px;gap:8px;flex-wrap:wrap}
+.packCount{color:var(--soft);font-size:15px}
+.packCount b,.packEffect b{color:var(--gold)}
+.packEffect,.packRead{display:flex;align-items:flex-start;gap:7px;color:var(--jade);font:17px/1.55 var(--kai)}
+.packEffect .ic,.packRead .ic{width:19px;height:19px;margin-top:3px}
+.packEffect span{text-wrap:pretty}
+.packLore{color:var(--soft);font:17px/1.65 var(--fang);text-wrap:pretty;white-space:pre-wrap}
+.packRead span{margin-left:auto;font-size:15px;color:var(--soft)}
+.materialEssence{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--gold);font-size:16px}
+.materialEssence span{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-size:15px}
+.materialEssence .element{width:20px;height:20px;font-size:14px}
+.packActions{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid var(--thin)}
+.packActions small{font:15px/1.4 var(--kai)}
+.packActions .packApply{min-width:90px;font-size:17px;min-height:37px;background:linear-gradient(115deg,#9d2d24,#be3e30);color:#fffaf0;border-radius:4px;box-shadow:inset 0 0 0 1px #9d2d24,inset 0 0 0 3px #fbe6b074;padding-inline:12px}
+.packActions .packApply:only-child{margin-left:auto}
+.packActions .packApply:has(+.packApply){border:1px solid var(--thin);color:var(--gold);box-shadow:none;background:var(--tint)}
+.packActions .packApply:hover{filter:brightness(1.1);color:white}
+.packActions .packApply:has(+.packApply):hover{color:var(--red)}
+.packActions .packApply:focus-visible{outline-offset:2px}
+.packActions .toRecipe,.packEmpty button{font-size:17px;color:var(--gold)}
+.toRecipe .ic:last-child{width:15px}
+.packWarning,.packActions .packWarning{color:var(--red)}
+.packEmpty{grid-area:3/1/4/3;display:grid;place-content:center;justify-items:center;gap:8px;font:18px var(--kai);color:var(--soft)}
+.packEmpty .ic{width:36px;height:36px;color:var(--gold)}
+.packEmpty button{border-bottom:1px solid var(--thin)}
+@media(prefers-reduced-motion:no-preference){
+  .packCell .itemTile{transition:transform .16s}
+  .packCell:hover .itemTile{transform:translateY(-2px)}
+}
+@container(max-width:800px){
+  .packTools{gap:6px}
+  .packPager .small{width:24px}
+  .packPage>.choices button{font-size:16px}
+  .packHeading h3{font-size:24px}
+  .packHeading{--diameter:48px;gap:10px;min-height:65px}
+  .packScroll{gap:9px}
+  .packCell{font-size:14px}
+  .packEffect,.packLore{font-size:16px}
+  .packActions .packApply{font-size:15px;min-width:68px;padding-inline:7px}
+  .packActions small{font-size:14px}
+  .packPage .gearEssence b{font-size:clamp(12px,1.82cqi,14px);letter-spacing:-.03em}
+}
+@container(max-width:750px){
+  .packTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .packPage{grid-template-columns:53% minmax(0,1fr);--diameter:42px}
+  .packCell{font-size:14px}
+  .packPage>.choices{margin-right:132px}
+  .packFunds,.packFunds b{font-size:14px}
+  .packTools .packTotal{font-size:13px}
+  .packFunds b:not(.shortFunds){display:none}
+  .packFunds .shortFunds{display:inline;font:14px var(--number)}
+  .packHeading h3.longName{font-size:21px}
+  .packActions .packApply{font-size:14px;padding-inline:6px}
+}
+@container(max-width:620px){
+  .packPage{
+    grid-template-columns:1fr;grid-template-rows:37px 35px 33% minmax(0,1fr);gap:0;
+    margin:0 var(--sides) 4px;--diameter:38px
+  }
+  .packPage:before,.packPage>.choices{grid-area:1/1/2/2}
+  .packPage>.choices{margin-right:0}
+  .packPage>.choices button{font-size:15px;min-height:34px}
+  .packFunds{grid-area:2/1;align-self:center;--diameter:19px;gap:5px}
+  .packFunds span,.packTools .packTotal{display:none}
+  .packFunds b,.packFunds .shortFunds{font-size:13px}
+  .packTools{grid-area:2/1;margin-right:73px;padding:0;gap:5px}
+  .packTools label{height:28px}
+  .packTools select,.packTools input{font-size:14px}
+  .packTools .packPager span{font-size:13px}
+  .packTiles{grid-area:3/1;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));padding:3px 0 4px;gap:0}
+  .packCell{font-size:13px;gap:4px}
+  .itemTile small,.packWear{font-size:11px;padding:1px 2px;right:-4px;min-width:15px}
+  .packDetail{grid-area:4/1;padding:0;border-top:1px solid var(--thin)}
+  .packDetail:before{display:none}
+  .packScroll,.packDetail.bookReading .packScroll{padding:6px 2px;gap:5px}
+  .packVacant{margin-bottom:18px}
+  .packCell b.six{font-size:clamp(12px,2.9cqi,13px)}
+  .packHeading{min-height:48px;--diameter:38px;gap:10px}
+  .packHeading h3,.packHeading h3.longName{font-size:22px;line-height:1.1}
+  .packHeading .gearMeta,.packHeading .gearMeta em{font-size:13px;margin-top:1px;gap:5px}
+  .packHeading:before{max-width:35%}
+  .packPage .studyRule{min-height:19px;font-size:15px;gap:6px}
+  .packCount,.packCount b,.packScroll small,.packRead span,.packActions small{font-size:13px}
+  .packLore,.packEffect,.packRead,.packEffect b{font-size:15px;line-height:1.38}
+  .packRead .ic,.packEffect .ic{width:16px;height:16px;margin-top:2px}
+  .packActions{padding-top:4px}
+  .packActions .packApply,.packActions .toRecipe{min-height:32px;font-size:15px}
+  .packActions .packApply{padding-inline:10px}
+  .materialEssence{font-size:14px;gap:5px}
+  .packScroll .gearTraits p{font-size:14px;line-height:1.35}
+  .packScroll:has(.gearIntegrity) .packHeading{min-height:46px;--diameter:38px}
+  .packScroll:has(.gearIntegrity){gap:5px}
+  .packScroll .gearEssence b{font-size:13px}
+  .packScroll .gearIntegrity{font-size:14px;min-height:18px}
+  .packEmpty{grid-area:3/1/5/2}
+}
+@container(max-width:420px){
+  .packPage{--diameter:35px}
+  .packPage>.choices button{font-size:14px}
+  .packCell{font-size:12px}
+  .packHeading h3.longName{font-size:19px}
+  .packActions .packApply{font-size:14px}
+  .packScroll .gearEssence b{font-size:12px}
+  .packActions small{font-size:13px}
+}
+@container(max-width:355px){
+  .packTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .packPage>.choices button{font-size:13px;letter-spacing:0}
+  .packTools{margin-right:61px;gap:3px}
+  .packTools label{gap:2px;padding-inline:0}
+  .packTools label .ic{display:none}
+  .packTools input,.packTools select{font-size:13px}
+  .packPager .small{width:21px}
+  .packFunds{gap:3px}
+  .packFunds b,.packFunds .shortFunds{font-size:12px}
+  .packActions .packApply{padding-inline:6px}
+  .packHeading:before{max-width:30%}
+  .packHeading h3{font-size:20px}
+  .packEffect,.packLore{font-size:14px}
+  .packScroll .gearEssence b{letter-spacing:-.06em}
+}

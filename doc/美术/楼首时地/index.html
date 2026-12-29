@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f8">
+  <title>楼首时地 · 本格修仙</title>
+  <link rel="stylesheet" href="时地.css">
+  <script defer src="../../../map/地志/介绍.js"></script>
+  <script defer src="天候.js"></script>
+  <script defer src="横卷.js"></script>
+  <script defer src="试阅.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳至楼首</a>
+  <header class="mast">
+    <h1>本格修仙<span>试阅</span></h1>
+    <div class="prefs">
+      <button id="theme" type="button" aria-pressed="false">夜读</button>
+      <button id="pause" type="button" aria-pressed="false">暂停动效</button>
+    </div>
+  </header>
+  <main id="reading" tabindex="-1">
+    <nav id="situations" aria-label="试读情境"></nav>
+    <article aria-label="正文试阅">
+      <div id="banner"></div>
+      <p id="story"></p>
+    </article>
+    <section class="controls" aria-labelledby="lab">
+      <h2 id="lab">时景试调</h2>
+      <div class="tools">
+        <label>地点<select name="node" id="node"></select></label>
+        <label>月份<select name="month" id="month"></select></label>
+        <label>天气短语<input id="phrase" name="phrase" type="text" maxlength="32" autocomplete="off" placeholder="留空或试填小雪转晴…"></label>
+      </div>
+      <div class="choices"><span>时辰</span><div id="hours" role="group" aria-label="时辰"></div></div>
+      <div class="choices"><span>天候</span><div id="phrases" role="group" aria-label="试填天气关键词，点亮已识别的天候"></div></div>
+      <p id="explain" role="status"></p>
+    </section>
+    <noscript>开启 JavaScript 后即可查看时地横卷。</noscript>
+  </main>
+</body>
+</html>

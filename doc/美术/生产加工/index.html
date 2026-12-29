@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>生产加工 · 本格修仙试阅</title>
+<link rel="stylesheet" href="../楼首时地/时地.css">
+<link rel="stylesheet" href="../共用/生产加工.css">
+<link rel="stylesheet" href="../共用/百工回放.css">
+<link rel="stylesheet" href="试阅.css">
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="../共用/生产加工.js"></script>
+<script defer src="../共用/百工流光.js"></script>
+<script defer src="../共用/百工回放.js"></script>
+<script defer src="样例.js"></script>
+<script defer src="炉次.js"></script>
+<script defer src="试阅.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至试阅</a>
+<header class="mast">
+  <h1>本格修仙<span>试阅</span><small>生产加工</small></h1>
+  <div class="prefs"><button type="button" id="theme">夜读</button><button type="button" id="motion">关闭动效</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <nav aria-label="行动分组">
+    <button data-group="steel" type="button">素材加工</button>
+    <button data-group="pill" type="button">自由炼制</button>
+    <button data-group="many" type="button">按方炼制</button>
+    <button data-group="forge" type="button">装备改铸</button>
+  </nav>
+  <div id="controls">
+    <label><input type="checkbox" id="raw">仅用回执</label>
+    <div class="modes" role="group" aria-label="试阅方式">
+      <button id="compare" type="button">四例对照</button>
+      <button id="single" type="button">放入正文</button>
+    </div>
+    <button id="replay" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 .6 8M4 2v7h7"/></svg>重播炼制</button>
+  </div>
+  <div id="choices" role="group" aria-label="正文案例" hidden></div>
+  <section id="examples" aria-label="生产加工案例"></section>
+  <section class="sources" aria-label="试阅取数">
+    <p id="hint" role="status"></p>
+    <details id="receipts">
+      <summary>核对结算回执</summary>
+      <div id="lines"></div>
+    </details>
+  </section>
+</main>
+</body>
+</html>

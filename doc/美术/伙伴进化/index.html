@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>44 伙伴进化 · 本格修仙</title>
+<link rel="stylesheet" href="../楼首时地/时地.css">
+<link rel="stylesheet" href="进化.css">
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="../共用/技能对照.js"></script>
+<script defer src="样例.js"></script>
+<script defer src="试阅.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至试阅</a>
+<header class="mast"><h1>本格修仙<span>试阅</span><small>44 · 伙伴进化</small></h1>
+<div class="prefs"><button id="theme">夜读</button><button id="motion">关闭动效</button></div></header>
+<main id="main" tabindex="-1">
+<nav aria-label="进化情境">
+  <button type="button" data-id="0">灵兽进化</button>
+  <button type="button" data-id="1">傀儡进化</button>
+  <button type="button" data-id="2">跨品进化</button>
+</nav>
+<article aria-label="正文试阅">
+ <p class="story" id="first"></p>
+ <section id="evolution" aria-label="伙伴进化">
+ <div id="card">
+  <span class="companion-art" aria-hidden="true"></span>
+  <div class="who"><h2><span id="kind"></span><span id="name"></span><small id="sample-mark" hidden></small></h2><p id="owner"></p></div>
+  <div class="compare">
+   <span class="value old"></span>
+   <div class="arrow"><span>进化</span><svg aria-hidden="true" viewBox="0 0 104 42"><use href="#sweep"/></svg><i class="ray"></i></div>
+   <span class="value new"></span>
+  </div>
+ </div>
+ <div id="changes">
+   <div id="limits" aria-label="上限变化"></div>
+   <div class="subheading"><h3>技能变化</h3></div>
+   <div id="moves"></div>
+   <div class="subheading charts-title">
+     <h3 id="graph-title">五维与先天装备</h3>
+     <div class="legend"><span>进化前</span><span>进化后</span></div>
+   </div>
+   <div class="scale-tools">
+     <div role="group" aria-label="雷达图刻度">
+       <button type="button" data-scale="gain">看增量</button>
+       <button type="button" data-scale="raw">看原值</button>
+     </div>
+     <span id="scale-note" role="status"></span>
+   </div>
+   <div id="graphs"></div>
+ </div>
+ </section>
+ <p class="story" id="last"></p>
+</article>
+<section id="value-lab" aria-labelledby="lab-title">
+  <div class="lab-head">
+    <h3 id="lab-title">数值试调</h3>
+    <button type="button" id="edit-values" aria-expanded="false" aria-controls="editor">手填数值</button>
+  </div>
+  <div role="group" aria-label="数值样例" id="patterns">
+    <button type="button" data-test="original">实测数据</button>
+    <button type="button" data-test="slight">高值微涨</button>
+    <button type="button" data-test="focus">单项突出</button>
+    <button type="button" data-test="rise">全面跃升</button>
+    <button type="button" data-test="mixed">有升有降</button>
+    <button type="button" data-test="flat">全部持平</button>
+    <button type="button" data-test="start">从零起步</button>
+  </div>
+  <div id="editor" hidden>
+    <div class="edit-head">
+      <label>试调项目<select id="edit-group"></select></label>
+      <span id="edit-tip" role="status">输入非负整数，面板实时更新。</span>
+    </div>
+    <div id="entry"></div>
+  </div>
+  <p id="lab-note" role="status"></p>
+</section>
+<div class="trial">
+  <label for="summary"><input type="checkbox" id="summary">模拟旧档仅有摘要</label>
+  <button type="button" id="replay">重播动效</button>
+</div>
+<p id="hint" role="status"></p>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <symbol id="sweep" viewBox="0 0 104 42" fill="none" stroke="currentColor" stroke-linecap="round">
+   <path d="M2 22C32 22 41 15 60 22S88 24 100 19M28 27Q45 16 60 18L99 20" stroke-width="1.1"/>
+   <path d="M76 12L102 20 73 31 88 20Z" stroke="none" fill="currentColor"/>
+   <path d="M20 17l3 4-3 4-3-4Z" fill="currentColor"/>
+ </symbol>
+</defs></svg>
+<!-- 原画图标按招式绘制。旧、新两张卡共用同一个招式图，外框随品质变化。 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="pointer" viewBox="0 0 60 18" fill="currentColor">
+    <path d="M0 9L42 7 35 2 60 9 35 16 42 11Z"/>
+    <path d="M7 9L13 5 19 9 13 13Z"/>
+  </symbol>
+  <symbol id="health" viewBox="0 0 32 32">
+    <path d="M16 1C14 10 5 14 5 20a11 11 0 0 0 22 0C27 14 18 10 16 1Z" fill="currentColor"/>
+    <path d="M10 19q-2 6 6 8M16 7l1 6 4 3-5 1-3-3 2-2" fill="none" stroke="#ffe1be" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="spirit" viewBox="0 0 32 32" fill="currentColor">
+    <path d="M16 2C2 14 24 19 15 29Q23 25 23 18C24 12 16 10 16 2ZM7 10Q2 22 14 28C9 20 18 22 7 10ZM3 16Q0 26 14 30Q6 25 3 16ZM25 10Q33 24 17 29Q27 22 25 10Z"/>
+  </symbol>
+  <symbol id="life" viewBox="0 0 32 32" fill="currentColor">
+    <path d="M3 24C8 5 17 10 29 3C29 16 22 28 10 25Q15 16 23 10Q12 14 7 26L5 30 2 29Z"/>
+    <path d="M19 19Q21 24 27 24Q20 26 19 31Q18 26 12 24Q18 24 19 19Z"/>
+  </symbol>
+  <symbol id="structure" viewBox="0 0 32 32" fill="currentColor">
+    <path d="M16 1L29 6 27 21 16 31 5 21 3 6Z"/>
+    <path d="M16 5L24 9 23 19 16 25Z" fill="#ffe9ae"/>
+  </symbol>
+</defs></svg>
+</body>
+</html>

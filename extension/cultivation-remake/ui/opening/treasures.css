@@ -1,26 +1,9 @@
-/* 小印和放大的物鉴共用笔画。内圈为品质，嵌金不断开主纹。 */
-.sealRim,.sealStroke{display:block;flex:none;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
-.sealRim{position:absolute;inset:-4%;width:108%;height:108%;stroke-width:1.6;color:var(--tone,var(--etch))}
-.sealStroke{stroke-width:2.15}
-.sealStroke .washInk{stroke:none;fill:currentColor;opacity:.16}
-.sealStroke .gilt{color:var(--inlay,var(--etch));stroke-width:1.95}
-#book .relic .sealStroke,#dialog .relic .sealStroke,.kitFlight .relic .sealStroke,#book .artSeal .sealStroke{
-  position:relative;width:66%;height:66%;color:inherit
-}
-#book .relic:not(.worn .relic),#dialog .relic,.kitFlight .relic{
-  border:0;box-shadow:none;background:radial-gradient(circle,var(--light) 20%,color-mix(in srgb,var(--tone) 12%,var(--paper)) 63%,transparent 66%)
-}
-#book .wear:not(.worn) .relic{color:var(--soft);--tone:var(--etch);background:radial-gradient(circle,var(--paper) 24%,var(--fog) 63%,transparent 67%)}
-#book .wear.fitting .relic,#book .wear:hover .relic{--tone:var(--red);color:var(--red)}
-#book :is(.wear,.tripItem).worn .relic{--inlay:#ffd799}
-#book :is(.wear,.tripItem).worn .sealRim{color:#f5ce89;inset:-3%;width:106%;height:106%}
-#book .wear.worn .relic:before{z-index:1}
-#book :is(.wear,.tripItem).worn .relic:after{border-width:2px}
-#book .wear:not(.worn) .sealRim{opacity:.82}
-#book .kit .relic .sealStroke.ic,#dialog .relic .sealStroke.ic{width:58%;height:58%}
-#book .kitTabs .sealStroke,.inkOptions .sealStroke{width:clamp(20px,5cqw,30px);height:auto}
-.inkOptions .sealStroke{width:24px;color:var(--etch)}
-#book .kitTabs [aria-pressed=true] .sealStroke{--inlay:currentColor}
+.rm-item-art{display:block;pointer-events:none;flex:none;aspect-ratio:1;border-radius:9%;box-shadow:0 2px 4px #14172e24}
+:is(.artSeal,.relic,.relicChoice i)>.rm-item-art{width:100%;height:100%}
+#book .relicChoice i:has(.rm-item-art){border:0;background:none;box-shadow:none}
+[data-theme=dark] .rm-item-art[data-empty]{filter:brightness(.74) saturate(.88)}
+#book .kitTabs .rm-item-art{width:clamp(17px,4.8cqw,26px);height:auto}
+.inkOptions .rm-item-art{width:24px;height:24px}
 #book .kitTabs button{background:transparent;box-shadow:none;min-height:44px}
 #book .kitTabs{border:none;position:relative;gap:2px}
 #book .kitTabs:before,.kitForm .qualityRail:before{
@@ -30,14 +13,6 @@
   content:"";position:absolute;inset:3% 0 0;background:linear-gradient(0deg,var(--inkwash),transparent);
   mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent);border-bottom:2px solid var(--mark)
 }
-#book .artSeal{background:radial-gradient(circle,var(--paper) 10%,color-mix(in srgb,var(--etch) 13%,var(--paper)) 68%,var(--paper));color:var(--soft);border:0}
-#book .artSeal:before{inset:7%;border-color:var(--goldline)}
-#book .artSeal:after{inset:-3%;border-top-color:var(--goldline);border-bottom-color:var(--goldline)}
-#book .artSeal .sealStroke{width:56%;height:56%;stroke-width:1.55}
-#book .artSeal .sealStroke.ic{stroke-width:1.15}
-#book .artSlots :is(.running,button:hover,button:focus-visible) .artSeal{--tone:var(--mark);color:var(--red)}
-#book .artSlots .running .artSeal{background:radial-gradient(var(--paper),var(--inkwash) 64%,var(--paper))}
-
 /* 题签只承载可变选项，品阶以五色连珠直接选，题名写在独立的笔线上。 */
 #book .kitForm{display:flex;flex-wrap:wrap;gap:5px 1%;margin:clamp(9px,1.8vh,18px) 0 0}
 #book .studyPage .kitForm{margin:0}
@@ -110,14 +85,14 @@
   #book .kitForm .kitField:nth-child(odd):before{display:none}
   #book .kitForm .kitField:not(.long):not(.pickControl){padding-right:0}
   #book .kitTabs button{font-size:clamp(14px,3.75cqw,18px);gap:2px}
-  #book .kitTabs button .sealStroke{width:clamp(17px,4.5cqw,22px)}
+  #book .kitTabs button .rm-item-art{width:clamp(17px,4.5cqw,22px)}
   #book .qualityRail b:before{display:none}
   #book .qualityRail b{padding:4px 5px}
   #book .kitForm .qualityRail:before{opacity:0}
 }
 @container (max-width:355px){
   #book .qualityRail b{padding:4px 3px;font-size:14px}
-  #book .kitTabs button .sealStroke{width:16px}
+  #book .kitTabs button .rm-item-art{width:16px}
   #book .kitForm .kitField{gap:4px;padding-inline:3px 15px}
   #book .kitForm .kitField .ic{width:12px;right:1px}
 }
@@ -148,15 +123,7 @@
 .treasureSky:after{background:linear-gradient(105deg,transparent 10%,#08172470 44%,#09152480 78%,transparent),linear-gradient(transparent 72%,#16253070)}
 .grandSeal{position:relative;display:grid;place-items:center;width:34%;aspect-ratio:1;flex:none;color:var(--foil)}
 .grandSeal .starTracks{position:absolute;inset:50% auto auto 50%;width:120%;transform:translate(-50%,-50%);opacity:.8}
-#dialog .grandSeal .relic{
-  --tone:var(--foil);--inlay:var(--foil);width:78%;color:#fff1be;
-  background:radial-gradient(circle,#374e56 4%,#152737 55%,#2a434e);box-shadow:0 0 24px color-mix(in srgb,var(--foil) 30%,transparent);
-  border:1px solid var(--foil)
-}
-#dialog .grandSeal .sealStroke{color:#fff5d9;stroke-width:1.5}
-#dialog .grandSeal .sealStroke.ic{width:58%;height:58%;stroke-width:1.1}
-#dialog .grandSeal .sealRim{stroke-width:.9}
-#dialog .grandSeal .relic:after{display:none}
+#dialog .grandSeal .relic{width:78%;box-shadow:0 0 24px color-mix(in srgb,var(--foil) 30%,transparent)}
 .treasureTitle{font:17px/1.4 var(--kai);letter-spacing:.07em;text-shadow:0 1px 3px #101525;min-width:0;flex:1}
 .treasureTitle>div,.treasureTitle>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .treasureTitle>div{color:#fff2cf;font-size:16px}

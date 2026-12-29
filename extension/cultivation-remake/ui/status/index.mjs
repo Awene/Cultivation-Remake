@@ -1,5 +1,7 @@
+import '../theme.js'
+import {recentReplies} from '../../src/history.mjs'
 import {selected,readFloor} from './read.mjs'
-import {panelHtml} from './view.mjs'
+import {panelHtml,updateThemeButton} from './view.mjs'
 import {validatePortrait} from '../opening/portrait.mjs'
 import {portrait} from '../opening/paintings.mjs'
 
@@ -21,105 +23,194 @@ function picture(root,p,custom) {
   root.style.setProperty('--face','url("'+new URL('../opening/media/'+fallback.id+'.webp',import.meta.url).href+'")')
 }
 
-// 只在 TT 的消息 DOM 内展示。原文、variables、prompt 均不写入状态栏 HTML。
+// 收起时只保留原生按钮，不建影子树、读档或加载头像。只给展开中的三处保存展示数据。
 export function mountStatus({st,bound,loadStatic}){
   const bus=st.eventSource, events=st.event_types
-  const elements=new WeakMap(),views=new WeakMap()
-  let mode='side',dark=matchMedia('(prefers-color-scheme:dark)').matches
-  let scheduled=false, chatId, states=new WeakMap()
-  const hosts=()=>document.querySelectorAll('#chat .mes[mesid] .mes_text')
+  const elements=new WeakMap(),views=new Map()
+  let mode='side'
+  let scheduled=false,chatId,states=new WeakMap(),opened=[],recent=[]
   const refresh=()=>{
     if(scheduled)return
     scheduled=true
     requestAnimationFrame(()=>{scheduled=false;sync()})
   }
+  function open(slot){
+    opened=opened.filter(s=>s!==slot)
+    opened.push(slot)
+    if(opened.length>3)opened.shift()
+  }
+  function close(slot){
+    opened=opened.filter(s=>s!==slot)
+  }
+  const out=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      const item=elements.get(target)
+      if(!isIntersecting && item && !recent.includes(item.slot) && !target.matches(':focus-within')){
+        close(item.slot)
+        refresh()
+      }
+    }
+  },{root:document.getElementById('chat'),rootMargin:'600px 0px'}):null
 
-  function make(el){
-    const host=document.createElement('div')
+  function make(el,slot,expanded,i){
+    const host=document.createElement(expanded?'div':'button')
     host.className='remake-floor-status'
-    const root=host.attachShadow({mode:'open'})
-    const css=document.createElement('link')
-    css.rel='stylesheet'
-    css.href=sheet
-    const box=document.createElement('section')
-    box.className='ss'
-    const panel=document.createElement('div')
-    panel.className='mvu'
-    box.append(panel)
-    root.append(css,box)
-    const item={host,box,panel}
+    const item={host,slot,expanded}
     elements.set(host,item)
-    root.addEventListener('click',e=>{
-      const key=e.target.closest('button[data-action]')?.dataset.action
-      if(!key)return
-      const state=item.state
-      if(key==='fold')state.collapsed=!state.collapsed
-      else if(key==='live'||key==='local')state.local=key==='local'
-      else if(key==='layout')mode=mode==='side'?'wide':'side'
-      else if(key==='theme')dark=!dark
-      else state.page=key
-      item.focus=key
-      refresh()
-    })
+    if(!expanded){
+      host.type='button'
+      host.textContent='展开状态栏'
+      host.setAttribute('aria-label','展开第 '+i+' 楼状态栏')
+      host.setAttribute('aria-expanded','false')
+      host.onclick=()=>{
+        const state=states.get(slot)
+        if(!state)return
+        state.closed=false
+        state.focus='fold'
+        open(slot)
+        refresh()
+      }
+    }else{
+      const root=host.attachShadow({mode:'open'})
+      const css=document.createElement('link')
+      css.rel='stylesheet'
+      css.href=sheet
+      const box=item.box=document.createElement('section')
+      box.className='ss'
+      box.setAttribute('aria-label','第 '+i+' 楼状态栏')
+      const panel=item.panel=document.createElement('div')
+      panel.className='mvu'
+      box.append(panel)
+      root.append(css,box)
+      root.addEventListener('click',e=>{
+        const key=e.target.closest('button[data-action]')?.dataset.action
+        const state=states.get(slot)
+        if(!key || !state)return
+        if(key==='fold'){
+          state.closed=true
+          close(slot)
+        }else if(key==='live'||key==='local')state.local=key==='local'
+        else if(key==='layout')mode=mode==='side'?'wide':'side'
+        else if(key==='theme')return RemakeTheme.toggle()
+        else state.page=key
+        state.focus=key
+        refresh()
+      })
+      out?.observe(host)
+    }
     el.append(host)
     return item
   }
-  async function render(item,slot,sourceKey,state,i,last,photo){
+
+  async function render(item,source,state,i,last,photo){
     const {host,box,panel}=item
-    const key=[sourceKey,i,last,state.page,state.collapsed,state.local,mode,dark].join('|')
-    if(item.key===key && !item.focus)return
+    const key=[source.remake_meta.commitVersion,i,i===last,state.page,state.local,mode].join('|')
+    if(item.source===source && item.key===key && !state.focus)return
+    item.source=source
     item.key=key
     const token=item.token={}
-    const focus=item.focus
-    item.focus=null
+    const focus=state.focus
+    state.focus=null
+    box.dataset.mode=mode
+    box.dataset.theme=RemakeTheme.value
     try{
-      if(!views.has(slot))views.set(slot,readFloor(slot,loadStatic))
-      const data=await views.get(slot)
+      if(!views.has(source))views.set(source,readFloor(source,loadStatic))
+      const data=await views.get(source)
       if(!host.isConnected || item.token!==token)return
-      box.dataset.mode=mode
-      box.dataset.theme=dark?'dark':'light'
-      box.setAttribute('aria-label','第 '+i+' 楼状态栏')
-      if(!state.collapsed)picture(box,data,photo)
-      panel.innerHTML=panelHtml(data,state,i,last,mode,dark)
+      picture(box,data,photo)
+      panel.innerHTML=panelHtml(data,state,i,last,mode,RemakeTheme.dark)
       if(focus)panel.querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true})
     }catch{
-      if(item.token===token)panel.textContent='本楼资料暂时无法读取。'
+      views.delete(source)
+      if(item.token!==token || !host.isConnected)return
+      panel.innerHTML='<div class="panelTop"><span role="status">本楼存档无法读取，请切换候选。</span><button data-action="fold">收起</button></div>'
     }
   }
   function sync(){
     const chat=st.chat
     const id=bound() && SillyTavern.getContext().getCurrentChatId?.()
-    if(id!==chatId){chatId=id;states=new WeakMap()}
+    if(id!==chatId){
+      chatId=id
+      states=new WeakMap()
+      views.clear()
+      opened=[]
+      recent=[]
+      out?.disconnect()
+    }
     if(!id || !chat?.length){
       document.querySelectorAll('#chat .remake-floor-status').forEach(el=>el.remove())
+      views.clear()
+      recent=[]
+      opened=[]
       return
     }
-    const slots=chat.map((_,i)=>selected(chat,i))
-    const last=slots.findLastIndex(Boolean)
-    for(const el of hosts()){
-      const i=Number(el.closest('[mesid]').getAttribute('mesid'))
-      const slot=slots[i]
-      let host=el.querySelector(':scope > .remake-floor-status')
-      if(!slot){host?.remove();continue}
-      if(host && !elements.has(host)){host.remove();host=null}
-      const item=host?elements.get(host):make(el)
-      if(!states.has(slot))states.set(slot,{page:'人物',local:false,collapsed:i<last-2})
-      item.state=states.get(slot)
-      const s=item.state.local?slot:slots[last]
-      render(item,s,id+'|'+s.remake_meta.commitVersion,item.state,i,last,chat[0]?.extra?.remakePortrait)
+    const ids=recentReplies(chat,selected)
+    const last=ids[0]
+    const next=ids.map(i=>selected(chat,i))
+    // 跨过第三条回复时自动收起。玩家手动打开旧楼时按打开顺序腾出一个位置。
+    for(const slot of recent)if(!next.includes(slot))close(slot)
+    for(const slot of [...next].reverse()){
+      if(!recent.includes(slot) && !states.get(slot)?.closed)open(slot)
     }
+    recent=next
+    const used=new Set(),mounted=new Set()
+    for(const el of document.querySelectorAll('#chat .mes[mesid] .mes_text')){
+      const i=Number(el.closest('[mesid]').getAttribute('mesid'))
+      // 只校验已挂载的楼，折叠时跳过快照还原。
+      const slot=selected(chat,i)
+      const expanded=opened.includes(slot)
+      const host=el.querySelector(':scope > .remake-floor-status')
+      let item=host && elements.get(host)
+      if(host && (!slot || item?.slot!==slot || item.expanded!==expanded)){
+        out?.unobserve(host)
+        host.remove()
+        item=null
+      }
+      if(!slot)continue
+      if(!states.has(slot))states.set(slot,{page:'人物',local:false})
+      const state=states.get(slot)
+      if(!item)item=make(el,slot,expanded,i)
+      if(!expanded){
+        if(state.focus){item.host.focus({preventScroll:true});state.focus=null}
+        continue
+      }
+      mounted.add(slot)
+      const source=state.local?slot:recent[0]
+      used.add(source)
+      render(item,source,state,i,last,chat[0]?.extra?.remakePortrait)
+    }
+    opened=opened.filter(s=>recent.includes(s) || mounted.has(s))
+    for(const source of views.keys())if(!used.has(source))views.delete(source)
   }
-  for(const k of ['CHARACTER_MESSAGE_RENDERED','CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_DELETED','MESSAGE_EDITED','MORE_MESSAGES_LOADED']){
+  for(const k of ['CHARACTER_MESSAGE_RENDERED','CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_SWIPE_DELETED','MESSAGE_DELETED','MESSAGE_EDITED','MORE_MESSAGES_LOADED']){
     if(events[k])bus.on(events[k],refresh)
   }
   document.getElementById('remake_d_bind_char')?.addEventListener('change',refresh)
-  // TT 及正文面板会替换 .mes_text 子节点。只观察聊天区，影子树内的切页不会触发重挂。
   const area=document.getElementById('chat')
+  // 每个聊天只注册一次。改现有样式和按钮，不重建面板、不展开折叠楼、不解压变量。
+  RemakeTheme.onChange(dark=>{
+    for(const host of area?.querySelectorAll('div.remake-floor-status')??[]){
+      const box=elements.get(host)?.box
+      if(!box)continue
+      box.dataset.theme=RemakeTheme.value
+      updateThemeButton(box,dark)
+    }
+  })
   if(area)new MutationObserver(changes=>{
-    if(changes.some(c=>[...c.addedNodes,...c.removedNodes].some(n=>
-      n.nodeType===1 && !n.classList.contains('remake-floor-status') &&
-      (n.matches('.mes,.mes_text') || n.querySelector('.mes_text')) ||
-      n.nodeType===1 && n.classList.contains('remake-floor-status') && !n.isConnected)))refresh()
+    let update=false
+    for(const c of changes){
+      for(const n of c.removedNodes){
+        if(n.nodeType!==1)continue
+        if(elements.has(n)){
+          if(!n.isConnected){out?.unobserve(n);update=true}
+        }else if(n.matches('.mes,.mes_text') || n.querySelector('.mes_text')){
+          for(const h of n.querySelectorAll('.remake-floor-status'))if(!h.isConnected)out?.unobserve(h)
+          update=true
+        }
+      }
+      if([...c.addedNodes].some(n=>n.nodeType===1 && (n.matches('.mes,.mes_text') || n.querySelector('.mes_text'))))update=true
+    }
+    if(update)refresh()
   }).observe(area,{childList:true,subtree:true})
   refresh()
   return refresh

@@ -57,19 +57,16 @@ $('frame').innerHTML=corner.repeat(4);
 $('library').innerHTML=icon('scroll')+'开局预设';
 $('crest').innerHTML=wing+lotus+wing;
 $('enter').innerHTML=primary('next','开启仙途'+icon('next'));
-let step=0,tab=0,s,sample,error='',timer,search='',night=false;
+let step=0,tab=0,s,sample,error='',timer,search='';
 const getPlace=id=>places.find(p=>p.id===id);
 const realm=()=>境界项.find(([L])=>L===s.L)[1];
 const loc=()=>getPlace(s.loc);
 function theme(dark){
-  night=dark;
   document.documentElement.dataset.theme=dark?'night':'day';
   $('theme').innerHTML=icon(dark?'day':'night')+(dark?'日间':'夜间');
   $('theme').setAttribute('aria-label',dark?'切换至日间模式':'切换至夜间模式');
-  try{localStorage.setItem('zhusha-mode',dark?'night':'day')}catch{}
 }
-try{night=localStorage.getItem('zhusha-mode')==='night'}catch{}
-theme(night);
+RemakeTheme.subscribe(theme);
 function preset(i){
   s={...structuredClone(presets[i]),...newChoices()};
   const a=stories[s.story];
@@ -330,7 +327,7 @@ document.addEventListener('click',ev=>{
   switch(a){
     case 'step':go(+v);break;
     case 'next':if(step!==7)go(step+1);else if(valid())ending();break;
-    case 'theme':theme(!night);break;
+    case 'theme':RemakeTheme.toggle();break;
     case 'level':s.level=+v;render();break;
     case 'clear':Object.assign(s,{...newChoices(),level:s.level});render();break;
     case 'budget':breakdown();break;

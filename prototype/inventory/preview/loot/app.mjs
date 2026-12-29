@@ -25,7 +25,7 @@ const history=[initial]
 function render(message) {
   const save=history.at(-1), h=save.人物[who].持有
   $('draft').value=''
-  $('drops').innerHTML=遗留卡(loot,save.展示已取)
+  $('drops').innerHTML=遗留卡(loot,save.展示已取,false,def=>RemakeIcons.icon(def,{size:30}))
   绑定遗留($('drops'),[{loot}],()=>$('draft'))
   $('status').textContent=message
   $('undo').disabled=history.length===1

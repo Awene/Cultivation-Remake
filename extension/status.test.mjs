@@ -47,3 +47,51 @@ test('只选本楼当前已提交候选，忽略待结算、用户、系统和�
   }
   assert.equal(selected([reply],0),undefined)
 })
+
+test('两楼状态栏同步日夜，切换过程中不再调度渲染，不替换面板或重读 MVU',async t=>{
+  const keys=['document','SillyTavern','requestAnimationFrame','MutationObserver','RemakeTheme']
+  const previous=keys.map(k=>Object.getOwnPropertyDescriptor(globalThis,k))
+  t.after(()=>keys.forEach((k,i)=>{
+    if(previous[i])Object.defineProperty(globalThis,k,previous[i])
+    else delete globalThis[k]
+  }))
+  const nodes=[],frames=[]
+  function element(){
+    const node={style:{removeProperty(){},setProperty(){}},dataset:{},isConnected:true,
+      setAttribute(k,v){this[k]=v},addEventListener(k,f){this[k]=f},append(...items){this.children=items},
+      attachShadow(){return this.shadowRoot=element()},
+      querySelector(sel){if(sel==='[data-action="theme"]')return this.toggle??=element()}}
+    return node
+  }
+  const chat=[0,1].map(i=>{
+    const m=openingMessage(buildOpening(data,presetChoices(1)),'本格修仙')
+    m.variables[0].remake_meta.floor=i
+    nodes.push({closest:()=>({getAttribute:()=>String(i)}),querySelector:()=>nodes[i].host,append:host=>{nodes[i].host=host}})
+    return m
+  })
+  const area={querySelectorAll:()=>nodes.map(n=>n.host)}
+  globalThis.document={documentElement:element(),createElement:element,querySelectorAll:()=>nodes,getElementById:id=>id==='chat'?area:null}
+  globalThis.SillyTavern={getContext:()=>({getCurrentChatId:()=>'试阅'})}
+  globalThis.MutationObserver=class{observe(){}}
+  globalThis.requestAnimationFrame=fn=>frames.push(fn)
+  const {mountStatus}=await import('./cultivation-remake/ui/status/index.mjs')
+  mountStatus({bound:()=>true,st:{chat,event_types:{}}})
+  frames.shift()()
+  await new Promise(resolve=>setImmediate(resolve))
+  const boxes=nodes.map(n=>n.host.shadowRoot.children[1])
+  for(const box of boxes){
+    assert.match(box.children[0].innerHTML,/陆长青/)
+    box.children[0].innerHTML='已展开的行囊'
+  }
+  const click=()=>nodes[0].host.shadowRoot.click({target:{closest:()=>({dataset:{action:'theme'}})}})
+  const first=RemakeTheme.value
+  click()
+  assert.notEqual(first,RemakeTheme.value)
+  for(const box of boxes)assert.equal(box.dataset.theme,RemakeTheme.value)
+  RemakeTheme.set(first)
+  for(const box of boxes){
+    assert.equal(box.dataset.theme,first)
+    assert.equal(box.children[0].innerHTML,'已展开的行囊')
+  }
+  assert.equal(frames.length,0)
+})

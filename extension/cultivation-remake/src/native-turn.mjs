@@ -96,7 +96,11 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
     if (r) r.discard=true
     cancel('已删除末尾消息')
     dropDrafts(id,st.chat.length)
-    notify(st.chat.at(-1)?.is_user ? '已保留玩家原话，可重新生成或留空点击「本格行动」。' : '已回到保留的楼层。')
+    const last=st.chat.at(-1)
+    const base=last?.is_user ? st.chat.at(-2) : last
+    if(base?.variables?.[base.swipe_id??0]?.remake_expired)
+      return notify('已超出回退范围。仅能回看正文与回执，请切回有状态栏的候选或原分支。')
+    notify(last?.is_user ? '已保留玩家原话，可重新生成或留空点击「本格行动」。' : '已回到保留的楼层。')
   })
   listen('MESSAGE_SWIPE_DELETED',event=>{
     const id=chatId()

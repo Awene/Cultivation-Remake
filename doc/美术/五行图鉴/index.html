@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五行图鉴 · 本格修仙</title>
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffdf8db;--ink:#23344a;--soft:#58647a;--gold:#986932;--red:#aa3428;--rule:#ac865c52;--shadow:#15284c19;--kai:KaiTi,STKaiti,"楷体",FangSong,serif;--brush:STXingkai,"华文行楷",var(--kai)}
+[data-remake-theme=dark]{color-scheme:dark;--paper:#192337e8;--ink:#f1ede6;--soft:#c0cde4;--gold:#dab486;--red:#ffaa90;--rule:#d2a97955;--shadow:#07122445}
+body{margin:0;min-height:100vh;font:18px/1.5 var(--kai);color:var(--ink);background:#efedf2;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;background:center/cover no-repeat url("../朱砂开局/画稿/云山.webp");z-index:-1}
+[data-remake-theme=dark] body:before{background-color:#405471;background-blend-mode:multiply;filter:brightness(.53)}
+main{max-width:1120px;width:94%;margin:auto;padding:clamp(18px,4vh,46px) 0}
+header{display:flex;justify-content:center;align-items:center;position:relative;gap:12px}
+h1,h2,p{margin:0;font-weight:400}
+h1{font:clamp(32px,4vw,53px)/1.25 var(--brush);letter-spacing:.09em}
+header span{writing-mode:vertical-rl;padding:4px 3px;color:#fff4d9;background:#ad362a;border:1px solid #fff4d9;outline:1px solid #ad362a;font:16px/1 var(--kai);border-radius:4px;transform:rotate(4deg)}
+button,select{cursor:pointer;color:inherit;background:none;font:inherit;border:0;padding:4px;touch-action:manipulation}
+button:hover,button[aria-pressed=true]{color:var(--red)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#night{position:absolute;right:0;color:var(--ink);text-shadow:0 0 5px var(--paper)}
+nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.1vw,32px);flex-wrap:wrap;margin:19px auto;row-gap:8px}
+nav button{position:relative}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,currentColor,transparent)}
+select{max-width:min(100%,12em);color:var(--red);border-bottom:1px solid var(--rule);font-size:16px;background-color:var(--paper)}
+option{background:Canvas;color:CanvasText}
+section{background:var(--paper);box-shadow:0 6px 30px var(--shadow);border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:-6px;padding:19px clamp(12px,3vw,40px) 22px;display:grid;grid-template-columns:minmax(0,1fr) 206px;gap:24px}
+table{width:100%;table-layout:fixed;text-align:center;border-collapse:collapse}
+th{font-weight:400;font-size:20px;padding:8px 0}
+thead th:first-child{width:17%;color:var(--red);font:26px/1.2 var(--brush);letter-spacing:.05em}
+tbody th{font-size:18px}
+tr+tr,thead{border-color:var(--rule)}
+thead{border-bottom:1px solid var(--rule)}
+tbody tr+tr{border-top:1px dashed var(--rule)}
+td{padding:0}
+td button{display:grid;place-items:center;width:100%;padding:clamp(8px,1.45vh,16px) 0;border-radius:4px}
+td button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--red) 7%,transparent)}
+td button[aria-pressed=true] img{outline:1px solid var(--red);outline-offset:4px}
+img{display:block;border-radius:9%;height:auto;max-width:100%;filter:drop-shadow(0 2px 2px var(--shadow))}
+td img{width:clamp(44px,min(5.5vw,8vh),78px)}
+aside{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;border-left:1px solid var(--rule);padding-left:20px;text-align:center}
+#single{width:90%;display:grid;justify-items:center;gap:15px}
+h2{font:35px/1.25 var(--brush);overflow-wrap:anywhere}
+#read{font-size:20px;color:var(--red)}
+#note{font:16px/1.65 var(--kai);color:var(--soft);min-height:3em}
+#vacant{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;color:var(--soft);border-top:1px solid var(--rule);padding-top:15px}
+#vacant:empty{display:none}
+[data-remake-theme=dark] #vacant img{filter:brightness(.75)}
+footer{text-align:center;font-size:16px;margin-top:15px;color:var(--ink);text-shadow:0 1px 3px var(--paper)}
+@media(max-width:870px){
+ section{grid-template-columns:minmax(0,1fr);gap:13px}
+ aside{border-top:1px solid var(--rule);border-left:0;display:grid;grid-template-columns:auto 1fr;padding:14px 0 0;gap:10px;justify-items:center}
+ #single{width:auto;grid-row:1/4}#single img{width:115px}#note{min-height:0}#vacant{padding:0;border:0}#vacant img{width:35px}
+ nav{font-size:16px;gap:7px}td img{width:min(10vw,70px)}td button{padding:10px 0}
+}
+@media(max-width:540px){
+ main{width:97%}section{padding:11px 9px 16px}#night{font-size:15px}nav{margin:13px 5px;gap:3px 11px}th,tbody th{font-size:15px}thead th:first-child{font-size:18px}#single img{width:92px}h2{font-size:24px}#note,#vacant,footer{font-size:14px}#read{font-size:17px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>五行图鉴</h1><span>品鉴</span><button id="night"></button></header>
+<nav aria-label="查看图案"><select id="more" aria-label="更多器物"><option value="">更多图案</option></select></nav>
+<section>
+<table aria-label="同一图案的五行和品阶"><thead><tr><th id="topic" scope="col"></th></tr></thead><tbody></tbody></table>
+<aside aria-live="polite"><div id="single"></div><p id="read"></p><p id="note"></p><div id="vacant"></div></aside>
+</section>
+<footer>点击图标看细节　·　横看五行，纵看品阶</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const groups={
+ 傀儡:['傀儡','傀儡'],刀剑:['刀剑','武器'],下装:['下装','下装'],折扇:['扇类','武器'],丹药:['丹药'],剑雨:['御物'],心法:['心法','心法'],灵兽:['灵兽','灵兽'],
+ 霜隼:['灵兽','灵兽'],赤焰虎:['灵兽','灵兽'],金睛猴:['灵兽','灵兽'],白泽鹿:['灵兽','灵兽'],蛟龙:['灵兽','灵兽'],负碑龟:['灵兽','灵兽'],游魂:['灵兽','灵兽'],
+ 长裤:['下装','下装'],护体:['护体','护体'],身法:['身法','身法'],头冠:['头部','头部'],上装:['上装','上装'],外套:['外套','外套'],足部:['足部','足部'],内衣:['内衣','内衣'],袜装:['袜装','袜装'],玉佩:['佩饰','饰品'],
+ 长枪:['长兵','武器'],重锤:['重器','武器'],长鞭:['软兵','武器'],拳套:['拳套','武器'],弓箭:['射器','武器'],法杖:['术器','武器'],乐器:['乐器','武器'],幡旗:['幡类','武器'],戒指:['戒指','饰品'],项链:['项链','饰品'],手镯:['手饰','饰品'],耳坠:['耳饰','饰品'],
+ 符箓:['符箓'],灵酒:['灵酒'],毒物:['毒物'],蛊虫:['蛊虫'],爆珠:['爆珠'],草药:['素材'],器具:['器具'],灵火:['火焰'],配方:['配方'],典籍:['典籍'],贯日:['咒法'],爪击:['近身'],阵法:['阵法'],回环阵:['阵器'],雷诀:['咒法'],神识:['神识'],幻术:['幻术'],辅助:['辅助']
+}
+// 专属画稿随图标库列入图鉴。重名的不同类别分开展示。
+for(const {kind,name} of RemakeIcons.entries()){
+ const key=Object.hasOwn(groups,name)?kind+' · '+name:name
+ const slot=['灵兽','傀儡'].includes(kind)?kind:''
+ groups[key]=[kind,slot,{kind,name}]
+}
+const ranks=['凡','黄','玄','地','天'],elements=['金','木','水','火','土','混沌']
+const notes=['素面金属边，平涂器身','铜饰压角，单圈光晕','银蓝镶边，双弧流光','金饰护角，星砂点缀','凤翼叠金，阵轮绕身']
+const initial=decodeURIComponent(location.hash.slice(1))
+let topic=Object.hasOwn(groups,initial)?initial:'傀儡',element='木',rank='地'
+const image=(element,rank,size)=>RemakeIcons.icon(groups[topic][2]??{类型:groups[topic][0],名称:topic},{element,rank,size})
+function choose(a,b){
+ element=a;rank=b
+ const label=element+' · '+rank+'品'
+ document.querySelectorAll('td button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cell===label))
+ el('single').innerHTML=image(a,b,174)+'<h2></h2>'
+ el('single').lastElementChild.textContent=topic
+ el('read').textContent=label
+ el('note').textContent=notes[ranks.indexOf(rank)]
+ const slot=groups[topic][1]
+ el('vacant').innerHTML=slot?RemakeIcons.icon(null,{type:slot,empty:true,size:53})+'空槽':''
+}
+function draw(name){
+ topic=name
+ el('topic').textContent=name
+ el('topic').style.fontSize=name.length>3?'clamp(13px,1.4vw,19px)':''
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===name))
+ el('more').value=Object.keys(groups).slice(8).includes(name)?name:''
+ const body=document.querySelector('tbody')
+ body.replaceChildren()
+ for(const r of ranks){
+  const row=body.insertRow()
+  row.innerHTML='<th scope="row">'+r+'品</th>'
+  for(const a of elements){
+   const btn=document.createElement('button')
+   btn.dataset.cell=a+' · '+r+'品'
+   btn.setAttribute('aria-label',name+' '+btn.dataset.cell)
+   btn.onclick=()=>choose(a,r)
+   btn.innerHTML=image(a,r,76)
+   row.insertCell().append(btn)
+  }
+ }
+ choose(element,rank)
+}
+for(const e of elements){
+ const th=document.createElement('th')
+ th.textContent=e;th.scope='col'
+ document.querySelector('thead tr').append(th)
+}
+Object.keys(groups).forEach((label,i)=>{
+ if(i>=8){el('more').add(new Option(label,label));return}
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=()=>draw(label)
+ el('more').before(b)
+})
+el('more').onchange=e=>{if(e.target.value)draw(e.target.value)}
+el('night').onclick=RemakeTheme.toggle
+RemakeTheme.subscribe(d=>el('night').textContent=d?'☀ 日间':'☾ 夜间')
+draw(topic)
+</script>
+</body></html>

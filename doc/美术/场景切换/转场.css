@@ -1,0 +1,131 @@
+/* 正文与楼首时地共用纸色、字阶和卷面宽度。 */
+:root{--gain:#216c5c;--scenery:.74;--moonlight:#8b652b}
+:root[data-theme=night]{--gain:#95dbc8;--scenery:.38;--moonlight:#ffdfa1}
+#before{font:19px/2 var(--song);padding:27px 5%;text-indent:2em;overflow-wrap:anywhere}
+#scene{position:relative;isolation:isolate;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#scene:not(.merged,[data-layout=travel]){border-block:1px solid var(--line)}
+#scene.merged[data-layout=stop]{border-bottom:1px solid var(--line)}
+#journey,#travelLine,#changes,#halt,.moment,.passage{display:flex;align-items:center;flex-wrap:wrap}
+#journey{font:17px/1.55 var(--kai);gap:4px 1.25em;justify-content:center;color:var(--soft);padding:10px 4%}
+#changes{gap:3px 1.25em;justify-content:center;color:var(--ink)}
+#changes>span{min-width:0}
+#changes b{font-weight:500}
+.gain{color:var(--gain)}
+.loss,#reason,.moment strong,.passage strong{color:var(--seal);font-weight:500}
+#sky:before{content:"";display:inline-block;width:5px;height:5px;background:var(--gold);transform:rotate(45deg);vertical-align:middle;margin-right:.8em}
+#travelLine{color:var(--gold);gap:9px}
+#travelLine svg{width:26px;flex:none}
+[data-layout=travel] #journey{border-bottom:1px solid var(--line);background:linear-gradient(100deg,var(--hover),transparent);justify-content:flex-start;min-height:52px}
+[data-layout=travel] #changes{margin-left:auto}
+
+/* 等候留白，只在两段文字间落一笔时辰。 */
+[data-layout=wait]{padding:12px 4% 10px}
+#scene[data-layout=wait]{border-color:transparent}
+.passage{justify-content:center;flex-wrap:nowrap;gap:clamp(8px,1.7cqw,20px);color:var(--soft);font:clamp(22px,3cqw,28px)/1.4 var(--flow)}
+.passage::before,.passage::after{content:"";height:7px;flex:1;background:linear-gradient(90deg,transparent,var(--line)) left center/calc(100% - 4px) 1px no-repeat,radial-gradient(circle,var(--gold) 2px,transparent 2.6px) right center/7px 7px no-repeat}
+.passage::after{transform:scaleX(-1)}
+.passage svg{width:clamp(54px,10cqw,86px);color:var(--gold)}
+/* 一昼夜八秒，日月各行半周。沿弧线升至最高处，再加速沉入水面。 */
+.morning{--phase:-.8s}
+.evening{--phase:-4.8s}
+.sweep{animation:crossSky 8s linear var(--phase) infinite}
+.rise{animation:riseAndSet 8s var(--phase) infinite}
+@keyframes crossSky{
+  0%{transform:translateX(6px)}
+  50%,100%{transform:translateX(80px)}
+}
+@keyframes riseAndSet{
+  0%{transform:translateY(31px);animation-timing-function:cubic-bezier(.333,.667,.667,1)}
+  25%{transform:translateY(8.5px);animation-timing-function:cubic-bezier(.333,0,.667,.333)}
+  50%,100%{transform:translateY(31px)}
+}
+.paused :is(.sweep,.rise){animation-play-state:paused}
+[data-layout=wait] #journey{padding:4px 0 0}
+
+/* 等候合并到留驻简栏里，时辰只在日月两侧出现一次。 */
+#scene.merged[data-layout=wait]{padding:0}
+.merged #banner.compact{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 16px;padding:13px 3%}
+.merged .compact .place{display:block}
+.merged .compact #hour,.merged .passage::before,.merged .passage::after{display:none}
+.merged .compact .when{font-size:15px;color:var(--soft)}
+.merged .passage{font-size:clamp(19px,2.7cqw,25px);gap:10px}
+.merged .compact #journey{padding:0;flex-direction:column;align-items:flex-end;gap:1px;font-size:16px}
+
+/* 当地小景留一段山水。中断时撤去目的地图，只标明在途落点与原因。 */
+#near{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;position:relative;padding:14px 5%;min-height:90px;background:var(--paper);isolation:isolate}
+#near::before{content:"";position:absolute;inset:0;z-index:-1;background:url("../朱砂开局/画稿/云山.webp") left 92% / 100% auto no-repeat;opacity:var(--scenery);mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 55%,#0007 80%,#000)}
+[data-theme=night] #near::before{filter:grayscale(.4) brightness(.8)}
+.arrival,.moment{min-width:0;text-shadow:0 0 4px var(--paper),0 0 8px var(--paper)}
+.arrival{margin-left:12%}
+#localRegion{font-size:16px;color:var(--soft)}
+#localPlace{font-size:clamp(26px,3.6cqw,34px);letter-spacing:.04em;margin-top:3px}
+.moment{justify-content:flex-end;gap:3px 12px;color:var(--soft);font-size:17px}
+.moment strong{font:25px/1.3 var(--flow)}
+:is([data-layout=local],[data-layout=stop]) #journey{justify-content:flex-start;padding:9px 5%;border-top:1px solid var(--edge)}
+:is([data-layout=local],[data-layout=stop]) #changes{margin-left:auto}
+[data-layout=stop] #near::before{filter:grayscale(1);opacity:.34}
+[data-layout=stop] #journey{background:linear-gradient(90deg,color-mix(in srgb,var(--seal) 8%,transparent),transparent);border-color:color-mix(in srgb,var(--seal) 22%,transparent)}
+#halt{gap:.7em}
+#halt>span{color:var(--seal);font-size:16px;border:1px solid currentColor;border-radius:2px;line-height:1.4;letter-spacing:.08em;padding:1px 5px;box-shadow:inset 0 0 0 2px var(--paper)}
+#reason{font-size:19px}
+@container(min-width:701px){
+  #scene[data-layout=local]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 20px;padding:14px 5% 14px 17%;background:var(--paper)}
+  [data-layout=local] #near{display:contents}
+  [data-layout=local] #near::before{background-position:left 74%;mask-image:linear-gradient(90deg,#000,transparent 31%,transparent 60%,#0006 84%,#000)}
+  [data-layout=local] .arrival{grid-row:1/3;margin:0}
+  [data-layout=local] #journey{grid-column:2;max-width:51cqw;justify-content:flex-end;gap:6px 18px;padding:0;border:0;text-shadow:0 0 4px var(--paper),0 0 8px var(--paper)}
+  [data-layout=local] #changes{margin:0}
+}
+.tools{grid-template-columns:1fr 1fr;gap:22px}
+.previewBar{display:flex;align-items:center;justify-content:space-between;gap:6px 20px;margin-bottom:18px}
+.previewBar nav{margin:0}
+#position{display:flex;align-items:center;font-size:16px;color:var(--soft)}
+#position button{padding-inline:.8em}
+#position button+button{border-left:1px solid var(--line)}
+#position button[aria-pressed=true]{background:var(--hover);box-shadow:inset 0 -2px var(--seal)}
+@container (max-width:700px){
+  .merged #banner.compact{grid-template-columns:1fr auto}
+  .merged .compact #journey{grid-column:1/-1;flex-direction:row;align-items:center;gap:3px 18px;border-top:1px solid var(--edge);padding-top:7px}
+  .arrival{margin-left:6%}
+  .moment{flex-direction:column;align-items:flex-end;font-size:15px}
+  #journey{gap:5px 1em;font-size:16px}
+  #changes{gap:4px 1em}
+  [data-layout=travel] #changes{margin-left:0}
+}
+@container (max-width:505px){
+  #before{font-size:17px;padding:19px 6%}
+  #near{flex-direction:column;align-items:flex-start;gap:4px;padding:12px 6%}
+  #near::before{background-size:auto 245%;background-position:left 84%;mask-image:linear-gradient(90deg,#000,transparent 54%);transform:scaleX(-1)}
+  .arrival{margin:0}
+  #localRegion{font-size:14px}
+  .moment{flex-direction:row;align-items:center}
+  .moment strong{font:18px/1.3 var(--kai)}
+  #scene #journey{gap:5px 14px;padding-inline:6%}
+  #scene #changes{margin-left:0}
+  [data-layout=wait] #changes{flex-basis:100%}
+  .passage,.merged .passage{font-size:20px;gap:5px}
+  .passage svg{width:52px}
+  .overnight .passage{font-size:clamp(16px,5.6cqw,20px);gap:4px}
+  .overnight .passage svg{width:clamp(40px,14cqw,52px)}
+  .merged #banner.compact{grid-template-columns:1fr;padding:12px 5%;gap:8px}
+  .merged .compact .heading{justify-content:center}
+  .merged .compact #journey{padding-inline:0}
+  .merged .compact #changes{flex-basis:auto}
+  #scene[data-layout=wait]{padding-inline:2%}
+  [data-layout=stop] #halt{flex-basis:100%}
+}
+@media (max-width:675px){
+  .previewBar{flex-direction:column;margin-bottom:12px}
+  .previewBar nav{width:100%}
+  .tools{grid-template-columns:1fr;gap:8px}
+  .tools label{display:grid;grid-template-columns:4.5em 1fr}
+  .choices{align-items:center}
+}
+@media (max-width:360px){
+  #situations button{font-size:15px;padding-inline:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sweep,.rise{animation:none}
+  .morning{transform:translate(43px,19px)}
+  .evening{display:none}
+}

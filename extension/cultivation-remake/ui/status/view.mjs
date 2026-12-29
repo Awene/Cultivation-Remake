@@ -1,3 +1,4 @@
+import '../item-icons.js'
 import { brush,icon,coin } from '../opening/icons.mjs'
 const icons=Object.fromEntries('day night 人族 book 囊 飞羽 珮 scroll hill stars 沙漏 next gold'.split(' ').map(k=>[k, icon(k)]))
 const fmt=new Intl.NumberFormat('zh-CN').format
@@ -8,15 +9,21 @@ const when=t=>text(`${t.年}年${t.月}月${t.日}日 · ${t.时辰}${t.秒>=600
 const where=d=>[...new Set([d.节点名,d.具体地点].filter(Boolean))].map(text).join(' · ')
 const row=(a,b)=>`<div class="record"><span>${text(a)}</span><b>${text(b)}</b></div>`
 const note=x=>`<p class="note">${text(x)}</p>`
-function group(title,body,open=false) {
-  return `<details${open?' open':''}><summary>${text(title)}${icons.next}</summary><div class="inner">${body}</div></details>`
+function group(title,body,open=false,art) {
+  const label=art?'<span class="itemLine">'+RemakeIcons.icon(art,{size:34})+text(title)+'</span>':text(title)
+  return `<details${open?' open':''}><summary>${label}${icons.next}</summary><div class="inner">${body}</div></details>`
 }
 function goods(x) {
-  const rank=[x.大境界,x.品质&&x.品质+'品'].filter(Boolean).join(' · ')
-  const extra=x.研读 || (x.完整度!=null ? '完整度 '+x.完整度+'%' : '')
-  const status=x.运转?'运转中':x.数量?'× '+x.数量:extra||'已学'
+  const rank=[x.大境界,x.品质&&x.品质+'品',x.图标?.element!=='无'&&x.图标?.element].filter(Boolean).join(' · ')
+  const extra=x.研读 || (x.完整度!=null ? '完整度\u00a0'+x.完整度+'%' : '')
+  const status=x.运转?'运转中':x.数量?'×\u00a0'+x.数量:extra||'已学'
   return group([x.槽位||x.类型,x.名称,status].filter(Boolean).join('　'),
-    note(rank+(x.研读?'　'+x.研读:''))+note(x.描述))
+    note(rank+(x.研读?'　'+x.研读:''))+note(x.描述),false,x.图标)
+}
+function companion(b){
+  const skills=b.技能.map(x=>'<span class="itemLine">'+RemakeIcons.icon(x.图标,{size:26})+text(x.名称)+'</span>').join('')
+  const line='<div class="record"><span>技能</span><div class="skillSet">'+(skills||'暂无')+'</div></div>'
+  return group(b.名称+' · '+b.种族+(b.数量>1?' × '+b.数量:''),row('境界与品质',b.境界+' · '+b.品质+'品')+line,true,b.图标)
 }
 function content(page,p) {
   const r=p.修炼进度
@@ -40,8 +47,8 @@ function content(page,p) {
       return row('灵石',fmt(p.灵石)+' 枚')+group('随身物品 · '+p.物品.length,p.物品.map(goods).join('')||note('行囊空空'),true)+
         group('装备 · '+p.装备.length,p.装备.map(goods).join('')||note('暂无装备'),true)
     case '随行':
-      return row('指定出战',p.出战配置?.名称||'未指定')+[...p.灵兽,...p.傀儡].map(b=>group(b.名称+' · '+b.种族+(b.数量>1?' × '+b.数量:''),
-        row('境界与品质',b.境界+' · '+b.品质+'品')+row('技能',b.技能.join('、')),true)).join('')+(!p.傀儡.length && !p.灵兽.length?note('暂无随行灵兽或傀儡'):'')
+      return row('指定出战',p.出战配置?.名称||'未指定')+
+        ([...p.灵兽,...p.傀儡].map(companion).join('')||note('暂无随行灵兽或傀儡'))
     case '人物志':
       return `<h4>在场人物</h4>`+(p.在场.map(([a,b])=>row(a,b)).join('')||note('暂无已知在场人物'))
     case '行迹':
@@ -55,6 +62,15 @@ function bar(label,val,max,tone){
   return `<div class="gauge ${tone}"><span>${label}</span><b>${value}</b>
     <i aria-hidden="true"><em style="width:${Math.max(0,Math.min(100,val/max*100))}%"></em></i></div>`
 }
+const themeLabel=dark=>'切换到'+(dark?'日间':'夜间')
+const themeIcon=dark=>dark?icons.day:icons.night
+export function updateThemeButton(box,dark){
+  const button=box.querySelector('[data-action="theme"]')
+  if(!button)return
+  button.setAttribute('aria-label',themeLabel(dark))
+  button.innerHTML=themeIcon(dark)
+}
+
 export function panelHtml(p,{page,collapsed,local},i,last,mode,dark) {
   const r=p.修炼进度
   const picker=i!==last?
@@ -62,7 +78,7 @@ export function panelHtml(p,{page,collapsed,local},i,last,mode,dark) {
     `<span class="scope">本楼 · 最新</span>`
   const top=`<div class="panelTop"><span class="point">${collapsed?text(p.姓名)+' · '+rank(r):icons.hill+where(p.地点)}</span>
     ${picker}<span class="ctrl"><button class="style" data-action="layout" title="切换侧绘或横卷" aria-label="切换排版，当前${mode==='wide'?'横卷':'侧绘'}">${mode==='wide'?'乙 · 横卷':'甲 · 侧绘'}</button>
-    <button class="theme" data-action="theme" aria-label="切换到${dark?'日间':'夜间'}">${dark?icons.day:icons.night}</button>
+    <button class="theme" data-action="theme" aria-label="${themeLabel(dark)}">${themeIcon(dark)}</button>
     <button data-action="fold" aria-expanded="${!collapsed}" aria-controls="body-${i}">${collapsed?'展开':'收起'}${icons.next}</button></span></div>`
   if(collapsed)return top
   return top+`<div id="body-${i}">

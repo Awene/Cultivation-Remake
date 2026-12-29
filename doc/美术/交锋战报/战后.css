@@ -1,0 +1,149 @@
+/* 交锋与结算共用战场，下一楼的回执另起一页。 */
+#cases{display:grid;gap:0;justify-content:stretch}
+.caseGroup,.caseGroup>div{display:flex;align-items:center}
+.caseGroup{gap:14px;padding-inline:2%;justify-content:center}
+.caseGroup>div{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.caseGroup strong{font:20px/1.2 var(--flow);color:var(--metal);border-inline-end:1px solid var(--line);padding-inline-end:14px}
+#cases button{font-size:clamp(15px,1.66vw,18px);padding:4px 2px;min-height:44px}
+#cases .caseGroup+.caseGroup{border-top:1px solid var(--line)}
+@media(max-width:980px){
+  .caseGroup{padding:0;gap:8px}
+  .caseGroup strong{font-size:17px;padding-inline-end:8px}
+  .caseGroup>div{grid-template-columns:repeat(5,1fr) 1.2fr 1.25fr .82fr}
+}
+@media(max-width:790px){
+  .caseGroup>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #cases button{min-height:39px}
+  .caseGroup strong{writing-mode:vertical-rl;border-inline:0;border-right:1px solid var(--line);padding:0 8px 0 0}
+}
+@media(max-width:455px){
+  .caseGroup{gap:4px}
+  .caseGroup strong{font-size:16px;padding-right:4px}
+  #cases button{white-space:normal;font-size:15px;line-height:1.2;text-wrap:balance}
+}
+@media(max-width:355px){#cases button{font-size:14px;padding-inline:0}}
+
+/* 一人一队。旗号标记队伍，队色不承担唯一的辨认任务。 */
+[data-side="4"]{--team:#c4ec8a;--tone:#52782b;--barStart:#7da44a;--barEnd:#caf481}
+[data-side="5"]{--team:#fbbacd;--tone:#932951;--barStart:#ae4864;--barEnd:#f6aacb}
+[data-side="6"]{--team:#b6d4ff;--tone:#305dac;--barStart:#3876b6;--barEnd:#a5ceff}
+[data-side="7"]{--team:#87f2c1;--tone:#17614b;--barStart:#368e75;--barEnd:#8bffce}
+[data-side="8"]{--team:#ede3ff;--tone:#575992;--barStart:#8072b7;--barEnd:#d0caff}
+[data-side="9"]{--team:#ffc6be;--tone:#aa3639;--barStart:#bc5651;--barEnd:#ffb6a1}
+[data-side="10"]{--team:#a3eaff;--tone:#2e6682;--barStart:#3b85a6;--barEnd:#9be2fc}
+[data-side="11"]{--team:#ffe9c7;--tone:#8d542b;--barStart:#bd824a;--barEnd:#ffdfa0}
+#stage[data-layout=solo] #teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-inline:clamp(8px,2.4cqw,24px)}
+#stage[data-layout=solo]:has(.squad:nth-child(5)) #teams{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-layout=solo] .squad{
+  display:block;position:relative;border:1px solid #bca37b92;color:#fff9ee;
+  box-shadow:inset 0 0 0 2px #0e1b2c88,0 2px 8px #0e182a50;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 37%,transparent),transparent 65%),linear-gradient(95deg,#102139ed,#162a3dec)
+}
+[data-layout=solo] .squad h3{
+  position:absolute;top:-1px;left:8px;min-width:27px;padding:7px 2px 11px;line-height:1;font-family:var(--flow);font-weight:400;font-size:19px;
+  background:linear-gradient(90deg,transparent 8%,#f6d69399 8% 11%,transparent 11% 89%,#f6d69399 89% 92%,transparent 92%),var(--tone);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);border-top:2px solid var(--team)
+}
+[data-layout=solo] h3::before,[data-layout=solo] h3::after{display:none}
+[data-layout=solo] .squad .fighter{gap:10px;padding:10px 13px 10px 44px;align-items:center}
+[data-layout=solo] .squad .fighter>.portrait{display:block;width:clamp(37px,5cqw,54px);box-shadow:0 0 0 2px #101c28,0 0 0 3px var(--team);border-color:#e1cc97}
+[data-layout=solo] .squad .fighter>.readout{display:flex;flex-direction:column;align-items:stretch;gap:2px;color:inherit;min-width:0}
+[data-layout=solo] .squad .fighter .name{align-items:baseline;gap:1px 8px;justify-content:space-between}
+[data-layout=solo] .squad .name strong{font:clamp(17px,2.02cqw,22px)/1.2 var(--flow);text-wrap:balance;letter-spacing:0}
+[data-layout=solo] .squad .name .state{font-size:14px;line-height:1.28;color:var(--mute)}
+[data-layout=solo] .squad .fallen .name .state{color:#ffad89}
+[data-layout=solo] .squad .fighter .bar{order:0;margin:2px 0;height:5px}
+[data-layout=solo] .squad .fighter .counts{gap:5px;margin:0;color:var(--mute);line-height:1.25}
+[data-layout=solo] .counts b{color:#fff8e6}
+[data-layout=solo] .counts .max{color:inherit}
+[data-layout=solo] .squad .casting .name strong{color:#ffe2a6}
+[data-layout=solo] .squad .casting{box-shadow:inset 0 0 0 2px var(--rim),0 0 16px #ffcc718f}
+[data-layout=solo] .squad .aimed{box-shadow:inset 0 0 0 2px #ff906a;background-color:#a320243d}
+[data-layout=solo] .camp,[data-layout=solo] .fighter{height:100%}
+[data-layout=solo] .squad:has(.fallen){border-color:#d98e63}
+[data-layout=solo] .squad .fallen .name .state{color:#ffd6ae;background:#94331e;padding-inline:4px;box-shadow:inset 0 0 0 1px #e8ae77}
+[data-layout=solo] .squad .fallen .name .state{width:fit-content}
+#stage[data-layout=solo]:has(.squad:nth-child(5)) .name{display:grid;grid-template-columns:minmax(0,1fr);min-height:43px;align-content:start}
+.playNote{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;justify-content:center;grid-column:2}
+#reviewEnd{color:var(--rim);text-decoration:underline;text-underline-offset:5px}
+@container(max-width:650px){.playNote{grid-column:1}}
+.retired{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding-block:3px;color:var(--mute);font-size:16px}
+.growth{display:flex;align-items:center;justify-content:center;gap:3px 10px;flex-wrap:wrap;border-top:1px solid #ecce9029;padding:8px 0 3px;color:var(--mute);font-size:16px}
+.growth span{white-space:pre-line;text-wrap:pretty}
+.growth strong,.growth .icon{color:var(--rim);font-weight:500}
+@container(max-width:550px){.growth span{text-align:center;width:100%;font-size:15px}}
+.retired strong,.retired .icon{font:20px/1.25 var(--flow);color:var(--rim)}
+@container(max-width:800px){
+  #stage[data-layout=solo]:has(.squad:nth-child(5)) #teams{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #stage[data-layout=solo] #teams{gap:6px}
+  [data-layout=solo] .squad .fighter{padding:8px 10px 8px 36px}
+  [data-layout=solo] .squad h3{left:5px;min-width:23px;font-size:17px}
+}
+@container(max-width:540px){
+  #stage[data-layout=solo] #teams{gap:5px;padding:6px}
+  [data-layout=solo] .squad .fighter{display:block;position:relative;padding:6px 7px}
+  [data-layout=solo] .squad .fighter>.portrait{position:absolute;left:28px;top:6px;width:26px}
+  [data-layout=solo] .squad h3{font-size:15px;left:3px;min-width:20px;padding:5px 1px 9px}
+  [data-layout=solo] .squad .fighter .name{display:block}
+  [data-layout=solo] .squad .fighter .name strong{display:flex;align-items:center;min-height:27px;padding-left:54px;font-size:17px;line-height:1.1}
+  [data-layout=solo] .squad .name .state{display:block;font-size:13px;margin-top:5px}
+  [data-layout=solo] .squad .fighter .counts{gap:2px;font-size:13px}
+  [data-layout=solo] .squad .fighter .bar{margin:2px 0}
+}
+@container(max-width:345px){
+  [data-layout=solo] .squad .fighter .name strong{font-size:16px}
+  [data-layout=solo] .counts b,[data-layout=solo] .counts .max{font-size:12px}
+}
+
+/* 交涉在战果里交代，追逃保留原分数供细看。 */
+#settlement{background:linear-gradient(90deg,transparent,#0717278a,transparent);border-top:1px solid var(--wire);padding:6px var(--pad)}
+.parley,.branches,.pursuit,.race,.runner{display:flex;align-items:center}
+.parley,.pursuit{gap:14px;justify-content:center;padding-block:5px}
+.parley>.icon{width:33px;height:33px;color:var(--rim)}
+.parley strong{font:23px/1.25 var(--flow);display:block;color:var(--rim)}
+.parley span{font-size:16px;color:var(--mute)}
+.branches{margin-left:auto;gap:12px}
+.branch{border:1px solid #eacb8a99;background:linear-gradient(#f2db9c14,#b472281c);padding-inline:18px;color:#ffebbf}
+.parley+.pursuit{border-top:1px solid #ecce9029}
+.pursuit{column-gap:24px}
+.race{gap:26px;flex:1;max-width:680px;font-size:16px}
+.runner{justify-content:space-between;flex-wrap:wrap;gap:2px 7px;flex:1;line-height:1.4}
+.runner b{color:var(--rim);font-weight:500}
+.runner i{width:100%;background:linear-gradient(90deg,#e29559,#ffd894) left/var(--distance) 100% no-repeat,#788da259;height:4px}
+.runner+.runner i{background-image:linear-gradient(90deg,#41aaa6,#99ebe6)}
+.runner+.runner b{color:#99ebe6}
+.ruling{font:21px/1.3 var(--flow);color:var(--rim)}
+#rolls .runner b{color:var(--metal)}
+#rolls .runner+.runner b{color:var(--jade)}
+@container(max-width:790px){
+  .race{gap:14px}
+  .runner{display:grid;grid-template-columns:1fr}
+  .branches{gap:7px}
+  .parley strong{font-size:20px}
+  .parley span{font-size:15px}
+}
+@container(max-width:685px){
+  .parley{flex-wrap:wrap;gap:7px 10px;text-align:center}
+  .branches{flex-basis:100%;justify-content:center;flex-wrap:wrap}
+  .parley .branch{padding-inline:10px}
+  .pursuit{flex-wrap:wrap;gap:6px}
+  .pursuit .race{flex-basis:100%}
+  .ruling{font-size:18px}
+  .race{font-size:15px}
+}
+#visual .branch[aria-pressed=true]{border-color:var(--rim);background:#a63125;color:#fff7db}
+.caseGroup:nth-child(2)>div{grid-template-columns:repeat(6,minmax(0,1fr))}
+.caseGroup:nth-child(3)>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:790px){
+  .caseGroup:nth-child(2)>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:370px){.branches span{width:100%}}
+/* 搜刮回执为独立的下楼样例。 */
+.receiptHeading,.changes>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.receiptHeading strong{font:26px/1.3 var(--flow);color:var(--seal)}
+#receipt small{font-size:15px;color:var(--soft)}
+#receipt{margin-top:17px;text-align:left;padding:12px 4% 16px;background:var(--sheet);border-block:1px solid var(--line);box-shadow:0 10px 20px #13213d0d}
+.receiptHeading span{background:#a03321;color:#fff4d6;padding:2px 9px;font-size:16px;transform:rotate(-3deg)}
+.receiptHeading small{margin-left:auto}
+.changes{display:flex;gap:8px 24px;flex-wrap:wrap;border-block:1px solid var(--line);padding:12px 0;margin-bottom:8px}
+.changes>div{gap:9px;color:var(--jade)}

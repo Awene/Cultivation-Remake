@@ -105,14 +105,14 @@ function spoils(p){
     const owner=current===o.称呼?'':'<h4>'+esc(o.称呼)+'</h4>';
     current=o.称呼;
     const meta=[o.类别==='灵石'?'可分次拾取':o.类别,o.境界,o.品质&&o.品质+'品',o.完整度&&'完整度 '+o.完整度+'%'].filter(Boolean);
-    return owner+'<div class="lootrow"><label><input type="checkbox" data-row="'+i+'" '+(o.锁定?'disabled':'')+'><span>'+esc(o.名称)+'<small>'+esc(meta.join(' · '))+'</small></span></label>'+
+    return owner+'<div class="lootrow"><label><input type="checkbox" data-row="'+i+'" '+(o.锁定?'disabled':'')+'>'+RemakeIcons.icon(o,{size:32})+'<span>'+esc(o.名称)+'<small>'+esc(meta.join(' · '))+'</small></span></label>'+
       (o.锁定?'<small>'+esc(o.锁定)+'</small>':o.数量===1?'×1':'<span><input type="number" inputmode="numeric" min="1" max="'+o.数量+'" value="'+o.数量+'" aria-label="'+esc(o.名称)+'拾取数量"> / '+o.数量+'</span>')+'</div>';
   }).join('')+'<div class="actions"><span aria-live="polite">已选 0 项</span><button type="button" data-all>全选</button></div>'+inputBox());
 }
 function shop(p){
   return wrap('shop',head(p.data.标题,'coin','灵石')+p.data.条目.map((o,i)=>{
     const x=o.定义;
-    return '<article><details '+(i?'':'open')+'><summary>'+icon(['bottle','book','fire'][i])+'<div><b>'+esc(x.名称)+' ×'+o.剩余+'</b><small>'+esc([x.大境界,x.品质+'品',x.类型,o.完整度&&'完整度 '+o.完整度+'%',o.持有者].filter(Boolean).join(' · '))+'</small></div>'+icon('down')+'</summary><p>'+esc(x.描述)+'</p>'+
+    return '<article><details '+(i?'':'open')+'><summary>'+RemakeIcons.icon(x,{size:38})+'<div><b>'+esc(x.名称)+' ×'+o.剩余+'</b><small>'+esc([x.大境界,x.品质+'品',x.类型,o.完整度&&'完整度 '+o.完整度+'%',o.持有者].filter(Boolean).join(' · '))+'</small></div>'+icon('down')+'</summary><p>'+esc(x.描述)+'</p>'+
       rows(Object.keys(x).filter(k=>!['名称','大境界','品质','类型','描述'].includes(k)).map(k=>k+'　'+x[k]))+'</details><div class="quote">'+(o.报价?'<b>报价 '+o.报价+'</b>':'')+'<small>参考价 '+o.参考价+'</small><button type="button" data-item="'+i+'">填写'+o.意图+'意向</button></div></article>';
   }).join('')+inputBox());
 }

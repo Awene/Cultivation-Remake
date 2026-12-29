@@ -12,7 +12,7 @@ const birds='<svg class="wildGeese" viewBox="0 0 124 54" fill="currentColor" ari
   '<path d="M1 18q8-2 14 4 5-12 20-13-13 4-18 17l-3 1Q9 20 1 18M39 34q6-1 10 2 4-8 13-9-8 3-12 12l-2 1q-4-5-9-6M70 7q6-1 9 2 3-6 10-7-6 2-9 10h-2zM90 46q6-1 10 3 4-8 11-10-6 3-10 12h-2z"/></svg>';
 const echo='<svg class="echo" viewBox="0 0 94 16" stroke="currentColor" fill="none" stroke-width=".8" aria-hidden="true">'+
   '<path d="M1 8h61Q85 8 83 2q-1-3-5 1-3 5 10 5H94M3 11h32q10 0 13-6T36 9M51 8q7 0 9 3 4 7 9 1M5 8l4-3 4 3-4 3z"/><circle cx="75" cy="8" r="1.6" fill="currentColor"/></svg>';
-const landscapes={'开局目录':'ascent','开局预设':'sky','开局预算':'ascent','技艺倾向':'sky','调整头像':'sky','自选出生地':'ascent','性征设置':'sky','年岁与寿命':'sky'};
+const landscapes={'开局目录':'ascent','开局预设':'sky','开局预算':'ascent','凡人技艺':'sky','调整头像':'sky','自选出生地':'ascent','性征设置':'sky','年岁与寿命':'sky'};
 export function openGlass(modal,art,title,html,stamp=''){
   const same=modal.open&&modal.querySelector('h3')?.innerHTML===title;
   const content=modal.querySelector('.glassBody');

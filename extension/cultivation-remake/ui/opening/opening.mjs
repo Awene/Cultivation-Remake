@@ -1,3 +1,4 @@
+import '../theme.js';
 import { bindPickers } from './picker.mjs';
 import { editPortrait, frameAvatar, validatePortrait } from './portrait.mjs';
 import { painting, portrait } from './paintings.mjs';
@@ -7,9 +8,10 @@ import { bindScroll, bindPaging, seal } from './scroll.mjs';
 import { mountAtlas, loadAtlasData } from './atlas.mjs';
 import { createAtmosphere } from './atmosphere.mjs';
 import { newBasket, suppliesCost, suppliesLabel, supplyDefinitions } from './loadout.mjs';
-import { renderSupplies, handleSupply, renderSupplySummary, editSupply } from './supplies.mjs';
+import { renderSupplies, handleSupply, renderSupplySummary, editSupply, refreshSupplyOffers } from './supplies.mjs';
 import { 创建样本, 字段, 境界项, 随机姓名 } from '../../lib/character/profile/model.mjs';
-import { newKit, kitCost, kitLabel, renderStudy, editStudy, handleKit } from './study-kit.mjs';
+import { trainedSkills, trainingCost, trainingLabel, renderTraining, handleTraining } from './training.mjs';
+import { newKit, kitCost, kitLabel, renderStudy, editStudy, refreshStudyBudget, handleKit } from './study-kit.mjs';
 import { renderRelics, relicArt, relicLabel, chosenRelic } from './relics.mjs';
 import { storyArt, storyCrop, storyParagraphs, storyStart, ensureStory, storyEditing, storyIdentity, validateStory, bindStory, renderStory, handleStory } from './stories.mjs';
 import { renderPartners, partnerLabel, handlePartner } from './partners.mjs';
@@ -23,6 +25,7 @@ import { icon, coin, orbit, brush, moonPhase } from './icons.mjs';
 // 预览从本地读取既有的浏览器数据包，离线导出时直接嵌入。
 const embedded=/*PREVIEW*/null;
 const tt=window.frameElement?.remakeOpening;
+const canSend=tt&&!tt.previewOnly;
 const packaged=new URLSearchParams(location.search).has('tt');
 document.documentElement.toggleAttribute('data-tt',!!tt);
 const catalog=embedded?.catalog??(await (await fetch('../../data/characters.json')).json()).map(({name,title,aliases})=>({name,title,aliases}));
@@ -35,7 +38,14 @@ function art(id){
   if(packaged)src='media/'+id+(painting[id]?.endsWith('.png')?'.png':'.webp');
   else if(embedded?.art[id]){
     const [type,b64]=embedded.art[id];
-    src=URL.createObjectURL(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type}));
+    let bytes;
+    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(b64);
+    else{
+      const raw=atob(b64);
+      bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    }
+    src=URL.createObjectURL(new Blob([bytes],{type}));
   }else if(embedded)src=embedded.landscapes+id+'.webp';
   else if(painting[id])src='../../../../doc/美术/'+painting[id];
   else src='../../../../map/'+id.slice(7,9)+'_'+getPlace(id).domain+'/风物/'+id+'.webp';
@@ -52,7 +62,7 @@ const $=s=>document.getElementById(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const fmt=x=>Number(x).toLocaleString('zh-CN');
 
-const names=['封面','环境检查','难度选择','先天根基','出生地','开局故事','初始资材','初始功法','天地灵器','初始伙伴','确认'];
+const names=['封面','环境检查','难度选择','先天根基','出生地','开局故事','初始资材','功法与技艺','天地灵器','初始伙伴','确认'];
 const last=names.length-1;
 const allowance=()=>degree[s.level][3];
 const rootCost=()=>rootPrice(s);
@@ -60,23 +70,23 @@ const goodsCost=()=>suppliesCost(s.basket);
 const left=()=>availablePoints(s);
 const rootLabel=()=>rootTitle(s);
 const goodsLabel=()=>suppliesLabel(s.basket);
-const stages=['初入仙途','环境检查','选择难度','先天根基','选择出生地','开局故事','初始资材','初始功法','天地灵器','初始伙伴','确认开局'];
+const stages=['初入仙途','环境检查','选择难度','先天根基','选择出生地','开局故事','初始资材','功法与技艺','天地灵器','初始伙伴','确认开局'];
 
 $('library').innerHTML=icon('scroll')+'<span>开局预设</span>';
-let step=0,s,sample,error='',timer,search='',night=false;
+let step=0,s,sample,error='',timer,search='';
 const getPlace=id=>places.find(p=>p.id===id);
 const realm=()=>境界项.find(([L])=>L===s.L)[1];
 const loc=()=>getPlace(s.loc);
-function theme(dark){
-  night=dark;
-  document.documentElement.dataset.theme=dark?'dark':'light';
+const releaseTheme=RemakeTheme.subscribe(dark=>{
+  document.documentElement.dataset.remakeTheme=RemakeTheme.value;
+  document.documentElement.dataset.theme=RemakeTheme.value;
   $('theme').innerHTML=icon(dark?'day':'night')+'<span>'+(dark?'日间':'夜间')+'</span>';
   $('theme').setAttribute('aria-label',dark?'切换至日间模式':'切换至夜间模式');
-  try{localStorage.setItem('remake-moon-opening-theme',dark?'dark':'light')}catch{}
+});
+if(tt){
+  tt.releaseTheme?.();
+  tt.releaseTheme=releaseTheme;
 }
-try{night=localStorage.getItem('remake-moon-opening-theme')==='dark'}catch{}
-theme(night);
-function preset(i){s=presetChoices(i);search=''}
 const request=()=>sampleRequest(s);
 function calculate(){
   error='';
@@ -92,20 +102,7 @@ function toast(t){
 const btn=(a,t,v='',cls='',tip='')=>'<button data-a="'+a+'" data-v="'+esc(v)+'" class="'+cls+'" '+(tip?'title="'+esc(tip)+'"':'')+'>'+t+'</button>';
 const label=(text,aside='')=>'<div class="label"><b>'+text+'</b>'+aside+'</div>';
 const field=(id,text,value,len=24,tip='')=>'<input aria-label="'+text+'" autocomplete="off" data-f="'+id+'" value="'+esc(value)+'" maxlength="'+len+'" placeholder="'+esc(tip)+'">';
-const group=(key,options,n,cls='',render=k=>esc(k))=>'<div class="choices '+cls+'" style="--n:'+n+'">'+options.map((k,i)=>{
-  const multi=Array.isArray(s[key]), pos=multi?s[key].indexOf(k):-1, active=multi?pos>=0:s[key]===(key==='sex'?Number(k):k);
-  return '<button class="choice" aria-pressed="'+active+'" data-a="pick" data-k="'+key+'" data-v="'+esc(k)+'">'+render(k,i)+(active?(multi?'<small>'+(pos+1)+'</small>':'<i>'+icon('check')+'</i>'):'')+'</button>';
-}).join('')+'</div>';
-
-function skills(){
-  const y=sample?resolveYears(s,sample.p):null;
-  return (s.L?'<div>'+label('战斗倾向','<small>按选取顺序由主至次</small>')+group('fight',字段.战斗倾向.items.enum,3)+'</div>':'<div class="info">凡人先以炼体打下根基。</div>')+
-    '<div>'+label('生产倾向','<small>可多选，也可留空</small>')+group('craft',字段.生产倾向.items.enum,3)+'</div>'+
-    (sample?'<p class="startingRecord">'+esc(realm())+' · '+y.age+' 岁 · 寿元上限 '+y.life+' 岁<br>'+
-      '当前五维　'+Object.entries(sample.p.属性).map(([k,v])=>esc(k)+' '+v).join(' · ')+'<br>'+
-      Object.values(sample.技艺).flat().filter(x=>x.熟练度>0).map(x=>esc(x.名称)+' '+fmt(x.熟练度)).join(' · ')+'</p>':'')+
-    btn('roll',icon('refresh')+'重推技艺与推荐年岁','','light');
-}
+const currentSkills=()=>trainedSkills(s);
 
 function dateText(){
   const [y,m,d,h,sec]=stories[s.story].date;
@@ -118,16 +115,27 @@ function budget(){
     '<span>剩余点数</span><strong>'+left()+'</strong><small>/ '+allowance()+'</small>';
   return btn('budget',balance+icon('select'),'','budget'+(left()<0?' over':''));
 }
+function refreshBudget(){
+  $('heading').querySelector('.budget').outerHTML=budget();
+}
+// 只重算价格和候选按钮，保留右栏的题名草稿、候选种子与左栏滚动位置。
+function refreshTrainingBudget(){
+  refreshBudget();
+  const points=left();
+  if(s.L)refreshStudyBudget(s,points,esc);
+  else refreshSupplyOffers(s,points);
+  return points;
+}
 function breakdown(){
   const entries=[['难度 · '+degree[s.level][0],allowance()],['灵根 · '+rootLabel(),-rootCost()],
-    ['体质 · '+s.body.名称,-gradeCost(s.body.品阶)],['资材 · '+goodsLabel(),-goodsCost()],...(kitLabel(s)?[['功法典籍 · '+kitLabel(s),-kitCost(s)]]:[]),['剩余点数',left()]];
+    ['体质 · '+s.body.名称,-gradeCost(s.body.品阶)],['资材 · '+goodsLabel(),-goodsCost()],...(kitLabel(s)?[['功法典籍 · '+kitLabel(s),-kitCost(s)]]:[]),...(trainingCost(s)?[['技艺修习 · '+Object.keys(s.training).join('、'),-trainingCost(s)]]:[]),['剩余点数',left()]];
   const back=btn('close','返回','','light');
   const actions=left()<0?'<div class="pair">'+back+btn('clear','恢复零点配置','','light')+'</div>':back;
   const guide=s.L?'<p class="note">同阶搭配示例　'+degree[s.level][4]+'</p>':'';
   open('开局预算','<div class="bill">'+entries.map(([k,v])=>'<p><span>'+esc(k)+'</span><b>'+v+' 点</b></p>').join('')+'</div>'+guide+actions);
 }
 function difficulty(){
-  return '<p class="sub">点数用于灵根、体质、资材与功法。境界和年岁可自由设定。</p>'+
+  return '<p class="sub">点数用于灵根、体质、资材、功法与技艺。境界和年岁可自由设定。</p>'+
     '<div class="levels">'+degree.map(([name,seal,tag,pts,info],i)=>
       '<button data-a="level" data-v="'+i+'" aria-pressed="'+(s.level===i)+'" class="level">'+moonPhase(i)+
       '<b>'+name+'</b><span>'+tag+'</span><em>'+pts+' <small>点</small></em></button>').join('')+'</div>';
@@ -216,6 +224,7 @@ function placesScreen(){
    '<label class="local"><span>具体地点</span>'+field('spot','具体地点',s.spot,24,'选填，如山门前')+'</label>';
 }
 function mapCount(){
+  if(atlasMode==='sects')return starts.length+' 处宗门 · 点选山门定故乡';
   return '十七州'+(atlasSource?' · '+fmt(Object.keys(atlasSource.points).length)+' 处地名':'')+' · '+towns.length+' 处可选';
 }
 function townRecord(){
@@ -243,9 +252,9 @@ function chooseTown(id,focus=true){
 }
 function commitRealm(next){
   const priced=s.basket.items.filter(x=>x.kind!=='灵石');
-  if(Math.floor(next)!==Math.floor(s.L)&&(priced.length||s.kit.items.length)){
+  if(Math.floor(next)!==Math.floor(s.L)&&(priced.length||s.kit.items.length||trainingCost(s))){
     const to=境界项.find(([L])=>L===next)[1];
-    open('更换大境界','<p>从'+realm()+'改为'+to+'，原境界的装备、物品、所学与典籍、出战单位将清空，返还 '+(suppliesCost({items:priced})+kitCost(s))+' 点。'+(next===0?'凡人跳过初始功法页。':'')+'灵石袋、天地灵器和初始伙伴保留。</p>'+
+    open('更换大境界','<p>从'+realm()+'改为'+to+'，原境界的装备、物品、所学与典籍、技艺加点、出战单位将清空，返还 '+(suppliesCost({items:priced})+kitCost(s)+trainingCost(s))+' 点。'+(next===0?'凡人跳过功法与技艺页。':'')+'灵石袋、天地灵器和初始伙伴保留。</p>'+
       '<div class="pair">'+btn('close','保留原境界','','light')+btn('realmChange','更换并退回点数',next,'light')+'</div>');
     return;
   }
@@ -258,9 +267,8 @@ function changeRealm(value){
   if(was!==!!s.L){
     if(s.mortalRoot){s.roots=freeRoots();s.mutation='';s.elem=s.roots[0];}
     s.mortalRoot='';
-    s.fight=s.L?['御物']:['炼体'];
   }
-  update();
+  render();
 }
 function openSearch(recommend,domain=''){
   search=domain;
@@ -305,7 +313,8 @@ function confirmPage(){
       '<b><i>展开全文</i><i>收起全文</i>'+icon('select')+'</b></summary>'+
       '<div class="reviewProse">'+storyParagraphs(s.prose,esc)+'</div></details></section>'+
     renderSupplySummary(s.basket)+
-    (s.L?line(7,'所学',kitLabel(s)||'未选择'):'')+line(8,'天地灵器',relicLabel(s))+line(9,'伙伴',partnerLabel(s))+'</div>';
+    (s.L?line(7,'所学',kitLabel(s)||'未选择'):'')+
+    (trainingCost(s)?line(s.L?7:6,'技艺',trainingLabel(s,currentSkills())):'')+line(8,'天地灵器',relicLabel(s))+line(9,'伙伴',partnerLabel(s))+'</div>';
 }
 
 function open(title,html,stamp=''){
@@ -313,22 +322,22 @@ function open(title,html,stamp=''){
   openGlass(modal,art,title,html,stamp);
 }
 function presetsMenu(){
-  open('开局预设','<div class="presets">'+['雪谷巡山','萍水仙缘','凡人医者'].map((t,i)=>btn('preset','<i class="face">'+avatar(presets[i].race,presets[i].sex)+'</i><span><b>'+t+'</b><small>'+['沈青舟 · 元婴前期','陆长青 · 炼气前期','林晚棠 · 凡人 · 自由开局'][i]+'</small></span>'+icon('next'),i,'preset')).join('')+
-    '</div><p class="note">选用预设会替换当前试选。可先封存为本地文件，稍后读取。</p><div class="pair">'+btn('save',icon('save')+'封存当前','','light')+btn('load',icon('book')+'读取封存','','light')+'</div>');
+  open('开局预设','<div class="presets">'+['雪谷巡山','萍水仙缘','凡人医者'].map((t,i)=>btn('preset','<i class="face">'+avatar(presets[i].race,presets[i].sex)+'</i><span><b>'+t+'</b><small>'+['沈青舟 · 元婴前期 · 天玄剑宗','陆长青 · 炼气前期','林晚棠 · 凡人 · 自由开局'][i]+'</small></span>'+icon('next'),i,'preset')).join('')+
+    '</div><p class="note">选用预设或读取封存会替换当前试选，直接进入确认开局页。确认前仍可调整。</p><div class="pair">'+btn('save',icon('save')+'封存当前','','light')+btn('load',icon('book')+'读取封存','','light')+'</div>');
 }
 
 function environment(){
   const rows=tt
-    ? [['绑定角色',tt.card],['规划连接',tt.profile],['建档方式','另建聊天，保留原档']]
+    ? [['绑定角色',tt.card],['规划连接',tt.profile],['开篇方式',canSend?'在当前聊天发送开局设定，请 AI 写下第一幕':'当前聊天已有进度，仅供试选与封存']]
     : [['当前模式','离线试选'],['选定之后','封存为本地文件，可在酒馆读取']];
   return '<div class="reserve">'+icon('stars')+'<dl class="checkList">'+rows.map(([k,v])=>
     '<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
     '<small class="swipeHint">向左滑动继续，向右滑动返回</small></div>';
 }
 async function embark(button){
-  if(!tt||button.disabled||!valid())return;
+  if(!canSend||button.disabled||!valid())return;
   button.disabled=true;
-  button.textContent='正在建档…';
+  button.textContent='正在写入开局…';
   modal.inert=true;
   modal.oncancel=e=>e.preventDefault();
   try{await tt.start(structuredClone(s))}
@@ -336,19 +345,19 @@ async function embark(button){
     modal.inert=false;
     modal.oncancel=null;
     button.disabled=false;
-    button.textContent='另建聊天并开局';
+    button.textContent='发送开局设定';
     toast(e.message);
   }
 }
 function ending(){
-  const note=tt?'将在「'+esc(tt.card)+'」下另建聊天，保留原档。建档不调用模型。':'此处为开篇试读，未创建聊天或写入 MVU。';
-  const action=tt?btn('embark','另建聊天并开局','','light commitBody'):btn('save',icon('save')+'封存选择','','light');
+  const note=tt?.previewOnly?'当前聊天已有进度。可封存这份选择，在未开篇的聊天中读取。':canSend?'将在「'+esc(tt.card)+'」的当前聊天中保存人物，发送开局设定并请 AI 写下第一幕。':'此处为开篇试读，未创建聊天或写入 MVU。';
+  const action=canSend?btn('embark','发送开局设定','','light commitBody'):btn('save',icon('save')+'封存选择','','light');
   open('开卷 · '+stories[s.story].name,'<div class="endArt"><img alt=""'+storyCrop(stories[s.story],true)+' src="'+art(storyArt(s))+'"></div><p class="eyeline">'+esc(dateText())+'</p><h4>'+esc(locationText())+'</h4><div class="passage">'+storyParagraphs(s.prose,esc)+'</div><p class="note">' +note+'</p><div class="pair">'+btn('close','返回调整','','light')+action+'</div>');
 }
 function save(){
   if(!valid())return;
   s.elem=s.roots[0];
-  const data={版本:choiceVersion,选择:s,性征:{性别:sexLabel(s),元阴:s.yin,元阳:s.yang},外貌:s.appearance.trim(),身世:s.background.trim(),开局预算:{上限:allowance(),剩余:left()},自选根基:foundationRecord(s),初始资材:supplyDefinitions(s.basket),初始所学:kitLabel(s),天地灵器:relicLabel(s),修习试算入参:request(),抽样编号:s.seed};
+  const data={版本:choiceVersion,选择:s,性征:{性别:sexLabel(s),元阴:s.yin,元阳:s.yang},外貌:s.appearance.trim(),身世:s.background.trim(),开局预算:{上限:allowance(),剩余:left()},自选根基:foundationRecord(s),初始资材:supplyDefinitions(s.basket),初始所学:kitLabel(s),技艺熟练度:currentSkills(),天地灵器:relicLabel(s),修习试算入参:request(),抽样编号:s.seed};
   const a=document.createElement('a');
   a.download='本格修仙·'+s.name.trim()+'·开局试选.json';
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -366,14 +375,10 @@ function pick(key,v){
     if(sexLabel(s)===(Number(v)?'女':'男'))return;
     identity(Number(v));
   }
-  else if(Array.isArray(s[key])){
-    const arr=s[key],i=arr.indexOf(v);
-    if(i>=0){if(key==='fight'&&arr.length===1){toast('请至少保留一项战斗倾向');return;}arr.splice(i,1)}
-    else arr.push(v);
-  }else {
+  else {
     s[key]=v;
   }
-  update();
+  render();
   if(focusSex)document.querySelector('.choices [data-k="sex"][aria-pressed="true"]')?.focus({preventScroll:true});
 }
 
@@ -381,7 +386,7 @@ const modal=$('dialog');
 bindPickers(art);
 modal.onclose=()=>document.body.append(notice);
 const coverName=()=>matchMedia('(max-width: 700px) and (max-aspect-ratio: 4/5)').matches?'cover':'vista';
-let atlas=null,atlasSource=embedded?.atlas,atlasPending;
+let atlas=null,atlasSource=embedded?.atlas,atlasPending,atlasMode='sects';
 const motion=createAtmosphere($('book'),$('air'),$('motion'));
 function createMap(){
   const host=$('atlasHost');
@@ -392,7 +397,12 @@ function createMap(){
       $('localRecord').innerHTML=townRecord();
       $('mapCount').textContent=mapCount();
     }
-    atlas=mountAtlas(host,{towns,selected:s.loc,onPick:id=>chooseTown(id,false),resources});
+    atlas=mountAtlas(host,{towns,art,selected:s.loc,onPick:id=>chooseTown(id,false),resources,
+      mode:atlasMode,onMode(value,detail){
+        atlasMode=value;
+        $('mapCount').textContent=detail?'点选地名定故乡':mapCount();
+      }
+    });
   };
   if(atlasSource)attach(atlasSource);
   else (atlasPending??=packaged?fetch("media/atlas.json").then(r=>r.json()):loadAtlasData()).then(attach).catch(()=>{
@@ -497,7 +507,7 @@ function render(){
     positionPhoto(img,s.portrait);
     img.src=s.portrait.image;
   }
-  $('foot').innerHTML=!step?seal():step===last?btn('save',icon('save')+'封存','','back')+primary(tt?'确认开篇':'预览开篇'):'';
+  $('foot').innerHTML=!step?seal():step===last?btn('save',icon('save')+'封存','','back')+primary(canSend?'确认开篇':'预览开篇'):'';
 }
 const cover=bindScroll($('book'),motion,displayPage);
 // 预先解码卷后所见的第一张图，避免初次滑动露白。
@@ -510,7 +520,7 @@ function valid(){
     validateStory(s);
     readChoices({版本:choiceVersion,选择:s});
   }catch(e){toast(e.message);return false}
-  if(left()<0){toast('点数不足，请调整根基、资材或功法');return false}
+  if(left()<0){toast('点数不足，请调整根基、资材、功法或技艺');return false}
   calculate();
   if(error){toast(error);return false}
   try{resolveYears(s,sample.p)}catch(e){toast(e.message);return false}
@@ -523,7 +533,7 @@ function canTurn(n){
   if(n===last&&!valid())return false;
   if(step===3&&n>3&&(!s.name.trim()||['__proto__','constructor','prototype'].includes(s.name.trim()))){toast('请先留下有效姓名');return}
   if(step===5&&n>5){try{validateStory(s)}catch(e){toast(e.message);return false}}
-  if(n>step&&step>=2&&left()<0&&n!==3&&n!==6&&n!==7){toast('超出开局预算，请调整根基、资材或功法');return}
+  if(n>step&&step>=2&&left()<0&&n!==3&&n!==6&&n!==7){toast('超出开局预算，请调整根基、资材、功法或技艺');return}
   return true;
 }
 function displayPage(n){
@@ -544,17 +554,6 @@ function go(n){
     for(const child of $('fields').children) child.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:210});
   }
 }
-function showExtra(a){
-  if(a==='skills'){
-    try{open('技艺倾向',skills()+btn('close','完成','','light'))}
-    catch(e){if(modal.open)modal.close();return toast(e.message)}
-  }
-  modal.dataset.panel=a;
-}
-function update(){
-  const panel=modal.open?modal.dataset.panel:null;
-  render();if(panel)showExtra(panel);
-}
 function chooseElement(e){
   let a=s.roots;
   if(rootSpecial(s)||e==='混沌'||a.includes('混沌'))a=[e];
@@ -570,23 +569,22 @@ function chooseElement(e){
   if(a.length===1)revealLine(document.querySelector('.rootInk'));
 }
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('button[data-a]');
+  const b=ev.target.closest('button[data-a],.trainHit[data-a]');
   if(!b){if(!step&&ev.target.closest('#book')&&!ev.target.closest('.tools'))go(1);return}
   const {a,v,k}=b.dataset;
   const ctx={open,modal,toast,render,art,esc,btn,field,button:b,catalog};
   if(a.startsWith('story-'))return handleStory(s,a,v,ctx);
   if(a.startsWith('partner-'))return handlePartner(s,a,v,ctx);
+  if(a.startsWith('train-'))return handleTraining(s,a,v,{button:b,sample,left:left(),refresh:refreshTrainingBudget,toast});
   if(a.startsWith('kit-'))return handleKit(s,a,v,{...ctx,left:left(),sample});
   if(a.startsWith('supply-')){
-    handleSupply(s,a,v,left(),{open,toast,modal,button:b,motion,refreshBudget(){
-      $('heading').querySelector('.budget').outerHTML=budget();
-    }});
+    handleSupply(s,a,v,left(),{open,toast,modal,button:b,motion,refreshBudget});
     return;
   }
   switch(a){
     case 'motion':motion.toggle();break;
     case 'chooseRealm':chooseRealm(s.L,{open,modal,art,commit:commitRealm});break;
-    case 'realmChange':modal.close();s.kit=newKit();s.basket.items=s.basket.items.filter(x=>x.kind==='灵石');changeRealm(+v);break;
+    case 'realmChange':modal.close();s.kit=newKit();s.training={};s.basket.items=s.basket.items.filter(x=>x.kind==='灵石');changeRealm(+v);break;
     case 'years':if(sample)openYears(s,sample,{open,modal,render,realm});else toast(error);break;
     case 'sexSettings':sexSettings();break;
     case 'traitState':
@@ -605,7 +603,7 @@ document.addEventListener('click',ev=>{
     case 'more':showList(+v);break;
     case 'embark':void embark(b);break;
     case 'next':if(step!==last)go(adjacent(step,1));else if(valid())ending();break;
-    case 'theme':theme(!night);break;
+    case 'theme':RemakeTheme.toggle();break;
     case 'level':s.level=+v;render();break;
     case 'clear':modal.close();Object.assign(s,{...newChoices(),level:s.level});render();break;
     case 'budget':breakdown();break;
@@ -622,8 +620,7 @@ document.addEventListener('click',ev=>{
     case 'designer':designer=designBody(s,{open,modal,btn,field,toast,apply:refreshBody});break;
     case 'assign':case 'resetTraits':case 'rollTraits':case 'trait':case 'resetPoints':case 'applyBody':
       if(modal.open&&modal.dataset.panel==='designer')designer(a,v,Number(b.dataset.by));break;
-    case 'roll':s.seed=roll();update();break;
-    case 'skills':showExtra(a);break;
+    case 'skills':if(!s.L)open('凡人技艺',renderTraining(s,currentSkills(),left())+btn('close','完成','','light'));break;
     case 'portrait':editPortrait(s,{open,modal,render,toast});break;
     case 'relic':{
       s.relic=v;
@@ -641,7 +638,7 @@ document.addEventListener('click',ev=>{
       chooseTown(list[Math.floor(Math.random()*list.length)].id);break;
     }
     case 'presets':if(storyEditing(s))toast('请先暂存或取消改写');else presetsMenu();break;
-    case 'preset':preset(+v);modal.close();if(step===2)render();else go(2);break;
+    case 'preset':loadChoice({版本:choiceVersion,选择:presetChoices(+v)},true);break;
     case 'close':modal.close();break;
     case 'save':save();break;
     case 'load':$('file').click();break;
@@ -659,20 +656,28 @@ document.addEventListener('input',ev=>{
 
 const readChoices=data=>parseChoices(data,towns,catalog);
 let oldChoice=null;
-function loadChoice(data){
+function loadChoice(data,builtIn=false){
   const before=s;
   try{
     const notices=[];
-    if(data.版本!==choiceVersion)notices.push('开局点数已按新规则重算');
-    if(!['月下问道试选7',choiceVersion].includes(data.版本))notices.push('开局功法已改为自选，原有随机功法不再赠送');
+    if(!['月下问道试选8','月下问道试选9','月下问道试选10',choiceVersion].includes(data.版本))notices.push('开局点数已按新规则重算');
+    if(!['月下问道试选7','月下问道试选8','月下问道试选9','月下问道试选10',choiceVersion].includes(data.版本))notices.push('开局功法已改为自选，原有随机功法不再赠送');
+    if(data.选择?.fight?.length||data.选择?.craft?.length)notices.push('技艺改为按点数修习，已保留原加点，移除倾向赠送值');
     if(data?.选择?.mortalRoot==='未检测')notices.push('未测灵根已改为四灵根，可重新选择');
     if(data?.选择?.basket?.items?.some(x=>x.slot===0||x.kind==='灵石'&&x.spec?.bag===undefined)){
       notices.push('旧灵石袋已按原点数转为每袋 100 枚');
     }
     s=readChoices(data);calculate();
-    if(data.选择.story!==s.story)notices.unshift('原开篇与当前人物不符，已改选《'+stories[s.story].name+'》，可在开局故事查看原因');
+    if(data.选择.story!==s.story)notices.unshift('原开篇与当前人物或故乡不符，已改选《'+stories[s.story].name+'》，可在开局故事查看原因');
     if(error)throw Error(error);
-    oldChoice=null;search='';modal.close();if(step===2)render();else go(2);toast(notices.join('。')||'已读取封存');
+    if(left()<0)notices.unshift('点数不足，请在确认页调整难度或退回部分选择');
+    oldChoice=null;search='';modal.close();
+    // 文件和内置预设都已按当前规则解析。即使正在确认页也要重新绘制整份选择。
+    cover.clear();
+    const previous=step;
+    displayPage(last);
+    if(previous!==last)motion.turn(previous,last);
+    if(notices.length||!builtIn)toast(notices.join('。')||'已读取封存');
   }catch(e){s=before;calculate();modal.close();toast('读取失败，请选择本页封存的文件');}
 }
 $('file').onchange=async ev=>{
@@ -680,7 +685,7 @@ $('file').onchange=async ev=>{
   try{
     if(file.size>5242880)throw Error('文件过大');
     const data=JSON.parse(await file.text());
-    if(['月下问道试选7',choiceVersion].includes(data.版本)&&data.选择?.portrait){
+    if(['月下问道试选7','月下问道试选8','月下问道试选9','月下问道试选10',choiceVersion].includes(data.版本)&&data.选择?.portrait){
       const p=data.选择.portrait;
       validatePortrait(p);
       const img=new Image();img.src=p.image;
@@ -700,6 +705,26 @@ if(tt)tt.mayClose=()=>{
   toast('请先暂存或取消改写');
   return false;
 };
-preset(1);
+s=presetChoices(1);
 s.name='苏照月';identity(1);
 render();
+
+// 离线 file: 预览与酒馆共用两个不携带建档数据的动效信号。
+if(location.hash==='#rain' && window.parent!==window){
+  const book=$('book');
+  book.dataset.hold='';
+  function lift(){
+    delete book.dataset.hold;
+    clearTimeout(timer);
+    window.removeEventListener('message',onReveal);
+  }
+  function onReveal(event){
+    if(event.source===window.parent && event.data==='remake-reveal-cover')lift();
+  }
+  const timer=setTimeout(lift,3800);
+  window.addEventListener('message',onReveal);
+  const ready=()=>window.parent.postMessage('remake-cover-ready','*');
+  const picture=$('scene').querySelector('.art img');
+  if(picture?.decode)picture.decode().then(ready,ready);
+  else ready();
+}

@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { EventEmitter } from 'node:events'
+import {greeting} from './cultivation-remake/src/entrance.mjs'
+import {presetChoices} from './cultivation-remake/ui/opening/choices.mjs'
 import { createPlanDController, previousCommittedProse } from './cultivation-remake/src/host-tt.mjs'
 import { createPlanDTurnSession, createLocalRecoveryStore, PLAN_D_PLANNER_PROMPT, PLAN_D_SETTLEMENT_PROMPT } from './cultivation-remake/src/slice-session.mjs'
 import { readMemoryBranch } from './cultivation-remake/lib/memory/branch.mjs'
@@ -173,6 +175,79 @@ function hostFixture(t) {
   }
   return {ctx,st,store,storage,controller,requests,briefs,queue,turn,selections}
 }
+
+function openingFixture(t) {
+  const f=hostFixture(t),{ctx,st,controller,briefs,queue}=f
+  ctx.characters[0].data={extensions:{cultivation_remake_opening:true}}
+  st.chat=[{mes:greeting}]
+  st.replaceChatContents=rows=>{st.chat=rows}
+  st.saveChatConditional=async()=>{st.disk=structuredClone(st.chat)}
+  st.reloadCurrentChat=async()=>{st.chat=structuredClone(st.disk)}
+  queue.push(['submit_plan_handoff',planArgs([],[])],['submit_settlement',{verdict:'OK'}])
+  st.Generate=async type=>{
+    assert.equal(type,'regenerate')
+    assert.equal(st.chat.length,2)
+    assert.equal(st.chat[1].is_user,true)
+    assert.deepEqual(st.chat,st.disk)
+    assert.equal(f.closed,true)
+    st.eventSource.emit('GENERATION_STARTED',type,{},false)
+    await controller.interceptGeneration([],1024,()=>assert.fail(),type)
+    const payload={messages:[{role:'user',content:st.chat[1].mes}]}
+    st.eventSource.emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+    briefs.push(payload.messages[0].content)
+    const mes='掌柜伸手将灯芯挑亮。<story_end/>'
+    st.chat.push({mes,swipes:[mes],swipe_id:0})
+    st.eventSource.emit('MESSAGE_RECEIVED',2,type)
+    return mes
+  }
+  f.begin=()=>controller.startOpening({...presetChoices(1),name:'柳听雪'},'chat',()=>{f.closed=true})
+  return f
+}
+
+test('TT 开局在原聊天自动执行首轮规划、正文、结算，连点也只发一条设定',async t=>{
+  const f=openingFixture(t),{st,controller,requests,briefs}=f
+  const first=f.begin()
+  await assert.rejects(f.begin(),/当前回合/)
+  const outcome=await first
+  assert.ok(outcome.ok,outcome.error?.stack||outcome.status)
+  assert.equal(controller.isRunning(),false)
+  assert.equal(briefs.length,1)
+  assert.equal(st.chat.length,3)
+  assert.equal(st.chat.filter(m=>m.is_user).length,1)
+  const text=st.chat[1].mes
+  assert.match(text,/柳听雪/)
+  assert.match(text,/客店正逢换班/)
+  assert.ok(requests[0][1].some(m=>m.content?.includes(text)))
+  assert.equal(briefs[0].split(text).length,2)
+  assert.equal(st.disk[0].variables[0].stat_data.玩家名,'柳听雪')
+  assert.equal(st.disk[2].variables[0].stat_data.玩家名,'柳听雪')
+  assert.equal(previousCommittedProse(st.disk[2]),'掌柜伸手将灯芯挑亮。')
+  assert.equal(st.disk[2].variables[0].remake_meta.inputHash,hashText(text))
+})
+
+test('未配置连接也能在原聊天保留设定，恢复后留空补开篇不会再追加玩家楼',async t=>{
+  const f=openingFixture(t),{ctx,st,controller,briefs}=f
+  ctx.extensionSettings.cultivationRemakePlanD.profileId=''
+  const paused=await f.begin()
+  assert.equal(paused.error?.code,'ROUTE_NOT_SELECTED')
+  assert.equal(st.disk.length,2)
+  assert.equal(briefs.length,0)
+  assert.equal(f.closed,true)
+  ctx.extensionSettings.cultivationRemakePlanD.profileId='test'
+  assert.ok((await controller.runFullTurn('')).ok)
+  assert.equal(briefs.length,1)
+  assert.equal(st.disk.length,3)
+  assert.equal(st.disk.filter(m=>m.is_user).length,1)
+})
+
+test('开局在保存期间切换聊天，停止自动生成，不碰新聊天',async t=>{
+  const f=openingFixture(t),{ctx,st}=f
+  st.saveChatConditional=async()=>{ctx.getCurrentChatId=()=>'其他';st.chat=[{mes:'其他聊天'}]}
+  await assert.rejects(f.begin(),/聊天已改变/)
+  assert.equal(f.requests.length,0)
+  assert.equal(f.briefs.length,0)
+  assert.deepEqual(st.chat,[{mes:'其他聊天'}])
+})
 
 // TT 2.5.1 菜单先删末楼，右滑先移动下标。流式的 ENDED 会早于收信，
 // 非流式的 RECEIVED 又可能早于 swipes 初始化。模型请求全由 hostFixture 应答。
@@ -990,4 +1065,38 @@ test('宿主三轮模拟。正文诞生器灵，下轮回查后离体，重载�
   assert.equal(branch.readFloor.get(2).text,quote+title)
   assert.match(branch.readFloor.get(6).text,/凝霜归器/)
   assert.ok(!branch.readFloor.has(5))
+})
+
+test('第六轮写盘失败恢复未压缩历史，重试只补存。重载删尾后用压缩父档续玩和重生成',async t=>{
+  const {st,turn,controller,requests,removeFrom,roll,time}=nativeFixture(t)
+  const wait=(n=1)=>turn('等候。',{...planArgs(),elapsedSeconds:n},{verdict:'OK'})
+  for(let n=0;n<5;n++)assert.ok((await wait()).ok)
+  let saves=0,disk
+  st.saveChatConditional=async()=>{
+    if(++saves===2){
+      assert.ok(st.chat[2].variables[0].remake_gzip)
+      return false
+    }
+    disk=JSON.stringify(st.chat)
+  }
+  await assert.rejects(wait(),{code:'SAVE_FAILED'})
+  assert.ok(st.chat[2].variables[0].stat_data)
+  const count=requests.length
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(requests.length,count)
+  st.chat=JSON.parse(disk)
+  assert.ok(st.chat[2].variables[0].remake_gzip)
+  removeFrom(3)
+  assert.ok((await wait(14)).ok)
+  assert.equal(time(),6615)
+  await roll('regenerate',8)
+  assert.equal(time(),6609)
+  assert.ok(st.chat[2].variables[0].remake_gzip)
+  removeFrom(3)
+  const v=st.chat[2].variables[0]
+  v.remake_gzip='broken'
+  await assert.rejects(controller.runFullTurn('继续'),/损坏/)
+  delete v.remake_gzip
+  v.remake_expired=true
+  await assert.rejects(controller.runFullTurn('继续'),{code:'HISTORY_EXPIRED'})
 })

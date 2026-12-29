@@ -79,7 +79,7 @@ export function bindPickers(art){
     const selected=rows.findIndex(([k])=>k===field.value);
     panel.innerHTML=rows.map(([key,title,symbol],i)=>
       '<div role="option" data-index="'+i+'" id="ink-option-'+i+'" aria-selected="'+(i===selected)+'">'+
-      (symbol?insignia(symbol):'<i aria-hidden="true"></i>')+'<span>'+esc(title)+'</span>'+icon('check','pickTick')+'</div>').join('');
+      (symbol?(typeof symbol==='string'?icon(symbol):insignia(symbol)):'<i aria-hidden="true"></i>')+'<span>'+esc(title)+'</span>'+icon('check','pickTick')+'</div>').join('');
     panel.scrollTop=0;
     position();
     if(current)mark(editable?-1:selected,true);

@@ -123,3 +123,75 @@ body:has(.fj-wide){overflow:hidden}
   .fj-atlas .fj-expand{margin-right:.2em}
   .fj-atlas header strong{font-size:20px}
 }
+
+/* 总览按宗门或州域分列，放大后共用同一份地点与地志。 */
+.fj-atlas .fj-marks[hidden],.fj-atlas .fj-gates[hidden],.fj-atlas .fj-gate [hidden],
+.fj-atlas .fj-scenery[hidden],.fj-atlas .fj-scenery img[hidden]{display:none}
+.fj-atlas.fj-schools .fj-stage{cursor:default}
+.fj-atlas.fj-schools .fj-sheet svg{opacity:.36}
+.fj-atlas .fj-modes{display:inline-flex;align-items:center;gap:12px}
+.fj-atlas .fj-modes button{
+  position:relative;gap:5px;color:var(--soft);font:16px/1.1 var(--kai);
+  padding:0 3px;min-height:40px;white-space:nowrap
+}
+.fj-atlas .fj-modes svg{width:19px;height:19px}
+.fj-atlas .fj-modes button:is([aria-pressed=true],:hover){color:var(--red)}
+.fj-atlas .fj-modes button[aria-pressed=true]:after{
+  content:'';position:absolute;bottom:2px;left:0;right:0;height:2px;
+  background:currentColor;clip-path:polygon(0 50%,18% 15%,90% 0,100% 40%,76% 83%,11% 100%)
+}
+.fj-atlas .fj-gates{position:absolute;inset:0;z-index:2;pointer-events:none}
+.fj-atlas .fj-gates .fj-gate{
+  position:absolute;left:0;top:0;display:grid;place-items:center;
+  width:var(--gate-hit);height:var(--gate-hit);margin:0;padding:0;
+  background:none;border:0;box-shadow:none;pointer-events:auto;
+  color:#193745;cursor:pointer;overflow:visible
+}
+.fj-gate svg{
+  width:var(--gate-size);height:var(--gate-size);pointer-events:none;
+  stroke:#fff7d7;stroke-width:2.3;stroke-linejoin:round;paint-order:stroke fill;
+  filter:drop-shadow(0 1px 1px #22160984);transition:scale .16s ease-out,color .16s ease-out
+}
+.fj-gate i{
+  position:absolute;top:50%;left:50%;height:1px;background:#49351c;
+  transform-origin:0 50%;pointer-events:none;box-shadow:0 0 1px 1px #fff4d3c9
+}
+.fj-gate i:after{
+  content:'';position:absolute;right:-2px;top:-2px;width:5px;height:5px;
+  background:#723c28;outline:1px solid #fff4d3;border-radius:50%
+}
+.fj-gate span{
+  position:absolute;top:50%;left:50%;display:block;
+  white-space:nowrap;padding-block:1px;color:#211b14;font:600 var(--gate-font)/1.18 var(--kai);
+  letter-spacing:.015em;paint-order:stroke fill;-webkit-text-stroke:2.5px #fff7df;
+  text-shadow:0 0 4px #fff7df,0 1px 4px #fff7df
+}
+.fj-atlas .fj-gates .fj-gate:is(:hover,:focus-visible,[aria-pressed=true]),
+.fj-atlas .fj-gate:is(:hover,:focus-visible,[aria-pressed=true]) span{color:#9d2719;z-index:2}
+.fj-atlas .fj-gate:is(:hover,:focus-visible) svg{scale:1.12}
+.fj-atlas .fj-gate:focus-visible{outline:2px solid #822215;outline-offset:2px}
+.fj-atlas .fj-scenery{
+  width:min(252px,58%,calc(100% - 12px));max-height:calc(100% - 8px);overflow:hidden;
+  position:absolute;z-index:5;pointer-events:none;background:var(--paper);color:var(--ink);
+  border:1px solid #917246;box-shadow:0 5px 18px #102e414d;padding:4px;
+  font:14px/1.64 var(--song);text-align:left
+}
+.fj-scenery img{display:block;width:100%;height:clamp(52px,11vh,120px);object-fit:cover;object-position:50% 46%}
+.fj-scenery div{display:flex;align-items:center;gap:10px;margin:8px 10px 3px}
+.fj-scenery strong{font:22px/1.25 var(--flow);letter-spacing:.06em}
+.fj-scenery small{font:14px/1 var(--kai);color:var(--red);margin-left:auto}
+.fj-atlas .fj-scenery p{
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--ink);margin:0 10px 8px;font:inherit
+}
+@container(max-width:560px){
+  .fj-atlas header strong{display:none}
+  .fj-atlas header span{display:flex}
+  .fj-atlas .fj-modes{gap:7px}
+  .fj-atlas .fj-modes button{font-size:15px;padding:0 2px;gap:3px}
+  .fj-atlas .fj-modes svg{width:16px;height:16px}
+  .fj-scenery strong{font-size:18px}
+  .fj-scenery img{height:65px}
+  .fj-atlas .fj-scenery p{-webkit-line-clamp:2}
+}
+@media(prefers-reduced-motion:reduce){.fj-atlas .fj-gate svg{transition:none}}

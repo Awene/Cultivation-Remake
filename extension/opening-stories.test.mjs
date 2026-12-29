@@ -18,7 +18,7 @@ function screen(s){
   const controls={'.storyFilters input':search,'.onlyStories':only,'.storyLeaves':results,'.storyFilters output':count}
   const messages=[],ui={
     render:()=>{},toast:msg=>messages.push(msg),
-    modal:{querySelector:k=>controls[k]},open:()=>{},art:id=>id+'.webp',
+    modal:{querySelector:k=>controls[k]},open:(_,html)=>{results.innerHTML=html},art:id=>id+'.webp',
     locationText:()=>'辰州 · 松津城 · 城中客店',dateText:()=>'7156年11月12日　酉时',
     loc:()=>({domain:'辰州',name:'松津城'}),
     btn:(a,text)=>'<button data-a="'+a+'">'+text+'</button>',
@@ -58,18 +58,23 @@ test('每篇标准开局都有独立画稿，目录与开篇同图，不能用�
   }
 })
 
-test('原有序号对应两种标准模板与自由开局。模板身份不从正文、身世或自由身份反推',t=>{
+test('原有序号对应剧情、标准和自由开局。模板身份不从正文、身世或自由身份反推',t=>{
   const added=stories.splice(3)
   t.after(()=>stories.push(...added))
   const s=defaults(),page=screen(s)
-  assert.deepEqual(stories.map(a=>a.category),['标准开局','标准开局','自由开局'])
-  assert.match(page.html(),/aria-pressed="false" disabled><b>剧情开局/)
+  assert.deepEqual(stories.map(a=>a.category),['剧情开局','标准开局','自由开局'])
+  assert.match(page.html(),/剧情开局/)
   page.click('category',0)
+  assert.match(page.results.innerHTML,/雪谷巡山/)
+  assert.match(page.results.innerHTML,/disabled/)
+  assert.match(page.results.innerHTML,/故乡须为天玄剑宗/)
+  assert.match(page.results.innerHTML,/返回选择出生地/)
   assert.equal(s.story,1)
   s.freeIdentity='掌门'
   s.prose='我已经是掌门。'
   assert.deepEqual(start(s),['散修'])
-  page.click('choose',0)
+  s.loc='loc_fj_04_001'
+  page.click('category',0)
   assert.equal(storyArt(s),'snow')
   for(const race of ['人族','物化生灵','妖族','神族']){
     s.race=race
@@ -160,6 +165,7 @@ test('暂存随本次捏人和各模板分别保留，身世共用。过长和�
   page.click('category',1)
   assert.equal(s.story,1)
   assert.equal(s.prose,'客店旧图')
+  s.loc='loc_fj_04_001'
   page.click('choose',0)
   assert.equal(s.prose,stories[0].text)
   page.click('category',2)
@@ -207,14 +213,17 @@ test('试选文件和酒馆建档读取同一份约束，不能用手改正文�
   assert.throws(()=>buildOpening(data,s),/种族须为妖族/)
   s.race='妖族'
   const role=state=>{
-    const msg=openingMessage(buildOpening(data,restore(state)),'开局试选')
+    const built=buildOpening(data,restore(state))
+    const msg=openingMessage(built,'开局试选')
     const saved=msg.variables[0].stat_data
-    assert.equal(msg.mes,state.prose)
+    assert.ok(built.prompt.includes(state.prose))
+    assert.equal(msg.mes,'月下问道 · '+stories[state.story].name)
     return saved.人物[saved.玩家名].身份
   }
   assert.deepEqual(role(s),['守山弟子'])
   assert.deepEqual(role({...s,story:2}),['掌门'])
-  assert.deepEqual(role({...s,story:0}),['天玄剑宗飞雪剑脉弟子'])
+  assert.throws(()=>role({...s,story:0}),/天玄剑宗/)
+  assert.deepEqual(role({...s,story:0,loc:'loc_fj_04_001'}),['天玄剑宗飞雪剑脉弟子'])
 })
 
 const indexOf=name=>stories.findIndex(a=>a.name===name)
@@ -223,7 +232,8 @@ test('选集支持搜索、筛选、禁选和可选篇目循环，查阅不改�
   const s=defaults(),page=screen(s)
   page.click('index')
   const size=stories.filter(a=>a.category==='标准开局').length
-  assert.ok(size>=12)
+  assert.equal(size,11)
+  assert.doesNotMatch(page.results.innerHTML,/雪谷巡山/)
   assert.equal(page.count.textContent,size+' 篇')
   page.find('妖族')
   assert.match(page.results.innerHTML,/仙子诱宠/)
@@ -244,13 +254,15 @@ test('选集支持搜索、筛选、禁选和可选篇目循环，查阅不改�
   }
   assert.deepEqual(s,defaults())
   page.click('turn',-1)
-  assert.equal(stories[s.story].name,'雪谷巡山')
+  assert.equal(stories[s.story].category,'标准开局')
+  assert.notEqual(stories[s.story].name,'雪谷巡山')
 })
 
 test('改选种族、境界、灵根与故乡会锁定不兼容开篇。改写稿随模板保留，不再满足的身份不随稿带入',()=>{
   for(const [name,allowed,changed,reason] of [
-    ['雪谷巡山',{}, {L:0},/修士/],
-    ['雪谷巡山',{}, {loc:'loc_fj_01_001'},/辰州/],
+    ['雪谷巡山',{loc:'loc_fj_04_001'}, {L:0},/修士/],
+    ['雪谷巡山',{loc:'loc_fj_04_001'}, {loc:'loc_fj_04_002'},/天玄剑宗/],
+    ['雪谷巡山',{loc:'loc_fj_04_001'}, {loc:'loc_fj_01_001'},/天玄剑宗/],
     ['守兽相候',{race:'灵族'},{race:'妖族'},/灵族/],
     ['仙子诱宠',{race:'妖族'},{race:'人族'},/妖族/],
     ['洞府遗珍',{race:'物化生灵'},{race:'灵族'},/物化生灵/],
@@ -291,16 +303,25 @@ test('旧试选迁移只回退不兼容的雪谷篇，当前试选与酒馆直�
   assert.equal(old.story,0)
   assert.equal(s.story,1)
   assert.equal(s.loc,loc)
-  assert.match(screen(s).html(),/故乡须在辰州/)
-  s.loc='loc_fj_04_002'
+  assert.match(screen(s).html(),/故乡须为天玄剑宗/)
+  assert.equal(presetChoices(0).loc,'loc_fj_04_001')
+  const town={...old,loc:'loc_fj_04_002'}
+  const migrated=parseChoices({版本:'月下问道试选8',选择:town},towns)
+  assert.equal(migrated.story,1)
+  assert.equal(migrated.loc,town.loc)
+  assert.throws(()=>buildOpening({rawGraph},town),/天玄剑宗/)
+  migrated.loc='loc_fj_04_001'
+  screen(migrated).click('choose',0)
+  assert.equal(migrated.prose,town.prose)
+  s.loc='loc_fj_04_001'
   screen(s).click('choose',0)
   assert.equal(s.prose,old.prose)
-  assert.throws(()=>parseChoices({版本:choiceVersion,选择:old},towns),/辰州/)
-  assert.throws(()=>buildOpening({rawGraph},old),/辰州/)
+  assert.throws(()=>parseChoices({版本:choiceVersion,选择:old},towns),/天玄剑宗/)
+  assert.throws(()=>buildOpening({rawGraph},old),/天玄剑宗/)
   assert.throws(()=>buildOpening({rawGraph},{...old,loc:s.loc,L:0}),/修士/)
 })
 
-test('千形宗的问道之始只测灵，不预设山峰、录取或师承。封存、首楼保留原文与换行',()=>{
+test('千形宗的问道之始只测灵，不预设山峰、录取或师承。封存、玩家消息保留原文与换行',()=>{
   const read=f=>JSON.parse(readFileSync(new URL('./cultivation-remake/data/'+f+'.json',import.meta.url)))
   const data={rawGraph:read('fanjie_graph'),npcCatalog:read('characters'),hanLore:read('lore_han')}
   const home=data.rawGraph.nodes.find(n=>isHome(n)&&n.name==='千形宗')
@@ -315,7 +336,7 @@ test('千形宗的问道之始只测灵，不预设山峰、录取或师承。�
     assert.equal(built.save.地点.节点名,home.name)
     assert.equal(built.save.地点.具体地点,'招生别院')
     assert.deepEqual(built.save.人物[s.name].身份,['求道者'])
-    assert.equal(openingMessage(built,'本格修仙').mes,prose)
+    assert.ok(built.prompt.includes(prose))
   }
 })
 
@@ -328,10 +349,10 @@ test('通用剧情跟随故乡节点，具体地点、开篇和身份与建档�
     const s={...presetChoices(a.requires?.cultivator===false?2:1),story,prose:a.text,loc:home.id,spot:'自家后院'}
     if(a.requires?.races)s.race=a.requires.races[0]
     if(a.requires?.rooted===false)s.mortalRoot='无灵根'
-    const {save,prose}=buildOpening(data,s)
+    const {save,prose,prompt}=buildOpening(data,s)
     assert.deepEqual(storyStart(s),{id:home.id,spot:a.spot})
     assert.equal(prose,a.text)
-    assert.equal(openingMessage({save,prose},'本格修仙').mes,a.text)
+    assert.ok(prompt.includes(a.text))
     assert.equal(save.地点.节点,home.id)
     assert.equal(save.地点.具体地点,a.spot)
     assert.equal(save.人物[s.name].故乡.具体地点,'自家后院')

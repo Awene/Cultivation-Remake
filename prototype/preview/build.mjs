@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 
-export function buildPreview(base, name, styles = ['style.css'], suffix = '生成预览') {
+export function buildPreview(base, name, styles = ['style.css'], suffix = '生成预览', scripts = []) {
   const output = new URL('../../doc/变量/' + name + suffix + '.html', import.meta.url);
   const read = url => readFileSync(url, 'utf8').replaceAll('\r\n', '\n').trimEnd();
   const imports = {};
@@ -26,9 +26,10 @@ export function buildPreview(base, name, styles = ['style.css'], suffix = '生�
   }
 
   const app = resolveImports(new URL('app.mjs', base));
+  const shared = scripts.map(file => '<script>' + read(new URL(file,base)).replace(/<\/script/gi,'<\\/script') + '</script>\n').join('')
   const body = read(new URL('page.html', base))
     .replace('/* STYLES */', () => styles.map(x => read(new URL(x, base))).join('\n'))
-    .replace('<!-- MODULES -->', () => '<script type="importmap">' + JSON.stringify({ imports }) + '</script>')
+    .replace('<!-- MODULES -->', () => shared + '<script type="importmap">' + JSON.stringify({ imports }) + '</script>')
     .replace('/* ENTRY */', () => app) + '\n';
   if (process.argv.includes('--check')) {
     if (read(output) !== body.trimEnd()) throw Error('预览已过期，请重新运行对应的 build.mjs');

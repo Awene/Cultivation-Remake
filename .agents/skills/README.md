@@ -4,7 +4,7 @@
 
 | 任务 | 技能 | 用法 |
 | --- | --- | --- |
-| 新页面、改版、视觉打磨 | [frontend-design](frontend-design/SKILL.md) | 先定视觉主次、字阶和留白，再实现与试读。 |
+| 新面板、改版、视觉打磨、图标接入 | [frontend-design](frontend-design/SKILL.md) | 沿用项目画稿和交互习惯，按[图标接入规范](frontend-design/SKILL.md#本格修仙-remake-的图标接入)使用共享图鉴并验证补图。 |
 | 交互与可用性验收 | [web-design-guidelines](web-design-guidelines/SKILL.md) | 按[本地规则](web-design-guidelines/references/command.md)核对改动文件，记录具体位置和复现条件。 |
 | 凡界制图与查图 | [cultivation-region-map](cultivation-region-map/SKILL.md) | 按地图目录的说明操作。 |
 
@@ -17,4 +17,4 @@
 * [Anthropic · frontend-design](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design) 随附 [Apache 2.0](frontend-design/LICENSE.txt)。
 * [Vercel Labs · web-design-guidelines](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines) 的[仓库说明](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/README.md#license)声明 MIT。[规则快照](https://github.com/vercel-labs/web-interface-guidelines/tree/434b7f91364665f2f733b310ec54809bf8f37937)附[原许可](web-design-guidelines/references/LICENSE)，文件校验值见技能正文。
 
-两个上游技能正文保持原样，项目约定放在这里和根目录 `AGENTS.md`。升级时对照上游提交复核差异，保留中文入口，更新来源链接并重新验证规则文件的 SHA-256。
+`frontend-design` 在上游正文前增加了本项目的图标接入规范，并使用本地技能描述。升级时保留该节、中文描述和调用示例，对照根目录 `AGENTS.md` 与 [UI 说明](../../extension/cultivation-remake/ui/README.md#五行彩绘)核对接口。`web-design-guidelines` 保留上游规则快照。更新上游版本时复核差异、来源链接及规则文件的 SHA-256。

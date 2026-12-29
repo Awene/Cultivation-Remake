@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f8">
+  <title>坊间传闻 · 本格修仙</title>
+  <link rel="stylesheet" href="../楼首时地/时地.css">
+  <link rel="stylesheet" href="闻录.css">
+  <script defer src="../楼首时地/天候.js"></script>
+  <script defer src="../楼首时地/横卷.js"></script>
+  <script defer src="样例.js"></script>
+  <script defer src="闻录.js"></script>
+  <script defer src="试阅.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳至正文</a>
+  <header class="mast">
+    <h1>本格修仙<span>试阅</span></h1>
+    <div class="prefs">
+      <button id="theme" type="button" aria-pressed="false">夜读</button>
+      <button id="pause" type="button" aria-pressed="false">暂停动效</button>
+    </div>
+  </header>
+  <main id="reading" tabindex="-1">
+    <nav id="situations" aria-label="传闻情境">
+      <button type="button" data-kind="region">本州传闻</button>
+      <button type="button" data-kind="local">本地传闻</button>
+      <button type="button" data-kind="world">传遍凡界</button>
+      <button type="button" data-kind="none">无新传闻</button>
+    </nav>
+    <article aria-label="正文试阅">
+      <div id="banner" aria-label="楼首时地"></div>
+      <p id="story">茶棚的客人散尽了，炉子里只剩下一点暗红。你把两枚铜钱压在碗底，提起搁在长凳上的竹笠，沿着石阶往下走去。</p>
+      <section id="rumor" aria-label="坊间传闻" hidden>
+        <button type="button" id="unroll" aria-expanded="false" aria-controls="letter">
+          <span class="imprint">传闻</span>
+          <span id="headline"></span>
+          <span class="thread" aria-hidden="true"></span>
+          <span class="source"><span id="origin"></span><span id="topic"></span></span>
+          <span id="excerpt"></span>
+          <span class="vignette" aria-hidden="true"></span>
+          <span class="fold"><span id="action">展读</span>
+            <svg viewBox="0 0 20 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M2 5l8 7 8-7"/>
+            </svg>
+          </span>
+        </button>
+        <div id="letter" hidden>
+          <p id="account"></p>
+          <footer>
+            <span id="published"></span>
+            <span class="unheard">真伪未明 · 主角尚未听闻</span>
+          </footer>
+        </div>
+      </section>
+    </article>
+    <section class="controls" aria-labelledby="lab">
+      <h2 id="lab">传闻试调</h2>
+      <div id="selector" class="choices">
+        <span>篇目</span><div id="samples" role="group" aria-label="试阅篇目"></div>
+      </div>
+      <p id="explain" role="status"></p>
+    </section>
+    <noscript>开启 JavaScript 后即可展读坊间传闻。</noscript>
+  </main>
+</body>
+</html>

@@ -14,7 +14,7 @@ export function 更新搜刮意向(text,panel,selected) {
   return sentence?text+(text&&!text.endsWith('\n')?'\n':'')+sentence:text
 }
 
-export function 遗留卡(panel,taken={},expired=false) {
+export function 遗留卡(panel,taken={},expired=false,renderIcon) {
   if (!panel) return ''
   let count=0
   const groups=new Map()
@@ -30,7 +30,7 @@ export function 遗留卡(panel,taken={},expired=false) {
       '<span class="cr-loot-qty"><input type="number" min="1" max="'+remaining+'" value="'+remaining+
         '" aria-label="'+esc(row.名称)+'拾取数量"> / '+fmt(remaining)+'</span>':'<small>×1</small>'
     groups.get(group).rows.push('<div class="cr-loot-row" data-loot-index="'+(i+1)+'">'+
-      '<label><input type="checkbox" '+(lock?'disabled':'')+'><span><b title="'+esc(row.说明)+'">'+esc(row.名称)+
+      '<label><input type="checkbox" '+(lock?'disabled':'')+'>'+(renderIcon?.(row)??'')+'<span><b title="'+esc(row.说明)+'">'+esc(row.名称)+
       '</b><small>'+esc(meta)+'</small></span></label>'+quantity+'</div>')
   })
   return '<section class="remake-items cr-loot" data-loot-id="'+esc(panel.id)+'"><header><strong>战场遗留</strong>'+
@@ -95,7 +95,7 @@ export function 绑定遗留(root,panels,input) {
 }
 
 // 保存、重载或切换候选后重画剩余量。原楼的战报快照不被改写。
-export function 刷新遗留(root,recent,save,input) {
+export function 刷新遗留(root,recent,save,input,renderIcon) {
   const active=new Map(recent.filter(p=>p.type==='loot').map(p=>[p.id,p]))
   for (const card of root.querySelectorAll?.('[data-loot-id]')??[]) {
     const panel=active.get(card.dataset.lootId)
@@ -105,7 +105,7 @@ export function 刷新遗留(root,recent,save,input) {
       continue
     }
     const next=card.ownerDocument.createElement('div')
-    next.innerHTML=遗留卡(panel,save?.展示已取)
+    next.innerHTML=遗留卡(panel,save?.展示已取,false,renderIcon)
     const replacement=next.firstElementChild
     card.replaceWith(replacement)
     bind(replacement,panel,input)

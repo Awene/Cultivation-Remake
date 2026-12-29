@@ -91,7 +91,10 @@ test('物品卡转义，点击只填草稿并保留原输入',()=>{
   const root={}
   renderProseWithBattlePanels(root,'开盒。<panel id="1"/>','',1,c.panels)
   assert.match(root.innerHTML,/寒渊剑/)
-  assert.doesNotMatch(root.innerHTML,/<img/)
+  const trusted=RemakeIcons.icon(c.panels[1].data.条目[0].定义,{size:34})
+  assert.deepEqual(root.innerHTML.match(/<img\b[^>]*>/gi),[trusted])
+  assert.match(root.innerHTML,/<p>&lt;img src=x onerror=foo&gt;<\/p>/)
+  assert.doesNotMatch(root.innerHTML.replace(trusted,''),/<img/i)
   let click
   const input={value:'先问价',dispatchEvent(){},focus(){}}
   const original=structuredClone(c)

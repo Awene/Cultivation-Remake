@@ -34,36 +34,12 @@
 .kitName span{font:clamp(13px,3cqw,17px) var(--kai);letter-spacing:.13em}
 .kitName span:before,.kitName span:after{content:"";display:inline-block;width:1.5em;height:1px;background:var(--etch);vertical-align:middle;margin-inline:7px}
 #wear{position:absolute;inset:2% 0;display:grid;grid-auto-flow:column;grid-template:repeat(6,1fr)/repeat(2,32%);justify-content:space-between;align-items:center;gap:2px}
-.relic{--tone:var(--etch);position:relative;width:clamp(31px,8.5cqw,47px);aspect-ratio:1;flex:none;border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle at 45% 32%,var(--light),color-mix(in srgb,var(--tone) 12%,var(--paper)));
-  border:1px solid color-mix(in srgb,var(--tone) 58%,transparent);box-shadow:inset 0 0 0 2px var(--paper),0 3px 12px #2a31440c;color:var(--tone);transition:transform .25s}
-.relic[data-rank="凡"]{--tone:var(--soft)}
-.relic[data-rank="黄"]{--tone:#a57231}
-.relic[data-rank="玄"]{--tone:#427497}
-.relic[data-rank="地"]{--tone:#835685}
-.relic[data-rank="天"]{--tone:var(--red)}
-[data-theme=dark] .relic[data-rank="黄"]{--tone:#e8b664}
-[data-theme=dark] .relic[data-rank="玄"]{--tone:#90c8f1}
-[data-theme=dark] .relic[data-rank="地"]{--tone:#e1a6e5}
-.relic[data-rank]:not([data-rank=""]):after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--tone);clip-path:polygon(0 0,48% 0,0 48%,0 0,100% 100%,52% 100%,100% 52%,100% 100%);opacity:.85}
-#book .kit .relic .ic,#dialog .relic .ic,.kitFlight .ic{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round}
+.relic{position:relative;width:clamp(31px,8.5cqw,47px);aspect-ratio:1;flex:none;display:block;transition:transform .25s}
 #book .wear{--side:90deg;position:relative;height:min(98%,57px);border-radius:44px 0 0 44px;padding:0 4px;justify-content:flex-start;gap:clamp(5px,2cqw,11px);text-align:left;min-width:0;font:clamp(14px,3.35cqw,19px)/1.2 var(--kai)}
 #book .wear:nth-child(n+7){--side:270deg;flex-direction:row-reverse;text-align:right;border-radius:0 44px 44px 0}
-#book .wear:not(.worn) .relic{background:color-mix(in srgb,var(--paper) 44%,transparent);border-style:dashed;box-shadow:none;color:var(--soft)}
 #book .wear:is(:hover,:focus-visible,.worn,.fitting){background:linear-gradient(var(--side),var(--paper) 12%,var(--fog) 57%,transparent 100%);text-shadow:0 0 5px var(--paper),0 0 3px var(--paper)}
-#book .wear.fitting,#book .wear:is(:hover,:focus-visible,.fitting) .relic{color:var(--red);border-color:var(--red)}
-/* 穿戴状态看朱印，品阶色留在外圈。 */
-#book :is(.kit .wear,.tripItem).worn .relic{
-  color:#fff0c8;border:1px solid #fcda96;
-  background:radial-gradient(ellipse at 36% 15%,#cc5944,#ab322c 56%,#852126);
-  box-shadow:0 0 0 1px #963029,inset 0 0 0 2px #9f302a,inset 0 0 0 3px #ffda9177,0 3px 9px #681e2238
-}
-#book :is(.kit .wear,.tripItem).worn .relic:after{inset:-5px;border-color:var(--tone)}
-#book :is(.kit .wear,.tripItem).worn .relic:before{
-  content:"";position:absolute;bottom:-3%;right:1%;width:19%;aspect-ratio:1;border:1px solid #982d29;
-  background:#ffdf98;box-shadow:0 0 0 1px #fff4d7;transform:rotate(45deg)
-}
-#book .kit .wear.worn:nth-child(n+7) .relic:before{left:1%;right:auto}
+#book .wear.fitting{color:var(--red)}
+#book .wear:is(:hover,:focus-visible,.fitting) .relic{border-radius:10%;box-shadow:0 0 0 1.5px var(--red),0 0 0 4px var(--inkwash)}
 #book .kit .wear.worn b{color:var(--red)}
 #book .kit .wear.worn:is(:hover,:focus-visible) .relic{filter:brightness(1.1)}
 
@@ -154,7 +130,7 @@
 .bagTier+.bagTier{border-top:1px solid var(--rule)}
 .bagTier[data-filled=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--silk) 10%,transparent),transparent 85%)}
 .bagTier[data-filled=true]:before{content:"";position:absolute;left:0;width:3px;height:42%;border-radius:100%;background:var(--silk)}
-.pouch{width:clamp(43px,15cqw,89px);flex:none;color:var(--silk);filter:drop-shadow(0 4px 4px #33223924)}
+.bagTier .rm-item-art{width:clamp(41px,13cqw,72px);height:auto}
 .bagValue{display:grid;gap:4px;white-space:nowrap}
 .bagValue span{font:clamp(14px,3.4cqw,20px)/1.25 var(--kai)}
 .bagValue b{font:clamp(20px,5.3cqw,33px)/1.1 Georgia,serif}
@@ -168,7 +144,7 @@
 @container (max-width:330px){
   .bagTier,.purseTop{padding-inline:1px;gap:4px}
   .bagSteps span{width:2.55em}
-  .pouch{width:37px}
+  .bagTier .rm-item-art{width:37px}
   .purseTop .ic{display:none}
 }
 .kitReceipt{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:90%;width:max-content;background:var(--ink);color:var(--paper);padding:9px 17px;border-radius:4px;opacity:0;z-index:8}
@@ -238,7 +214,8 @@
 }
 @media(max-width:385px){
   #book:is([data-step="6"],[data-step="7"]) .bar .phases{display:none}
-  .kit .mate .relic{display:none}
+  .kit .mate .relic{width:clamp(21px,7vw,26px)}
+  .kit .mate button:first-child{gap:4px;font-size:15px}
 }
 @media(min-width:731px) and (max-height:705px){
   #book:is([data-step="6"],[data-step="7"]) #workspace{padding-block:8px;row-gap:7px}

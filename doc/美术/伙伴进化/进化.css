@@ -1,0 +1,456 @@
+:root{--thread:#b38a4b;--ivory:#faf6ed;--wash:#edf2f4;--rule:#b8905366;--foil:#977044}
+:root[data-theme=night]{--thread:#deb775;--ivory:#2a2c37;--wash:#19293b;--rule:#d1a46770;--foil:#f4d6a0}
+.mast{max-width:1120px}
+.mast small{font:17px var(--kai);color:var(--soft);border-left:1px solid var(--line);padding-left:16px;margin-left:20px}
+main{max-width:940px;margin-top:clamp(16px,4vh,38px)}
+article{padding:1px 0}
+.story{font:19px/1.95 var(--song);margin:24px 6%;text-indent:2em}
+[data-q="凡"]{--tone:var(--soft)}
+[data-q="黄"]{--tone:#925b25}
+[data-q="玄"]{--tone:#38678a}
+[data-q="地"]{--tone:#815381}
+[data-q="天"]{--tone:var(--seal)}
+[data-theme=night] [data-q="黄"]{--tone:#e8b664}
+[data-theme=night] [data-q="玄"]{--tone:#90c8f1}
+[data-theme=night] [data-q="地"]{--tone:#e1a6e5}
+#card{position:relative;isolation:isolate;display:flex;align-items:center;gap:1.5%;padding:8px 4% 8px 3%;border-block:1px solid var(--rule);background:linear-gradient(90deg,var(--ivory),var(--wash));min-height:116px}
+#card:before{content:"";position:absolute;z-index:-1;inset:0;background:bottom center/100% auto no-repeat url("../朱砂开局/画稿/云山.webp");opacity:.56;mask-image:linear-gradient(90deg,#0008,transparent 39%,transparent 56%,black)}
+[data-theme=night] #card:before{mix-blend-mode:luminosity;opacity:.34}
+.companion-art img{display:block;width:80%;height:auto;margin:auto}
+.companion-art{display:block;width:clamp(98px,14cqi,134px);flex:none;overflow:visible}
+.who{min-width:0;flex:1}
+h2{display:flex;align-items:center;gap:14px;letter-spacing:.045em;font-size:clamp(30px,4cqi,40px);overflow-wrap:anywhere}
+#kind{font:15px var(--kai);display:inline-block;letter-spacing:.065em;flex:none;color:#ffefce;background:#9e3026;border:1px solid #8c2a23;outline:1px solid #f4d3a6;outline-offset:-3px;padding:6px 6px 5px 7px;border-radius:2px;transform:rotate(-3deg)}
+#owner{font:17px/1.5 var(--kai);color:var(--soft);margin-top:9px;overflow-wrap:anywhere}
+#owner:before{content:"";display:inline-block;width:22px;height:1px;background:var(--thread);margin-right:10px;vertical-align:middle}
+.compare{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2cqi,20px);width:48%}
+.value,.tone{color:var(--tone);white-space:nowrap}
+.value{font:clamp(24px,3.5cqi,34px) var(--flow);line-height:1.2;letter-spacing:.03em}
+.new{position:relative;font-size:clamp(32px,4.6cqi,44px)}
+.new:before{content:"";position:absolute;inset:-20px -24px;z-index:-1;background:radial-gradient(ellipse,color-mix(in srgb,var(--tone) 14%, transparent),transparent 69%)}
+.grade{display:inline-block;font:19px var(--kai);margin-left:.14em}
+.arrow{display:grid;justify-items:center;align-items:center;align-self:center;position:relative;flex:none;width:clamp(74px,11cqi,108px);color:var(--gold)}
+.arrow svg{color:var(--thread);width:100%;display:block}
+.arrow span{font:17px var(--kai);letter-spacing:.2em;padding-left:.2em;position:absolute;bottom:74%}
+.ray{position:absolute;left:0;top:26%;width:17%;height:45%;opacity:0;background:radial-gradient(ellipse,#fffcec,#f4ba5e 28%,transparent 63%);transform:rotate(45deg);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .play .companion-art{animation:lift 1.55s ease-out both}
+ .play .ray{animation:light 1.12s ease both}
+ .play .new{animation:rise .92s .63s both}
+}
+@keyframes lift{0%{opacity:.5;transform:translateY(4px)}43%{opacity:1;transform:translateY(-4px)}100%{transform:none}}
+@keyframes light{0%{opacity:0;left:0}50%{opacity:1}100%{opacity:0;left:85%}}
+@keyframes rise{0%{opacity:.22;transform:translateY(4px)}60%{opacity:1;transform:translateY(-2px) scale(1.06)}100%{transform:none}}
+
+:root{
+  --old:#506986;--now:#a83924;--detail:#f9f8f4;--card:#fffcf4;--oldcard:#eff2f3;
+  --grid:#8796a762;--border:#a6814a68;--bronze:#ad8344;
+  --numeric:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+}
+:root[data-theme=night]{
+  --old:#a4cce8;--now:#ffad7c;--detail:#1a283b;--card:#2b2c39;--oldcard:#20334a;
+  --grid:#a1b9d657;--border:#d3ac6866;--bronze:#eabf77;
+}
+#evolution{background:var(--detail)}
+#changes{padding:0 3.8% 12px;background:linear-gradient(132deg,transparent,var(--hover));border-bottom:1px solid var(--line)}
+#limits{display:flex;align-items:center;padding:18px 0 6px}
+.limit{flex:1;text-align:center;min-width:0}
+.limit+.limit{border-left:1px solid var(--line)}
+.limit-label,.numbers{display:flex;justify-content:center;align-items:center}
+.limit-label{color:var(--soft);font:17px/1.4 var(--kai);gap:5px}
+.numbers{font:500 clamp(18px,2.28cqi,22px)/1.35 var(--numeric);font-variant-numeric:tabular-nums;color:var(--soft);gap:10px;margin-top:3px;white-space:nowrap}
+.numbers b{font-weight:600;color:var(--ink)}
+.resource{width:23px;height:23px}
+.health{color:#b4453c}.life{color:#317667}.spirit{color:#367dae}.structure{color:#aa7128}
+[data-theme=night] .health{color:#fe8876}
+[data-theme=night] .life{color:#85c4a8}
+[data-theme=night] .spirit{color:#7cc6ef}
+[data-theme=night] .structure{color:#e7bd7c}
+.pointer{width:clamp(26px,4cqi,38px);height:18px;color:var(--bronze)}
+.subheading{display:flex;gap:13px;align-items:center;margin:18px auto 13px}
+.subheading:after,.subheading:before{content:"";height:1px;background:linear-gradient(to right,transparent,var(--border));flex:1}
+.subheading:after{transform:scaleX(-1)}
+.subheading h3{display:inline-flex;gap:12px;align-items:center;color:var(--gold);font:21px/1.2 var(--kai);letter-spacing:.09em}
+.subheading h3:before,.subheading h3:after{content:"";width:5px;height:5px;background:var(--bronze);transform:rotate(45deg)}
+#moves{display:grid;gap:12px}
+.duel{display:grid;grid-template-columns:1fr clamp(60px,9cqi,86px) 1fr;align-items:stretch}
+.skill{
+  --edge-color:color-mix(in srgb,var(--tone) 48%,var(--border));
+  --base:var(--card);
+  position:relative;display:flex;align-items:center;min-width:0;
+  gap:clamp(10px,1.58cqi,15px);padding:12px 14px;
+  border:1px solid var(--edge-color);
+  border-radius:3px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 7%,transparent),transparent 45%),var(--base);
+  box-shadow:inset 0 0 0 3px var(--base),inset 0 0 0 4px color-mix(in srgb,var(--edge-color) 38%,transparent)
+}
+.former{--base:var(--oldcard)}
+.skill:before,.skill:after{position:absolute;content:"";width:9px;height:9px;border:solid var(--tone);border-width:1px 0 0 1px;inset:4px auto auto 4px}
+.skill:after{inset:auto 4px 4px auto;transform:rotate(180deg)}
+.frame{width:clamp(60px,8.3cqi,80px);aspect-ratio:1;flex:none;border-radius:7px}
+.frame .rm-item-art,.skill-emblem .rm-item-art{display:block;width:100%;height:auto}
+.skill-info{min-width:0;overflow-wrap:anywhere}
+.skill-title{display:flex;align-items:center;gap:9px;margin:0 24px 4px 0;flex-wrap:wrap}
+.skill-title h4{margin:0;letter-spacing:.02em;font:normal clamp(21px,2.54cqi,25px)/1.22 var(--flow);color:var(--ink)}
+.type{font:15px var(--kai);color:var(--gold);border-left:1px solid var(--line);padding-left:8px}
+.ribbon{position:absolute;top:-1px;right:13px;writing-mode:vertical-rl;font:15px/1 var(--kai);color:#fffbef;background:var(--tone);padding:6px 4px 13px;letter-spacing:.07em;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 6px),0 100%)}
+[data-theme=night] .ribbon{color:#142336}
+.stats,.effects{display:flex;flex-wrap:wrap;align-items:center;gap:1px 13px;font:16px/1.5 var(--kai)}
+.stats{padding-right:15px}
+.stats b{font:600 15px/1.5 var(--numeric);color:var(--tone)}
+.effects{font-size:15px;color:var(--soft);gap:0 10px}
+.effects span+span:before{content:"·";margin-right:6px}
+.transition{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--gold);font:16px/1 var(--kai);letter-spacing:.12em}
+.gold-arrow{color:var(--bronze);width:78%;height:28px;order:2}
+.learned{display:grid;grid-template-columns:23% 1fr;align-items:center;position:relative;border-block:1px solid var(--border);background:linear-gradient(110deg,var(--ivory),var(--card))}
+.learned .skill{background:none;box-shadow:none;border:0;padding:13px 20px}
+.learned .skill:before,.learned .skill:after{display:none}
+.gain{position:relative;text-align:center;color:var(--gold);font:23px/1 var(--flow);letter-spacing:.06em;border-right:1px solid var(--border);padding:14px 0}
+.gain:before,.gain:after{content:"✦";font:13px var(--kai);padding:0 6px;color:var(--bronze)}
+.charts-title{margin-top:24px}
+.legend{display:inline-flex;align-items:center;justify-content:center;gap:16px;font:15px var(--kai)}
+.legend span{display:flex;align-items:center;gap:7px;position:relative}
+.legend span:first-child,.from{color:var(--old)}
+.legend span:last-child,.to{color:var(--now)}
+.legend span:before{content:"";display:block;width:26px;height:0;border-top:2px solid}
+.legend span:first-child:before{border-top-style:dashed}
+.legend span:after{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor;position:absolute;left:10px}
+.legend span:first-child:after{border:1.6px solid currentColor;box-sizing:border-box;border-radius:100%;background:var(--detail)}
+#graphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -1.75%}
+.radar{margin:0;text-align:center;min-width:0}
+.radar:only-child{grid-column:1/-1}
+.radar:only-child figcaption{display:none}
+.radar+.radar{border-left:1px solid var(--line)}
+figcaption{display:flex;justify-content:center;gap:8px;align-items:center;line-height:1.5}
+figcaption strong{font:normal 21px/1.4 var(--kai)}
+figcaption span{font:16px/1.2 var(--kai);color:var(--soft)}
+figcaption span:before{content:"·";color:var(--thread);margin-right:7px}
+.plot{position:relative;margin:3px auto 0;width:100%;max-width:300px;height:224px}
+.web{display:block;width:166px;height:166px;position:absolute;left:50%;top:33px;transform:translateX(-50%);overflow:visible}
+.ring{fill:var(--hover);stroke:var(--grid);stroke-width:1}
+.spoke{stroke:var(--grid);stroke-width:1}
+.after{color:var(--now)}.before{color:var(--old)}
+.web g polygon{stroke:currentColor;fill:currentColor;stroke-width:2.6;fill-opacity:.16;stroke-linejoin:round}
+.web .before polygon{stroke-dasharray:5 4;fill-opacity:.14;stroke-width:2.35}
+.web path{fill:currentColor;stroke:var(--detail);stroke-width:.75}
+.web circle{fill:var(--detail);stroke:currentColor;stroke-width:2}
+.axis{position:absolute;min-width:33%;display:grid;justify-items:center;line-height:1.3}
+.axis0{top:0;left:50%;transform:translateX(-50%)}
+.axis1{top:42px;right:3%}
+.axis4{top:42px;left:3%}
+.axis2{bottom:5px;right:8%}
+.axis3{bottom:5px;left:8%}
+.key{font:16px var(--kai)}
+.reading{display:flex;align-items:center;gap:4px;white-space:nowrap;font:500 13px/1.35 var(--numeric);font-variant-numeric:tabular-nums}
+.to{font-weight:650}.to:before{content:"→";color:var(--gold);font-weight:400;margin-right:4px}
+.trial{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:25px auto 0;border-top:1px solid var(--line);padding:10px 0;font:17px var(--kai)}
+.trial button{color:var(--gold)}
+label{display:inline-flex;align-items:center;gap:8px;min-height:42px;cursor:pointer}
+#summary{accent-color:var(--seal);width:17px;height:17px;padding:0;min-height:0;margin:0}
+#hint{color:var(--soft);font:16px/1.7 var(--kai)}
+button:disabled{opacity:.6}
+@media(prefers-reduced-motion:no-preference){
+ .play .latter .frame{animation:kindle 1.15s .68s ease-in-out}
+ .play .after{animation:infuse .52s ease-out both;transform-origin:center;transform-box:view-box}
+}
+@keyframes kindle{0%,100%{transform:none}50%{transform:translateY(-2px);box-shadow:0 0 13px var(--tone),0 0 0 1px var(--bronze)}}
+@keyframes infuse{0%{opacity:.3;transform:scale(.9)}100%{opacity:1;transform:none}}
+
+@container(max-width:845px){
+ .reading{font-size:12.5px;gap:2px}
+ .to:before{margin-right:2px}
+ #changes{padding-inline:2.8%}
+ .skill{padding:12px 10px;gap:10px}
+ .skill-title{gap:5px}
+ .skill-title h4{font-size:21px}
+ .ribbon{font-size:14px;right:9px}
+ .stats,.effects{font-size:14px;column-gap:8px}
+ .stats b{font-size:14px}
+ .numbers{gap:6px}
+ .gain{font-size:20px}
+ .gain:before,.gain:after{padding:0 2px}
+}
+@container(max-width:790px){
+ #graphs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .radar:first-child:not(:only-child){grid-column:1/-1;border-bottom:1px solid var(--line);margin-bottom:12px}
+ .radar:nth-child(2){border-left:0}
+ .skill-title{margin-right:18px}
+ .frame{width:55px}
+}
+@container(max-width:715px){
+ #card{padding-inline:3%}
+ .companion-art{width:92px}
+ #owner{font-size:16px}
+ h2{gap:9px}
+ .arrow{width:65px}
+ .arrow span{font-size:15px}
+ .duel{grid-template-columns:1fr 44px 1fr}
+ .numbers{font-size:17px}
+ .skill{gap:8px}
+ .skill-title h4{font-size:19px}
+ .type{font-size:13px;padding-left:5px}
+ .gain:before,.gain:after{display:none}
+ .transition{font-size:15px}
+ .learned{grid-template-columns:21% 1fr}
+}
+@container(max-width:635px){
+ .story{font-size:17px;margin-block:18px}
+ #card{padding:9px 3%;gap:6px;min-height:98px}
+ .companion-art{width:74px}
+ #owner{font-size:15px;margin-top:4px}
+ #owner:before{display:none}
+ .compare{gap:6px}
+ .numbers{font-size:16px;gap:4px}
+ .pointer{width:22px}
+ .limit-label{font-size:15px}
+ .resource{width:19px;height:19px}
+ .duel .skill{flex-direction:column;padding:12px 6px 10px;gap:9px;text-align:center}
+ .duel .skill-title,.duel .stats,.duel .effects{justify-content:center;margin-right:0;padding-right:0}
+ .duel .skill-title{gap:5px;margin-bottom:3px}
+ .frame{width:61px}
+ .duel .effects{line-height:1.35}
+ .subheading h3{font-size:19px}
+ .subheading{gap:7px}
+ .charts-title{flex-wrap:wrap}
+ .legend{gap:9px;font-size:14px}
+ .ribbon{right:6px}
+ .learned{grid-template-columns:1fr;padding:0 7px}
+ .gain{padding:9px 0 0;border:0}
+ .gain:before,.gain:after{display:inline;padding:0 7px}
+ .learned .skill{padding:8px;justify-content:center;gap:14px}
+}
+@container(max-width:568px){
+ #limits{display:grid;gap:0;padding-top:9px}
+ .limit{display:flex;align-items:center;justify-content:space-between;padding:5px 6%}
+ .limit+.limit{border:0;border-top:1px dotted var(--line)}
+ .limit-label{font-size:16px}
+ .numbers{width:61%;display:grid;grid-template-columns:1fr 37px 1fr;align-items:center;text-align:center;gap:0;font-size:17px;margin:0}
+ .pointer{width:100%}
+ #graphs{display:block}
+ .radar:first-child:not(:only-child){display:block;margin-bottom:0;border-bottom:0}
+ .radar:first-child:not(:only-child) .plot{margin:4px auto 0}
+ .radar+.radar{border-left:0;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+ .charts-title{display:grid;grid-template-columns:1fr auto 1fr;justify-items:center}
+ .charts-title:before,.charts-title:after{width:100%;grid-row:1}
+ .charts-title:after{grid-column:3}
+ .legend{grid-column:1/-1;gap:22px}
+ .compare{width:45%}
+ .arrow{width:48px}
+ .value{font-size:22px}.grade{font-size:16px}.new{font-size:28px}
+}
+@container(max-width:460px){
+ #card{display:grid;grid-template-columns:auto 1fr;column-gap:13px;padding:6px 7% 12px}
+ .companion-art{width:82px}
+ .compare{grid-column:1/-1;width:100%;gap:22px;padding-top:7px}
+ .arrow{width:75px}
+ .limit{padding-inline:3px}
+ .duel{grid-template-columns:1fr 35px 1fr}
+ .transition{font-size:13px;letter-spacing:0}
+ .transition svg{width:90%}
+ .frame{width:54px}
+ .ribbon{padding:5px 3px 12px;font-size:13px}
+ .duel .stats{display:grid;gap:0}
+ .duel .skill-title{flex-direction:column;gap:1px}
+ .type{border:none;padding:0}
+ .skill-title h4{font-size:19px}
+ .learned .skill{padding-inline:4px;gap:10px}
+ .effects span+span:before{display:none}
+ .duel .effects{column-gap:7px}
+}
+@container(max-width:350px){
+ .numbers{font-size:15px;grid-template-columns:1fr 24px 1fr;width:62%}
+ .limit-label{font-size:15px;gap:3px}
+ .ribbon{font-size:12px;padding:5px 3px 12px}
+ .duel .skill-title h4{font-size:18px}
+ .learned .skill{gap:7px}
+}
+@media(max-width:660px){
+ .mast small{display:none}h1{font-size:27px}.prefs button{padding-inline:4px}
+ nav{gap:4px;justify-content:space-around;font-size:16px}nav button{padding-inline:3px}
+ .trial{gap:6px;font-size:15px}#hint{font-size:15px}
+}
+@media(max-width:380px){
+ .mast h1{font-size:25px}.prefs{gap:4px}.prefs button+button{padding-left:8px}
+}
+
+/* 按本次变化读增量，也可以切回共用零点的原值图。 */
+.scale-tools,.scale-tools [role=group],.axis-title{display:flex;justify-content:center;align-items:center}
+.scale-tools{gap:6px 18px;flex-wrap:wrap;margin:-2px 0 14px}
+.scale-tools [role=group]{border:1px solid var(--border);border-radius:3px;background:var(--card)}
+.scale-tools button{font:16px var(--kai);padding:7px 15px;min-height:36px}
+.scale-tools button+button{border-left:1px solid var(--border)}
+.scale-tools button[aria-pressed=true]{background:var(--hover);box-shadow:inset 0 -2px var(--seal)}
+#scale-note,.tick-label{color:var(--soft);font:15px/1.5 var(--kai);text-align:center;text-wrap:balance}
+.axis-title{gap:5px;line-height:1}
+.delta{color:var(--now);font:600 13px/1.2 var(--numeric);font-variant-numeric:tabular-nums}
+.tick-label{margin:1px 0 8px}
+@container(max-width:635px){
+ .scale-tools{flex-direction:column}
+ .scale-tools button{min-height:42px;padding-inline:20px}
+ #scale-note{font-size:14px}
+}
+
+/* 按整张技能卡可读对应品阶的招式，属性与技能摘要始终留在正文。 */
+.skill .skill-open{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;color:var(--tone);border-radius:2px}
+.skill-open svg{display:block;position:absolute;right:11px;bottom:10px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.skill .skill-open:is(:hover,:focus-visible):not(:disabled){color:var(--tone);background:color-mix(in srgb,var(--tone) 4%,transparent);box-shadow:0 0 0 1px var(--tone),0 2px 12px var(--hover)}
+.skill .effects{padding-right:16px}
+@container(max-width:635px){
+ .duel .skill-open svg{inset:10px auto auto 9px;width:16px;height:16px}
+ .duel .effects{padding-right:0}
+ .learned .skill-open svg{bottom:8px;right:4px}
+}
+
+html:has(#skill-detail[open]){overflow:hidden}
+#skill-detail{
+  --jade:#16695f;
+  width:min(520px,100vw - 26px);max-width:none;padding:0;margin:auto;
+  max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--thread);border-radius:5px;
+  background:var(--detail);color:var(--ink);box-shadow:0 16px 60px #0c12257d
+}
+[data-theme=night] #skill-detail{--jade:#83d9c8}
+#skill-detail::backdrop{background:#101c3199;backdrop-filter:blur(4px)}
+.treasure{--foil:#f1cf8c;--sea:#294e60;box-shadow:inset 0 0 0 4px var(--detail),inset 0 0 0 5px var(--border)}
+.treasure[data-rank="玄"]{--foil:#aee8f9;--sea:#175876}
+.treasure[data-rank="地"]{--foil:#edd1ff;--sea:#5b3d70}
+.treasure[data-rank="天"]{--foil:#ffdf89;--sea:#822e29}
+.treasure-sky{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:7%;padding:16px 6% 16px 5%;
+  background:radial-gradient(ellipse at 40% 100%,var(--sea),#122235 94%);
+  color:#fff9e9;border-bottom:2px solid var(--foil)
+}
+.treasure-sky:before,.treasure-sky:after{content:"";position:absolute;inset:0;z-index:-1}
+.treasure-sky:before{background:url("../朱砂开局/画稿/云山.webp") right 75%/cover;mix-blend-mode:luminosity;opacity:.3}
+.treasure-sky:after{background:linear-gradient(115deg,transparent 24%,#0d122837 50%,#0d12287d)}
+.grand-seal{position:relative;display:grid;place-items:center;width:32%;aspect-ratio:1;flex:none;color:var(--foil)}
+.tracks{position:absolute;width:118%;opacity:.94}
+.skill-emblem{position:relative;width:74%;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--foil) 46%,transparent))}
+.skill-heading{flex:1;min-width:0}
+.skill-heading>div{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;font:17px/1.4 var(--kai)}
+.skill-heading>div:first-child{color:var(--foil);padding-right:16px}
+.skill-heading span+span:before{display:inline-block;content:"";border-left:1px solid var(--foil);height:.8em;margin-right:10px;vertical-align:-.02em;opacity:.7}
+#skill-rank{border:1px solid currentColor;line-height:1.4;font-weight:400;padding:0 5px;border-radius:2px;background:#12192c59}
+#skill-name{display:block;font:normal clamp(26px,7vw,36px)/1.25 var(--flow);color:inherit;text-shadow:0 2px 6px #0a132b;margin:10px 0}
+#dismiss{display:grid;place-items:center;width:42px;height:42px;padding:0;position:absolute;right:2px;top:2px;color:#fff5d7}
+#dismiss:hover,#dismiss:focus-visible{color:white;background:#ffffff1f;outline-offset:-5px;outline-color:currentColor}
+.skill-body{padding:18px 6% 22px}
+#skill-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));margin:0}
+#skill-stats div{text-align:center}
+#skill-stats div+div{border-left:1px solid var(--line)}
+#skill-stats dt{font:17px/1.45 var(--kai);color:var(--soft)}
+#skill-stats dd{font:600 23px/1.4 var(--numeric);margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+#effect-heading{display:flex;align-items:center;gap:10px;margin:18px 0 11px;color:var(--gold);font:20px/1.3 var(--kai);letter-spacing:.08em}
+#effect-heading:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--bronze);margin-left:2px}
+#effect-heading:after{content:"";height:1px;background:linear-gradient(90deg,var(--border),transparent);flex:1}
+#skill-effects{padding:0;margin:0;list-style:none;display:grid;gap:9px}
+#skill-effects li{display:flex;align-items:baseline;gap:12px;font:18px/1.55 var(--kai)}
+.trigger{font-size:16px;color:var(--gold);background:var(--hover);text-align:center;border:1px solid var(--border);border-radius:2px;min-width:5em;flex:none}
+.target{color:var(--soft);margin-right:.5em}
+.action{text-wrap:pretty}
+.action b{white-space:nowrap;color:var(--jade);font:600 17px/1.5 var(--numeric)}
+#flavor{font:16px/1.8 var(--song);color:var(--soft);border-top:1px solid var(--border);padding-top:14px;margin-top:18px}
+#skill-switch{display:flex;justify-content:center;gap:5%;padding:6px 4% 11px;background:var(--hover);border-top:1px solid var(--border)}
+#skill-switch button{white-space:nowrap;font:18px var(--kai);padding:7px 15px;border-bottom:2px solid transparent}
+#skill-switch button[aria-pressed=true]{border-color:currentColor}
+@media(max-width:490px){
+ .skill-heading>div{font-size:15px;column-gap:6px}
+ .skill-heading span+span:before{margin-right:6px}
+ .treasure-sky{padding:22px 4% 20px;gap:6%}
+ #skill-name{margin:7px 0}
+ #dismiss{top:0;right:0;width:36px;min-height:36px;height:36px}
+ .skill-body{padding:16px 5% 20px}
+ #skill-stats dt,#flavor,.trigger{font-size:15px}
+ #skill-stats dd{font-size:20px}
+ #skill-effects li{gap:8px;font-size:16px}
+ .action b{font-size:16px}
+ #skill-switch button{font-size:16px;padding-inline:8px}
+}
+@media(max-width:360px){
+ .skill-heading>div{font-size:14px}
+ #skill-rank{padding-inline:3px}
+ #skill-name{font-size:24px}
+ #skill-switch{gap:4%;padding-inline:2%}
+ #skill-switch button{font-size:15px;padding-inline:5px}
+ #skill-stats dt{font-size:14px}
+ #skill-stats dd{font-size:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #skill-detail[open]{animation:read-move .18s ease-out}
+}
+@keyframes read-move{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 正文下方的试调区不随进化面板接入。 */
+#sample-mark{color:var(--gold);font:15px/1.5 var(--kai);letter-spacing:0;padding-inline:5px;border:1px solid var(--border);white-space:nowrap}
+#value-lab{margin:28px auto 0;padding:0 0 4px}
+.lab-head,.edit-head,.edit-head label{display:flex;align-items:center;gap:12px}
+.lab-head h3{color:var(--gold);font:22px var(--kai);letter-spacing:.09em}
+.lab-head:after{content:"";height:1px;background:var(--line);flex:1}
+#edit-values{order:1;font:17px var(--kai);color:var(--gold)}
+#edit-values:after{content:"";display:inline-block;width:7px;height:7px;vertical-align:.22em;transform:rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;margin-left:12px}
+#edit-values[aria-expanded=true]:after{transform:rotate(225deg);vertical-align:0}
+#patterns{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 12px}
+#patterns button{flex:1 0 auto;font:17px var(--kai);padding-inline:10px;border-bottom:1px solid transparent}
+#patterns button[aria-pressed=true]{background:var(--hover);border-color:currentColor}
+#lab-note,#edit-tip{font:16px/1.6 var(--kai);color:var(--soft)}
+#editor{padding:14px 18px 18px;margin:12px auto;background:var(--veil);border-block:1px solid var(--line)}
+.edit-head{justify-content:space-between;flex-wrap:wrap}
+.edit-head label{white-space:nowrap;color:var(--gold);font-size:17px}
+#edit-group{width:200px;max-width:56vw}
+#entry{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));column-gap:12px;margin:12px 0 0 64px;max-width:820px}
+.edit-row{display:grid;gap:6px;min-width:0;justify-items:stretch;text-align:center;font-size:16px}
+.edit-row label{grid-column:auto;position:relative;justify-content:center;min-width:0;color:var(--old)}
+.edit-row label+label{color:var(--now)}
+.edit-row label>span:first-child{position:absolute;right:calc(100% + 12px);white-space:nowrap}
+.edit-row:not(:first-child) label>span:first-child{display:none}
+.edit-row input{text-align:center;font:16px/1.35 var(--numeric);padding:5px 3px;border:1px solid var(--edge);border-bottom-color:var(--border);background:var(--hover)}
+.edit-row input[aria-invalid=true]{border-color:var(--seal)}
+#editor:has([aria-invalid=true]) #edit-tip{color:var(--seal)}
+.missing{color:var(--soft)}
+.trial{margin-top:15px}
+@media(max-width:710px){
+ #value-lab{margin-top:18px}
+ #patterns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #patterns button{font-size:16px;padding-inline:0}
+ #editor{padding:10px 6px 14px}
+ .edit-head{gap:6px}
+ .edit-head label{justify-content:space-between;width:100%}
+ #lab-note,#edit-tip{font-size:15px}
+ #entry{display:block;margin:32px 0 0}
+ .edit-row{grid-template-columns:4.2em 1fr 1fr;align-items:center;margin-top:6px;gap:5px;font-size:15px}
+ .edit-row label>span:first-child{top:-25px;right:0;left:0}
+ .edit-row input{font-size:15px}
+}
+@media(max-width:380px){
+ #patterns button{font-size:15px}
+ .edit-row input{font-size:14px}
+ .edit-row{gap:3px}
+ #edit-group{font-size:15px}
+}
+
+/* 多位读数分两行，保留原值的个位数。 */
+.large-data .plot{height:267px}
+.large-data .web{top:54px}
+.large-data .reading{display:grid;gap:0}
+.large-data .axis1,.large-data .axis4{top:44px}
+.large-data .delta{font-size:12px}
+.large-data .axis2{right:4%}
+.large-data .axis3{left:4%}
+.extra-space .plot{height:310px}
+.extra-space .web{top:95px}
+.extra-space .axis1,.extra-space .axis4{top:57px}
+#limits.large-data .numbers{display:flex;flex-direction:column;gap:1px;font-size:17px}
+#limits.large-data .pointer{width:24px;transform:rotate(90deg) scale(.8)}
+.stats span{overflow-wrap:anywhere}
+#skill-stats dd{overflow-wrap:anywhere}
+#skill-stats:has(.many-digits){grid-template-columns:1fr}
+#skill-stats:has(.many-digits) div{border:0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px}
+#skill-stats .many-digits{font-size:19px}
+@container(max-width:635px){
+ .duel .skill-info{max-width:100%}
+}
+@container(max-width:350px){
+ .who h2{flex-wrap:wrap}
+ .who h2:has(#sample-mark:not([hidden])){gap:4px;font-size:25px}
+ #sample-mark{font-size:13px;padding-inline:3px}
+}

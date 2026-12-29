@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {buildOpening, openingMessage, stateHash} from './cultivation-remake/src/opening-state.mjs'
+import {greeting} from './cultivation-remake/src/entrance.mjs'
 import {startOpening, previousCommittedProse, ensureExtensionSettings} from './cultivation-remake/src/host-tt.mjs'
 import {createPlanDTurnSession} from './cultivation-remake/src/slice-session.mjs'
-import {presetChoices,availablePoints,isHome,parseChoices,choiceVersion,sampleRequest} from './cultivation-remake/ui/opening/choices.mjs'
+import {degree,presetChoices,availablePoints,isHome,parseChoices,choiceVersion,sampleRequest} from './cultivation-remake/ui/opening/choices.mjs'
 import {创建样本,境界项,字段} from './cultivation-remake/lib/character/profile/model.mjs'
 import {painting,portrait} from './cultivation-remake/ui/opening/paintings.mjs'
 import {yearsButton} from './cultivation-remake/ui/opening/years.mjs'
@@ -115,7 +116,7 @@ test('旧雪谷封存保留当时的原文与预置人物，玩家改写不会�
   const prose='冬末，你随飞雪剑脉脉主韩映雪沿东线巡山。刚转过冰崖，石阶上便横出一名绿衫修士。袖口的鹿纹在风里一闪，一面灵盾已封住去路。'
   const old={...custom(0),prose}
   const built=buildOpening(data,old)
-  assert.equal(openingMessage(built,'本格修仙').mes,prose)
+  assert.ok(built.prompt.includes(prose))
   assert.deepEqual(built.save.presentNpcIds,['npc_fj_04_002','npc_enemy_li'])
   assert.deepEqual(buildOpening(data,{...old,prose:'巡山归来。'}).save.presentNpcIds,[])
 })
@@ -157,7 +158,8 @@ test('开局物品、装备槽、灵兽和傀儡技能经过交接、核验、�
   const opened=buildOpening(data,c),msg=reload(openingMessage(opened,'本格修仙'))
   const first=msg.variables[0],p=first.stat_data.人物[hero]
   assert.equal(stateHash(first),first.remake_meta.statHash)
-  assert.equal(previousCommittedProse(msg),c.prose)
+  assert.equal(previousCommittedProse(msg),'月下问道 · 萍水仙缘')
+  assert.ok(opened.prompt.includes(c.prose))
   const branch=readMemoryBranch([msg])
   assert.ok(branch.key)
   assert.equal(p.持有.灵石,200)
@@ -215,7 +217,7 @@ test('自创体质的文字占一格，五维和所选灵根实际参与年龄�
   assert.ok(buildOpening(data,c).save.人物[hero].寿元.年龄>p.寿元.年龄)
 })
 
-test('同名冲突、伪造行囊、超支和错误地点均在创建聊天前拒绝',()=>{
+test('同名冲突、伪造行囊、超支和错误地点均在写入前拒绝',()=>{
   for(const patch of [{name:'韩映雪'},{name:'__proto__'},{loc:'不存在'},{level:5,roots:['水']},{appearance:123}]){
     assert.throws(()=>buildOpening(data,{...custom(),...patch}))
   }
@@ -224,32 +226,73 @@ test('同名冲突、伪造行囊、超支和错误地点均在创建聊天前�
   assert.throws(()=>buildOpening(data,c))
 })
 
+test('所有难度从封存完整回读，开篇包含所选主角、地点、身份、装备与伙伴，不泄露立绘和隐藏人物',()=>{
+  const towns=data.rawGraph.nodes.filter(isHome)
+  for(const [i,[level]] of degree.entries()){
+    const c={...custom(2),level:i,years:{age:29,life:90,look:28},freeIdentity:'执药人',relic:'mirror',
+      partners:['沈梨','沈桃','沈杏'].map(name=>({name,sex:'女',race:'人族',L:1,relation:'同门',appearance:'白衣',personality:'寡言'}))}
+    if(!i)acquire(c.basket,generate({kind:'灵石'},1,c.L),1)
+    const restored=parseChoices(reload({版本:choiceVersion,选择:c}),towns,data.npcCatalog)
+    assert.deepEqual(restored,c)
+    const {prompt,save}=buildOpening(data,restored)
+    assert.equal(save.开局.难度,level)
+    for(const word of [level,hero,'凡人','执药人','松津城','药铺门前','照心璧','29 岁','28 岁',c.appearance,c.background,c.prose,'沈杏','白衣'])
+      assert.ok(prompt.includes(word),word)
+    assert.doesNotMatch(prompt,/凡人凡人|base64|remake_meta|stat_data|undefined|\[object Object\]/)
+    if(!i)assert.ok(prompt.includes('灵石'))
+  }
+  const {prompt}=buildOpening(data,custom(0))
+  assert.match(prompt,/天玄剑宗飞雪剑脉弟子/)
+  assert.match(prompt,/申时末.*剑麓外山雪谷/)
+  assert.doesNotMatch(prompt,/厉无常|npc_enemy_li/)
+})
+
 function host() {
-  let id='原聊天'
-  const original=[{is_user:true,mes:'先前的行动'}]
-  const ctx={characterId:0,characters:[{avatar:'修仙.png',name:'本格修仙'}],getCurrentChatId:()=>id}
+  const id='原聊天'
+  const original=[{mes:greeting,variables:[{第三方:42}]}]
+  const ctx={characterId:0,characters:[{avatar:'修仙.png',name:'本格修仙',data:{extensions:{cultivation_remake_opening:true}}}],getCurrentChatId:()=>id}
   ensureExtensionSettings(ctx).boundCharacters['修仙.png']=true
-  const st={chat:original,async doNewChat(opts){assert.equal(opts.deleteCurrentChat,false);id='新聊天';this.chat=[{mes:'开场白'}]},
-    replaceChatContents(rows){this.chat=rows},async saveChatConditional(){this.disk=reload(this.chat)},
+  const st={name1:'玩家名',chat:original,replaceChatContents(rows){this.chat=reload(rows)},async saveChatConditional(){this.disk=reload(this.chat)},
     async reloadCurrentChat(){this.chat=reload(this.disk)}}
   return {original,ctx,options:{st,context:()=>ctx,choices:custom(2),source:id,getStaticData:async()=>data}}
 }
-test('TT 另开单人聊天并重载首楼，旧档不变，未绑定、切卡、非空新档、写盘失败时停止',async()=>{
-  const {options,original}=host()
-  assert.equal(await startOpening(options),'新聊天')
-  assert.equal(original[0].mes,'先前的行动')
-  assert.equal(options.st.chat[0].variables[0].stat_data.玩家名,hero)
+test('TT 原聊天问候保存初始 MVU，开局原文只在玩家楼出现一次，回读后拒绝重复提交',async()=>{
+  const {options,ctx}=host(),{st}=options
+  const sent=await startOpening(options)
+  assert.equal(ctx.getCurrentChatId(),'原聊天')
+  assert.equal(st.chat.length,2)
+  assert.equal(sent,st.chat[1])
+  assert.equal(sent.name,'玩家名')
+  assert.equal(sent.is_user,true)
+  assert.equal(sent.variables,undefined)
+  assert.equal(sent.mes.split(options.choices.prose).length,2)
+  assert.equal(previousCommittedProse(st.chat[0]),'月下问道 · 自由开局')
+  assert.equal(st.chat[0].variables[0].第三方,42)
+  assert.equal(st.chat[0].variables[0].stat_data.玩家名,hero)
+  assert.deepEqual(st.disk,st.chat)
+  await assert.rejects(startOpening(options),/不能覆盖/)
+  assert.deepEqual(st.disk,st.chat)
+})
+
+test('群聊、切卡、聊天有进度、保存失败或回读不符时不触发首轮，写入失败恢复原问候',async()=>{
   for (const setup of [
     ({ctx})=>{ctx.groupId='群聊'},
+    ({ctx})=>{ensureExtensionSettings(ctx).boundCharacters['修仙.png']=false},
     ({options:o})=>{o.source='另一聊天'},
-    ({options:o})=>{o.st.doNewChat=async()=>{}},
+    ({options:o})=>{o.st.chat=[{is_user:true,mes:'先前的行动'}]},
+    ({options:o})=>{o.st.chat=[{mes:greeting,variables:[{stat_data:{旧档:true}}]}]},
+    ({options:o})=>{o.st.chat=[{mes:'旧文'}]},
+    ({options:o})=>{o.st.chat=[{mes:greeting,swipes:[greeting,'另一份']} ]},
+    ({options:o})=>{o.st.flushDebouncedChatSave=async()=>{o.st.chat.push({is_user:true,mes:'先前的行动'})}},
     ({options:o})=>{o.st.saveChatConditional=async()=>false},
     ({options:o})=>{o.st.reloadCurrentChat=async()=>{o.st.chat[0].variables[0].stat_data.人物[hero].持有.灵石++}},
+    ({options:o})=>{o.st.reloadCurrentChat=async()=>{o.st.chat[1].mes='改过的输入'}},
     ({options:o,ctx})=>{o.getStaticData=async()=>{ctx.characterId=1;return data}}
   ]){
     const h=host()
     setup(h)
+    const {st}=h.options,prior=st.chat
     await assert.rejects(startOpening(h.options))
-    assert.equal(h.original[0].mes,'先前的行动')
+    if(!st.disk)assert.deepEqual(st.chat,prior)
   }
 })

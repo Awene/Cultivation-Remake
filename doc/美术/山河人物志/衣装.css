@@ -1,0 +1,255 @@
+/* 左绘人物与十一处穿戴，右记所选器物。两栏与人物册共用翻页高度。 */
+.gearLayout{
+  flex:1;min-height:0;display:grid;grid-template-columns:51% 1fr;gap:2.8%;
+  margin:4px var(--sides) 6px;
+}
+.gearFigure{
+  --diameter:40px;position:relative;isolation:isolate;display:grid;align-items:center;min-height:0;
+  grid-auto-flow:column;grid-template-rows:repeat(6,minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.gearPicture{
+  position:absolute;inset:0 4%;overflow:hidden;z-index:-2;
+  mask-image:linear-gradient(90deg,transparent 0%,#0002 9%,#000 32% 68%,#0002 91%,transparent),
+    linear-gradient(transparent,#000 11% 76%,transparent);mask-composite:intersect
+}
+.gearImage{
+  display:block;height:100%;width:100%;object-fit:cover;object-position:var(--fx,50%) var(--fy,4%);
+  transform-origin:var(--fx,50%) var(--fy,4%);transform:scale(var(--fz,1))
+}
+[data-theme=night] .gearImage{filter:brightness(.79)}
+.gearOrbit{
+  z-index:-1;position:absolute;justify-self:center;align-self:center;width:78%;max-height:96%;aspect-ratio:1;
+  border:1px solid var(--thin);border-radius:50%;
+  mask-image:linear-gradient(transparent 3%,#000 24% 75%,transparent 98%)
+}
+.gearOrbit:before,.gearOrbit:after{content:"";position:absolute;inset:5px;border:1px dashed #c9a56785;border-radius:50%}
+.gearOrbit:after{inset:-3px;border:1px solid #fff1cf99}
+.gearSlot{
+  --direction:90deg;justify-self:start;position:relative;min-height:0;height:100%;gap:11px;padding:0 6px;
+  justify-content:start;font:17px/1.25 var(--kai);color:var(--ink);
+}
+.gearSlot:nth-of-type(n+7){--direction:270deg;justify-self:end;flex-direction:row-reverse}
+.gearSlot span+span{
+  position:relative;text-shadow:0 0 3px var(--paper),0 0 5px var(--paper),0 0 9px var(--paper);
+  background:radial-gradient(ellipse,var(--glow) 24%,transparent 76%);white-space:nowrap
+}
+.slotMark{
+  position:relative;display:grid;place-items:center;width:var(--diameter);height:var(--diameter);
+  border-radius:10%;box-shadow:0 2px 5px var(--shadow)
+}
+.gearSlot.vacant{color:var(--soft)}
+.vacant .slotMark{opacity:.72;box-shadow:none}
+.slotHealth{position:absolute;bottom:2px;left:8%;width:84%;height:2px;background:#182335b3}
+.slotHealth:after{content:"";display:block;height:100%;width:var(--integrity);background:#ffe19e}
+.injured .slotHealth:after{background:#ff846b}
+.gearSlot[aria-pressed=true]{color:var(--red);background:linear-gradient(var(--direction),transparent,var(--tint) 36%,transparent)}
+.gearSlot[aria-pressed=true] .slotMark{opacity:1;outline:1px solid var(--red);outline-offset:2px;box-shadow:0 0 12px var(--thin)}
+.gearSlot[aria-pressed=true] span+span:after{
+  content:"";position:absolute;bottom:-4px;inset-inline:-3px;height:2px;
+  background:linear-gradient(90deg,transparent,currentColor 26% 72%,transparent)
+}
+.gearAll{color:var(--gold)}
+.gearAll .slotMark{border:1px solid var(--thin);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--thin);background:var(--glow)}
+.gearAll .ic{width:65%;height:65%}
+.gearReading{
+  position:relative;display:flex;flex-direction:column;justify-content:center;
+  min-height:0;padding:5px 0 4px
+}
+.gearReading .gearChoice:focus-visible{outline-offset:-3px}
+.gearReading:before{
+  content:"";position:absolute;left:-3%;inset-block:1%;width:1px;
+  background:linear-gradient(transparent,var(--thin) 22% 78%,transparent)
+}
+.gearStats,.gearOptions,.gearPanel,.gearPreview{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:var(--thin) transparent}
+.gearStats{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;justify-content:safe space-evenly;gap:7px;padding-block:1px 9px}
+.gearStats>*{flex:none}
+.gearHeading{
+  --diameter:56px;display:flex;gap:15px;align-items:center;padding:5px 0;min-height:73px;
+  position:relative;isolation:isolate;text-shadow:0 1px 3px var(--paper),0 0 5px var(--paper)
+}
+.gearHeading:before{
+  inset:0 0 0 auto;max-width:46%;background-position:var(--art-x,0%) var(--art-y,0%);
+  mask-image:linear-gradient(90deg,transparent,#000 62% 92%,transparent),linear-gradient(transparent,#000 16% 82%,transparent)
+}
+.gearHeading:has(.longName):before{opacity:.32}
+.gearHeading>div{max-width:calc(100% - var(--diameter) - 20px)}
+.gearHeading>.rm-item-art{box-shadow:0 3px 9px var(--shadow);outline:1px solid var(--thin);outline-offset:2px;margin-left:3px}
+.gearHeading h3{font:31px/1.16 var(--flow);letter-spacing:.05em}
+.gearMeta,.gearIntegrity,.gearActions,.gearMoves,.gearMoves span,.gearSummary button,.gearTraits p{display:flex;align-items:center}
+.gearMeta{margin-top:5px;gap:9px;color:var(--soft);font-size:16px}
+.gearMeta i{height:13px;width:1px;background:var(--thin)}
+.gearMeta em{border:1px solid var(--thin);padding:0 5px;font-size:15px;line-height:1.25}
+.gearIntegrity{gap:10px;font-size:16px;min-height:26px;color:var(--soft);white-space:nowrap}
+.gearIntegrity b,.gearEssence b,.gearEssence small{font-family:var(--number);font-variant-numeric:lining-nums tabular-nums}
+.gearIntegrity b{color:var(--ink)}
+.gearIntegrity i{flex:1;height:4px;border-radius:3px;background:var(--rule)}
+.gearIntegrity i b{background:linear-gradient(90deg,#d1af68,var(--gold));position:relative;display:block;height:100%;border-radius:3px}
+.gearIntegrity i b:after{content:"";width:6px;height:6px;position:absolute;right:-1px;top:-2px;border:1px solid var(--paper);transform:rotate(45deg);background:var(--gold)}
+.gearIntegrity em{font-style:normal;color:var(--gold)}
+.gearIntegrity.injured i b,.gearIntegrity.injured i b:after{background:var(--red)}
+.gearIntegrity.injured em,.gearLayout .loss,.gearCompare .loss,.gearSummary .loss{color:var(--red)}
+.mendOne{min-height:28px;color:var(--jade);padding-inline:5px;border:1px solid var(--thin);border-radius:3px}
+.gearEssence>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:7px}
+.gearEssence>div>span{position:relative;display:grid;justify-items:center;gap:3px}
+.gearEssence>div>span+span:before{
+  content:"";width:1px;height:60%;position:absolute;left:0;top:20%;
+  background:linear-gradient(transparent,var(--thin),transparent)
+}
+.gearEssence .element{width:24px;height:24px;font-size:16px}
+.gearEssence b{font-size:17px;line-height:1.35}
+.gearEssence small{font-size:15px}
+.gearTraits{display:grid;gap:4px}
+.gearTraits p{gap:6px;align-items:baseline;color:var(--ink);font:16px/1.55 var(--kai)}
+.gearTraits p span{text-wrap:balance}
+.gearTraits .ic{align-self:flex-start;margin-top:.14em;color:var(--gold);width:1.1em;height:1.1em}
+.gearTraits strong{color:var(--gold);font-family:var(--number);font-variant-numeric:lining-nums}
+.gearActions{flex:none;padding-top:8px;gap:13px;border-top:1px solid var(--thin);font-size:17px}
+.gearActions .gearInfo{margin-right:auto;color:var(--gold)}
+.gearActions .gearInfo:hover{color:var(--red)}
+.gearActions button{padding-inline:5px}
+.gearActions .wearButton{
+  min-width:96px;letter-spacing:.13em;text-indent:.13em;color:#fffaf0;background:linear-gradient(115deg,#9d2d24,#bf4031 82%,#9e2b20);
+  box-shadow:inset 0 0 0 1px #9d3025,inset 0 0 0 3px #fbe6b074;border-radius:4px
+}
+.gearActions .wearButton:hover{color:white;filter:brightness(1.1)}
+.gearActions .wearButton:focus-visible{outline-color:white;outline-offset:-4px}
+.gearReading.isEmpty{justify-content:flex-start;gap:7px}
+.gearOptions{display:flex;flex-direction:column}
+.gearChoice{--diameter:37px;flex:none;width:100%;min-height:51px;text-align:left;justify-content:start;gap:9px;padding:4px 6px;border-bottom:1px solid var(--rule);font-size:16px}
+.gearChoice>span{display:grid;gap:2px;flex:1}
+.gearChoice .ic{width:15px;height:15px;color:var(--gold)}
+.gearChoice small{font:14px var(--kai)}
+.gearChoice em{font-style:normal}
+.gearChoice[aria-pressed=true]{background:linear-gradient(90deg,var(--tint),transparent);color:var(--red);border-bottom-color:var(--red)}
+.otherGear .itemInfo{margin:15px 0;padding:0;flex:none}
+.emptyGear{font:17px/1.7 var(--fang);color:var(--soft);padding-block:14px}
+
+/* 详情与换装共用画幅，长词条只在正文中滚动。 */
+#inspect[data-mode=装备]{width:min(540px,96vw)}
+#inspect[data-mode=装备]:has(.gearCompare){width:min(720px,96vw)}
+#inspect[data-mode=装备] header h2{font-size:clamp(21px,4.5vw,27px);letter-spacing:.02em}
+#inspect[data-mode=装备] footer>:first-child{margin-right:auto}
+#inspect[data-mode=装备] footer small{display:block}
+#inspect[data-mode=装备] .loss{color:var(--red)}
+.gearPanel,.gearPreview{padding:16px var(--margin) 22px}
+:is(.gearPanel,.gearPreview)>*+*{margin-top:14px}
+.gearPanel .gearHeading,.gearPreview .gearHeading{--diameter:65px;min-height:88px}
+.gearPanel .gearHeading h3,.gearPreview .gearHeading h3{font-size:33px}
+.gearLore{color:var(--soft);font:17px/1.75 var(--fang);border-top:1px solid var(--thin);padding-top:12px;white-space:pre-wrap}
+.gearPanel .gearTraits p,.gearPreview .gearTraits p{font-size:17px}
+.gearMoves{gap:8px 20px;flex-wrap:wrap;font:16px/1.5 var(--kai)}
+.gearMoves span{gap:6px}
+.gearMoves b{color:var(--jade);padding-inline:4px;border:1px solid var(--rule);font-size:15px}
+.gearCompare{min-height:0;display:grid;grid-template-columns:32% 1fr}
+.gearCompare .gearOptions{border-right:1px solid var(--thin);padding:13px 5px 18px 16px}
+.gearCompare .gearChoice{min-height:66px}
+.gearCompare .gearChoice b{overflow-wrap:anywhere;text-wrap:pretty}
+.gearNote{display:block;font-size:15px;color:var(--soft)}
+.gearCompare .gearChoice .ic{display:none}
+.gearPreview{padding-inline:21px var(--margin)}
+.gearPreview .gain{color:var(--jade)}
+.gearPreview .gearEssence small{white-space:nowrap}
+.gearPrevious{display:grid;gap:6px}
+.gearPrevious .gearTraits p{color:var(--soft);font-size:16px}
+.gearSummary{--diameter:32px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.gearSummary button{padding:8px 2px;justify-content:start;gap:7px;font-size:16px;text-align:left;border-bottom:1px solid var(--rule)}
+.gearSummary button span{color:var(--soft);font-size:14px}
+.gearSummary button small{margin-left:auto;font:14px var(--number)}
+@container(max-width:790px){
+  .gearLayout{grid-template-columns:49% 1fr;gap:3%}
+  .gearFigure{--diameter:35px}
+  .gearSlot{font-size:15px;gap:7px;padding:0 3px}
+  .gearHeading{--diameter:48px}
+  .gearHeading h3{font-size:27px}
+  .gearTraits p,.gearIntegrity{font-size:15px}
+  .gearActions{gap:6px;font-size:16px}
+  .gearActions .wearButton{min-width:76px}
+}
+@container(min-width:601px) and (max-width:690px){
+  .gearLayout{grid-template-columns:43% 1fr;gap:4%}
+  .gearSlot{flex-direction:column;justify-content:center;gap:1px;font-size:13px}
+  .gearSlot:nth-of-type(n+7){flex-direction:column}
+  .gearFigure{--diameter:33px}
+  .gearPicture{inset:0}
+  .gearSlot[aria-pressed=true] span+span:after{display:none}
+}
+@container(max-width:600px){
+  .gearLayout{grid-template-columns:1fr;grid-template-rows:49% 1fr;gap:0;margin-block:2px 4px}
+  .gearFigure{--diameter:27px}
+  .gearPicture{inset:0 8%;max-width:305px;margin:auto}
+  .gearOrbit{width:61%;max-width:200px}
+  .gearSlot{font-size:14px;gap:7px}
+  .gearSlot[aria-pressed=true] .slotMark{outline-offset:1px}
+  .gearSlot[aria-pressed=true] span+span:after{bottom:-2px}
+  .gearReading{padding:0;border-top:1px solid var(--thin)}
+  .gearReading:before{display:none}
+  .gearStats{gap:3px;padding:3px 0}
+  .gearHeading{min-height:47px;--diameter:37px;gap:10px;padding:1px 0}
+  .gearHeading h3{font-size:22px;line-height:1.05}
+  .gearMeta{font-size:14px;gap:6px;margin-top:2px}
+  .gearMeta em{font-size:13px}
+  .gearIntegrity{font-size:14px;min-height:22px;gap:6px}
+  .gearEssence h4{display:none}
+  .gearEssence>div{margin:0}
+  .gearEssence>div>span{gap:2px;display:flex;align-items:center;justify-content:center}
+  .gearEssence .element{width:18px;height:18px;font-size:13px;flex:none}
+  .gearEssence b{font-size:13px;line-height:1.55}
+  .gearTraits p{font-size:14px;line-height:1.38}
+  .gearActions{font-size:15px;gap:7px;padding-top:3px}
+  .gearActions button{min-height:32px}
+  .gearReading.isEmpty{gap:2px}
+  .gearChoice{min-height:44px;--diameter:32px}
+  .gearReading .gearOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  .gearReading .gearChoice{padding:3px 1px;font-size:14px;gap:5px;--diameter:28px;min-height:50px}
+  .gearReading .gearChoice .ic{display:none}
+  .gearReading .gearChoice small{font-size:13px}
+  .gearReading .gearChoice b{text-wrap:pretty}
+  .gearEssence b{white-space:nowrap}
+  .gearIntegrity .mendOne{font-size:13px;padding-inline:4px}
+  .otherGear .itemInfo{margin:5px 0}
+}
+@container(max-width:400px){
+  .gearReading .gearEssence b{font-size:12px;letter-spacing:-.02em}
+}
+@container(max-width:340px){
+  .gearFigure{--diameter:26px}
+  .gearSlot{font-size:13px;gap:4px}
+  .gearPicture{inset:0}
+  .gearEssence>div>span{flex-direction:column;gap:0}
+  .gearEssence .element{width:16px;height:16px;font-size:12px}
+  .gearStats{gap:2px;padding:0}
+  .gearHeading{min-height:42px}
+  .gearReading .gearTraits{gap:1px}
+  .gearReading .gearIntegrity{font-size:13px}
+  .gearReading .gearChoice{--diameter:23px}
+  .gearReading .gearHeading:before{max-width:34%}
+  .gearReading .gearMeta{gap:4px;font-size:13px}
+  .gearReading .gearChoice small{font-size:12px}
+  .gearSlot span+span{background:radial-gradient(ellipse,var(--glow) 45%,transparent 80%)}
+  .gearActions .wearButton{min-width:60px}
+}
+@media(max-width:580px){
+  .gearCompare{display:flex;flex-direction:column}
+  .gearCompare .gearOptions{flex-direction:row;flex-wrap:wrap;max-height:126px;border:0;flex:none;padding:4px 10px}
+  .gearCompare .gearChoice{width:50%;--diameter:29px;font-size:14px;min-height:54px;gap:6px;padding:4px}
+  .gearCompare .gearChoice small{font-size:13px}
+  .gearPreview .gearEssence :is(b,small),.gearPanel .gearEssence b{font-size:clamp(12px,3.6vw,16px);white-space:nowrap}
+  .gearPreview,.gearPanel{padding:10px var(--margin) 14px}
+  .gearPanel .gearHeading,.gearPreview .gearHeading{--diameter:48px;min-height:64px;gap:11px}
+  .gearPanel .gearHeading h3,.gearPreview .gearHeading h3{font-size:25px}
+  .gearPanel .gearTraits p,.gearPreview .gearTraits p,.gearLore{font-size:16px}
+  :is(.gearPanel,.gearPreview)>*+*{margin-top:10px}
+  #inspect[data-mode=装备] footer{gap:8px}
+  #inspect[data-mode=装备] footer button{flex:none;padding:0 10px}
+  #inspect[data-mode=装备] footer .apply{min-width:78px}
+  .gearSummary{grid-template-columns:1fr}
+}
+@media(max-height:440px) and (min-height:265px){
+  #inspect[open][data-mode=装备]{display:flex}
+  #inspect[data-mode=装备] :is(header,footer){padding-block:4px}
+  .gearCompare .gearOptions{max-height:66px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .gearSlot:hover .slotMark{transform:translateY(-1px)}
+  .gearSlot .slotMark{transition:transform .18s}
+}

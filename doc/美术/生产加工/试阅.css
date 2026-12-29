@@ -1,0 +1,79 @@
+h1 small{display:inline-block;font:20px var(--kai);margin-left:1em;color:var(--soft)}
+main{margin-top:12px}
+nav{margin-bottom:7px}
+#controls,.modes,#controls label,#replay,#choices,.caption button{display:flex;align-items:center}
+#controls{justify-content:space-between;border-block:1px solid var(--line);font-size:16px;gap:6px;padding:2px 8px;color:var(--soft)}
+#controls label,#replay{gap:7px;cursor:pointer;min-height:42px}
+#raw{width:17px;height:17px;accent-color:var(--seal);margin:0;cursor:pointer}
+#replay{color:var(--gold);padding-right:0}
+#replay:disabled,.prefs button:disabled{opacity:.55;cursor:default}
+.modes button{padding:3px 18px;min-height:34px}
+.modes button[aria-pressed=true]{background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
+#choices{justify-content:center;margin:9px 0;gap:1rem}
+#choices button[aria-pressed=true]{box-shadow:inset 0 -2px var(--seal)}
+.caption{margin:5px 0 2px}
+.caption button{gap:17px;color:var(--gold);font-size:20px;min-height:39px;padding:0 3px}
+.jump{font-size:15px;color:var(--soft)}
+.caption button:hover .jump{color:var(--seal)}
+.story{font:19px/2 var(--song);padding:24px 5%;text-indent:2em;overflow-wrap:anywhere}
+.sources{padding:20px 3px;color:var(--soft);font:16px/1.6 var(--kai)}
+#receipts{margin-top:14px;border-top:1px solid var(--line)}
+#receipts summary{width:fit-content;padding:10px 0;cursor:pointer;color:var(--gold)}
+#lines section{margin:6px 0 20px;overflow-wrap:anywhere}
+#lines h3{font:19px/1.5 var(--kai);margin-bottom:5px;color:var(--ink)}
+#choices{flex-wrap:wrap}
+#examples .single{margin-top:6px}
+@container (max-width:630px){.story{font-size:17px;padding:19px 6%}}
+@media(max-width:620px){
+  main{margin-top:10px}
+  .mast{gap:0}
+  h1 small{font-size:16px;margin-left:.6em}
+  nav{margin-bottom:8px;justify-content:space-between;gap:0}
+  nav button{padding-inline:3px}
+  #controls{font-size:15px;padding-inline:0;gap:2px}
+  #controls label,#replay{gap:4px}
+  #replay{padding-left:0}
+  .modes button{padding-inline:7px}
+  #choices{gap:0;font-size:16px;display:grid;grid-template-columns:repeat(4,1fr)}
+  #choices button{padding-inline:1px}
+  nav button{font-size:16px}
+  .caption{margin-top:6px}
+  .caption button{font-size:18px}
+  .sources{font-size:15px}
+}
+@media(max-width:445px){
+  h1 small{display:none}
+  body{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
+  .prefs button{padding-inline:5px}
+  #controls{font-size:14px}
+  #choices button{padding-inline:0;font-size:15px}
+}
+@media(max-width:370px){
+  #controls{flex-wrap:wrap}
+  .modes{order:-1;width:100%;justify-content:center}
+  #choices{font-size:15px}
+  nav button{font-size:15px}
+  .prefs{font-size:14px}
+  h1{font-size:24px}
+}
+/* 试阅工具和正文分开。常见阅读宽度把案例按钮、视图和重播排在同一行。 */
+@media(min-width:840px){
+  .mast{padding-block:10px}
+  #choices button{padding-inline:6px}
+  #controls{gap:4px}
+  .story{text-wrap:pretty}
+  main{margin-top:4px}
+  nav{margin-bottom:3px}
+  #main{display:grid;grid-template-columns:1fr auto}
+  #main>*{grid-column:1/-1;min-width:0}
+  #main:has(.single) #controls{grid-column:2;grid-row:2;gap:12px}
+  #main #choices{grid-column:1;grid-row:2;margin:0;border-block:1px solid var(--line);font-size:16px;gap:5px;justify-content:flex-start}
+  .modes button{padding-inline:9px}
+  .story{font-size:18px;line-height:1.7;padding:14px 4%}
+}
+@media(max-width:839px){
+  .mast{padding-block:8px}
+  main{margin-top:5px}
+  nav,#choices{margin-block:2px}
+  .story{padding-block:12px}
+}

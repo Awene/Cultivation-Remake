@@ -41,7 +41,7 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const folded = new Set((hash.get('folded') || '').split(',').filter(id => Object.hasOwn(layouts,id)));
 let layout = tabs.some(t => t.dataset.layout === hash.get('style')) ? hash.get('style') : 'card';
 let scene = Object.hasOwn(examples,hash.get('scene')) ? hash.get('scene') : 'shop';
-let dark = hash.has('theme') ? hash.get('theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+let dark = RemakeTheme.dark;
 
 function node(tag, cls, content) {
   const el = document.createElement(tag);
@@ -191,7 +191,8 @@ form.addEventListener('submit', event => {
   folded.clear();
   render();
 });
-$('#theme').addEventListener('click', () => { dark = !dark; setTheme(); remember(); });
+$('#theme').onclick=RemakeTheme.toggle
+RemakeTheme.onChange(value=>{dark=value;setTheme(); remember();})
 $('.skip').addEventListener('click', event => { event.preventDefault(); $('#reading').focus(); });
 setTheme();
 render();

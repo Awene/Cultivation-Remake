@@ -1,15 +1,16 @@
 import { 装备类型, 物品定义 } from '../../lib/combat/items.mjs';
 import { 登记装备 } from '../../lib/equipment/generate.mjs';
 import { icon } from './icons.mjs';
+import '../item-icons.js';
 
 // 只允许作者指定的物品定义。未启用的构想仅在试选页展示，不进入物品描述或叙事上下文。
 export const relics=[
-  {id:'mirror',sign:'珮',idea:'入梦演武',intro:'梦里与自己的影子交手，醒时仍记得那一招。',
+  {id:'mirror',idea:'入梦演武',intro:'梦里与自己的影子交手，醒时仍记得那一招。',
     def:{类型:'饰品',子类:'项链',名称:'照心璧',描述:'一方青玉古璧，背面有极细的剑痕。灵性尚未苏醒。',大境界:'凡人',品质:'凡',
       五行精华:{金:1,木:1,水:1,火:1,土:1},效果:{}}},
-  {id:'seed',sign:'leaf',idea:'珠中洞天',intro:'小小一粒珠中，自有溪泉一眼、灵田半亩。',
+  {id:'seed',idea:'珠中洞天',intro:'小小一粒珠中，自有溪泉一眼、灵田半亩。',
     def:{类型:'杂物',名称:'息壤珠',描述:'一颗温润的琥珀珠，珠心封着一粒种子。灵性尚未苏醒。'}},
-  {id:'dial',sign:'沙漏',idea:'回溯光阴',intro:'拨动晷针，重见一件旧物曾经历的片刻光阴。',
+  {id:'dial',idea:'回溯光阴',intro:'拨动晷针，重见一件旧物曾经历的片刻光阴。',
     def:{类型:'杂物',名称:'溯光晷',描述:'一面掌心大小的铜晷，指针停在子夜。灵性尚未苏醒。'}}
 ];
 
@@ -40,7 +41,7 @@ export function renderRelics(s){
   const option=item=>{
     const active=item===selected;
     return '<button class="relicChoice" data-a="relic" data-v="'+(item?.id??'')+'" aria-pressed="'+active+'">'+
-      '<i>'+icon(item?.sign??'飞羽')+'</i><span><b>'+(item?.def.名称??'不携带')+'</b>'+
+      '<i>'+(item?RemakeIcons.icon(item.def):icon('飞羽'))+'</i><span><b>'+(item?.def.名称??'不携带')+'</b>'+
       (item?'<em>'+item.idea+'</em>':'')+'<small>'+(item?.intro??'只携所学与行囊，凭自身入道。')+'</small></span>'+
       '<i class="relicTick">'+(active?icon('check'):'')+'</i></button>';
   };

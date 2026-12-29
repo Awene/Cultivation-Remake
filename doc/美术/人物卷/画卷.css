@@ -105,6 +105,10 @@ time{position:absolute;right:0;bottom:12px;font:.81em/1.6 var(--song)}
 details{border-top:1px solid var(--faint)}
 details:first-child{border-top:none}
 summary{color:var(--soft)}
+.itemLine{display:flex;word-break:keep-all;align-items:center;gap:.58em;min-width:0;padding-block:.32em}
+.itemLine .rm-item-art{flex:none;display:block}
+.skillSet{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 .9em;min-width:0}
+.skillSet .itemLine{gap:.36em}
 .inner{padding:.2em .85em .6em;border-left:1px solid var(--rule);margin-bottom:.35em}
 .record{display:flex;justify-content:space-between;gap:.8em;align-items:center;min-height:40px}
 .record>span{color:var(--soft);flex:none}

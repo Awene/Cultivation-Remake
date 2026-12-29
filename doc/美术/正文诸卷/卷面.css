@@ -194,7 +194,7 @@ html:not(.wide-list) #pages:has(.page:not([hidden]) .options){margin-top:1vh}
 .shop details{min-width:0}
 .shop summary{gap:.7em}
 .shop summary b{font-weight:400;font-size:1.15em}
-.shop summary .ic:first-child{width:1.6em;height:1.6em;color:var(--etch)}
+.shop summary .rm-item-art,.lootrow .rm-item-art{flex:none;width:clamp(24px,2em,38px);height:auto}
 .shop p,.shop .rows{font-size:.9em;margin:.6em 0 0 2.6em}
 .quote{display:grid;text-align:right;justify-items:end;grid-template-columns:auto auto;gap:.15em .8em;align-items:baseline}
 .quote b{font-weight:400}
