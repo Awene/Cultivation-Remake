@@ -1,5 +1,10 @@
 # 变量结构 · 主编辑稿
 # Remake 1.0 从新档开局，只维护当前存档结构。不迁移旧卡或开发期存档。
+# 这里描述 readStat 解包后的 stat_data，不含同级 remake_meta，也不定义旧卡转换或发行档迁移策略。
+# 历史候选还可用 remake_gzip 存快照。remake_expired 缺少快照时只能回看正文与回执。
+# 核对路径（仓库根目录起）：extension/cultivation-remake/src/ 下 opening-state.mjs 建档 → save-codec.mjs 识别、恢复及编码
+# → prototype/settlement/mvu-commit.mjs 提交 → src/history.mjs 解包 → ui/status/read.mjs 读取所选楼层。
+# 宿主新楼写完整实例，格式与候选身份在 remake_meta。旧雪谷精简档需重建预设。新增字段要测下一轮恢复。
 # 从「存档」往下读。其余顶层条目是可复用的类型，右侧写类型名或可选值。
 # 字段名末尾的 ? 表示可省略，[] 表示数组，| 表示任选其一。
 # "[姓名]" 等代表实际使用的键，例如 人物.张三.属性.悟性。

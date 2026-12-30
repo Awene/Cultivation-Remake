@@ -22,7 +22,7 @@ import { 生产成长说明 } from '../lib/crafting/production.mjs'
 import { 生产工具集, 生产行动, 查询生产, 执行生产 } from '../lib/crafting/tools.mjs'
 import { 体质说明, 体质表现 } from '../lib/character/physique.mjs'
 import { 体质工具, 变更体质 } from './physique-action.mjs'
-import { 雪谷样本 } from '../lib/character/valley.mjs'
+import { checkSaveSchema, classifyStat, createValleyState, decodeStat, encodeStat, fixedOwners, checkReferences, summarizeOutfitAndWeapon } from './save-codec.mjs'
 import { 人物工具集, createNpcRegistry, currentClothing, findNpc } from '../lib/npc/registry.mjs'
 import { openPresence, meet, presenceSchema, presenceInstructions, settlePresence } from '../lib/npc/absence.mjs'
 import { selectCutaways, cutawayInstructions, splitCutaways, settleCutaways } from '../lib/npc/cutaways.mjs'
@@ -41,13 +41,12 @@ import { 双修结算 } from '../lib/growth/dual.mjs'
 import { 转移工具集, 转移行动, 修为转移预览, 修为转移结算 } from '../lib/growth/transfer.mjs'
 import { 重修工具集, 重修行动, 重修预览, 重修结算 } from '../lib/growth/retraining.mjs'
 import { 服药工具, 服药结算, 修炼丹库存 } from '../lib/growth/medicine.mjs'
-import { 检查突破工具, 突破工具, 突破结算, 突破预览, 境界名称, 对抗说明, 是轮间丹 } from '../lib/growth/breakthrough.mjs'
+import { 检查突破工具, 突破工具, 突破结算, 突破预览, 境界名称, 对抗说明 } from '../lib/growth/breakthrough.mjs'
 import { 分配工具, 分配结算 } from '../lib/growth/attributes.mjs'
 import { 典籍工具集, 典籍行动, 执行典籍 } from '../lib/growth/books.mjs'
 import { 非战斗工具, 非战斗结算 } from '../lib/noncombat/tool.mjs'
 import { 战外使用工具, 战外使用结算, 战外辅助功法 } from '../lib/noncombat/use.mjs'
 import { 叙述约束 } from '../lib/consumables/story.mjs'
-import { 是突破丹药 } from '../lib/combat/consumables.mjs'
 import { 考验记忆 } from '../lib/growth/trials.mjs'
 import { 读数 } from '../lib/combat/rules.mjs'
 import { 已故, 轮回快照, 本世终止提示, 死亡正文规则, 死亡核验规则 } from './reincarnation.mjs'
@@ -60,6 +59,7 @@ import { milestoneContext, milestoneSchema, milestonesFor, milestoneText } from 
 import { compileGeminiBrief } from '../lib/memory/handoff.mjs'
 import { parseInlineProfiles, hashText } from '../lib/settlement/mvu-commit.mjs'
 
+export { createValleyState }
 export const RULES_VERSION = 'plan-d-v0.1.0'
 export const END_MARKER = '<story_end/>'
 
@@ -388,7 +388,18 @@ const stepActions=[
 ]
 export const PLAN_D_PLANNER_ACTIONS=['prepare_character','create_battle','advance_battle',...stepActions]
 
-const plannerSchemas=new Map(PLAN_D_PLANNER_TOOLS.map(t=>[t.function.name,t.function.parameters]))
+// 授权来自宿主。普通会话不向规划开放这两个参数，也不修改其他会话的工具定义。
+function sessionPlannerTools(allowNsfw) {
+  if (allowNsfw!==true) return PLAN_D_PLANNER_TOOLS
+  return PLAN_D_PLANNER_TOOLS.map(tool=>{
+    if (tool.function.name!=='submit_plan_handoff') return tool
+    const copy=structuredClone(tool)
+    const {scene,refs}=copy.function.parameters.properties
+    scene.properties.nsfwActive={type:'boolean',description:'仅本轮进入亲密场景时开启，并只为涉及人物在 fields 中指定 nsfw。'}
+    refs.properties.characters.items.properties.fields.items.enum.push('nsfw')
+    return copy
+  })
+}
 const settlementSchemas=new Map(PLAN_D_SETTLEMENT_TOOLS.map(t=>[t.function.name,t.function.parameters]))
 
 function parameterIssue(schemas,name,args) {
@@ -420,35 +431,10 @@ export const PLAN_D_SETTLEMENT_PROMPT = [
   '4. 请单独调用 `submit_settlement`（禁止与其他工具混批）；若返回校验失败请仅修报错项重提（总计最多 3 次），通过后本阶段自动结束。'
 ].join('\n')
 
-function summarizeOutfitAndWeapon(saveObj, name) {
-  const p = saveObj.人物[name]
-  const bar = p?.战斗配装?.装备栏 || {}
-  const parts = []
-  for (const slot of ['上装', '下装', '足部', '武器一']) {
-    const id = bar[slot]
-    const inst = id && p.持有?.装备?.[id]
-    const def = inst && saveObj.物品库?.[inst.物品ID]
-    if (def) parts.push(`${slot}:${def.名称}`)
-  }
-  return parts.join('、')
-}
-
 function 人物战斗读数(saveObj, name) {
   const p = saveObj.人物[name]
   const idx = 建立功法索引({ 人物: { [name]: p }, 参战: { [name]: {} }, 功法库: saveObj.功法库 }).get(name)
   return 读数(p, p.战斗配装, idx, saveObj.物品库)
-}
-// 固定开局人物的动态字段双向共用，常量仍由人物种子补全。
-const 人物存档字段=['人物ID','身份','外貌','性格','着装','寿元','先天属性','属性','待分配','突破记录','灵根','体质','技艺','技艺余量',
-  '研读进度','修炼进度','资源池','持有','战斗配装','运转功法','出战配置','npc信息','生平','本源ID','离体本源']
-
-function 检查持有引用(save) {
-  for (const [name,p] of Object.entries(save.人物)) {
-    const ids=[...Object.keys(p.持有?.物品??{}),...Object.values(p.持有?.装备??{}).flatMap(x=>x?.物品ID?[x.物品ID]:[])]
-    for (const id of ids) {
-      if (!Object.hasOwn(save.物品库,id) || !save.物品库[id]) throw Error(name+'的物品库缺少 '+id)
-    }
-  }
 }
 
 function 排除已故人物(ids,save) {
@@ -476,7 +462,7 @@ function buildOwnerCatalog(saveObj, name, { isEnemy = false } = {}) {
     const hidden=isEnemy && !equipped.has(id)
     if (hidden && Object.hasOwn(cat,def.名称)) continue
     cat[def.名称] = {
-      名称: def.名称, 类别: ['装备',def.子类||def.位置].filter(Boolean).join('·'),
+      名称: def.名称, 类别: ['装备',def.器型名,def.子类||def.位置].filter(Boolean).join('·'),
       品阶: (def.大境界||'')+(def.品质?def.品质+'品':''), 外观与表现: def.描述 || def.名称,
       hiddenUntilRevealed: hidden, revealed: !hidden
     }
@@ -551,58 +537,6 @@ export function readBoundedStory(rawText) {
 /**
  * 构造单轮纯浏览器 5 模块会话（支持全新规划，也支持从持久化草稿恢复以执行「仅重试结算」且不重演战斗）。
  */
-export function createValleyState({hanPreset,hanLore},npcOnly=false) {
-  const {shenSample,enemySample,han} = 雪谷样本(hanPreset)
-
-  const initialSave = {
-    时间: { 年: 7217, 月: 12, 日: 6, 时辰: '申时', 秒: 6600 },
-    地点: { 世界: '凡界', 地域: '04 · 辰州', 节点: 'loc_fj_04_001', 节点名: '天玄剑宗', 具体地点: '剑麓外山雪谷' },
-    人物: {
-      ...(!npcOnly && {沈青舟: structuredClone(shenSample.人物)}),
-      韩映雪: {
-        ...han,
-        人物ID: 'npc_fj_04_002',
-        npc信息: {
-          性格: '短促直白、护短不纵容',
-          外貌: hanLore.layers.public.appearance,
-          着装: '',
-          道侣: false,
-          好感度: 52,
-          关系: '飞雪剑脉脉主（压阵观战）'
-        }
-      },
-      厉无常: {
-        ...structuredClone(enemySample.人物),
-        人物ID: 'npc_enemy_li',
-        npc信息: {
-          性格: '',
-          外貌: '',
-          着装: '',
-          道侣: false,
-          好感度: -80,
-          关系: '千形宗伏击执事'
-        }
-      }
-    },
-    功法库: {
-      ...!npcOnly && structuredClone(shenSample.功法库),
-      ...structuredClone(hanPreset.功法库),
-      ...structuredClone(enemySample.功法库)
-    },
-    物品库: {
-      ...!npcOnly && structuredClone(shenSample.物品库),
-      ...structuredClone(hanPreset.物品库),
-      ...structuredClone(enemySample.物品库)
-    }
-  }
-  for (const [id, ov] of Object.entries(hanPreset.签名覆写.物品)) Object.assign(initialSave.物品库[id], ov)
-  for (const [id, ov] of Object.entries(hanPreset.签名覆写.功法)) Object.assign(initialSave.功法库[id], ov)
-  initialSave.人物.韩映雪.npc信息.着装 = summarizeOutfitAndWeapon(initialSave, '韩映雪')
-  initialSave.人物.厉无常.npc信息.着装 = summarizeOutfitAndWeapon(initialSave, '厉无常')
-  for (const p of Object.values(initialSave.人物)) p.待分配??=0
-  return initialSave
-}
-
 export function createPlanDTurnSession(staticData, {
   floor = DEFAULT_SLICE_SCENE.floor,
   swipe = 0,
@@ -610,16 +544,35 @@ export function createPlanDTurnSession(staticData, {
   playerInput = DEFAULT_SLICE_SCENE.defaultInput,
   baseCommitVersion = null,
   previousStat = null,
+  previousSchema,
+  allowNsfw = false,
   previousProse = '',
   recentPanels = [],
   readFloor = null,
   memoryArchive = null,
   restoredDraft = null,
+  binding = restoredDraft?.binding,
+  saveSchema = binding?.saveSchema ?? restoredDraft?.saveSchema ?? previousSchema,
+  basis = restoredDraft?.basis,
+  operationId = restoredDraft?.operationId,
   memoryParent = restoredDraft?.memoryParent ?? null,
   maxSettlementAttempts = 3
 } = {}) {
+  if (restoredDraft && restoredDraft.rulesVersion !== RULES_VERSION)
+    throw Error('恢复草稿与当前规则版本不匹配。')
+  checkSaveSchema(previousSchema)
+  checkSaveSchema(saveSchema)
+  if ((binding && binding.saveSchema!==saveSchema) || (previousSchema===1 && saveSchema!==1) ||
+      (restoredDraft?.saveSchema!==undefined && restoredDraft.saveSchema!==saveSchema))
+    throw Error('恢复草稿与存档格式不匹配。')
+  if (restoredDraft?.binding && 参数签名(restoredDraft.binding)!==参数签名(binding))
+    throw Error('恢复草稿与候选的绑定信息不匹配。')
+  if (restoredDraft && !restoredDraft.stagedSave) throw Error('恢复草稿缺少暂存数据。')
+  binding=structuredClone(binding)
   const { rawGraph, loreDomains, hanLore } = staticData
-  const world = createWorldSystem(rawGraph, loreDomains)
+  const world = createWorldSystem(rawGraph, loreDomains, staticData.npcCatalog)
+  const plannerTools=sessionPlannerTools(allowNsfw)
+  const plannerSchemas=new Map(plannerTools.map(t=>[t.function.name,t.function.parameters]))
 
   const enemyLoreMinimal = {
     name: '厉无常',
@@ -632,54 +585,13 @@ export function createPlanDTurnSession(staticData, {
     }
   }
 
-  // 自定义档完整保存人物与定义，禁止借雪谷样例补齐缺项。
+  // 无父档时才创建固定样例。开发工具可在旧会话中试算，统一在提交前检查持有引用。
   const saved = previousStat ?? restoredDraft?.stagedSave
-  const custom = !!saved?.玩家名
-  const initialSave = custom ? structuredClone(saved) : createValleyState(staticData)
-  const 玩家名 = custom ? initialSave.玩家名 : '沈青舟'
-  if (custom && !Object.hasOwn(initialSave.人物,玩家名)) throw Error('自定义开局缺少玩家档案')
-  const fixedNames = new Set(custom ? [玩家名,...(initialSave.开局?.雪谷同行 ? ['韩映雪','厉无常'] : [])] : Object.keys(initialSave.人物))
-  // 新人物的功法和装备没有固定切片种子，跨楼必须连同定义一起保留。
-  function npcDefinitions(save) {
-    const owners = new Set()
-    for (const [name,p] of Object.entries(save.人物 ?? {})) {
-      if (!fixedNames.has(name) && p.人物ID && p.npc信息) {
-        owners.add(p.人物ID)
-        owners.add(name)
-      }
-    }
-    return id => owners.has(id.split('/')[0])
-  }
-
-  // 固定切片的定义库由种子重建，动态字段取上条已提交候选。
-  if (!custom && previousStat?.时间) {
-    时间戳(previousStat.时间)
-    const 引用功法=典籍与灵兽功法引用(previousStat)
-    const isNpcDefinition = npcDefinitions(previousStat)
-    for (const [name,p] of Object.entries(previousStat.人物 ?? {})) {
-      if (!fixedNames.has(name) && p.人物ID && p.npc信息 && !(name in Object.prototype))
-        initialSave.人物[name] = structuredClone(p)
-    }
-    for (const [id,def] of Object.entries(previousStat.功法库 ?? {})) {
-      if ((isNpcDefinition(id)||引用功法.has(id)||['心法','阵法','辅助'].includes(def?.类型)||id.startsWith('制造/机巧/')||def?.价值!=null) && !Object.hasOwn(initialSave.功法库,id))
-        Object.defineProperty(initialSave.功法库,id,{value:structuredClone(def),enumerable:true,writable:true,configurable:true})
-    }
-    for (const [id,def] of Object.entries(previousStat.物品库 ?? {})) {
-      if (!Object.hasOwn(initialSave.物品库,id)) Object.defineProperty(initialSave.物品库,id,{value:structuredClone(def),enumerable:true,writable:true,configurable:true})
-    }
-    for (const k of ['时间','地点','天气','战况','在途','野生灵兽','配方库','装备序号','保留展示','展示已取','历练','委托结案','传闻','联络']) {
-      if (previousStat[k] != null) initialSave[k] = structuredClone(previousStat[k])
-    }
-    for (const [name,p] of Object.entries(initialSave.人物)) {
-      const old = previousStat.人物?.[name]
-      for (const k of 人物存档字段) {
-        if (old?.[k] !== undefined) p[k] = structuredClone(old[k])
-      }
-      if (old?.持有 && !old.出战配置) delete p.出战配置
-      if (p.境界) p.境界={大境界:p.修炼进度.大境界,小境界:p.修炼进度.小境界}
-    }
-  }
-
+  const initialSave = previousStat==null && !saved?.玩家名 ? createValleyState(staticData)
+    : decodeStat(saved,staticData,previousSchema,{deferReferences:saveSchema===undefined})
+  const custom = Object.hasOwn(initialSave,'玩家名')
+  const 玩家名 = initialSave.玩家名 ?? '沈青舟'
+  const fixedNames = fixedOwners(initialSave)
   initImportance(initialSave,staticData.npcCatalog,hanLore)
   const archive={...structuredClone(memoryArchive ?? {}),currentFloor:floor}
   const mem = new MemoryEngine(archive,readFloor)
@@ -1568,7 +1480,7 @@ export function createPlanDTurnSession(staticData, {
       }
       timeline.end=[...(elapsed || frames.length ? [timeline.end] : []),...changes,...normalized.factsLocked.slice(receiptEnd,endOfTurnFacts)]
       compiledBrief = compileGeminiBrief(normalized, {
-        timeline, factCues, worldRules,
+        timeline, factCues, worldRules, allowNsfw,
         world,
         mem,
         milestonePeopleById:Object.fromEntries(milestonePeople(final,(normalized.refs.characters ?? []).map(r=>r.id)).map(p=>[p.id,p])),
@@ -1776,8 +1688,10 @@ export function createPlanDTurnSession(staticData, {
         }
       }
       if (check.ok && check.action==='READY_TO_COMMIT') {
-        try { 检查持有引用(check.finalSave) }
-        catch (error) {
+        try {
+          classifyStat(check.finalSave,saveSchema)
+          checkReferences(check.finalSave)
+        } catch (error) {
           check.ok=false
           check.errors=[{path:'持有',reason:error.message}]
         }
@@ -1817,53 +1731,6 @@ export function createPlanDTurnSession(staticData, {
     throw new Error('未知结算工具：' + name)
   }
 
-  function 典籍与灵兽功法引用(save) {
-    const ids=new Set(Object.values(save.物品库??{}).filter(b=>b.类型==='典籍'&&b.内容?.功法ID).map(b=>b.内容.功法ID))
-    const people=Object.values(save.人物??{})
-    for(const p of people) for(const id of p.传承技能??[]) ids.add(id)
-    for(const table of [save.野生灵兽,...people.flatMap(p=>[p.持有?.灵兽,p.持有?.傀儡])])
-      for(const u of Object.values(table??{})) for(const id of u.技能??[]) ids.add(id)
-    return ids
-  }
-
-  function buildCompactStatData(fullSave) {
-    if (custom) return structuredClone(fullSave)
-    const 引用功法=典籍与灵兽功法引用(fullSave)
-    const isNpcDefinition = npcDefinitions(fullSave)
-    const 人物 = {}
-    for (const [name,p] of Object.entries(fullSave.人物)) {
-      if (!fixedNames.has(name)) { 人物[name]=structuredClone(p); continue }
-      人物[name] = Object.fromEntries(人物存档字段.filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))
-    }
-    const 保留物品=new Set(Object.values(fullSave.配方库??{}).flatMap(r=>[r.产物ID,...r.材料]))
-    for(const q of Object.values(fullSave.历练??{})){
-      for(const x of [...(q.交物??[]),...(q.奖品??[])]) 保留物品.add(x.物品ID)
-    }
-    for (const p of Object.values(人物)) {
-      if (p.离体本源) 保留物品.add(p.离体本源.装备.物品ID)
-      for (const x of Object.values(p.持有?.装备??{}))
-        if (['饰品','内衣','袜装'].includes(fullSave.物品库?.[x.物品ID]?.类型)) 保留物品.add(x.物品ID)
-      for (const id of Object.keys(p.持有?.物品??{}))
-        if (fullSave.物品库?.[id]?.类型==='消耗品') 保留物品.add(id)
-    }
-    return {
-      ...(Object.keys(fullSave.野生灵兽??{}).length&&{野生灵兽:fullSave.野生灵兽}),
-      ...(fullSave.历练&&{历练:fullSave.历练}),
-      ...(fullSave.传闻&&{传闻:fullSave.传闻}),
-      ...(fullSave.联络&&{联络:fullSave.联络}),
-      ...(fullSave.委托结案&&{委托结案:fullSave.委托结案}),
-      ...(Object.keys(fullSave.保留展示??{}).length&&{保留展示:fullSave.保留展示}),
-      ...(Object.keys(fullSave.展示已取??{}).length&&{展示已取:fullSave.展示已取}),
-      ...(fullSave.装备序号!=null && {装备序号:fullSave.装备序号}),
-      ...(fullSave.配方库 && {配方库:fullSave.配方库}),
-      时间: fullSave.时间, 地点: fullSave.地点, 天气: fullSave.天气,
-      功法库: Object.fromEntries(Object.entries(fullSave.功法库 ?? {}).filter(([id,def])=>isNpcDefinition(id)||引用功法.has(id)||def.价值!=null || id.startsWith('制造/机巧/') || ['心法','阵法','辅助'].includes(def.类型) && Object.values(人物).some(p=>p.持有?.功法?.includes(id)))),
-      物品库: Object.fromEntries(Object.entries(fullSave.物品库 ?? {}).filter(([id,def])=>isNpcDefinition(id)||def.价值!=null||def.制造加成!=null||保留物品.has(id)||id.startsWith('物品/')||id.startsWith('制造/')||['工具','素材'].includes(def.类型)||def.类型==='典籍'||是突破丹药(def) || 是轮间丹(def))),
-      presentNpcIds: fullSave.presentNpcIds,
-      战况: fullSave.战况, 在途: fullSave.在途, 人物
-    }
-  }
-
   function getCommitCandidate() {
     if (!settlementCandidate) throw new Error('尚未通过结算核验')
     if (settlementCandidate.action === 'PAUSE_HARD_CONFLICT') {
@@ -1874,9 +1741,9 @@ export function createPlanDTurnSession(staticData, {
         conflicts: settlementCandidate.conflicts
       }
     }
-    const compactStat = buildCompactStatData(settlementCandidate.finalSave)
+    const snapshot = encodeStat(settlementCandidate.finalSave,saveSchema)
     const textHash=hashText(lastCleanProse)
-    const commitVersion = hashText(JSON.stringify({ memoryParent, floor, swipe, textHash, finalSave: compactStat, memoryDelta: settlementCandidate.memoryDelta, displays:Object.values(panelsById).filter(x=>x.type==='items') }))
+    const commitVersion = hashText(JSON.stringify({ memoryParent, floor, swipe, textHash, finalSave: snapshot, memoryDelta: settlementCandidate.memoryDelta, displays:Object.values(panelsById).filter(x=>x.type==='items') }))
     return {
       ok: true,
       action: 'READY_TO_COMMIT',
@@ -1884,10 +1751,10 @@ export function createPlanDTurnSession(staticData, {
       commitVersion,
       memoryParent,
       ...(!memoryParent && {chapterOrigin:chapterPosition(initialSave)}),
-      chapterPosition:chapterPosition(compactStat),
+      chapterPosition:chapterPosition(snapshot),
       cleanProse: lastCleanProse,
       textHash,
-      finalSave: compactStat,
+      finalSave: snapshot,
       memoryDelta: settlementCandidate.memoryDelta,
       panels: structuredClone(panelsById),
       autoRepairs: settlementCandidate.autoRepairs,
@@ -1897,11 +1764,13 @@ export function createPlanDTurnSession(staticData, {
     }
   }
 
-  // 导出脱敏可持久化恢复草稿（不含任何密钥、请求头、完整提示词或未公开世界书暗面）
+  // 本地恢复须保留人物实例（含私密档案），不导出密钥、请求头、完整提示词或整份人物书。
   function exportRecoveryDraft({ chatId, targetFloor, targetSwipe, rawProse = '', status = 'DRAFT', lastError = '' } = {}) {
     const clean = rawProse ? parseStory(rawProse).cleanProse : lastCleanProse
     return {
       rulesVersion: RULES_VERSION,
+      ...(binding ? {binding:structuredClone(binding)} : saveSchema===undefined ? {} : {saveSchema}),
+      ...(basis && {basis,operationId,recoveryVersion:1}),
       chatId,
       storyFloor: floor,
       storySwipe: swipe,
@@ -1934,6 +1803,7 @@ export function createPlanDTurnSession(staticData, {
   return {
     world,
     mem,
+    plannerTools,
     buildSelectionContext,
     buildPlanningUserMessage,
     checkGradeSource,
@@ -1958,98 +1828,4 @@ export function createPlanDTurnSession(staticData, {
   }
 }
 
-/**
- * 按聊天 ID 隔离的持久化恢复草稿与限量诊断日志存储（默认限 10 条，绝不落盘密钥或完整提示词）。
- */
-export function createLocalRecoveryStore(storage, prefix = 'cultivation_remake_plan_d') {
-  const safeGet = (k) => {
-    try {
-      const v = storage?.getItem?.(k)
-      return v ? JSON.parse(v) : null
-    } catch { return null }
-  }
-  const safeSet = (k, v) => {
-    try {
-      if (v == null) storage.removeItem(k)
-      else storage.setItem(k, JSON.stringify(v))
-      return true
-    } catch { return false }
-  }
-
-  // 通常每个聊天只有一份草稿，保留原存储格式。切换候选后另开回合时分别保存。
-  // 本地空间不足时，当前页面仍可重试，不能拿存储里的旧草稿覆盖新结果。
-  const unsaved = new Map()
-  function drafts(chatId) {
-    if (unsaved.has(chatId)) return unsaved.get(chatId)
-    const saved = chatId && safeGet(`${prefix}:draft:${chatId}`)
-    return Array.isArray(saved) ? saved.filter(Boolean) : saved ? [saved] : []
-  }
-  function writeDrafts(chatId, list) {
-    if (safeSet(`${prefix}:draft:${chatId}`, list.length > 1 ? list : list[0] ?? null)) unsaved.delete(chatId)
-    else unsaved.set(chatId, list)
-  }
-  function updateDraft(chatId, floor, swipe, next) {
-    if (!chatId) return
-    const list = floor === undefined ? [] : drafts(chatId).filter(d => d.targetFloor !== floor || d.targetSwipe !== swipe)
-    if (next) list.unshift(next)
-    writeDrafts(chatId,list)
-  }
-  return {
-    // 删除候选时一次性移动所有恢复点，避免依次改号覆盖下一份草稿。
-    remapDrafts(chatId, map) {
-      if (!chatId) return
-      const old=drafts(chatId)
-      const list=old.map(map).filter(Boolean)
-      if (list.length!==old.length || list.some((d,i)=>d!==old[i])) writeDrafts(chatId,list)
-    },
-    saveDraft(chatId, draft) {
-      updateDraft(chatId, draft.targetFloor, draft.targetSwipe, draft)
-    },
-    loadDraft(chatId, floor, swipe) {
-      const list = drafts(chatId)
-      return (floor === undefined ? list[0] : list.find(d => d.targetFloor === floor && d.targetSwipe === swipe)) ?? null
-    },
-    clearDraft(chatId, floor, swipe) {
-      updateDraft(chatId, floor, swipe, null)
-    },
-    draftInMemoryOnly: chatId => unsaved.has(chatId),
-    appendDiagnostic(chatId, entry, maxEntries = 10) {
-      if (!chatId) return []
-      const key = `${prefix}:diag:${chatId}`
-      const list = Array.isArray(safeGet(key)) ? safeGet(key) : []
-      // 仅保留脱敏摘要字段
-      const sanitized = {
-        ts: new Date().toISOString(),
-        stage: entry.stage || '',
-        status: entry.status || '',
-        elapsedMs: entry.elapsedMs || 0,
-        reqCount: entry.reqCount || 0,
-        retries: entry.retries || 0,
-        failureCategory: entry.failureCategory || '',
-        summary: String(entry.summary || '').slice(0, 260)
-      }
-      list.unshift(sanitized)
-      const trimmed = list.slice(0, maxEntries)
-      safeSet(key, trimmed)
-      return trimmed
-    },
-    loadDiagnostics(chatId) {
-      const list = chatId ? safeGet(`${prefix}:diag:${chatId}`) : null
-      return Array.isArray(list) ? list : []
-    },
-    hasMemoryCommit(chatId, commitVersion) {
-      if (!chatId || !commitVersion) return false
-      const ledger = safeGet(`${prefix}:mem_commits:${chatId}`) || {}
-      return Boolean(ledger[commitVersion])
-    },
-    recordMemoryCommit(chatId, commitVersion, delta) {
-      if (!chatId || !commitVersion) return false
-      const key = `${prefix}:mem_commits:${chatId}`
-      const ledger = safeGet(key) || {}
-      if (ledger[commitVersion]) return false
-      ledger[commitVersion] = { ts: Date.now(), added: delta?.newEvents?.length || 0, updated: delta?.updatedEvents?.length || 0 }
-      safeSet(key, ledger)
-      return true
-    }
-  }
-}
+export { createLocalRecoveryStore } from './recovery.mjs'

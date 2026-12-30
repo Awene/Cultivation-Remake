@@ -52,7 +52,14 @@ export const 人物工具集 = [
 ]
 
 export function findNpc(save, id) {
-  return Object.values(save.人物).find(p => p.npc信息 && p.人物ID === id)
+  if (!id) return
+  let match
+  for (const p of Object.values(save.人物)) {
+    if (!p.npc信息 || p.人物ID !== id) continue
+    if (match) throw Error('存档人物 ID 重复，无法唯一识别 ' + id)
+    match=p
+  }
+  return match
 }
 
 // 人物书中旧体质的外显特征只适用于原身，不能把这些特征直接移植给新体质。
@@ -66,10 +73,28 @@ export function currentPublic(entry,p,pub=entry?.layers?.public) {
   return result
 }
 
+// 人物书只提供初值。只补缺键，保留玩家清空的文字、null 和已经修改的分支。
+export function initPrivateProfile(p,entry) {
+  const source=entry?.layers?.nsfw
+  if (!source || !p?.人物ID || entry.id!==p.人物ID) return
+  function fill(target,key,value) {
+    if (!Object.hasOwn(target,key)) {
+      target[key]=structuredClone(value)
+      return
+    }
+    const current=target[key]
+    if (!current || typeof current!=='object' || Array.isArray(current) ||
+        !value || typeof value!=='object' || Array.isArray(value)) return
+    for (const [k,v] of Object.entries(value)) fill(current,k,v)
+  }
+  fill(p,'私密档案',source)
+}
+
 function identify(entry,p,物品库,outfit) {
   const {name,id}=entry
   const pub = entry.layers?.public
   p.人物ID = id
+  initPrivateProfile(p,entry)
   p.待分配 ??= 0
   p.npc信息 = {
     外貌:pub?.appearance || '', 着装:outfit({人物:{[name]:p},物品库},name),
@@ -116,11 +141,22 @@ function materialize(entry, seed, outfit) {
 
 export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restored=[],previousProse='',playerInput=''}) {
   const entries = new Map(catalog.map(e => [e.id,e]))
+  if (entries.size!==catalog.length) throw Error('人物目录 ID 重复')
   contactEntries(save,entries)
-  // 旧档、新创人物和场景自带人物也能在同一入口查到。
+  // 底层物品、交易、着装仍按本局姓名键取值。目录改名后，可用新名检索，不能改写旧档或认领同名人物。
+  const seen = new Set()
   for (const [name,p] of Object.entries(save.人物)) {
-    if (p.人物ID && p.npc信息 && !entries.has(p.人物ID)) entries.set(p.人物ID,{id:p.人物ID,name})
+    const id=p.人物ID
+    if (!id || !p.npc信息) continue
+    if (seen.has(id)) throw Error('存档人物 ID 重复，无法唯一识别 ' + id)
+    seen.add(id)
+    const entry=entries.get(id)
+    if (!entry) entries.set(id,{id,name})
+    else if (entry.name!==name) entries.set(id,{...entry,name,catalogName:entry.name,
+      aliases:[...new Set([entry.name,...(entry.aliases??[])])]})
   }
+  for (const p of Object.values(save.人物)) if (p.npc信息) initPrivateProfile(p,entries.get(p.人物ID))
+  for (const d of restored) initPrivateProfile(d.人物,entries.get(d.id))
   const drafts = new Map(restored.map(d => [d.id,d]))
   const prepared = new Map()
   function newId(n) {
@@ -179,7 +215,7 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
       if (!q && !nodeId) throw Error('请提供人物关键词或常驻节点 ID')
       const items = [...entries.values()].filter(e => (!e.origin || q===e.name || q===e.id || findNpc(state,e.id)) &&
         (!nodeId || e.homeNodeId === nodeId) &&
-        [e.id,e.name,e.title,e.role,e.faction,e.homeNodeId,e.home,...(e.aliases||[]),...(state.人物[e.name]?.身份??[])].some(v=>v?.includes(q)))
+        [e.id,e.name,e.title,e.role,e.faction,e.homeNodeId,e.home,...(e.aliases||[]),...(findNpc(state,e.id)?.身份??[])].some(v=>v?.includes(q)))
       return {items:items.slice(0,20).map(e=>describe(e,state,false)),total:items.length}
     }
     if (fromPrevious !== undefined && (!create || id)) throw Error('已有角色直接按 ID 读档，不能用路人引文重写')

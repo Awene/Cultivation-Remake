@@ -1,18 +1,20 @@
 // 在离线构建时核对两套世界书。只打包本轮人物工具会读取的章节。
 import fs from 'node:fs'
 import { parseYaml } from '../prototype/world/yaml-lite.mjs'
-import { hashText } from '../prototype/settlement/mvu-commit.mjs'
+import { resolveBlueprintArgs } from '../prototype/world/npc-blueprint.mjs'
 
 const root = new URL('../', import.meta.url)
+// S2 之前的地点蓝图编号快照。它防止原位置误换人，姓名或常驻地变更后仍沿用名册写明的 ID。
+const originalIds = JSON.parse(fs.readFileSync(new URL('prototype/world/fanjie-local-ids.json', root), 'utf8'))
 function readYamlDir(dir) {
   const base = new URL(dir, root)
   return fs.readdirSync(base).filter(f => f.endsWith('.yaml')).sort()
     .map(f => parseYaml(fs.readFileSync(new URL(f, base), 'utf8')))
 }
 
-export function buildNpcCatalog() {
+export function buildNpcCatalog(domains = readYamlDir('lore/fanjie/')) {
   const byHome = new Map()
-  const ids = new Set()
+  const ids = new Map(), bindings = new Set()
   const entries = []
   for (const c of readYamlDir('lore/characters/')) {
     const key = c.homeNodeId + '/' + c.name
@@ -20,19 +22,27 @@ export function buildNpcCatalog() {
     if (byHome.has(key)) throw Error('重复人物书 ' + key)
     byHome.set(key, c)
   }
-  for (const node of readYamlDir('lore/fanjie/').flatMap(pack => pack.nodes)) {
+  for (const node of domains.flatMap(pack => pack.nodes)) {
     for (const row of node.roster || []) {
       const key = node.id + '/' + row.name
+      if (bindings.has(key)) throw Error('同一地点重复绑定姓名 ' + key)
+      bindings.add(key)
       const c = byHome.get(key)
-      const id = c?.id ?? row.npcId ?? 'npc_local_' + hashText(key)
-      if (ids.has(id) || (row.npcId && row.npcId !== id)) throw Error('地点人物 ID 冲突 ' + key)
-      ids.add(id)
+      const id = c ? c.id : row.npcId
+      if (typeof id !== 'string' || !id || id !== id.trim() || id === 'player')
+        throw Error('人物须有独立的有效 ID，纯地点蓝图请填写 npcId ' + key)
+      if (Object.hasOwn(row,'npcId') && row.npcId !== id) throw Error('人物书与名册 ID 冲突 ' + key)
+      if (Object.hasOwn(originalIds,key) && originalIds[key] !== id)
+        throw Error('原地点人物 ID 不符 ' + key + '，请核对 ' + originalIds[key])
+      if (ids.has(id)) throw Error('重复人物 ID ' + id + '：' + ids.get(id) + '、' + key)
+      ids.set(id,key)
       byHome.delete(key)
       const entry = {
         id, name: row.name, role: row.role, title: c?.title, aliases: c?.aliases,
         faction: c?.faction, homeNodeId: node.id, home: node.name,
         summary: c?.layers.rumor || row.summary, mode: c?.preset.mode ?? row.mode,
-        layers: c && { public: c.layers.public, deep: c.layers.deep, close: c.layers.close },
+        gender: c?.gender,
+        layers: c && { public: c.layers.public, deep: c.layers.deep, close: c.layers.close, nsfw: c.layers.nsfw },
         marital: c?.marital, importance: c?.importance ?? '普通人物'
       }
       if (entry.mode === 'preset') {
@@ -43,13 +53,7 @@ export function buildNpcCatalog() {
         entry.preset = {人物: preset.人物, 物品库: preset.物品库, 功法库: preset.功法库, 签名覆写: preset.签名覆写}
       } else {
         if (row.mode !== 'blueprint' || row.tool !== 'generate_character') throw Error('无效人物蓝图 ' + key)
-        const {性别, ...args} = c?.preset.blueprintArgs ?? row.args
-        if (args.姓名 !== row.name) throw Error('蓝图姓名不一致 ' + key)
-        // 性别是人物书的描述字段，不是数值生成器参数。保留显式设定，缺省时按对应衣款生成。
-        const gender = c?.gender ?? 性别
-        if (gender && args.元阴 === undefined && args.元阳 === undefined)
-          args[gender === '女' ? '元阴' : '元阳'] = c?.initialPurity ?? true
-        entry.args = args
+        entry.args = resolveBlueprintArgs(row, c)
       }
       entries.push(entry)
     }

@@ -5,7 +5,8 @@ import { 境界名称 } from '../lib/growth/breakthrough.mjs'
 import { 时空面板 } from '../lib/growth/scene.mjs'
 import { initImportance } from '../lib/npc/importance.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
-import { 标准 } from '../lib/inventory/generate.mjs'
+import { bindSnapshot, stateHash, operationId } from './snapshot.mjs'
+export { stateHash }
 import { applyStory, storyStart } from '../ui/opening/stories.mjs'
 import { applyYears } from '../ui/opening/years.mjs'
 import { applyRelic, relicLabel } from '../ui/opening/relics.mjs'
@@ -87,15 +88,14 @@ function openingPrompt(save,s) {
   return lines.filter(Boolean).join('\n').replaceAll('\r\n','\n')
 }
 
-export const stateHash=slot=>hashText(标准([slot.stat_data,slot.remake_meta.memoryDelta,slot.remake_meta.panels]))
-
-export function openingMessage({save,portrait},cardName) {
+export function openingMessage({save,portrait},cardName,binding) {
   const title='月下问道 · '+save.开局.故事
   const meta={floor:0,swipe:0,memoryParent:null,textHash:hashText(title),
     panels:{start:时空面板(save,'start')},memoryDelta:{newEvents:[],updatedEvents:[]}}
   const slot={stat_data:save,remake_meta:meta}
   meta.statHash=stateHash(slot)
   meta.commitVersion=hashText(JSON.stringify(['opening',meta.textHash,meta.statHash]))
+  if (binding) bindSnapshot(meta,binding,operationId())
   return {name:cardName,is_user:false,is_system:false,send_date:Date.now(),mes:title,
     swipe_id:0,swipes:[title],swipe_info:[{send_date:Date.now(),extra:{}}],extra:portrait?{remakePortrait:portrait}:{},variables:[slot]}
 }

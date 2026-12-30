@@ -106,8 +106,20 @@
 
 .remake-d-status {
   flex: 1;
-  min-width: 140px;
+  min-width: min(140px,100%);
+  overflow-wrap: anywhere;
   color: #d6ccb8;
+}
+
+.remake-d-bar .remake-d-status.remake-d-warning {
+  flex-basis: 100%;
+  color: var(--remake-red, #ffc2c2);
+  font-weight: 600;
+}
+
+.remake-d-bar button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .remake-d-diag {
@@ -118,6 +130,19 @@
   font-size: 12px;
   color: #cfc4ad;
 }
+
+.remake-d-diag summary { cursor: pointer; }
+.remake-session dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0 2px;
+  line-height: 1.55;
+  max-height: min(32vh, 240px);
+  overflow: auto;
+}
+.remake-session dt { font-weight: 600; }
+.remake-session dd { margin: 0; overflow-wrap: anywhere; }
 
 .remake-d-diag pre {
   margin: 4px 0 0;
@@ -217,7 +242,19 @@
 .remake-character b { color:var(--ink); font-weight:500; }
 .remake-character details { border-block-start:1px solid #ffffff26; padding-top:.45em; font-size:.93em; }
 .remake-roster[open] { flex:1 0 100%; min-width:0; padding:6px 0; border-block:1px solid #bea47455; }
-.remake-roster select { max-width:100%; width:auto; flex:1 1 13em; }
+.remake-roster select { min-width:0; max-width:100%; width:auto; flex:1 1 11em; }
+.remake-roster .remake-follow { flex:none; min-width:7em; }
+.remake-roster .remake-follow-count { font-variant-numeric:tabular-nums; }
+.remake-roster:not([open]) .remake-follow-count { display:none; }
+.remake-roster .remake-background { margin:6px 0; }
+.remake-background dl {
+  display:grid; grid-template-columns:max-content minmax(0,1fr); gap:6px 14px;
+  max-height:min(32vh,18em); overflow:auto; overscroll-behavior:contain;
+  margin:6px 0; padding:8px 10px; line-height:1.6; background:var(--remake-wash);
+}
+.remake-background dt { color:var(--remake-gold); }
+.remake-background dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }
+.remake-roster :is(button,summary,select,dl):focus-visible { outline:2px solid var(--remake-jade); outline-offset:1px; }
 .remake-roster-actions { display:flex; gap:6px; flex-wrap:wrap; }
 .remake-roster small { font-size:12px; color:#cdc6b6; }
 
@@ -377,3 +414,62 @@
 [data-remake-theme=light] .remake-reincarnation{background:linear-gradient(165deg,#e4eceb,#f8f5ea 65%,#f0eadd)}
 [data-remake-theme=light] .remake-cycle-title{color:var(--remake-gold)}
 [data-remake-theme=light] :is(.remake-cycle-ending,.remake-cycle-place,.remake-cycle-note){color:var(--remake-soft)}
+
+/* 当前候选的人物校录。弹窗挂在 body，所有控件样式限定在本页。 */
+#remake-profile{
+  color-scheme:var(--remake-scheme);background:var(--remake-paper);color:var(--remake-ink);
+  width:min(1100px,96vw);height:min(840px,94dvh);max-width:none;max-height:none;box-sizing:border-box;
+  margin:auto;padding:0;border:1px solid var(--remake-edge);border-radius:12px;overflow:hidden;
+  font:17px/1.55 KaiTi,"楷体",FangSong,serif;text-shadow:none
+}
+#remake-profile[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#remake-profile::backdrop{background:#10192891}
+#remake-profile [hidden]{display:none}
+#remake-profile *{box-sizing:border-box;min-width:0}
+#remake-profile :is(header,footer){display:flex;align-items:center;gap:12px;padding:11px 22px}
+#remake-profile header{border-bottom:1px solid var(--remake-edge);background:linear-gradient(115deg,var(--remake-paper),var(--remake-wash))}
+#remake-profile :is(h2,h3){margin:0;font:normal 29px STXingkai,"华文行楷",KaiTi,serif;letter-spacing:.08em}
+#remake-profile header button{margin-left:auto;font:26px serif}
+#remake-profile button{cursor:pointer;min-height:36px;border:none;color:var(--remake-ink);font:inherit;background:none;padding:4px 10px}
+#remake-profile :is(button,summary):hover{color:var(--remake-red);background:var(--remake-wash)}
+#remake-profile :focus-visible{outline:2px solid var(--remake-jade);outline-offset:-2px}
+#remake-profile .rpBody{display:grid;grid-template-columns:minmax(200px,24%) minmax(0,1fr);min-height:0}
+#remake-profile aside{display:flex;flex-direction:column;background:var(--remake-wash);min-height:0;padding:16px 10px;gap:10px}
+#remake-profile :is(input,textarea,select){background:var(--remake-paper);color:var(--remake-ink);border:1px solid var(--remake-edge);border-radius:4px;width:100%;padding:8px 10px;font:inherit}
+#remake-profile :is(nav,section){overflow:auto;overscroll-behavior:contain}
+#remake-profile nav button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;padding-block:9px;border-left:3px solid transparent}
+#remake-profile nav button[aria-current]{color:var(--remake-red);border-left-color:currentColor;background:var(--remake-paper)}
+#remake-profile section{padding:22px clamp(16px,3vw,44px)}
+#remake-profile h3{font-size:24px;overflow-wrap:anywhere;margin-bottom:18px}
+#remake-profile :is(.rpFields,.rpTraits){display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+#remake-profile :is(.rpFields,.rpTraits)>div{display:grid;grid-template-columns:1fr auto;align-content:start;gap:6px;color:var(--remake-gold)}
+#remake-profile :is(.rpFields,.rpTraits) button{min-height:24px;color:var(--remake-red);padding:0}
+#remake-profile :is(textarea,select){grid-column:1/-1}
+#remake-profile textarea{font-family:FangSong,"仿宋",serif;line-height:1.7;resize:vertical;field-sizing:content;min-height:8em;max-height:46dvh}
+#remake-profile label[data-current]:after{content:attr(data-current);margin-left:10px;color:var(--remake-jade);font-size:15px}
+#remake-profile details{margin-top:22px;border-block:1px solid var(--remake-edge)}
+#remake-profile summary{cursor:pointer;color:var(--remake-gold);padding:10px 0}
+#remake-profile .rpTabs{display:flex;border-bottom:1px solid var(--remake-edge);margin-bottom:14px}
+#remake-profile .rpTabs button{flex:1;border-bottom:2px solid transparent}
+#remake-profile .rpTabs button[aria-pressed=true]{border-color:currentColor;color:var(--remake-red)}
+#remake-profile .rpFields{padding-bottom:20px}
+#remake-profile footer{border-top:1px solid var(--remake-edge);background:var(--remake-wash)}
+#remake-profile footer small{margin-right:auto;color:var(--remake-soft);overflow-wrap:anywhere}
+#remake-profile footer button{flex:none}
+#remake-profile footer button:last-child{border:1px solid var(--remake-red);background:#a9302b;color:white;border-radius:4px;padding-inline:18px}
+#remake-profile footer button:last-child:hover{background:#89231f}
+#remake-profile footer button:disabled{opacity:.55;cursor:default}
+@media(max-width:690px){
+  #remake-profile{width:100vw;height:100dvh;border:0;border-radius:0;font-size:16px}
+  #remake-profile :is(header,footer){padding:7px 12px;gap:5px}
+  #remake-profile h2{font-size:24px}
+  #remake-profile .rpBody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #remake-profile aside{padding:6px 12px;gap:4px}
+  #remake-profile nav{display:flex}
+  #remake-profile nav button{flex:none;white-space:nowrap;width:auto;max-width:80vw;text-overflow:ellipsis;overflow:hidden;padding-block:4px}
+  #remake-profile section{padding:14px}
+  #remake-profile .rpFields{grid-template-columns:1fr}
+  #remake-profile .rpTabs button{padding-inline:1px}
+  #remake-profile footer{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+  #remake-profile footer button:last-child{padding-inline:8px}
+}

@@ -480,12 +480,14 @@ nodes:
         tool: generate_character
         args: { 姓名: 雪茸音, 种族: 妖族, 原身: 祥瑞, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [咒法, 御物], 生产倾向: [医术, 炼丹], 生平: [潜心钻研] }
       - name: 角苍柏
+        npcId: npc_local_53154452cd7105bd
         role: 雪麓南关守隘长老·对巫特使
         mode: blueprint
         summary: "体型高健、骨角如铁的白鹿族悍将，主守雪麓南关并兼任出使泽州湘灵阁与诸巫部落的特使，重诺直爽，深得泽州巫祝敬重。"
         tool: generate_character
         args: { 姓名: 角苍柏, 种族: 妖族, 原身: 祥瑞, L: 3.2, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [炼体, 咒法, 阵法], 生平: [身经百战] }
       - name: 林清茸
+        npcId: npc_local_cdfe7462ab787c4b
         role: 灵植培护与契碑执事
         mode: blueprint
         summary: "精明细心的白鹿年轻执事，分管谷内雪莲梯田、素柳药村收药账目及谷中盟约典册，消息灵通且待人和气。"
@@ -601,6 +603,7 @@ nodes:
         npcId: npc_fj_12_006
         summary: "耳坠九枚小铜铃的锦狸族女长老，掌管港内灵石借贷、押货典当与后山招财夜坊的暗市抽成，眼力毒辣，一眼能辨出掺假灵矿与伪造法宝。"
       - name: 狸破浪
+        npcId: npc_local_261bc5f6bfbf8f9c
         role: 铁爪船坞总匠头·护航水师统领
         mode: blueprint
         summary: "浑身海盐与桐油味的精悍锦狸族老船匠，领着铁爪船坞打造抗风浪的玄铁灵帆船，战时也率护航快船清剿西岸海盗与私探。"
@@ -715,18 +718,21 @@ nodes:
         tool: generate_character
         args: { 姓名: 彩云裳, 种族: 妖族, 原身: 异虫, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [幻术, 咒法, 神识], 生产倾向: [炼丹, 培育], 生平: [名门弟子] }
       - name: 墨翅澜
+        npcId: npc_local_62d8aa8297e3a788
         role: 花雾护阵与巡湾大长老
         mode: blueprint
         summary: "沉默寡言的黑蓝翅纹蝶族男长老，常年坐镇百花蜃楼丘与湾口迷阵，极擅在雾中以毒鳞粉与飞刃反杀潜入探子。"
         tool: generate_character
         args: { 姓名: 墨翅澜, 种族: 妖族, 原身: 异虫, L: 3.4, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [幻术, 阵法, 御物], 生平: [身经百战, 专精一道] }
       - name: 粉露儿
+        npcId: npc_local_a6aa20c998210a09
         role: 花露酿坊与灵花粉总执事
         mode: blueprint
         summary: "爽朗爱笑的蝶族女执事，统管花露酿坊与七彩丝织坊，所有卖往临渊城和锦州的高阶彩鳞布与迷香都得过她的秤。"
         tool: generate_character
         args: { 姓名: 粉露儿, 种族: 妖族, 原身: 异虫, L: 3.0, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [咒法, 幻术], 生产倾向: [炼丹, 培育], 生平: [常年采集] }
       - name: 青磷羽
+        npcId: npc_local_7b86fe9e5cb3cf8b
         role: 香雾渡驻港管事
         mode: blueprint
         summary: "精明圆滑的蝶族男管事，常驻香雾渡打点南来泽州船队与北上锦狸货船，顺带帮湾里收集内海南线的客商口风。"
@@ -841,6 +847,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 龙璇玑, 种族: 妖族, 原身: 龙族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [阵法, 咒法, 神识], 生平: [世家子弟, 潜心钻研] }
       - name: 龙墨衡
+        npcId: npc_local_7ed0f6b43aa74b38
         role: 水律与商渡执事长老
         mode: blueprint
         summary: "严谨公允的潜龙族男长老，掌管南林渡口船税、叠池灵芝采收与万妖盟契约书库，为人最守规矩，极反感锦狸港私下越规倒货。"
@@ -957,12 +964,14 @@ nodes:
         npcId: npc_fj_12_007
         summary: "出手迅烈如霜刃的银发狼族女将，常年带精锐夜袭青州边境、从千形宗囚车里劫救被抓小妖，在东线妖兵中威望极高。"
       - name: 灰岩
+        npcId: npc_local_c7259a79a5255e76
         role: 寒铁军械与阵石长老
         mode: blueprint
         summary: "双臂粗壮、满手烫疤的狼族老锻师，坐镇寒铁裂坑与狼原大铁坊，靠狼岭冷泉淬出的战刀与破甲箭在东线极抢手。"
         tool: generate_character
         args: { 姓名: 灰岩, 种族: 妖族, 原身: 走兽, L: 3.2, 元阴: null, 元阳: false, 同阶实力: 普通, 战斗倾向: [炼体, 阵法], 生产倾向: [炼器], 生平: [匠人传承] }
       - name: 月遥
+        npcId: npc_local_bb09a5adbd6e3322
         role: 祭月战医长老
         mode: blueprint
         summary: "冷静沉着的狼族女医修，通晓寒地续骨接脉之术与祭月提气诀，战前替猎军画血纹振士气，战后在冰窟营棚抢救伤员。"
@@ -1071,18 +1080,21 @@ nodes:
         tool: generate_character
         args: { 姓名: 白霜衡, 种族: 妖族, 原身: 走兽, L: 4.0, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [阵法, 咒法, 幻术], 生产倾向: [炼丹, 培育], 生平: [名门弟子, 潜心钻研] }
       - name: 卯青岩
+        npcId: npc_local_8fddf62212f12a2e
         role: 地窟阵工与掘道大长老
         mode: blueprint
         summary: "满袖石灰粉的兔族男长老，掌管地下三窟的通风阵、迷踪门与直通北湾验船岬的秘密战备地道，最擅长用机关坑杀擅闯地窟的窃贼。"
         tool: generate_character
         args: { 姓名: 卯青岩, 种族: 妖族, 原身: 走兽, L: 3.4, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [阵法, 御物, 炼体], 生产倾向: [炼器, 制符], 生平: [匠人传承] }
       - name: 素茯苓
+        npcId: npc_local_87424c90bc85cfc4
         role: 玉杵药阁主事
         mode: blueprint
         summary: "做事雷厉风行的兔族女丹师，掌管地表药田轮作与百臼捣药大殿，她监制的月华回血丸和祛瘴散在苍州各聚落皆有口皆碑。"
         tool: generate_character
         args: { 姓名: 素茯苓, 种族: 妖族, 原身: 走兽, L: 3.2, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [咒法, 阵法], 生产倾向: [炼丹, 医术], 生平: [常年采集] }
       - name: 灰耳尘
+        npcId: npc_local_17e290837807d5a9
         role: 北湾验船督药使
         mode: blueprint
         summary: "耳朵极灵、善听商客弦外之音的兔族男执事，常驻北湾验船岬查验出海药箱、收购内海缺稀丹材，兼替兔窟打探辰州与临洲药价。"
@@ -1201,6 +1213,7 @@ nodes:
         npcId: npc_fj_12_004
         summary: "凰韶音长女，修为已至元婴初期，常年穿行于寒霜崖堡与风翎栖崖之间督战巡空，处事干练沉稳，已被视为落凤族下一代接班人。"
       - name: 凰明朔
+        npcId: npc_local_028a70bb315d399f
         role: 冰火丹阁长老
         mode: blueprint
         summary: "温雅细致的落凤族男丹师，专攻以岭上雪水配赤泉地火炼制纯阳疗伤丹与破寒丹，常往东线与狼原押送丹药。"
@@ -1317,18 +1330,21 @@ nodes:
         tool: generate_character
         args: { 姓名: 墨狰, 种族: 妖族, 原身: 走兽, L: 4.2, 元阴: null, 元阳: false, 同阶实力: 致命, 战斗倾向: [炼体, 御物, 阵法], 生平: [身经百战, 专精一道] }
       - name: 斑月
+        npcId: npc_local_f68ffad498d4c1cd
         role: 锐牙营副统领
         mode: blueprint
         summary: "动作快如黑电的玄豹族女将，专管城外巡骑、商道护镖与追剿流窜劫匪，在浅绛丘原商队里名声极响，从不徇私包庇闹事族人。"
         tool: generate_character
         args: { 姓名: 斑月, 种族: 妖族, 原身: 走兽, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [炼体, 御物], 生平: [身经百战] }
       - name: 石啸
+        npcId: npc_local_295a34e6c176fd3f
         role: 筑城与沙金矿务长老
         mode: blueprint
         summary: "壮实沉稳的玄豹族男长老，掌管城垣土阵修缮、古河沙金滩淘炼与铁甲锻坊，精于土系守御与重器打造。"
         tool: generate_character
         args: { 姓名: 石啸, 种族: 妖族, 原身: 走兽, L: 3.2, 元阴: null, 元阳: false, 同阶实力: 普通, 战斗倾向: [炼体, 阵法], 生产倾向: [炼器], 生平: [匠人传承] }
       - name: 乌影
+        npcId: npc_local_b4ec0c2ad7956593
         role: 风蚀岭斥候与驿路总管
         mode: blueprint
         summary: "善隐匿追踪的玄豹族女管事，负责风蚀石门岭哨卡与东西驿站马车调度，锦狸港每批进内陆的大宗货单都先过她眼。"

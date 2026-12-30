@@ -1,5 +1,6 @@
 // TT 2.5.1 在 GENERATION_STARTED 之后、generate_interceptor 之前删除被重生成的回复。
 // 右滑则保留原楼，把 swipe_id 移到一个尚未填充的位置。两条路径共用玩家原话和父存档。
+import { checkSnapshot } from './snapshot.mjs'
 const isReply=m=>m && !m.is_user && !m.is_system
 const isRoll=type=>type==='regenerate' || type==='swipe'
 
@@ -45,7 +46,7 @@ function alignDeletedSwipe(msg,removed) {
   }
 }
 
-export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGeneration}) {
+export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGeneration,canWrite=()=>true}) {
   const bus=st.eventSource, events=st.event_types
   const listen=(key,fn)=>{if(events[key])bus.on(events[key],fn)}
   let current
@@ -72,7 +73,7 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
       chat.push(prior)
       st.addOneMessage?.(prior,{scroll:false})
       await bus.emit(events.CHARACTER_MESSAGE_RENDERED,floor)
-      if (same(r) && chat[floor]===prior && await st.saveChatConditional()===false)
+      if (same(r) && canWrite(r.id) && chat[floor]===prior && await st.saveChatConditional()===false)
         throw Error('原候选已放回当前聊天，酒馆未能保存。')
       if (same(r)) notify('已保留原回复。'+(r.failure||''))
     }).catch(err=>report(err,r))
@@ -95,7 +96,8 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
     }
     if (r) r.discard=true
     cancel('已删除末尾消息')
-    dropDrafts(id,st.chat.length)
+    if (!canWrite(id)) return notify('本页只读，未改动恢复草稿。')
+    if (dropDrafts(id,st.chat.length)?.ok===false) return notify('未清理草稿，请检查恢复记录。')
     const last=st.chat.at(-1)
     const base=last?.is_user ? st.chat.at(-2) : last
     if(base?.variables?.[base.swipe_id??0]?.remake_expired)
@@ -109,8 +111,14 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
     if (!id || !isReply(msg) || !Array.isArray(msg.swipes) ||
         !Number.isInteger(swipe) || swipe<0 || swipe>msg.swipes.length) return
     cancel('已删除回复候选')
+    if (!canWrite(id)) return notify('本页只读，请重开聊天核对候选。')
+    try {
+      for (const [i,v] of Object.entries(msg.variables??{})) {
+        if (Number(i)>=swipe) checkSnapshot(v?.remake_meta)
+      }
+    } catch { return notify('检测到未知格式或损坏的候选，未重排变量或草稿。请保留原件，恢复备份。') }
     alignDeletedSwipe(msg,swipe)
-    dropDrafts(id,floor,swipe)
+    if (dropDrafts(id,floor,swipe)?.ok===false) return notify('草稿改号失败，原记录保留，请先导出。')
     notify('已切换到保留的回复候选。')
   })
   listen('CHAT_CHANGED',()=>{if(current) current.discard=true})
@@ -132,6 +140,7 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
     try {
       if (!same(r) || r.discard || r.type!==type || r.stopped || r.started || !r.idle)
         throw Error('未能确认本次生成的聊天。')
+      if (!canWrite(r.id)) throw Error('本页只读，不能重生成。')
       if (r.error) throw r.error
       if (r.prior && !r.removed) throw Error('酒馆尚未完成重生成准备。')
       if (!r.input?.is_user || r.input.is_system || !r.parent || r.floor<2)

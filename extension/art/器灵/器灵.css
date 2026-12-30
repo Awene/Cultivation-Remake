@@ -1,0 +1,136 @@
+:root{--jade:#226561;--pale:#eef6f4;--gilt:#b48a49;--pearl:#f8f8f5}
+:root[data-theme=night]{--jade:#8dd9d1;--pale:#182e3c;--gilt:#d9b17a;--pearl:#1e2a3c}
+.mast{max-width:1120px}
+.mast small{letter-spacing:.04em;color:var(--soft);border-left:1px solid var(--line);padding-left:16px;margin-left:20px;font:17px var(--kai)}
+main{max-width:940px;margin-top:clamp(18px,4vh,38px)}
+article{padding:12px 0}
+button:disabled{opacity:.59}
+#motion:disabled{color:var(--soft)}
+p.line{font:19px/1.95 var(--song);padding:16px 6%;text-indent:2em}
+section{position:relative;margin:12px 0}
+.wide{isolation:isolate;background:linear-gradient(98deg,var(--pale),var(--pearl) 59%,var(--pale));border-block:1px solid var(--line);display:flex;align-items:center;gap:2.5%;padding:12px 6%}
+.wide:before,.wide:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.wide:before{left:44%;background:url("../朱砂开局/画稿/云山.webp") right 85% / cover no-repeat;mask-image:linear-gradient(90deg,transparent,black 77%);opacity:.85;filter:hue-rotate(-24deg) saturate(.78)}
+[data-theme=night] .wide:before{filter:grayscale(.8);opacity:.4;mix-blend-mode:luminosity}
+.wide:after{background:radial-gradient(ellipse 6% 50% at 11% 50%,#7ebaae42,transparent),linear-gradient(100deg,transparent 30%,var(--pearl) 41%,transparent 79%)}
+.mark{width:clamp(80px,10.7cqi,102px);flex:none;display:block;overflow:visible}
+.fine .mark{width:46px}
+.fine .halo{display:none}
+.details{min-width:0;max-width:65%;overflow-wrap:anywhere}
+.headline,.bodyline,.fine,.fine .words{display:flex;align-items:center;flex-wrap:wrap}
+.headline{gap:9px 16px}
+h2{font-size:clamp(31px,4cqi,38px);letter-spacing:.07em}
+.tag{font:15px var(--kai);letter-spacing:.1em;background:#a53a31;color:#fffae9;border:1px solid #a53a31;outline:1px solid #f4d6b7;outline-offset:-3px;padding:6px 5px 5px 6px;line-height:1;transform:rotate(-3deg);border-radius:2px}
+.state{color:var(--jade);font:21px var(--kai);letter-spacing:.07em}
+.bodyline{gap:2px 22px;font:18px/1.55 var(--kai);margin-top:7px}
+.bodyline em{color:var(--soft);font:16px var(--kai);margin-right:9px}
+.fine{gap:4px 10px;padding:3px 5%;justify-content:center;flex-wrap:nowrap}
+.fine:before,.fine:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line))}
+.fine:after{transform:scaleX(-1)}
+.fine .words{justify-content:center;gap:5px 12px;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.fine .who{font:26px var(--flow);letter-spacing:.05em}
+.fine .state{font-size:19px}
+.fine .item{font-size:18px;color:var(--soft)}
+.fine .item:before{content:'·';margin-right:10px;color:var(--gold)}
+.tuning{margin-top:28px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 19px;border-top:1px solid var(--line);padding:14px 0;color:var(--soft);font-size:17px}
+.tuning label{display:flex;gap:10px;align-items:center}
+select{width:auto;border:none;background:var(--paper);padding:6px 15px;min-height:42px;border-bottom:1px solid var(--line);color:var(--ink)}
+.tuning button{margin-left:auto;color:var(--gold)}
+#note{color:var(--soft);font:16px/1.8 var(--kai);margin:14px 0}
+/* 所有图层共用时间轴。静止态也能区分附器和离体。 */
+.object{transform-origin:50px 50px}
+.fine .object{transform:scale(1.14)}
+.sweep,.pulse,.flight,.motes{opacity:0}
+.flight{transform:translate(20px,25px)}
+.body-art{transform-origin:50px 50px}
+[data-op="离体"] .body-art{transform:translate(7px,6px) scale(.88)}
+[data-op="离体"] .charged{opacity:0}
+[data-op="离体"] :is(.flight,.motes){opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .play .mark :is(.body-art,.halo,.flight,.tongue,.motes,.sweep,.pulse,.charged){
+    animation-duration:2.6s;
+    animation-timing-function:linear;
+    animation-delay:var(--wait,0s);
+    animation-fill-mode:both;
+    animation-direction:var(--direction,normal);
+  }
+  .play[data-op="离体"]{--direction:reverse}
+  .play .halo,.play .pulse,.play .motes{transform-origin:50px 50px}
+  .play .body-art{animation-name:separate}
+  .play .halo{animation-name:seal-turn}
+  .play .flight{animation-name:enter}
+  .play .tongue{animation-name:flicker}
+  .play .motes{animation-name:gather}
+  .play .sweep{animation-name:edge-light;stroke-dasharray:.38 1.1}
+  .play .pulse{animation-name:contact}
+  .play .charged{animation-name:infuse}
+}
+@keyframes separate{
+  0%,28%{transform:translate(7px,6px) scale(.88)}
+  67%,100%{transform:none}
+}
+@keyframes seal-turn{
+  0%,20%{transform:rotate(0)}
+  78%,100%{transform:rotate(90deg)}
+}
+@keyframes enter{
+  0%{transform:translate(20px,25px);opacity:1}
+  14%{transform:translate(22px,21px) scale(1.04)}
+  24%{transform:translate(21px,25px) rotate(-8deg) scale(1.06)}
+  34%{transform:translate(17px,32px) rotate(-20deg)}
+  44%{transform:translate(18px,42px) rotate(-35deg)}
+  54%{transform:translate(26px,50px) rotate(-55deg) scale(.92)}
+  61%{transform:translate(37px,53px) rotate(-84deg) scale(.74);opacity:1}
+  68%{transform:translate(48px,51px) rotate(-101deg) scale(.32);opacity:1}
+  71%,100%{transform:translate(50px,50px) scale(.06);opacity:0}
+}
+@keyframes flicker{
+  0%,24%,44%,64%,100%{transform:none}
+  11%,37%,53%{transform:skewX(-9deg) scale(.92,1.09)}
+  19%,31%,60%{transform:skewX(8deg) scale(1,.95)}
+}
+@keyframes gather{
+  0%,18%{opacity:1;transform:none}
+  50%{opacity:1;transform:rotate(-40deg) scale(.8)}
+  70%,100%{opacity:0;transform:rotate(-80deg) scale(.1)}
+}
+@keyframes contact{
+  0%,62%{opacity:0;transform:scale(.16)}
+  71%{opacity:1;transform:scale(.88)}
+  86%,100%{opacity:0;transform:scale(1.3)}
+}
+@keyframes edge-light{
+  0%,67%{stroke-dashoffset:.38;opacity:0}
+  72%{opacity:1}
+  91%,100%{stroke-dashoffset:-1;opacity:0}
+}
+@keyframes infuse{
+  0%,66%{opacity:0}
+  78%,100%{opacity:1}
+}
+@container(max-width:600px){
+.wide{padding:14px 4%;gap:3%}.wide:before{opacity:.38}.mark{width:67px}
+.headline{gap:6px 9px}.headline h2{font-size:28px}.tag{font-size:13px}.state{font-size:17px}
+.details{max-width:100%}.bodyline{font-size:16px;gap:0 14px}.bodyline em{font-size:14px}
+.fine{padding-inline:2%;gap:5px}.fine .mark{width:38px}.fine .words{gap:3px 6px}
+.fine .who{font-size:23px}.fine .item,.fine .state{font-size:16px}.fine .item:before{margin-right:5px}
+p.line{font-size:17px;padding:10px 5%}
+}
+@media(max-width:660px){
+.mast small{display:none}h1{font-size:28px}.prefs button{padding-inline:4px}
+.tuning{gap:6px 10px;font-size:16px}.tuning label{flex:1;min-width:0}.tuning button{padding-inline:3px}select{flex:1;padding-inline:4px}
+nav{font-size:16px;justify-content:space-evenly;gap:0}
+nav button{padding-inline:4px}
+}
+@container(max-width:320px){
+.fine{padding-inline:0;gap:3px}
+.fine .mark{width:32px}
+.fine .words{gap:4px}
+.fine .item,.fine .state{font-size:15px;letter-spacing:0}
+.fine .item:before{margin-right:4px}
+.fine .who{font-size:21px}
+.wide .mark{width:55px}
+}
+@media(max-width:355px){
+nav{font-size:15px}nav button{padding-inline:1px}
+}

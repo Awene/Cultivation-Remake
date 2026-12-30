@@ -362,12 +362,14 @@ nodes:
         tool: generate_character
         args: { 姓名: 古思辨, 种族: 人族, L: 4.0, 元阴: null, 元阳: true, 同阶实力: 普通, 战斗倾向: [阵法, 神识], 生产倾向: [炼丹], 生平: [名门传承] }
       - name: 卓青砚
+        npcId: npc_local_c53c9c8bf6b5c63b
         role: 丹童
         mode: blueprint
         summary: "灵草成精的筑基后期小丹童，灵动麻利、嗅觉奇准，凭炉口一缕烟气便能辨出辅料多寡，常在宗主与丹堂左右司火研药。"
         tool: generate_character
         args: { 姓名: 卓青砚, 种族: 灵族, L: 2.4, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [咒法, 幻术], 生产倾向: [炼丹], 生平: [常年采集] }
       - name: 沈归苓
+        npcId: npc_local_85c5f28cc3d9be55
         role: 巡山药卫总执事
         mode: blueprint
         summary: "金丹后期男修，干练沉稳，率领巡山药卫往来丹宗山门与流芳药王城，专司核验拜帖、捉拿盗药贼修与协理验丹打假。"
@@ -504,12 +506,14 @@ nodes:
         tool: generate_character
         args: { 姓名: 苏朱凝, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 咒法], 生产倾向: [驯兽], 生平: [驯兽师] }
       - name: 林玄青
+        npcId: npc_local_4b812466f9cc96d4
         role: 少鵹使
         mode: blueprint
         summary: "筑基后期女修，沉静敏锐、心思细腻，专司照料瑶池幼禽、修补驯兽灵笛与出面接待止步桥外的外来访客，极熟西麓兽踪。"
         tool: generate_character
         args: { 姓名: 林玄青, 种族: 人族, L: 2.4, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [咒法, 幻术], 生产倾向: [驯兽], 生平: [驯兽师] }
       - name: 许素翎
+        npcId: npc_local_31cffdda937670d9
         role: 灵禽医庐长老
         mode: blueprint
         summary: "金丹中期女修，温和耐心，常驻百禽医庐为林间受伤异兽与外客灵宠诊伤配药，常同琉璃丹宗药堂互通草药与兽医札记。"

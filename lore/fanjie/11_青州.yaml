@@ -566,12 +566,14 @@ nodes:
         tool: generate_character
         args: { 姓名: 公输绫, 种族: 人族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 阵法, 炼体], 生产倾向: [炼器], 生平: [机关师, 匠人传承] }
       - name: 邢铁手
+        npcId: npc_local_57a68f274d50b714
         role: 军务堂长老
         mode: blueprint
         summary: "金丹后期男修，干瘦冷厉，常年奔走于万形渊、长机坞与回鞍原之间，负责核派西线粮草、奴役配额与前线伤修轮换。"
         tool: generate_character
         args: { 姓名: 邢铁手, 种族: 人族, L: 3.4, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [炼体, 御物, 阵法], 生平: [身经百战] }
       - name: 晏七
+        npcId: npc_local_fea637d37fabf1f8
         role: 验契司总管
         mode: blueprint
         summary: "金丹中期男修，笑面精明，坐镇验契台打理绫国岁供、凡人奴契交接与外客通关查验，账目算得滴水不漏。"
@@ -718,6 +720,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 祝百足, 种族: 人族, L: 4.0, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [炼体, 咒法, 御物], 生产倾向: [驯兽], 生平: [驯兽师] }
       - name: 苗织影
+        npcId: npc_local_b8682aa0e8006d2a
         role: 五毒教鬼蛛部长老
         mode: blueprint
         summary: "金丹后期女修，掌管鬼蛛丝廊与毒丝炼器，心细多疑，专责盯防自蜕衣渡登岸入林的外地客商与探子。"
@@ -904,6 +907,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 苏晏青, 种族: 妖族, 原身: 青丘灵狐, L: 4.2, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [阵法, 幻术, 神识], 生产倾向: [制符], 生平: [名门弟子] }
       - name: 胡墨尘
+        npcId: npc_local_483f3e8359447ae6
         role: 青丘海贸总执事
         mode: blueprint
         summary: "金丹中期男妖修，精明干练、长袖善舞，总领汲月津泊位抽成、寄姓市落户审核以及通往临渊城和旸洲的灵漆药香船队。"

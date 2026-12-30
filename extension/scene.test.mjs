@@ -970,7 +970,10 @@ test('切换特殊心法只用已学 ID，拒绝伪造和越阶，草稿、交�
   assert.deepEqual(pkg.finalSave.人物.沈青舟.先天属性,p.先天属性)
   const el={}
   renderProseWithBattlePanels(el,'<panel id="1"/>','',1,pkg.panels)
-  assert.match(el.innerHTML,/切换心法.*清心诀.*排毒效率\+25%/)
+  assert.equal(pkg.panels[1].data.标题,'切换心法')
+  assert.match(pkg.panels[1].data.变化.join(' '),/清心诀.*排毒效率\+25%/)
+  assert.doesNotMatch(el.innerHTML,/切换心法|清心诀|<panel\b/)
+  assert.match(el.innerHTML,/打坐结算/)
   const resumed=session({previousStat:pkg.finalSave})
   assert.equal(state(resumed).人物.沈青舟.运转功法.心法,'清心')
   assert.deepEqual(state(resumed).功法库.清心,art)

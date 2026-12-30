@@ -385,12 +385,14 @@ nodes:
         tool: generate_character
         args: { 姓名: 白霜儿, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [御物, 咒法, 神识], 生平: [名门传承] }
       - name: 白鹿汀
+        npcId: npc_local_7d7ac0f1fd34252b
         role: 内门真传弟子
         mode: blueprint
         summary: "由雪山通灵白鹿化形而来的妖族女修，筑基后期修为，深得月怜长老喜爱。常年照看白鹿听月坪鹿群与寒桂药圃，性子沉静轻灵、对药草灵气与阵法气息尤为敏锐。"
         tool: generate_character
         args: { 姓名: 白鹿汀, 种族: 妖族, L: 2.4, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 幻术, 御物], 生产倾向: [炼丹], 生平: [名门传承] }
       - name: 秦疏影
+        npcId: npc_local_aa614f1075d7bfb5
         role: 清雪外事执事
         mode: blueprint
         summary: "筑基中期女执事，常驻寒月山门清影迎客亭与霜花城清雪分阁，专司核验拜山文书、稽查寒玉矿税与辨识乔装潜入的合欢宗探子，说话客气却极难糊弄。"

@@ -1,6 +1,6 @@
 // 单个聊天的回退窗口。只转换本扩展已结算的候选，正文、回执和事件始终留在原楼。
 import {chapterPosition} from '../lib/memory/chapters.mjs'
-import {stateHash} from './opening-state.mjs'
+import {stateHash,checkSnapshot} from './snapshot.mjs'
 
 export const HISTORY_LIMIT=300, HOT_REPLIES=5, BUDGET=180_000_000, MAX_BYTES=200_000_000
 const encoder=new TextEncoder()
@@ -46,6 +46,7 @@ async function pack(stat){
 
 // 读旧楼时不把解压对象写回 TT 的 variables。缓存只保留三份，换聊天时清空。
 export async function readStat(v){
+  checkSnapshot(v?.remake_meta)
   if(v?.stat_data)return v.stat_data
   const source=v?.remake_gzip
   if(!source)throw Error(v?.remake_expired?'本楼已超出回退范围，只能回看正文与回执。':'本楼缺少存档。')
@@ -109,7 +110,9 @@ function entries(chat) {
       const a=v?.remake_meta
       if(!a?.commitVersion || !a.statHash || a.floor!==i || String(a.swipe)!==key ||
           v.remake_pending || !hasSnapshot(v))continue
-      slots.push({key,original:v,next:v,version:a.commitVersion,hash:a.statHash})
+      // 未知或损坏的格式不能被历史整理转换或过期清理。
+      try { checkSnapshot(a) } catch { continue }
+      slots.push({key,original:v,next:v,version:a.commitVersion,hash:a.statHash,bindingHash:a.bindingHash})
     }
     if(slots.length)rows.push({i,m,swipe:m.swipe_id??0,slots})
   }
@@ -197,9 +200,10 @@ export async function prepareHistory(chat,{metadata={},budget=BUDGET,guard=()=>{
     expired:edits.filter(s=>s.next.remake_expired).length,
     apply(){
       guard()
-      for(const {row,key,original,version,hash} of edits){
+      for(const {row,key,original,version,hash,bindingHash} of edits){
+        checkSnapshot(original.remake_meta)
         if(chat[row.i]!==row.m || row.m.variables[key]!==original || original.remake_pending ||
-          original.remake_meta?.commitVersion!==version || original.remake_meta.statHash!==hash ||
+          original.remake_meta?.commitVersion!==version || original.remake_meta.statHash!==hash || original.remake_meta.bindingHash!==bindingHash ||
           (row.m.swipe_id??0)!==row.swipe)throw Error('整理时楼层已改变')
       }
       for(const {row,key,next,original} of edits){

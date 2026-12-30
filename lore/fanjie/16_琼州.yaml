@@ -313,6 +313,7 @@ nodes:
         npcId: npc_fj_16_002
         summary: "玉女宗这一代最得太上忘情真传的金丹后期圣女，冰肌玉骨、心思通明，平日深居冰心湖与忘尘崖静修，极少在凡俗商港露面。"
       - name: 顾溪寒
+        npcId: npc_local_68fb78b28cb72ded
         role: 大师姐
         mode: blueprint
         summary: "统领内门诸峰日常演武与外勤轮值的金丹中期大师姐，剑招沉稳凌厉，外冷内细，常替年轻师妹担下边防巡查与外务交涉的苦差。"
@@ -325,6 +326,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 沈砚霜, 种族: 人族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [咒法, 阵法], 生产倾向: [炼器, 制符], 生平: [名门传承] }
       - name: 白芷微
+        npcId: npc_local_0b6ae5c8de02c46d
         role: 冰心丹房主事
         mode: blueprint
         summary: "掌管冰心丹房与雪原采药事务的金丹初期女执事，常带队往返东林琥珀驿与丹州药商换取灵草，性子比戒律堂温和些，但对药材成色算得极精。"

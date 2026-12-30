@@ -40,10 +40,11 @@ export function planAppearances(registry, save, plan, mvu, lores, startPanel, ou
     const pub = currentPublic(entry,opening,lore.layers?.public) ?? {}
     const look = opening.npc信息.外貌 || pub.appearance
     const changed = look && pub.appearance && look !== pub.appearance
-    // 只在编译简报时读取已授权的切面，绝不将整份人物书塞进交接或草稿。
+    // 只传常规切面。私密资料来自本轮人物实例，不让原书覆盖玩家改动。
+    const {deep,close,intimate}=lore.layers ?? {}
     lores[id] = {
-      name, marital:lore.marital,
-      layers:{...lore.layers, public:{
+      name, marital:lore.marital, gender:p.性别 ?? lore.gender ?? entry.gender,
+      layers:{deep,close,intimate, public:{
         ...pub, identity:p.身份 ? p.身份.join('、') || '未任职' : pub.identity || entry.summary || entry.role || '本场人物',
         appearance:look || '待按本场所见描写', manner:info.性格 || pub.manner || '按本场言行描写',
         ...((changed || !(draft || ref.fields?.includes('appearance'))) && {appearanceDetails:undefined}),
@@ -56,6 +57,9 @@ export function planAppearances(registry, save, plan, mvu, lores, startPanel, ou
       ...mvu.npcs[id], 可见境界:境界名称(p.修炼进度), 着装:clothes || '暂未描写',
       气色:mvu.npcs[id]?.气色 || (draft ? (draft.previous ? '沿用上轮' : '初见') : mood(save,name).mood),
       好感度:info.好感度, 道侣:info.道侣, 关系:info.关系
+    }
+    if (ref.fields?.includes('nsfw') && p.私密档案 && p.寿元?.年龄>=18) {
+      Object.assign(mvu.npcs[id],{私密档案:p.私密档案, 元阴:p.体质?.元阴, 元阳:p.体质?.元阳})
     }
     ref.fields = [...new Set([...(ref.fields || []),'appearance','manner'])]
     if (info.公开档案) plan.factsLocked.push((info.称呼 || name)+'此前公开资料（保留自述与传言的来源）'+JSON.stringify(info.公开档案))

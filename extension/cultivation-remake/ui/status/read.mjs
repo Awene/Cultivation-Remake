@@ -4,7 +4,8 @@ import { 战外读数 } from '../../lib/growth/clock.mjs'
 import { 查阅典籍 } from '../../lib/growth/study.mjs'
 import { hashText } from '../../lib/settlement/mvu-commit.mjs'
 import { hasSnapshot,readStat } from '../../src/history.mjs'
-import { stateHash } from '../../src/opening-state.mjs'
+import { stateHash, checkSnapshot } from '../../src/snapshot.mjs'
+import { classifyStat, decodeStat } from '../../src/save-codec.mjs'
 import { 已故 } from '../../src/reincarnation.mjs'
 
 // 切换页签不重复扫描长正文。改文、换候选或输入变化时重新核对。
@@ -31,14 +32,14 @@ export function selected(chat,i){
 }
 
 export async function readFloor(slot,loadStatic){
-  let s=await readStat(slot)
-  if(slot.stat_data && slot.remake_meta.statHash && slot.remake_meta.statHash!==stateHash(slot)) throw Error('存档校验不符')
-  if(!s.玩家名){
-    // 旧雪谷固定样例只保存增量，走原有还原逻辑。绝不把普通空档当成雪谷。
-    if(!s.人物?.沈青舟?.持有 || !s.时间 || !s.地点?.节点) throw Error('存档不完整')
-    const {createPlanDTurnSession}=await import('../../src/slice-session.mjs')
-    s=createPlanDTurnSession(await loadStatic(),{previousStat:s}).exportRecoveryDraft().stagedSave
-  }
+  if (!slot?.remake_meta?.commitVersion || slot.remake_pending || slot.remake_expired) throw Error('本楼没有可读取的已提交快照。')
+  const meta=slot.remake_meta
+  checkSnapshot(meta)
+  const raw=await readStat(slot)
+  if (meta.statHash && meta.statHash!==stateHash({...slot,stat_data:raw})) throw Error('存档校验不符')
+  const kind=classifyStat(raw,meta.saveSchema)
+  const data=kind==='legacy-valley' ? await loadStatic() : undefined
+  const s=decodeStat(raw,data,meta.saveSchema)
   const name=s.玩家名??'沈青舟', p=s.人物[name], h=p.持有
   const {气血,气血上限,灵气,灵气上限}=战外读数(s,name)()
   const {性别,种族,身份=[],身世,寿元,灵根,体质,修炼进度,属性,先天属性,技艺,出战配置}=p

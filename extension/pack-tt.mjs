@@ -3,10 +3,12 @@ import {readFileSync,writeFileSync,copyFileSync,mkdirSync,readdirSync,existsSync
 import {join,resolve,sep,dirname} from 'node:path'
 import {crc32} from 'node:zlib'
 import {fileURLToPath} from 'node:url'
-import {atlasData} from '../doc/美术/月下问道/atlas-data.mjs'
+import {atlasData} from './art/月下问道/atlas-data.mjs'
 import {greeting} from './cultivation-remake/src/entrance.mjs'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
+import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
 import {isHome} from './cultivation-remake/ui/opening/choices.mjs'
+import {buildNpcCatalog} from './build-npcs.mjs'
 import {parseYaml} from '../prototype/world/yaml-lite.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
@@ -21,6 +23,7 @@ const homes=JSON.parse(read(join(source,'data/fanjie_graph.json'))).nodes.filter
 const atlas=atlasData()
 const lore=join(root,'lore/fanjie')
 const domains=readdirSync(lore).filter(f=>f.endsWith('.yaml')).sort().map(f=>parseYaml(read(join(lore,f))))
+const npcCatalog=buildNpcCatalog(domains)
 atlas.gazetteer=Object.fromEntries(homes.map(({id})=>{
   if (!atlas.points[id] || !atlas.gazetteer[id]) throw Error('缺少故乡图籍或地志 '+id)
   return [id,atlas.gazetteer[id]]
@@ -34,9 +37,13 @@ function copyTree(dir,out) {
   }
 }
 copyTree(source,target)
+const proseMedia=join(target,'ui/prose/media')
+mkdirSync(proseMedia,{recursive:true})
+for(const [id,path] of Object.entries(prosePaintings))
+  copyFileSync(join(root,'extension/art',path),join(proseMedia,id+'.png'))
 mkdirSync(media,{recursive:true})
 for (const [id,path] of Object.entries(painting)) {
-  copyFileSync(join(root,'doc/美术',path),join(media,id+path.slice(path.lastIndexOf('.'))))
+  copyFileSync(join(root,'extension/art',path),join(media,id+path.slice(path.lastIndexOf('.'))))
 }
 for (const {id,domain} of homes)
   copyFileSync(join(root,'map',id.slice(7,9)+'_'+domain,'风物',id+'.webp'),join(media,id+'.webp'))
@@ -44,6 +51,7 @@ copyFileSync(join(root,'map/合卷/卷底.webp'),join(media,'world.webp'))
 copyFileSync(join(root,'map/州界/舒体.webp'),join(media,'states.webp'))
 writeFileSync(join(media,'atlas.json'),JSON.stringify({...atlas,image:'media/world.webp',titles:'media/states.webp'}))
 writeFileSync(join(target,'data/lore_domains.json'),JSON.stringify(domains))
+writeFileSync(join(target,'data/characters.json'),JSON.stringify(npcCatalog))
 
 // 单独的空白入口卡。沿用玉阙原画的 PNG 数据，只附加 TT 读取的角色元数据。
 const name='本格修仙-Remake'
@@ -52,7 +60,7 @@ const card={name,description:'修仙世界的叙事者。主角身份、场景�
   creator_notes:'搭配本格修仙 Remake 扩展。开局后用「本格行动」发送指令。',system_prompt:'',
   post_history_instructions:'',alternate_greetings:[],tags:[],creator:'Awene',character_version:'0.1',
   extensions:{cultivation_remake_bound:true,cultivation_remake_opening:true}}
-const png=readFileSync(join(root,'doc/美术',painting.jade))
+const png=readFileSync(join(root,'extension/art',painting.jade))
 const text=Buffer.from(JSON.stringify({spec:'chara_card_v2',spec_version:'2.0',data:card})).toString('base64')
 const chunk=Buffer.from('tEXtchara\0'+text,'latin1')
 const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n);return b}

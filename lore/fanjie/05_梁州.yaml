@@ -392,18 +392,21 @@ nodes:
         tool: generate_character
         args: { 姓名: 白蕊弦, 种族: 人族, L: 3.4, 元阴: true, 元阳: null, 同阶实力: 致命, 战斗倾向: [炼体, 御物], 生平: [边关旧卒] }
       - name: 程萤萤
+        npcId: npc_local_a07d36e684251b4a
         role: 内门弟子
         mode: blueprint
         summary: "筑基中期女修，刻苦耐摔、出手干脆，常随战技脉轮值试石集与丹箬驿，查验往来散修与护送南线伤员。"
         tool: generate_character
         args: { 姓名: 程萤萤, 种族: 人族, L: 2.2, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [炼体], 生平: [游学散修] }
       - name: 阿团
+        npcId: npc_local_b05dde450c474a44
         role: 外门弟子·苏绮绮亲妹
         mode: blueprint
         summary: "炼气后期女修，活泼好动、胃口极佳，虽是掌门亲妹仍被按规矩丢在外门搬石蹲桩，最熟后山药厨与山道近路。"
         tool: generate_character
         args: { 姓名: 阿团, 种族: 人族, L: 1.4, 元阴: true, 元阳: null, 同阶实力: 普通, 战斗倾向: [炼体], 生平: [名门传承] }
       - name: 谭铁肩
+        npcId: npc_local_394437a226cd66f6
         role: 巡山备战执事
         mode: blueprint
         summary: "筑基后期女修，出身边军旧卒，皮肤晒得微黑，专管山门盘查、军械交接与外客登门试力事务。"
@@ -522,6 +525,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 诸葛巧, 种族: 人族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [阵法, 御物, 神识], 生产倾向: [炼器, 制符], 生平: [匠人传承] }
       - name: 公输霁
+        npcId: npc_local_078c239d83f487f6
         role: 核心弟子
         mode: blueprint
         summary: "筑基后期女修，性子直爽好奇，痴迷改良轻便水行机傀与悬舸滑翼，常往返悬砣林、万蹄坡与凿湖埠实地试机。"
@@ -534,6 +538,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 墨承矩, 种族: 人族, L: 3.4, 元阴: null, 元阳: false, 同阶实力: 强大, 战斗倾向: [御物, 阵法], 生产倾向: [炼器], 生平: [匠人传承] }
       - name: 鲁砚青
+        npcId: npc_local_57fbde655a48c299
         role: 南线军械调度执事
         mode: blueprint
         summary: "金丹初期男修，腿脚因早年试炮微跛，装有自制精铁义肢，常带押运队走悬舸与水路往萝武门、鱼书浦送械修车。"
@@ -676,6 +681,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 谢聆语, 种族: 人族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [神识, 幻术, 咒法], 生平: [名门传承] }
       - name: 谢素卿
+        npcId: npc_local_d80ddbb73d0fa3d2
         role: 外门弟子·谢聆语师侄
         mode: blueprint
         summary: "炼气后期女修，性情文静勤勉，在交心峰下院帮着抄录验心玉简与接待来山拜帖的凡国使节，极守礼数。"

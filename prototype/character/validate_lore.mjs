@@ -3,8 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseYaml, createWorldSystem } from '../world/index.mjs'
+import { resolveBlueprintArgs } from '../world/npc-blueprint.mjs'
 import { 复现参数, 创建样本 } from './profile/model.mjs'
 import { compileGeminiBrief } from '../memory/handoff.mjs'
+import { initPrivateProfile } from '../npc/registry.mjs'
 import { MemoryEngine } from '../memory/memory.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -92,16 +94,6 @@ for (const file of files) {
   }
   if (c.tier === 'T1') {
     if (typeof c.initialPurity !== 'boolean') err('T1 人物必须显式设定 initialPurity (true|false)')
-  } else if (c.tier === 'T2') {
-    const hasMaritalPurity = ['已婚', '有道侣', '丧偶', '离异'].includes(c.marital?.status)
-    if (c.initialPurity !== undefined && !hasMaritalPurity) {
-      err('T2 未婚人物默认省略 initialPurity，交由运行时正文自编')
-    }
-    if (c.preset?.mode === 'blueprint' && !hasMaritalPurity) {
-      if (c.preset.blueprintArgs?.元阴 !== undefined || c.preset.blueprintArgs?.元阳 !== undefined) {
-        err('T2 未婚人物 blueprintArgs 不应硬填 元阴/元阳，须省略交由运行时生成')
-      }
-    }
   }
 
   // 红线：T2 严禁出现 layers.close；T1 必须包含有效 close
@@ -146,7 +138,11 @@ for (const file of files) {
       }
     }
   } else if (c.preset?.mode === 'blueprint') {
-    if (!c.preset.blueprintArgs?.姓名) err('blueprint 模式缺少 blueprintArgs')
+    const row = world.lore.pack.nodes[c.homeNodeId]?.roster?.find(r => r.name === c.name)
+    if (row?.mode !== 'blueprint') err('常驻地缺少同名人物蓝图')
+    else {
+      try { resolveBlueprintArgs(row, c) } catch (e) { err(e.message) }
+    }
   } else {
     err(`未知 preset.mode: ${c.preset?.mode}`)
   }
@@ -189,6 +185,10 @@ const baseMvu = {
   }
 }
 
+for (const [id,p] of Object.entries(baseMvu.npcs)) {
+  p.人物ID=id
+  initPrivateProfile(p,loadedLores[id])
+}
 const sfwBrief = compileGeminiBrief(baseHandoff, {
   world, mem: dummyMem, characterLoresById: loadedLores, mvuState: baseMvu, allowNsfw: false
 })

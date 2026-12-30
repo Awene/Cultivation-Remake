@@ -1,7 +1,8 @@
 import { recentReplies } from './history.mjs'
+import { eventState, restoreEvents } from '../ui/prose/present.mjs'
 
 // TT 决定哪些正文在 DOM 里。扩展只回收自己的面板，不移除正文、当前焦点或楼末状态栏。
-const cards='.remake-time-panel,.remake-character,.remake-items,.remake-battle-panel,.remake-reincarnation,[data-cr-check]'
+const cards='.remake-event,.remake-time-panel,.remake-character,.remake-items,.remake-battle-panel,.remake-reincarnation,[data-cr-check]'
 export function panelViewport({st,area,bound,render,rendered}){
   if(!area || typeof IntersectionObserver!=='function')return null
   const mounted=new Map()
@@ -49,7 +50,9 @@ export function panelViewport({st,area,bound,render,rendered}){
       if(!last || el.querySelector(':focus')?.closest(cards))continue
       // 同一帧先读高度，后换节点。保留每个回执在正文中的原位置和展开状态。
       const nodes=[...el.querySelectorAll(cards)]
-      if(nodes.length && last.panels===panels)row.open=[...el.querySelectorAll('details')].map(x=>x.open)
+      if(nodes.length && last.panels===panels)row.open={
+        details:[...el.querySelectorAll('details')].map(x=>x.open),events:eventState(el)
+      }
       for(const node of nodes){
         const css=getComputedStyle(node)
         unload.push({node,height:node.getBoundingClientRect().height,margin:css.margin})
@@ -71,7 +74,8 @@ export function panelViewport({st,area,bound,render,rendered}){
     for(const {el,i,row} of load){
       render(i,el)
       if(row.open && rendered.get(el)?.panels===row.panels){
-        el.querySelectorAll('details').forEach((d,k)=>{if(k<row.open.length)d.open=row.open[k]})
+        el.querySelectorAll('details').forEach((d,k)=>{if(k<row.open.details.length)d.open=row.open.details[k]})
+        restoreEvents(el,row.open.events)
         row.open=null
       }
     }

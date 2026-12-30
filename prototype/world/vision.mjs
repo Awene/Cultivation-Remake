@@ -214,24 +214,24 @@ export function createVisionEngine(graph, loreProvider, tools) {
     const l0PlannerLines = [
       `## [L0 · 身处之地] ${currentDom.code}·${currentDom.name}｜${currentNodePlanner.name}（${current.id}，${currentNodePlanner.template}/${currentNodePlanner.tier}${currentNodePlanner.isPlaceholder ? '·占位' : '·正式世界书'}）`,
       specificPlace ? `· 具体位置：${specificPlace}（当前视角：${isInside ? '门内' : '门外'}）` : `· 当前视角：${isInside ? '门内' : '门外'}`,
+      // 地点背景有长度限制。先列可供查找的身份和 ID，详情由人物工具读档，避免把初值当成现状。
+      currentNodePlanner.roster?.length
+        ? '· 本地候选人物（仅供查找，提及不登场）：' + currentNodePlanner.roster.map(r =>
+            `${r.role}·${r.name} [${r.npcId || r.mode}]${r.loreRef ? ' ' + r.loreRef : ''}`
+          ).join('、')
+        : '',
       formatStudyHints(currentNodePlanner.studies),
       `· 灵气环境：倍率 ${currentNodePlanner.qi?.level ?? 1.0}x｜主五行:${currentNodePlanner.qi?.element || '均衡'}（来源:${currentNodePlanner.qiSource}）`,
       currentNodePlanner.demographicsLine ? `· 人口构成（生成角色 & 规划共用，来源:${currentNodePlanner.demoSource}）：${currentNodePlanner.demographicsLine}` : '',
+      `· 地点简介：${currentNodePlanner.brief}`,
       `· 本域总纲：${domLore.overview}${domLore.factions ? ' ' + domLore.factions : ''}`,
       domLore.rules ? `· 本域行律：${domLore.rules}` : '',
       currentAreaLores.length ? `· 所属圈地环境：${currentAreaLores.map(a => `【${a.name}】${a.summary}`).join('；')}` : '',
-      `· 地点简介：${currentNodePlanner.brief}`,
       currentNodePlanner.overview ? `· 场景风貌：${currentNodePlanner.overview}` : '',
       pLmText ? `· 内部地标：\n${pLmText}` : '',
       currentNodePlanner.dangerHint ? `· 外部公开难度提示：${currentNodePlanner.dangerHint}` : '',
       currentNodePlanner.rules ? `· 当地规矩：${currentNodePlanner.rules}` : '',
       currentNodePlanner.shopCap ? `· 坊市货品上限（generate_equipment/consumable）：maxL=${currentNodePlanner.shopCap.maxL}，maxQ=${currentNodePlanner.shopCap.maxQ}，物价×${currentNodePlanner.shopCap.priceRate}` : '',
-      currentNodePlanner.roster?.length
-        ? `· 本地候选人物（仅供查找，提及不登场）：\n` + currentNodePlanner.roster.map(r =>
-            `  - ${r.role}·${r.name} [${r.mode}${r.npcId ? `/${r.npcId}` : ''}${r.loreRef ? `/${r.loreRef}` : ''}]：${r.summary}` +
-            (r.mode === 'blueprint' && r.args ? `｜入参:${JSON.stringify(r.args)}` : '')
-          ).join('\n')
-        : '',
       (currentNodePlanner.combatEnv?.arrays?.length || currentNodePlanner.combatEnv?.hazards?.length)
         ? `· 固定战斗环境（按 mode 决定是否带入战斗，亦可临场自创）：\n` +
           [

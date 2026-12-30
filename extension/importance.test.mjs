@@ -189,6 +189,38 @@ test('手动降级必须独立发送，仅目标降一档，不能越权改另�
   assert.equal(plan(u,[han],[grade(han,'核心人物','上轮',raw)]).accepted,false)
 })
 
+test('核心可明确指定普通并同时锁定，跨档仍需独立指令，保留旧档且拒绝多目标',()=>{
+  const s=make()
+  assert.ok(plan(s,[han]).accepted)
+  const old=finish(s,'积雪未融。')
+  const slot={stat_data:old.finalSave,remake_meta:{swipe:0,commitVersion:old.commitVersion}}
+  const {actions}=currentRoster([{variables:[slot],swipe_id:0}]).find(x=>x.id===han)
+  const down=actions.find(a=>a.target==='普通人物').command
+  const lock=actions.find(a=>a.lock===true).command
+  assert.equal(down,'（将韩映雪的人物重要性降低为普通人物）')
+  const original='我提到“（降级韩映雪人物重要性）”。\n（降级林小满人物重要性）'
+  const input={value:original,dispatchEvent(){},focus(){}}
+  fillManagementCommand(input,actions.find(a=>a.target==='重要人物').command,actions)
+  fillManagementCommand(input,lock,actions)
+  fillManagementCommand(input,down,actions)
+  assert.equal(input.value,original+'\n'+down+'\n'+lock)
+  const turn=playerInput=>make({previousStat:old.finalSave,baseCommitVersion:old.commitVersion,playerInput})
+  assert.throws(()=>turn(down+'\n（降级韩映雪人物重要性）'),/冲突/)
+  const quoted=turn('写下'+down)
+  assert.ok(plan(quoted,[han]).accepted)
+  assert.equal(finish(quoted,'风雪如旧。').finalSave.人物.韩映雪.npc信息.重要性,'核心人物')
+  const t=turn(input.value)
+  assert.ok(plan(t,[han],[grade(han)]).accepted)
+  const info=finish(t,'风雪如旧。').finalSave.人物.韩映雪.npc信息
+  const before=old.finalSave.人物.韩映雪.npc信息
+  assert.equal(before.重要性,'核心人物')
+  assert.equal(info.重要性,'普通人物')
+  assert.equal(info.重要性锁定,true)
+  assert.equal(info.降级时关系,before.关系)
+  assert.deepEqual(info.公开档案,before.公开档案)
+  assert.equal(info.好感度,before.好感度)
+})
+
 test('玩家直升、锁定、解锁和离场重逢，只读已选候选，点按钮保留输入框草稿',()=>{
   const b=base(), {id}=b
   const slot={stat_data:b.previousStat,remake_meta:{swipe:1,commitVersion:b.baseCommitVersion}}
@@ -310,7 +342,7 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
   const store=createLocalRecoveryStore({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})
   const profile={id:'test',name:'DS',api:'custom',mode:'cc',model:'deepseek-flash','api-url':'http://localhost/fixture','secret-id':'fixture'}
   const quote='你接过林小满递来的拜师茶'
-  let saveCount=0
+  let saveCount=0,disk
   const ctx={
     characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
     extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{雪谷:true}}},
@@ -328,7 +360,7 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
     }}
   }
   const st={chat,eventSource:bus,event_types:events,
-    async saveChatConditional(){ if (++saveCount===2) throw Error('模拟断线') },
+    async saveChatConditional(){ disk=structuredClone(chat);if (++saveCount===2) throw Error('模拟断线') },
     async Generate() {
       calls.push('Gemini')
       const payload={messages:[{role:'user',content:input.value}]}
@@ -347,7 +379,10 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
   const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore:store})
   await assert.rejects(controller.runFullTurn('我收他为徒。'),/模拟断线/)
   assert.equal(controller.hasPendingDraft(),true)
+  await assert.rejects(controller.retrySettlementOnly(),{code:'SAVE_UNCONFIRMED'})
+  chat.splice(0,chat.length,...disk)
   const out=await controller.retrySettlementOnly()
+  assert.equal(saveCount,2)
   assert.equal(out.ok,true,JSON.stringify(out))
   assert.equal(out.alreadyCommitted,true)
   assert.deepEqual(calls,['load_tool_groups','submit_plan_handoff','Gemini','submit_settlement'])

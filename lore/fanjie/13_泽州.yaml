@@ -396,6 +396,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 湘洛凝, 种族: 巫族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [咒法, 幻术, 御物], 生平: [名门传承] }
       - name: 湘泠玉
+        npcId: npc_local_ab39d84528e8d9df
         role: 湘灵阁巫祝长老
         mode: blueprint
         summary: "金丹后期巫族女子，掌管全州血契公证、巫医草庐与解毒炼丹，脾气温和却对违契赖账者毫不手软。"
@@ -408,6 +409,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 巫铁罡, 种族: 巫族, L: 3.4, 元阴: null, 元阳: true, 同阶实力: 强大, 战斗倾向: [炼体, 御物], 生平: [常年采集] }
       - name: 巴赤铜
+        npcId: npc_local_1cf44428c778f090
         role: 铸鼓契器长老
         mode: blueprint
         summary: "金丹中期巫族男子，常年守在炉火前督造青铜母鼓、避雾铜铃与骨矛，掌丹阳铜矿配额，嗓门洪亮、最护自家门徒。"

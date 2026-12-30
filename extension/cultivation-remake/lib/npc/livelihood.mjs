@@ -41,11 +41,11 @@ export function localWork(p,record,entry,nodes) {
     const [,名称,五行,上限]=source
     env.采集={名称,五行,境界:大境界[Math.min(k,上限)]}
   }
-  // 与 build-npcs.mjs 一致，未写 npcId 的蓝图按本节点唯一姓名关联。显式 ID 冲突不可回退。
-  const rows=node.roster?.filter(n=>n.name===entry?.name)??[]
+  // 按现行目录名定位职务，不能让本局沿用的旧姓名从同名接任者那里领俸。
+  const rows=node.roster?.filter(n=>n.name===(entry?.catalogName??entry?.name))??[]
   const member=node.template==='势力宗门' && entry?.homeNodeId===node.id && entry.id===p.人物ID &&
     (entry.faction ? entry.faction.startsWith(node.name) : entry.home===node.name) &&
-    rows.length===1 && (rows[0].npcId ? rows[0].npcId===entry.id : rows[0].mode==='blueprint')
+    rows.length===1 && (Object.hasOwn(rows[0],'npcId') ? rows[0].npcId===entry.id : rows[0].mode==='blueprint')
   if (member && holdsOffice(entry.role)) env.职务=entry.role
   const shop=node.template==='城镇枢纽' ? 市镇[node.name] : undefined
   const tasks=member ? ['炼器','炼丹','制符','医术','驯兽','培育'] : shop

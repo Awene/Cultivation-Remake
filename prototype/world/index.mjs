@@ -12,9 +12,9 @@ export * from './lore.mjs'
 export * from './tools.mjs'
 export * from './vision.mjs'
 
-export function createWorldSystem(rawGraph, customLore = {}) {
+export function createWorldSystem(rawGraph, customLore = {}, npcCatalog) {
   const graph = createWorldGraph(rawGraph)
-  const lore = createLoreProvider(graph, customLore)
+  const lore = createLoreProvider(graph, customLore, npcCatalog)
   const tools = createWorldTools(graph, lore)
   const vision = createVisionEngine(graph, lore, tools)
   return { graph, lore, tools, vision }

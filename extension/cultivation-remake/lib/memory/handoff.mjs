@@ -216,7 +216,7 @@ export function compileGeminiBrief(handoff, {
 
     if (canTurn) allowed.add('confession')
     if (canDeepen) allowed.add('companion')
-    const canNsfw = Boolean(allowNsfw && handoff.scene?.nsfwActive && cLore.layers?.nsfw?.gate?.nsfwOnly === true)
+    const canNsfw = allowNsfw === true && handoff.scene?.nsfwActive === true && cMvu.私密档案?.gate?.nsfwOnly === true
     if (canNsfw) allowed.add('nsfw')
 
     const intro = [cMvu.可见境界,cLore.layers.public.identity,cMvu.关系 && '与主角关系：'+cMvu.关系,
@@ -279,13 +279,12 @@ export function compileGeminiBrief(handoff, {
           sub.push(`  · [道侣相处] ${(cLore.layers.intimate.companion.scenes || []).join(' ')}`)
         }
       }
-      if (f === 'nsfw' && cLore.layers.nsfw) {
-        const ns = cLore.layers.nsfw
-        const purityKey = cLore.gender === '男' ? '元阳' : '元阴'
-        const rawPurity = cMvu[purityKey] !== undefined
-          ? cMvu[purityKey]
-          : (cLore.initialPurity !== undefined ? cLore.initialPurity : undefined)
-        const purity = rawPurity === undefined ? undefined : Boolean(rawPurity)
+      if (f === 'nsfw') {
+        const ns = cMvu.私密档案
+        const purityKey = cLore.gender === '男' ? '元阳' : cLore.gender === '女' ? '元阴'
+          : cMvu.元阴 == null ? '元阳' : cMvu.元阳 == null ? '元阴' : null
+        // 只有明确的布尔值可以选分支。不具备或未记录时不推断，也不回退到开局初值。
+        const purity = purityKey && typeof cMvu[purityKey] === 'boolean' ? cMvu[purityKey] : undefined
         const purityTag = purity === undefined ? '' : `｜当前${purityKey}状态：${purity ? '未泄' : '已失'}`
         sub.push(`  · [亲密体态档案（仅限本轮 NSFW 场景）· ${ns.elementBasis || ''}${purityTag}]`)
         if (ns.oral) sub.push(`    - 口腔唇舌：${ns.oral}`)
@@ -299,9 +298,6 @@ export function compileGeminiBrief(handoff, {
               sub.push(`    - ${purityKey}未泄反应：${ns.virginityNote.intact}`)
             } else if (purity === false && ns.virginityNote.lost) {
               sub.push(`    - ${purityKey}已失/熟稔反应：${ns.virginityNote.lost}`)
-            } else if (purity === undefined) {
-              if (ns.virginityNote.intact) sub.push(`    - 若${purityKey}未泄：${ns.virginityNote.intact}`)
-              if (ns.virginityNote.lost) sub.push(`    - 若${purityKey}已失：${ns.virginityNote.lost}`)
             }
           } else {
             sub.push(`    - ${purityKey}状态差异：${ns.virginityNote}`)

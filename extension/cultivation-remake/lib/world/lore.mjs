@@ -168,8 +168,24 @@ function mergeCombatEnv(list) {
   return { hazards, arrays }
 }
 
-export function createLoreProvider(graph, customLoreInput = {}) {
+// 地志保留原文。会话中的蓝图按编目时的身份关联，共用登场目录的 ID 和生成参数。
+function bindNpcRosters(nodes, catalog) {
+  const byHome = new Map(catalog.map(e => [e.homeNodeId + '/' + e.name, e]))
+  for (const node of Object.values(nodes)) {
+    if (!node.roster?.length) continue
+    const roster = node.roster.map(row => {
+      if (row.mode !== 'blueprint') return row
+      const entry = byHome.get(node.id + '/' + row.name)
+      if (!entry || (row.npcId && row.npcId !== entry.id)) return row
+      return { ...row, npcId: entry.id, args: entry.args }
+    })
+    nodes[node.id] = { ...node, roster }
+  }
+}
+
+export function createLoreProvider(graph, customLoreInput = {}, npcCatalog) {
   const pack = normalizeLoreInput(customLoreInput)
+  if (npcCatalog?.length) bindNpcRosters(pack.nodes, npcCatalog)
   const domainLoreMap = pack.domains
   const areaLoreMap = pack.areas
   const nodeLoreMap = pack.nodes

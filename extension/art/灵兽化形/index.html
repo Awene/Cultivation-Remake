@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f8">
+  <title>45 灵兽化形 · 本格修仙</title>
+  <link rel="stylesheet" href="../楼首时地/时地.css">
+  <link rel="stylesheet" href="化形.css">
+  <script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="试阅.js"></script>
+</head>
+<body>
+  <a href="#read" class="skip">跳至试阅</a>
+  <header class="mast">
+    <h1>本格修仙<span>试阅</span><small>45 · 灵兽化形</small></h1>
+    <div class="prefs">
+      <button type="button" id="night">夜读</button>
+      <button type="button" id="motion">关闭动效</button>
+    </div>
+  </header>
+  <main id="read" tabindex="-1">
+    <nav aria-label="试阅情境">
+      <button type="button" data-sample="near">紧接初见</button>
+      <button type="button" data-sample="gap">隔段初见</button>
+      <button type="button" data-sample="same">沿用原名</button>
+      <button type="button" data-sample="long">四字新名</button>
+    </nav>
+    <article id="reading" aria-label="正文试阅"></article>
+    <div class="tools45">
+      <p>「初见」单独插入，当前仅示意位置，样式另定。</p>
+      <button type="button" id="replay">重播动效</button>
+    </div>
+    <details id="source">
+      <summary>查看当楼回执</summary>
+      <p id="sourceA"></p>
+      <p id="sourceB"></p>
+      <p>试阅正文为示意。两张面板各读自己的回执，灵兽按化形前的名字查图，未收录时显示通用图标。</p>
+    </details>
+  </main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <linearGradient id="inkstone" x2=".1" y2="1">
+   <stop stop-color="#182433"/><stop offset=".54" stop-color="#304257"/><stop offset="1" stop-color="#7393a1"/>
+ </linearGradient>
+ <radialGradient id="moonlight"><stop stop-color="#fffbee"/><stop offset=".82" stop-color="#fff8df"/><stop offset="1" stop-color="#f5d497"/></radialGradient>
+ <symbol id="figure" viewBox="0 0 180 150">
+   <circle cx="89" cy="67" r="50" fill="url(#moonlight)" opacity=".91"/>
+   <circle cx="89" cy="67" r="54" fill="none" stroke="var(--thread)" stroke-width=".8" stroke-dasharray="129 9 178 24"/>
+   <g fill="none" stroke="var(--thread)" stroke-width=".9">
+    <path d="M27 48H55M14 52H47M135 81H174M116 87H153M10 118H174M22 123H74M65 127H129M92 132H112M77 136H98"/>
+   </g>
+   <path d="M88 47Q86 59 78 62Q69 69 67 82L53 101Q65 108 74 102L68 116Q91 126 116 116L109 104Q121 111 133 99Q117 92 110 71Q106 62 99 61L96 46Z" fill="url(#inkstone)"/>
+   <path d="M85 67Q83 86 75 96L60 101Q74 91 79 71M101 71Q103 96 126 101Q106 101 100 92L112 116 98 117Z" fill="#202e42"/>
+   <path d="M79 63Q75 89 60 98M98 62Q107 84 118 95M87 85Q82 108 79 116M93 89Q97 108 104 117" fill="none" stroke="#dbb475" stroke-width="1.05"/>
+   <path d="M86 54Q80 48 85 40Q85 37 94 36Q103 35 100 49Q102 66 117 68Q139 69 149 55Q137 77 110 72Q128 80 148 72Q133 86 110 78Q103 76 98 69Q92 85 67 83Q85 78 87 61Z" fill="#1e2939"/>
+   <path d="M91 39Q83 28 92 28Q100 28 97 38Z" fill="#1d2739"/>
+   <path d="M85 36L106 34" stroke="#bc8643" stroke-width="1.7"/>
+   <path d="M98 46Q121 64 158 51Q135 66 115 57Q138 68 162 56Q145 78 98 46M79 84Q99 81 112 87Q85 85 79 84Z" fill="#b54530"/>
+   <path d="M31 111Q11 106 6 95L22 98Q18 90 4 81Q33 86 40 100L51 113M140 115Q145 101 166 91L158 101 176 98 160 112" fill="var(--rock)" opacity=".5"/>
+ </symbol>
+ <symbol id="thread" viewBox="0 0 200 70" fill="none">
+   <path d="M1 34Q35 47 68 30T136 34T199 31M0 33Q37 37 60 32T134 31T199 32M26 45Q52 51 94 35T178 40" stroke="var(--thread)" stroke-width=".85"/>
+   <path d="M0 34l7-3 7 3-7 3zM199 31l-7 3-7-3 7-3z" fill="var(--thread)"/>
+ </symbol>
+</defs>
+</svg>
+<template id="scroll">
+  <section class="scroll" aria-label="灵兽化形">
+    <span class="origin" aria-hidden="true"></span>
+    <div class="left"><h2></h2><p class="under">灵兽</p></div>
+    <div class="lace">
+      <svg class="wave" viewBox="0 0 200 70" aria-hidden="true"><use href="#thread"/></svg>
+      <span class="seal">化形</span>
+    </div>
+    <div class="right"><h2></h2><p class="under">独立人物</p></div>
+    <svg class="person" viewBox="0 0 180 150" aria-hidden="true"><use href="#figure"/></svg>
+    <p class="caption">永久化形，自此独立行动</p>
+  </section>
+</template>
+<!-- 人物登场是独立面板。这里仅示意 06 的位置，不预设其正式版式。 -->
+<template id="entrance">
+  <section class="meet" aria-label="人物初见"><span>初见</span><strong></strong><small></small></section>
+</template>
+</body>
+</html>

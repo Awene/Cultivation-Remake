@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>修为变化 · 本格修仙试阅</title>
+<link rel="stylesheet" href="../楼首时地/时地.css">
+<link rel="stylesheet" href="../共用/修为变化.css">
+<link rel="stylesheet" href="试阅.css">
+<link rel="stylesheet" href="破境.css">
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="../共用/修为变化.js"></script>
+<script defer src="样例.js"></script>
+<script defer src="破境.js"></script>
+<script defer src="补充样例.js"></script>
+<script defer src="补充.js"></script>
+<link rel="stylesheet" href="补充.css">
+<script defer src="试阅.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳至试阅</a>
+<header class="mast">
+  <h1>本格修仙<span>试阅</span><small>修为变化</small></h1>
+  <div class="prefs"><button type="button" id="theme">夜读</button><button type="button" id="motion">关闭动效</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <nav aria-label="行动分组">
+    <button data-group="feed" type="button">喂养灵兽</button>
+    <button data-group="sit" type="button">打坐服丹</button>
+    <button data-group="karma" type="button">降谴丹</button>
+    <button data-group="edge" type="button">丹毒上限</button>
+    <button data-group="detox" type="button">打坐排毒</button>
+    <button data-group="long" type="button">长期双修</button>
+    <button data-group="dual" type="button">双修传功</button>
+    <button data-group="drain" type="button">夺灵与瓶颈</button>
+    <button data-group="init" type="button">引气入体</button>
+    <button data-group="success" type="button">大境突破</button>
+    <button data-group="earth" type="button">破境异例</button>
+  </nav>
+  <div id="controls">
+    <label><input type="checkbox" id="raw">仅用回执</label>
+    <div class="modes" role="group" aria-label="试阅方式">
+      <button id="compare" type="button">三例对照</button>
+      <button id="single" type="button">放入正文</button>
+    </div>
+    <button id="replay" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 .6 8M4 2v7h7"/></svg>重播动效</button>
+  </div>
+  <div id="choices" role="group" aria-label="正文案例" hidden></div>
+  <section id="examples" aria-label="修为变化案例"></section>
+  <section class="sources" aria-label="试阅取数">
+    <p id="hint" role="status"></p>
+    <details id="receipts">
+      <summary>核对结算回执</summary>
+      <div id="lines"></div>
+    </details>
+  </section>
+</main>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+<defs>
+ <linearGradient id="feather" x1=".2" y1="0" x2=".65" y2="1">
+   <stop stop-color="#ae3d2a"/><stop offset=".24" stop-color="#814137"/><stop offset=".58" stop-color="#2f2c38"/><stop offset="1" stop-color="#14243a"/>
+ </linearGradient>
+ <linearGradient id="sunset" x2=".33" y2="1"><stop stop-color="#b73a27"/><stop offset=".7" stop-color="#d86e4b"/><stop offset="1" stop-color="#f4c179"/></linearGradient>
+ <linearGradient id="jade" x1="0" y1="0" x2=".2" y2="1">
+  <stop stop-color="#93cabc"/><stop offset=".55" stop-color="#277c76"/><stop offset="1" stop-color="#18354a"/>
+ </linearGradient>
+ <linearGradient id="gilt"><stop stop-color="#99552c"/><stop offset=".44" stop-color="#fff1b8"/><stop offset="1" stop-color="#a55727"/></linearGradient>
+ <symbol id="halo" viewBox="0 0 180 150">
+  <g stroke="var(--thread)" fill="none"><circle cx="90" cy="75" r="60" stroke-dasharray="81 4 85 13 67 14 95 18"/><circle cx="90" cy="75" r="54" stroke-width="1.5" stroke-dasharray="65 146 58 71"/>
+  <path d="M9 75h43m77 0h43M90 6v15m0 107v16"/></g>
+  <path fill="var(--thread)" d="m90 5 5 10-5 8-5-8Zm0 122 4 8-4 8-4-8ZM23 75l7-4 7 4-7 4zm120 0 7-4 7 4-7 4z"/>
+ </symbol>
+ <symbol id="lotus" viewBox="0 0 180 150">
+  <use href="#halo"/><circle cx="90" cy="48" r="19" fill="url(#sunset)"/>
+  <g fill="url(#jade)" stroke="#f7e8ba" stroke-width="1.8">
+   <path d="M90 114Q48 122 21 73Q73 73 90 114M90 114Q132 122 159 73Q107 73 90 114"/>
+   <path d="M90 114Q46 105 50 44Q89 65 90 114M90 114Q134 105 130 44Q91 65 90 114"/>
+   <path d="M90 115Q53 85 90 40Q127 85 90 115Z"/>
+  </g>
+  <path d="M90 57v47M42 119h96m-79 5h62" fill="none" stroke="var(--thread)" stroke-width="2"/>
+ </symbol>
+ <symbol id="pill" viewBox="0 0 180 150">
+  <use href="#halo"/><path d="M51 70Q21 54 34 81L60 93M129 70Q159 54 146 81L120 93" stroke="url(#gilt)" stroke-width="7" fill="none"/>
+  <path d="M69 61H111C162 93 119 117 90 115C61 117 18 93 69 61M66 105l-6 19 17-14M114 105l6 19-17-14" fill="url(#feather)" stroke="url(#gilt)" stroke-width="3"/>
+  <path d="M82 34Q70 23 91 14Q84 24 95 29Q100 34 96 43M102 37Q116 30 109 18Q126 30 102 37" fill="url(#sunset)"/>
+  <path d="M43 59Q76 57 90 36Q104 57 137 59L114 66H66Z" stroke="url(#gilt)" stroke-width="3" fill="url(#jade)"/>
+  <circle cx="90" cy="89" r="14" fill="url(#sunset)" stroke="#edc482" stroke-width="3"/>
+  <circle cx="85" cy="84" r="4" fill="#fff6db"/>
+ </symbol>
+ <symbol id="dual" viewBox="0 0 180 150">
+  <use href="#halo"/><circle cx="90" cy="75" r="47" fill="url(#sunset)"/>
+  <path d="M90 28a47 47 0 0 0 0 94a23.5 23.5 0 1 0 0-47a23.5 23.5 0 1 1 0-47" fill="url(#jade)"/>
+  <circle cx="90" cy="51" r="7" fill="#f9e6b8"/><circle cx="90" cy="99" r="7" fill="#f9e6b8"/>
+  <path d="M53 66Q61 53 72 52M127 84Q119 97 108 98" stroke="#f8e7b2" stroke-width="2" fill="none"/>
+ </symbol>
+ <symbol id="stream" viewBox="0 0 180 150">
+  <use href="#halo"/><path d="M13 86C54 21 89 129 149 51C128 112 66 54 13 86" fill="url(#sunset)"/>
+  <path d="M161 62C121 137 79 42 28 104C53 51 126 110 161 62" fill="url(#jade)"/>
+  <circle cx="57" cy="54" r="14" fill="url(#sunset)"/><circle cx="119" cy="101" r="14" fill="url(#jade)"/>
+  <path d="M75 50Q107 55 136 45l-14 10M102 108Q66 98 42 114l12-12" fill="none" stroke="var(--thread)" stroke-width="2"/>
+ </symbol>
+ <symbol id="gate" viewBox="0 0 180 150">
+  <use href="#halo"/><circle cx="90" cy="67" r="40" fill="url(#sunset)"/>
+  <path fill="url(#jade)" d="M8 109L51 64 63 72 96 20 126 82 140 65 175 109Z"/>
+  <path d="M58 108L95 22 84 68 98 61 70 108M101 108l39-42-11 26 9-1-7 17" fill="#fff0cb"/>
+  <path d="M14 111h144m-119 6h91m-72 6h47" stroke="var(--thread)" stroke-width="2"/>
+ </symbol>
+</defs>
+</svg>
+</body>
+</html>

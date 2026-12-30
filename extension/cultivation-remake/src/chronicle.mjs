@@ -33,14 +33,15 @@ function nextChapter(chat,end) {
   return readMemoryBranch(chat,end,{index:false,summarize:true})
 }
 
-export function createChronicleWorker({st,getLiveProfile,hostSendRequest,enabled,report}) {
+export function createChronicleWorker({st,getLiveProfile,hostSendRequest,enabled,report,source=()=>null}) {
   let active=null, foreground=null, release=null, saving=null
 
   async function run(chatId,route,disableThinking,signal) {
     const start=Date.now()
     let reqCount=0
     const log=(status,summary)=>report(chatId,{stage:'chronicle',status,reqCount,elapsedMs:Date.now()-start,summary})
-    const current=()=>!signal.aborted && enabled(chatId,route.profileId)
+    const origin=source()
+    const current=()=>!signal.aborted && source()===origin && enabled(chatId,route.profileId)
     try {
       if (!current()) return
       const end=st.chat.length
@@ -55,14 +56,15 @@ export function createChronicleWorker({st,getLiveProfile,hostSendRequest,enabled
       const liveRoute=validateProfileRoute(getLiveProfile(route.profileId),{allowUnverifiedSource:!route.verified})
       if (liveRoute.fingerprint!==route.fingerprint) return
       const live=nextChapter(st.chat,end)
-      if (live.key!==key || live.pending?.source!==job.source) return
+      if (live.key!==key || live.pending?.source!==job.source || !current()) return
       const meta=st.chat[job.floor].variables[job.swipe].remake_meta
       const old=meta.chronicle
       meta.chronicle=record
       try {
         saving=Promise.resolve(st.saveChatConditional())
         if (await saving===false) throw Error('宿主未保存纪要')
-        if (current() && st.chat[job.floor]?.variables?.[job.swipe]?.remake_meta?.chronicle?.source!==job.source)
+        if (!current()) return log('UNCONFIRMED','保存期间目标已改变，请在原聊天核对纪要')
+        if (st.chat[job.floor]?.variables?.[job.swipe]?.remake_meta?.chronicle?.source!==job.source)
           throw Error('纪要保存后读回失败')
       } catch {
         if (meta.chronicle===record) {

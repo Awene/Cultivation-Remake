@@ -13,7 +13,9 @@ async function getStaticData() {
 }
 
 function boot() {
-  const recoveryStore = createLocalRecoveryStore(window.localStorage)
+  let storage
+  try { storage=window.localStorage } catch { /* 浏览器可能在访问属性时拒绝存储。 */ }
+  const recoveryStore = createLocalRecoveryStore(storage)
   let ui = null
   let refreshStatus
   const controller = createPlanDController({

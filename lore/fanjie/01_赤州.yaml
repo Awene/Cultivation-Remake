@@ -350,6 +350,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 巴赫拉姆, 种族: 人族, L: 3.2, 元阴: null, 元阳: false, 同阶实力: 普通, 战斗倾向: [御物, 炼体], 生产倾向: [炼器, 制符], 生平: [匠人传承] }
       - name: 帕尔瓦娜
+        npcId: npc_local_f88909ff275e9e92
         role: 传火执事
         mode: blueprint
         summary: "筑基后期女执事，常驻迎客火门与外门庶务堂，登记外客拜帖、核发护商火牌，也管着外门弟子的灯油配给与巡山排班。"

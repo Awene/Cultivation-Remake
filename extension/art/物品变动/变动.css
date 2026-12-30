@@ -1,0 +1,163 @@
+/* 正文中的行囊记录。图鉴与 28 共用，纸面和朱印沿用 29 的交割短笺。 */
+#changes{
+  --gap:clamp(12px,2.15cqi,22px);--edge:clamp(10px,3cqi,28px);
+  --size:clamp(42px,6.3cqi,56px);--large:clamp(51px,8.3cqi,72px);
+  margin:clamp(19px,3.6cqi,32px) 0;padding:13px var(--edge);
+  border-block:1px solid var(--thin);border-image:linear-gradient(90deg,transparent,var(--thin) 5% 95%,transparent) 1;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tint) 72%,transparent) 15% 85%,transparent),var(--paper)
+}
+.in{--sign:var(--jade)}
+.out{--sign:var(--red)}
+.neutral{--sign:var(--gold)}
+#changes ol{list-style:none;margin:0;padding:0}
+.summary,.object,.action,.count,.amount,.side,.empty,.route,.route li{display:flex;align-items:center}
+.summary{justify-content:space-between;gap:var(--gap);flex-wrap:wrap;padding-block:2px 5px}
+.object{gap:clamp(9px,1.75cqi,16px);padding:4px 2px;justify-content:start;text-align:left}
+.object .rm-item-art,.empty .rm-item-art{width:var(--size);height:auto}
+.summary .rm-item-art,.single .movement .rm-item-art{width:var(--large)}
+.words{display:grid;justify-items:start;gap:2px}
+.itemName{font:clamp(19px,2.55cqi,23px)/1.32 var(--kai);text-wrap:balance}
+.summary .itemName,.single .movement .itemName{font:clamp(24px,3.75cqi,32px)/1.32 var(--flow);letter-spacing:.04em}
+.feature,.words>span:not(.itemName){font:15px/1.38 var(--kai);color:var(--soft);word-break:keep-all}
+.words>span.damaged:not(.itemName){color:var(--red)}
+button.object:after{
+  content:"";width:7px;height:7px;border-top:1px solid currentColor;border-right:1px solid currentColor;
+  transform:rotate(45deg);color:var(--gold);flex:none;margin:0 4px
+}
+button.object:is(:hover,:focus-visible){color:var(--red);background:linear-gradient(90deg,transparent,var(--tint),transparent)}
+button.object:is(:hover,:focus-visible) .rm-item-art{outline:1px solid var(--gold);outline-offset:2px}
+.count{gap:.55em;color:var(--soft);font:17px/1.45 var(--kai);flex-wrap:wrap}
+.count b,.delta,.yield{font:21px/1.36 var(--number);font-variant-numeric:lining-nums tabular-nums;color:var(--sign,inherit)}
+.count .to{color:var(--gold)}
+.count b:last-child{font-size:25px}
+.summary .count{margin-left:auto;gap:.76em}
+.summary .count b{font-size:25px}
+.summary .count b:last-child{font-size:31px}
+.delta{font-size:24px}
+.yield{margin-left:.5em;white-space:nowrap}
+/* 顺序保留在一条细金线上，小屏将动作和数量上下对齐。 */
+#changes.chain{padding-inline:clamp(10px,5cqi,50px);padding-block:17px 20px}
+#changes .route{margin-top:15px;gap:clamp(11px,1.9cqi,18px)}
+.route li{gap:.57em;position:relative;font:clamp(17px,2.4cqi,21px)/1.45 var(--kai)}
+.route li+li{flex:1}
+.route li+li:before{
+  content:"";flex:1;min-width:15px;height:9px;margin-right:4px;
+  background:linear-gradient(90deg,var(--thin),var(--earth));
+  clip-path:polygon(0 4px,calc(100% - 7px) 4px,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,calc(100% - 7px) 5px,0 5px)
+}
+.route .delta{font-size:clamp(20px,2.9cqi,26px)}
+/* 不同物品逐条核对。动作与库存分列，批内不跨行合并同名记录。 */
+.operation+.operation{border-top:1px solid var(--thin)}
+.operation{padding-block:7px}
+.operation:first-child{padding-top:0}
+.operation:last-child{padding-bottom:0}
+.movement{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--gap);align-items:center}
+.multiple:has(.party) .movement{grid-template-columns:100px minmax(0,1fr) auto}
+.action,.side{gap:var(--gap)}
+.party{font:17px var(--kai)}
+.mark{
+  flex:none;writing-mode:vertical-rl;letter-spacing:.14em;padding:6px 3px 4px;
+  font:17px/1 var(--kai);color:var(--sign);border:1px solid currentColor;border-radius:3px 1px 3px 1px;
+  box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px color-mix(in srgb,var(--sign) 24%,transparent)
+}
+.object{justify-self:start}
+.amount{gap:3.5cqi;justify-content:flex-end;flex-wrap:wrap}
+.amount .count{min-width:148px;border-left:1px solid var(--thin);padding-left:3.5cqi}
+.original{font-size:17px;white-space:pre-wrap}
+.turn{display:flex;margin:9px auto -5px;padding-inline:14px;min-height:44px;color:var(--red);font-size:16px}
+.turn:hover{background:var(--tint)}
+/* 配装换位与拆解都用两件实物对照，空槽仍使用五行图鉴。 */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 13% minmax(0,1fr);align-items:center;gap:var(--gap)}
+.pair.plain{grid-template-columns:minmax(0,1fr) auto}
+.pair .side:last-child,.empty{justify-self:center}
+.bridge,.slot{display:grid;font-size:16px;color:var(--gold);gap:4px;text-align:center}
+.shaft{height:12px;position:relative;display:block;background:linear-gradient(90deg,var(--thin),var(--gold)) left center/100% 1px no-repeat}
+.shaft:after{content:"";position:absolute;right:1px;top:2px;width:7px;height:7px;transform:rotate(45deg);border-right:1px solid;border-top:1px solid}
+.empty{gap:var(--gap);color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){
+  .summary,.operations,.route{animation:openPack .22s ease-out}
+  .route li+li:before,.shaft{animation:traceChange .34s ease-out;transform-origin:left}
+  @keyframes openPack{from{opacity:.28;transform:translateY(4px)}}
+  @keyframes traceChange{from{transform:scaleX(0)}}
+}
+@container(max-width:800px){
+  #changes{--edge:12px;--gap:13px}
+  .side{gap:9px}
+  .pair .object{gap:9px}
+  .pair .itemName{font-size:19px}
+  .pair{grid-template-columns:minmax(0,1fr) 11% minmax(0,1fr)}
+  button.object:after{margin:0}
+  .feature,.words>span:not(.itemName){font-size:14px}
+}
+@container(max-width:675px){
+  #changes{--gap:11px;--size:45px}
+  #changes.chain{padding-inline:14px}
+  .route li{font-size:17px;gap:.38em}
+  .summary .count{gap:.49em;font-size:16px}
+  .summary .count b{font-size:20px}
+  .summary .count b:last-child{font-size:24px}
+  .object{gap:10px}
+  .party{font-size:16px}
+  .mark{font-size:15px}
+  .amount .count{font-size:15px;min-width:114px;padding-left:2cqi;gap:.38em}
+  .count b,.count b:last-child{font-size:18px}
+  .delta{font-size:21px}
+  .multiple:has(.party) .movement{grid-template-columns:92px minmax(0,1fr) auto}
+  .pair{grid-template-columns:1fr;gap:4px}
+  .bridge{display:flex;align-items:center;justify-content:center;gap:1em;font-size:15px}
+  .bridge:before,.bridge:after{content:"";flex:1;height:1px;background:var(--thin)}
+  .shaft{width:23px;transform:rotate(90deg);animation:none}
+  .pair .side:last-child,.empty{justify-self:start}
+  .empty{padding:5px 0 5px 34px}
+}
+@container(max-width:540px){
+  #changes{--gap:9px;--edge:6px;--size:43px}
+  .amount{display:grid;justify-items:end;gap:1px}
+  .amount .count{min-width:0;border:0;padding:0;gap:4px}
+  .count b,.count b:last-child{font-size:16px}
+  .amount .count{font-size:14px}
+  .movement:has(.party) .action{gap:6px}
+  .multiple:has(.party) .movement{grid-template-columns:82px minmax(0,1fr) auto}
+  .summary .count{gap:.4em}
+  .summary .count b{font-size:18px}
+  .summary .count b:last-child{font-size:22px}
+  #changes .route{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0}
+  .route li{display:grid;justify-items:center;text-align:center;gap:2px;font-size:16px}
+  .route li+li:before{position:absolute;left:0;height:56%;width:1px;min-width:0;background:var(--thin);clip-path:none}
+  .route .delta{font-size:21px}
+  .itemName{font-size:19px}
+  .pair.plain{grid-template-columns:1fr}
+  .slot{text-align:left;padding-left:33px}
+}
+@container(max-width:428px){
+  #changes.chain{padding-inline:5px;padding-block:12px}
+  .summary{gap:5px}
+  .summary .count{gap:.32em;font-size:15px}
+  .feature,.words>span:not(.itemName){font-size:13px}
+  button.object:after{margin:0 2px;width:6px;height:6px}
+  .object{gap:8px}
+  .movement:has(.party) .action{display:grid;justify-items:start;gap:4px}
+  .action:has(.party) .mark{writing-mode:horizontal-tb;font-size:14px;padding:3px 5px;letter-spacing:.04em}
+  .party{font-size:15px}
+  .multiple:has(.party) .movement{grid-template-columns:51px minmax(0,1fr) auto}
+  .single .movement .itemName{font-size:21px}
+  .route li{font-size:15px}
+}
+@container(max-width:350px){
+  #changes{--edge:0px;--gap:7px;--size:38px;--large:43px}
+  .summary .count{font-size:14px}
+  .summary .count b{font-size:16px}
+  .summary .count b:last-child{font-size:19px}
+  .summary .itemName{font-size:22px}
+  .movement .amount .count{font-size:13px;gap:2px}
+  .amount .count b{font-size:15px}
+  .summary .category,.movement .category{display:none}
+  .movement:has(.count) .feature{font-size:13px}
+  .summary .object{gap:6px}
+  .summary .object:after{margin:0}
+  .itemName{font-size:17px}
+  .route li{font-size:14px}
+  .movement .object{gap:6px}
+  .movement .delta{font-size:19px}
+  .movement .object:after{margin:0}
+}

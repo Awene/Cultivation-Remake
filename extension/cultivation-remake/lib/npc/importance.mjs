@@ -54,6 +54,8 @@ export function managementOptions(save) {
       actions.push({title:'升为'+target,command:'（将'+label+'的人物重要性提升为'+target+'）',target})
     }
     if (rank(level)>0) actions.push({title:'降低一档',command:'（降级'+label+'人物重要性）',target:levels[rank(level)-1]})
+    // 旧降级指令仍只降一档。跨档必须由玩家在独立一行明确指定目标。
+    if (level==='核心人物') actions.push({title:'降为普通人物',command:'（将'+label+'的人物重要性降低为普通人物）',target:'普通人物'})
     const op=locked?'解锁':'锁定'
     actions.push({title:op+'等级',command:'（'+op+label+'人物重要性）',lock:!locked})
     actions.push({title:item.followed?'取消关注':'⭐ 关注',follow:!item.followed,

@@ -302,6 +302,7 @@ nodes:
         tool: generate_character
         args: { 姓名: 林幽笛, 种族: 人族, L: 4.0, 元阴: true, 元阳: null, 同阶实力: 强大, 战斗倾向: [幻术, 神识, 咒法], 生平: [名门传承] }
       - name: 顾流商
+        npcId: npc_local_f0239360ad179d4c
         role: 核心弟子
         mode: blueprint
         summary: "筑基后期女修，耳聪目明、懂市井人情，常代宗门往来锦绣城与万帆港交割乐器订单、采买音材。"
