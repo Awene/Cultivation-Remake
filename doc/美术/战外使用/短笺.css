@@ -1,0 +1,82 @@
+nav{gap:0 8px}
+.slip{
+  --accent:#287563;--blood:#ad382c;--mana:#286797;--sheet:#fcf8ed;--bronze:#a67836;
+  padding:18px 5% 15px;margin:22px 0;position:relative;isolation:isolate;
+  color:var(--ink);overflow-wrap:anywhere;white-space:pre-line;
+  background:linear-gradient(97deg,#b38c4021,transparent 40%,#c0924910),var(--sheet);
+  border-block:1px solid var(--line);box-shadow:inset 0 4px var(--sheet),inset 0 5px var(--line),inset 0 -4px var(--sheet),inset 0 -5px var(--line),0 6px 18px #553b2812
+}
+[data-theme=night] .slip{--sheet:#1a2c3d;--accent:#8adbc6;--bronze:#d9ad6f;--blood:#ffa092;--mana:#90cefb}
+.slip[data-tone=气血],.slip [data-key=气血]{--accent:var(--blood)}
+.slip[data-tone=灵气],.slip [data-key=灵气]{--accent:var(--mana)}
+.slip[data-tone=boost]{--accent:var(--gold)}
+.slip[data-tone=poison]{--accent:#764183}
+[data-theme=night] .slip[data-tone=poison]{--accent:#e5b1f3}
+.slip::before,.slip::after{content:"";position:absolute;top:50%;width:8px;height:8px;border:1px solid var(--bronze);transform:translateY(-50%) rotate(45deg);background:var(--sheet);box-shadow:inset 0 0 0 2px var(--sheet),inset 0 0 0 5px var(--bronze)}
+.slip::before{left:1.4%}
+.slip::after{right:1.4%}
+.leaf{display:grid;grid-template-columns:clamp(96px,15cqw,136px) 1fr auto;grid-template-areas:"art name effect" "art bars bars";align-items:center;gap:0 clamp(12px,2.6cqw,28px)}
+.talisman{grid-area:art;position:relative;aspect-ratio:1;display:grid;place-items:center;color:var(--bronze)}
+.talisman svg,.talisman::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.talisman::before{content:"";z-index:-1;inset:-28%;width:156%;height:156%;background:radial-gradient(ellipse, color-mix(in srgb,var(--accent) 19%,transparent),transparent 70%);animation:bloom 1.1s ease-out}
+.talisman svg{animation:turn 1s ease-out}
+.talisman img.rm-item-art{width:59%;height:auto;filter:drop-shadow(0 4px 3px #49290f36);animation:arrive .6s ease-out}
+.identity{grid-area:name;display:grid;gap:3px}
+.rank{font-size:15px;color:var(--gold);letter-spacing:.09em}
+.source{font:clamp(26px,4.2cqw,38px)/1.25 var(--flow);letter-spacing:.06em}
+.who{font-size:17px;color:var(--soft)}
+.effects{grid-area:effect;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:4px 22px;max-width:41cqw;color:var(--accent);text-align:right}
+.gainLine{font-size:19px;color:var(--accent);white-space:nowrap}
+.gainLine b{font:clamp(28px,4.1cqw,40px)/1.2 Georgia,serif}
+.outcome{font:clamp(20px,3cqw,26px)/1.55 var(--kai);text-wrap:pretty}
+.gauges{grid-area:bars;display:grid;gap:5px;margin-top:8px}
+.resource{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums}
+.track{flex:1;min-width:32px;height:7px;background:color-mix(in srgb,var(--soft) 15%,transparent);outline:1px solid var(--line);outline-offset:2px;transform:skew(-18deg)}
+.amount,.added{height:100%;display:block;position:relative}
+.amount{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,var(--sheet)),var(--accent))}
+.added{position:absolute;right:0;top:0;transform-origin:left;background:color-mix(in srgb,var(--accent) 77%,#ffd481);border-left:1px solid var(--sheet);animation:restore .95s ease-out both}
+.amount:has(.added){background:transparent}
+.amount:has(.added)::before{content:"";position:absolute;inset:0;background:var(--accent);clip-path:inset(0 var(--new) 0 0)}
+.payment,.warning,.remark{font-size:16px;margin-top:9px}
+.payment{display:flex;justify-content:flex-end;gap:4px 24px;flex-wrap:wrap;align-items:center;color:var(--gold)}
+.payment::before{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line) 25%)}
+.warning{color:var(--seal);border-left:3px solid currentColor;padding:4px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--seal) 8%,transparent),transparent)}
+.remark{color:var(--soft)}
+.slip .judgment{background:none;border:0;border-top:1px solid var(--line);box-shadow:none;margin:10px 0 0;white-space:normal}
+.slip .verdict{padding:14px 6px 6px;background:none}
+.slip .verdict:focus-visible{outline-offset:3px}
+.slip[data-tone=clean] .talisman::before{animation-name:clearInk;animation-fill-mode:both}
+.slip[data-tone=boost] .talisman::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(110deg,transparent 38%,#ffe697b0 49%,transparent 60%) center/300% 100%;animation:glint 1s ease-out both;pointer-events:none}
+@keyframes clearInk{from{transform:scale(.55);opacity:1}to{transform:scale(1.25);opacity:.12}}
+@keyframes glint{from{transform:translateX(-45%);opacity:0}50%{opacity:.9}to{transform:translateX(45%);opacity:0}}
+.quiet .slip .talisman::after{display:none}
+@media(prefers-reduced-motion:reduce){.slip .talisman::after{display:none}}
+.slip .calculation{margin:12px 0 0;padding-bottom:4px}
+.slip .action strong{font-size:25px}
+.slip .judgment[data-grade] .imprint{height:49px;width:74px;font-size:18px}
+@keyframes turn{from{transform:rotate(-32deg);opacity:0}}
+@keyframes arrive{from{transform:translateY(-6px);opacity:0}}
+@keyframes bloom{from{transform:scale(.5);opacity:0}50%{transform:scale(1.3)}}
+@keyframes restore{from{transform:scaleX(0)}}
+.quiet .slip *,.quiet .talisman::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){.slip *,.talisman::before{animation:none!important}}
+@media(max-width:760px){nav{gap:0 3px}}
+@container(max-width:620px){
+  .leaf{grid-template-areas:"art name effect" "bars bars bars";grid-template-columns:84px 1fr auto}
+  .effects{max-width:32cqw;gap:2px 10px}
+  .rank{font-size:14px;letter-spacing:0}
+  .who,.payment,.warning{font-size:15px}
+  .gauges{margin-top:14px}
+  .slip{margin:16px 0}
+}
+@container(max-width:460px){
+  .leaf{grid-template-columns:78px 1fr;grid-template-areas:"art name" "effect effect" "bars bars"}
+  .effects{max-width:none;justify-content:flex-start;text-align:left;margin-top:10px;gap:4px 16px}
+  .gainLine{font-size:17px}
+  .gainLine b{font-size:24px}
+  .outcome{font-size:18px}
+  .resource{font-size:15px;gap:9px;flex-wrap:wrap}
+  .slip::before,.slip::after{display:none}
+  .slip .hint{grid-column:1/-1}
+  .slip .payment{gap:4px 12px}
+}

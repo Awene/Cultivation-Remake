@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta id="htmlColor" name="theme-color" content="#edf0f6">
+  <title>物品展示 · 本格修仙</title>
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <link rel="stylesheet" href="../山河人物志/画境.css">
+  <link rel="stylesheet" href="../山河人物志/衣装.css">
+  <link rel="stylesheet" href="../山河人物志/行囊.css">
+  <link rel="stylesheet" href="../../../extension/cultivation-remake/ui/opening/glass.css">
+  <link rel="stylesheet" href="../../../extension/cultivation-remake/ui/opening/treasures.css">
+  <link rel="stylesheet" href="../共用/物品图鉴.css">
+  <link rel="stylesheet" href="陈列.css">
+  <script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+  <script defer src="样例.js"></script>
+  <script defer src="清单.js"></script>
+  <script defer src="../共用/物品图鉴.js"></script>
+  <script defer src="陈列.js"></script>
+</head>
+<body>
+  <a class="skip" href="#counter">跳到物品展示</a>
+  <header class="mast">
+    <h1>物品展示<span class="seal">试阅</span></h1>
+    <nav id="modes" aria-label="试阅用途"></nav>
+    <nav id="cases" aria-label="条目数与样例"></nav>
+    <button id="theme"></button>
+  </header>
+  <p id="batches" hidden></p>
+  <main id="counter" tabindex="-1" aria-labelledby="scene">
+    <div id="glass"></div>
+    <header class="store">
+      <div class="location"><h2 id="scene"></h2><span id="hint"></span></div>
+      <div class="packFunds" id="funds"></div>
+    </header>
+    <nav id="kinds" aria-label="物品分类"></nav>
+    <div id="tools" hidden>
+      <label class="query"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="search" name="q" aria-label="搜索物名、器型、词条" placeholder="物名、器型、词条…" autocomplete="off">
+      </label>
+      <select id="rankFilter" aria-label="筛选品阶"><option value="">全品阶</option></select>
+      <select id="element" aria-label="筛选五行"><option value="">全五行</option></select>
+      <select id="sort" aria-label="物品排序"><option value="">原顺序</option><option value="rank">品阶从高到低</option></select>
+      <label id="afford"><input type="checkbox" id="within" name="within">买得起</label>
+      <button id="reset">重置</button>
+    </div>
+    <section id="shelf" aria-label="展示物品"></section>
+    <p id="empty" hidden>没有符合条件的物品。<button id="again" aria-label="重置筛选">重置</button></p>
+    <nav id="pages" aria-label="翻页" hidden>
+      <span id="range" role="status"></span>
+      <button id="prev" aria-label="上一页">上一页</button>
+      <select id="page" aria-label="跳转到第几页"></select>
+      <button id="next" aria-label="下一页">下一页</button>
+    </nav>
+    <div id="take" hidden><button id="takePage"></button><small>按可取数量选入，清单中可调整。</small></div>
+    <section id="order" aria-label="所选清单">
+      <div id="orderTitle"><h3>所选清单</h3><span id="count"></span><button id="clear">清空</button></div>
+      <div id="lines"></div>
+      <button id="restore" aria-label="撤销移除" hidden>撤销</button>
+      <div class="packActions">
+        <div id="summary" role="status"></div>
+        <button class="packApply" id="write" disabled>确认</button>
+      </div>
+    </section>
+  </main>
+  <section class="draft">
+    <div><label for="draft">玩家输入栏</label><small>只填意向，发送后再结算。</small><button id="undo" aria-label="撤回意向" hidden>撤回</button></div>
+    <textarea id="draft" name="draft" rows="3" autocomplete="off" placeholder="我想先问问掌柜……"></textarea>
+    <p role="status" id="notice"></p>
+  </section>
+  <dialog id="compare" aria-labelledby="compareTitle">
+    <div class="bar"><h2 id="compareTitle">装备对照</h2><button class="close" autofocus>返回</button></div>
+    <div id="pair" tabindex="0"></div>
+  </dialog>
+</body>
+</html>

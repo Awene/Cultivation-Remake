@@ -14,18 +14,10 @@ const register=(()=>{
     const p=structuredClone(raw)
     p.statusText=statusNotes[p.status]||''
     p.elements=p.root?.match(/[金木水火土]/g)?.join('')||''
-    // 灵体的唯一槽位为命中。纪临川演示道体同时包含数值和叙述效果。
-    if(['su','han'].includes(p.id)){
+    if(p.id==='su'){
       p.grade=valley.start.体质.品阶
       p.effects={...valley.start.体质.效果}
       p.bodyDesc='天生亲剑，持剑静立时，能觉出剑锋上最细微的颤动。'
-    }else if(p.id==='ji'){
-      p.grade='道体';p.effects={命中:'+1'}
-      p.traitText='凝神入定时，近旁一盏清水会平静如镜，连落雪也激不起涟漪。'
-    }else if(p.id==='xu'){
-      p.grade='灵体';p.traitText='指尖拂过新芽，能分辨草木向阳的一面。'
-    }
-    if(p.id==='su'){
       // 独立试排档。仙体的三条数值取自 prototype/character/physique.mjs 元婴词表。
       if(demo){
         p.title=[p.title,'雪谷巡山使','问剑崖守剑人','松津城客卿'].join('\n')
@@ -41,6 +33,7 @@ const register=(()=>{
       p.purse=src.灵石;p.bag=structuredClone(valley.bag);p.gear=structuredClone(valley.equipment)
       if(before)p.gear[0][4]=src.装备[0].完整度
       p.战斗配装={装备栏:outfit.initial(p)}
+      if(src.出战配置)p.出战配置=structuredClone(src.出战配置)
       p.skills=structuredClone(src.技艺)
       p.practice=structuredClone(src.修炼进度)
       // 战斗准备的三格按 ID 互斥。逐门排除仅是试阅里的托管偏好，不能删掉持有的功法。
@@ -55,12 +48,13 @@ const register=(()=>{
         p.spares=gearCatalog.spare
         // 在原有物品之后追加试读本和素材，旧档的物品下标保持不变。
         p.bag.push(...structuredClone(valley.extraGoods))
+        if(view.books)valley.bookExamples(p)
         // 试排三种长度，状态栏只缩写角标，不改变原值。
         const stacks={寒霜:376821,护体:3864,凝神:26590}
         for(const effect of p.conditions)if(Object.hasOwn(stacks,effect.name))effect.layers=stacks[effect.name]
       }
       p.time={year:src.时间.年,month:'十二月',day:'初六',hour:before?'申时末':'酉时',weather:'小雪',
-        domain:'辰州',sect:'天玄剑宗',where:src.地点.具体地点}
+        domain:src.地点.地域.replace(/^\d+\s*·\s*/,''),sect:src.地点.节点名,node:src.地点.节点,where:src.地点.具体地点}
     }
     return p
   }
@@ -76,14 +70,17 @@ const register=(()=>{
     const field=(path,label,kind='text',max=32,min=0,step=1)=>entries.push({group,path,label,kind,max,min,step})
     const number=(path,label,max=999999999,min=0,step=1)=>field(path,label,'number',max,min,step)
     const prose=(path,label,max=300)=>field(path,label,'textarea',max)
-    field('name','姓名','text',16)
+    field('name',p.id==='su'?'姓名':'称呼','text',p.id==='su'?16:32)
     if(p.race)field('race','种族','text',12)
     if(p.rank)field('rank','境界','text',16)
-    prose('title','身份（可留空，每行一项，首行显示在正面）',600)
+    if(p.id==='su'||p.title)prose('title','身份（可留空，每行一项，首行显示在正面）',600)
     if(p.age){number('age.0','年龄');number('age.1','寿命',999999999,1)}
     if(p.apparent!=null)number('apparent','外观年龄')
     if(p.favor!=null)number('favor','好感度',100,-100)
-    prose('story','身世与经历',1000)
+    if(p.id==='su'||p.story)prose('story',p.id==='su'?'身世与经历':'已见片段',1000)
+    if(p.appearance)prose('appearance','外貌',600)
+    if(p.clothes)prose('clothes','着装',600)
+    for(const key of Object.keys(p.publicFacts||{}))prose('publicFacts.'+key,key,600)
     if(p.meters||p.status){
       group='状态'
       if(p.meters){
@@ -93,13 +90,15 @@ const register=(()=>{
       if(p.status){field('status','叙述状态名','text',16);prose('statusText','状态说明')}
     }
     group='根基'
-    if(p.root)field('elements','灵根','elements')
+    if(p.elements&&!p.variant)field('elements','灵根','elements')
     if(p.body)field('body','体质名称','text',18)
     if(p.bodyDesc!=null)prose('bodyDesc','体质描述',180)
     if(p.traitText!=null)prose('traitText','叙述词条',180)
     group='五维'
     if(p.stats)attributes.forEach((name,i)=>number('stats.'+i,name,9999))
     if(p.birth)attributes.forEach((name,i)=>number('birth.'+i,'先天'+name,9999))
+    // NPC 的持有、技艺和运转只供查阅，不接入主角的校录字段和旧试阅覆写。
+    if(p.id!=='su')return entries
     group='修行'
     if(p.practice){
       for(const k of ['丹毒','天谴'])number('practice.'+k,k+'（%）',100,0,.01)
@@ -147,11 +146,12 @@ const register=(()=>{
     const i=p.birth?.findIndex((n,i)=>n>p.stats[i])
     if(i>=0)return ['stats.'+i,attributes[i]+'不能低于先天值。']
   }
-  function restore(seed,key){
+  function restore(seed,key,demo){
     let data
     try{data=JSON.parse(localStorage.getItem(prefix+key))}catch{}
     if(!data)return seed
     const p=structuredClone(seed)
+    if(p.id!=='su'&&typeof data.star==='boolean')p.star=data.star
     for(const f of fields(seed)){
       const v=data[f.path]
       if(validate(f,v))write(p,f.path,v)
@@ -164,6 +164,13 @@ const register=(()=>{
       if(Array.isArray(data.停用功法))p.停用功法=p.moves.filter(m=>!study.slots.includes(m[0])&&data.停用功法.includes(m[4].id)).map(m=>m[4].id)
     }
     if(p.战斗配装)outfit.restore(p,data.战斗配装?.装备栏)
+    // 试阅按图录内的原名定位，改显示名不影响出战位。旧档缺此键时沿用初始配置。
+    if(p.id==='su'&&Object.hasOwn(data,'出战配置')){
+      const cfg=data.出战配置
+      if(cfg===null)delete p.出战配置
+      else if(escortCatalog.some(x=>x.类别===cfg.类别&&x.名称===cfg.名称&&escort.available(x,p,demo)))
+        p.出战配置={类别:cfg.类别,名称:cfg.名称}
+    }
     if(p.assigned&&Array.isArray(data.assigned)&&data.assigned.length===5&&
       data.assigned.every(x=>Number.isInteger(x)&&x>=0&&x<=2)&&sum(data.assigned)<=reward)p.assigned=data.assigned
     return check(p)?seed:p
@@ -172,11 +179,11 @@ const register=(()=>{
   function get(scene,local){
     const before=scene==='old'&&local
     const demo=view.demo&&scene==='walk'
-    const id=demo?'仙体试排':before?'早楼':scene==='fight'?'交锋':'巡山'
+    const id=demo?(view.crowd?'名册试排':view.books?'典籍试排':'仙体试排'):before?'早楼':scene==='fight'?'交锋':'巡山'
     if(!cache.has(id)){
-      const people=valley.sample(scene,local,demo).map(raw=>{
+      const people=valley.sample(scene,local,demo,view.crowd).map(raw=>{
         const seed=snapshot(raw,before,demo),key=id+'/'+raw.id
-        return {seed,key,data:restore(seed,key)}
+        return {seed,key,data:restore(seed,key,demo)}
       })
       cache.set(id,people)
     }
@@ -192,6 +199,8 @@ const register=(()=>{
       if(value!==read(entry.seed,f.path))changes[f.path]=value
     }
     if(data.战斗配装)changes.战斗配装=data.战斗配装
+    if(id!=='su'&&data.star!==entry.seed.star)changes.star=data.star
+    if(id==='su')changes.出战配置=data.出战配置??null
     if(data.assigned)changes.assigned=data.assigned
     if(data.运转功法){
       changes.运转功法=data.运转功法
@@ -204,14 +213,19 @@ const register=(()=>{
     }catch{return '仅本页生效，浏览器未开放本地存储。'}
   }
   function profiles(scene,local){
-    return get(scene,local).map(({data})=>{
+    return get(scene,local).map(entry=>{
+      const {data}=entry
+      // 试阅额外人物保存时替换整条记录，搜索和翻页复用已转义的展示字段。
+      if(data.id.startsWith('guest')&&entry.snapshot===data)return entry.profile
       const p=structuredClone(data)
+      if(p.id==='han'&&view.archive==='added'&&scene==='walk')p.publicFacts=npcSample.snow('补录').publicFacts
       p.rawName=p.name
       for(const f of fields(p))if(f.kind!=='number')write(p,f.path,esc(read(p,f.path)))
       if(p.战斗配装)outfit.project(p)
       p.titles=[...new Set(p.title.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))]
       if(p.assigned)p.unspent=reward-sum(p.assigned)
       if(p.elements)p.root=p.elements+' · '+rootLabel(p.elements)
+      if(data.id.startsWith('guest')){entry.snapshot=data;entry.profile=p}
       return p
     })
   }

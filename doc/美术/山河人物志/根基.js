@@ -26,9 +26,10 @@ function practiceTip(p){
     (p.丹毒===100?'<small>丹毒已满，暂停服丹</small>':'')+
     (p.天谴===100?'<small>天谴已满，须先降谴才能突破</small>':'')
 }
-function ring(label,v,max,practice){
+function ring(label,v,max,practice,inline=false){
   const life=label==='寿元',xp=label==='修为'
-  const pct=Math.max(0,Math.min(100,v/max*100)),loss=100-pct
+  // 先乘再除，避免 58 / 100 * 100 向下取整变成 57。
+  const pct=Math.max(0,Math.min(100,v*100/max)),loss=100-pct
   const percent=life?'余 '+num(Math.round(loss))+'%':xp?num(Math.floor(pct))+'%':v===max?'已满':loss<.1?'损 &lt;0.1%':'损 '+num(Math.round(loss*10)/10)+'%'
   const value=xp?num(v)+'%':num(v)+' / '+num(max)+(life?' 岁':'')
   const more=life?'尚余 '+num(max-v)+' 年':xp?'距修满 '+num(100-v)+'%':'已损 '+num(max-v)
@@ -36,7 +37,7 @@ function ring(label,v,max,practice){
   const spoken=practice?'，丹毒 '+num(practice.丹毒)+'%，天谴 '+num(practice.天谴)+'%':''
   return button('measure:'+label,`<span class="ringFace"><span class="dial"><svg aria-hidden="true" viewBox="0 0 50 50">
     <circle r="21" cx="25" cy="25"/><circle r="21" cx="25" cy="25" pathLength="100" transform="rotate(-90 25 25)" stroke-dasharray="${life?loss:pct} 100"/>
-    </svg>${practice?practiceMark(practice):icon(label)}</span><span class="ringName">${label}<small>${percent}</small></span></span>
+    </svg>${practice?practiceMark(practice):icon(label==='结构'?'机':label)}</span><span class="ringName">${label}<small>${percent}</small>${inline?'<span class="ringValue">'+(xp&&v===max?'已修满':xp?more:value)+'</span>':''}</span></span>
     <span class="ringTip" role="tooltip"><b>${value}</b><small>${more}</small>${extra}</span>`,
     'data-ink="'+label+'"'+expanded(false)+' aria-label="'+label+' '+value+'，'+more+spoken+'"','ring')
 }
@@ -46,31 +47,38 @@ function elementBadge(k){
 function rootMarks(s){
   return '<span class="rootMarks">'+[...s].map(elementBadge).join('')+'</span>'
 }
+const radarLimit=stats=>Math.max(20,Math.ceil((Math.max(...stats)+2)/5)*5)
+function radarPoint(i,r,cx,cy){
+  return [cx+r*Math.sin(i*2*Math.PI/5),cy-r*Math.cos(i*2*Math.PI/5)]
+}
+// 人物、灵兽五维与部位精华共用相同方向的五轴网格。
+function radarPlot(stats,top,cx,cy,radius,future,after=false){
+  const pos=(i,r)=>radarPoint(i,r,cx,cy).join(' ')
+  const polygon=scale=>stats.map((_,i)=>pos(i,scale(i))).join(' ')
+  const shape=a=>polygon(i=>a[i]/top*radius)
+  const mesh=[.25,.5,.75,1].map(t=>'<polygon points="'+polygon(()=>radius*t)+'"/>').join('')
+  const rays=stats.map((_,i)=>'<path d="M'+cx+' '+cy+'L'+pos(i,radius)+'"/>').join('')
+  const dots=(future||stats).map((n,i)=>{
+    const [x,y]=radarPoint(i,n/top*radius,cx,cy)
+    return '<circle r="2.8" cx="'+x+'" cy="'+y+'"/>'
+  }).join('')
+  return '<g class="mesh">'+mesh+rays+'</g><polygon class="actual" points="'+shape(stats)+'"/>'+
+    (future?'<polygon class="projected" points="'+shape(future)+'"/>':'')+
+    '<g class="'+(after?'after':'dots')+'">'+dots+'</g>'
+}
 function radar(stats,future,large=false){
-  const top=Math.max(20,Math.ceil((Math.max(...stats)+2)/5)*5)
-  const pos=(i,r)=>[100+r*Math.sin(i*2*Math.PI/5),78-r*Math.cos(i*2*Math.PI/5)]
-  const polygon=scale=>attributes.map((_,i)=>pos(i,scale(i)).join(',')).join(' ')
-  const shape=a=>polygon(i=>a[i]/top*50)
   const label=stats.map((n,i)=>attributes[i]+' '+n).join('，')
-  const mesh=[.25,.5,.75,1].map(t=>'<polygon points="'+polygon(()=>50*t)+'"/>').join('')
-  const rays=attributes.map((k,i)=>'<path d="M100 78L'+pos(i,50).join(' ')+'"/>').join('')
   const titles=attributes.map((k,i)=>{
     if(!large){
       const [x,y]=[[100,17],[175,55],[145,140],[55,140],[25,55]][i]
       return '<text text-anchor="middle" x="'+x+'" y="'+y+'">'+k+
         '<tspan class="axisNum" '+(i===0?'dx="4"':'x="'+x+'" dy="18"')+'>'+stats[i]+'</tspan></text>'
     }
-    const [x,y]=pos(i,i===0?64:i===1||i===4?74:66)
+    const [x,y]=radarPoint(i,i===0?64:i===1||i===4?74:66,100,78)
     return `<text text-anchor="middle" x="${x}" y="${y+(i===0?4:6)}">${k}</text>`
   }).join('')
-  const dots=(future||stats).map((n,i)=>{
-    const [x,y]=pos(i,n/top*50)
-    return '<circle r="2.8" cx="'+x+'" cy="'+y+'"/>'
-  }).join('')
   return `<svg class="radar" viewBox="0 0 200 ${large?151:165}" role="img" aria-label="五维雷达图，${label}">
-    <g class="mesh">${mesh+ rays}</g><polygon class="actual" points="${shape(stats)}"/>
-    ${future?'<polygon class="projected" points="'+shape(future)+'"/>':''}
-    <g class="${large&&future?'after':'dots'}">${dots}</g>${titles}</svg>`
+    ${radarPlot(stats,radarLimit(stats),100,78,50,future,large&&future)}${titles}</svg>`
 }
 function vitalPanel(p){
   const life=p.age?ring('寿元',...p.age):''
@@ -85,13 +93,14 @@ function previewRoot(p){
 }
 function foundations(p){
   p=previewRoot(p)
-  const root=p.elements?'<div class="originLink"><span>灵根</span>'+rootMarks(p.elements)+'<b>'+rootLabel(p.elements)+'</b></div>':''
+  const label=p.elements?rootLabel(p.elements):p.rootGrade
+  const root=label?'<div class="originLink"><span>灵根</span>'+(p.elements?rootMarks(p.elements):'')+
+    '<b>'+esc((p.variant||'')+label)+'</b></div>':''
   const entries=Object.entries(p.effects||{})
   const wide=entries.some(([k,v])=>k.length>2||String(v).length>6)
   const effects=entries.length?'<span class="traits'+(wide?' wide':'')+'">'+entries.map(([k,v])=>
     '<span class="effect">'+traitIcon(k)+'<span>'+k+'</span><b>'+v+'</b></span>').join('')+'</span>':''
-  const body=p.body?button('inspect:体质','<span class="originLink"><span>体质</span><b>'+p.body+'</b><small>'+p.grade+'</small></span>'+
-    effects,'aria-haspopup="dialog" title="查看体质详情"','constitution'):''
+  const body=p.body?constitution(p,effects):''
   const action=p.id==='su'&&!canSpend(p)&&p.unspent?'<span class="spend">'+icon('plus')+'加点 '+p.unspent+'</span>':''
   const graph=p.stats?button('inspect:五维',radar(p.stats)+action,'aria-haspopup="dialog" title="查看五维'+(action?'与加点':'')+'"','graph'):''
   return '<div class="origins"><div class="lines">'+root+body+'</div>'+graph+'</div>'
@@ -100,7 +109,7 @@ function lockedTraits(p){
   return (p.effects?Object.entries(p.effects):[]).map(([name,v])=>
     '<div class="fixedEffect">'+icon('lock')+'<span>'+name+' <b>'+v+'</b></span><small>程序词条 · 只读</small></div>').join('')
 }
-// 体质简介和详情沿用同一套属性纹样，编辑页继续显示锁定的程序词条。
+// 编辑页继续显示锁定的程序词条。
 function traitIcon(name){
   const symbol={'命中':'aim','闪避':'evade','伤害':'edge','受伤倍率':'body','修炼速度':'orbit'}[name]
   return icon(symbol||'修为')
@@ -108,15 +117,17 @@ function traitIcon(name){
 marks.aim='M16 2v8m0 12v8M2 16h8m12 0h8M16 5a11 11 0 1 0 .1 0ZM16 13l3 3-3 3-3-3Z'
 marks.evade='M4 28Q10 10 28 4l-2 10-7 3 4 2q-4 6-14 5M4 28l16-15M4 13l3-3m-4 8 3-3'
 marks.edge='m11 18 12-14 6-1-1 6-14 12M7 14l11 11M4 28l8-8m-8 4 4 4M15 17 25 7'
-function bodyView(p){
-  const motif=p.body.includes('剑')?'sword':p.body.includes('藤')?'leaf':'阴阳'
-  const stats=Object.entries(p.effects||{}).map(([name,v])=>
-    '<li>'+traitIcon(name)+'<span>'+name+'</span><i></i><b>'+v+'</b></li>').join('')
-  const crest='<div class="bodyCrest">'+stamp(motif)+'<div><div class="bodyGrade">'+p.grade+'</div><h3>'+p.body+'</h3></div></div>'
-  const effects=stats?'<h4>常驻效果</h4><ul>'+stats+'</ul>':''
-  const story=p.traitText?'<h4>叙述词条</h4><p>'+p.traitText+'</p>':''
-  return '<div class="inset bodyView" data-grade="'+p.grade+'">'+crest+
-    (p.bodyDesc?'<p>'+p.bodyDesc+'</p>':'')+effects+story+'</div>'
+function constitution(p,effects){
+  const turned=view.bodyBack
+  const grade=p.grade?'<small>'+p.grade+'</small>':''
+  const front=button('bodyBack','<span class="originLink"><span>体质</span><b>'+p.body+'</b>'+grade+'</span>'+effects,
+    'title="翻看体质描述" aria-description="翻看体质描述"','constitution')
+  const prose=[p.bodyDesc,p.traitText].filter(Boolean).map(s=>'<p>'+s+'</p>').join('')||'<p>暂无体质描述。</p>'
+  const back='<header><h3>'+button('bodyFront',p.body,'aria-label="翻回'+p.body+'的正面"')+'</h3></header>'+
+    '<div class="backText" tabindex="0" role="region" aria-label="'+p.body+'的体质描述">'+prose+'</div>'
+  return '<div class="bodyCard"><div class="turning'+(turned?' turned':'')+'">'+
+    '<div class="faceFront" '+(turned?'inert':'')+'>'+front+'</div>'+
+    '<section class="faceBack" '+(turned?'':'inert')+'>'+back+'</section></div></div>'
 }
 // 加点只预览本次增量。已分配点数、五维和资源以酒馆结算后的快照为准。
 function projected(p,delta){
@@ -140,10 +151,11 @@ function pointsView(p,delta){
       '<strong>+'+n+'</strong>'+smallButton('add:'+i,'plus','增加'+s,left&&p.assigned[i]+n<2?'':'disabled')
     return `<div><span>${s}</span><b>${p.stats[i]}</b>${controls}${reason?'':'<b class="result">'+next.stats[i]+'</b>'}</div>`
   }).join('')
+  const note=p.id!=='su'?'':'<p role="status">'+(reason||'元婴突破共 '+reward+' 点，每项累计最多加 2 点。可分次分配。')+'</p>'
   return '<div class="inset points">'+
     '<div class="allocate"><div>'+radar(p.stats,used?next.stats:null,true)+'<div class="legend">当前五维'+(used?'<span>分配后</span>':'')+'</div></div>'+
     '<div class="addList">'+(reason?'':heading('剩余 '+left+' 点','<span>本次 +'+used+'</span>'))+bars+'</div></div>'+
-    '<p role="status">'+(reason||'元婴突破共 '+reward+' 点，每项累计最多加 2 点。可分次分配。')+'</p>'+
+    note+
     (reason?'':'<p class="predict">气血上限 '+num(next.hp)+'　灵气上限 '+num(next.mana)+'</p>')+'</div>'+
     (reason?'':'<footer><small>仅填入指令，发送后结算。</small>'+button('clear','撤回本次',used?'':'disabled')+button('commit','确认加点',used?'':'disabled','apply')+'</footer>')
 }
@@ -155,14 +167,17 @@ const inspector=(()=>{
   function paint(preferred,focus){
     const p=current(),edit=mode==='编辑'
     const gear=mode==='随行'?escort.panel(p,preferred):mode==='装备'?outfit.panel(p,preferred):null
-    const title=gear?gear.title:edit?'修改资料':mode==='五维'&&p.id==='su'?'五维加点':mode==='战斗配置'?mode:mode==='配方'?view.craft+' · 已学配方':mode+'详情'
+    if((mode==='随行'||mode==='装备')&&!gear)return
+    const title=gear?gear.title:edit?'修改资料':mode==='五维'&&p.id==='su'?'五维加点':['战斗配置','人物重要性'].includes(mode)?mode:mode==='配方'?view.craft+' · 已学配方':mode+'详情'
     const body=gear?gear.body:edit?editForm(p,preferred):mode==='五维'?pointsView(p,delta):
       mode==='配方'?study.recipe(p,typeof preferred==='number'?preferred:0):
-      mode==='功法'?study.detail(p):mode==='战斗配置'?study.plan(p):bodyView(p)
+      mode==='功法'?study.detail(p):mode==='战斗配置'?study.plan(p):knownInfo(p,mode)
+    if(!body)return
     dialog.dataset.mode=gear?.mode||mode
     dialog.innerHTML='<header><h2 id="panelTitle">'+title+'</h2><span>'+p.name+'</span>'+
       smallButton('dismiss','close','关闭')+'</header>'+body
-    if(mode==='随行')escort.refresh(dialog,p)
+    if(gear?.mode==='随行名册')escort.search(dialog,p)
+    else if(mode==='随行')escort.refresh(dialog,p)
     if(mode==='配方')study.batch(dialog,0)
     if(!dialog.open)dialog.showModal()
     if(focus){
@@ -197,6 +212,7 @@ const inspector=(()=>{
     if(e.target.id==='localArt')illustrations.choose(e.target.files[0])
   })
   dialog.addEventListener('input',e=>{
+    if(e.target.id==='allySearch')return escort.search(dialog,current())
     if(mode==='随行'&&e.target.matches('input'))escort.refresh(dialog,current())
     if(mode!=='编辑'||e.target.id==='localArt'||e.target.id==='cropZoom')return
     dirty=true
@@ -204,7 +220,12 @@ const inspector=(()=>{
   })
   dialog.addEventListener('submit',async e=>{
     e.preventDefault()
-    if(historical()||mode!=='编辑'||illustrations.pending()||illustrations.reading())return
+    if(historical()||illustrations.pending()||illustrations.reading())return
+    if(mode==='随行'&&e.target.id==='allyArtForm'){
+      if(illustrations.changed())close(await illustrations.save())
+      return
+    }
+    if(mode!=='编辑')return
     const previous=register.current(person).data.elements
     const msg=saveChanges(e.target,person,reset)
     if(!msg)return
@@ -219,7 +240,25 @@ const inspector=(()=>{
     const [action,arg]=key.split(':')
     const p=current()
     if(action==='dismiss')return dismiss()
+    if(mode==='人物重要性'&&action==='grade'&&!historical()){
+      const choices=npcSample.orders(p,valley.cast(view.scene,view.local))
+      const command=choices[Number(arg)]?.[1]
+      if(command){close();fillActionDraft(command)}
+      return
+    }
+    if(action==='defaultArt'||action==='cancelArt'||action==='sampleArt')return illustrations.reset(action==='defaultArt',action==='sampleArt')
     if(mode==='随行'){
+      if(action==='allyPick'){
+        escort.select(Number(arg))
+        trigger='ally:'+view.ally
+        return close()
+      }
+      if(action==='allyFilter')return escort.search(dialog,p,arg)
+      if(action==='allyReset'){
+        const input=dialog.querySelector('#allySearch')
+        input.value='';input.focus()
+        return escort.search(dialog,p,'全部')
+      }
       if(action==='ration')escort.refresh(dialog,p,arg)
       if(action==='allyConfirm'){
         const command=escort.refresh(dialog,p)
@@ -229,21 +268,12 @@ const inspector=(()=>{
     }
     if(mode==='装备'){
       if(action==='gear')paint(arg,key)
-      if(action==='gearSlot'){
-        view.slot=Number(arg)
-        trigger='equip:'+view.slot
-        close()
-      }
       if(action==='gearChange'){
         const result=outfit.change(p,arg)
         if(result){
           trigger=view.tab==='行囊'?pack.afterEquip(p.gear[view.slot][5]?.id):'equip:'+view.slot
           close(result)
         }
-      }
-      if(action==='gearOrder'){
-        const command=outfit.intent(p,arg)
-        if(command){close();fillActionDraft(command)}
       }
       return
     }
@@ -265,7 +295,6 @@ const inspector=(()=>{
       if(message)close(message)
       return
     }
-    if(action==='defaultArt'||action==='cancelArt')return illustrations.reset(action==='defaultArt')
     if(action==='section'){switchSection(arg);return}
     if(action==='reset'&&!historical()&&mode==='编辑'){
       if(!confirm('还原此人的资料、功法配置和已分配点数，并撤销本次换图？已保存的立绘会保留。点击保存后生效。'))return

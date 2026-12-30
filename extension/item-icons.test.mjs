@@ -12,6 +12,24 @@ import {buildOpening} from './cultivation-remake/src/opening-state.mjs'
 const {src,describe,icon}=globalThis.RemakeIcons
 const graphic=(def,opts)=>decodeURIComponent(src(def,opts).split(',')[1])
 const elements=['金','木','水','火','土','混沌']
+test('随行头像方框复用品阶和五行，框心透明，不影响普通图标、补图和空槽',()=>{
+  const frames=new Set()
+  for(const rank of ['凡','黄','玄','地','天'])for(const element of elements){
+    const unit={种族:'霜隼',名称:'拂雾',品质:rank,五行:element}
+    const opts={kind:'灵兽',portraitFrame:true}
+    const before=icon(unit,{kind:'灵兽'})
+    const frame=icon(unit,opts)
+    assert.match(frame,/data-portrait-frame=/)
+    assert.doesNotMatch(frame,/data-icon-ref|拂雾|霜隼|blob:/)
+    const svg=decodeURIComponent(frame.match(/src="[^,]+,([^"]+)"/)[1])
+    assert.doesNotMatch(svg,/<image|<script|NaN|undefined|<rect [^>]*fill="(?!none)/)
+    frames.add(svg)
+    assert.equal(icon(unit,{kind:'灵兽'}),before)
+    assert.equal(icon(unit,{...opts,empty:true}),icon(unit,{kind:'灵兽',empty:true}))
+    assert.equal(icon(unit,{...opts,kind:'傀儡'}).split(' src=')[1],frame.split(' src=')[1])
+  }
+  assert.equal(frames.size,elements.length*5)
+})
 test('图标从真实定义取主五行，不按名字、列表位置或随机数推断属性',()=>{
   for(const kind of ['物品','装备'])for(const element of elements){
     const row=generate({kind,position:'武器',form:kind==='物品'?'丹药':'刀剑',quality:'玄',realm:'炼气',element},126,4)

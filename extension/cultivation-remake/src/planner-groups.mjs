@@ -20,6 +20,7 @@ export const PLAN_D_PLANNER_PROMPT = [
   '问路先用 search_nodes 定位。实际等待、同地换景或出发用 advance_scene。普通交谈和观察在交接单顶层填 elapsedSeconds，瞬间为 0。已有计时行动则填 0，另等一段须单独等待。战外气血三日、灵气一日自然回满，禁疗不自然回血，战斗不自然恢复。',
   '有成败悬念的战外阻碍用 noncombat_check。按障碍本身选场景、境界和难度，心法、装备与状态自动计算。失败不换场景重判。日常小事、战斗、生产、突破不另判。判定本身不计时。诊断与剧情救治不直接回血，解毒不降低丹毒。',
   '叙述约束只在有效期间约束相关行为，不改认知、人格或好感，不授予知情权。钱物、伤势、战斗等变化必须有相应回执，已结算的消耗和收益不再手动扣发。',
+  '已提供工具的行动必须先调用。只有工具确实未覆盖、玩家明确要求且无需另判的特殊操作，才在对应节拍交代当事人、行为与已确定的变化，留给第三步凭正文补录。不要预支变化或擅定数值。',
   '【人物与事实】',
   '用 search_character 找人、get_character 查档，实际出场者用 prepare_character 填 id。确无其人才填 create。新人体质自动生成，剧情指定时填 create.体质。提及、传讯、回忆、切镜不算主线登场，临时路人不必建档。',
   '上轮路人本轮被玩家主动接触或参与判定，查无档案后用 create 和 fromPrevious，逐字引用上轮描写与本轮交互。未具名时沿用原称呼，缺项留空。初见即可按姓名参与判定或交接物品，已参与行动的人必须有出场节拍。',
@@ -100,10 +101,11 @@ const groups = {
     ]
   },
   伙伴器灵: {
-    usage:'妖兽遭遇、驯服、喂养、授技、出战配置、进化化形、器灵切换',
-    names:['evolve_companion','transform_companion','set_artifact_spirit','encounter_beast','feed_beast','teach_beast','set_companion'],
+    usage:'妖兽遭遇、驯服、喂养、授技、出战配置、放生灵兽、拆除傀儡、进化化形、器灵切换',
+    names:['evolve_companion','transform_companion','set_artifact_spirit','encounter_beast','feed_beast','teach_beast','set_companion','remove_companion'],
     rules:[
       'inspect_crafting 查本地野兽和随行伙伴。全新妖兽先 encounter_beast，再用 noncombat_check 的驯服妖兽场景填 targetName。失败留在野外，不重建。战斗俘获按回执直接易主。灵兽与傀儡共用一个出战位，用 set_companion。',
+      '放生灵兽、拆除傀儡仅在玩家本人明确要求时用 remove_companion。inspect_crafting 核对随行、傀儡及数量。集群须明确是哪一员或整群，移除多个指定成员按序号从大到小。不得代替收回、转赠或维修，不留野外记录，不返还任何材料。',
       '灵兽随时间修炼，满进度自动突破。feed_beast 只喂素材。teach_beast 用主人已学功法或持有的典籍覆盖指定原槽。已结算的兽尸勿再发放。',
       '只在剧情已经落实时调用 evolve_companion 指定更高品质，或 transform_companion 永久化形。化形按 result.生产.id 交接独立人物，不加化形丹或渡劫。',
       '确定本轮需要独立行动的新器灵先 prepare_character 创建物化生灵（原身器灵），再用 set_artifact_spirit 绑定正式装备并离体。附器不能独立参战或交接财物，离体收起原件，归器还原。'

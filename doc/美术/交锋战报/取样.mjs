@@ -11,6 +11,11 @@ import {搜刮意向} from '../../../extension/cultivation-remake/lib/inventory/
 
 import {生成定义} from '../../../extension/cultivation-remake/lib/inventory/generate.mjs'
 import {搜刮遗留} from '../../../extension/cultivation-remake/lib/inventory/loot.mjs'
+import {执行背包} from '../../../extension/cultivation-remake/lib/inventory/tools.mjs'
+import {实际精华} from '../../../extension/cultivation-remake/lib/combat/equipment.mjs'
+import {估值} from '../../../extension/cultivation-remake/lib/economy/value.mjs'
+import {hashText} from '../../../extension/cultivation-remake/lib/settlement/mvu-commit.mjs'
+import {摘录词条} from './摘录词条.mjs'
 
 const read=n=>JSON.parse(fs.readFileSync(new URL('../../../extension/cultivation-remake/data/'+n+'.json',import.meta.url),'utf8'))
 const data={rawGraph:read('fanjie_graph'),loreDomains:read('lore_domains'),hanPreset:read('preset_han'),hanLore:read('lore_han'),npcCatalog:read('characters')}
@@ -93,13 +98,30 @@ function formations(before,roster){
       mp:f.灵气,max:art.基础数值.灵气容量,active:f.已结阵,toughness:art.基础数值.坚韧度}
   })
 }
-// 仅为实际列出的遗留项摘录共用器物图鉴需要的外观信息，按遗留序号对应。
-function lootArt(before,row){
-  const id=row.类别==='装备'?before.人物[row.原主]?.持有.装备[row.id]?.物品ID:row.id
-  const def=before.物品库[id]
-  if(!def||def.名称!==row.名称)return null
-  const {类型,形式,子类,五行,五行精华}=def
-  return {类型,形式,子类,五行,五行精华}
+// 仅在取样时从同一战斗结算的副本摘录公开详情。逐项对照原主、实例和签名，
+// 不把详情写回遗留清单，原始序号、搜刮标记及下一楼校验均沿用正式回执。
+function lootDetail(save,row){
+  if(row.类别==='灵石')return null
+  const gear=row.类别==='装备'
+  const instance=gear?save.人物[row.原主].持有.装备[row.id]:null
+  const def=row.素材??save.物品库[gear?instance.物品ID:row.id]
+  assert.equal(def.名称,row.名称)
+  if(!row.素材){
+    assert.equal(save.人物[row.原主].人物ID,row.人物ID)
+    assert.equal(hashText(JSON.stringify(gear?[instance,def]:def)),row.签名)
+  }
+  const {完整度}=row
+  const {类型,形式,子类,五行,五行精华,攻击动作,消耗}=def
+  const detail={类型,形式,子类,五行,五行精华,攻击动作,消耗,...摘录词条(def),
+    参考价:估值(def,{完整度}).单价}
+  if(def.效果||def.触发效果)assert.ok(detail.词条?.length,row.名称+' 缺少词条')
+  if(def.代价||def.副作用)assert.ok(detail.代价说明,row.名称+' 缺少代价说明')
+  if(gear&&完整度<100){
+    detail.实际精华=实际精华({...def,完整度})
+    const costs=执行背包(save,row.原主,'inspect_inventory',{kind:'维修',search:row.id})
+    detail.维修费=costs.列表.find(item=>item.装备ID===row.id).费用
+  }
+  return detail
 }
 function sample(meta,s,args){
   const before=state(s)
@@ -126,10 +148,11 @@ function sample(meta,s,args){
   }
   const {ended,stopReason}=result
   const {结束原因,胜方,求饶方}=result.ending??{}
-  const pending=state(s).战况?.待回应
+  const after=state(s)
+  const pending=after.战况?.待回应
   assert.deepEqual(pending,result.待回应)
   return {...meta,battleType:roster.battleType,spectator:!roster.participants.some(x=>x.id===player),panel,teams,allies,
-    ...(panel.loot && {lootImages:panel.loot.条目.map(row=>lootArt(before,row))}),
+    ...(panel.loot && {lootDetails:panel.loot.条目.map(row=>lootDetail(after,row))}),
     ended,stopReason,ending:ended?{结束原因,胜方,求饶方}:null,event:args.event,previousPending:roster.待回应,pending,
     ...(roster.阵法?.length && {formations:formations(before,roster)}),images:images(before,teams,allies,panel),lootCount:panel.loot?.条目.length??0}
 }

@@ -188,3 +188,6 @@ nav button{padding-inline:10px}
   .mj-score span+span{padding-left:7px}
   .mj-rank .mj-step span{font-size:13px}
 }
+.mj-owner{color:var(--mj-ink);font:22px/1.3 var(--kai);margin-top:8px}
+.mj-distribution{display:flex;align-items:center;gap:4px 15px;flex-wrap:wrap;width:100%}
+.mj-distribution span{white-space:nowrap}

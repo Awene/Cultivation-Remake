@@ -5,9 +5,17 @@ const valley = (() => {
   const face = (src, x, y, zoom) => ({src, x, y, zoom})
   // 剪影只供缺图时显示，不写入玩家上传和取景记录。
   const shadows={男:{src:'./男修剪影.png'},女:{src:'./女修剪影.png'}}
-  const shadow=p=>(p.性别??p.sex)==='女'?shadows.女:shadows.男
+  // 连性别都没有披露时用斗笠背影，不代入任何预设人物。
+  const traveler={src:'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+    <defs><linearGradient id="ink" x2="0" y2="1"><stop stop-color="#101321"/><stop offset="1" stop-color="#323953"/></linearGradient></defs>
+    <g fill="url(#ink)"><path d="M110 104h98l-10 40 9 21 34 16 24 34-13-5 20 44-6-4 39 139H10l38-145 24-47-17 13 28-32 32-21 6-18Z"/>
+    <path d="M155 27 10 96l-8 9q150 31 314-1L168 27l-2-9h-8Z"/><path d="m157 30-23-11 12 11-40-5 27 6-45 1 29 4-63 10 78-6Z"/>
+    <path d="M197 130q62 4 104-31-30 32-81 39 56-2 96 11-39-9-89-2l46 11-55-4 59 33-72-30Z"/></g>
+    <g fill="none" stroke="#d4d4d2" opacity=".62"><path d="M21 93q150 24 267 0M89 107l63-70-40 68m55-68 72 65m-72-65 36 63"/>
+    <path stroke-width="2" d="M112 158q63-9 102 15m-85-10-34 11 24-2-57 47m151-42 18 27-30-17 42 54M114 197 61 348m170-127 42 123"/></g></svg>`)}
+  const shadow=p=>shadows[p.性别??p.sex]||traveler
   const portraits = {
-    su: face('../朱砂开局/画稿/女剑修.webp', 55, 27, 3.3), han: face('../月下问道/画稿/九族主角/人族_女.webp', 54.6, 18.5, 3.2),
+    su: face('../朱砂开局/画稿/女剑修.webp', 55, 27, 3.3), han: face('../雪谷三式/画稿/韩映雪.png',60,31,1.35),
     ji: face('../朱砂开局/画稿/男剑修.webp', 50, 23.5, 3.5), xu: face('../月下问道/画稿/九族主角/灵族_女.webp', 57.4, 21.1, 2.9),
     zhou: face('../月下问道/画稿/九族主角/人族_男.webp', 57, 15.8, 3.7), yun: face('../月下问道/画稿/九族主角/妖族_女.webp', 56.6, 22.6, 2.9),
     bai: face('../月下问道/画稿/九族主角/灵族_男.webp', 51.6, 23, 3.1), hua: face('../月下问道/画稿/九族主角/物化生灵_女.webp', 54.8, 22.9, 3.1),
@@ -22,45 +30,7 @@ const valley = (() => {
     moves:start.功法.map((g,i)=>[g.类型,g.名称,g.描述,g.运转?'运转中':'已学',artCatalog.records[i]]),
     companion:{name:'拂雾',kind:'霜隼',rank:'金丹前期',skill:'流萤印',text:'通身雪羽，双翼末端一线青灰。巡山时常在云层下盘旋，听到两声短哨便落回肩头。'}
   }
-  const people = [hero, {
-    id:'han', sex:'女', name:'韩映雪', race:'人族', rank:'元婴中期', title:'天玄剑宗 · 飞雪剑脉脉主',
-    root:'水土双灵根', body:'先天剑体', age:[236,600], relation:'同门', favor:63, present:true, star:true,
-    status:'护阵', meters:[26100,28600,21400,32100,45.2], stats:[18,16,14,10,15],
-    story:'剑脉弟子都认得她那根粗辫子。每逢大雪封山，韩映雪总把最后一班夜巡留给自己，回来时剑穗上挂满了冰珠。',
-    moves:[['御物','飞雪御剑诀','催动飞雪重剑，剑光所至，寒霜压制敌锋。','已见']],
-    item:['武器一','飞雪重剑','宽脊玄钢重剑，剑柄末端系着一根洗得发白的旧剑穗，线头用蓝线细细重绕过。']
-  }, {
-    id:'stranger', sex:'男', name:'绿衫修士', title:'来历未明', present:true, status:'持盾', relation:'初见',
-    story:'此人横在山道中央，以一面灵盾封住石阶。风吹起袖口，露出半只绣鹿。'
-  }, {
-    id:'ji', sex:'男', name:'纪临川', race:'人族', title:'天玄剑宗 · 问剑崖守剑人', rank:'元婴前期',
-    root:'金系单灵根', body:'静澜心', age:[157,600], relation:'道侣', favor:92, star:true,
-    status:'静修', meters:[22740,22740,18200,25600,81.5], stats:[19,13,14,8,12],
-    story:'在问剑崖守了四十年剑。你们初见时，他用一截松枝接下了你的回澜剑式。此后年年初雪，两人都来此处试剑。',
-    secret:'他把当年那截松枝削成了两支发簪，藏在问剑崖石室的琴匣底下。',
-    moves:[['心法','凝霜诀','以剑锋收拢游散的灵气，归入丹田。','已见']],
-    item:['武器一','寒枝','剑首镂出一枝细松，近看仍留着刀刻的纹路。']
-  }, {
-    id:'xu', sex:'女', name:'许青蘅', title:'松津城 · 药庐医修', rank:'金丹后期', race:'灵族', star:true,
-    relation:'旧识', favor:46, root:'木水双灵根', body:'青藤灵体', age:[86,300], status:'采药',
-    story:'常带着一柄小银锄进山。你在松津城养伤时，她每日都送来一盏不加糖的苦药。',
-    secret:'药庐后院那株百年老藤每逢月圆便会开花。她留了最早的一枝，想试着救活山下一片冻死的药田。'
-  }, {
-    id:'zhou', sex:'男',name:'周砚',title:'天玄剑宗 · 巡山弟子',race:'人族',rank:'筑基后期',relation:'同门',favor:16,
-    story:'在山门值夜的剑宗弟子。认路极准，眼下正在山南巡查。'
-  }, {
-    id:'yun', sex:'女',name:'云绯',title:'千帆港 · 云舟主人',race:'妖族',rank:'金丹中期',relation:'故交',favor:32,
-    story:'行船十年，靠一柄画扇认尽海风。你曾在千帆港借过她一条小舟。'
-  }, {
-    id:'bai', sex:'男', name:'白鹤生',title:'万年松海 · 采风客',race:'灵族',rank:'金丹前期',relation:'萍水之交',
-    story:'你在松海听过他吹笛，笛音引来了一群越冬的鹤。'
-  }, {
-    id:'hua', sex:'女', name:'花镜',title:'松津城 · 瓷坊掌柜',race:'物化生灵',rank:'筑基中期',relation:'旧识',
-    story:'居于城西的青花瓷坊。她做的茶碗盛上雪水，碗底便会浮起一轮月亮。'
-  }, {
-    id:'qin', sex:'男', name:'秦野',title:'石门关 · 守关客',race:'巫族',rank:'金丹后期',relation:'旧识',
-    story:'惯用长刀，驻守石门关。曾护送一队避雪的山民来到松津城。'
-  }]
+  const people=[hero,...npcSample.main]
   // “旧楼”允许比较相同人物在两次结算时的状态。三个情境共享试读角色，不共享剧情写入。
   // 同屏试排用的额外状态。层数、来源及效果都是样例，不触发战斗或时间结算。
   const snowEffects=[
@@ -75,16 +45,18 @@ const valley = (() => {
   ]
   // 保留已有校录的索引。运转与出战设置使用功法 ID，允许同名。
   const demoMoves=artCatalog.records.map((art,i)=>[art.类型,art.名称,art.描述,hero.moves[i]?.[3]||'已学',art])
-  function sample(scene, local, demo=false) {
-    const before = scene==='old' && local
-    const cast=demo?[...people,{
-      id:'lan',name:'兰舟',sex:'女',title:'松津城 · 渡口船家',race:'人族',relation:'初见',
-      story:'雪封渡口那晚，兰舟将船上的灯挂在了岸边。循着那点灯火，你才认出通往松津城的小径。'
-    }]:people
-    return cast.map(p=>{
+  function sample(scene,local,demo=false,crowd=false) {
+    const before=scene==='old'&&local
+    const cast=demo?(crowd?people.concat(npcSample.many()):people):people.slice(0,-1)
+    return cast.map(raw=>{
+      const p=npcSample.belongings(raw,npcInventory[raw.id],equipment,artCatalog.records,before)
       if(p.id==='su' && before) return {...p, status:'安好', meters:[start.气血,start.气血上限,start.灵气,start.灵气上限,68.4]}
       if(p.id==='su')return {...p,moves:demo?demoMoves:p.moves,conditions:demo||scene==='fight'?[...snowEffects,...battleEffects]:snowEffects}
-      if(p.id==='han' && scene!=='fight') return {...p, status:before?'巡山':'安好'}
+      if(p.id==='han'){
+        // 雪谷交锋保留当轮的战损，在详情、战况两处使用同一份读数。
+        if(scene==='fight')return {...p,meters:[18800,20400,24400,31000,p.meters[4]]}
+        return {...p,status:before?'巡山':'安好'}
+      }
       if(p.id==='stranger' && !before && scene!=='fight') return {...p,present:false,status:'离场'}
       return p
     })
@@ -113,10 +85,10 @@ const valley = (() => {
   ]
   // 第六项为研读元数据。可读与否按试阅者当前的境界、技艺与悟性判断。
   const recipe=bag.find(x=>x[0]==='典籍')
-  if(recipe)recipe[5]={kind:'丹方',skill:'炼丹',realm:'炼气',grade:'黄'}
+  if(recipe)recipe[5]={bookId:'雪谷/生肌丹方',kind:'丹方',skill:'炼丹',realm:'炼气',grade:'黄'}
   // 离线试排用的已学配方，按开局的 generate_recipe 取样，与行囊中尚未研读的丹方分开。
   const recipes=[
-    {skill:'炼丹',name:'玉露还元丹方',product:'玉露还元丹',realm:'元婴',quality:'地',type:'丹药',
+    {id:'雪谷/还元丹',skill:'炼丹',name:'玉露还元丹方',product:'玉露还元丹',realm:'元婴',quality:'地',type:'丹药',
       materials:['青帝兰','南明灵露'],text:'丹丸浑圆，表面浮着一圈极细的金纹。'},
     {skill:'炼丹',name:'寒星修为丹方',product:'寒星修为丹',realm:'金丹',quality:'玄',type:'丹药',
       materials:['银线杏','沧浪洞泉'],text:'细密的丹纹由浅入深，在丹心处汇成一点。'},
@@ -133,9 +105,9 @@ const valley = (() => {
   ]
   const extraGoods=[
     ['典籍','踏云御剑录',1,'卷中绘有九幅行剑图，朱笔标出了每一次借风转向时剑尖所指的方位。','元婴 · 玄品',
-      {kind:'技艺',skill:'御物',realm:'元婴',grade:'玄'}],
+      {bookId:'雪谷/踏云御剑录',kind:'技艺',skill:'御物',realm:'元婴',grade:'玄'}],
     ['典籍','松风阵图',1,'图上只画了一片松林。沿着树影逐一落子，才能见到藏在山谷中的阵眼。','元婴 · 天品',
-      {kind:'技艺',skill:'阵法',realm:'元婴',grade:'天'}],
+      {bookId:'雪谷/松风阵图',kind:'技艺',skill:'阵法',realm:'元婴',grade:'天'}],
     // 只给雪谷试排角色备料，配方和行囊共用这些可编辑的数量。
     ['素材','月白兰',3,'根须卷成细环，断面留着一圈淡色的汁痕。','金丹 · 玄品',null,{五行:'金',五行精华:{金:1500}}],
     ['素材','浅碧蝉蜕',2,'边沿有层叠的生长纹，内侧比外侧光滑许多。','金丹 · 玄品',null,{五行:'水',五行精华:{水:1500}}],
@@ -150,6 +122,18 @@ const valley = (() => {
     ['素材','磐山鹿角',5,'根部还留有浅浅的血痕，质地坚硬，掂来颇沉。','元婴 · 玄品',null,{五行:'土',五行精华:{土:15000}}],
     ['素材','错金砂',9,'用指腹轻捻，便有几粒细砂嵌进指纹。','元婴 · 玄品',null,{五行:'金',五行精华:{金:15000}}]
   ]
-  return {sample,portraits,shadow,equipment,bag,extraGoods,recipes,start,latest,
+  // 典籍对照档。读过的书、已学内容各自按 ID 关联，进度不随册数变化。
+  function bookExamples(p){
+    p.研读进度={'雪谷/松风阵图':true,'雪谷/还元丹方':true,'雪谷/凝露残方':true}
+    p.bag.push(
+      ['典籍','玉露还元丹方',1,'方末另附一行小字，叮嘱丹师待火色转青，再滴入南明灵露。','元婴 · 地品',
+        {bookId:'雪谷/还元丹方',kind:'丹方',skill:'炼丹',realm:'元婴',grade:'地',配方ID:'雪谷/还元丹'}],
+      ['典籍','平湖养气诀',1,'扉页画一面无风的湖，行气的路线隐在水下。','元婴 · 黄品',
+        {bookId:'雪谷/平湖抄本',kind:'功法',skill:'神识',realm:'元婴',grade:'黄',功法ID:'开局/功法/1'}],
+      ['典籍','凝露丹残方',1,'前几页记着收露和温炉的时辰，记载药材分量的那页已被撕去。','金丹 · 玄品',
+        {bookId:'雪谷/凝露残方',kind:'丹方',skill:'炼丹',realm:'金丹',grade:'玄',配方ID:'雪谷/凝露丹',完整度:70}]
+    )
+  }
+  return {sample,portraits,shadow,equipment,bag,extraGoods,recipes,bookExamples,start,latest,
     cast:(scene,local)=>register.profiles(scene,local)}
 })()

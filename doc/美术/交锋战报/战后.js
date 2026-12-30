@@ -102,7 +102,7 @@ function previewIntent(loot,picks){
 function lootIcon(index,size){
   const item=c.panel.loot.条目[index-1]
   const wrap=el('span','lootIcon')
-  if(window.RemakeIcons)wrap.innerHTML=RemakeIcons.icon({...item,...c.lootImages?.[index-1]},{size})
+  if(window.RemakeIcons)wrap.innerHTML=RemakeIcons.icon({...item,...(c.lootDetails??c.lootImages)?.[index-1]},{size})
   else wrap.append(icon('bag'))
   return wrap
 }

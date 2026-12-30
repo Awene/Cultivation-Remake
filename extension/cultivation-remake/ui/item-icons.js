@@ -42,9 +42,13 @@ function beast(species){
   ])if(re.test(species))return id
   return 'fox'
 }
-const trainingTypes={炼体:'fist',炼器:'hammer',驯兽:'fox',培育:'sprout',医术:'herb',炼丹:'pills',制符:'charm'}
+// 技艺的名称与同名功法类型分开。顺序为战斗六艺、生产六艺。
+const trainingTypes={
+  炼体:'fist',御物:'sword-rain',咒法:'sun-strike',阵法:'halo-ring',神识:'gaze',幻术:'mirage',
+  炼器:'hammer',驯兽:'fox',培育:'sprout',医术:'herb',炼丹:'pills',制符:'charm'
+}
 function motif(kind,type,form,name,prototypeName) {
-  if(kind==='技艺')return from(types,type)||from(trainingTypes,type)||'book'
+  if(kind==='技艺')return catalog.get(indexKey(kind,type))?.id||from(types,type)||'book'
   if(kind==='灵兽'||type==='灵兽')return beast(prototypeName||name)
   if(kind==='傀儡'||kind==='配方'||kind==='典籍'||kind==='灵石')return types[kind]
   if(type==='典籍')return 'book'
@@ -108,6 +112,7 @@ function ref(value,options={}) {
   if(typeof x.empty==='boolean'&&x.empty===empty&&forms.has(x.id)&&!x.kind&&!name&&!type&&!key&&!prototypeName)
     return {...base,id:x.id}
   const pointer={...base,kind}
+  if(kind==='技艺'&&!name&&from(trainingTypes,type))pointer.name=type
   if(type)pointer.type=type
   if(form)pointer.form=form
   if(name)pointer.name=name
@@ -628,13 +633,20 @@ function frame(q,empty){
   if(q===4)trim+=dual(path(gold,'M0 50L6 39 11 50 6 61Z','#832d1c',1),jewel(6,50,3,'#e34931'))
   return trim
 }
-function draw({id,element,rank,empty}){
+function draw({id,element,rank,empty,portraitFrame}){
   const q=grades.indexOf(rank)
   const [hi,light,mid,edge,shade]=colors[element]
   const body=empty?['#fffef5','#eef4f1','#bad0de','#83a2b6','#c2d8de']:
     q===0?[light,mid,mid,edge]:q===1?[hi,light,mid,edge]:[hi,light,mid,edge,light]
   const field=empty?['#ffffff','#e5efef','#b9cdd6']:q<1?[mid,edge,shade]:[light,mid,edge,shade]
   const metal=empty?['#fff0c4','#debd81','#997344','#f6dca4','#ab7c41']:metals[Math.max(q,0)]
+  const rect=(x,r,fill,border,w)=>'<rect x="'+x+'" y="'+x+'" width="'+(100-2*x)+'" height="'+(100-2*x)+'" rx="'+r+'" fill="'+fill+'" stroke="'+border+'" stroke-width="'+w+'"/>'
+  // 头像由页面单独取景。框心透明，缓存只按五行和品阶区分，不接收玩家图片。
+  if(portraitFrame){
+    const defs=gradient('field',[light,mid,edge,mid])+gradient('gold',metal)
+    const trim=rect(2.5,8,'none',gold,4.5)+rect(6,5,'none',url('field'),5)+rect(8.5,4,'none',shade,1.1)
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>'+defs+'</defs>'+trim+frame(q,false)+'</svg>'
+  }
   let art=forms.get(id)(ice,empty?'#58788e':edge,gold,empty?'#3f5971':'#23192e',empty?'#fffefa':pale)
   if(q<=0)art=art.replace(/<use href="#glare"[^>]*\/>/g,'')
   let back='',front=''
@@ -648,7 +660,6 @@ function draw({id,element,rank,empty}){
   }
   if(id==='fox'||id==='doll'){back='<g opacity=".54">'+back+front+'</g>';front=''}
   const inset=empty?8:q>2?6:4
-  const rect=(x,r,fill,border,w)=>'<rect x="'+x+'" y="'+x+'" width="'+(100-2*x)+'" height="'+(100-2*x)+'" rx="'+r+'" fill="'+fill+'" stroke="'+border+'" stroke-width="'+w+'"/>'
   const picture=rect(1,9,gold,empty?'#aa9c83':'#573422',1.5)+rect(4.6,6,url('field'),empty?'#9a8868':shade,1.8)+
     '<g clip-path="url(#clip)">'+group('translate('+inset+' '+inset+') scale('+(100-inset*2)/100+')',back,art,front)+'</g>'+frame(q,empty)
   let defs='<clipPath id="clip">'+rect(5,5,'white','none',0)+'</clipPath>'+gradient('field',field,true)+gradient('gold',metal)
@@ -714,10 +725,39 @@ define('灵兽','九尾天狐',(body,edge,belt,dark,hi)=>{
     jewel(50,90,6,belt)
 })
 
+// 技艺纹章共用双层金环，内纹沿用图鉴的器形，另加各门的纹饰。
+const skillLines={
+  炼体:'M19 58L10 49 17 34 23 43M81 58L90 49 83 34 77 43M31 80L50 86 69 80',
+  御物:'M14 49Q35 12 75 25M85 51Q60 88 26 74',
+  咒法:'M27 30L45 18 38 32M72 65L63 81 83 65',
+  阵法:'M50 12L88 50 50 88 12 50ZM23 23H77V77H23Z',
+  神识:'M10 50Q50 -9 90 50Q50 109 10 50Z',
+  幻术:'M19 64Q6 37 39 16M59 84Q89 75 84 39M62 16L64 23 71 25 64 27 62 34 60 27 53 25 60 23Z',
+  炼器:'M17 65H40L45 71H60L64 65H84L71 78H29Z',
+  驯兽:'M19 60Q50 110 81 60M20 42L14 34 28 31M80 42L86 34 72 31',
+  培育:'M12 60Q50 94 88 60M26 77Q50 92 74 77M50 13V24M33 18L37 26M67 18L63 26',
+  医术:'M17 75L74 19 80 25 17 75M22 38L16 48H32L39 37 46 62 53 48H83',
+  炼丹:'M22 68Q41 88 43 64Q59 73 52 85Q68 79 75 59',
+  制符:'M17 69L22 30 31 20M76 78L85 54 77 30'
+}
+for(const [skill,base] of Object.entries(trainingTypes)){
+  define('技艺',skill,(body,edge,belt,dark,hi)=>{
+    const ring=circle(50,50,46,'#102338',belt,2.7)+circle(50,50,41,'var(--edge)',hi,.85)
+    const studs=[0,90,180,270].map(a=>group('rotate('+a+' 50 50)',path(belt,'M50 0L57 7 50 15 43 7Z',dark,1),circle(50,7,2.5,'var(--light)'))).join('')
+    let center
+    if(skill==='阵法'){
+      center=circle(50,50,24,'#15253d',belt,2)+path(body,'M50 25L56 44 75 50 56 56 50 75 44 56 25 50 44 44Z',hi,1.5)+circle(50,50,6,rose,belt,1.5)
+    }else if(skill==='炼丹'){
+      center=path(belt,'M26 31H74L71 39H29ZM32 27L45 18H55L68 27ZM32 42H68Q80 57 65 68L70 78H62L56 70H44L38 78H30L35 68Q20 57 32 42Z',dark,2)+circle(50,54,12,rose,hi,2)+circle(47,50,3,hi)
+    }else center=group('translate(13 13) scale(.74)',forms.get(base)(body,edge,belt,dark,hi))
+    return ring+line(skillLines[skill],'#f6d088',1.8)+center+studs
+  })
+}
+
 // 一个图标对应一个图片节点，不把整张符号表复制到各历史楼层的 ShadowRoot。
 const cache=new Map()
 function source(spec){
-  const key=[spec.id,spec.element,spec.rank,spec.empty].join('/')
+  const key=[spec.portraitFrame?'@portrait':spec.id,spec.element,spec.rank,spec.empty].join('/')
   if(!cache.has(key)){
     if(cache.size>=192)cache.delete(cache.keys().next().value)
     cache.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(spec)).replaceAll("'",'%27'))
@@ -729,12 +769,13 @@ const encodeRef=pointer=>encodeURIComponent(JSON.stringify(pointer)).replaceAll(
 function icon(def,options={}){
   const pointer=ref(def,options)
   const spec={...pointer,id:lookup(pointer)}
-  const link=!pointer.empty&&(pointer.name||pointer.prototypeName||pointer.key)?
+  const framed=options.portraitFrame&&!pointer.empty&&['灵兽','傀儡'].includes(pointer.kind)
+  const link=framed?' data-portrait-frame=""':!pointer.empty&&(pointer.name||pointer.prototypeName||pointer.key)?
     ' data-icon-ref="'+encodeRef(pointer)+'"':''
   const size=Number.isFinite(options.size)?Math.max(1,Math.round(options.size)):36
   return '<img class="rm-item-art" alt="" aria-hidden="true" draggable="false" width="'+size+'" height="'+size+
     '" data-form="'+spec.id+'" data-element="'+spec.element+'" data-grade="'+spec.rank+'"'+(spec.empty?' data-empty=""':link)+
-    ' src="'+source(spec)+'">'
+    ' src="'+source(framed?{...spec,portraitFrame:true}:spec)+'">'
 }
 // SVG 的 image 节点保留所属面板的坐标与动画，仅由图鉴维护图像。
 function bindImage(node,value,options){

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" id="color" content="#edf0f6">
+  <title>资产变动 · 本格修仙</title>
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <link rel="stylesheet" href="../山河人物志/画境.css">
+  <link rel="stylesheet" href="../../../extension/cultivation-remake/ui/opening/glass.css">
+  <link rel="stylesheet" href="../../../extension/cultivation-remake/ui/opening/treasures.css">
+  <link rel="stylesheet" href="../共用/物品图鉴.css">
+  <link rel="stylesheet" href="../共用/行囊回执.css">
+  <link rel="stylesheet" href="交割.css">
+  <script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+  <script defer src="../共用/物品图鉴.js"></script>
+  <script defer src="../共用/行囊回执.js"></script>
+  <script defer src="样例.js"></script>
+  <script defer src="核账.js"></script>
+  <script defer src="交割.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳到正文</a>
+  <header class="mast">
+    <h1>资产变动<span class="seal">试阅</span></h1>
+    <nav id="cases" aria-label="交割情境"></nav>
+    <button id="theme"></button>
+  </header>
+  <main id="reading" tabindex="-1">
+    <header class="landscape">
+      <div class="location">
+        <span id="region"></span>
+        <h2 id="place"></h2>
+        <span id="when"></span>
+      </div>
+    </header>
+    <article aria-label="正文与交割" aria-live="polite">
+      <p id="before"></p>
+      <section id="bill" aria-label="本次交割"></section>
+      <p id="after"></p>
+    </article>
+  </main>
+  <aside aria-label="试阅核对">
+    <button id="check" aria-expanded="false" aria-controls="source">回执</button>
+    <ol id="source" hidden></ol>
+  </aside>
+  <div id="glass"></div>
+</body>
+</html>

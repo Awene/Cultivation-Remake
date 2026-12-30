@@ -23,7 +23,10 @@ export function 灵兽清单(save,h){
   const 野外=Object.entries(save.野生灵兽??{}).flatMap(([名称,u])=>
     !save.在途&&u.所在地点&&u.所在地点===save.地点?.节点?
       [{名称,id:'unit:'+名称,种族:u.种族,数量:u.数量,品质:u.品质,大境界:u.修炼进度.大境界,小境界:u.修炼进度.小境界}]:[]);
-  return {随行,野外};
+  const 傀儡=Object.entries(h.傀儡??{}).map(([名称,u])=>({
+    名称,数量:u.数量,原型:u.成长?.原型??u.原型,品质:u.品质,大境界:u.大境界
+  }));
+  return {随行,傀儡,野外};
 }
 
 export function 灵兽操作(save,who,name,a){

@@ -49,7 +49,8 @@ const study=(()=>{
     return resource+' '+num(+n)
   }
   function control(p,index,a){
-    if(!a||p.id!=='su')return ''
+    if(p.id!=='su')return p.moves[index][3]==='运转中'?'<small class="artLock">运转中</small>':''
+    if(!a)return ''
     const on=isRunning(p,a),passive=slots.includes(a.类型)
     const lock=lockReason(p,a)
     const idle=p.运转功法[a.类型]?'换用':'运转'
@@ -59,30 +60,31 @@ const study=(()=>{
     if(passive)return button('toggleMove:'+index,on?'<span>运转中</span><span>停运</span>':idle,attrs+isOn(on),'equipArt')
     return button('toggleMove:'+index,'<i></i><span>'+(on?'已开':'已关')+'</span>',attrs+' role="switch" aria-checked="'+on+'"','artSwitch')
   }
-  function row(p,i){
+  function row(p,i,all){
     const [k,name,,,a]=p.moves[i]
     const badge=RemakeIcons.icon(a,{kind:'功法',type:k,name})
     const basic=a&&Object.entries(a.基础数值||{}).find(([,n])=>n>0)
     const stat=slots.includes(k)&&basic?basic[0]+' '+num(basic[1]):a?fee(a):''
     const meta=a?'<small><em data-quality="'+a.品质+'">'+a.品质+'品</em><span class="moveRealm">'+a.大境界+'</span>'+(a.五行?'<span>'+a.五行+'</span>':'')+'<i></i>'+stat+'</small>':'<small>已见 · '+k+'</small>'
-    const entry=button('move:'+i,badge+'<span><b>'+name+'</b>'+meta+'</span>',
+    const entry=button('move:'+i,badge+'<span><b>'+name+(all?'<em class="artCategory">'+k+'</em>':'')+'</b>'+meta+'</span>',
       'aria-haspopup="dialog" title="查看'+name+'详情"','artLink')
     return '<div class="moveRow" data-index="'+i+'">'+entry+control(p,i,a)+'</div>'
   }
   function page(p){
     if(!p.moves?.length)return '<div class="noKit">'+icon('修行')+'<p>尚未见过此人施展功法。</p></div>'
-    const mine=p.id==='su',k=view.kind||p.moves[view.move]?.[0]||p.moves[0][0]
+    const mine=p.id==='su',k=view.kind||(mine?p.moves[view.move]?.[0]||p.moves[0][0]:'')
     const groups=kinds.map(type=>{
       const n=p.moves.filter(m=>m[0]===type).length
       const art=RemakeIcons.icon(null,{kind:'功法',type,empty:!n&&slots.includes(type)})
       return button('kind:'+type,'<span class="kindSeal">'+art+'<small>'+n+'</small></span><span>'+type+'</span>',
         isOn(type===k)+' aria-label="'+type+'，'+n+' 门"'+(!n?' disabled':''),'artKind')
     }).join('')
-    const list=p.moves.map((m,i)=>m[0]===k?row(p,i):'').join('')
+    const list=p.moves.map((m,i)=>!k||m[0]===k?row(p,i,!k):'').join('')
     const plan=mine?button('inspect:战斗配置','<span>'+icon('战况')+'</span><b>战斗配置</b>',
-      'aria-haspopup="dialog" title="战斗配置总览"','artPlan'):''
+      'aria-haspopup="dialog" title="战斗配置总览"','artPlan'):
+      button('allMoves','<span>'+icon('分全部')+'</span><b>全部</b>',isOn(!k)+' aria-label="全部功法，'+p.moves.length+' 门"','artPlan')
     return '<div class="artBook"><nav class="artKinds" aria-label="功法种类">'+groups+plan+'</nav>'+
-      '<section class="artRows" aria-label="'+k+'功法">'+list+'</section></div>'
+      '<section class="artRows" aria-label="'+(k||'全部')+'功法">'+list+'</section></div>'
   }
   function mount(){
     const el=document.querySelector('.artRows')
@@ -143,7 +145,7 @@ const study=(()=>{
     const effectTitle=passive?'运转效果':formation?'阵法效果':'施展效果'
     const effects=a.词条.length?section(effectTitle)+'<ul class="artEffects">'+a.词条.map(s=>'<li>'+esc(s).replace(/([+−-]?\d+(?:,\d{3})*(?:\.\d+)?%?)/g,'<strong>$1</strong>')+'</li>').join('')+'</ul>':''
     const condition=a.需外部提供?.length?'<p class="artNeed">联动所需　'+a.需外部提供.join('、')+'</p>':''
-    if(skill)return crest+scroll(stats+effects+condition+text)
+    if(skill||view.tab==='行囊'||p.id!=='su')return crest+scroll(stats+effects+condition+text)
     const on=isRunning(p,a),old=p.moves.find(m=>m[4].id===p.运转功法[k])
     const lock=lockReason(p,a)
     const label=passive?(on?'停运':old?'换用此法':'运转此法'):formation?(on?'移出候选':'加入候选'):(on?'战斗停用':'战斗启用')
@@ -238,7 +240,7 @@ const study=(()=>{
 
   // 按 craft_batch 的用料顺序，首项为主材，每份消耗每一项各一个。
   const learned=p=>(p.recipes||[]).filter(r=>r.skill===view.craft)
-  function recipe(p,index){
+  function recipe(p,index,inline=false){
     const options=learned(p),entry=options[index]
     if(!entry)return '<p class="inset">暂无已学配方。</p>'
     const picks=options.map((r,i)=>button('selectRecipe:'+i,RemakeIcons.icon(null,
@@ -255,7 +257,7 @@ const study=(()=>{
         RemakeIcons.icon(p.bag.find(x=>x[0]==='素材'&&x[1]===name)?.[6],{kind:'物品',type:'素材',name,rank:entry.quality,size:26})+esc(name)+
         '</div></th><td data-need></td><td>'+num(held)+'</td><td data-balance></td></tr>'
     }).join('')
-    const locked=historical()||p.id!=='su'
+    const locked=historical()||p.id!=='su'||view.scene==='fight'
     return '<div class="recipeSheet"><nav aria-label="已学配方">'+picks+'</nav>'+
       '<section class="recipeProduct" data-art="'+landscape(entry.skill)+'">'+product+'<h3>'+esc(entry.product)+'</h3><span>'+
       entry.realm+' · <em data-quality="'+entry.quality+'">'+entry.quality+'品</em></span></section>'+
@@ -264,9 +266,9 @@ const study=(()=>{
       '<output id="recipeQty" aria-label="制作份数"></output>'+smallButton('batchUp','plus','多一份')+'</div></section>'+
       '<table class="materialList" aria-label="配方用料与行囊库存"><thead><tr><th scope="col">材料</th>'+
       '<th scope="col">所需</th><th scope="col">行囊</th><th scope="col">状态</th></tr></thead><tbody>'+needs+'</tbody></table></div>'+
-      '<footer class="recipeAction"><div><p id="stockNote" role="status"></p><small id="craftHint">'+
-      (locked?'只可查阅':'仅填入指令，发送后结算。')+'</small></div>'+
-      (locked?'':button('makeRecipe:'+index,'制作','aria-describedby="stockNote craftHint"','apply'))+'</footer>'
+      '<footer class="recipeAction"><div><p id="stockNote" role="status"></p>'+
+      (locked?'<small>只可查阅</small>':inline?'':'<small id="craftHint">仅填入指令，发送后结算。</small>')+'</div>'+
+      (locked?'':button('makeRecipe:'+index,'制作',inline?'aria-describedby="stockNote"':'aria-describedby="stockNote craftHint"','apply'))+'</footer>'
   }
   function batch(panel,step){
     const qty=panel.querySelector('#recipeQty')
@@ -290,6 +292,8 @@ const study=(()=>{
     }
     panel.querySelector('.materialList').classList.toggle('wide',wide)
     const summary=panel.querySelector('#stockNote')
+    const make=panel.querySelector('[data-key^="makeRecipe:"]')
+    if(make)make.disabled=missing.size>0
     summary.classList.toggle('short',missing.size>0)
     summary.textContent=missing.size?[...missing].join('、')+'不足':'材料齐备'
     if(available){
@@ -300,7 +304,7 @@ const study=(()=>{
   }
   function recipeCommand(p,index,panel){
     const entry=learned(p)[index],n=Number(panel.querySelector('#recipeQty')?.dataset.value)
-    if(!entry||historical()||p.id!=='su'||!Number.isInteger(n)||n<1||n>9999)return ''
+    if(!entry||historical()||view.scene==='fight'||panel.querySelector('.materialList .short')||p.id!=='su'||!Number.isInteger(n)||n<1||n>9999)return ''
     return '我按已学的《'+entry.name+'》制作 '+n+' 份'+entry.product+'。'
   }
 
@@ -319,7 +323,23 @@ const study=(()=>{
       level<source?'需达到'+realm:points<gate?'还差 '+num(gate-points)+' 分':''
     return {name,count,text,kind,grade,skill,hours,gate,points,summary:realm+' · '+grade+'品',lock,notice:lock||'可研读'}
   }
-  const readBook=(p,item)=>reading(p,item,progress(p.rank))
+  // 读完按书号，习得按内容编号。同一功法的另一本传本可能尚未读过。
+  function bookState(p,item){
+    const data=item[5]
+    if(!data)return null
+    const read=!!data.bookId&&p.研读进度?.[data.bookId]===true
+    const recipe=data.配方ID?(p.recipes||[]).findIndex(r=>r.id===data.配方ID):-1
+    const move=data.功法ID?(p.moves||[]).findIndex(m=>m[4]?.id===data.功法ID):-1
+    const learned=recipe>=0||move>=0
+    if(!read&&!learned)return null
+    return {read,learned,recipe,move,label:learned?'已习得':'已研读'}
+  }
+  function readBook(p,item){
+    const state=bookState(p,item)
+    if(state)return {...item[5],state,lock:state.label}
+    if(p.id!=='su')return null
+    return reading(p,item,progress(p.rank))
+  }
   function teaching(p,u,a){
     // 授技取主人驯兽判定分和灵兽悟性，大境界上限取灵兽自身。
     const {level}=progress(u.rank)
@@ -327,5 +347,5 @@ const study=(()=>{
     const meta={grade:a.品质,realm:a.大境界,skill:'驯兽',kind:'功法'}
     return reading(p,['典籍',a.名称,1,a.描述,'',meta],{level,scale},u.属性.悟性)
   }
-  return {teaching,page,crafts,recipe,batch,recipeCommand,slots,detail,change,plan,mount,readBook}
+  return {teaching,page,crafts,recipe,batch,recipeCommand,slots,detail,change,plan,mount,readBook,bookState,rankLock,fee}
 })()

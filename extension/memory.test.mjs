@@ -168,13 +168,39 @@ function hostFixture(t) {
   globalThis.SillyTavern={getContext:()=>ctx}
   t.after(()=>{globalThis.document=original.document;globalThis.SillyTavern=original.st})
   const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore:store})
-  async function turn(text,plan,settlement,...after){
+  async function scriptedTurn(order,text,...calls){
     story=text
-    queue.push(['submit_plan_handoff',plan],['submit_settlement',settlement],...after)
-    return controller.runFullTurn('我停下来。')
+    queue.push(...calls)
+    return controller.runFullTurn(order)
   }
-  return {ctx,st,store,storage,controller,requests,briefs,queue,turn,selections}
+  const turn=(text,plan,settlement,...after)=>scriptedTurn('我停下来。',text,['submit_plan_handoff',plan],['submit_settlement',settlement],...after)
+  return {ctx,st,store,storage,controller,requests,briefs,queue,turn,scriptedTurn,selections}
 }
+
+test('宿主串联选组、移除伙伴和第三步查询补录，重载下一楼只生效一次',async t=>{
+  const {st,scriptedTurn,requests,turn}=hostFixture(t)
+  const order='我牺牲两年寿命点灯。',quote='你折寿两年，寿命减至598岁。'
+  const edit={id:'player',field:'寿元.寿命',before:600,after:598,order,quote}
+  const plan=planArgs()
+  plan.beats=[{order:1,summary:'放生乘风',panelId:'1'},{order:2,summary:'折寿点灯'}]
+  const r=await scriptedTurn('我放生乘风。'+order,'你放生了乘风。'+quote,
+    ['load_tool_groups',{groups:['伙伴器灵']}],
+    ['remove_companion',{step:1,target:'乘风',kind:'灵兽'}],
+    ['submit_plan_handoff',plan],
+    ['inspect_settlement',{section:'人物',search:'寿命'}],
+    ['submit_settlement',{verdict:'OK',mvuChanges:[edit]}])
+  assert.ok(r.ok,r.error)
+  const result=requests.at(-1)[1].find(m=>m.role==='tool')
+  assert.equal(JSON.parse(result.content).entries[0].before,600)
+  const slot=()=>st.chat.at(-1).variables[0]
+  assert.deepEqual(slot().remake_meta.fallbackChanges,[edit])
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  assert.ok((await turn('你静候片刻。',planArgs(),{verdict:'OK'})).ok)
+  const p=slot().stat_data.人物.沈青舟
+  assert.equal(p.寿元.寿命,598)
+  assert.ok(!p.持有.灵兽.乘风)
+  assert.equal(slot().remake_meta.fallbackChanges,undefined)
+})
 
 function openingFixture(t) {
   const f=hostFixture(t),{ctx,st,controller,briefs,queue}=f

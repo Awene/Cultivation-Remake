@@ -90,7 +90,11 @@ function outcome(box,r){
   const loss=r.凡界反噬
   const line=node(box,'div','mj-benefits')
   if(reward){
-    node(line,'span','mj-good','五维 +'+reward.五维点数+'（待分配 '+reward.待分配+'）')
+    if(reward.自动分配){
+      const allocation=node(line,'div','mj-distribution')
+      node(allocation,'span','mj-good','五维 +'+reward.五维点数+'（已自动分配）')
+      for(const [key,value] of Object.entries(reward.自动分配))node(allocation,'span','',key+' +'+value)
+    }else node(line,'span','mj-good','五维 +'+reward.五维点数+(reward.待分配==null?'':'（待分配 '+reward.待分配+'）'))
     node(line,'span','mj-good','寿命 +'+reward.增寿+' 年')
     if(r.重创)node(line,'span','mj-bad','心魔重创')
     node(line,'span','','气血 '+reward.气血+' / '+reward.气血上限)
@@ -109,7 +113,7 @@ function draw(host,id,data,raw){
   const extra=raw?null:r.补充
   const scroll=node(host,'section','major-scroll')
   const target=r.目标境界.replace(/前期$/,'')
-  const win=!!r.奖励
+  const win=!!r.奖励||!!r.引气入体
   scroll.dataset.realm=target
   if(!win)scroll.classList.add('mj-fail')
   const banner=node(scroll,'header','mj-hero')
@@ -117,29 +121,41 @@ function draw(host,id,data,raw){
   landscape.setAttribute('aria-hidden','true')
   const art=node(landscape,'img','')
   art.alt=''
-  art.src=win?'画稿/'+target+'.webp':'../月下问道/画稿/问道路.webp'
+  art.src=r.引气入体?'../月下问道/画稿/观星台.webp':win?'画稿/'+target+'.webp':'../月下问道/画稿/问道路.webp'
   if(win){
     const motes=node(landscape,'div','mj-motes')
     for(let i=0;i<16;i++){
       const spark=node(motes,'i','')
       spark.style.left=(32+i*37%65)+'%'
       spark.style.top=(30+i*13%65)+'%'
+      if(r.引气入体){
+        spark.style.setProperty('--qx',(62-parseFloat(spark.style.left))+'cqw')
+        spark.style.setProperty('--qy',(51-parseFloat(spark.style.top))+'cqh')
+      }
       spark.style.animationDelay=i*.085+'s'
     }
   }
   const ink=node(banner,'div','mj-ink')
   const top=node(ink,'div','mj-overline')
-  node(top,'span','',win?'大境突破':'冲关未成')
+  node(top,'span','',r.引气入体?'仙途初启':win?'大境突破':'冲关未成')
   node(top,'i','mj-rule')
+  if(r.人物)node(ink,'div','mj-owner',r.人物)
   const title=node(ink,'h2','mj-title')
-  const name=r.凡界反噬?'凡界反噬':!win?target+'未成':
+  const name=r.引气入体?'引气入体':r.凡界反噬?'凡界反噬':!win?target+'未成':
     r.注灵?r.品质.replace(/^(\d) 转/,(_,n)=>numeral[n]+'转'):
     r.心魔?'凝结元婴':r.三考?'化神'+r.品质:r.品质
   node(title,'span','',name)
-  node(title,'span','red-stamp',win?'晋升':'受阻')
+  node(title,'span','red-stamp',r.引气入体?'入道':win?'晋升':'受阻')
   scroll.setAttribute('aria-label',name)
   node(ink,'div','progress').dataset.id=id
   const score=node(ink,'div','mj-score')
+  if(r.引气入体){
+    node(score,'span','',r.灵根)
+    if(extra?.五行)node(score,'span','',extra.五行.join(' · '))
+    const line=node(node(scroll,'div','mj-ledger'),'div','mj-benefits')
+    for(const text of r.结果)node(line,'span','mj-good',text)
+    return
+  }
   if(r.凡界反噬)node(score,'span','mj-bad','凡界无法承载，强冲炼虚失败')
   else {
     node(score,'span','','强度 '+r.强度)

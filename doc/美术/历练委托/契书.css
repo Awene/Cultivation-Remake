@@ -74,14 +74,7 @@ main{max-width:1060px;margin-top:clamp(14px,3vh,28px)}
 .deed:not(.brief)::after{right:0}
 .illust{container-type:size;position:relative;min-height:100%;margin-right:-19%;overflow:hidden;isolation:isolate;mask-image:linear-gradient(90deg,#000 58%,#000d 68%,#0006 78%,transparent 96%)}
 .painting,.breeze,.illust::after,.breeze::before{position:absolute;inset:0;pointer-events:none}
-.painting{background:center/cover no-repeat url("画稿/雪谷断桥.png")}
-.illust:not([data-scene=bridge]) .painting{
-  background-image:url("画稿/行迹四景.png");background-size:202% auto;background-position:var(--px,0.45%) var(--py,.45%);
-  width:max(100cqw,100cqh);height:max(100cqw,100cqh);top:50%;left:50%;transform:translate(-50%,-50%)
-}
-.illust:is([data-scene=burn],[data-scene=watch],[data-scene=ward],[data-scene=prize]) .painting{background-image:url("画稿/余事四景.png")}
-[data-scene=fire],[data-scene=tablet],[data-scene=watch],[data-scene=prize]{--px:99.55%}
-[data-scene=maple],[data-scene=tablet],[data-scene=ward],[data-scene=prize]{--py:99.55%}
+.painting{background:center/cover no-repeat url("画稿/云纹契卷.png")}
 .illust::after{content:"";background:linear-gradient(0deg,#36312229,transparent 12%,transparent 89%,#35321618)}
 [data-theme=night] .painting{filter:brightness(.68) saturate(.9)}
 .tag{position:absolute;top:0;left:4%;width:37px;padding:0 3px 6px;z-index:2;text-align:center;filter:drop-shadow(1px 2px 2px #14080060);background:linear-gradient(90deg,#672119,#ac3b27 45%,#84251c);clip-path:polygon(0 0,100% 0,100% 90%,50% 100%,0 90%);transform-origin:top center}
@@ -182,11 +175,36 @@ html:has(dialog[open]){overflow:hidden}
 #viewer #close{color:var(--seal);font-size:17px;flex:none}
 #sheet{padding:12px 4% 24px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;overflow-wrap:anywhere}
 #sheet pre{white-space:pre-wrap;margin:0;line-height:1.7;font-size:15px}
-.terms{margin:0}
-.pair{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:.85em;padding-block:9px;font:17px/1.8 var(--kai)}
-.pair+.pair{border-top:1px dashed var(--line)}
-.pair dt{color:var(--accent);letter-spacing:.09em}
-.pair dd{margin:0;white-space:pre-line}
+#viewer:has(.charter){--fine:#be9356;width:min(708px,94vw)}
+#viewer:has(.charter) header{gap:14px;border-color:var(--fine)}
+#viewer:has(.charter) header::before{
+  content:"原约";writing-mode:vertical-rl;flex:none;align-self:flex-start;
+  color:#fff2cf;background:linear-gradient(90deg,#79251b,#ad402c,#79251b);
+  font:19px/32px var(--flow);letter-spacing:.12em;padding:9px 0 14px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 90%,0 100%)
+}
+#viewer:has(.charter) h2{flex:1;font:clamp(23px,4.6vw,32px)/1.28 var(--flow);letter-spacing:.06em}
+#viewer #close{min-height:40px}
+#viewer:has(.charter) #sheet{margin-bottom:10px;padding-block:4px 6px}
+.charter{font:17px/1.65 var(--kai)}
+.contractHead,.signedAt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.contractHead{padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.contractHead .record{margin:0;gap:6px;font-size:15px}
+.contractHead .label{min-width:0}
+.clause{display:grid;grid-template-columns:4.6em 1fr;gap:12px;padding:8px 12px;white-space:pre-line}
+.clause h3{margin:0;font:inherit;color:var(--accent);letter-spacing:.1em}
+.current{background:linear-gradient(95deg,color-mix(in srgb,var(--gain) 11%,transparent),transparent);box-shadow:inset 3px 0 var(--gain)}
+.current h3{color:var(--gain)}
+.charter .detailsLink{margin-top:0;padding:3px 10px;border-bottom:1px solid var(--fine)}
+.signedAt{margin-top:12px;padding-top:9px;border-top:3px double var(--line);font-size:14px;color:var(--soft)}
+@media(max-width:520px){
+  .charter{font-size:16px}
+  .clause{padding:7px 6px;gap:6px;grid-template-columns:2.5em 1fr}
+  .clause h3{letter-spacing:.04em}
+  .clause.reward{grid-template-columns:1fr;gap:2px}
+
+  .contractHead{align-items:flex-start;flex-direction:column}
+}
 .detailsLink{display:block;margin-left:auto}
 .switch{display:flex;gap:1em;font-size:17px;border-bottom:1px solid var(--line)}
 .switch button{border-bottom:2px solid transparent}
@@ -222,27 +240,12 @@ html:has(dialog[open]){overflow:hidden}
   100%{opacity:0;transform:scale(1.3)}
 }
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@keyframes driftSnow{
-  0%{opacity:0;transform:translate(0,-2cqh)}
-  16%,78%{opacity:.9}
-  36%{transform:translate(var(--wind),35cqh)}
-  62%{transform:translate(calc(var(--wind)*.55),60cqh)}
-  100%{opacity:0;transform:translate(calc(var(--wind)*1.8),101cqh)}
-}
 @keyframes riseGold{
   0%{opacity:0;transform:translate(0,69cqh) scale(.65)}
   24%,49%{opacity:.95}
   55%{transform:translate(var(--wind),43cqh) scale(1)}
   86%,100%{opacity:0;transform:translate(0,8cqh) scale(.2)}
 }
-@keyframes fallLeaf{
-  0%{opacity:0;transform:translate(0,-6cqh) rotate(0)}
-  15%,68%{opacity:.88}
-  37%{transform:translate(calc(var(--wind)*1.75),40cqh) rotate(170deg)}
-  69%{transform:translate(0,65cqh) rotate(210deg)}
-  100%{opacity:0;transform:translate(var(--wind),103cqh) rotate(380deg)}
-}
-@keyframes breath{from{opacity:.2}to{opacity:.95}}
 @keyframes fog{from{opacity:.1;transform:translate(-12%,3%)}to{opacity:.68;transform:translate(8%,-2%)}}
 @keyframes settle{0%{transform:rotate(-6deg)}48%{transform:rotate(3deg)}77%{transform:rotate(-1.8deg)}100%{transform:rotate(0)}}
 @keyframes goldTrace{from{background-position:120% 0}to{background-position:-60% 0}}
@@ -262,14 +265,10 @@ html:has(dialog[open]){overflow:hidden}
 [data-op=达成] .next{background:linear-gradient(100deg,transparent 35%,#dca33338 50%,transparent 65%) 0 0/300% 100% no-repeat;animation:goldTrace 1.5s .75s both}
 .breeze{overflow:hidden}
 .breeze::before{content:"";background:radial-gradient(ellipse 64% 15% at 68% 84%,#faf9eb9a,transparent),radial-gradient(ellipse 30% 10% at 19% 76%,#fcffee7a,transparent);animation:fog 6s ease-in-out infinite alternate}
-.breeze i{display:block;position:absolute;top:0;width:3px;height:3px;border-radius:50%;background:white;box-shadow:0 0 4px #fff9;animation:driftSnow var(--duration) linear var(--delay) infinite}
+.breeze i{display:block;position:absolute;top:0;width:3px;height:3px;border-radius:50%;background:#ffe6a3;box-shadow:0 0 4px #fa4;animation:riseGold var(--duration) linear var(--delay) infinite}
 .breeze i:nth-child(3n){width:1.8px;height:1.8px;filter:blur(.3px)}
 .breeze i:nth-child(7n){width:5px;height:5px;filter:blur(1px)}
-:is([data-scene=fire],[data-scene=tablet],[data-scene=prize],[data-scene=ward]) .breeze i{background:#ffe6a3;box-shadow:0 0 3px 1px #fa4;animation-name:riseGold}
-:is([data-scene=fire],[data-scene=ward]) .breeze::before{background:radial-gradient(ellipse 22% 19% at 42% 62%,#fc692bd6,transparent),radial-gradient(ellipse 15% 7% at 42% 62%,#fff59e,transparent);animation:breath .65s ease-in-out alternate infinite;mix-blend-mode:screen}
-[data-scene=post] .breeze::before{background:radial-gradient(ellipse 27% 18% at 47% 48%,#ffac5780,transparent);animation:breath 2s ease-in-out alternate infinite;mix-blend-mode:screen}
-[data-scene=maple] .breeze i{border-radius:0 90%;background:#b84518;width:9px;height:5px;box-shadow:none;animation-name:fallLeaf}
-[data-scene=maple] .breeze i:nth-child(2n),.void .breeze{display:none}
+.void .breeze{display:none}
 .quiet :is(.deed,.deed *,#report,#notices .stamp),.quiet .deed::after,.quiet .deed *::before{animation:none!important}
 .quiet .breeze{display:none}
 @keyframes earn{
@@ -331,7 +330,7 @@ html:has(dialog[open]){overflow:hidden}
   .inspect .description{max-height:7em}
   #viewer h2{font-size:21px}
   #viewer header{min-height:56px}
-  .pair{font-size:16px;grid-template-columns:4.45em minmax(0,1fr);gap:.3em}
+
   .switch{font-size:16px;gap:0}
   .switch button{padding-inline:.45em}
 }
@@ -354,8 +353,8 @@ html:has(dialog[open]){overflow:hidden}
   .deed:not(.brief) .scrollPaper{display:block}
   .deed:not(.brief) .illust{height:clamp(142px,38cqw,202px);min-height:0;margin:0;mask-image:linear-gradient(black 67%,#0009 83%,transparent)}
   .deed:not(.brief) .painting{background-position:50% 57%}
-  .deed:not(.brief) .illust:not([data-scene=bridge]) .painting{background-position:var(--px,.45%) var(--py,.45%);top:39%}
-  .deed:not(.brief) .illust[data-scene=fire] .painting{top:48%}
+
+
   .deed:not(.brief) .writing{padding:6px 6.5% 18px;margin:0}
   .scrollPaper::after{inset:5px 11px}
   .issuer{font-size:15px}

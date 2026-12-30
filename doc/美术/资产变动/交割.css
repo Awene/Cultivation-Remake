@@ -1,0 +1,112 @@
+/* 收、付和余额各只写一次。右侧算盘沿用楼末交割的图签。 */
+#bill{
+  --art:clamp(70px,11cqi,98px);--gap:clamp(12px,2.3cqi,22px);
+  position:relative;isolation:isolate;margin:clamp(20px,3.9cqi,32px) 0;
+  padding:18px calc(var(--art) + var(--gap)) 18px var(--gap);
+  border-block:1px solid var(--thin);border-image:linear-gradient(90deg,transparent,var(--thin) 5%,var(--thin) 95%,transparent) 1;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tint) 74%,transparent) 14% 86%,transparent),var(--paper)
+}
+#bill:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;right:0;top:50%;width:var(--art);
+  aspect-ratio:512/468;transform:translateY(-50%);mix-blend-mode:multiply;opacity:.86;
+  background:url("../楼末合卷/卷末图笺.png") 100% 0/300% auto no-repeat
+}
+[data-theme=night] #bill:before{mix-blend-mode:screen;filter:invert(1) hue-rotate(180deg) brightness(1.1) saturate(.8);opacity:.68}
+#bill.one{display:flex;align-items:center;flex-wrap:wrap;gap:var(--gap)}
+.one .flow{flex:1 1 230px}
+.flow,.portion,.goods,.name,.money,.money span{display:flex;align-items:center}
+.flow{gap:var(--gap)}
+.portion{flex:1;gap:var(--gap)}
+.in,.gain{--sign:var(--jade)}
+.out,.loss{--sign:var(--red)}
+.direction{
+  flex:none;writing-mode:vertical-rl;letter-spacing:.15em;padding:6px 3px 4px;border:1px solid currentColor;
+  font:17px/1 var(--kai);color:var(--sign);border-radius:3px 1px 3px 1px;
+  box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px color-mix(in srgb,var(--sign) 24%,transparent)
+}
+.inventory{display:grid;flex:1;gap:9px var(--gap)}
+.partner,.turn{grid-column:1/-1}
+.partner{font:16px/1.4 var(--kai);color:var(--soft)}
+.batch .inventory{grid-template-columns:repeat(2,minmax(0,1fr))}
+.batch .direction{align-self:start;margin-top:5px}
+.goods{position:relative;justify-content:start;gap:clamp(9px,1.8cqi,16px);text-align:left;padding:5px 3px}
+.goods .rm-item-art{width:clamp(42px,6.7cqi,56px);height:auto}
+.one .goods .rm-item-art{width:clamp(52px,8.4cqi,73px)}
+.titles{display:grid;gap:1px}
+.name{font:clamp(18px,2.5cqi,22px)/1.42 var(--kai);flex-wrap:wrap;column-gap:.38em}
+.one .name{font:clamp(24px,3.7cqi,32px)/1.3 var(--flow);letter-spacing:.04em}
+.amount{font:19px/1.4 var(--number);white-space:nowrap;color:var(--sign);letter-spacing:0}
+.grade{font:15px/1.45 var(--kai);word-break:keep-all}
+button.goods:after{content:"";width:7px;height:7px;border-right:1px solid currentColor;border-top:1px solid currentColor;transform:rotate(45deg);color:var(--gold);margin-left:3px;flex:none}
+button.goods:is(:hover,:focus-visible){color:var(--red);background:linear-gradient(90deg,transparent,var(--tint),transparent)}
+button.goods:is(:hover,:focus-visible) .rm-item-art{outline:1px solid var(--gold);outline-offset:2px}
+.turn{color:var(--red);font-size:16px;min-height:44px;justify-self:start;padding-inline:5px}
+.turn:hover{background:var(--tint)}
+.money{flex-wrap:wrap;gap:6px clamp(20px,5cqi,46px);font:19px/1.4 var(--kai)}
+.money span{gap:.48em;flex-wrap:wrap}
+.money b{font:clamp(21px,3cqi,26px)/1.2 var(--number);color:var(--sign);font-variant-numeric:lining-nums tabular-nums}
+.money .balance{color:var(--soft);font-size:17px}
+.balance b{color:var(--ink);font-size:20px}
+.party{font-size:17px;color:var(--soft)}
+.one .money{border-left:1px solid var(--thin);padding-left:clamp(22px,4cqi,48px);display:grid;flex:0 1 30cqi}
+.one .balance{margin-left:39px}
+#bill:is(.batch,.exchange) .money{border-top:1px solid var(--thin);margin-top:13px;padding-top:13px;gap:8px var(--gap)}
+#bill:is(.batch,.exchange) .balance,.coins .balance{margin-left:auto}
+#bill.coins{--art:69px;padding-block:16px}
+.note{width:100%;color:var(--soft);font:17px/1.75 var(--kai)}
+.note:not(:first-child){margin-top:10px}
+@media(prefers-reduced-motion:no-preference){
+  #bill{animation:enterBill .26s ease-out}
+  #bill:before{animation:bookMark .4s ease-out}
+  @keyframes enterBill{from{opacity:.3;transform:translateY(4px)}}
+  @keyframes bookMark{from{opacity:0;transform:translateY(-46%)}}
+}
+@container(max-width:800px){
+  #bill.exchange,#bill.batch{padding-right:var(--gap);--art:68px}
+  #bill:is(.exchange,.batch):before{top:auto;bottom:0;transform:none;animation:none}
+  #bill:is(.exchange,.batch) .money{padding-right:var(--art)}
+  #bill:is(.exchange,.batch):not(:has(.money)):before{display:none}
+  .grade{font-size:15px}
+}
+@container(max-width:680px){
+  #bill{--gap:11px;padding:13px var(--gap)}
+  #bill.one{display:block}
+  .one .money{padding:13px 0 0 0;margin-top:10px;display:flex;border-left:none;border-top:1px solid var(--thin)}
+  .one .balance{margin-left:auto}
+  .one .flow{padding-right:var(--art)}
+  #bill.one:before{top:9px;transform:none;animation:none}
+  .money,.money .balance{font-size:16px}
+  .money span{gap:6px}
+  #bill:is(.exchange,.batch,.coins) .money{padding-right:0}
+  #bill:is(.exchange,.batch,.coins):before{display:none}
+  .grade{font-size:14px}
+  .money b{font-size:20px}
+  .balance b{font-size:18px}
+  .goods{gap:10px}
+  .inventory{gap:3px}
+  .money{gap:7px 12px}
+  .money .rm-item-art{width:24px;height:auto}
+}
+@container(max-width:592px){
+  .batch .inventory{grid-template-columns:minmax(0,1fr)}
+  .exchange .flow{display:grid;gap:6px}
+  .party{flex-basis:100%}
+}
+@container(max-width:410px){
+  #bill{padding-inline:3px;--art:61px}
+  #bill.one:before{top:16px}
+  .money span{gap:4px}
+  .money .balance{font-size:15px}
+  .one .flow{padding-right:0}
+  #bill.one:before{display:none}
+  .one .goods .rm-item-art{width:50px}
+  .one .name{font-size:23px}
+  .direction{font-size:15px}
+  .amount{font-size:17px}
+}
+@container(max-width:340px){
+  .money .rm-item-art{width:21px}
+  .money b{font-size:18px}
+  .balance b{font-size:17px}
+  .grade{font-size:13px}
+}

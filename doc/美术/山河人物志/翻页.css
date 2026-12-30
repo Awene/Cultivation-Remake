@@ -1,4 +1,4 @@
-/* 翻页时只替换人物区域，卷首、卷尾与六枚页签都保持原位。 */
+/* 翻页时只替换人物区域，卷首、卷尾与页签都保持原位。 */
 .stage,.region{--leaf-size:382px;--tab-size:52px;--people-size:52px;--sides:max(var(--pad),40px)}
 @media(min-width:940px) and (max-height:820px){
   .stage,.region{--leaf-size:348px;--tab-size:44px;--people-size:48px}
@@ -121,10 +121,6 @@ button:is(:focus-visible,:hover,[aria-pressed=true])>.rm-item-art{outline:1px so
   .itemTitle h3{font-size:18px}
   .itemTitle small{font-size:14px}
   .itemInfo p{font-size:15px;line-height:1.6}
-  .stage>.directory{padding-inline:5cqi}
-  .stage>.directory .people button{padding:7px 2px}
-  .stage>.directory .recent{font-size:14px;gap:6px}
-  .stage>.directory .subhead{padding-top:5px}
 }
 @container(max-width:365px){
   .stage>.small{min-width:25px}

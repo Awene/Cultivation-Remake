@@ -1,4 +1,4 @@
-// 试阅的场景文字和画稿单独维护。切换样例仅选择已有回执。
+// 试阅的场景文字单独维护。切换样例仅选择已有回执。
 function line(tag,text){
   const elem=document.createElement(tag)
   elem.textContent=text
@@ -40,7 +40,7 @@ function changeRow(text){return line('span',text)}
       ['守阁弟子把拓本捧到明处，逐字辨过，随即向你招了招手。','“走吧，我带你去见他。”']
     ]
   }
-  const scenes={bridge:'bridge',private:'post',many:'fire',long:'maple',favor:'tablet',fail:'burn',abandon:'watch'}
+
   const stages={接取:'接取',推进:'推进',达成:'待交差',交付:'已结清',失败:'失败',放弃:'放弃',逾期:'逾期'}
   const all=window.QuestSamples
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -156,8 +156,7 @@ function changeRow(text){return line('span',text)}
     const end=visible.filter(e=>e.op==='交付'&&(endMode||e.placement==='end'))
     const out=[line('p',words[0])]
     for(const [i,e] of body.entries()){
-      const scene=together?['bridge','fire','ward'][i]:id==='bridge'&&e.op==='交付'?'prize':scenes[id]
-      out.push(QuestUI.render(e,scene,together&&i>0))
+      out.push(QuestUI.render(e,together&&i>0))
       if(words[i+1])out.push(line('p',words[i+1]))
     }
     if(endMode&&words[1])out.push(line('p',words[1]))

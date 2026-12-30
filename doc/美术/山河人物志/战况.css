@@ -1,0 +1,144 @@
+/* 沿用战报的队伍色与资源条，将指令紧接在战场读数下方。 */
+.battleRegion{height:auto;min-height:0;padding-block:4px 12px}
+.battlePage{display:grid;gap:8px}
+[data-battle-preview] .mast{display:none}
+[data-battle-preview] .battleRegion{padding-block:11px 15px}
+.battleExamples{
+  display:flex;align-items:center;gap:8px;padding:5px var(--pad);
+  border-bottom:1px solid var(--thin);font:15px var(--kai);color:var(--gold)
+}
+.battleExamples select{min-height:32px;padding:2px 6px;color:var(--ink);background:var(--paper);font:inherit;border:1px solid var(--thin);border-radius:3px}
+.battleExamples select:focus-visible,.orderAim select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.battleExamples .small{margin-left:auto;min-height:33px}
+.fieldOverview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.fieldTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:9px}
+.fieldTeams section{--side:var(--red)}
+.fieldTeams [data-side=own]{--side:var(--blue)}
+.fieldTeams [data-side=opponent-2]{--side:var(--jade)}
+.fieldTeams [data-side=opponent-0]{--side:var(--gold)}
+.fieldTeams h4{display:flex;align-items:center;gap:8px;color:var(--side);font:15px var(--kai);padding-block:2px 4px;border-bottom:1px solid var(--rule)}
+.fieldTeams h4 small{font:13px var(--number);color:var(--soft)}
+.fieldUnit{
+  display:flex;justify-content:start;gap:6px;width:100%;min-height:43px;text-align:left;
+  padding:4px 3px;border-bottom:1px solid var(--rule);border-radius:2px
+}
+.fieldUnit[aria-pressed=true]{background:linear-gradient(90deg,var(--wash),transparent);box-shadow:inset 2px 0 var(--side)}
+.fieldUnit:hover{background:var(--wash)}
+.fieldUnit[data-left=true]{color:var(--soft)}
+.fieldUnit[data-left=true] .avatar,.fieldUnit[data-left=true] .rm-item-art{opacity:.6}
+.fieldUnit[data-left=true] small{color:var(--red)}
+.fieldUnit[data-left=true] .fieldHp{color:var(--soft)}
+.fieldUnit .avatar{width:29px;height:29px;flex:none;border-color:var(--thin)}
+.fieldUnit .rm-item-art,.fieldUnit .allyThumb{width:24px;height:24px;--diameter:24px;flex:none}
+.fieldCompanion{min-height:39px;padding-left:11px}
+.fieldIdentity{display:grid;gap:1px}
+.fieldIdentity b,.fieldIdentity small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-wrap:nowrap}
+.fieldIdentity b{font:16px/1.25 var(--kai)}
+.fieldIdentity em{margin-left:4px;font:12px var(--kai);color:var(--gold)}
+.fieldIdentity small{font:12px/1.2 var(--kai);color:var(--soft)}
+.fieldHp{flex:none;margin-left:auto;font:13px var(--number);color:var(--side)}
+.fieldSolos{gap:4px 9px}
+.fieldSolos section{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-bottom:1px solid var(--rule)}
+.fieldSolos h4{border:0;padding:0 4px;font:12px var(--kai);white-space:nowrap}
+.fieldSolos .fieldUnit{border:0}
+.fieldSolos .avatar{width:23px;height:23px}
+.fieldCrowded .fieldUnit{min-height:37px;padding-block:3px}
+.fieldCrowded .fieldUnit .avatar{width:25px;height:25px}
+.fieldReading{
+  border-left:1px solid var(--rule);padding-left:12px;display:grid;align-content:start;gap:7px;
+  overflow-wrap:anywhere
+}
+.fieldReading>header{display:flex;align-items:center;gap:4px;justify-content:space-between}
+.fieldReading h4{font:18px/1.2 var(--kai)}
+.fieldReading h4 small{font:13px var(--kai);color:var(--soft)}
+.fieldReading>header>div{display:flex;align-items:center}
+.fieldReading header .small{width:25px;min-height:27px;color:var(--gold)}
+.fieldReading header .ic{width:15px;height:15px}
+.battleLink{min-height:27px;color:var(--gold);font:13px var(--kai);white-space:nowrap}
+.fieldPools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fieldPool{--pool:var(--red);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px}
+.fieldPool[data-pool=灵气]{--pool:var(--blue)}
+.fieldPool[data-pool=结构]{--pool:var(--gold)}
+.fieldPool>span{display:flex;align-items:center;gap:3px;color:var(--pool);font:14px var(--kai)}
+.fieldPool .ic{width:14px;height:14px}
+.fieldPool b,.fieldFormation b{white-space:nowrap;color:var(--ink);font:13px var(--number);font-variant-numeric:tabular-nums lining-nums}
+.fieldPool i{height:3px;flex-basis:100%;border-radius:2px;background:linear-gradient(90deg,var(--pool) var(--level),var(--rule) var(--level))}
+.fieldEffects{display:flex;flex-wrap:wrap;gap:3px 5px}
+.fieldEffects span{color:var(--jade);font:13px/1.25 var(--kai);padding:1px 4px;border:1px solid var(--rule);border-radius:3px}
+.fieldEffects [data-effect=减益]{color:var(--red)}
+.fieldEffects b{margin-left:2px;font:12px var(--number)}
+.fieldReading p{color:var(--soft);font:14px/1.4 var(--kai)}
+.fieldReading p:empty{display:none}
+.fieldEquipment{display:flex;align-items:baseline;justify-content:space-between;gap:5px 11px;flex-wrap:wrap}
+.fieldStates summary{color:var(--gold);font:13px/1.4 var(--kai);cursor:pointer}
+.fieldStates[open]{flex-basis:100%}
+.fieldStates dl{display:grid;gap:5px;margin-top:5px}
+.fieldStates dl div{padding-left:7px;border-left:1px solid var(--thin)}
+.fieldStates dt{color:var(--gold);font:13px/1.4 var(--kai)}
+.region .fieldStates dd{color:var(--soft);font:13px/1.5 var(--fang)}
+.fieldFormations{display:flex;flex-wrap:wrap;gap:4px 12px}
+.fieldFormation{
+  min-height:31px;gap:6px;padding-inline:5px;--diameter:22px;
+  color:var(--gold);font:15px var(--kai)
+}
+.fieldFormation[aria-pressed=true]{background:var(--wash);box-shadow:inset 0 -1px var(--gold)}
+.fieldFormation small{font:13px var(--kai)}
+.fieldFormation>span,.fieldFormation>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fieldFormation b{color:var(--blue)}
+.battleOrders{border-top:1px solid var(--thin);display:grid;gap:8px;padding-top:5px}
+.fieldReply{
+  display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;
+  padding:0 5px 0 9px;border-left:2px solid var(--mark);background:linear-gradient(90deg,var(--tint),transparent)
+}
+.fieldReply>span{color:var(--red);font:15px var(--kai)}
+.fieldReply>div{display:flex;flex-wrap:wrap;gap:4px}
+.fieldReply button{min-height:32px;padding:1px 6px;color:var(--gold);font:14px var(--kai)}
+.fieldReply button[aria-pressed=true]{color:var(--red);box-shadow:inset 0 -1px var(--red);background:var(--wash)}
+.orderGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.orderSlot{margin:0;border:1px solid var(--thin);border-radius:4px;padding:1px 6px 5px}
+.orderSlot legend{padding:0 4px;color:var(--gold);font:15px var(--kai)}
+.orderFields{display:flex;align-items:center;gap:4px}
+.orderFields select{
+  flex:1 1 auto;width:auto;min-height:29px;background:var(--paper);color:var(--ink);border:0;
+  font:15px var(--kai);cursor:pointer
+}
+.orderAim{display:flex;align-items:center;gap:6px;color:var(--soft);font:13px var(--kai)}
+.orderAim select{border:0;min-height:28px;background:var(--paper);color:var(--ink);font:14px var(--kai)}
+.orderFields select:is([name=target],[name=recipient]){flex:0 1 41%;width:41%;border-left:1px solid var(--thin)}
+.orderFields select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.orderIcon{width:24px;height:24px;--diameter:24px;flex:none}
+.orderEffect{display:block;padding:2px 0 0;color:var(--jade);font:13px/1.35 var(--kai)}
+.orderFooter{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.orderFooter p,.fieldInactive{color:var(--soft);font:14px/1.4 var(--kai);overflow-wrap:anywhere}
+.battleFill{
+  flex:none;min-height:35px;padding:0 10px;border-radius:4px;color:#fffaf0;
+  background:linear-gradient(115deg,#9d2d24,#bf4031);font:16px var(--kai);
+  box-shadow:inset 0 0 0 1px #9d3025,inset 0 0 0 3px #fbe6b074
+}
+.battleFill:hover:not(:disabled){color:white;filter:brightness(1.12)}
+.battleFill:focus-visible{outline-color:white;outline-offset:-4px}
+.battleIdle .subhead{justify-content:start}
+.battleIdle .subhead>.small{margin-left:auto}
+@container(max-width:690px){
+  .fieldHp{display:none}
+}
+@container(min-width:491px){
+  .fieldOverview.fieldCrowded{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .fieldCrowded .fieldHp{display:block}
+}
+@container(max-width:490px){
+  .battlePage{gap:6px}
+  .fieldOverview{grid-template-columns:1fr;gap:7px}
+  .fieldTeams{gap:8px 12px}
+  .fieldHp{display:block}
+  .fieldReading{border-left:0;border-top:1px solid var(--thin);padding:4px 0 0;gap:5px}
+  .fieldPool{justify-content:start;gap:3px 6px}
+  .orderGrid{grid-template-columns:1fr;gap:7px}
+}
+@container(max-width:350px){
+  .fieldHp{display:none}
+  .fieldIdentity b{font-size:15px}
+  .fieldIdentity em{display:none}
+  .fieldReply{padding-left:6px}
+}
+.fieldSolos .fieldHp{display:none}

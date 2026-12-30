@@ -16,7 +16,8 @@ const viewOf=groups=>{
 
 test('遍历 512 个组组合，常驻工具齐全，规则只引用实际可调用工具，声明无重复无缺漏',()=>{
   assert.equal(choices.length,9)
-  assert.equal(tools.length,60)
+  assert.equal(tools.length,61)
+  assert.ok(available(viewOf(['伙伴器灵'])).includes('remove_companion'))
   assert.equal(names(settlement).includes(select),false)
   const core=available(viewOf([]))
   assert.equal(core.length,10)

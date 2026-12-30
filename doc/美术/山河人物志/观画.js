@@ -6,7 +6,8 @@ const gallery=(()=>{
     <footer><h2></h2>${control('less','缩小',icon('minus'))}<output>100%</output>
     ${control('more','放大',icon('plus'))}
     ${control('return','返回人物',icon('close'))}</footer>`
-  const frame=shell.querySelector('.canvas'), pic=frame.querySelector('img')
+  const frame=shell.querySelector('.canvas'), image=frame.querySelector('img')
+  let pic=image
   const ctl=k=>shell.querySelector('[data-tool="'+k+'"]')
   const points=new Map()
   let scale=1, x=0, y=0, fitWidth=0, fitHeight=0, box, lastTap, moved=false
@@ -52,11 +53,14 @@ const gallery=(()=>{
     motion=null
   }
   function measure(){
-    if(!shell.open||!pic.naturalWidth||motion||closing)return
-    shell.style.setProperty('--aspect',pic.naturalWidth/pic.naturalHeight)
+    if(!shell.open||motion||closing)return
+    // 随行剪影与试画由独立方形画位组成，上传的图片保留原始宽高比。
+    const width=pic===image?image.naturalWidth:1,height=pic===image?image.naturalHeight:1
+    if(!width||!height)return
+    shell.style.setProperty('--aspect',width/height)
     box=frame.getBoundingClientRect()
-    const a=Math.min(box.width/pic.naturalWidth,box.height/pic.naturalHeight)
-    fitWidth=a*pic.naturalWidth;fitHeight=a*pic.naturalHeight
+    const a=Math.min(box.width/width,box.height/height)
+    fitWidth=a*width;fitHeight=a*height
     pic.style.width=fitWidth+'px';pic.style.height=fitHeight+'px'
     paint()
     if(entering){
@@ -73,13 +77,26 @@ const gallery=(()=>{
     scale=next
     paint()
   }
-  function show(p){
-    if(shell.open||!valley.portraits[p.id])return
+  function show(p,plate=''){
+    if(shell.open||(!plate&&!publicFace(p)?.src))return
     closing=false;entering=true
     lastTap=null;scale=1;x=y=0;box=null
     shell.querySelector('h2').textContent=p.rawName
-    pic.alt=p.rawName+'立绘'
-    pic.src=valley.portraits[p.id].src
+    const label=p.rawName+'立绘'
+    const back=view.tab==='随行'?'返回随行':'返回人物'
+    ctl('return').title=back
+    ctl('return').setAttribute('aria-label',back)
+    if(plate){
+      pic=document.createElement('div')
+      pic.className='galleryPlate'
+      pic.setAttribute('role','img')
+      pic.setAttribute('aria-label',label)
+      pic.innerHTML=plate
+      frame.replaceChildren(pic)
+    }else{
+      image.alt=label
+      image.src=publicFace(p).src
+    }
     shell.showModal()
     measure()
     ctl('return').focus({preventScroll:true})
@@ -91,8 +108,9 @@ const gallery=(()=>{
     function close(){
       motion=null;closing=false
       shell.close()
-      pic.removeAttribute('src')
-      document.querySelector('[data-key="portrait"]')?.focus({preventScroll:true})
+      if(pic!==image){frame.replaceChildren(image);pic=image}
+      image.removeAttribute('src')
+      document.querySelector('[data-key="portrait"],[data-key="allyZoom"]')?.focus({preventScroll:true})
     }
     closing=true
     if(motion){
@@ -164,7 +182,7 @@ const gallery=(()=>{
   })
   frame.addEventListener('lostpointercapture',e=>points.delete(e.pointerId))
   new ResizeObserver(measure).observe(frame)
-  pic.addEventListener('load',measure)
+  image.addEventListener('load',measure)
   return {show,hide,active:()=>shell.open,open(){
     view.portrait=true
     const url=new URL(location.href), params=new URLSearchParams(url.hash.slice(1))

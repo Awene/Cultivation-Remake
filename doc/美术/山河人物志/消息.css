@@ -1,0 +1,158 @@
+/* 左侧点阅当楼传来的消息，右页沿用卷末的鹤与坊间传闻原画。 */
+.region:has(>.newsDesk){display:grid;grid-template-rows:minmax(0,1fr) auto;padding-block:4px 8px}
+.region:has(>.newsDesk)>.back{margin-top:5px}
+.newsDesk{
+  --letter:#fcf9f0;--pulp:#ebdfc9;
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:11px;min-height:0
+}
+[data-theme=night] .newsDesk{--letter:#253449;--pulp:#384960}
+.newsTools,.newsPager,.newsSource,.newsSource>span,#newsSheet footer,#newsCompose>div{display:flex;align-items:center}
+.newsTools{justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule)}
+.newsTools .choices{gap:3px}
+.newsTools .choices button{gap:7px;font-size:18px;min-height:45px;white-space:nowrap}
+.newsTools .choices small,.newsPager>span{font:16px/1.2 var(--number);font-variant-numeric:tabular-nums;color:inherit}
+.newsTools .search{border:0;padding-left:5px}
+.newsTools .search input{width:clamp(10em,24cqi,14em);height:38px}
+.newsBody{min-height:0;display:grid;grid-template-columns:minmax(185px,30%) minmax(0,1fr);gap:2.4cqi}
+.newsIndex{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.newsIndex>nav:first-child{
+  display:grid;align-content:start;grid-auto-rows:clamp(65px,25%,87px);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+.newsEntry{position:relative;justify-content:start;gap:10px;text-align:left;padding:2px 7px 2px 3px;border-bottom:1px solid var(--rule)}
+.newsEntry:is(:hover,[aria-pressed=true]){color:var(--red);background:linear-gradient(95deg,var(--tint),transparent)}
+.newsEntry[aria-pressed=true]::after{
+  content:'';margin-left:auto;flex:none;transform:rotate(45deg);width:7px;height:7px;background:var(--mark)
+}
+.newsThumb{display:grid;place-items:center;flex:none;width:clamp(49px,7.2cqi,65px);color:var(--gold)}
+.newsThumb .avatar{width:clamp(40px,5.5cqi,48px);height:auto;aspect-ratio:1}
+.newsEntry[aria-pressed=true] .avatar{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--red)}
+.newsTitle{display:grid;gap:2px}
+.newsTitle b,.newsTitle small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.newsTitle b{font:23px/1.25 var(--flow)}
+.newsTitle small{font:15px/1.35 var(--kai)}
+.newsEntry em{font:14px var(--kai);color:var(--jade);white-space:nowrap;flex:none}
+.newsPager{justify-content:center;gap:10px;color:var(--gold)}
+.newsPager .small:first-child .ic{transform:rotate(180deg)}
+.newsEmpty{grid-column:1/-1;place-self:center;text-align:center;color:var(--soft)}
+.newsEmpty button{color:var(--red)}
+.newsEmpty button:hover{text-decoration:underline;text-underline-offset:4px}
+.newsEmpty .newsBird{margin:auto;width:117px}
+/* 双线纸头只包住展读页，落款与操作固定在下沿。 */
+#newsSheet{
+  position:relative;isolation:isolate;display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto;
+  padding:clamp(13px,2.4cqi,25px) clamp(14px,3.2cqi,28px) 12px;
+  border-block:1px solid var(--thin);box-shadow:0 4px 12px #5034120b;
+  background:linear-gradient(111deg,color-mix(in srgb,var(--pulp) 52%,transparent),transparent 26% 73%,color-mix(in srgb,var(--pulp) 40%,transparent)),var(--letter)
+}
+#newsSheet::before,#newsSheet::after{content:'';position:absolute;pointer-events:none;z-index:-1}
+#newsSheet::before{inset:4px 0;border-block:1px solid var(--thin);mask-image:linear-gradient(90deg,#000,transparent 65%,#000)}
+/* 导出时图册会变成长 data URL，图片声明与含 var() 的位置声明分开。 */
+#newsSheet::after,.newsBird{background-image:url("../楼末合卷/卷末图笺.png");background-repeat:no-repeat}
+#newsSheet::after{
+  right:0;bottom:6px;width:100%;aspect-ratio:1536/275;background-position:right 62.55%;background-size:100% auto;
+  mix-blend-mode:multiply;opacity:.26;mask-image:linear-gradient(90deg,transparent 40%,#000 85%)
+}
+.newsStory{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:4px 1px 8px}
+.newsStory:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.newsStory header{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(8px,1.7cqi,16px);align-items:center;margin-bottom:clamp(12px,2.4cqi,20px)}
+.newsStory h3{font:clamp(26px,4.1cqi,35px)/1.3 var(--flow);letter-spacing:.04em}
+.newsStory header div span{color:var(--gold);font:16px/1.4 var(--kai)}
+.newsSeal{
+  justify-self:center;writing-mode:vertical-rl;transform:rotate(-4deg);font:20px/1.1 var(--flow);
+  letter-spacing:.13em;padding:6px 4px 4px;background:linear-gradient(166deg,#b52c21,#a02b1b 55%,#bd3529);
+  color:#fff9e7;border-radius:3px 1px 2px 1px;box-shadow:inset 0 0 0 2px #a72e20,inset 0 0 0 3px #ffebc7
+}
+.newsStory p{
+  font:clamp(18px,2.5cqi,21px)/1.93 var(--fang);text-wrap:pretty;white-space:pre-line;
+  background:repeating-linear-gradient(to bottom,transparent 0 calc(1.93em - 1px),color-mix(in srgb,var(--thin) 46%,transparent) calc(1.93em - 1px) 1.93em)
+}
+.newsMini,.newsBird{display:block;mix-blend-mode:multiply;pointer-events:none}
+.newsMini{
+  width:clamp(96px,18cqi,154px);aspect-ratio:2;background:url("../坊间传闻/闻录小景.png") 0 0/300% 400% no-repeat;
+  background-position:var(--nx) var(--ny);
+  mask-image:linear-gradient(0deg,transparent,#000 12% 92%,transparent)
+}
+.newsThumb .newsMini{width:100%}
+.newsBird{width:clamp(65px,11cqi,91px);aspect-ratio:512/468;background-size:300% auto}
+[data-theme=night] :is(.newsBird,.newsMini),[data-theme=night] #newsSheet::after{mix-blend-mode:screen;filter:invert(1) hue-rotate(180deg) saturate(.76)}
+.newsSource{justify-content:space-between;flex-wrap:wrap;gap:5px 13px;color:var(--soft);font:16px/1.5 var(--kai);margin-top:16px}
+.newsSource>span{gap:4px}
+.newsSource .ic{color:var(--gold);width:17px}
+.newsSource time{font:15px var(--number)}
+#newsSheet footer{flex-wrap:wrap;gap:4px 14px;min-height:54px;padding-top:7px;border-top:1px solid var(--thin);font:17px var(--kai)}
+#newsSheet footer>small{font:14px var(--kai)}
+.newsState{margin-right:auto;color:var(--jade);white-space:nowrap}
+.newsState::before{content:'';display:inline-block;width:6px;height:6px;transform:rotate(45deg);background:currentColor;margin:0 7px 3px 1px}
+#newsSheet button{gap:5px}
+#newsSheet button .ic{color:var(--gold);width:20px}
+#newsSheet button:hover .ic{color:inherit}
+#newsSheet .newsMain{
+  min-width:4em;padding:4px 12px;color:#fff9ef;background:linear-gradient(113deg,#b44338,#8d2821);
+  border-radius:3px;box-shadow:inset 0 0 0 2px #983128,inset 0 0 0 3px #efc78c99
+}
+#newsSheet .newsMain:hover{background:#852119}
+#newsSheet .newsMain:focus-visible{outline-offset:2px}
+#newsCompose:not([hidden]){display:grid;grid-template-rows:auto minmax(92px,1fr) auto;grid-area:1/1/3/2;gap:12px;overflow:auto}
+#newsSheet:has(#newsCompose:not([hidden]))>:is(footer,.newsStory){display:none}
+#newsCompose label{font:25px/1.35 var(--flow);color:var(--gold)}
+#newsCompose textarea{
+  resize:none;width:100%;font:18px/1.7 var(--fang);color:var(--ink);background:var(--surface);
+  border:1px solid var(--thin);border-radius:3px;padding:8px 12px
+}
+#newsCompose textarea:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#newsCompose textarea::placeholder{color:var(--soft)}
+#newsCompose>div{gap:16px;justify-content:end}
+@container(max-width:720px){
+  .newsEntry{gap:7px}
+  .newsEntry em{display:none}
+  .newsTitle b{font-size:20px}
+  .newsTitle small{font-size:14px}
+  .newsStory header div span,.newsSource{font-size:15px}
+  .newsStory p{font-size:17px}
+  .newsStory .newsMini{width:15cqi}
+  .newsSource{margin-top:10px}
+}
+/* 窄屏将目录铺在笺首，每页四条都能点选，正文独立滚动。 */
+@container(max-width:560px){
+  .region:has(>.newsDesk){padding-inline:3.5cqi}
+  .newsDesk{gap:3px}
+  .newsTools{gap:5px}
+  .newsTools .choices button{font-size:16px;gap:3px;min-height:40px;padding-inline:6px}
+  .newsTools .choices small{font-size:14px}
+  .newsTools .search{flex:1;justify-content:flex-end}
+  .newsTools .search input{width:100%;max-width:10em;font-size:16px}
+  .newsBody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:7px}
+  .newsEmpty{grid-row:1/-1}
+  .newsIndex>nav:first-child{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:54px;column-gap:9px}
+  .newsEntry{gap:7px;padding:4px 6px}
+  .newsEntry:nth-last-child(-n+2){border:0}
+  .newsThumb{width:38px}
+  .newsThumb .avatar{width:35px}
+  .newsThumb .newsMini{width:47px;max-width:none}
+  .newsEntry[aria-pressed=true]::after{width:5px;height:5px}
+  .newsTitle{gap:0}
+  .newsTitle b{font-size:19px}
+  .newsTitle small{font-size:13px}
+  .newsPager{height:31px}
+  .newsPager .small{min-height:31px}
+  .newsStory header{margin-bottom:9px;gap:10px}
+  .newsStory .newsMini{width:24cqi}
+  .newsStory .newsBird{width:61px}
+  .newsSeal{font-size:18px}
+  .newsStory h3{font-size:25px}
+  #newsSheet footer{font-size:16px;min-height:45px;gap:3px 12px}
+}
+@container(max-width:365px){
+  .newsTools .choices button{padding-inline:4px}
+  .newsTools .search input{font-size:15px}
+  .newsThumb{width:30px}
+  .newsThumb .avatar{width:29px}
+  .newsThumb .newsMini{width:39px}
+  .newsEntry{padding-inline:4px}
+  .newsStory .newsMini{width:20cqi}
+  .newsStory header div span{font-size:14px}
+  .newsStory h3{font-size:23px}
+  #newsSheet footer>small{font-size:13px}
+  #newsSheet footer{gap:3px 7px;font-size:15px}
+}

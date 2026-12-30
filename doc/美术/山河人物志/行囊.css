@@ -1,18 +1,24 @@
-/* 上沿共用一行分类和灵石。物品按页陈列，说明再长也只滚动右页。 */
+/* 分类、搜索、排序、页码与灵石共用一行，手机将分类单列在上。 */
 .packPage{
   display:grid;position:relative;flex:1;min-height:0;grid-template-columns:54% minmax(0,1fr);
-  grid-template-rows:45px 45px minmax(0,1fr);margin:2px var(--sides) 6px;column-gap:5%;
-  --diameter:clamp(40px,min(5.5cqi,calc((var(--leaf-size) - 206px)/3)),51px)
+  grid-template-rows:44px minmax(0,1fr);margin:2px var(--sides) 6px;column-gap:5%;
+  --diameter:clamp(40px,min(5.5cqi,calc((var(--leaf-size) - 186px)/4)),49px)
 }
-.packPage:before{content:"";grid-area:1/1/2/3;align-self:end;border-bottom:1px solid var(--thin);pointer-events:none}
-.packPage>.choices{grid-area:1/1/2/3;margin-right:clamp(148px,20%,190px);align-self:stretch;gap:0}
-.packPage>.choices button{height:100%;flex:1;font-size:17px;padding:0;white-space:nowrap;letter-spacing:.04em;text-align:center}
-.packPage>.choices button[aria-pressed=true]{box-shadow:none;position:relative}
-.packPage>.choices button[aria-pressed=true]:after{
+.packTools{grid-area:1/1/2/-1;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--thin)}
+.packTools .choices{flex:1 1 48%;align-self:stretch;gap:0}
+.packTools .choices button{height:100%;flex:1;min-height:32px;padding:0;color:var(--ink)}
+.packTools .choices .ic{width:23px;height:23px}
+.packTools .choices button:is([aria-pressed=true],:hover){color:var(--red);box-shadow:none;position:relative}
+.packTools .choices button[aria-pressed=true]:after{
   content:"";position:absolute;height:2px;inset:auto 1px 0;background:linear-gradient(90deg,transparent,currentColor 30% 70%,transparent)
 }
-.packFunds{grid-area:1/2;display:flex;gap:7px;align-items:center;justify-self:end;font:16px var(--kai);color:var(--gold);--diameter:25px}
-.packFunds b,.packPager span,.packCount b,.materialEssence span,.packEffect b{font:17px var(--number);font-variant-numeric:tabular-nums lining-nums}
+.packTools .choices button:focus-visible{position:relative;z-index:2}
+.packTools .choices button:focus-visible:before{
+  content:attr(aria-label);position:absolute;top:100%;padding:2px 5px;border:1px solid var(--thin);
+  background:var(--paper);color:var(--ink);font:14px var(--kai);white-space:nowrap;pointer-events:none
+}
+.packFunds{display:flex;align-items:center;gap:6px;flex:none;font:16px var(--kai);color:var(--gold);--diameter:22px}
+.packFunds b,.packPager span,.materialEssence span,.packEffect b{font:17px var(--number);font-variant-numeric:tabular-nums lining-nums}
 .packFunds .shortFunds{display:none}
 .packFunds button.shortFunds{position:relative;color:inherit;font:inherit;min-height:31px}
 .packFunds button.shortFunds span{
@@ -20,33 +26,29 @@
   white-space:nowrap;font:15px var(--number);z-index:3;border-radius:4px;box-shadow:0 3px 10px var(--shadow);display:none
 }
 .packFunds button.shortFunds:is(:hover,:focus) span{display:block}
-@container(min-width:751px){
-  .packPage>.choices:has(+.packFunds button){margin-right:207px}
-}
 .packFunds .rm-item-art{box-shadow:0 1px 3px var(--shadow)}
-.packTools{grid-area:2/1;display:flex;align-items:center;gap:12px;font-size:15px;padding-block:4px 0}
 .packTools label{
-  flex:1;max-width:178px;display:flex;align-items:center;gap:6px;color:var(--soft);
-  border-bottom:1px solid var(--thin);padding:0 4px;height:31px
+  flex:1 1 22%;display:flex;align-items:center;gap:5px;color:var(--soft);
+  border-left:1px solid var(--thin);padding-inline:10px 0;height:26px
 }
-.packTools label:focus-within{border-color:var(--blue);box-shadow:0 1px var(--blue)}
+.packTools label:focus-within{box-shadow:0 2px var(--blue)}
 .packTools label .ic{width:17px;height:17px}
 .packTools input{width:100%;height:100%;font-size:16px;color:var(--ink)}
 .packTools input::placeholder{color:var(--soft);opacity:.92}
 .packTools input:focus-visible{outline:0}
 .packTools select{
-  font:15px var(--kai);border:0;min-height:31px;cursor:pointer;color:var(--soft);background:var(--paper)
+  flex:none;font:15px var(--kai);border:0;min-height:31px;cursor:pointer;color:var(--soft);background:var(--paper)
 }
 .packTools select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.packTools small{margin-left:auto;font:15px var(--kai);white-space:nowrap}
-.packPager{display:flex;align-items:center;justify-content:flex-end;gap:1px}
+.packTools small{font:15px var(--kai);white-space:nowrap}
+.packPager{flex:none;display:flex;align-items:center;justify-content:center;min-width:80px}
 .packPager span{font-size:15px;color:var(--gold);white-space:nowrap}
 .packPager .small{width:29px;min-height:32px;color:var(--gold)}
 .packPager .small .ic{width:16px;height:16px}
 .packResults{display:contents}
 .packTiles{
-  grid-area:3/1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  grid-template-rows:repeat(3,minmax(0,1fr));gap:3px 1px;padding:4px 0 1px
+  grid-area:2/1;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:3px 1px;padding:5px 0 1px
 }
 .packVacant{
   place-self:center;position:relative;width:var(--diameter);height:var(--diameter);margin-bottom:23px;
@@ -68,60 +70,92 @@
   border-image:linear-gradient(90deg,transparent,var(--red),transparent) 1;border-bottom:1px solid
 }
 .packCell:is([aria-pressed=true],:hover) .rm-item-art{outline-color:var(--red);outline-offset:2px}
-.itemTile small,.packWear{
+.itemTile small,.packQuantity,.packWear{
   position:absolute;bottom:-2px;right:-5px;min-width:17px;padding:1px 3px;border:1px solid #e2c998;
   background:#233249;color:#fff8df;border-radius:4px;font:600 12px/1.05 var(--number);font-variant-numeric:lining-nums;
-  white-space:nowrap;box-shadow:0 1px 2px #10254130
+  white-space:nowrap;box-shadow:0 1px 2px #10254130;text-align:center;text-shadow:none
 }
+.packQuantity{min-height:23px;right:-6px;bottom:-4px}
+.itemTile .packQuantity:is(:hover,:focus){color:white;background:#333e55;z-index:1}
+.packQuantity:focus-visible{outline-color:var(--gold);outline-offset:1px}
+.packQuantity span{display:none;position:absolute;left:0;top:100%;padding:5px 8px;background:var(--paper);color:var(--ink);font:14px var(--kai);border:1px solid var(--thin);box-shadow:0 2px 6px var(--shadow)}
+.packQuantity:is(:hover,:focus) span{display:block}
 .packWear{background:#902d26}
-.packDetail{grid-area:2/2/4/3;position:relative;display:flex;flex-direction:column;padding:9px 0 3px;min-height:0;user-select:text}
+.bookSeal{
+  flex:none;color:var(--jade);background:var(--paper);border:1px solid currentColor;border-radius:3px;
+  font:17px/1.3 var(--kai);padding:3px 6px;letter-spacing:.05em;white-space:nowrap;text-shadow:none;
+  transform:rotate(-4deg)
+}
+.bookSeal.learned{color:var(--gold)}
+.itemTile .bookSeal{
+  position:absolute;top:-4px;right:-8px;font-size:12px;padding:0 2px;letter-spacing:0;
+  box-shadow:0 1px 3px var(--shadow)
+}
+.packHeading:has(>.bookSeal){display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px;align-content:center}
+.packHeading:has(>.bookSeal) .itemTile{grid-row:1/3}
+.packHeading:has(>.bookSeal) .packTitle{display:contents}
+.packHeading:has(>.bookSeal) .gearMeta{grid-area:2/2/3/-1;margin-top:0}
+.packHeading>.bookSeal{grid-area:1/3;margin-right:3px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--thin)}
+.packDetail{grid-area:2/2;position:relative;display:flex;flex-direction:column;padding:9px 0 3px;min-height:0;user-select:text}
 .packDetail:before{content:"";position:absolute;left:-6%;width:1px;inset-block:2%;background:linear-gradient(transparent,var(--thin) 21% 82%,transparent)}
 .packScroll{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:10px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thin) transparent;padding:3px 2px 9px}
 .packScroll>*{flex:none;overflow-wrap:anywhere}
+.packScroll:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .packHeading{
   position:relative;display:flex;align-items:center;gap:13px;--diameter:58px;min-height:82px;isolation:isolate;
   text-shadow:0 0 5px var(--paper),0 1px 5px var(--paper)
 }
-.packHeading:before{
-  inset:0 0 0 auto;max-width:53%;background-position:var(--art-x,0%) var(--art-y,0%);
-  mask-image:linear-gradient(90deg,transparent 10%,#000 72% 92%,transparent),linear-gradient(transparent,#000 16% 82%,transparent)
-}
-.packHeading:has(.longName):before{opacity:.55;mask-image:linear-gradient(90deg,transparent 30%,#000 86%,transparent),linear-gradient(transparent,#000 16% 82%,transparent)}
-.packDetail.bookReading .packScroll{gap:8px}
+.packHeading .itemTile{margin-left:3px}
+.packHeading .itemTile small{font-size:14px;min-width:19px}
+.packTitle{flex:1}
+.packHeading>.packApply{flex:none}
+.packHeading>small{max-width:6em;line-height:1.3}
+.packHeading:has(>.packApply) h3{font-size:24px}
+.packHint{border-left:1px solid var(--thin);padding-left:.5em;color:var(--gold)}
 .packHeading .gearMeta{text-shadow:0 0 4px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper)}
-.packScroll:has(.gearIntegrity){gap:7px}
-.packScroll:has(.gearIntegrity) .packHeading{min-height:65px;--diameter:49px}
+.packScroll:has(.gearPercent){gap:7px}
+.packScroll:has(.gearPercent) .packHeading{min-height:65px;--diameter:49px}
+.packHeading .gearPercent.loss{color:var(--red)}
 .packScroll .gearEssence h4{display:none}
 .packScroll .gearEssence>div{margin:0}
 .packScroll .gearEssence b{font-size:15px}
 .packScroll .gearEssence>div>span{display:flex;flex-direction:column;align-items:center;gap:1px}
 .packScroll .gearTraits p{font-size:16px;line-height:1.42}
-.packHeading .rm-item-art{margin-left:3px;outline:1px solid var(--thin);outline-offset:2px;box-shadow:0 3px 8px var(--shadow)}
+.packHeading .rm-item-art{outline:1px solid var(--thin);outline-offset:2px;box-shadow:0 3px 8px var(--shadow)}
 .packHeading h3{font:29px/1.2 var(--flow);letter-spacing:.025em}
 .packHeading h3.longName{font-size:25px}
 .packHeading .gearMeta{font-size:16px;gap:8px;flex-wrap:wrap}
-.packCount{color:var(--soft);font-size:15px}
-.packCount b,.packEffect b{color:var(--gold)}
+.packEffect b{color:var(--gold)}
 .packEffect,.packRead{display:flex;align-items:flex-start;gap:7px;color:var(--jade);font:17px/1.55 var(--kai)}
-.packEffect .ic,.packRead .ic{width:19px;height:19px;margin-top:3px}
+.packEffect .ic{width:19px;height:19px;margin-top:3px}
 .packEffect span{text-wrap:pretty}
 .packLore{color:var(--soft);font:17px/1.65 var(--fang);text-wrap:pretty;white-space:pre-wrap}
-.packRead span{margin-left:auto;font-size:15px;color:var(--soft)}
+.packRead,.packMaterial{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px}
+.packRead span{font-size:15px}
+.packRead span:last-child:not(:only-child){color:var(--soft)}
+.packRead .packWarning{flex-basis:100%}
 .materialEssence{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--gold);font-size:16px}
 .materialEssence span{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-size:15px}
 .materialEssence .element{width:20px;height:20px;font-size:14px}
-.packActions{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid var(--thin)}
-.packActions small{font:15px/1.4 var(--kai)}
-.packActions .packApply{min-width:90px;font-size:17px;min-height:37px;background:linear-gradient(115deg,#9d2d24,#be3e30);color:#fffaf0;border-radius:4px;box-shadow:inset 0 0 0 1px #9d2d24,inset 0 0 0 3px #fbe6b074;padding-inline:12px}
+.packActions{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
+@container(min-width:621px){
+  .packHeading:has(.packActions){flex-wrap:wrap;row-gap:7px}
+  .packActions{flex-basis:100%}
+}
+@container(min-width:801px){
+  .packHeading:has(>.bookSeal){--diameter:50px;column-gap:9px}
+  .packHeading:has(>.bookSeal) h3.longName{font-size:22px}
+}
+.packApply{min-width:78px;font-size:17px;min-height:37px;background:linear-gradient(115deg,#9d2d24,#be3e30);color:#fffaf0;border-radius:4px;box-shadow:inset 0 0 0 1px #9d2d24,inset 0 0 0 3px #fbe6b074;padding-inline:12px}
 .packActions .packApply:only-child{margin-left:auto}
-.packActions .packApply:has(+.packApply){border:1px solid var(--thin);color:var(--gold);box-shadow:none;background:var(--tint)}
-.packActions .packApply:hover{filter:brightness(1.1);color:white}
+.packActions .packApply:has(+.packApply){border:1px solid var(--thin);color:var(--gold);box-shadow:none;background:var(--glow)}
+.packDetail .packApply:hover{filter:brightness(1.1);color:white}
 .packActions .packApply:has(+.packApply):hover{color:var(--red)}
-.packActions .packApply:focus-visible{outline-offset:2px}
-.packActions .toRecipe,.packEmpty button{font-size:17px;color:var(--gold)}
+.packApply:focus-visible{outline-color:white;outline-offset:-4px}
+.toRecipe,.packEmpty button{font-size:17px;color:var(--gold)}
 .toRecipe .ic:last-child{width:15px}
-.packWarning,.packActions .packWarning{color:var(--red)}
-.packEmpty{grid-area:3/1/4/3;display:grid;place-content:center;justify-items:center;gap:8px;font:18px var(--kai);color:var(--soft)}
+.packWarning{color:var(--red)}
+.packEmpty{grid-area:2/1/-1/-1;display:grid;place-content:center;justify-items:center;gap:8px;font:18px var(--kai);color:var(--soft)}
 .packEmpty .ic{width:36px;height:36px;color:var(--gold)}
 .packEmpty button{border-bottom:1px solid var(--thin)}
 @media(prefers-reduced-motion:no-preference){
@@ -129,93 +163,128 @@
   .packCell:hover .itemTile{transform:translateY(-2px)}
 }
 @container(max-width:800px){
+  .packHeading>.bookSeal{font-size:15px;padding:3px 5px}
+  .packHeading:has(>.bookSeal) h3{font-size:20px}
+  .packHeading:has(>.bookSeal){--diameter:40px}
+  .itemTile .bookSeal{font-size:11px;right:-6px;top:-3px}
   .packTools{gap:6px}
+  .packTools .choices .ic{width:21px;height:21px}
+  .packTools input,.packTools select,.packPager span{font-size:14px}
+  .packTools label{padding-left:7px;gap:3px}
+  .packPager{min-width:68px}
   .packPager .small{width:24px}
-  .packPage>.choices button{font-size:16px}
   .packHeading h3{font-size:24px}
   .packHeading{--diameter:48px;gap:10px;min-height:65px}
   .packScroll{gap:9px}
   .packCell{font-size:14px}
   .packEffect,.packLore{font-size:16px}
-  .packActions .packApply{font-size:15px;min-width:68px;padding-inline:7px}
-  .packActions small{font-size:14px}
+  .packApply{font-size:15px;min-width:68px;padding-inline:7px}
   .packPage .gearEssence b{font-size:clamp(12px,1.82cqi,14px);letter-spacing:-.03em}
 }
 @container(max-width:750px){
-  .packTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   .packPage{grid-template-columns:53% minmax(0,1fr);--diameter:42px}
   .packCell{font-size:14px}
-  .packPage>.choices{margin-right:132px}
+  .packFunds{gap:4px;--diameter:20px}
+  .packFunds>span{display:none}
   .packFunds,.packFunds b{font-size:14px}
   .packTools .packTotal{font-size:13px}
   .packFunds b:not(.shortFunds){display:none}
   .packFunds .shortFunds{display:inline;font:14px var(--number)}
   .packHeading h3.longName{font-size:21px}
-  .packActions .packApply{font-size:14px;padding-inline:6px}
+  .packApply{font-size:14px;padding-inline:6px}
+}
+@container(min-width:621px) and (max-width:800px){
+  .packHeading{gap:9px}
+  .packHeading:has(>.bookSeal){column-gap:6px}
+  .packHeading>.bookSeal{font-size:14px;padding-inline:4px}
+  .packHeading>.packApply{min-width:50px}
+  .packHeading:has(>.packApply){--diameter:40px}
+  .packHeading:has(>.packApply) h3{font-size:20px}
+  .packHeading:has(>.bookSeal) h3.longName{font-size:18px}
+  .packHeading .gearMeta,.packHeading .gearMeta em{font-size:13px;gap:4px}
+  .packHeading .gearMeta em{padding-inline:3px}
 }
 @container(max-width:620px){
   .packPage{
-    grid-template-columns:1fr;grid-template-rows:37px 35px 33% minmax(0,1fr);gap:0;
-    margin:0 var(--sides) 4px;--diameter:38px
+    grid-template-columns:1fr;grid-template-rows:40px auto minmax(0,1fr);gap:0;
+    margin:0 var(--sides) 4px;--diameter:36px
   }
-  .packPage:before,.packPage>.choices{grid-area:1/1/2/2}
-  .packPage>.choices{margin-right:0}
-  .packPage>.choices button{font-size:15px;min-height:34px}
-  .packFunds{grid-area:2/1;align-self:center;--diameter:19px;gap:5px}
-  .packFunds span,.packTools .packTotal{display:none}
+  .packFunds{--diameter:19px}
   .packFunds b,.packFunds .shortFunds{font-size:13px}
-  .packTools{grid-area:2/1;margin-right:73px;padding:0;gap:5px}
-  .packTools label{height:28px}
-  .packTools select,.packTools input{font-size:14px}
+  .packTools{gap:5px}
   .packTools .packPager span{font-size:13px}
-  .packTiles{grid-area:3/1;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));padding:3px 0 4px;gap:0}
-  .packCell{font-size:13px;gap:4px}
+  .packTiles{grid-area:2/1;grid-template-rows:none;grid-auto-rows:60px;padding:3px 0 4px;gap:0}
+  .packCell{font-size:13px;gap:4px;padding:2px 0}
   .itemTile small,.packWear{font-size:11px;padding:1px 2px;right:-4px;min-width:15px}
-  .packDetail{grid-area:4/1;padding:0;border-top:1px solid var(--thin)}
+  .packDetail{grid-area:3/1;padding:0;border-top:1px solid var(--thin)}
   .packDetail:before{display:none}
-  .packScroll,.packDetail.bookReading .packScroll{padding:6px 2px;gap:5px}
+  .packScroll{padding:6px 2px;gap:5px}
   .packVacant{margin-bottom:18px}
   .packCell b.six{font-size:clamp(12px,2.9cqi,13px)}
-  .packHeading{min-height:48px;--diameter:38px;gap:10px}
+  .packHeading{min-height:48px;--diameter:40px;gap:12px}
+  .packHeading .itemTile small{font-size:12px;min-width:16px}
   .packHeading h3,.packHeading h3.longName{font-size:22px;line-height:1.1}
   .packHeading .gearMeta,.packHeading .gearMeta em{font-size:13px;margin-top:1px;gap:5px}
-  .packHeading:before{max-width:35%}
-  .packPage .studyRule{min-height:19px;font-size:15px;gap:6px}
-  .packCount,.packCount b,.packScroll small,.packRead span,.packActions small{font-size:13px}
+  .packHeading>small,.packRead span{font-size:13px}
   .packLore,.packEffect,.packRead,.packEffect b{font-size:15px;line-height:1.38}
-  .packRead .ic,.packEffect .ic{width:16px;height:16px;margin-top:2px}
-  .packActions{padding-top:4px}
-  .packActions .packApply,.packActions .toRecipe{min-height:32px;font-size:15px}
-  .packActions .packApply{padding-inline:10px}
+  .packEffect .ic{width:16px;height:16px;margin-top:2px}
+  .packApply,.toRecipe{min-height:32px;font-size:15px}
+  .packApply{padding-inline:10px}
+  .packActions .packApply{padding-inline:7px;font-size:14px}
   .materialEssence{font-size:14px;gap:5px}
   .packScroll .gearTraits p{font-size:14px;line-height:1.35}
-  .packScroll:has(.gearIntegrity) .packHeading{min-height:46px;--diameter:38px}
-  .packScroll:has(.gearIntegrity){gap:5px}
+  .packScroll:has(.gearPercent) .packHeading{min-height:46px;--diameter:38px}
+  .packScroll:has(.gearPercent){gap:4px}
   .packScroll .gearEssence b{font-size:13px}
-  .packScroll .gearIntegrity{font-size:14px;min-height:18px}
-  .packEmpty{grid-area:3/1/5/2}
+}
+@container(max-width:559px){
+  .packPage{grid-template-rows:68px auto minmax(0,1fr)}
+  .packTools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 5px}
+  .packTools .choices{grid-column:1/-1;border-bottom:1px solid var(--rule)}
+  .packTools label{border-left:0;padding:0}
+}
+@container(min-width:560px) and (max-width:600px){
+  .packTools input{font-size:13px}
+}
+@container(min-width:421px) and (max-width:620px){
+  .packScroll .gearEssence>div>span{flex-direction:row;justify-content:center;gap:4px}
+  .packScroll:has(.gearPercent){padding-block:3px}
+}
+@container(min-width:611px) and (max-width:620px){
+  .packPage{--diameter:32px}
+  .packTiles{grid-auto-rows:55px}
+  .packCell{gap:3px}
+  .packScroll{padding-block:3px;gap:3px}
+}
+@container(max-width:475px){
+  .packActions{flex-direction:column;gap:3px}
+  .packActions .packApply{min-height:29px}
+  .packHeading:has(>.packApply) h3{font-size:21px}
 }
 @container(max-width:420px){
   .packPage{--diameter:35px}
-  .packPage>.choices button{font-size:14px}
   .packCell{font-size:12px}
-  .packHeading h3.longName{font-size:19px}
-  .packActions .packApply{font-size:14px}
+  .packHeading h3.longName,.packHeading:has(>.packApply) h3.longName{font-size:19px}
+  .packApply{font-size:14px;min-width:55px}
   .packScroll .gearEssence b{font-size:12px}
-  .packActions small{font-size:13px}
+  .packHeading .gearPercent{font-size:12px}
+  .packMaterial:has(.toRecipe) .materialEssence{font-size:0;gap:0}
 }
 @container(max-width:355px){
-  .packTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .packPage>.choices button{font-size:13px;letter-spacing:0}
-  .packTools{margin-right:61px;gap:3px}
+  .packHeading>.bookSeal{font-size:14px}
+  .packHeading:has(>.bookSeal) h3{font-size:17px}
+  .packTools{column-gap:3px}
   .packTools label{gap:2px;padding-inline:0}
   .packTools label .ic{display:none}
   .packTools input,.packTools select{font-size:13px}
-  .packPager .small{width:21px}
+  .packPager{min-width:52px}
   .packFunds{gap:3px}
   .packFunds b,.packFunds .shortFunds{font-size:12px}
-  .packActions .packApply{padding-inline:6px}
-  .packHeading:before{max-width:30%}
+  .packActions .packApply{padding-inline:4px;font-size:13px;word-spacing:-3px}
+  .packHeading{gap:9px}
+  .packHeading:has(.gearPercent) h3{font-size:18px}
+  .packHeading .gearName{gap:3px}
+  .packHeading .gearMeta{gap:3px;font-size:12px}
   .packHeading h3{font-size:20px}
   .packEffect,.packLore{font-size:14px}
   .packScroll .gearEssence b{letter-spacing:-.06em}

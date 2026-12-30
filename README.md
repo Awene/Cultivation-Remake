@@ -56,10 +56,10 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 | 第二步正文 | [正文与蓝灯](doc/变量/第二步正文与蓝灯.md)沿用玩家预设，按实际行动时刻展开公开场景、指定观察者与剧情事实。临时符信阅后自焚，替死、免死、锁血和复活效果已取消。 | [正文离线测试](extension/writer.test.mjs)。真实酒馆多轮验证待安排。 |
 | 第一步工具选择 | 每轮先由同一个 DeepSeek 读取本轮输入、上轮正文与当前状态，调用 `load_tool_groups`。9 个常驻工具加所选专业组，允许补选。 | [选组与提示词](doc/变量/第一步工具分组.md) · [分组测试](extension/planner-groups.test.mjs)。 |
 | 地点与原文查询 | 第一步按需调用 `get_location` 查公开详情，`query_travel` 按当前地点、境界估时，`get_floor_excerpt` 回查当前分支已提交的主线正文。查询不移动、不耗时。 | [查询与分支测试](extension/queries.test.mjs)。默认包有全图和辰州、梵洲两份地志，其他州按已打包的资料返回。 |
-| 词条和题名 | [词条来源、未覆盖的玩法与命名抽样](doc/变量/词条覆盖与命名检查.md)列出 60 个工具的核对结果。研习效率、喂养效率、四门生产辅助已接入。傀儡沿用普通减伤。 | [逐项生成验证](prototype/effects/coverage.test.mjs) · [命名回归](prototype/consumables/names.test.mjs)。 |
+| 词条和题名 | [词条来源、未覆盖的玩法与命名抽样](doc/变量/词条覆盖与命名检查.md)列出 61 个工具的核对结果。研习效率、喂养效率、四门生产辅助已接入。傀儡沿用普通减伤。 | [逐项生成验证](prototype/effects/coverage.test.mjs) · [命名回归](prototype/consumables/names.test.mjs)。 |
 | 体质 | [新人物建档与机缘改变体质](doc/变量/人物成长曲线.md#体质生成与变更)共用 13 项常驻词条。新人物自动生成，机缘替换用 `generate_physique`。单条原预算提高 50%，随大境界自动重算，同类取强。 | [生成与结算](prototype/character/physique.test.mjs) · [工具与跨楼测试](extension/physique.test.mjs)。品阶容量和每条预算待实玩验证。 |
-| 伙伴与器灵 | [化形、进化、绑定](doc/变量/人物种族与器灵草案.md)复用原有门槛、品质和人物生成器。化形后永久使用新人物 ID，器灵离体保管本体，归器返还原件。 | [正式入口与跨楼测试](extension/companion-actions.test.mjs)。 |
-| 剧情事实 | [第三步核验](doc/变量/人物登场与三段交接.md#正文确认的新事实)按主线引文确认首次灵根、身份职务与新生器灵。提交后供下一轮使用。 | [提交与恢复](extension/cultivation-remake/src/story-facts.mjs)。 |
+| 伙伴与器灵 | [化形、进化、绑定](doc/变量/人物种族与器灵草案.md)复用原有门槛、品质和人物生成器。化形后永久使用新人物 ID，器灵离体保管本体，归器返还原件。玩家放生灵兽或拆除傀儡时用 `remove_companion`。 | [正式入口与跨楼测试](extension/companion-actions.test.mjs)。 |
+| 剧情事实 | [第三步核验](doc/变量/人物登场与三段交接.md#正文确认的新事实)按主线引文确认首次灵根、身份职务与新生器灵。[第三步补录](doc/变量/第三步结算与补录.md)可依据原话与主线补齐遗漏数值、局部更新人物档案，处理物品和装备的丢弃、改名与描述。程序锁定已结算字段。 | [剧情事实](extension/cultivation-remake/src/story-facts.mjs)和[补录测试](extension/settlement-fallback.test.mjs)。 |
 | 人物管理 | [登场与三段交接](doc/变量/人物登场与三段交接.md)已在方案 D 雪谷样例接入初见、补档、重逢、世界书初始定级和升级核验。临时路人到下轮实际互动时才补档。「人物志」可手动调级和锁定。 | [初见测试](extension/npc.test.mjs)和[分级测试](extension/importance.test.mjs)。真实酒馆中的流式显示、重试和候选切换仍待验证。 |
 | 人物记忆 | [方案 D 事件账本](doc/进度/Awene/架构设计.md#方案-d-当前实现)按分支和知情范围保留旧事。[人物里程碑](doc/进度/Awene/架构设计.md#人物里程碑)随结算精选共同经历，重逢时自动提供给 Gemini。 | [分支、检索和知情测试](extension/memory.test.mjs)、[合并与分级测试](extension/milestones.test.mjs) |
 | 人物离场 | 雪谷样例已接入[在场核对与个人时间](doc/变量/人物登场与三段交接.md#已接入的离场与个人时间)、[自主成长与收益](doc/变量/人物登场与三段交接.md#自主成长与收益)、[随机遭遇和损寿](doc/变量/人物登场与三段交接.md#遇险损寿与坐化)、[交友、收徒和新仇敌](doc/变量/人物登场与三段交接.md#离场结识与正式登场)。 | [跨楼、收益与交付测试](extension/absence.test.mjs)和[遭遇、坐化与结识测试](extension/encounters.test.mjs)。 |

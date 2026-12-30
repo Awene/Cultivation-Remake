@@ -1,8 +1,7 @@
 // 最小版 MVU 事务结算与三层纠错引擎（Stage → Validate/Self-Repair → Atomic Commit）
 // 原则：
-// 1. 第一步规划与战斗引擎的所有硬数值变更都暂存在 stagedSave，绝不让第三步结算 AI 重算或覆盖硬数值；
-// 2. 第三步结算 Agent 只负责：① 核验正文与硬结果是否冲突（OK / SOFT_DRIFT / HARD_CONFLICT）；
-//    ② 补齐引擎算不出的叙事字段（外貌、着装、性格、好感微调、关系、地点微调）；③ 增改长期记忆事件；
+// 1. 第一步规划与战斗引擎的所有已结算变更都暂存在 stagedSave，第三步不能重算或覆盖。
+// 2. 本模块核验冲突、叙事与记忆。额外事实和未结算字段由回合层在提交副本上逐项核对后写入。
 // 3. 三层纠错：
 //    - Layer 1 程序自动修复：好感超幅钳制、地点旧 ID / 精确地名自愈、空白裁剪；
 //    - Layer 2 Agent 自我修复：幻觉人物名、无效节点 ID、不存在的旧事件 ID、越权改硬数值 → 返回精确错误路径与候选清单打回修正（最多 3 次）；
@@ -512,6 +511,7 @@ export function atomicCommit(candidate, { targetGuard, store, expectedBaseCommit
         verdict: candidate.verdict,
         autoRepairs: candidate.autoRepairs,
         softDriftNotes: candidate.softDriftNotes,
+        ...(candidate.fallbackChanges && {fallbackChanges:structuredClone(candidate.fallbackChanges)}),
         memoryDelta: candidate.memoryDelta,
         ...(panels ? { panels } : {})
       }

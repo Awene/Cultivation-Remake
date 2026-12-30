@@ -56,20 +56,33 @@ window.QuestUI=(()=>{
     const r=modal.getBoundingClientRect()
     if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)modal.close()
   })
-  function line(label,value){
-    const row=box('pair')
-    row.append(el('dt','',label),el('dd','',value))
-    return row
-  }
   function charter(e){
-    const t=e.terms,dl=el('dl','terms')
-    const clauses=[['委托方',t.issuer],['目标',t.goal],['进展',progress(e)],['交付',t.delivery],['期限',t.deadline],
-      ['交物',e.panel.data.变化.find(s=>s.startsWith('交物 · '))?.slice(5)],
-      ['约定报酬',e.panel.data.变化.find(s=>s.startsWith('约定报酬 · '))?.slice(7)],
-      ['当次时地',[e.panel.data.时间,e.panel.data.地点].join('　')]]
-    for(const [title,text] of clauses)if(text)dl.append(line(title,text))
-    if(e.art.length)dl.append(btn('查看交物与奖品','detailsLink',()=>inspect(e,e.art[0],true)))
-    open(t.title+' · 原约',dl)
+    const {terms:t,panel:{data}}=e
+    const page=box('charter')
+    const head=box('contractHead')
+    const issuer=principal(e)
+    issuer.setAttribute('aria-label','委托方')
+    head.append(issuer)
+    if(t.deadline)head.append(record('clock','期限',t.deadline,'limit'))
+    page.append(head)
+    const clause=(label,value,style='')=>{
+      if(!value)return
+      const row=box('clause '+style)
+      row.append(el('h3','',label),el('div','',value))
+      page.append(row)
+    }
+    clause('目标',t.goal)
+    clause('进展',progress(e),'current')
+    clause('交付',t.delivery)
+    for(const label of ['交物','约定报酬']){
+      const prefix=label+' · '
+      clause(label,data.变化.find(s=>s.startsWith(prefix))?.slice(prefix.length),label==='约定报酬'?'reward':'')
+    }
+    if(e.art.length)page.append(btn('查看交物与奖品','detailsLink',()=>inspect(e,e.art[0],true)))
+    const foot=box('signedAt')
+    for(const text of [data.时间,data.地点])if(text)foot.append(el('span','',text))
+    if(foot.childElementCount)page.append(foot)
+    open(t.title,page)
   }
   // 未交付时只列约定。交付时，逐项以当次实际交割文字为准。
   function payment(e){
@@ -127,13 +140,12 @@ window.QuestUI=(()=>{
     if(original)frame.append(btn('返回原约','detailsLink',()=>charter(e)))
     open(e.terms.title,frame)
   }
-  function picture(scene,short){
+  function picture(short){
     const left=box('illust')
     left.setAttribute('aria-hidden','true')
-    left.dataset.scene=scene
     const img=box('painting')
     const veil=box('breeze')
-    for(let i=0;i<(short?10:29);i++){
+    for(let i=0;i<(short?5:12);i++){
       const fleck=el('i')
       fleck.style.cssText='left:'+(i*47%96)+'%;--delay:-'+(i*2.73%10).toFixed(2)+'s;--duration:'+(6+i%6)+'s;--wind:'+(i%2?-1:1)*(11+i%8*4)+'px'
       veil.append(fleck)
@@ -208,7 +220,7 @@ window.QuestUI=(()=>{
     return wrap
   }
   const marks={接取:'已接取',达成:'待交差',交付:'已结清',失败:'失败',放弃:'已放弃'}
-  function render(e,scene,shortened=false){
+  function render(e,shortened=false){
     const {terms:t,op}=e
     const expired=['失败','放弃'].includes(op)
     const short=expired||op==='推进'||shortened
@@ -216,7 +228,7 @@ window.QuestUI=(()=>{
     frame.dataset.op=op
     frame.setAttribute('aria-label',t.title+' · '+t.status)
     const leaf=box('scrollPaper')
-    const wall=picture(scene,short)
+    const wall=picture(short)
     const content=box('writing')
     const title=box('deedTitle')
     const header=box('subject')

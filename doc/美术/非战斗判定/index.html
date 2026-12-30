@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>非战斗判定 · 本格修仙</title>
+  <link rel="stylesheet" href="../楼首时地/时地.css">
+  <link rel="stylesheet" href="判词.css">
+  <script defer src="样例.js"></script>
+  <script defer src="判词.js"></script>
+  <script defer src="试阅.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳至正文</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".49" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.75" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <header class="mast">
+    <h1>本格修仙<span>试阅</span></h1>
+    <div class="prefs"><button id="theme"></button><button id="motion"></button></div>
+  </header>
+  <main>
+    <nav aria-label="判定情境"></nav>
+    <article id="reading" aria-label="非战斗判定正文" tabindex="-1">
+      <p id="before"></p>
+      <div id="panel"></div>
+      <p id="after"></p>
+    </article>
+    <footer><button id="again">重播落印</button>
+      <button id="raw" aria-controls="receipt" aria-expanded="false">查看当楼回执</button>
+    </footer>
+    <pre id="receipt" hidden></pre>
+  </main>
+</body>
+</html>

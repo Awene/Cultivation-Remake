@@ -4,58 +4,93 @@ const collections = {
   关注:p=>!!p.star, 众生录:p=>p.id!=='su'
 }
 const sheets = ['详情','修行','技艺','装备','行囊','随行']
+const npcSheets = [...sheets,'背景']
+const sheetsFor = id=>id==='su'?sheets:npcSheets
+function adjacentSheet(dir){
+  const tabs=sheetsFor(view.person)
+  return tabs[(tabs.indexOf(view.tab)+(dir==='prev'?-1:1)+tabs.length)%tabs.length]
+}
 const recentKey='山河人物志/雪谷/最近查看'
 let recent=[]
 try {
   const ids=JSON.parse(localStorage.getItem(recentKey))
-  if(Array.isArray(ids))recent=ids.filter(id=>valley.sample('walk',false,true).some(p=>p.id===id)).slice(0,4)
+  if(Array.isArray(ids))recent=ids.filter(id=>typeof id==='string'&&id!=='su').slice(0,4)
 } catch { /* 本地文件可在禁用存储时打开。 */ }
 function remember(id){
   if(id==='su')return
   recent=[id,...recent.filter(x=>x!==id)].slice(0,4)
   try { localStorage.setItem(recentKey,JSON.stringify(recent)) } catch {}
 }
-function personNav(hero,person){
+const rosterSize=8
+const groupIcon=k=>k==='关注'?'star':k
+function personNav(list,p,group){
+  const hero=list[0]
   return '<nav aria-label="选择人物" class="personNav">'+Object.keys(collections).map(k=>{
-    const current=(view.roster||view.group)===k
-    const main=k==='主角'
-    const chosen=main?hero:current&&k===view.group&&person.id!=='su'?person:null
-    const label=chosen?.name||k
-    const hint=chosen?label+' · '+k:k
-    const arrow=main?'':icon(view.roster===k?'up':'down')
-    return button('group:'+k,(current?ink:'')+'<span>'+label+'</span>'+arrow,
+    const current=(view.roster||view.group)===k,main=k==='主角'
+    if(current&&!main&&!view.roster){
+      const label=k+' · '+p.name+'，'+(group.indexOf(p)+1)+' / '+group.length+'，展开名册'
+      return button('group:'+k,ink+icon(groupIcon(k))+'<span>'+p.name+'</span>'+icon('down'),
+        isOn(true)+expanded(false)+' title="'+label+'" aria-label="'+label+'"','activeNpc')
+    }
+    const count=list.filter(collections[k]).length
+    const hint=main?hero.name+' · 主角':k+'，'+count+' 人'
+    const label=main?'<span>'+hero.name+'</span>':icon(groupIcon(k))+'<span>'+k+'</span><small>'+count+'</small>'
+    return button('group:'+k,(current?ink:'')+label,
       isOn(current)+(main?'':expanded(view.roster===k))+' title="'+hint+'" aria-label="'+hint+'"',
-      chosen?.rawName.length>3?'longName':'')
+      main&&hero.rawName.length>3?'longName':'')
   }).join('')+'</nav>'
 }
-function matches(list){
-  const q=view.q.trim()
-  return list.filter(p=>collections[view.roster](p)&&[p.name,p.title,p.rank,p.race,p.relation].some(s=>s?.includes(esc(q))))
+function matches(list,group=view.roster,query=view.q){
+  const q=esc(query.trim())
+  return list.filter(p=>collections[group](p)&&(!q||[p.name,p.title,p.rank,p.race,p.relation,p.status,p.importance].some(s=>s?.includes(q))))
+}
+function readingGroup(list){
+  const found=matches(list,view.group,view.within)
+  if(found.some(p=>p.id===view.person))return found
+  // 校录修改了称呼或身份后，原筛选词可能不再适用。
+  view.within=''
+  return list.filter(collections[view.group])
+}
+function favor(p){
+  return p.favor==null?'':'<span class="favor" title="好感度 '+p.favor+'">'+icon('道侣')+'<span class="assist">好感度</span>'+p.favor+'</span>'
+}
+function personEntry(p,large,solo){
+  const face=publicFace(p)
+  const picture=large&&!face?.crop?imageTag(face||valley.shadow(p),'','rosterArt'+(face?'':' shade')):avatar(p)
+  const badge=p.star?'<i class="watchMark" title="已关注">'+icon('star')+'<span class="assist">已关注</span></i>':''
+  const title=p.titles[0]||p.race||''
+  const shortTitle=large&&!solo?title.replace(/\s*·\s*/g,'·'):title
+  const line='<span class="personName"><b>'+p.name+'</b>'+badge+favor(p)+'</span>'
+  const rank='<span class="personRank">'+(p.present?'<i>在场</i>':'')+
+    [p.relation,p.rank].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'</span>'
+  const note=solo?'<span class="personStory">'+(p.story||p.publicFacts.共同经历||p.appearance||p.clothes||'')+'</span><span class="enterProfile">查看人物'+icon('right')+'</span>':''
+  return button('choose:'+p.id,'<span class="rosterFace">'+picture+'</span><span class="personText">'+
+    line+rank+'<span class="personTitle">'+shortTitle+'</span>'+note+'</span>',isOn(view.person===p.id)+' title="'+[p.name,title].filter(Boolean).join(' · ')+'"','personEntry')
 }
 function rosterResults(list) {
-  const found=matches(list)
-  const total=Math.ceil(found.length/4)
+  const found=matches(list),total=Math.ceil(found.length/rosterSize)
   const page=view.page=Math.max(1,Math.min(total,view.page))
   const prev=smallButton('page:prev','prev','上一页',page===1?'disabled':'')
   const next=smallButton('page:next','right','下一页',page===total?'disabled':'')
+  const jump=total>5?'<input type="number" id="rosterJump" name="rosterJump" autocomplete="off" min="1" max="'+total+'" value="'+page+'" aria-label="跳至人物页" inputmode="numeric">':page
   const seen=recent.map(id=>found.find(x=>x.id===id)).filter(Boolean)
-  return (seen.length&&view.roster==='众生录'&&!view.q?
-    '<div class="recent"><span>最近查看</span>'+seen.map(p=>button('choose:'+p.id,p.name)).join('')+'</div>':'')+
-    (found.length?'<div class="people">'+found.slice((page-1)*4,page*4).map(p=>{
-      const meta=[p.rank,p.titles[0]].filter(Boolean).join(' · ')
-      return button('choose:'+p.id,avatar(p)+`<span><b>${p.name}</b><small>${meta}</small></span>`+icon('right'),isOn(view.person===p.id))
-    }).join('')+'</div>':'<p class="empty">没找到相符的人物。试试姓名、门派或境界。</p>')+
-    (total>1?`<div class="pages">${prev}<span>${page} / ${total}</span>${next}</div>`:'')
+  const recentLine=seen.length&&view.roster==='众生录'&&!view.q?
+    '<div class="recent"><span>最近查看</span>'+seen.map(p=>button('choose:'+p.id,p.name,'title="'+[p.name,p.title].filter(Boolean).join(' · ')+'"')).join('')+'</div>':''
+  const large=found.length<=3&&!view.q
+  const rows=found.slice((page-1)*rosterSize,page*rosterSize)
+  return '<div class="rosterMeta"><span>'+found.length+' 人</span>'+
+    (total>1?prev+'<span>'+jump+' / '+total+'</span>'+next:'')+'</div>'+
+    (found.length?'<div class="rosterGrid'+(large?' paintings':'')+'" data-count="'+found.length+'">'+
+      rows.map(p=>personEntry(p,large,large&&found.length===1)).join('')+'</div>':
+      '<p class="empty">'+(view.q?'没有找到相符的人物。':view.roster==='关注'?'还没有关注的人物，可在人物页点亮星标。':'暂无'+view.roster+'人物。')+'</p>')+recentLine
 }
 function roster(list){
-  return `<section class="directory interior" aria-label="${view.roster}名单"><div class="subhead">
-    <h3>${view.roster}</h3><label class="search">${icon('search')}
-    <input type="search" name="name" maxlength="80" autocomplete="off" aria-label="查找人物" placeholder="查找人物，如韩映雪…" value="${esc(view.q)}"></label>
-    ${smallButton('closeRoster','close','收起名单')}</div>
-    <div id="results">${rosterResults(list)}</div></section>`
+  return '<section class="directory" aria-label="'+view.roster+'名单"><div class="rosterBar"><h3>'+view.roster+'</h3>'+
+    '<label class="search">'+icon('search')+'<input type="search" name="name" maxlength="80" autocomplete="off" aria-label="查找人物" placeholder="称呼、门派、境界…" value="'+esc(view.q)+'"></label>'+
+    smallButton('closeRoster','close','收起名单')+'</div><div id="results">'+rosterResults(list)+'</div></section>'
 }
 function sheetNav(){
-  return '<nav class="sheetNav" aria-label="人物资料">'+sheets.map(k=>
+  return '<nav class="sheetNav" aria-label="人物资料">'+sheetsFor(view.person).map(k=>
     button('sheet:'+k,icon(k==='行囊'?'囊':k)+k,isOn(view.tab===k&&!view.roster))
   ).join('')+'</nav>'
 }
@@ -63,12 +98,13 @@ function sheetNav(){
 const attributes=['悟性','根骨','气感','机敏','神魂']
 // 人物卡两面共享同一片画幅。翻面时保留原节点，大图由独立按钮打开。
 function characterCard(p){
-  const f=valley.portraits[p.id],turned=view.note==='history'
-  const role=p.id==='su'?'身世':p.secret?'相识与秘闻':'相识旧事'
+  const f=publicFace(p),turned=view.note==='history'
+  const looks=[p.appearance,p.clothes].filter(Boolean)
+  const role=p.id==='su'?'身世':looks.length?'形貌与衣着':'人物见闻'
   const art=f?.crop?'<span class="paintingWindow" style="'+cropStyle(f.crop.card)+'">'+imageTag(f,p.rawName+'近像','painting custom')+'</span>':
     f?imageTag(f,p.rawName+'近像','painting'):imageTag(valley.shadow(p),p.rawName+'剪影','painting shadowArt')
   const mark=p.race?'<span class="seal">'+p.race+'</span>':''
-  const rank=p.rank?icon('level')+p.rank:'境界未明'
+  const rank=p.rank?icon('level')+p.rank:''
   const [primary,...others]=p.titles
   const count=others.length?'<i aria-label="另有 '+others.length+' 项身份">+'+others.length+'</i>':''
   const byline=primary?'<span class="byline"><span>'+primary.replace(/\s*·\s*/g,'<em>·</em>')+'</span>'+count+'</span>':''
@@ -76,14 +112,14 @@ function characterCard(p){
     p.titles.map(t=>'<li>'+t+'</li>').join('')+'</ul></div>':''
   const flip='aria-label="翻看'+p.name+'的'+role+'" aria-description="'+[p.race,p.rank,p.title].filter(Boolean).join('，')+'" title="翻看'+role+(roles?'与身份':'')+'"'
   const front=button('history',art+
-    '<span class="inscription"><span class="nameRow"><b>'+p.name+'</b>'+mark+'<span class="rank">'+rank+'</span></span>'+
+    '<span class="inscription"><span class="nameRow'+(p.rawName.length>5?' longLabel':'')+'"><b>'+p.name+'</b>'+mark+'<span class="rank">'+rank+'</span></span>'+
     byline+'</span>',flip,'likeness')
   const tools=(f?smallButton('portrait','zoom','放大查看'+p.name+'立绘','aria-haspopup="dialog"'):'')+
     (historical()?'':smallButton('editArt','pencil','更换'+p.name+'立绘','aria-haspopup="dialog"'))
-  const info=p.id!=='su'&&p.meters?facts([['关系',p.relation],['好感度',p.favor??'未知'],['所在',p.present?'在场':'不在场']],'relation'):''
+  const story=looks.length?looks.map(s=>'<p>'+s+'</p>').join(''):'<p>'+(p.story||p.title||'目前只知其称呼。')+'</p>'
   const back='<header><h3>'+button('front',role,'aria-label="翻回'+p.name+'的正面"')+'</h3></header>'+
     '<div class="backText" tabindex="0" role="region" aria-label="'+p.name+'的'+role+'">'+
-    '<p>'+p.story+'</p>'+roles+info+(p.secret?'<div class="secret">'+secretContent(p)+'</div>':'')+'</div>'
+    (p.id!=='su'&&p.rawName.length>5?'<h4>'+p.name+'</h4>':'')+story+roles+(p.secret?'<div class="secret">'+secretContent(p)+'</div>':'')+'</div>'
   return '<div class="portraitCard"><div class="turning'+(turned?' turned':'')+'">'+
     '<div class="faceFront" '+(turned?'inert':'')+'>'+front+'<div class="artTools">'+tools+'</div></div>'+
     '<section class="faceBack" '+(turned?'':'inert')+'>'+back+'</section></div></div>'
@@ -94,27 +130,85 @@ function secretContent(p){
     (show?'<p>'+p.secret+'</p>':'')
 }
 function flipCard(back,showRoles=false){
-  const card=book.querySelector('.turning')
+  const card=book.querySelector('.portraitCard .turning,.allyPortrait .turning,.gearCard .turning')
   if(!card)return
   view.note=back?'history':''
   view.secret=false
   const secret=card.querySelector('.secret')
   if(secret)secret.innerHTML=secretContent()
+  turnFace(card,back,back?'front':'history',showRoles)
+}
+function flipBody(back){
+  const card=book.querySelector('.bodyCard .turning')
+  if(!card)return
+  view.bodyBack=back
+  turnFace(card,back,back?'bodyFront':'bodyBack')
+}
+function turnFace(card,back,focusKey,showRoles=false){
   const copy=card.querySelector('.backText')
   const roles=copy.querySelector('.identities')
   copy.scrollTop=showRoles&&roles?roles.offsetTop-copy.offsetTop:0
   card.classList.toggle('turned',back)
   card.querySelector('.faceFront').inert=back
   card.querySelector('.faceBack').inert=!back
-  card.querySelector(back?'[data-key="front"]':'[data-key="history"]').focus({preventScroll:true})
+  card.querySelector('[data-key="'+focusKey+'"]').focus({preventScroll:true})
   reflect()
 }
-function details(p){
-  const relations=p.id==='su'?'':facts([['关系',p.relation],['好感度',p.favor??'未知'],['所在',p.present?'在场':'不在场']],'relation')
-  const footer=p.meters?statusLine(p):relations
-  const middle=p.body||p.stats?foundations(p):'<p class="public">'+p.story+'</p>'
-  return '<article class="characterSheet'+(p.meters?'':' sparse')+'" aria-label="'+p.name+'人物概览">'+
-    characterCard(p)+vitalPanel(p)+middle+'<div class="footnote">'+footer+'</div></article>'
+function details(p,list){
+  const npc=p.id!=='su'
+  if(npc&&!p.meters){
+    const facts=[['外貌',p.appearance],['着装',p.clothes]].filter(([,v])=>v)
+    const roots=p.root||p.body||p.stats?foundations(p):
+      '<div class="npcNotes" role="region" aria-label="已知资料" tabindex="0"><dl>'+
+      '<div><dt>根基</dt><dd class="unseen">灵根、体质尚不详</dd></div>'+factRows(facts)+'</dl></div>'
+    const footer=p.status||p.conditions?.length||p.age?'<div class="footnote">'+(p.age?ring('寿元',...p.age):'')+statusLine(p)+'</div>':''
+    return '<article class="characterSheet npcSheet sparse" aria-label="'+p.name+'人物概览">'+characterCard(p)+
+      '<div class="npcIntro">'+bondLine(p,list)+'</div>'+roots+footer+'</article>'
+  }
+  const footer=npc?bondLine(p,list,statusLine(p)):statusLine(p)
+  return '<article class="characterSheet'+(npc?' npcSheet':'')+'" aria-label="'+p.name+'人物概览">'+
+    characterCard(p)+vitalPanel(p)+foundations(p)+'<div class="footnote">'+footer+'</div></article>'
+}
+function bondLine(p,list,status=''){
+  const level=p.importance+(p.locked?icon('lock')+'<span class="assist">已锁定</span>':'')
+  const badge=historical()||!npcSample.orders(p,list).length?'<b class="importance" data-level="'+p.importance+'">'+level+'</b>':
+    button('inspect:人物重要性',level+icon('down'),'data-level="'+p.importance+'" aria-haspopup="dialog" title="调整人物重要性"','importance')
+  return '<div class="bond">'+badge+
+    (p.relation?'<span class="relation" title="'+p.relation+'">'+p.relation+'</span>':'')+favor(p)+
+    (status||'<span class="whereabouts'+(p.present?' here':'')+'">'+icon('pin')+(p.present?'在场':'不在场')+'</span>')+watchMark(p)+'</div>'
+}
+function factRows(rows){
+  return rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
+}
+function background(p,list){
+  const rows=Object.entries(p.publicFacts)
+  if(p.story)rows.unshift(['所见',p.story])
+  if(!rows.length){
+    if(p.appearance)rows.push(['外貌',p.appearance])
+    if(p.clothes)rows.push(['着装',p.clothes])
+  }
+  if(p.relation?.length>4)rows.unshift(['关系',p.relation])
+  if(!rows.length&&p.title)rows.push(['身份',p.title])
+  const record=rows.length?'<dl>'+factRows(rows)+'</dl>':
+    '<p class="empty">目前只知其称呼。</p>'
+  return '<article class="characterSheet npcSheet biography" aria-label="'+p.name+'的背景">'+characterCard(p)+
+    '<div class="npcIntro">'+bondLine(p,list)+'</div><div class="npcNotes" role="region" tabindex="0" aria-label="已知档案">'+record+'</div></article>'
+}
+function watchMark(p){
+  const reason=historical()?'本楼只读':''
+  const label=reason||(p.star?'取消特别关注':'特别关注')+p.name
+  return button('watch',icon('star'),isOn(!!p.star)+(reason?' disabled':'')+
+    ' title="'+label+'" aria-label="'+label+'"','watch')
+}
+function knownInfo(p,mode){
+  if(mode==='人物重要性'&&!historical()){
+    const choices=npcSample.orders(p,valley.cast(view.scene,view.local))
+    if(!choices.length)return ''
+    return '<div class="inset gradeOrders"><h3>'+p.importance+' · '+(p.locked?'已锁定':'未锁定')+'</h3>'+
+      '<p>调级后保留已知档案。锁定只阻止自动升级。</p><div>'+
+      choices.map(([label],i)=>button('grade:'+i,label)).join('')+'</div></div>'
+  }
+  return ''
 }
 // 一个格位对应一件物品或一门功法。复用开局页的品色和纹印。
 function stamp(key,grade=''){
@@ -141,13 +235,17 @@ function goodsArt([type,name,,,summary,studyData,art]){
 }
 function pageArrow(dir){
   const left=dir==='prev'
-  const next=sheets[(sheets.indexOf(view.tab)+(left?-1:1)+sheets.length)%sheets.length]
+  const next=adjacentSheet(dir)
   return smallButton('flip:'+dir,left?'prev':'right',(left?'上一页':'下一页')+'，'+next)
 }
 function character(list) {
   const p=list.find(x=>x.id===view.person)??list[0]
-  const content={详情:details,修行:study.page,技艺:study.crafts,装备:outfit.page,行囊:pack.page,随行:escort.page}[view.tab]
-  const body=view.roster?roster(list):`<section class="leaf" aria-label="${p.name} · ${view.tab}" data-tab="${view.tab}">${content(p)}</section>`
-  return personNav(list[0],p)+'<div class="stage">'+body+
-    (view.roster?'':pageArrow('prev')+pageArrow('next'))+'</div>'+sheetNav()
+  const npc=p.id!=='su',group=npc&&!view.roster?readingGroup(list):null
+  const nav=personNav(list,p,group)
+  if(view.roster)return nav+'<div class="stage rosterStage">'+roster(list)+'</div>'
+  const content={详情:()=>details(p,list),修行:study.page,技艺:study.crafts,装备:outfit.page,行囊:pack.page,随行:escort.page,背景:()=>background(p,list)}[view.tab]
+  const body=`<section class="leaf" aria-label="${p.name} · ${view.tab}" data-tab="${view.tab}">${content(p)}</section>`
+  const arrows=npc&&group.length>1?smallButton('flip:prev','prev','上一位人物')+smallButton('flip:next','right','下一位人物'):
+    pageArrow('prev')+pageArrow('next')
+  return nav+'<div class="stage">'+body+arrows+'</div>'+sheetNav()
 }

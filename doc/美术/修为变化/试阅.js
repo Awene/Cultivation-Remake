@@ -2,19 +2,26 @@
 const $=id=>document.getElementById(id)
 const examples=cultivationExamples
 const groups={
+  detox:['detox','clean','trainClean'],long:['long','split','chainDual','endDual'],
+  init:['init','pair','pure'],
+  karma:['karma','clear','room'],
   feed:['feed','rise','chain'],sit:['sit','pill','turn'],edge:['edge','batch','full'],
   dual:['dual','give','limit'],drain:['drain','fail','bottle'],
-  success:['success','gold','soul','god'],earth:['earth','miss','backlash']
+  success:['success','gold','soul','god'],earth:['earth','miss','backlash','npc']
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const hints={
+  detox:'纯排毒只消解丹毒。修炼兼排毒按实际进度结算，丹毒排尽即收功。',
+  long:'双方共用一次计时，各自结算突破。中途停下时保留两人已经取得的进展。',
+  init:'凡人主动引气，灵根已确认即可入道。五行取自当次资料，只有回执时只列灵根品阶。',
+  karma:'降谴丹将天谴转为丹毒。只按实服枚数扣药，天谴清零或丹毒容不下下一枚就停服。',
   feed:'三次喂养都从炼气前期 81% 开始。进度条显示各自所在境界的进度。',
   sit:'微量增长保留实得精度。打坐时若已破境，进度条接着显示新境界的进度。',
   dual:'传功时，斜纹标明转出量，青绿标明实际入账。天谴已满仍会扣除转出方修为。',
   drain:'夺灵溢出仍计天谴。冲关失败保留实际修为。后期修满需另行尝试大境突破。',
   edge:'修为丹按实际吸收量增加丹毒。丹毒达 100 即停，已满时工具拒绝服用，不生成正文结算面板。',
   success:'大境先判成败，成功后再判品质和奖励。切换「仅用回执」可查看没有行动明细时保留的判定。',
-  earth:'同样的五维计分，丹毒可使筑基品质降档。突破失败时只列当次代价，凡界反噬另列损失。'
+  earth:'同样的五维计分，丹毒可使筑基品质降档。凡界反噬另列损失。在场人物的五维奖励按实际分配展示。'
 }
 let current,group,single,motion
 function el(parent,tag,cls,text){
@@ -40,7 +47,12 @@ function play(){
   $('motion').textContent=reduced.matches?'系统减弱动效':motion?'关闭动效':'开启动效'
   $('motion').disabled=reduced.matches
   const scrolls=document.querySelectorAll('.major-scroll')
-  let playable=scrolls.length>0
+  const changes=document.querySelectorAll('.conversion,.cleansing')
+  let playable=scrolls.length>0||changes.length>0
+  for(const change of changes){
+    change.classList.remove('flow')
+    if(ok){void change.offsetWidth;change.classList.add('flow')}
+  }
   for(const scroll of scrolls)MajorScroll.animate(scroll,ok)
   for(const host of document.querySelectorAll('.progress')){
     const entries=rows(examples[host.dataset.id])
@@ -59,6 +71,7 @@ function card(host,id){
     el(tip,'span','','试阅说明 · 行动被拒，未扣丹药，不生成正文面板。')
     return
   }
+  if(data.change)return drawChange(host,id,$('raw').checked)
   if(data.major){
     MajorScroll.draw(host,id,data,$('raw').checked)
     return

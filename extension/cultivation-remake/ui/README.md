@@ -43,6 +43,7 @@ button.onclick = RemakeTheme.toggle
 // def 是本次已经公开的物品定义，skill 是功法定义。返回的 img 是装饰图，文字和按钮名称由所在行提供。
 RemakeIcons.icon(def, {kind:'装备', size:40})
 RemakeIcons.icon(skill, {kind:'功法', size:36})
+RemakeIcons.icon({名称:'阵法'}, {kind:'技艺', size:40})
 RemakeIcons.icon(unit, {kind:'傀儡', size:42})
 RemakeIcons.icon(null, {empty:true, type:'下装', size:36})
 // 在楼层投影阶段只取小对象，展开后按需绘图。已有的 SVG image 节点可绑定同一个引用。
@@ -51,11 +52,15 @@ RemakeIcons.icon(art, {size:32})
 RemakeIcons.bindImage(imageNode, art)
 ```
 
+《山河人物志》的随行名册有自定义头像时，用 `RemakeIcons.icon(unit, {kind:'灵兽', portraitFrame:true})` 生成中心透明的方框，叠在方形取景上。傀儡传入对应类别。方框沿用当次五行和品阶，无头像的图标位照常使用原图标。立绘和单独的头像位缺图时用剪影。图像、取景和剪影由试阅页管理，图鉴只接收物件定义。
+
 - 传递整件开局资材，或传类型、子类、形式、名称、五行、品质与五行精华。灵兽保留种族或成长原型。可用 `kind`、`type`、`name`、`element`、`rank` 指定当前显示字段。只读回执没有公开的属性保持留空，避免从未来楼层借值。
 - 五行来自明确属性、成长五行或精华最大值。并列最高为混沌，缺失为中性。金、木、水、火、土、混沌依次用金黄、翠绿、湖蓝、朱红、赭石和紫色。级别由凡至天逐步加入镶边、双弧、星砂、阵轮和翼饰。文字保留品级与五行。空槽单独用浅金和青灰。
 - 分类中的物件、列表、已装备位置和详情都使用同一套纹样。操作按钮、导航、单位符号和整幅角色画保留原有表现。界面资源只在显示时生成，不随预设、聊天或 MVU 保存。
 
 ### 给新面板接图标
+
+[十二门技艺纹章](../../../doc/美术/五行图鉴/index.html#skills)按「技艺 + 名称」统一登记。用 `RemakeIcons.entries().filter(x=>x.kind==='技艺')` 列出十二门，按战斗类和生产类排列。同名功法仍传 `kind:'功法'`。研习回执没有五行和品阶时直接用默认墨青色，不把熟练度换算成物品品质。
 
 列表或详情可以直接调用 `RemakeIcons.icon(def, {kind:'功法', size:36})`。需要先投影数据、稍后渲染时，用 `ref` 保留查图用的公开字段。面板无需维护名称对照表。
 

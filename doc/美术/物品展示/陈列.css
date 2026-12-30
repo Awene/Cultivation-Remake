@@ -1,0 +1,390 @@
+/* 共用人物志纸面、行囊物格和衣装词条。卷头的小景取自坊间传闻。 */
+body{max-width:1060px;--amethyst:#875287}
+[data-theme=night] body{--amethyst:#e1a6e5}
+[hidden]{display:none!important}
+button,input,textarea{touch-action:manipulation}
+textarea:focus-visible,#pair:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#counter{--pad:clamp(14px,3.4cqi,38px);padding:0 var(--pad) 15px}
+.store{display:flex;position:relative;isolation:isolate;align-items:center;justify-content:space-between;gap:8px;min-height:111px;text-shadow:0 0 5px var(--paper),0 1px 4px var(--paper)}
+.store:before,.store:after,.packHeading:before{content:"";position:absolute;pointer-events:none;z-index:-1}
+.store:before{
+  inset:0 0 -12px;background:var(--snow) 94% 34%/84% auto no-repeat;opacity:.51;
+  mask-image:linear-gradient(90deg,transparent 14%,black 34%,transparent 55%,#0007 81%,transparent),linear-gradient(black 44%,transparent);
+  mask-composite:intersect
+}
+.store:after{
+  top:0;bottom:-8px;right:21%;width:min(39%,298px);
+  /* 导出后图集超过 CSS 变量展开上限，图像与定位分写。 */
+  background-image:url("../坊间传闻/闻录小景.png");background-position:var(--px,100%) var(--py,33.333%);
+  background-size:300% 400%;background-repeat:no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 24% 75%,transparent),linear-gradient(#0006,black 16% 70%,transparent);mask-composite:intersect;
+  mix-blend-mode:multiply
+}
+#counter[data-art=herb]{--px:0%}
+#counter[data-art=steps]{--px:0%;--py:66.666%}
+#counter[data-art=box]{--py:66.666%}
+#counter[data-art=market]{--px:50%;--py:100%}
+[data-theme=night] .store:before{filter:brightness(.7)}
+[data-theme=night] .store:after{filter:invert(1) hue-rotate(180deg) brightness(.83) saturate(.85);mix-blend-mode:screen;opacity:.8}
+.location h2{font-size:clamp(29px,4cqi,39px)}
+.location h2:after{content:"";display:inline-block;width:5px;height:.68em;border-radius:2px;background:#b1372e;margin-left:.2em;transform:rotate(5deg)}
+#funds{flex:none;color:var(--gold);font-size:17px}
+#funds b{display:inline;font-size:20px}
+#kinds,#orderTitle,.bar,.line,.origin,.stepper,.draft>div{display:flex;align-items:center}
+#kinds{border-bottom:1px solid var(--thin)}
+#kinds button{position:relative;flex:1;min-height:42px;color:var(--soft);font-size:18px;gap:8px}
+#kinds small{font:15px var(--number);color:inherit}
+#kinds button:hover,#kinds [aria-pressed=true]{color:var(--red)}
+#kinds [aria-pressed=true]{background:linear-gradient(transparent,var(--tint))}
+#kinds [aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,currentColor 30% 70%,transparent)}
+/* 点名查阅，点加号添一份。沿用开局资材册的两处独立点击区域。 */
+#shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%;padding:3px 0 9px;position:relative}
+#shelf:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,var(--thin) 20% 80%,transparent)}
+#shelf:has(>.pickRow:only-child){grid-template-columns:1fr;max-width:560px;margin:auto}
+#shelf:has(>.pickRow:only-child):before{display:none}
+.pickRow{display:flex;align-items:center;gap:8px;min-height:90px;padding:4px 0;background:linear-gradient(90deg,transparent,var(--thin) 14% 85%,transparent) top/100% 1px no-repeat}
+#kinds:not([hidden])+#shelf .pickRow:nth-child(-n+2){background-image:none}
+.offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;flex:1;text-align:left;column-gap:15px;row-gap:4px;padding:9px 4px;align-items:center}
+.offer .itemTile{grid-row:1/3;outline:1px solid var(--thin);outline-offset:2px;margin:0 1px 0 2px}
+.offerName{display:grid;gap:3px}
+.offerName b{font:21px/1.22 var(--kai)}
+.offerName small{font:15px/1.25 var(--kai)}
+.offerName b,.offerName small,.kitEffect{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.kitEffect{grid-column:2/-1;font:15px/1.32 var(--fang);color:var(--soft)}
+.cost,.linePrice,#summary b,td{font-family:var(--number);font-variant-numeric:tabular-nums lining-nums}
+.cost{font-size:18px;color:var(--gold);align-self:start;margin-top:1px}
+.cost.free{color:var(--jade);font:16px var(--kai)}
+.cost.locked{font:16px var(--kai);color:var(--soft)}
+.offer:has(.locked) .itemTile{opacity:.58;filter:saturate(.55)}
+.addKit{position:relative;display:grid;place-content:center;min-height:48px;flex:none;width:49px;color:var(--red);gap:1px}
+.addKit>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--thin);font:21px/1 var(--kai)}
+.addKit small{white-space:nowrap;font:13px/1.3 var(--kai);color:var(--red)}
+.addKit:hover>span,.selected .addKit>span{background:var(--tint);border-color:currentColor}
+.selected .itemTile,.offer:hover .itemTile{outline-color:var(--red)}
+.selected .offerName b{color:var(--red)}
+#shelf .selected{background-color:var(--tint)}
+@container(max-width:810px){
+  .offer{column-gap:10px}
+  .offerName b{font-size:19px}
+  .offerName small{font-size:14px}
+  .offer img{width:46px;height:46px}
+  .pickRow{gap:2px}
+  .addKit{width:44px}
+}
+@container(max-width:690px){
+  #shelf{grid-template-columns:1fr}
+  #shelf:before{display:none}
+  #kinds:not([hidden])+#shelf .pickRow:nth-child(2){background:linear-gradient(90deg,transparent,var(--thin) 14% 85%,transparent) top/100% 1px no-repeat}
+  .pickRow{min-height:80px}
+  .offer{gap:3px 11px;padding:6px 3px}
+  .offerName b{font-size:18px}
+  .offerName small,.kitEffect{font-size:14px}
+  .cost,.cost.free,.cost.locked{font-size:16px}
+}
+@container(max-width:339px){
+  .offer{column-gap:8px}
+  .offer img{width:40px;height:40px}
+  .offerName b{font-size:17px}
+  .offerName small{font-size:13px}
+  .offerName{grid-column:2/-1;padding-right:0}
+  .kitEffect{display:none}
+  .cost{grid-column:2/-1;margin:0}
+}
+.packHeading{padding:3px 4px;min-height:79px}
+.packHeading:before{aspect-ratio:2/1;background-image:url("../山河人物志/功法四景.png");background-size:200% 200%;background-repeat:no-repeat;mask-composite:intersect}
+.packHeading[data-art=wind]{--art-x:100%}
+.packHeading[data-art=waterfall]{--art-y:100%}
+.packHeading[data-art=maple]{--art-x:100%;--art-y:100%}
+[data-theme=night] .packHeading:before{filter:brightness(.76)}
+.gearMeta em{font-style:normal;color:var(--gold)}
+.gearMeta [data-quality=天]{color:var(--red)}
+.gearMeta [data-quality=地]{color:var(--amethyst)}
+.gearMeta [data-quality=玄]{color:var(--blue)}
+.origin{min-height:35px;gap:2px 6px;flex-wrap:wrap;justify-content:space-between;border-block:1px solid var(--rule);font-size:15px;color:var(--soft)}
+.contrast{min-height:35px;color:var(--gold)}
+.contrast:after{content:"";width:6px;height:6px;border-top:1px solid;border-right:1px solid;transform:rotate(45deg);margin-right:4px}
+.element{display:inline-grid;place-items:center;border:1px solid;border-radius:50%;width:24px;height:24px;font:16px/1 var(--kai);color:var(--gold);background:color-mix(in srgb,currentColor 6%,transparent)}
+.element[data-kind=木]{color:var(--jade)}
+.element[data-kind=水]{color:var(--blue)}
+.element[data-kind=火]{color:var(--red)}
+.element[data-kind=土]{color:var(--earth)}
+.gearTraits p:before{content:"";display:inline-block;flex:none;transform:rotate(45deg) translateY(-3px);width:6px;height:6px;border:1px solid var(--gold);box-shadow:inset 0 0 0 1.5px var(--paper);background:var(--gold);margin-right:4px}
+.gearTraits .moves{font-size:15px;color:var(--soft)}
+.gearTraits .moves:before{background:none}
+.gearTraits .loss,.loss,.loss strong{color:var(--red)}
+.gain{color:var(--jade)}
+.packActions .packApply{min-height:41px;font-size:17px;white-space:nowrap;flex:none}
+.packActions .packApply:focus-visible{outline-offset:-5px;outline-color:white}
+.stepper{border-block:1px solid var(--thin);flex:none}
+.stepper input{width:42px;appearance:textfield;text-align:center;font:17px var(--number);min-height:34px}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none}
+.stepper button{min-width:35px;color:var(--gold);font:20px var(--kai)}
+
+/* 清单留在同一卷末。输入栏仅为本地试阅。 */
+#order{border-top:1px solid var(--thin)}
+#orderTitle{gap:12px;padding-top:5px;font-size:16px;color:var(--soft)}
+#orderTitle h3,.bar h2{font:25px var(--flow);color:var(--ink)}
+#restore:not([hidden]){display:flex}
+#clear,#undo,#restore{min-width:44px;margin-left:auto;font-size:16px;color:var(--red)}
+.line{gap:14px;padding:5px 0;border-top:1px solid var(--rule);font-size:16px}
+.inCart{flex:1;justify-content:start;text-align:left;gap:11px}
+.linePrice{width:138px;text-align:right;color:var(--gold)}
+.delete{width:55px;font-size:15px;color:var(--soft)}
+#order .packActions{padding:12px 0 0}
+#orderTitle[hidden]~.packActions{border:none}
+#summary{font-size:16px;color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 20px}
+#summary b{font-size:19px;color:var(--gold)}
+#summary span:has(b){color:var(--ink)}
+.draft{margin:13px 5px;background:var(--glow);padding:9px 20px;border-radius:10px}
+.draft>div{gap:16px;min-height:38px}
+.draft small{font:15px var(--kai)}
+#draft{font:17px/1.6 var(--kai);background:none;border:0;border-top:1px solid var(--rule);color:var(--ink);resize:vertical;width:100%;padding:7px 1px}
+#draft::placeholder{color:var(--soft)}
+#notice{font-size:15px;color:var(--jade)}
+body:has(dialog[open]){overflow:hidden}
+dialog{color:var(--ink);background:var(--paper);border:1px solid var(--thin);border-radius:13px;padding:0 21px 18px;max-height:92dvh;max-width:96vw;width:656px;box-shadow:0 12px 56px #0b102e57;overflow:auto}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#13213673}
+.bar{justify-content:space-between;min-height:47px;flex:none;border-bottom:1px solid var(--thin)}
+#compare .close{color:var(--red);min-width:44px;font-size:16px}
+#pair{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%;padding:13px 2px}
+.twins>div>h3,caption{font:18px/1.4 var(--kai);color:var(--gold)}
+.twins .packHeading:before{opacity:.3}
+#pair table{width:100%;text-align:center;border-collapse:collapse;font-size:16px}
+caption{padding-bottom:5px}
+#pair tr{border-bottom:1px solid var(--rule)}
+#pair :is(th,td){padding:3px 0;font-weight:400}
+#pair :is(thead,tfoot){background:var(--tint)}
+.effects .gearTraits{margin-top:8px}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]{animation:show .17s ease-out}
+  @keyframes show{from{opacity:.3;transform:translateY(12px)}}
+}
+@media(max-width:925px){
+  .mast button{padding-inline:.47em}
+  .stepper button{min-width:32px}
+  .stepper input{width:34px}
+}
+@media(max-width:760px){
+  .mast{flex-wrap:wrap;gap:0;padding-top:7px}
+  #cases{order:1;flex-basis:100%;justify-content:space-between}
+  #cases button{flex:1;padding:0;min-height:41px;font-size:16px;white-space:nowrap}
+  #cases button:first-child{flex:1.75}
+  #theme{font-size:16px}
+  .store{min-height:92px}
+  .location span{font-size:14px}
+  .store:after{width:47%;right:18%;opacity:.75}
+  #funds,#funds b{font-size:16px}
+  #kinds button{font-size:16px;min-height:40px;gap:5px}
+  #kinds small{font-size:14px}
+  #summary{font-size:15px}
+  .stepper button{min-width:36px;min-height:39px}
+  .packActions .packApply{font-size:16px;padding:0 10px}
+  .line{gap:6px;font-size:15px}
+  .linePrice{width:auto;margin-left:auto}
+  .delete{width:38px}
+  .draft{padding:7px 12px;margin:12px 1px}
+  .draft>div{gap:6px;flex-wrap:wrap}
+  .draft label{font-size:16px}
+  .draft small,#draft{font-size:15px}
+  #order .packActions{padding-top:9px}
+  dialog{padding-inline:16px}
+}
+@media(max-width:540px){
+  #counter{--pad:14px}
+  .location h2{font-size:27px}
+  .store{min-height:84px}
+  .store:after,[data-theme=night] .store:after{width:52%;right:15%;opacity:.5}
+  .store:before{opacity:.32}
+  #funds{font-size:0;gap:3px}
+  #funds img{width:21px;height:21px}
+  #kinds button{font-size:15px;gap:3px}
+  #kinds small{font-size:13px}
+  .line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 8px}
+  .inCart{gap:6px;font-size:15px}
+  .inCart img{width:28px;height:28px}
+  .line .stepper{grid-area:1/2/3/3}
+  .line>span:nth-child(2){display:none}
+  .line .linePrice{grid-area:2/1;margin:0;text-align:left;justify-self:start;padding-left:34px;font-size:14px}
+  .line .delete{grid-area:1/3/3/4}
+  .draft:has(#undo:not([hidden])) small{display:none}
+  .packHeading h3{font-size:26px}
+  .packHeading .rm-item-art{height:46px;width:46px}
+  .packHeading{min-height:71px}
+  .twins .packHeading{gap:6px;align-items:flex-start;flex-direction:column}
+  .twins .packHeading .rm-item-art{width:37px;height:37px}
+  .twins .packHeading h3{font-size:20px}
+  .twins .gearMeta{font-size:14px;gap:4px}
+  .twins .gearIntegrity{gap:4px;font-size:14px;flex-wrap:wrap}
+  .twins .gearIntegrity i{display:none}
+  .twins .gearTraits p{font-size:15px}
+  .twins{gap:5%}
+}
+@media(max-width:365px){
+  #cases button{font-size:14px}
+  .stepper button{min-width:30px}
+  #kinds button{font-size:14px}
+  #kinds small{display:none}
+  .packActions .packApply{font-size:15px}
+  .draft small{font-size:13px}
+  .line .inCart img{display:none}
+  .line .linePrice{padding:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .offer .itemTile{transition:transform .18s}
+  .offer:hover .itemTile{transform:translateY(-2px)}
+}
+
+/* 用途与件数留在卷外，卷内只出现回执本身的内容。 */
+.mast h1{text-shadow:0 0 5px var(--paper),0 1px 4px var(--paper),0 0 11px var(--paper)}
+.mast #modes,.mast #cases{white-space:nowrap}
+.mast nav button{padding:0 .64em}
+.mast nav button:last-child{padding-right:.25em}
+.mast #cases{border-left:1px solid var(--thin);padding-left:1em}
+.mast #cases button{font-size:16px}
+#batches{text-align:center;color:var(--soft);font:15px/1.4 var(--kai);margin:0 auto 12px;text-shadow:0 0 6px var(--paper)}
+/* 单件图鉴直接出现在正文中。 */
+#counter.solo{max-width:560px;padding:0;margin:10px auto 0;background:none;overflow:visible;box-shadow:none;border:0}
+#counter.solo:before,#counter.solo:after,.solo :is(.store,#shelf){display:none}
+.solo #dialog{position:relative;margin:0;width:100%;max-height:none;display:block;box-shadow:0 18px 52px var(--shadow)}
+.solo #dialog .glassBody{overflow:visible}
+.solo #dialog .treasureSky{padding-right:25px}
+.solo #dialog .treasureTitle>div{margin:0}
+.solo+.draft{max-width:560px;margin:16px auto 0}
+#dialog .treasureFoot>.takeTreasure:only-child{margin-left:auto}
+#counter:not(.solo) #glass{display:contents}
+#tools,#pages,#take,.query,#afford{display:flex;align-items:center}
+#tools,#pages,#take{column-gap:19px;row-gap:4px;font-size:16px;color:var(--soft);flex-wrap:wrap}
+#tools{padding:6px 0 9px}
+#tools select,#page{font:16px var(--kai);border:none;cursor:pointer;background:var(--paper);color:var(--soft);min-height:38px;padding:1px 3px;max-width:100%;touch-action:manipulation}
+#counter select:focus-visible,#afford input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.query{flex:1;min-width:156px;max-width:305px;gap:7px;border-bottom:1px solid var(--thin);padding:0 3px;margin-right:auto}
+.query:focus-within{border-color:var(--blue)}
+#search{color:var(--ink);width:100%;min-height:37px}
+#search::placeholder{color:var(--soft)}
+#afford{cursor:pointer;gap:6px;min-height:39px}
+#within{width:16px;height:16px;margin:0;accent-color:var(--red)}
+#reset,#again,#takePage{color:var(--red);padding-inline:4px}
+#empty{text-align:center;color:var(--soft);padding:24px 0}
+#pages{justify-content:flex-end;border-top:1px solid var(--thin);min-height:48px;gap:12px}
+#pages button,#page,#takePage{color:var(--gold);min-height:42px}
+#range{margin-right:auto;font-family:var(--number)}
+#take{gap:8px;justify-content:space-between}
+#take small{font-family:var(--kai)}
+#lines{max-height:min(45vh,320px);overflow:auto;scrollbar-color:var(--thin) transparent;scrollbar-width:thin}
+#lines:has(.line:nth-child(51)) .line{content-visibility:auto;contain-intrinsic-size:auto 51px}
+#counter[data-mode=拾取] .addKit>span{border-radius:3px;width:23px;height:23px;font-size:0}
+#counter[data-mode=拾取] .selected .addKit>span{font-size:16px;background:#ac382a;color:#fff}
+#counter[data-mode=询问] .offerName,#counter[data-mode=拾取] .offerName{grid-column:2/-1}
+#counter.few,.few+.draft{max-width:726px;margin-inline:auto}
+#counter.few #shelf{grid-template-columns:1fr}
+#counter.few #shelf:before{display:none}
+/* 纯展示以图鉴为主。交易留出独立操作和报价栏。 */
+#counter.gallery #shelf{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 6px}
+#counter.gallery:not(.large) #shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+#counter.gallery #shelf:before,#counter.large #shelf:before{display:none}
+#counter.gallery .pickRow{display:block;min-height:0;background:none;padding:0}
+#counter.gallery .offer{display:flex;width:100%;padding:9px 2px;gap:9px;flex-direction:column;text-align:center}
+#counter.gallery .offer:hover,#counter.gallery .offer:focus-visible{background:linear-gradient(transparent,var(--tint));box-shadow:0 1px var(--thin)}
+#counter.gallery .offerName{max-width:100%}
+#counter.gallery .offerName b{font-size:18px}
+#counter.gallery .offerName small{font-size:14px}
+#counter.gallery .kitEffect{display:none}
+#counter.gallery .itemTile{margin:0}
+#counter.large:not(.gallery) #shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2.5%}
+#counter.large:not(.gallery) .pickRow{gap:3px;min-height:106px}
+#counter.large:not(.gallery) .pickRow:nth-child(-n+3){background-image:none}
+#counter.large:not(.gallery) .offer{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+#counter.large:not(.gallery) .offerName{grid-column:2}
+#counter.large:not(.gallery) .offerName b{font-size:19px}
+#counter.large:not(.gallery) .offerName small{font-size:14px}
+#counter.large .cost{grid-column:2;line-height:1.2;font-size:17px}
+#counter.large[data-mode=购买] .kitEffect{display:none}
+#counter.large .addKit{width:43px}
+#counter.large .itemTile img{width:50px;height:50px}
+@media(max-width:950px){
+  .mast nav button{padding-inline:.36em;gap:.3em}
+  .mast #cases{padding-left:6px}
+  .mast h1{font-size:27px}
+  .mast nav button[aria-pressed=true]:after{display:none}
+}
+@media(max-width:800px){
+  .mast{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;padding-top:4px}
+  .mast #modes{justify-self:center;font-size:16px}
+  .mast #cases{grid-column:1/-1;grid-row:2;border:0;justify-content:center;margin:0 0 3px;padding:0}
+  .mast #cases button,.mast #cases button:first-child{flex:0 1 104px;padding:0 5px;min-height:40px}
+}
+@media(max-width:540px){
+  .mast{column-gap:4px}
+  .mast h1{font-size:21px}
+  .mast #modes button{padding-inline:7px}
+  .mast #cases button{font-size:15px}
+  .mast #modes button+button:before{left:0}
+  .mast #cases{margin-bottom:0}
+  #batches{font-size:13px;margin-bottom:8px}
+  #counter.solo{margin-top:2px}
+  .solo #dialog .treasureSky{padding-right:15px}
+}
+@media(max-width:380px){
+  .mast .seal{display:none}
+  .mast h1{font-size:18px}
+  .mast #modes button,.mast #cases button,#theme{font-size:14px}
+  .mast #modes button{padding-inline:6px}
+}
+@container(max-width:875px){
+  #counter.gallery .subtype{display:none}
+  #counter.large:not(.gallery) #shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4%}
+  #counter.large:not(.gallery) .pickRow{min-height:90px}
+  #counter.large:not(.gallery) .pickRow:nth-child(3){background-image:linear-gradient(90deg,transparent,var(--thin) 14% 85%,transparent)}
+  #tools{column-gap:6px}
+  #counter.gallery .offerName small{font-size:13px}
+}
+@container(max-width:690px){
+  #tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 6px}
+  #tools .query{grid-area:1/1/2/4;margin-right:54px;min-width:0}
+  #tools:has(#afford:not([hidden])) .query{margin-right:130px}
+  #tools #afford{grid-area:1/2/2/4;justify-self:end;margin-right:53px}
+  #tools #reset{grid-area:1/3;justify-self:end}
+  #tools select,#page,#tools,#pages{font-size:15px}
+  #tools select{padding:0}
+  #tools #sort{max-width:100%}
+  .query{flex-basis:50%;max-width:100%}
+  #afford{order:1}
+  #reset{order:2}
+  #tools select{order:3;flex:1 1 26%}
+  #pages{gap:8px}
+  #take small{font-size:14px}
+  #counter.gallery #shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 2px}
+  #counter.gallery .offerName b{font-size:16px}
+  #counter.gallery .offer{padding-block:7px}
+  #counter.gallery .offerName small{font-size:13px}
+  #counter.gallery .itemTile img{width:45px;height:45px}
+}
+@container(max-width:550px){
+  #counter.large:not(.gallery) #shelf{gap:0 3%}
+  #counter.large:not(.gallery) .pickRow{position:relative;padding:5px 0;display:grid;align-content:start}
+  #counter.large:not(.gallery) .offer{display:flex;align-items:start;justify-content:center;flex-direction:column;padding:8px 0 4px 6px;gap:6px}
+  #counter.large:not(.gallery) .offerName{gap:2px;width:100%}
+  #counter.large:not(.gallery) .offerName b{font-size:17px}
+  #counter.large:not(.gallery) .offerName small{font-size:13px}
+  #counter.large:not(.gallery) .addKit{position:absolute;right:1px;top:7px;width:50px;min-height:48px}
+  #counter.large:not(.gallery) .itemTile img{width:43px;height:43px}
+  #counter.large .cost{font-size:16px}
+  #counter.large .kitEffect{max-width:100%;font-size:13px}
+  #counter.gallery .offerName b{font-size:15px}
+  #counter.gallery .offerName small{font-size:13px}
+}
+@container(max-width:355px){
+  #counter.gallery #shelf,#counter.gallery:not(.large) #shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pages{gap:5px;font-size:14px}
+  #tools{gap:0 3px}
+  #tools #sort{font-size:13px}
+  #tools .query #search{font-size:15px}
+  .query{min-width:128px}
+  #take small{font-size:13px}
+}
+@container(max-width:320px){
+  #counter.large .subtype{display:none}
+  #tools .query #search{font-size:14px}
+}

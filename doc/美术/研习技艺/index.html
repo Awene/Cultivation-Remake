@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>研习技艺 · 本格修仙</title>
+  <link rel="stylesheet" href="../楼首时地/时地.css">
+  <link rel="stylesheet" href="../散功重修/重修.css">
+  <link rel="stylesheet" href="研习.css">
+  <script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+  <script defer src="样例.js"></script>
+  <script defer src="研习.js"></script>
+  <script defer src="试阅.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳至正文</a>
+  <header class="mast"><h1>本格修仙<span>试阅</span></h1>
+    <div class="prefs"><button id="theme"></button><button id="motion"></button></div>
+  </header>
+  <main>
+    <nav aria-label="研习情境"></nav>
+    <div id="skills" role="group" aria-label="切换技艺"></div>
+    <article id="reading" aria-label="研习技艺正文" tabindex="-1">
+      <p id="before"></p>
+      <div id="panel" aria-live="polite"></div>
+      <p id="after"></p>
+    </article>
+    <footer><button id="again">重播动效</button>
+      <a href="../五行图鉴/index.html#skills" target="_blank" rel="noopener">十二艺图鉴 ↗</a><button id="raw" aria-controls="receipt" aria-expanded="false">查看当楼回执</button></footer>
+    <pre id="receipt" hidden></pre>
+  </main>
+</body>
+</html>
