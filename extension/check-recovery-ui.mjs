@@ -56,7 +56,14 @@ try {
       window.SillyTavern={getContext:()=>ctx}
       const store=createLocalRecoveryStore({getItem:k=>localStorage.getItem(k),removeItem:k=>localStorage.removeItem(k),
         setItem(k,v){if(k.includes(':draft:')&&v.includes('PENDING_SAVE')) throw Error('满');localStorage.setItem(k,v)}})
-      const controller=createPlanDController({st,getStaticData:()=>loadStaticSliceData(location.href),recoveryStore:store,
+      const {bundled}=await import('/src/bundled.mjs')
+      const {createReleases,planD,readBundle}=await import('/src/release-context.mjs')
+      const {createArtManager}=await import('/src/art-packs.mjs')
+      const m=bundled?.manifest
+      const releases=m?createReleases({initial:m.releaseId,currentGeneration:m.generation,
+        entries:[{manifest:m,engine:planD,load:()=>readBundle(location.href)}]}):null
+      const art=bundled?createArtManager({manifestHash:bundled.artHash}):null
+      const controller=createPlanDController({st,art,releases,getStaticData:releases?.load??(()=>loadStaticSliceData(location.href)),recoveryStore:store,
         onUiUpdate:u=>ui?.refreshUI(u)})
       ui=mountPlanDUI({st,controller})
       await controller.syncOwner()
@@ -74,7 +81,7 @@ try {
   const button=first.locator('#remake_d_export_btn')
   await button.waitFor()
   assert.match(await first.locator('#remake_d_status_text').innerText(),/请勿刷新/)
-  await first.click('.remake-session summary')
+  await first.click('.remake-session > summary')
   await first.locator('.remake-session dd').first().waitFor()
   assert.match(await first.locator('.remake-session dl').innerText(),/当前规则[\s\S]*随附 [0-9]+ 州[\s\S]*请勿刷新/)
   for(const width of [360,1080])for(const theme of ['dark','light']){
@@ -107,6 +114,10 @@ try {
   const saved=JSON.parse(readFileSync(await (await point).path(),'utf8'))
   assert.equal(saved.verified,true)
   assert.equal(saved.chat.length,3)
+  if (process.argv[2]) {
+    assert.match(saved.chat[2].variables[0].remake_meta.manifestHash,/^[a-f0-9]{64}$/)
+    assert.match(await first.locator('.remake-session').innerText(),/版本与新局设置/)
+  }
   assert.equal(saved.chat[2].variables[0].remake_meta.saveSchema,1)
   const {calls,saves}=await first.evaluate(()=>report())
   assert.deepEqual(calls,['load_tool_groups','submit_plan_handoff','submit_settlement'])

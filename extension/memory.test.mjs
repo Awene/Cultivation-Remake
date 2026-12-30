@@ -137,7 +137,7 @@ test('兼容原有候选，履约与过期状态可查，已更正事件不再�
   assert.deepEqual(s.getCommitCandidate().memoryDelta.updatedEvents,[])
 })
 
-function hostFixture(t) {
+function hostFixture(t,releases) {
   const bus=new EventEmitter(), events=new Proxy({},{get:(_,key)=>String(key)})
   const st={chat:[{mes:'初始剧情'}],event_types:events,eventSource:bus,async saveChatConditional(){}}
   const storage=new Map(),store=createLocalRecoveryStore({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})
@@ -174,7 +174,7 @@ function hostFixture(t) {
   globalThis.document={querySelector:key=>key==='#send_textarea'?input:output}
   globalThis.SillyTavern={getContext:()=>ctx}
   t.after(()=>{globalThis.document=original.document;globalThis.SillyTavern=original.st})
-  const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore:store})
+  const controller=createPlanDController({st,releases,getStaticData:releases?.load??(async()=>data),recoveryStore:store})
   async function scriptedTurn(order,text,...calls){
     story=text
     queue.push(...calls)
@@ -1960,4 +1960,48 @@ test('S2 资料漂移、未知格式或必需能力均只读保全，拒绝发�
     assert.equal(preserved.verified,false)
   }
   assert.equal(requests.length,2)
+})
+
+test('S3 两局交替读取，开局、规划、回执和旧草稿均固定运行入口，不按新局默认顶替',async t=>{
+  const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
+  const changed=structuredClone(data),calls=[]
+  changed.hanLore.layers.public.manner='乙版验证做派'
+  changed.hanPreset.签名覆写.物品['韩映雪/武器一'].名称='乙版霜刃'
+  changed.npcCatalog[0].name='乙版名册'
+  const [a,b]=await Promise.all([describeRelease(data,{name:'甲'}),describeRelease(changed,{name:'乙',engineId:'beta',rulesVersion:'test-b'})])
+  let available=true
+  const registry=createReleases({currentGeneration:1,initial:a.releaseId,entries:[
+    {manifest:a,load:async()=>data,engine:planD},
+    {manifest:b,load:async()=>{if(!available)throw Error('乙版缺包');return changed},
+      engine:{...planD,createPlanDTurnSession(...args){calls.push('乙');return createPlanDTurnSession(...args)}}}
+  ]})
+  const {controller,st,turn,requests,queue,briefs}=hostFixture(t,registry)
+  await turn('甲一。',planArgs(),{verdict:'OK'})
+  const first=structuredClone(st.chat)
+  await registry.choose(b.releaseId)
+  assert.notEqual((await controller.openingSource().preview()).catalog[0].name,'乙版名册')
+  st.chat=[{mes:'另一段初始剧情'}]
+  assert.equal((await controller.openingSource().preview()).catalog[0].name,'乙版名册')
+  await turn('乙一。',planArgs(),{verdict:'OK'})
+  const second=structuredClone(st.chat),v=second[2].variables[0]
+  assert.equal(v.remake_meta.releaseId,b.releaseId)
+  assert.equal(v.stat_data.物品库['韩映雪/武器一'].名称,'乙版霜刃')
+  assert.match(JSON.stringify(requests[2]),/乙版验证做派/)
+  assert.match(JSON.stringify(briefs[1]),/乙版霜刃|乙版验证做派/)
+  st.chat=first
+  await turn('甲二。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['核对']})
+  assert.equal(controller.exportPending().draft.binding.releaseId,a.releaseId)
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.releaseId,a.releaseId)
+  assert.doesNotMatch(JSON.stringify(requests.slice(4)),/乙版/)
+  assert.deepEqual(calls,['乙'])
+  available=false
+  registry.invalidate(b.releaseId)
+  st.chat=second
+  await assert.rejects(controller.runFullTurn('继续。'),/乙版缺包/)
+  assert.equal((await controller.exportPoint()).verified,false)
+  st.chat=first
+  await turn('甲三。',planArgs(),{verdict:'OK'})
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.releaseId,a.releaseId)
 })

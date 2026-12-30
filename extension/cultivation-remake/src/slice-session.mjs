@@ -558,7 +558,8 @@ export function createPlanDTurnSession(staticData, {
   memoryParent = restoredDraft?.memoryParent ?? null,
   maxSettlementAttempts = 3
 } = {}) {
-  if (restoredDraft && restoredDraft.rulesVersion !== RULES_VERSION)
+  const activeRules=binding?.manifestHash ? binding.rulesVersion : RULES_VERSION
+  if (restoredDraft && restoredDraft.rulesVersion !== activeRules)
     throw Error('恢复草稿与当前规则版本不匹配。')
   checkSaveSchema(previousSchema)
   checkSaveSchema(saveSchema)
@@ -1768,7 +1769,7 @@ export function createPlanDTurnSession(staticData, {
   function exportRecoveryDraft({ chatId, targetFloor, targetSwipe, rawProse = '', status = 'DRAFT', lastError = '' } = {}) {
     const clean = rawProse ? parseStory(rawProse).cleanProse : lastCleanProse
     return {
-      rulesVersion: RULES_VERSION,
+      rulesVersion: activeRules,
       ...(binding ? {binding:structuredClone(binding)} : saveSchema===undefined ? {} : {saveSchema}),
       ...(basis && {basis,operationId,recoveryVersion:1}),
       chatId,

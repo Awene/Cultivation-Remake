@@ -10,6 +10,16 @@
   color:#643f2a; cursor:pointer; font:24px/1 Georgia,serif
 }
 #remake-opening>button:hover {background:white; color:#a13126}
+.remake-opening-resources {
+  position:absolute;top:max(10px,env(safe-area-inset-top));right:50px;
+  max-width:calc(100% - 65px);padding:6px 10px;border-radius:12px;
+  background:var(--remake-paper,#fafbf1);color:var(--remake-ink,#49391d);
+  border:1px solid var(--remake-edge,#85705452);font-size:14px;line-height:1.5;
+}
+.remake-opening-resources summary {cursor:pointer}
+.remake-opening-resources[open] {width:min(440px,calc(100% - 70px));max-height:75dvh;overflow:auto;overflow-wrap:anywhere}
+.remake-opening-resources > details,.remake-opening-resources > div {padding-top:8px}
+.remake-opening-resources select {max-width:100%}
 .remake-d-settings {
   padding: 10px 12px;
   border: 1px solid rgba(196, 164, 116, 0.35);
@@ -132,6 +142,9 @@
 }
 
 .remake-d-diag summary { cursor: pointer; }
+.remake-session[open] { max-height:min(56dvh,560px); overflow:auto; min-width:0; overflow-wrap:anywhere; }
+.remake-session :is(select,button) { max-width:100%; }
+.remake-session > details { padding-block:5px; }
 .remake-session dl {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

@@ -1,4 +1,4 @@
-// S2 只绑定当前开发版。S3 的发行解析器将来负责寻找另一份实现或组合。
+// 无清单的开发样本沿用 S2 摘要。正式装配的数据仅接受登记表核过的清单引用。
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { 标准 as stableJson } from '../lib/inventory/generate.mjs'
 import { TransportError } from './transport.mjs'
@@ -11,16 +11,26 @@ export const operationId=()=>globalThis.crypto?.randomUUID?.() ??
   Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
 
 const references=new WeakMap()
+const pinned=new WeakMap()
+export function pinReference(data,manifest) {
+  const {releaseId,rulesVersion,contentSetId,manifestHash}=manifest
+  const ref={saveSchema:SAVE_SCHEMA,releaseId,rulesVersion,contentSetId,manifestHash,requiredCapabilities:Object.freeze([])}
+  ref.dependencyHash=dependencyHash(ref)
+  if (pinned.has(data) || !Object.isFrozen(data)) throw Error('发行数据必须独立且只读。')
+  pinned.set(data,Object.freeze(ref))
+  return ref
+}
 const sources=['rawGraph','loreDomains','npcCatalog','hanPreset','hanLore']
 const release=rules=>'remake-dev/'+rules
-const dependencyHash=({saveSchema,releaseId,rulesVersion,contentSetId,requiredCapabilities})=>
-  hash([saveSchema,releaseId,rulesVersion,contentSetId,requiredCapabilities])
+const dependencyHash=({saveSchema,releaseId,rulesVersion,contentSetId,requiredCapabilities,manifestHash})=>
+  hash([saveSchema,releaseId,rulesVersion,contentSetId,requiredCapabilities,...manifestHash?[manifestHash]:[]])
 
 // 只检查五份运行数据。缓存按对象与其内容共同判定，不能让原地替换的资料沿用旧摘要。
 export function contentReference(data,rulesVersion) {
   if (!data?.rawGraph?.nodes?.length || !data.loreDomains?.length || !data.npcCatalog?.length ||
       !data.hanPreset || !data.hanLore)
     throw new TransportError('CONTENT_MISSING','随附资料不完整，请恢复原版资料。')
+  if (pinned.has(data)) return pinned.get(data)
   const material=sources.map(k=>data[k])
   const text=JSON.stringify(material), previous=references.get(data)
   if (previous?.text===text && previous.ref.rulesVersion===rulesVersion) return previous.ref
@@ -40,7 +50,7 @@ export function makeBinding(ref,parent,source='turn') {
 const has=(obj,key)=>Object.hasOwn(obj,key)
 export function legacyMeta(meta) {
   return !meta || !['saveSchema','candidateId','parentCandidateId','parentRevision','bindingHash','contentSetId',
-    'dependencyHash','requiredCapabilities','releaseId','revision','changes'].some(key=>has(meta,key))
+    'dependencyHash','manifestHash','requiredCapabilities','releaseId','revision','changes'].some(key=>has(meta,key))
 }
 const unsupported=message=>{throw new TransportError('UNSUPPORTED_SCHEMA',message+'。请保留原档并导出。')}
 const invalid=()=>{throw new TransportError('SNAPSHOT_CHANGED','候选身份、修订或依赖校验不符，已停止写入。')}
@@ -53,9 +63,12 @@ export function assertBinding(binding,rulesVersion,ref) {
       !['candidateId','releaseId','contentSetId','rulesVersion'].every(k=>typeof binding[k]==='string' && binding[k]) ||
       !['parentCandidateId','parentRevision'].every(k=>binding[k]===null || typeof binding[k]==='string') ||
       binding.dependencyHash!==dependencyHash(binding)) invalid()
-  if (rulesVersion && (binding.rulesVersion!==rulesVersion || binding.releaseId!==release(rulesVersion)))
+  if (has(binding,'manifestHash')) {
+    if (!/^[0-9a-f]{64}$/.test(binding.manifestHash)) invalid()
+  } else if (rulesVersion && (binding.rulesVersion!==rulesVersion || binding.releaseId!==release(rulesVersion)))
     throw new TransportError('RELEASE_CHANGED','当前规则与原档不一致，请使用原版继续。')
-  if (ref && binding.dependencyHash!==ref.dependencyHash)
+  if (ref && (binding.dependencyHash!==ref.dependencyHash || binding.manifestHash!==ref.manifestHash ||
+      binding.releaseId!==ref.releaseId || binding.contentSetId!==ref.contentSetId || binding.rulesVersion!==ref.rulesVersion))
     throw new TransportError('CONTENT_CHANGED','当前插件资料与存档绑定的资料不同，请恢复原版。原档仍可查看与导出。')
 }
 

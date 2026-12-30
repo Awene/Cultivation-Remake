@@ -20,7 +20,6 @@ import {
   PLAN_D_SETTLEMENT_TOOLS,
   PLAN_D_SETTLEMENT_PROMPT,
   DEFAULT_SLICE_SCENE, RULES_VERSION,
-  createPlanDTurnSession,
   readBoundedStory
 } from './slice-session.mjs'
 import { atomicCommit, parseInlineProfiles, hashText } from '../lib/settlement/mvu-commit.mjs'
@@ -28,7 +27,7 @@ import { readMemoryBranch } from '../lib/memory/branch.mjs'
 import { createChronicleWorker } from './chronicle.mjs'
 import { 已故, 本世终止提示 } from './reincarnation.mjs'
 import { canStartOpening } from './entrance.mjs'
-import { buildOpening, openingMessage, stateHash } from './opening-state.mjs'
+import { openingMessage, stateHash } from './opening-state.mjs'
 import { inlineCheck, formatChecks } from './inline-check.mjs'
 import { panelViewport } from './panel-viewport.mjs'
 import { eventSlots, presentation, silent, pointNotice, offerSelector, refreshOffers } from '../ui/prose/present.mjs'
@@ -41,6 +40,7 @@ import { bindNativeTurns } from './native-turn.mjs'
 import { classifyStat, decodeStat } from './save-codec.mjs'
 import { makeBinding, bindSnapshot, checkSnapshot, assertParent, assertBinding, checkLineage,
   recordChange, contentReference } from './snapshot.mjs'
+import { engineFor } from './release-context.mjs'
 import { pointChoices,makePoint } from './restore-point.mjs'
 
 export const SETTINGS_KEY = 'cultivationRemakePlanD'
@@ -377,7 +377,7 @@ export async function startOpening({st,getStaticData,choices,source,context=getC
   check()
   const snapshot=structuredClone(choices)
   const data=await getStaticData()
-  const result=buildOpening(data,snapshot)
+  const result=engineFor(data).buildOpening(data,snapshot)
   check()
   await st.flushDebouncedChatSave?.()
   check()
@@ -455,7 +455,7 @@ function assertTarget(st,lock,draft,msg,creating=false) {
 /**
  * 创建完整的方案 D 宿主运行控制器（供 UI 按钮与自动化测试共用）。
  */
-export function createPlanDController({ st, getStaticData, recoveryStore:rootStore, onUiUpdate = null, ownerOptions }) {
+export function createPlanDController({ st, releases,art,getStaticData=releases?.load, recoveryStore:rootStore, onUiUpdate = null, ownerOptions }) {
   const coordinator = createTurnCoordinator()
   let opening=false
   const bus = st.eventSource
@@ -671,7 +671,10 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
       const slot=msg?.variables?.[swipe],meta=slot?.remake_meta
       if (slot?.remake_pending)
         return {...info,message:reason || '原回复仍待结算，未找到匹配的本地草稿。请检查原浏览器或切回已结算候选。'}
-      try { checkSnapshot(meta,RULES_VERSION) } catch (err) { return {...info,readOnly:true,message:err.message} }
+      try {
+        checkSnapshot(meta,RULES_VERSION)
+        if (meta?.manifestHash) releases?.describe(meta)
+      } catch (err) { return {...info,readOnly:true,message:err.message} }
       if (meta?.statHash && meta.floor===floor && meta.swipe===swipe && floorPanels(floor))
         info.source='楼 '+floor+' · 候选 '+(swipe+1)+' · 修订 '+meta.statHash.slice(0,6)
       return info
@@ -767,7 +770,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
   }
   async function readProfile({chatId,slot,id}){
     const source=identity(getCtx()),expectedHash=slot?.remake_meta?.statHash
-    const data=await getStaticData(),ctx=getCtx(),msg=st.chat.at(-1)
+    const data=await getStaticData(slot?.remake_meta),ctx=getCtx(),msg=st.chat.at(-1)
     if(source!==identity(ctx)||!slot||!isBoundSingleChat(ctx)||ctx.getCurrentChatId?.()!==chatId||msg?.variables?.[msg.swipe_id??0]!==slot)
       throw Error('聊天或候选已改变，请重新选择人物。')
     const save=checkTurnStart(chatId,st.chat.length,await parentState(st.chat,st.chat.length-1))
@@ -781,7 +784,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
     if(!expectedHash||!changes||!Object.keys(changes).length)throw Error('请先修改资料。')
     writable(chatId)
     const source=identity(getCtx())
-    const patch=structuredClone(changes),data=await getStaticData()
+    const patch=structuredClone(changes),data=await getStaticData(slot?.remake_meta)
     if (source!==identity(getCtx())) throw Error('角色或聊天已改变，请重新校录。')
     if(slot?.remake_meta?.statHash!==expectedHash)throw Error('存档已更新，请重新打开校录。')
     return editPerson({chatId,slot,id,kind:'profile',paths:Object.keys(patch),data},person=>{
@@ -834,7 +837,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
       lock.assertActive()
       guard()
       const parent=await parentState(chat,floor)
-      const ref=contentReference(data??await getStaticData(),RULES_VERSION)
+      const ref=contentReference(data??await getStaticData(slot.remake_meta),RULES_VERSION)
       lock.assertActive()
       guard()
       const save=checkTurnStart(chatId,chat.length,parent)
@@ -921,7 +924,9 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
 
     try {
       await chronicle.beginTurn()
-      const staticData = await getStaticData()
+      const parentMsg=st.chat[firstIndex-1]
+      const selectedMeta=parentMsg?.variables?.[parentMsg?.swipe_id??0]?.remake_meta
+      const staticData = await getStaticData(selectedMeta)
       lock.assertActive()
       checkBase()
       const prevMsg = st.chat[firstIndex - 1]
@@ -933,8 +938,9 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
       })
       const ref=contentReference(staticData,RULES_VERSION)
       checkLineage(st.chat,firstIndex,RULES_VERSION,ref)
+      if (!prev?.remake_meta) releases?.rememberFirst(ref)
       const binding=makeBinding(ref,prev?.remake_meta)
-      const session = createPlanDTurnSession(staticData, {
+      const session = engineFor(staticData).createPlanDTurnSession(staticData, {
         binding,previousSchema:prev?.remake_meta?.saveSchema,
         basis,operationId:operationId(),
         allowNsfw: cfg.allowNsfw === true,
@@ -1169,6 +1175,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
 
     const cfg = ensureExtensionSettings(ctx)
     checkDraft(draft,RULES_VERSION)
+    if (draft.binding.manifestHash) releases?.describe(draft.binding)
     const lock = acquire(chatId)
     const targetMsg=st.chat[draft.targetFloor]
     try {
@@ -1190,12 +1197,12 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
         if (draft.status==='SETTLING' && !restartInterrupted)
           throw new TransportError('SETTLEMENT_INTERRUPTED','核验中断，未找到已核验包。请先核对原聊天与备份，确认后才可重新核验。')
         route=validateProfileRoute(getLiveProfile(cfg.profileId), { allowUnverifiedSource })
-        const staticData=await getStaticData()
+        const staticData=await getStaticData(draft.binding)
         assertBinding(draft.binding,RULES_VERSION,contentReference(staticData,RULES_VERSION))
         assertTarget(st,lock,draft,targetMsg)
         const branch=readMemoryBranch(st.chat,draft.targetFloor-1)
         const prior=st.chat[draft.targetFloor-2]
-        const session=createPlanDTurnSession(staticData, {
+        const session= engineFor(staticData).createPlanDTurnSession(staticData, {
           binding:draft.binding,previousSchema:prior?.variables?.[prior.swipe_id??0]?.remake_meta?.saveSchema,
           memoryArchive:branch.archive,memoryParent:branch.key,
           floor:draft.storyFloor,swipe:draft.storySwipe,playerInput:draft.playerInput,
@@ -1267,7 +1274,25 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
   syncOwner()
   return {
     syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,
-    async startOpening(choices,source,onSaved) {
+    releases,art,
+    getEntryCard() {
+      const ctx=getCtx(),card=ctx.characters?.[ctx.characterId]?.data
+      if (isBoundSingleChat(ctx) && card?.extensions?.cultivation_remake_opening) return card
+    },
+    currentRelease() {
+      for(let i=st.chat.length-1;i>=0;i--) {
+        const msg=st.chat[i],meta=msg?.variables?.[msg.swipe_id??0]?.remake_meta
+        if (meta) return meta
+      }
+    },
+    openingSource() {
+      const ref=this.currentRelease()??releases.defaultId()
+      return {ref,preview:async()=>{
+        const data=await getStaticData(ref)
+        return engineFor(data).preview(data)
+      }}
+    },
+    async startOpening(choices,source,onSaved,release) {
       writable(source)
       if (opening || coordinator.isRunning() || selectedDraft(source)) throw Error('请先完成当前回合。')
       opening=true
@@ -1275,7 +1300,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
       let input
       try {
         notify('正在保存开局…')
-        input=await startOpening({st,getStaticData,choices,source,canWrite:owner.canWrite})
+        input=await startOpening({st,getStaticData:()=>getStaticData(release),choices,source,canWrite:owner.canWrite})
       } catch(err) {
         notify('开局未确认，请检查聊天。')
         throw err
@@ -1284,6 +1309,7 @@ export function createPlanDController({ st, getStaticData, recoveryStore:rootSto
         onUiUpdate?.()
       }
       // 先关闭全屏页，玩家可看到发言、生成进度和停止按钮。末楼已有输入，复用补回复流程。
+      releases?.rememberFirst(st.chat[0]?.variables?.[0]?.remake_meta)
       onSaved?.()
       const pending=()=>getCtx().getCurrentChatId?.()===source && st.chat.at(-1)===input
       if (!pending()) return {ok:false,stage:'opening'}

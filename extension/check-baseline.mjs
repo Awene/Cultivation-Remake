@@ -30,7 +30,7 @@ const generated=join(stage,ext)
 function compare(dir) {
   for(const part of ['lib','data']) {
     const path=join(generated,part), target=join(dir,part)
-    assert.deepEqual(files(path),files(target))
+    assert.deepEqual(files(path),files(target).filter(f=>part!=='data' || f!=='art-manifest.json'))
     for(const f of files(path)) {
       assert.ok(read(join(path,f)).replaceAll('\r','')===read(join(target,f)).replaceAll('\r',''),join(target,f)+' 与源码重建结果不一致')
     }
@@ -42,7 +42,7 @@ run(root,'extension/build-prose.mjs','--check')
 run(stage,'extension/build.mjs')
 const devDomains=compare(join(root,ext))
 run(stage,'extension/build.mjs','--all-domains')
-run(root,'extension/pack-tt.mjs',pack)
+run(root,'extension/pack-tt.mjs',pack,...process.argv.includes('--split-art')?['--split-art']:[])
 const domains=compare(join(pack,'cultivation-remake'))
 const npc=json(join(generated,'data/characters.json')).length
 const resources=files(pack).map(path=>{

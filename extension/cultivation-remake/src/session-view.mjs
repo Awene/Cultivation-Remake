@@ -5,9 +5,11 @@ import { readStat } from './history.mjs'
 import { readMemoryBranch } from '../lib/memory/branch.mjs'
 
 export async function inspectSession({chat,chatId,card,rulesVersion,load,current,pending,valid}) {
+  const index=chat.findLastIndex(m=>m?.variables?.[m.swipe_id??0]?.remake_meta)
+  const selectedMeta=chat[index]?.variables?.[chat[index]?.swipe_id??0]?.remake_meta
   let content,ref
   try {
-    const data=await load(),{rawGraph,loreDomains,hanPreset,hanLore,npcCatalog}=data
+    const data=await load(selectedMeta),{rawGraph,loreDomains,hanPreset,hanLore,npcCatalog}=data
     ref=contentReference(data,rulesVersion)
     content=rawGraph?.nodes?.length && loreDomains?.length && hanPreset && hanLore && npcCatalog?.length ?
       '插件随附 '+loreDomains.length+' 州、'+npcCatalog.length+' 名人物' :
@@ -41,10 +43,10 @@ export async function inspectSession({chat,chatId,card,rulesVersion,load,current
   return [
     ['当前聊天',card+' · '+chatId],
     ['查看位置',at+(slot?.remake_expired?' · 已过期，仅可回看':'')],
-    ['当前规则',rulesVersion+' · 开发版'],
+    ['当前规则',(selectedMeta?.rulesVersion??rulesVersion)+' · 开发版'],
     ['内容来源',content],
     ['存档格式',last?.slot.remake_meta.saveSchema ?
-      '快照 v'+last.slot.remake_meta.saveSchema+' · '+last.slot.remake_meta.releaseId+' · '+last.slot.remake_meta.contentSetId+
+      '快照 v'+last.slot.remake_meta.saveSchema+' · '+String(last.slot.remake_meta.releaseId).slice(0,19)+' · '+String(last.slot.remake_meta.contentSetId).slice(0,17)+
       ' · 管理修订 '+last.slot.remake_meta.revision : last?'开发旧档，未锁定发行组合':'尚无快照'],
     ['最近可核对快照',snapshot],
     ['回退范围',count?'楼 '+first+' 至 '+last.i+' 之间有 '+count+' 条选中回复带快照，回退时逐条校验':'没有可选快照']

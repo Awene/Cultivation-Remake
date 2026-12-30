@@ -38,7 +38,7 @@ export async function readFloor(slot,loadStatic){
   const raw=await readStat(slot)
   if (meta.statHash && meta.statHash!==stateHash({...slot,stat_data:raw})) throw Error('存档校验不符')
   const kind=classifyStat(raw,meta.saveSchema)
-  const data=kind==='legacy-valley' ? await loadStatic() : undefined
+  const data=kind==='legacy-valley' ? await loadStatic(meta) : undefined
   const s=decodeStat(raw,data,meta.saveSchema)
   const name=s.玩家名??'沈青舟', p=s.人物[name], h=p.持有
   const {气血,气血上限,灵气,灵气上限}=战外读数(s,name)()

@@ -28,8 +28,20 @@ const tt=window.frameElement?.remakeOpening;
 const canSend=tt&&!tt.previewOnly;
 const packaged=new URLSearchParams(location.search).has('tt');
 document.documentElement.toggleAttribute('data-tt',!!tt);
-const catalog=embedded?.catalog??(await (await fetch('../../data/characters.json')).json()).map(({name,title,aliases})=>({name,title,aliases}));
-const graph=embedded?.places ?? (await (await fetch('../../data/fanjie_graph.json')).json()).nodes;
+// 由外层在打开时固定当前发行，只读取同源的开局公开资料。
+let releaseView;
+if(tt?.preview){
+  try{releaseView=await tt.preview()}
+  catch{
+    const note=document.createElement('p');
+    note.textContent='原版开局资料缺失或校验失败。请关闭本页，在当前局与恢复中核对版本。';
+    note.setAttribute('role','alert');
+    document.body.replaceChildren(note);
+    throw Error('开局资料不可用');
+  }
+}
+const catalog=releaseView?.catalog??embedded?.catalog??(await (await fetch('../../data/characters.json')).json()).map(({name,title,aliases})=>({name,title,aliases}));
+const graph=releaseView?.places??embedded?.places ?? (await (await fetch('../../data/fanjie_graph.json')).json()).nodes;
 const places=graph.filter(n=>!n.hidden).sort((a,b)=>a.id.localeCompare(b.id));
 const images=new Map();
 function art(id){
@@ -47,8 +59,9 @@ function art(id){
     }
     src=URL.createObjectURL(new Blob([bytes],{type}));
   }else if(embedded)src=embedded.landscapes+id+'.webp';
-  else if(painting[id])src='../../../../doc/美术/'+painting[id];
+  else if(painting[id])src='../../../../extension/art/'+painting[id];
   else src='../../../../map/'+id.slice(7,9)+'_'+getPlace(id).domain+'/风物/'+id+'.webp';
+  if(packaged && tt?.artURL)src=tt.artURL('ui/opening/'+src,src);
   images.set(id,src);
   return src;
 }

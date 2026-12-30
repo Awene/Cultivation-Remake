@@ -7,7 +7,7 @@ import {portrait} from '../opening/paintings.mjs'
 
 const sheet=new URL('status.css',import.meta.url).href
 
-function picture(root,p,custom) {
+function picture(root,p,custom,art) {
   root.style.removeProperty('--face')
   root.style.removeProperty('--pos')
   if(custom){
@@ -20,11 +20,13 @@ function picture(root,p,custom) {
   }
   const sex=p.性别==='女' || !p.性别 && p.体质.元阴!=null && p.体质.元阳==null
   const fallback=portrait(p.种族||'人族',Number(sex))
-  root.style.setProperty('--face','url("'+new URL('../opening/media/'+fallback.id+'.webp',import.meta.url).href+'")')
+  const path='opening/media/'+fallback.id+'.webp'
+  const url=new URL('../'+path,import.meta.url).href
+  root.style.setProperty('--face','url("'+(art?.url('ui/'+path,url)??url)+'")')
 }
 
 // 收起时只保留原生按钮，不建影子树、读档或加载头像。只给展开中的三处保存展示数据。
-export function mountStatus({st,bound,loadStatic}){
+export function mountStatus({st,bound,loadStatic,art}){
   const bus=st.eventSource, events=st.event_types
   const elements=new WeakMap(),views=new Map()
   let mode='side'
@@ -117,7 +119,7 @@ export function mountStatus({st,bound,loadStatic}){
       if(!views.has(source))views.set(source,readFloor(source,loadStatic))
       const data=await views.get(source)
       if(!host.isConnected || item.token!==token)return
-      picture(box,data,photo)
+      picture(box,data,photo,art)
       panel.innerHTML=panelHtml(data,state,i,last,mode,RemakeTheme.dark)
       if(focus)panel.querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true})
     }catch{

@@ -1,5 +1,6 @@
 // 方案 D 最小可观测 UI（绝不修改 TT 全局 Agent 开关、绝不劫持非目标卡发送键）
 import '../ui/theme.js'
+import { mountReleases } from './release-ui.mjs'
 import '../ui/npc-draft.js'
 import { openProfileEditor } from '../ui/profile-editor.mjs'
 import { icon } from '../ui/opening/icons.mjs'
@@ -10,6 +11,14 @@ import { peekStat, readStat } from './history.mjs'
 import { canStartOpening, mountEntrance } from './entrance.mjs'
 import { managementOptions } from '../lib/npc/importance.mjs'
 import { gradeFields, hashText } from '../lib/settlement/mvu-commit.mjs'
+
+function downloadFile(bytes,type,filename) {
+  const url=URL.createObjectURL(new Blob([bytes],{type}))
+  const link=document.createElement('a')
+  link.href=url
+  link.download=filename
+  try { link.click() } finally { setTimeout(()=>URL.revokeObjectURL(url),30000) }
+}
 
 function openCreator(ctx,controller,chat,animate=false) {
   if(document.getElementById('remake-opening'))return
@@ -32,7 +41,10 @@ function openCreator(ctx,controller,chat,animate=false) {
     dialog.remove()
   }
   // 仅本次打开的同源页面持有回调。不会从聊天正文监听建档消息。
+  const sourceRelease=controller.releases?controller.openingSource():undefined
   frame.remakeOpening={
+    preview:sourceRelease?.preview,
+    artURL:(path,fallback)=>controller.art?.url(path,fallback)??fallback,
     theme:RemakeTheme,
     card:ctx.characters[ctx.characterId].name,
     previewOnly:controller.recoveryStatus?.().readOnly || !canStartOpening(ctx,chat),
@@ -41,12 +53,23 @@ function openCreator(ctx,controller,chat,animate=false) {
       if (!dialog.open || close.disabled) return
       close.disabled=true
       try {
-        await controller.startOpening(choices,source,()=>dialog.close())
+        await controller.startOpening(choices,source,()=>dialog.close(),sourceRelease?.ref)
       } finally { close.disabled=false }
     }
   }
   frame.src=new URL('../ui/opening/index.html?tt'+(animate?'#rain':''),import.meta.url).href
   dialog.append(frame,close)
+  if(controller.releases) {
+    const menu=document.createElement('details'),summary=document.createElement('summary')
+    menu.className='remake-opening-resources'
+    summary.textContent='版本与图包'
+    const tip=document.createElement('div')
+    tip.textContent='图包可跳过。更换版本或图包后，请先封存选择，再重开此页。'
+    menu.append(summary,tip)
+    const refresh=mountReleases(menu,controller,downloadFile,()=>{})
+    menu.ontoggle=()=>{if(menu.open)refresh()}
+    dialog.append(menu)
+  }
   document.body.append(dialog)
   dialog.showModal()
   // 过场会禁用 iframe，先让弹窗接收 Esc。水墨散尽后由 playInk 把焦点交给开局页。
@@ -301,6 +324,7 @@ export function mountPlanDUI({ st, controller }) {
   const fields=session.querySelector('dl')
   const points=session.querySelector('.remake-points')
   const floors=points.querySelector('select'),download=points.querySelector('button')
+  const updateRelease=mountReleases(session,controller,downloadFile,()=>refreshUI())
   let inspection=0
   async function refreshSession() {
     const ticket=++inspection
@@ -318,6 +342,7 @@ export function mountPlanDUI({ st, controller }) {
       fields.textContent='无法核对当前候选，请重新展开。'
       return
     }
+    updateRelease()
     const choices=controller.listPoints()
     floors.replaceChildren(...choices.map(({floor,swipe},i)=>new Option('楼 '+floor+' · 候选 '+(swipe+1),String(i))))
     points.hidden=!choices.length
@@ -493,11 +518,7 @@ export function mountPlanDUI({ st, controller }) {
   })
 
   function saveJSON(backup,name) {
-    const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}))
-    const link=document.createElement('a')
-    link.href=url
-    link.download='Remake-'+name+'-'+Date.now()+'.json'
-    try { link.click() } finally { setTimeout(()=>URL.revokeObjectURL(url),30000) }
+    downloadFile(JSON.stringify(backup),'application/json','Remake-'+name+'-'+Date.now()+'.json')
   }
   actionBar.querySelector('#remake_d_export_btn').onclick=()=>{
     try {

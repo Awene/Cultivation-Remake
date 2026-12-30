@@ -28,7 +28,7 @@ export function checkDraft(draft,rulesVersion) {
   const {recoveryHash,...body}=draft
   if (recoveryHash!==draftHash(body))
     throw new TransportError('DRAFT_CHANGED','本轮结算草稿校验失败，请保留原件。')
-  if (!draft.binding || draft.recoveryVersion!==1 || !draft.basis || !draft.operationId || draft.rulesVersion!==rulesVersion ||
+  if (!draft.binding || draft.recoveryVersion!==1 || !draft.basis || !draft.operationId || draft.rulesVersion!==(draft.binding.manifestHash?draft.binding.rulesVersion:rulesVersion) ||
       draft.baseCommitVersion!==draft.basis.commitVersion || !!draft.candidate!==(draft.status==='PENDING_SAVE'))
     throw new TransportError('DRAFT_VERSION','草稿缺少原始修订依据或版本不兼容，请先导出，回到已确认的候选。')
   assertBinding(draft.binding,rulesVersion)
