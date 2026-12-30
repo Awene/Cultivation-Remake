@@ -4,6 +4,7 @@
 
 | 任务 | 技能 | 用法 |
 | --- | --- | --- |
+| 功能开发、跨系统联调、多会话接续 | [remake-integration](remake-integration/SKILL.md) | 先核对[并行范围和交接](remake-integration/references/多会话协作.md)，按[维护源和测试](remake-integration/references/接入与验收.md)追踪同一份数据。面板视觉和制图另按对应技能执行。 |
 | 新面板、改版、视觉打磨、图标接入 | [frontend-design](frontend-design/SKILL.md) | 沿用项目画稿和交互习惯，按[图标接入规范](frontend-design/SKILL.md#本格修仙-remake-的图标接入)使用共享图鉴并验证补图。 |
 | 交互与可用性验收 | [web-design-guidelines](web-design-guidelines/SKILL.md) | 按[本地规则](web-design-guidelines/references/command.md)核对改动文件，记录具体位置和复现条件。 |
 | 凡界制图与查图 | [cultivation-region-map](cultivation-region-map/SKILL.md) | 按地图目录的说明操作。 |

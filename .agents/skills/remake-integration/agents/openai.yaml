@@ -1,0 +1,4 @@
+interface:
+  display_name: "本格修仙 Remake 跨系统开发"
+  short_description: "统一面板、回合、存档和内容接口，协调多会话开发并验证跨系统联调"
+  default_prompt: "用 $remake-integration 核对本次 Remake 任务的读写范围、上下游接口、并行改动和联调结果。"
