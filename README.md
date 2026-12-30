@@ -1,6 +1,6 @@
 # 本格修仙 Remake · 换机交接
 
-**2026 年 12 月 30 日凌晨，上海时间。** 换机后先拉取 `origin/main`，再读[四个开发对话的交接与下一步](doc/进度/Awene/当前开发进度.md)和[新设备核对步骤](#新设备怎么核对)。本轮已更新自定义开局、长聊天、按需渲染、日夜与图标。新版人物志和正文画稿仍在独立试阅，真实 TT 连续多轮验收放最后。
+**2026 年 12 月 30 日下午，上海时间。** 换机后先拉取 `origin/main`，再读[四个开发会话的中断交接](doc/进度/Awene/当前开发进度.md)和[新设备核对步骤](#新设备怎么核对)。本轮工作快照为 `b079e51`，随后补交接记录。优先接续 [NPC 关注与背景](doc/美术/山河人物志/index.html#demo=1&person=han&group=在场&tab=背景&archive=opening)、[灵兽初遇](doc/美术/灵兽初遇/index.html)和[战况布局](doc/美术/山河人物志/index.html#scene=fight&world=战况)。新版山河人物志及正文画稿仍在独立试阅。伙伴移除和[第三步补录](doc/变量/第三步结算与补录.md)已进代码，真实 TT 多轮联调待安排。
 
 在新设备用 Codex 打开 `Cultivation-Remake` 根目录，可以直接发这句话。
 
@@ -99,7 +99,7 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 git status -sb
 node extension/build.mjs --check
 node --test "prototype/world/world.test.mjs" "prototype/settlement/settlement.test.mjs"
-node --test --test-concurrency=4 "prototype/**/*.test.mjs" "extension/*.test.mjs"
+node --test --test-concurrency=4 "doc/美术/**/*.test.mjs" "extension/*.test.mjs" "prototype/**/*.test.mjs"
 node prototype/character/validate_lore.mjs
 ```
 
