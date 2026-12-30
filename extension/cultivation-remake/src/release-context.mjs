@@ -60,7 +60,7 @@ export async function verifyBundle(data,m) {
   return checked
 }
 
-export function createReleases({entries,currentGeneration,initial,legacyId=initial,settings={},save=()=>{},shell=shellVersion,shelf}) {
+export function createReleases({entries,currentGeneration,initial,migrations=[], legacyId=initial,settings={},save=()=>{},shell=shellVersion,shelf}) {
   const registry=new Map(),cache=new Map()
   for (const {manifest,engine,load} of entries) {
     const m=freeze(structuredClone(manifest))
@@ -129,6 +129,15 @@ export function createReleases({entries,currentGeneration,initial,legacyId=initi
   }
   return Object.freeze({shell,defaultId,ready,warning:()=>warning,
     load:shelf?ref=>ready.then(()=>load(ref)):load,describe:ref=>requireRelease(ref).manifest,
+    upgrades(ref) {
+      const from=requireRelease(ref).manifest
+      return migrations.filter(route=>route.from===from.releaseId).flatMap(route=>{
+        const to=registry.get(route.to)?.manifest
+        if (!to || to.releaseId===from.releaseId || !['engineId','generation','rulesVersion','implementation','saveSchema',
+          'engineVersion'].every(k=>from[k]===to[k]))return []
+        return [{id:to.releaseId,label:to.name,summary:route.summary}]
+      })
+    },
     supports:m=>!!matchingEngine(m) && currentGeneration>=m.generation && currentGeneration-m.generation<=1,
     async restoreContent(manifest,data) {
       if (!shelf || !registry.has(manifest?.releaseId) || !matchingEngine(manifest) || currentGeneration<manifest.generation || currentGeneration-manifest.generation>1)

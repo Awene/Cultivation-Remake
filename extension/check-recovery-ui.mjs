@@ -111,8 +111,12 @@ try {
   first.once('dialog',d=>d.accept())
   const point=first.waitForEvent('download')
   await first.keyboard.press('Enter')
-  const saved=JSON.parse(readFileSync(await (await point).path(),'utf8'))
-  assert.equal(saved.verified,true)
+  const bytes=readFileSync(await (await point).path(),'utf8')
+  const saved=process.argv[2]?await (await import('./cultivation-remake/src/backup-file.mjs')).openBackup(bytes):JSON.parse(bytes)
+  if (process.argv[2]) {
+    assert.equal(saved.kind,'point')
+    assert.deepEqual(saved.issues,[])
+  } else assert.equal(saved.verified,true)
   assert.equal(saved.chat.length,3)
   if (process.argv[2]) {
     assert.match(saved.chat[2].variables[0].remake_meta.manifestHash,/^[a-f0-9]{64}$/)

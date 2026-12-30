@@ -50,7 +50,7 @@ export function makeBinding(ref,parent,source='turn') {
 const has=(obj,key)=>Object.hasOwn(obj,key)
 export function legacyMeta(meta) {
   return !meta || !['saveSchema','candidateId','parentCandidateId','parentRevision','bindingHash','contentSetId',
-    'dependencyHash','manifestHash','requiredCapabilities','releaseId','revision','changes'].some(key=>has(meta,key))
+    'dependencyHash','manifestHash','nextRelease','requiredCapabilities','releaseId','revision','changes'].some(key=>has(meta,key))
 }
 const unsupported=message=>{throw new TransportError('UNSUPPORTED_SCHEMA',message+'。请保留原档并导出。')}
 const invalid=()=>{throw new TransportError('SNAPSHOT_CHANGED','候选身份、修订或依赖校验不符，已停止写入。')}
@@ -75,11 +75,26 @@ export function assertBinding(binding,rulesVersion,ref) {
 // 逻辑标识和修订独立于宿主坐标。改号只改 meta.swipe，不能改变父子关系或原判定种子。
 function seal(m) {
   return hash([m.dependencyHash,m.candidateId,m.parentCandidateId,m.parentRevision,m.source,
-    m.operationId,m.commitVersion,m.inputHash,m.textHash,m.memoryParent,m.statHash,m.revision,m.changes])
+    m.operationId,m.commitVersion,m.inputHash,m.textHash,m.memoryParent,m.statHash,m.revision,m.changes,...m.nextRelease?[m.nextRelease]:[]])
 }
 export function bindSnapshot(meta,binding,op) {
   Object.assign(meta,binding,{operationId:op,revision:0,changes:[]})
   meta.bindingHash=seal(meta)
+}
+
+export const effectiveRef=meta=>meta?.nextRelease??meta
+
+// 只在显式选中的迁移副本末端登记。旧回执、库存、提交版本及历史楼使用的发行不变。
+export function planUpgrade(meta,ref) {
+  checkSnapshot(meta)
+  if (!meta?.manifestHash || meta.nextRelease || !ref?.manifestHash || meta.releaseId===ref.releaseId) invalid()
+  const change={kind:'upgrade',operationId:operationId(),subject:'player',effective:'after',
+    fields:[{path:'releaseId',before:{present:true,value:meta.releaseId},after:{present:true,value:ref.releaseId}}],
+    previousHash:meta.statHash,nextHash:meta.statHash}
+  const next={...meta,revision:meta.revision+1,changes:[...meta.changes,change],nextRelease:ref}
+  next.bindingHash=seal(next)
+  checkSnapshot(next)
+  return next
 }
 
 export function checkSnapshot(meta,rulesVersion,ref) {
@@ -87,6 +102,14 @@ export function checkSnapshot(meta,rulesVersion,ref) {
   assertBinding(meta,rulesVersion,ref)
   if (!meta.operationId || !meta.commitVersion || !meta.statHash || !Array.isArray(meta.changes) ||
       meta.revision!==meta.changes.length || meta.bindingHash!==seal(meta)) invalid()
+  const upgrades=meta.changes.filter(c=>c?.kind==='upgrade')
+  if (has(meta,'nextRelease')) {
+    const next=meta.nextRelease,field=upgrades[0]?.fields?.[0]
+    if (!next?.manifestHash || next.saveSchema!==meta.saveSchema || upgrades.length!==1 ||
+        field?.before?.value!==meta.releaseId || field?.after?.value!==next.releaseId ||
+        next.releaseId===meta.releaseId) invalid()
+    assertBinding({...next,source:'turn',candidateId:'transition',parentCandidateId:null,parentRevision:null})
+  } else if (upgrades.length) invalid()
 }
 
 // 只记录允许编辑的字段，值的缺省、显式清空、false 和零分别保留。
@@ -114,6 +137,19 @@ export function assertParent(binding,parent) {
       binding.parentRevision!==(parent?.bindingHash??parent?.statHash??null)) invalid()
 }
 
+// 只用于已核验恢复点的副本改号。不能改接另一位父候选，也不重算原提交和判定。
+export function rebindParent(meta,parentMeta,memoryParent) {
+  checkSnapshot(meta)
+  if (legacyMeta(meta) || meta.parentCandidateId!==(parentMeta?.candidateId??null)) invalid()
+  if (parentMeta) {
+    checkSnapshot(parentMeta)
+    assertBinding(meta,meta.rulesVersion,effectiveRef(parentMeta))
+  }
+  const next={...meta,parentRevision:parentMeta?.bindingHash??null,memoryParent}
+  next.bindingHash=seal(next)
+  return next
+}
+
 export function checkLineage(chat,end,rulesVersion,ref) {
   let previous
   const seen=new Set()
@@ -123,12 +159,17 @@ export function checkLineage(chat,end,rulesVersion,ref) {
     const swipe=msg.swipe_id??0,meta=msg.variables?.[swipe]?.remake_meta
     if (!meta) continue
     if (!legacyMeta(meta)) {
-      checkSnapshot(meta,rulesVersion,ref)
+      checkSnapshot(meta,rulesVersion,previous?.candidateId?effectiveRef(previous):undefined)
       if (meta.floor!==i || meta.swipe!==swipe || seen.has(meta.candidateId) ||
           meta.textHash!==hashText(msg.mes) || (meta.source==='opening' && i!==0)) invalid()
       assertParent(meta,previous)
       seen.add(meta.candidateId)
     } else if (previous?.candidateId) invalid()
     previous=meta
+  }
+  if (ref && previous?.candidateId) {
+    if (previous.nextRelease) assertBinding({...previous.nextRelease,source:'turn',candidateId:'transition',
+      parentCandidateId:null,parentRevision:null},rulesVersion,ref)
+    else assertBinding(previous,rulesVersion,ref)
   }
 }

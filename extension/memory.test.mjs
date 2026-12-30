@@ -527,8 +527,8 @@ test('开局在保存期间切换聊天，停止自动生成，不碰新聊天',
 
 // TT 2.5.1 菜单先删末楼，右滑先移动下标。流式的 ENDED 会早于收信，
 // 非流式的 RECEIVED 又可能早于 swipes 初始化。模型请求全由 hostFixture 应答。
-function nativeFixture(t) {
-  const f=hostFixture(t)
+function nativeFixture(t,releases) {
+  const f=hostFixture(t,releases)
   const {st,controller,queue}=f
   const emit=(event,...args)=>st.eventSource.emit(event,...args)
   const removeFrom=i=>{st.chat.length=i;emit('MESSAGE_DELETED',i)}
@@ -2004,4 +2004,150 @@ test('S3 两局交替读取，开局、规划、回执和旧草稿均固定运�
   st.chat=first
   await turn('甲三。',planArgs(),{verdict:'OK'})
   assert.equal(st.chat.at(-1).variables[0].remake_meta.releaseId,a.releaseId)
+})
+
+async function backupFixture(t,storage={}) {
+  const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
+  const a=await describeRelease(data)
+  const b=await describeRelease({...data,hanLore:{...data.hanLore,标记:'乙版'}},{name:'乙版'})
+  const releases=createReleases({currentGeneration:1,initial:a.releaseId,shelf:storage.shelf,entries:[
+    {manifest:a,load:storage.load??(async()=>data),engine:planD},
+    {manifest:b,load:async()=>({...data,hanLore:{...data.hanLore,标记:'乙版'}}),engine:planD}],
+    migrations:[{from:a.releaseId,to:b.releaseId,summary:'更新未登场人物资料，已登场实例原样保留。'}]})
+  const f=nativeFixture(t,releases),{ctx,st,controller,turn}=f
+  let writes=0,persisted
+  st.reloadCurrentChat=async()=>{st.chat=structuredClone(persisted)}
+  st.replaceChatContents=rows=>{st.chat=structuredClone(rows)}
+  st.saveChatConditional=async()=>{writes++;persisted=structuredClone(st.chat)}
+  await turn('山林之外。',planArgs(),{verdict:'OK'})
+  await f.roll('swipe',9,{text:'山林之中。'})
+  await turn('继续前行。',planArgs(),{verdict:'OK'})
+  const original=st.chat
+  const change=async id=>{
+    ctx.getCurrentChatId=()=>id
+    st.chat=[{mes:'',variables:[{otherPlugin:{hello:1}}]}]
+    await controller.syncOwner()
+  }
+  return {...f,original,change,releases,api:controller.backup,writes:()=>writes,a,b}
+}
+
+for (const kind of ['chat','offline','point']) test('S4 '+kind+' 导出、异地预检、空聊天恢复、重开和下一轮',async t=>{
+  const {api,change,original,controller,st,turn,requests,writes}=await backupFixture(t)
+  const before=JSON.stringify(original)
+  assert.match(await api.saveCurrent(),/内存读回/)
+  const n=requests.length,prev=writes()
+  const point=kind==='point'?await controller.exportPoint():undefined
+  const result=await api.exportChat({offline:kind==='offline',point})
+  assert.deepEqual(result.issues,[])
+  const body=JSON.stringify(result.file)
+  assert.doesNotMatch(body,/secret-id|localhost\/fixture/)
+  const same=await api.inspectFile(body)
+  assert.equal(same.canImport,false)
+  assert.ok(same.verified,JSON.stringify(same))
+  await change('副本')
+  const info=await api.inspectFile(body)
+  assert.ok(info.canImport,JSON.stringify(info))
+  assert.equal(info.turns,2)
+  assert.equal(info.candidates,kind==='point'?2:3)
+  assert.equal(writes(),prev)
+  await api.importCopy(info.token)
+  assert.equal(writes(),prev+1)
+  assert.equal(st.chat[0].variables[0].otherPlugin.hello,1)
+  assert.equal(st.chat[2].swipe_id,kind==='point'?0:1)
+  assert.equal(st.chat[2].mes,original[2].mes)
+  assert.equal(st.chat[4].variables[0].remake_meta.candidateId,original[4].variables[0].remake_meta.candidateId)
+  assert.deepEqual(st.chat[4].variables[0].stat_data,JSON.parse(JSON.stringify(original[4].variables[0].stat_data)))
+  await assert.rejects(api.importCopy(info.token))
+  assert.equal(requests.length,n)
+  assert.ok((await turn('继续。',planArgs(),{verdict:'OK'})).ok)
+  assert.equal(JSON.stringify(original),before)
+})
+
+test('S4 空聊天改变、写入失败和重开读回不符不能报成功，冷候选只保全',async t=>{
+  const {api,change,original,st,writes}=await backupFixture(t)
+  const file=JSON.stringify((await api.exportChat()).file)
+  original[2].tt_swipe_cold=true
+  assert.match((await api.exportChat()).issues.join(''),/载入/)
+  delete original[2].tt_swipe_cold
+  const before=JSON.stringify(original),n=writes()
+  await change('空白')
+  const info=await api.inspectFile(file)
+  assert.ok(info.canImport,JSON.stringify(info))
+  st.chat[0].variables[0].otherPlugin={changed:1}
+  await assert.rejects(api.importCopy(info.token),/变化/)
+  assert.equal(writes(),n)
+  const another=await api.inspectFile(file)
+  await change('另一局')
+  await assert.rejects(api.importCopy(another.token),/失效/)
+  const save=st.saveChatConditional
+  st.saveChatConditional=async()=>false
+  await assert.rejects(api.importCopy((await api.inspectFile(file)).token),/拒绝/)
+  assert.equal(st.chat.length,1)
+  st.saveChatConditional=save
+  st.reloadCurrentChat=async()=>{st.chat[2].mes='损坏副本'}
+  await assert.rejects(api.importCopy((await api.inspectFile(file)).token),/不符/)
+  assert.equal(JSON.stringify(original),before)
+})
+
+test('S4 迁移只在指定副本尾楼生效，下一轮换版，旧回执与库存不改，重复导入不发奖',async t=>{
+  const {api,change,original,st,turn,a,b}=await backupFixture(t)
+  const file=JSON.stringify((await api.exportChat()).file)
+  const last=original.at(-1).variables[0],prior=JSON.stringify(last)
+  await change('乙版副本')
+  const check=await api.inspectFile(file)
+  assert.equal(check.upgrades[0].id,b.releaseId)
+  await api.importCopy(check.token,b.releaseId)
+  const slot=st.chat.at(-1).variables[0]
+  assert.equal(slot.remake_meta.releaseId,a.releaseId)
+  assert.equal(slot.remake_meta.nextRelease.releaseId,b.releaseId)
+  assert.equal(slot.remake_meta.statHash,last.remake_meta.statHash)
+  assert.equal(slot.remake_meta.revision,last.remake_meta.revision+1)
+  assert.equal(JSON.stringify(last),prior)
+  const migrated=JSON.stringify((await api.exportChat()).file)
+  await change('重新导入')
+  const again=await api.inspectFile(migrated)
+  assert.ok(again.canImport,JSON.stringify(again))
+  assert.deepEqual(again.upgrades,[])
+  await api.importCopy(again.token)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.statHash,last.remake_meta.statHash)
+  assert.ok((await turn('改版后。',planArgs(),{verdict:'OK'})).ok)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.releaseId,b.releaseId)
+  const mixed=JSON.stringify((await api.exportChat()).file)
+  await change('混合历史')
+  const ok=await api.inspectFile(mixed)
+  assert.ok(ok.canImport,JSON.stringify(ok))
+})
+
+test('S4 不把待核验内容、第三方变量或连接写进文件，恢复点排除其他候选',async t=>{
+  const {api,st,turn,controller}=await backupFixture(t)
+  st.chat[2].variables[0].pluginSecret='私密连接档案'
+  await turn('不可混入正文。',planArgs(),{verdict:'HARD_CONFLICT',conflicts:['等待']})
+  const result=await api.exportChat()
+  assert.match(result.issues.join(''),/第三方/)
+  assert.match(result.issues.join(''),/未确认/)
+  assert.doesNotMatch(JSON.stringify(result.file),/不可混入正文|私密连接档案|secret-id/)
+  assert.equal((await api.inspectFile(JSON.stringify(result.file))).canImport,false)
+  assert.equal(controller.exportPending().draft.cleanProse,'不可混入正文。')
+  assert.equal((await controller.exportPoint()).selected.floor,4)
+})
+
+test('S4 缺件时离线资料仅预检，确认恢复后才补回原版，不能从普通文件凭空重建',async t=>{
+  let missing=false,local,kept=0
+  const storage={load:async()=>{if(missing)throw Error('缺包');return data},shelf:{list:async()=>[],
+    keep:async(m,d)=>{kept++;local=structuredClone(d)},load:async()=>{if(!local)throw Error('无缓存');return structuredClone(local)}}}
+  const {api,change,releases,a,turn}=await backupFixture(t,storage)
+  const offline=JSON.stringify((await api.exportChat({offline:true})).file)
+  const basic=JSON.stringify((await api.exportChat()).file)
+  missing=true
+  local=null
+  releases.invalidate(a.releaseId)
+  const n=kept
+  await change('离线补件')
+  assert.equal((await api.inspectFile(basic)).canImport,false)
+  const plan=await api.inspectFile(offline)
+  assert.equal(plan.canImport,true,JSON.stringify(plan))
+  assert.equal(kept,n)
+  await api.importCopy(plan.token)
+  assert.equal(kept,n+1)
+  assert.ok((await turn('恢复后。',planArgs(),{verdict:'OK'})).ok)
 })

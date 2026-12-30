@@ -1,5 +1,6 @@
 // 方案 D 最小可观测 UI（绝不修改 TT 全局 Agent 开关、绝不劫持非目标卡发送键）
 import '../ui/theme.js'
+import { mountBackup } from './backup-ui.mjs'
 import { mountReleases } from './release-ui.mjs'
 import '../ui/npc-draft.js'
 import { openProfileEditor } from '../ui/profile-editor.mjs'
@@ -26,6 +27,7 @@ function openCreator(ctx,controller,chat,animate=false) {
   if (!source || !isBoundSingleChat(ctx) || controller.isRunning() || controller.hasPendingDraft()) return
   const dialog=document.createElement('dialog')
   dialog.id='remake-opening'
+  dialog.remakeSource=source
   dialog.setAttribute('aria-label','月下问道 · 自定义开局')
   const frame=document.createElement('iframe')
   frame.title='本格修仙 · 月下问道'
@@ -62,12 +64,17 @@ function openCreator(ctx,controller,chat,animate=false) {
   if(controller.releases) {
     const menu=document.createElement('details'),summary=document.createElement('summary')
     menu.className='remake-opening-resources'
-    summary.textContent='版本与图包'
+    summary.textContent='版本、图包与备份'
     const tip=document.createElement('div')
     tip.textContent='图包可跳过。更换版本或图包后，请先封存选择，再重开此页。'
     menu.append(summary,tip)
     const refresh=mountReleases(menu,controller,downloadFile,()=>{})
-    menu.ontoggle=()=>{if(menu.open)refresh()}
+    const backups=document.createElement('div')
+    menu.append(backups)
+    const review=mountBackup({root:backups,controller,save:downloadFile,refresh:()=>{
+      if (controller.currentRelease()) dialog.close()
+    }})
+    menu.ontoggle=()=>{review();if(menu.open)refresh()}
     dialog.append(menu)
   }
   document.body.append(dialog)
@@ -324,6 +331,9 @@ export function mountPlanDUI({ st, controller }) {
   const fields=session.querySelector('dl')
   const points=session.querySelector('.remake-points')
   const floors=points.querySelector('select'),download=points.querySelector('button')
+  const backupPanel=document.createElement('div')
+  session.append(backupPanel)
+  const updateBackup=mountBackup({root:backupPanel,controller,save:downloadFile,refresh:()=>refreshUI()})
   const updateRelease=mountReleases(session,controller,downloadFile,()=>refreshUI())
   let inspection=0
   async function refreshSession() {
@@ -353,7 +363,8 @@ export function mountPlanDUI({ st, controller }) {
         if (ticket!==inspection || !session.open) return
         const message=point.verified?'导出所选分支的恢复点。':'无法验证，文件只能保全原始资料。'
         if (window.confirm(message+'含正文和人物私密资料，请妥善保存。确认下载吗？'))
-          saveJSON(point,(point.verified?'恢复点':'原始资料')+'-'+point.selected.floor)
+          saveJSON((controller.releases && point.verified)?(await controller.backup.exportChat({point})).file:point,
+            (point.verified?'恢复点':'原始资料')+'-'+point.selected.floor)
       } catch(e) { fields.textContent='导出失败，'+e.message }
       finally { download.disabled=false }
     }
@@ -404,6 +415,7 @@ export function mountPlanDUI({ st, controller }) {
     }
 
     const bound = isBoundSingleChat(ctx)
+    updateBackup()
     controller.syncOwner?.()
     syncEntrance()
     if (!bound) {session.open=false;fields.replaceChildren();return}
@@ -529,7 +541,12 @@ export function mountPlanDUI({ st, controller }) {
       refreshUI({stageText:'导出失败，'+err.message})
     }
   }
-  st.eventSource.on(st.event_types.CHAT_CHANGED, () => {lastStageText='';refreshUI()})
+  st.eventSource.on(st.event_types.CHAT_CHANGED, () => {
+    const dialog=document.getElementById('remake-opening')
+    if (dialog?.open && dialog.remakeSource!==getCtx().getCurrentChatId?.())dialog.close()
+    lastStageText=''
+    refreshUI()
+  })
   st.eventSource.on(st.event_types.MESSAGE_SWIPED, () => {lastStageText='';refreshUI()})
   for (const event of [st.event_types.MESSAGE_DELETED, st.event_types.MESSAGE_EDITED]) {
     if (event) st.eventSource.on(event, () => refreshUI())

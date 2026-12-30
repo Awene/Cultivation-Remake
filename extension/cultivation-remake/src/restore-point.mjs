@@ -3,7 +3,7 @@ import { readMemoryBranch } from '../lib/memory/branch.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { readStat,hasSnapshot } from './history.mjs'
 import { classifyStat,decodeStat } from './save-codec.mjs'
-import { checkLineage,stateHash,contentReference } from './snapshot.mjs'
+import { checkLineage,stateHash,contentReference,effectiveRef } from './snapshot.mjs'
 
 export function pointChoices(chat,pending) {
   const choices=[]
@@ -23,6 +23,7 @@ function capture(chat,floor,pending) {
     if (typeof m?.mes!=='string' || v?.remake_pending || (v && pending(i,v)))
       throw Error('分支中有缺失或未确认的回复。')
     const row={mes:m.mes,is_user:!!m.is_user,is_system:!!m.is_system,swipe_id:s}
+    if (i===0 && m.extra?.remakePortrait)row.extra={remakePortrait:m.extra.remakePortrait}
     if (v?.remake_meta) {
       const {remake_meta,stat_data,remake_gzip,remake_expired}=v
       row.variables={[s]:{remake_meta,stat_data,remake_gzip,remake_expired}}
@@ -50,7 +51,7 @@ export async function makePoint({chat,choice,pending,current,load,rulesVersion})
     const raw=await readStat(slot)
     if (!meta.statHash || stateHash({...slot,stat_data:raw})!==meta.statHash) throw Error('目标快照校验不符。')
     format=classifyStat(raw,meta.saveSchema)
-    const data=await load(meta)
+    const data=await load(effectiveRef(meta))
     if (meta.saveSchema) checkLineage(rows,rows.length,rulesVersion,contentReference(data,rulesVersion))
     decodeStat(raw,data,meta.saveSchema)
   } catch (e) {

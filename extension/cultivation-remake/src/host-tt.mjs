@@ -39,7 +39,8 @@ import { bindNativeTurns } from './native-turn.mjs'
 
 import { classifyStat, decodeStat } from './save-codec.mjs'
 import { makeBinding, bindSnapshot, checkSnapshot, assertParent, assertBinding, checkLineage,
-  recordChange, contentReference } from './snapshot.mjs'
+  effectiveRef, recordChange, contentReference } from './snapshot.mjs'
+import { createBackupController } from './backup.mjs'
 import { engineFor } from './release-context.mjs'
 import { pointChoices,makePoint } from './restore-point.mjs'
 
@@ -673,7 +674,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         return {...info,message:reason || '原回复仍待结算，未找到匹配的本地草稿。请检查原浏览器或切回已结算候选。'}
       try {
         checkSnapshot(meta,RULES_VERSION)
-        if (meta?.manifestHash) releases?.describe(meta)
+        if (meta?.manifestHash) releases?.describe(effectiveRef(meta))
       } catch (err) { return {...info,readOnly:true,message:err.message} }
       if (meta?.statHash && meta.floor===floor && meta.swipe===swipe && floorPanels(floor))
         info.source='楼 '+floor+' · 候选 '+(swipe+1)+' · 修订 '+meta.statHash.slice(0,6)
@@ -770,7 +771,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   }
   async function readProfile({chatId,slot,id}){
     const source=identity(getCtx()),expectedHash=slot?.remake_meta?.statHash
-    const data=await getStaticData(slot?.remake_meta),ctx=getCtx(),msg=st.chat.at(-1)
+    const data=await getStaticData(effectiveRef(slot?.remake_meta)),ctx=getCtx(),msg=st.chat.at(-1)
     if(source!==identity(ctx)||!slot||!isBoundSingleChat(ctx)||ctx.getCurrentChatId?.()!==chatId||msg?.variables?.[msg.swipe_id??0]!==slot)
       throw Error('聊天或候选已改变，请重新选择人物。')
     const save=checkTurnStart(chatId,st.chat.length,await parentState(st.chat,st.chat.length-1))
@@ -784,7 +785,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     if(!expectedHash||!changes||!Object.keys(changes).length)throw Error('请先修改资料。')
     writable(chatId)
     const source=identity(getCtx())
-    const patch=structuredClone(changes),data=await getStaticData(slot?.remake_meta)
+    const patch=structuredClone(changes),data=await getStaticData(effectiveRef(slot?.remake_meta))
     if (source!==identity(getCtx())) throw Error('角色或聊天已改变，请重新校录。')
     if(slot?.remake_meta?.statHash!==expectedHash)throw Error('存档已更新，请重新打开校录。')
     return editPerson({chatId,slot,id,kind:'profile',paths:Object.keys(patch),data},person=>{
@@ -837,7 +838,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       lock.assertActive()
       guard()
       const parent=await parentState(chat,floor)
-      const ref=contentReference(data??await getStaticData(slot.remake_meta),RULES_VERSION)
+      const ref=contentReference(data??await getStaticData(effectiveRef(slot.remake_meta)),RULES_VERSION)
       lock.assertActive()
       guard()
       const save=checkTurnStart(chatId,chat.length,parent)
@@ -858,7 +859,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         if (await st.saveChatConditional()===false) throw Error('酒馆未能保存人物资料，请重试。')
         // 宿主开始写盘后可能已经切到了别处。只回读原候选，绝不向新聊天补写。
         const saved=msg.variables?.[swipe]
-        checkSnapshot(saved?.remake_meta,RULES_VERSION,ref)
+        checkSnapshot(saved?.remake_meta,RULES_VERSION)
+        checkLineage(chat,chat.length,RULES_VERSION,ref)
         if (saved?.remake_meta?.bindingHash!==revision || saved?.remake_meta?.commitVersion!==commitVersion || saved.remake_meta.statHash!==hash ||
             !validState(saved))throw Error('人物资料保存后核对失败，请重新检查当前候选。')
       } catch (err) {
@@ -926,7 +928,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       await chronicle.beginTurn()
       const parentMsg=st.chat[firstIndex-1]
       const selectedMeta=parentMsg?.variables?.[parentMsg?.swipe_id??0]?.remake_meta
-      const staticData = await getStaticData(selectedMeta)
+      const staticData = await getStaticData(effectiveRef(selectedMeta))
       lock.assertActive()
       checkBase()
       const prevMsg = st.chat[firstIndex - 1]
@@ -1271,9 +1273,12 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     return rows
   }
 
+  const backup=createBackupController({st,getCtx,identity,bound:isBoundSingleChat,storeFor,coordinator,acquire,
+    canWrite:id=>owner.canWrite(id) && !protectedDrafts.has(identity(getCtx())) && !storeFor()?.draftIssue?.(id),
+    opening:()=>opening,unconfirmed:v=>localCandidate.has(v),chronicle,releases})
   syncOwner()
   return {
-    syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,
+    backup,syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,
     releases,art,
     getEntryCard() {
       const ctx=getCtx(),card=ctx.characters?.[ctx.characterId]?.data
@@ -1282,7 +1287,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     currentRelease() {
       for(let i=st.chat.length-1;i>=0;i--) {
         const msg=st.chat[i],meta=msg?.variables?.[msg.swipe_id??0]?.remake_meta
-        if (meta) return meta
+        if (meta) return effectiveRef(meta)
       }
     },
     openingSource() {

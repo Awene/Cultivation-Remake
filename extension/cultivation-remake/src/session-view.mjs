@@ -1,6 +1,6 @@
 // 在玩家展开时才检查随附资料。只解码最近一个完整快照，不开轮、不解压整段历史。
 import { selected } from '../ui/status/read.mjs'
-import { checkLineage, contentReference } from './snapshot.mjs'
+import { checkLineage, contentReference, effectiveRef } from './snapshot.mjs'
 import { readStat } from './history.mjs'
 import { readMemoryBranch } from '../lib/memory/branch.mjs'
 
@@ -9,7 +9,7 @@ export async function inspectSession({chat,chatId,card,rulesVersion,load,current
   const selectedMeta=chat[index]?.variables?.[chat[index]?.swipe_id??0]?.remake_meta
   let content,ref
   try {
-    const data=await load(selectedMeta),{rawGraph,loreDomains,hanPreset,hanLore,npcCatalog}=data
+    const data=await load(effectiveRef(selectedMeta)),{rawGraph,loreDomains,hanPreset,hanLore,npcCatalog}=data
     ref=contentReference(data,rulesVersion)
     content=rawGraph?.nodes?.length && loreDomains?.length && hanPreset && hanLore && npcCatalog?.length ?
       '插件随附 '+loreDomains.length+' 州、'+npcCatalog.length+' 名人物' :
