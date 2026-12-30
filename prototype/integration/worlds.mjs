@@ -91,6 +91,7 @@ export function previewIncome(source,id) {
 }
 export function collectIncome(source,id,op) {
   const s=structuredClone(source),g=s.诸界,h=g.holdings[id]
+  if(g.claimsPending)throw Error('本形态的资产领取权待核')
   if(!op || Object.hasOwn(Object.prototype,op))throw Error('缺少领取操作号')
   if(Object.hasOwn(g.receipts,op)){
     if(g.receipts[op].holding!==id||g.receipts[op].owner!==g.lifeId)throw Error('凭据冲突')
