@@ -31,7 +31,7 @@ export function selected(chat,i){
   return v
 }
 
-export async function readFloor(slot,loadStatic){
+export async function readSnapshot(slot,loadStatic){
   if (!slot?.remake_meta?.commitVersion || slot.remake_pending || slot.remake_expired) throw Error('本楼没有可读取的已提交快照。')
   const meta=slot.remake_meta
   checkSnapshot(meta)
@@ -39,7 +39,11 @@ export async function readFloor(slot,loadStatic){
   if (meta.statHash && meta.statHash!==stateHash({...slot,stat_data:raw})) throw Error('存档校验不符')
   const kind=classifyStat(raw,meta.saveSchema)
   const data=kind==='legacy-valley' ? await loadStatic(meta) : undefined
-  const s=decodeStat(raw,data,meta.saveSchema)
+  return decodeStat(raw,data,meta.saveSchema)
+}
+
+export async function readFloor(slot,loadStatic){
+  const s=await readSnapshot(slot,loadStatic)
   const name=s.玩家名??'沈青舟', p=s.人物[name], h=p.持有
   const {气血,气血上限,灵气,灵气上限}=战外读数(s,name)()
   const {性别,种族,身份=[],身世,寿元,灵根,体质,修炼进度,属性,先天属性,技艺,出战配置}=p

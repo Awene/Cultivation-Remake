@@ -49,8 +49,9 @@ function integrity(parent,value){
   const track=make(group,'span','pr-meter')
   make(track,'span','').style.width=Math.min(100,Math.max(0,value))+'%'
 }
-function details(entries,start){
-  const dialog=make(document.body,'dialog','pr-dialog')
+function details(entries,start,origin){
+  const container=origin.getRootNode().host?origin.closest('.production'):document.body
+  const dialog=make(container,'dialog','pr-dialog')
   dialog.setAttribute('aria-label','本次生产的物品详情')
   const body=make(dialog,'div','pr-sheet')
   const close=button(dialog,'pr-close','关闭物品详情',()=>dialog.close())
@@ -119,7 +120,7 @@ function elementValue(row,k,text){
   make(entry,'dd','',text)
 }
 function link(parent,entry,list,cls){
-  const b=button(parent,cls,'查看'+entry.label+entry.item.名称+'详情',()=>details(list,entry))
+  const b=button(parent,cls,'查看'+entry.label+entry.item.名称+'详情',()=>details(list,entry,b))
   b.setAttribute('aria-haspopup','dialog')
   b.dataset.rank=entry.item.品质
   return b
@@ -267,7 +268,7 @@ function draw(host,d,options={}){
   const target=d.result&&{item:d.result,label:d.asset?'改铸后':'产物',quantity:d.asset?null:d.count}
   const list=[original,...mats,target].filter(Boolean)
   if(options.replay){
-    const items={mats,original,target,inspect:entry=>details(list,entry),effects,essence}
+    const items={mats,original,target,inspect:entry=>details(list,entry,host),effects,essence}
     const player=options.replay.mount(host,d,options.trace,options,items)
     if(player)return player
   }

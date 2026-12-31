@@ -50,7 +50,8 @@ function conclusion(d){
   if(!d.count)return '试制未成'
   if(d.asset)return d.operations.join('')==='修复'?'修复完成':'改铸完成'
   if(d.tool==='process_material'){
-    if(!d.success)return d.result.大境界!==d.mats[0].大境界?'降境得材':'降品得材'
+    if(!d.success)return d.result.大境界!==d.mats[0].大境界?'降境得材':
+      d.result.品质!==d.mats[0].品质?'降品得材':'加工失败 · 已至最低档'
     return d.result.名称===d.mats[0].名称?'提纯成功':'加工成功'
   }
   if(d.count<d.planned)return '部分制成'
@@ -237,7 +238,7 @@ function buildLedger(body,d,trace,select){
   }
   group('原始回执')
   for(const line of d.receipt.变化)el(body,'p','pr-line',line)
-  note('演算使用当次离线试算记录。原始回执只保留正文接口返回的变化。')
+  if(m)note('演算使用当次离线试算记录。原始回执只保留正文接口返回的变化。')
 }
 
 function mount(host,d,trace,options,items){
@@ -270,7 +271,7 @@ function mount(host,d,trace,options,items){
   painting.alt=''
   painting.width=1659
   painting.height=948
-  painting.src=new URL('../生产加工/画稿/'+({pill:'金炉',seal:'书符',forge:'锻台',material:'玉臼'})[kind]+'.webp',assetRoot).href
+  painting.src=options.painting?.(kind)??new URL('../生产加工/画稿/'+({pill:'金炉',seal:'书符',forge:'锻台',material:'玉臼'})[kind]+'.webp',assetRoot).href
   screen.style.setProperty('--painting','url("'+painting.src+'")')
   scenery.setAttribute('aria-hidden','true')
   const canvas=el(stage,'canvas','cr-effects')
@@ -587,6 +588,7 @@ function mount(host,d,trace,options,items){
   }
   function pause(){
     playing=false
+    document.removeEventListener('visibilitychange',visibility)
     cancelAnimationFrame(raf)
     sync()
   }
@@ -595,6 +597,7 @@ function mount(host,d,trace,options,items){
     pause()
     if(time>=full)jump(0)
     playing=true
+    document.addEventListener('visibilitychange',visibility)
     sync()
     prev=performance.now()
     raf=requestAnimationFrame(tick)
@@ -639,13 +642,11 @@ function mount(host,d,trace,options,items){
   const resize=new ResizeObserver(measure)
   resize.observe(stage)
   const visibility=()=>{if(document.hidden)pause()}
-  document.addEventListener('visibilitychange',visibility)
   setRate(options.rate)
   view(options.view)
   return {restart,motion,pause,destroy(){
     pause()
     resize.disconnect()
-    document.removeEventListener('visibilitychange',visibility)
   }}
 }
 globalThis.RemakeCraftReplay=Object.freeze({mount,schedule,snapshot,balance})

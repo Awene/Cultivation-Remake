@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import {buildArtPacks} from './build-art-packs.mjs'
 import {createArtManager,checkArtManifest} from './cultivation-remake/src/art-packs.mjs'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
-import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
+import {prosePaintings,proseFile} from './cultivation-remake/ui/prose/media.mjs'
 import {isHome} from './cultivation-remake/ui/opening/choices.mjs'
 
 const temp=mkdtempDisposableSync(join(tmpdir(),'remake-art-test-'))
@@ -37,7 +37,7 @@ function stage(name) {
     const ext=path.slice(path.lastIndexOf('.'))
     write('ui/opening/media/'+id+ext,ext==='.png'?png:webp)
   }
-  for(const id of Object.keys(prosePaintings)) write('ui/prose/media/'+id+'.png',png)
+  for(const id of Object.keys(prosePaintings)) write('ui/prose/media/'+proseFile(id),proseFile(id).endsWith('.png')?png:webp)
   return target
 }
 

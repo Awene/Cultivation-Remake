@@ -1,0 +1,76 @@
+.pp,.pp *{min-width:0}
+.pp{container:prompt / inline-size}
+.pp{overflow-wrap:anywhere}
+.pp-line,.pp-write,.pp-steps,.pp-steps button,.pp-switch,.pp-groups{display:flex;align-items:center;gap:.86rem;flex-wrap:wrap}
+.pp-line{justify-content:space-between;gap:.25rem .84rem}
+.pp-book{max-width:100%;text-align:left}
+.pp-write{margin:.82rem 0 .4rem;flex-wrap:nowrap}
+.pp textarea{background:var(--panel);font:1rem/1.75 var(--serif);color:inherit;border:1px solid var(--line);border-radius:4px;display:block;padding:.69em .92em;resize:vertical;width:100%}
+.pp textarea:focus-visible,.pp pre:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.pp textarea:hover{border-color:var(--jade)}
+.pp-write .btn{flex:none;min-height:46px}
+.pp-source{padding-bottom:1.1rem}
+.pp summary{font:.87rem/1.75 var(--sans);color:var(--jade);padding-block:.36rem}
+.pp-assumptions{margin-left:auto}
+.pp-assumptions[open]{flex:1 0 100%}
+.pp-options{padding:.8rem 1rem 1rem;background:var(--wash);display:grid;gap:.79rem;font:.9rem/1.65 var(--sans)}
+.pp-options textarea{margin-top:.25rem}
+.pp-options .btn{justify-self:start}
+.pp-groups{gap:.42em 1em}
+.pp-groups label{cursor:pointer;padding:.25em 0}
+.pp-groups input{accent-color:var(--jade);margin:0;vertical-align:-1px}
+.pp-status:not(:empty){color:var(--red);padding:0 0 .75rem;font:.85rem/1.6 var(--sans)}
+.pp-steps{border-block:1px solid var(--line);gap:0}
+.pp-steps button{justify-content:center;gap:.5em;flex:1;position:relative;color:var(--muted);font:700 1.06rem/1.5 var(--serif);padding:.93em .45em}
+.pp-steps button+button::before{content:"";position:absolute;left:0;height:1.25em;border-left:1px solid var(--line)}
+.pp-steps small{font:.78rem/1.5 var(--sans)}
+.pp-steps span{border:1px solid var(--line);font:normal .86rem/1.65 var(--serif);width:1.75em;border-radius:100%}
+.pp-steps [aria-pressed=true]{color:var(--jade);background:linear-gradient(0deg,var(--wash),transparent);box-shadow:0 2px 0 var(--jade)}
+.pp-steps [aria-pressed=true] span{background:var(--solid);color:#fff8df;border-color:transparent}
+.pp-head{margin:1.3rem 0 .55rem;justify-content:flex-start}
+.pp-head .hint{margin-left:auto}
+.pp-switch{gap:.23rem}
+.pp-switch button{font-weight:bold;padding:.42em .78em;border:1px solid transparent;border-radius:3px;color:var(--muted)}
+.pp-switch [aria-pressed=true]{color:var(--jade);background:var(--wash);border-color:var(--line)}
+.pp-desc{margin:.65rem 0 .92rem}
+.pp-messages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));align-items:start;gap:1.2rem}
+.pp-msg,.pp-json{background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.pp-msg summary,.pp-json summary{padding:.7rem .95rem;font:600 .98rem/1.5 var(--serif)}
+.pp-msg small{font:normal .79rem/1.5 var(--sans);color:var(--muted);margin-left:.65em}
+.pp pre{padding:.9rem 1rem 1.3rem;border-top:1px solid var(--line);margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:clamp(20rem,52vh,40rem);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;font:.9rem/1.85 var(--sans)}
+.pp mark{background:color-mix(in srgb,var(--gold) 20%,transparent);color:inherit}
+.pp-json{margin:.9rem 0;background:var(--wash)}
+.pp-json pre{font:.82rem/1.65 Consolas,var(--sans)}
+.pp-bottom{margin-top:1.1rem}
+@container prompt (max-width:730px){
+  .pp-steps small{width:100%;font-size:.74rem}
+  .pp-steps button{gap:.18em .45em;padding:.63em .25em}
+  .pp-head{margin-top:.95rem}
+  .pp-messages{gap:.8rem}
+}
+@container prompt (max-width:520px){
+  .pp-write{flex-direction:column;gap:.44rem;align-items:stretch}
+  .pp-write .btn{min-height:40px}
+  .pp-assumptions{margin-left:0}
+  .pp-source{padding-bottom:.72rem}
+  .pp-head :is(.pp-switch,h2){flex-basis:100%}
+  .pp-head .hint{margin-left:0}
+  .pp-steps button{font-size:.98rem}
+  .pp-steps small{font-size:.69rem}
+  .pp pre{padding:.72rem .84rem;max-height:21rem}
+}
+
+.pp-find{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .85rem;margin:0 0 .85rem}
+.pp-find input[type=search]{width:min(14rem,56%);font:.86rem/1.65 var(--sans);padding:.33em .72em}
+.pp-jump{margin-left:auto}
+.pp mark.pp-hit{background:color-mix(in srgb,var(--gold) 32%,transparent);outline:1px solid var(--gold)}
+@container prompt (max-width:420px){
+  .pp-find{gap:.1rem .45rem}
+  .pp-find input[type=search]{width:45%;font-size:.8rem}
+}
+
+@container prompt (max-width:250px){
+  .pp-steps button{font-size:14px;flex-direction:column;gap:4px}
+  .pp-steps small{display:none}
+  .pp-switch button{font-size:.83rem;padding-inline:.43rem}
+}

@@ -42,7 +42,8 @@ export function restoreSelection(root,state){
 }
 
 // 原句整行保留时才能替换或撤回。玩家改过、自己写过相同标记时不覆盖。
-function write(panel,lines,notice){
+export const hasDraft=panel=>!!drafts.get(panel)?.length
+export function write(panel,lines,notice){
   const box=document.querySelector('#send_textarea')
   if(!box||box.disabled||box.readOnly){notice.textContent='当前输入栏不可用';return}
   const prior=[...(drafts.get(panel)||[])]

@@ -115,6 +115,38 @@ function turn(order,quote,previousStat=start()){
   handoff(s,[],quote)
   return s
 }
+test('灵石补录区分实际收支、余额、歧义与否定，不能按绝对值反向记账',()=>{
+  const save=start()
+  player(save).持有.灵石=100
+  for(const [line,expected,request=line] of [
+    ['将十枚灵石扔进深潭',90],['丢弃十枚灵石',90],['扔掉十枚灵石',90],['扔了十枚灵石',90],
+    ['从荷包中数出三枚灵石，掷入深潭，只掷三枚',97,'现在从自己的荷包里数出三枚灵石扔进深潭，只扔三枚'],
+    ['收回视线。他垂下左手，从里面摸出三枚灵石，捏在指腹间。他抬起手臂，手腕一扬，将三枚灵石掷进前方的深潭',97,'从自己的荷包里拿出三枚灵石，扔进眼前的深潭，任由它们沉底'],
+    ['从荷包里取出三枚灵石，将三枚灵石掷入深潭',undefined,'扔掉十枚灵石'],
+    ['从荷包里取出十枚灵石，将三枚灵石掷入深潭',undefined,'扔掉三枚灵石'],
+    ['从荷包里取出十枚灵石，将十枚灵石扔进钱袋',undefined,'扔掉十枚灵石'],
+    ['借到十枚灵石，将十枚灵石扔进河里',undefined,'扔掉十枚灵石'],
+    ['扔掉十枚灵石，将十枚灵石扔进河里',undefined,'扔掉十枚灵石'],
+    ['数出十枚灵石，掷入深潭',undefined,'只是数了十枚灵石'],
+    ['数出十枚灵石，掷入深潭',undefined,'扔掉三枚灵石'],
+    ['数出十枚灵石，扔进钱袋',undefined,'扔掉十枚灵石'],
+    ['把十枚灵石掷入自己的储物袋',undefined,'扔掉十枚灵石'],
+    ['把十枚灵石扔掉',90],['打赏了十枚灵石',90],['实际支付了十枚灵石',90],
+    ['收下十枚灵石',110],['借到十枚灵石',110],['借入十枚灵石',110],['得到了十枚灵石',110],
+    ['把十枚灵石放进了自己的钱袋，确认已收款',110],['余额剩余九十枚灵石',90],
+    ['支付了灵石',90,'支付十枚灵石'],['支付了八枚灵石买十株草',92,'支付十枚灵石'],
+    ['没有丢弃十枚灵石'],['未支付十枚灵石'],['若支付十枚灵石'],['数了十枚灵石'],
+    ['支付十枚灵石，又收到十枚灵石'],['支付了灵石',undefined,'收下十枚灵石']
+  ]){
+    const order='我'+request+'。',quote='你'+line+'。'
+    for(const n of new Set([90,97,110,...(expected?[expected]:[])])){
+      const s=turn(order,quote,structuredClone(save))
+      const result=settle(s,{mvuChanges:[patch('持有.灵石',100,n,order,quote)]})
+      assert.equal(result.accepted,n===expected,quote+' → '+n)
+      if(result.accepted)assert.equal(player(final(s)).持有.灵石,n)
+    }
+  }
+})
 test('第三步单独查看数值，按玩家要求和主线补录不同字段，保留依据并跨楼生效',()=>{
   const order='我把十枚灵石埋进泥里。',quote='你埋下十枚灵石。'
   const s=turn(blood+order,bloodLine+quote)

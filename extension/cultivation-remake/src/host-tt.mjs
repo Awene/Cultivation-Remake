@@ -12,9 +12,9 @@ import '../ui/private-profile.js'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'
 import { 遗留卡, 绑定遗留, 刷新遗留 } from '../lib/inventory/loot-panel.mjs'
-import { createPlannerMenu } from './planner-groups.mjs'
+import { planTurn } from './plan-input.mjs'
 import { 标准 as stableJson } from '../lib/inventory/generate.mjs'
-import { runPlanDToolLoop } from './tool-loop.mjs'
+import { runPlanDToolLoop, flashEstimate } from './tool-loop.mjs'
 import {
   PLAN_D_PLANNER_ACTIONS,
   PLAN_D_SETTLEMENT_TOOLS,
@@ -37,6 +37,7 @@ import { createChatOwner } from './chat-owner.mjs'
 import { operationId, parentBasis, checkBasis, draftHash, checkDraft, sameReceipt } from './turn-target.mjs'
 import { bindNativeTurns } from './native-turn.mjs'
 
+import { changeInstance } from './folio-edit.mjs'
 import { classifyStat, decodeStat } from './save-codec.mjs'
 import { makeBinding, bindSnapshot, checkSnapshot, assertParent, assertBinding, checkLineage,
   effectiveRef, recordChange, contentReference } from './snapshot.mjs'
@@ -144,10 +145,10 @@ const renderedPanels=new WeakMap()
 const itemIcon=def=>RemakeIcons.icon(def,{size:34})
 
 // 本楼候选的快照是唯一显示来源。漏标时补到末尾，不重放工具。
-export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, panels, messageFormatting) {
+export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, panels, messageFormatting, portrait) {
   if (!mesEl) return false
   const tokenMap = new Map()
-  const events=eventSlots(mesEl)
+  const events=eventSlots(mesEl,portrait)
   let pre = String(cleanProse || '')
   // 只从本次格式化副本移除静默标记。不能让它们挤掉楼首、进入漏标补卡或改变后续编号。
   pre = pre.replace(/<panel\s+id=["']([^"']+)["']\s*\/?>/gi,(tag,id)=>
@@ -169,9 +170,12 @@ export function renderProseWithBattlePanels(mesEl, cleanProse, charName, index, 
         `<details class="remake-battle-panel" open>`,
         `<summary>⚔ ${escapeHtml(p.title)} ｜ ${escapeHtml(p.summary)}</summary>`,
         `<pre>${escapeHtml((p.rounds || []).join('\n\n'))}</pre>`,
-        `</details>`, p.loot?events.place('spoils',p.loot,遗留卡(p.loot,undefined,false,itemIcon)):''
+        `</details>`
       ].join('')
-    const html=events.place(presentation(p),p,fallback)
+    // 战场遗留始终跟在战报后，切换战果、逐轮或原文不重置已勾选的物品。
+    const html=events.place(presentation(p),p,fallback)+
+      (p.type==='noncombat'&&p.sighting?.record?events.place('encounter',p,''):'')+
+      (p.loot?events.place('spoils',p.loot,遗留卡(p.loot,undefined,false,itemIcon)):'')
     if (!re.test(pre)) { missing.push(html); continue }
     let placed=false
     pre = pre.replace(re,()=>{ if (placed) return ''; placed=true; return `\n${marker}\n` })
@@ -208,7 +212,7 @@ function 更新战场(chat,root=document) {
   function update(stat){
     const recent=stat?最近展示(chat):[]
     刷新遗留(root,recent,stat,input,itemIcon)
-    refreshOffers(root,recent,stat)
+    refreshOffers(root,recent,stat,chat)
   }
   if(!save && slot?.remake_gzip){
     update(null)
@@ -531,11 +535,20 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     coordinator.cancelActive('切换候选，已撤销本轮提交权')
   })
   bus.on(events.MESSAGE_SWIPED,()=>{ if (isBoundSingleChat(getCtx())) 更新战场(st.chat) })
-  // 切换聊天或停止生成时先撤销提交权再中止传输
+  // TT 重开已保存的副本也会发一次 CHAT_CHANGED。只认本次重开和同一份聊天，
+  // 保留所有权检查及重开后的逐楼核对。其他事件仍会撤销提交权。
+  let reloadingCopy
+  async function reloadImportedChat(){
+    reloadingCopy=identity(getCtx())
+    try {await st.reloadCurrentChat()} finally {reloadingCopy=undefined}
+  }
   bus.on(events.CHAT_CHANGED, () => {
     clearHistoryCache()
     chronicle.cancel()
-    coordinator.cancelActive('切换聊天，已撤销本轮提交权')
+    const ctx=getCtx()
+    const sameCopy=reloadingCopy!==undefined && isBoundSingleChat(ctx) && reloadingCopy===identity(ctx)
+    reloadingCopy=undefined
+    if(!sameCopy)coordinator.cancelActive('切换聊天，已撤销本轮提交权')
     syncOwner()
     onUiUpdate?.()
   })
@@ -580,7 +593,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const mesEl = element ?? document.querySelector(`#chat .mes[mesid="${mesId}"] .mes_text`)
     const last=renderedPanels.get(mesEl)
     if (!mesEl || (last?.panels===panels && last.first===mesEl.firstChild)) return
-    renderProseWithBattlePanels(mesEl, msg.mes, msg.name || '', mesId, panels, st.messageFormatting)
+    renderProseWithBattlePanels(mesEl, msg.mes, msg.name || '', mesId, panels, st.messageFormatting, st.chat[0]?.extra?.remakePortrait)
     if (mesEl?.querySelector?.(interactiveCards)) 更新战场(st.chat,mesEl)
   }
   const changed=viewport?.schedule ?? (i=>renderFloor(i))
@@ -811,8 +824,13 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       return {...npc,npc信息:{...npc.npc信息,特别关注:follow}}
     })
   }
+  async function setFolio({chatId,slot,id,expectedHash,operation}){
+    if(!expectedHash||slot?.remake_meta?.statHash!==expectedHash)throw Error('存档已更新，请重新打开人物志。')
+    const op=structuredClone(operation)
+    return editPerson({chatId,slot,id,kind:'folio',op})
+  }
   // 星标和校录只更新当前候选。保留结算版本和原事件来源，只更新数值校验。
-  async function editPerson({chatId,slot,id,kind,paths,data},update) {
+  async function editPerson({chatId,slot,id,kind,paths,data,op},update) {
     const ctx=getCtx(), card=identity(ctx), chat=st.chat
     const floor=chat.length-1, msg=chat[floor], swipe=msg?.swipe_id??0
     const {commitVersion,statHash,bindingHash}=slot?.remake_meta??{}
@@ -838,21 +856,43 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       lock.assertActive()
       guard()
       const parent=await parentState(chat,floor)
-      const ref=contentReference(data??await getStaticData(effectiveRef(slot.remake_meta)),RULES_VERSION)
+      const sourceData=data??await getStaticData(effectiveRef(slot.remake_meta))
+      const ref=contentReference(sourceData,RULES_VERSION)
       lock.assertActive()
       guard()
       const save=checkTurnStart(chatId,chat.length,parent)
       readMemoryBranch(chat,chat.length,{index:false})
       checkLineage(chat,chat.length,RULES_VERSION,ref)
       const [name,npc]=identifyPerson(save,id)
-      const person=update(npc)
+      let person,changed,world=[]
+      if(op){
+        const schema=slot.remake_meta.saveSchema
+        const state=decodeStat(save,sourceData,schema)
+        const result=changeInstance(state,name,id==='player',op,sourceData.rawGraph)
+        paths=result.paths
+        world=result.world
+        if(!paths.length&&!world.length)return
+        // 老档解码会补回预设。只合并实际变动的字段，不能把预设或整份压缩档覆盖回原候选。
+        person={...npc}
+        for(const k of paths){
+          const target=result.save.人物[name]
+          if(Object.hasOwn(target,k))person[k]=target[k]
+          else delete person[k]
+        }
+        changed={...save,人物:{...save.人物,[name]:person}}
+        for(const key of world)changed[key]=result.save[key]
+        decodeStat(changed,sourceData,schema)
+      }else person=update(npc)
       if(!person)return
       // 只复制变更路径。删楼后露出的压缩候选恢复为热存档，旧楼和其他候选不动。
-      const next={...slot,stat_data:{...save,人物:{...save.人物,[name]:person}},remake_meta:{...slot.remake_meta}}
+      const next={...slot,stat_data:changed??{...save,人物:{...save.人物,[name]:person}},remake_meta:{...slot.remake_meta}}
       delete next.remake_gzip
       const hash=stateHash(next)
       next.remake_meta.statHash=hash
-      recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths},npc,person)
+      if(world.length){
+        const keys=paths.concat(world.map(k=>'时地.'+k))
+        recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths:keys},{...npc,时地:save},{...person,时地:changed})
+      }else recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths},npc,person)
       const revision=next.remake_meta.bindingHash
       msg.variables[swipe]=next
       try {
@@ -958,18 +998,10 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
       // === Stage 1：规划循环（TT 原生聊天楼层此时完全零改动） ===
       notify('规划选组中…')
-      const planRes = await runPlanDToolLoop({
-        stage: 'plan',
+      const planRes = await planTurn(session,{
         route,
         getLiveProfile,
-        menu: createPlannerMenu(session.plannerTools,session.buildSelectionContext()),
-        userContent: session.buildPlanningUserMessage(),
-        execTool: (name, args) => session.execPlannerTool(name, args),
-        terminalTool: 'submit_plan_handoff',
         sideEffectTools: PLAN_D_PLANNER_ACTIONS,
-        maxTurns: 9, // 首次选组加原有八次规划请求，补选仍计入规划次数。
-        maxTerminalAttempts: 2,
-        maxTokens: 2400,
         disableThinking: cfg.disableThinking !== false,
         signal: lock.signal,
         guard: lock,
@@ -1132,6 +1164,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
       viewport?.schedule()
       if (settleOutcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
+      const charges=[planRes,settleOutcome].map(x=>flashEstimate(route,x.usage))
+      const estimate=charges.every(x=>x!=null)?'｜DS 高峰估算 ¥'+(charges[0]+charges[1]).toFixed(4):''
       recoveryStore.appendDiagnostic(chatId, {
         stage: 'full_turn',
         status: settleOutcome.status,
@@ -1139,7 +1173,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         reqCount: planRes.reqCount + (settleOutcome.reqCount || 0),
         retries: Math.max(0, (settleOutcome.terminalAttempts || 1) - 1),
         failureCategory: settleOutcome.ok ? '' : settleOutcome.status,
-        summary: `规划 ${planRes.elapsedMs}ms(${planRes.reqCount}次)｜${groupSummary}｜正文 ${proseMs}ms(${cleanProse.length}字)｜结算 ${settleOutcome.elapsedMs || 0}ms(${settleOutcome.status})`
+        summary: `规划 ${planRes.elapsedMs}ms(${planRes.reqCount}次)｜${groupSummary}｜正文 ${proseMs}ms(${cleanProse.length}字)｜结算 ${settleOutcome.elapsedMs || 0}ms(${settleOutcome.reqCount||0}次，${settleOutcome.status})${estimate}`
       })
 
       return {
@@ -1275,7 +1309,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
   const backup=createBackupController({st,getCtx,identity,bound:isBoundSingleChat,storeFor,coordinator,acquire,
     canWrite:id=>owner.canWrite(id) && !protectedDrafts.has(identity(getCtx())) && !storeFor()?.draftIssue?.(id),
-    opening:()=>opening,unconfirmed:v=>localCandidate.has(v),chronicle,releases})
+    opening:()=>opening,unconfirmed:v=>localCandidate.has(v),chronicle,releases,reloadImportedChat})
   syncOwner()
   return {
     backup,syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,
@@ -1331,6 +1365,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     },
     runFullTurn,
     setNpcFollow,
+    setFolio,
     readProfile,
     setProfile,
     interceptGeneration,
@@ -1370,7 +1405,8 @@ async function runSettlementAndCommit({
     sideEffectTools: [],
     maxTurns: 6,
     maxTerminalAttempts: 3,
-    maxTokens: 1400,
+    maxTokens: draft.presence?.battle?.length>=4||draft.debuts?.length>=4||
+      draft.handoffObj?.beats?.length>8 ? 3200 : 1400,
     disableThinking: cfg.disableThinking !== false,
     signal: lock.signal,
     guard: lock,
@@ -1508,7 +1544,7 @@ function finishCommit({st,draft,recoveryStore,commit,notify,notice='',settleRes=
     const msg=st.chat[targetIndex]
     const mesEl = document.querySelector(`.mes[mesid="${targetIndex}"] .mes_text`)
     panelRendered=renderProseWithBattlePanels(mesEl,cleanProse,msg.name || DEFAULT_SLICE_SCENE.characterName,
-      targetIndex,msg.variables[targetSwipe].remake_meta.panels,st.messageFormatting)
+      targetIndex,msg.variables[targetSwipe].remake_meta.panels,st.messageFormatting,st.chat[0]?.extra?.remakePortrait)
     更新战场(st.chat)
   } catch { notice+=' · 面板显示失败，重新打开聊天可重绘' }
   notify(`已落盘 (${commit.verdict} · #${commit.commitVersion.slice(0, 6)})`+notice)

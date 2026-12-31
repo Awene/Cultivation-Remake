@@ -4,14 +4,16 @@ import {art} from './media.mjs'
 import {node,pointNotice} from './common.mjs'
 
 const scenes=new Map([['资产变动','bill'],['物品变动','changes'],['快捷维修','repair'],
+  ['素材加工','production'],['自由炼制','production'],['按方炼制','production'],['装备改铸','production'],
+  ['遭遇妖兽','encounter'],['伙伴进化','evolution'],
   ['喂养灵兽','feed'],['传授灵兽','teach'],['器灵','spirit']])
 export function sceneKind(data){
   if(data.标题)return scenes.get(data.标题)
   if(data.时间||data.地点)return 'scene'
 }
-function picture(kind,name,size=38){
+function picture(kind,name,size=38,definition){
   const span=node('span')
-  span.innerHTML=RemakeIcons.icon({名称:name},{kind,name,size})
+  span.innerHTML=RemakeIcons.icon(definition??{名称:name},{kind,name,size})
   return span
 }
 function notes(parent,rows){
@@ -130,21 +132,21 @@ function breakthrough({data:d}){
   return page
 }
 
-function feeding({data:d}){
+function feeding({data:d,companion,feeding:record}){
   const tail=[...(d.变化||[])]
   const pattern=/^(.+)吞食「([^「」]+)」×(\d+)，(突破至|当前)(\S+) ([\d.e+-]+)%$/
   const index=tail.findIndex(line=>pattern.test(line))
   const m=index>=0&&tail.splice(index,1)[0].match(pattern)
   if(!m)return
-  const page=result(m[1],null,null,picture('灵兽',m[1],52))
+  const page=result(m[1],null,null,picture('灵兽',m[1],52,companion))
   const food=node('div','context')
-  food.append(picture('素材',m[2]),node('span','','吞食 '+m[2]+' × '+m[3]))
+  food.append(picture('素材',m[2],38,record?.food),node('span','','吞食 '+m[2]+' × '+m[3]))
   page.firstChild.append(food)
-  progress(page,[{current:{realm:m[5],progress:Number(m[6])},breakthrough:m[4]==='突破至'}])
+  progress(page,[record?.current?record:{current:{realm:m[5],progress:Number(m[6])},breakthrough:m[4]==='突破至'}])
   notes(page,tail)
   return page
 }
-function teaching({data:d}){
+function teaching({data:d,companion,lesson}){
   if(!d.变化?.length)return
   const pair=view.parseReceipt(d)
   if(!pair){
@@ -152,7 +154,15 @@ function teaching({data:d}){
     notes(page,d.变化)
     return page
   }
-  const page=result(pair.name,null,'第 '+pair.slot+' 槽 · '+(d.经过时间||pair.hours+'时辰'),picture('灵兽',pair.name,52))
+  const page=result(pair.name,null,'第 '+pair.slot+' 槽 · '+(d.经过时间||pair.hours+'时辰'),picture('灵兽',pair.name,52,companion))
+  if(lesson?.before?.名称===pair.before&&lesson?.after?.名称===pair.after){
+    const moves=node('div')
+    moves.id='moves'
+    page.append(moves)
+    view.skillCards(page).draw(moves,{...lesson,name:pair.name,slot:pair.slot,teaching:true})
+    notes(page,d.变化.filter(line=>!view.parseReceipt({变化:[line]})))
+    return page
+  }
   const move=node('div','lesson')
   for(const [i,name] of [pair.before,pair.after].entries()){
     if(i)move.append(node('span','','→'))
@@ -237,5 +247,5 @@ export const receiptLayouts={
   marrow:[[view.MarrowCSS],panel=>view.MarrowUI.render({panel})],
   bill:[[view.PackCSS,view.BillCSS],inventory],changes:[[view.PackCSS,view.ChangesCSS],inventory],
   cultivation:track(practice),medicine:track(practice),dual:track(practice),breakthrough:track(breakthrough),
-  teach:track(teaching),feed:track(feeding),spirit:[[view.SpiritCSS],spirit,view.spiritArt]
+  teach:[[view.ProgressCSS,view.ResultCSS,resultCSS,view.RiseCSS],teaching,view.riseArt+view.progressArt],feed:track(feeding),spirit:[[view.SpiritCSS],spirit,view.spiritArt]
 }

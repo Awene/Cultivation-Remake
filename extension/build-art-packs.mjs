@@ -5,7 +5,7 @@ import {dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {isHome} from './cultivation-remake/ui/opening/choices.mjs'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
-import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
+import {prosePaintings,proseFile} from './cultivation-remake/ui/prose/media.mjs'
 import {artGroup,checkArtImage,checkArtManifest} from './cultivation-remake/src/art-packs.mjs'
 
 // 浏览器空白 1×1 透明画布。保留原相对路径，未安装、脚本未就绪或离线时不触发缺图请求。
@@ -34,7 +34,7 @@ export async function buildArtPacks(target,{split=false}={}) {
     opening.push(id+'.webp')
   }
   const paths=[]
-  for(const [group,names] of [['opening',opening],['prose',Object.keys(prosePaintings).map(id=>id+'.png')]]) {
+  for(const [group,names] of [['opening',opening],['prose',Object.keys(prosePaintings).map(proseFile)]]) {
     const base='ui/'+group+'/media/'
     const files=readdirSync(join(target,base),{withFileTypes:true})
     if(files.some(f=>!f.isFile()) || JSON.stringify(files.map(f=>f.name).sort())!==JSON.stringify(names.sort()))

@@ -9,6 +9,27 @@
 
 import { sendToolTurn, TransportError } from './transport.mjs'
 
+// DeepSeek Flash 高峰价估算（元/百万 token）。未知模型或缺失用量时不推断费用。
+export function flashEstimate(route,usage) {
+  if(!/(^|\/)deepseek-flash$/i.test(route?.model)||!usage?.prompt)return null
+  const hit=Math.min(usage.prompt,usage.cacheHit)
+  return (hit*0.04+(usage.prompt-hit)*2+usage.completion*8)/1e6
+}
+
+// 回执编号、人物或检索到的新记录才算进展。重复读取同一对象、改写关键词不续期。
+function progressKeys(name,res) {
+  if(!res||res.accepted===false)return []
+  if(res.panelId)return ['panel:'+res.panelId]
+  if(name==='create_battle')return ['battle']
+  const data=res.result??res
+  const rows=Array.isArray(data)?data:data.items??data.nodes??data.matches??[data]
+  if(!Array.isArray(rows))return []
+  return rows.flatMap(row=>{
+    const id=row?.id??row?.nodeId??row?.人物ID
+    return id?[name+':'+id]:[]
+  })
+}
+
 // 入口只核对模型公开参数的形状和取值范围，行动条件和跨字段约束仍由各工具负责。
 export function checkArguments(value,schema,path) {
   const invalid=()=>{ throw Error(path+' 不符合工具参数声明') }
@@ -49,6 +70,8 @@ export async function runPlanDToolLoop({
   terminalTool,
   sideEffectTools = [],
   maxTurns = 8,
+  adaptive = false,
+  onlySubmit = false,
   maxTerminalAttempts = 3,
   perRequestTimeoutMs = 75000,
   totalTimeoutMs = 150000,
@@ -66,7 +89,11 @@ export async function runPlanDToolLoop({
   let reqCount = 0
   let terminalAttempts = 0
   const trace = []
-  const usageTotal = { prompt: 0, cacheHit: 0, completion: 0, reasoning: 0 }
+  const usageTotal = { prompt: 0, cacheHit: 0, completion: 0, reasoning: 0, requests:[] }
+  const elastic=adaptive&&stage==='plan'&&!!menu
+  const seen=new Set()
+  let limit=elastic?Math.min(9,maxTurns):maxTurns,lastProgress=0,closing=false
+  let outputLimit=maxTokens
 
   const assertAlive = () => {
     if (signal?.aborted) throw new TransportError('ABORTED', '本轮已取消')
@@ -77,7 +104,7 @@ export async function runPlanDToolLoop({
   }
 
   try {
-    while (reqCount < maxTurns) {
+    while (reqCount < limit) {
       assertAlive()
       reqCount++
       const remainingMs = Math.max(5000, totalTimeoutMs - (Date.now() - t0))
@@ -85,20 +112,48 @@ export async function runPlanDToolLoop({
 
       // 发送和执行共用同一轮可见名单。即使本批提出补选，也不能借此执行尚未开放的工具。
       const view=menu?.current()
-      const tools=view?.tools ?? fixedTools
-      const schemas=new Map((tools??[]).map(t=>[t.function.name,t.function.parameters]))
       const choosing=!!view?.choosing
-      onEvent?.({ type: 'request_start', stage, reqCount, choosing })
+      const planning=stage==='plan'&&menu&&!choosing
+      if(elastic&&planning&&!closing){
+        // 在收起多步操作之前重新评估。留两次机会提交及纠错，不提高总超时。
+        const cost=flashEstimate(route,usageTotal)
+        if(Date.now()-t0>=60000||(cost!=null&&cost>=0.10)){
+          closing=true
+          limit=Math.min(limit,reqCount+1)
+        }else if(limit-reqCount<=2&&reqCount-lastProgress<=2&&lastProgress>0){
+          limit=Math.min(maxTurns,limit+3)
+        }
+      }
+      const left=limit-reqCount+1
+      const handoffOnly=planning&&(onlySubmit||closing||left===1)
+      // 补选和新建战斗草案都至少还需要一次非交接调用才能生效。
+      const needsFollowup=name=>planning&&left===2&&(name===menu.name||name==='create_battle')
+      const tools=planning?view.tools.filter(t=>handoffOnly?t.function.name===terminalTool:!needsFollowup(t.function.name))
+        :view?.tools??fixedTools
+      // 仅缩减工具列表时，模型仍可能重复历史调用。未知网关保留 auto。
+      const forceHandoff=handoffOnly&&disableThinking&&
+        (route.source==='deepseek'||(route.source==='custom'&&/deepseek/i.test(route.model)))
+      const schemas=new Map((tools??[]).map(t=>[t.function.name,t.function.parameters]))
+      const budget=handoffOnly?'本次仅能提交交接，按已有回执写明实际停点。':
+        planning&&left<=3?'剩余 '+left+' 次请求（含本次），最后一次仅能交接。':''
+      // 提醒紧跟最新回执，不混入玩家原话。开战草案并不代表已经交手。
+      const noCombat=planning&&!onlySubmit&&left<=2&&view.tools.some(t=>t.function.name==='advance_battle')&&
+        !trace.some(t=>t.tool==='advance_battle'&&t.accepted)
+      const reminder=budget?'【规划预算】'+budget+(noCombat?'本轮尚无战斗回执，未结算不写交手结果。':''):''
+      onEvent?.({ type: 'request_start', stage, reqCount, choosing, limit })
+      const sentAt=Date.now()
       const turn = await sendToolTurn({
         route,
         getLiveProfile,
         messages: [
           { role:'system', content:view?.systemPrompt ?? systemPrompt },
-          { role:'user', content:view?.userContent ?? userContent },
-          ...messages
+          { role:'user', content:view?.userContent??userContent },
+          ...messages,
+          ...(reminder?[{role:'user',content:reminder}]:[])
         ],
         tools,
-        maxTokens: choosing && disableThinking ? Math.min(maxTokens,384) : maxTokens,
+        toolChoice:forceHandoff?{type:'function',function:{name:terminalTool}}:'auto',
+        maxTokens: choosing && disableThinking ? Math.min(outputLimit,384) : outputLimit,
         timeoutMs: reqTimeout,
         signal,
         disableThinking,
@@ -112,9 +167,22 @@ export async function runPlanDToolLoop({
         usageTotal.completion += turn.usage.completion_tokens || 0
         usageTotal.reasoning += turn.usage.completion_tokens_details?.reasoning_tokens || 0
       }
+      const meter={reqCount,limit,elapsedMs:Date.now()-sentAt,
+        prompt:turn.usage?.prompt_tokens||0,completion:turn.usage?.completion_tokens||0,
+        cacheHit:turn.usage?.prompt_cache_hit_tokens??turn.usage?.prompt_tokens_details?.cached_tokens??0}
+      meter.estimatedCny=flashEstimate(route,meter)
+      usageTotal.requests.push(meter)
+      onEvent?.({type:'request_end',stage,...meter})
 
       const msg = turn.message
       const calls = Array.isArray(msg.tool_calls) ? msg.tool_calls : []
+
+      // 核验输出被截断时丢弃整批，原样重发一次，仍占用本阶段的请求额度。
+      if(stage==='settle'&&turn.finishReason==='length'&&reqCount<limit&&outputLimit===maxTokens&&maxTokens<4096){
+        trace.push({reqCount,rejected:'INCOMPLETE_RESPONSE',finishReason:'length',retryMaxTokens:4096})
+        outputLimit=4096
+        continue
+      }
 
       // 协议边界：未调用任何工具就 stop，绝不能当成成功！
       if (!calls.length) {
@@ -167,6 +235,11 @@ export async function runPlanDToolLoop({
         }
       }
 
+      // 最后一次即使模型越过可见名单返回行动，也不能再改动暂存状态。
+      if(handoffOnly&&(calls.length!==1||!hasTerminal)){
+        trace.push({reqCount,rejected:'HANDOFF_REQUIRED'})
+        break
+      }
       const mixedSelection=menu && calls.length!==1 && calls.some(c=>c.function?.name===menu.name)
       if (mixedSelection || (hasTerminal && calls.length!==1) || (hasSideEffect && calls.filter(c=>sideSet.has(c.function?.name)).length>1)) {
         const reason=mixedSelection?'MIXED_GROUP_SELECTION':'MIXED_TERMINAL_AND_SIDE_EFFECT'
@@ -191,10 +264,13 @@ export async function runPlanDToolLoop({
         const fname = c?.function?.name || ''
         if (!schemas.has(fname)) {
           trace.push({ reqCount, tool: fname, accepted: false, reason: 'UNKNOWN_TOOL' })
+          const error=needsFollowup(fname)?'剩余请求不足以补选或新建战斗草案。请按已有回执交接。'
+            :menu?'该工具本次不可用。先单独调用 '+menu.name+' 选择所需组。'
+            :`未知工具「${fname}」，仅允许：${[...schemas.keys()].join('、')}`
           messages.push({
             role: 'tool',
             tool_call_id: c.id,
-            content: JSON.stringify({ accepted: false, error: menu ? '该工具本次不可用。先单独调用 '+menu.name+' 选择所需组。' : `未知工具「${fname}」，仅允许：${[...schemas.keys()].join('、')}` })
+            content: JSON.stringify({ accepted: false, error:menu?.unavailable?.(fname)??error })
           })
           continue
         }
@@ -240,6 +316,10 @@ export async function runPlanDToolLoop({
         res ??= menu && fname===menu.name ? menu.select(parsedArgs)
           : await execTool(fname, parsedArgs, { reqCount, callId: c.id, terminalAttempts })
         assertAlive()
+        if(planning)menu.observe?.(fname,res,reqCount)
+        if(elastic&&planning)for(const key of progressKeys(fname,res)){
+          if(!seen.has(key)){seen.add(key);lastProgress=reqCount}
+        }
 
         trace.push({
           reqCount,
@@ -307,7 +387,7 @@ export async function runPlanDToolLoop({
       terminalAttempts,
       usage: usageTotal,
       trace,
-      error: `${stage} 阶段超过最大请求轮数（${maxTurns}），已安全暂停。`
+      error: `${stage} 阶段超过最大请求轮数（${limit}），已安全暂停。`
     }
   } catch (err) {
     if (err instanceof TransportError) {

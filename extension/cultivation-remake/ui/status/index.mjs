@@ -1,6 +1,8 @@
 import '../theme.js'
 import {recentReplies} from '../../src/history.mjs'
-import {selected,readFloor} from './read.mjs'
+import {projectFolio} from '../../src/folio.mjs'
+import {displayVolume} from './frame.mjs'
+import {selected,readSnapshot,readFloor} from './read.mjs'
 import {panelHtml,updateThemeButton} from './view.mjs'
 import {validatePortrait} from '../opening/portrait.mjs'
 import {portrait} from '../opening/paintings.mjs'
@@ -26,7 +28,7 @@ function picture(root,p,custom,art) {
 }
 
 // 收起时只保留原生按钮，不建影子树、读档或加载头像。只给展开中的三处保存展示数据。
-export function mountStatus({st,bound,loadStatic,art}){
+export function mountStatus({st,bound,loadStatic,art,controller,scope}){
   const bus=st.eventSource, events=st.event_types
   const elements=new WeakMap(),views=new Map()
   let mode='side'
@@ -83,7 +85,8 @@ export function mountStatus({st,bound,loadStatic,art}){
       const panel=item.panel=document.createElement('div')
       panel.className='mvu'
       box.append(panel)
-      root.append(css,box)
+      if(controller)root.append(box)
+      else root.append(css,box)
       root.addEventListener('click',e=>{
         const key=e.target.closest('button[data-action]')?.dataset.action
         const state=states.get(slot)
@@ -106,7 +109,7 @@ export function mountStatus({st,bound,loadStatic,art}){
 
   async function render(item,source,state,i,last,photo){
     const {host,box,panel}=item
-    const key=[source.remake_meta.commitVersion,i,i===last,state.page,state.local,mode].join('|')
+    const key=[source.remake_meta.commitVersion,i,i===last,i===st.chat.length-1,state.page,state.local,mode].join('|')
     if(item.source===source && item.key===key && !state.focus)return
     item.source=source
     item.key=key
@@ -116,15 +119,25 @@ export function mountStatus({st,bound,loadStatic,art}){
     box.dataset.mode=mode
     box.dataset.theme=RemakeTheme.value
     try{
+      if(controller){
+        if(!views.has(source))views.set(source,readSnapshot(source,loadStatic).then(save=>projectFolio(save,st.chat[source.remake_meta.floor]?.mes)))
+        const model=await views.get(source)
+        if(!host.isConnected||item.token!==token)return
+        displayVolume(item,{model,state,i,old:i!==last||i!==st.chat.length-1,st,art,controller,scope,chatId,bound,refresh,close,focus,photo})
+        return
+      }
       if(!views.has(source))views.set(source,readFloor(source,loadStatic))
       const data=await views.get(source)
       if(!host.isConnected || item.token!==token)return
       picture(box,data,photo,art)
       panel.innerHTML=panelHtml(data,state,i,last,mode,RemakeTheme.dark)
       if(focus)panel.querySelector('[data-action="'+focus+'"]')?.focus({preventScroll:true})
-    }catch{
+    }catch(e){
       views.delete(source)
       if(item.token!==token || !host.isConnected)return
+      item.frame?.remove()
+      box.style.removeProperty('display')
+      console.warn('[Cultivation-Remake] 还原楼层失败',e)
       panel.innerHTML='<div class="panelTop"><span role="status">本楼存档无法读取，请切换候选。</span><button data-action="fold">收起</button></div>'
     }
   }
@@ -163,6 +176,8 @@ export function mountStatus({st,bound,loadStatic,art}){
       const expanded=opened.includes(slot)
       const host=el.querySelector(':scope > .remake-floor-status')
       let item=host && elements.get(host)
+      if(slot&&item&&item.slot!==slot&&!states.has(slot)&&item.slot.remake_meta.commitVersion===slot.remake_meta.commitVersion&&
+          item.slot.remake_meta.swipe===slot.remake_meta.swipe&&states.has(item.slot))states.set(slot,states.get(item.slot))
       if(host && (!slot || item?.slot!==slot || item.expanded!==expanded)){
         out?.unobserve(host)
         host.remove()
@@ -192,7 +207,9 @@ export function mountStatus({st,bound,loadStatic,art}){
   // 每个聊天只注册一次。改现有样式和按钮，不重建面板、不展开折叠楼、不解压变量。
   RemakeTheme.onChange(dark=>{
     for(const host of area?.querySelectorAll('div.remake-floor-status')??[]){
-      const box=elements.get(host)?.box
+      const item=elements.get(host)
+      item?.frame?.contentWindow?.syncTheme?.(dark)
+      const box=item?.box
       if(!box)continue
       box.dataset.theme=RemakeTheme.value
       updateThemeButton(box,dark)

@@ -5,7 +5,7 @@ const limit=128*1024*1024
 const validBytes=n=>Number.isSafeInteger(n)&&n>0&&n<=limit
 
 export function artGroup(path) {
-  if(/^ui\/prose\/media\/[a-z0-9-]+\.png$/.test(path)) return 'prose'
+  if(/^ui\/prose\/media\/[a-z0-9-]+\.(?:png|webp)$/.test(path)) return 'prose'
   if(path==='ui/opening/media/jade.png') return null
   const key=/^ui\/opening\/media\/([a-z0-9_-]+)\.webp$/.exec(path)?.[1]
   if(!key) throw Error('不支持的图片路径。')

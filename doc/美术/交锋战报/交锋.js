@@ -261,7 +261,9 @@ function showResult(){
   resultUnits()
   const brief=$('brief')
   brief.replaceChildren()
-  const facts=[c.spectator?'观战':'参战',new Set(c.teams.map(u=>u.team)).size+' 队 '+c.teams.length+' 人']
+  const wild=c.teams.filter(p=>p.kind).length
+  const facts=[c.spectator?'观战':'参战',new Set(c.teams.map(u=>u.team)).size+' 队 '+(c.teams.length-wild)+' 人']
+  if(wild)facts.push('野外单位 '+wild)
   if(c.allies.length)facts.push('随行 '+c.allies.length)
   if(c.formations?.length)facts.push('阵法 '+c.formations.length)
   renderSettlement()
@@ -578,6 +580,7 @@ function beginMove(animate){
 const perMove=1600
 function tick(now){
   if(!playing)return
+  if(!$('scroll').isConnected||document.hidden){pause();return}
   elapsed+=Math.max(0,Math.min(150,now-last))*speed
   if(stepOnly)elapsed=Math.min(elapsed,405)
   fx.at(elapsed)

@@ -1,0 +1,97 @@
+:root{
+  color-scheme:light;--paper:#f4f5f8;--ink:#242d40;--soft:#52607a;--seal:#a9302b;--gold:#886333;
+  --rule:#80603551;--wash:#fafbfce8;--float:#f4f5f8f5;--stroke:#52607a33;--hover:#a8723114;
+  --kai:KaiTi,"楷体","Kaiti SC",STKaiti,FangSong,serif;--flow:STXingkai,"华文行楷",var(--kai);
+  --gutter:clamp(18px,3.6vw,68px)
+}
+:root[data-remake-theme=dark]{
+  color-scheme:dark;--paper:#151f32;--ink:#f0ede8;--soft:#bdc9dc;--seal:#ffab92;--gold:#e4c697;
+  --rule:#ceae785c;--wash:#1b293ef5;--float:#151f32fa;--stroke:#a7badc44;--hover:#ead39916
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2{margin:0}
+body{background:var(--paper);color:var(--ink);font:18px/1.5 var(--kai);padding-bottom:env(safe-area-inset-bottom)}
+body:before,header:before{content:"";position:fixed;inset:0;z-index:-1;background:center bottom /cover url("../朱砂开局/画稿/云山.webp");opacity:.13}
+[data-remake-theme=dark] body:before{opacity:.055}
+a,button,select,input{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{display:block;text-decoration:none}
+button,select{cursor:pointer;min-height:40px}
+button,input,select{border:0;background:none;min-width:0;padding:.25em .55em}
+button:hover,a:hover,select:hover,button[aria-pressed=true]{color:var(--seal)}
+button:hover,select:hover{background-color:var(--hover)}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.skip{position:fixed;top:8px;left:8px;z-index:4;background:var(--paper);padding:10px;clip-path:inset(100%)}
+.skip:focus{clip-path:none}
+header{isolation:isolate;position:relative;background:var(--paper);border-bottom:1px solid var(--rule)}
+header:before{position:absolute;background-position:74% 74%;opacity:.38;mask-image:linear-gradient(90deg,transparent,#0003 27%,#000 75%,#0002)}
+[data-remake-theme=dark] header:before{opacity:.17}
+.bar,main{max-width:1840px;margin:auto;padding-inline:max(var(--gutter),env(safe-area-inset-left)) max(var(--gutter),env(safe-area-inset-right))}
+.bar,nav,h1 a,.tools,#groups,#line,.search,.readerTools,#desks section>div:first-child{display:flex;align-items:center}
+.bar{gap:clamp(14px,4.2vw,88px);min-height:84px}
+h1{font:normal clamp(28px,2.8vw,42px)/1.1 var(--flow);letter-spacing:.07em}
+h1 span{padding:3px 2px 3px 4px;letter-spacing:2px;background:#a9302b;color:white;font:14px/1 var(--kai);box-shadow:0 0 0 1px var(--paper),0 0 0 2px #a9302b;margin:0 14px 0 2px;border-radius:2px 1px 4px 1px}
+nav{gap:14px}
+nav button{font-size:20px}
+nav button[aria-pressed=true],#groups button[aria-pressed=true]{background:var(--hover);box-shadow:inset 0 -2px var(--seal)}
+#theme{margin-left:auto}
+#theme:before{content:"☾";font:23px/1 Georgia,serif;margin-right:6px;vertical-align:-1px}
+[data-remake-theme=dark] #theme:before{content:"☼"}
+.tools{gap:8px 16px;justify-content:space-between;flex-wrap:wrap;padding:18px 0 12px;border-bottom:1px solid var(--rule)}
+#groups{flex-wrap:wrap;gap:2px clamp(2px,.4vw,12px)}
+.search{border-bottom:1px solid var(--soft);color:var(--soft);padding-left:6px}
+.search svg{stroke:currentColor;stroke-width:1.7;fill:none}
+.search input{width:155px;color:var(--ink)}
+input::placeholder{color:var(--soft)}
+#line{min-height:49px;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:16px}
+#count{color:var(--gold)}
+#clear{color:var(--seal)}
+#pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:24px clamp(16px,1.7vw,32px);padding-bottom:52px}
+#pages article{min-width:0;max-width:720px;position:relative;border-bottom:1px solid var(--rule)}
+.pane{position:relative;display:block;overflow:hidden;aspect-ratio:760/392;background:var(--wash);box-shadow:0 0 0 1px var(--stroke)}
+.cut{display:block;position:absolute;inset:0 auto auto 0;width:760px;height:392px;transform:scale(var(--zoom,1));transform-origin:left top;pointer-events:none}
+iframe{display:block;background:var(--paper);border:0}
+.cut iframe{position:absolute;left:0;width:760px;height:800px}
+#pages a:hover .pane,article:has([aria-pressed=true]) .pane{box-shadow:0 0 0 2px var(--seal)}
+h2{font:normal 22px/1.3 var(--kai);padding:11px 84px 11px 0;overflow-wrap:anywhere}
+h2 small{font:16px/1.4 var(--kai);color:var(--gold);margin-right:12px;font-variant-numeric:tabular-nums}
+#pages article button{position:absolute;bottom:5px;right:0;color:var(--soft);font-size:16px}
+#pages article button:is(:hover,[aria-pressed=true]){color:var(--seal);background:var(--hover)}
+body:not([data-mode=all]) .bar{min-height:62px}
+body:not([data-mode=all]) main{padding-inline:clamp(8px,1.4vw,24px)}
+.readerTools{flex-wrap:wrap;gap:4px 12px;padding-block:5px;font-size:16px}
+.readerTools label{margin-left:auto}
+select{background-color:var(--paper);color:var(--ink);border:1px solid var(--stroke);max-width:100%}
+#desks{display:flex;gap:16px;justify-content:center}
+#desks.flipped section:first-child{order:1}
+#desks section{min-width:0;flex:1;max-width:var(--width);background:var(--wash);border:1px solid var(--rule)}
+#desks section>div:first-child{justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule);padding:3px 10px}
+#desks a{white-space:nowrap;font-size:16px;padding:8px 0}
+#desks select{border:none;background:var(--wash);flex:1}
+.holder iframe{width:100%;height:calc(100vh - 178px);height:max(420px,100dvh - 178px)}
+@media(max-width:810px){
+  .bar{min-height:68px;gap:8px}
+  nav{gap:4px}
+  nav button,#groups button,#theme{font-size:16px;padding-inline:7px}
+  .tools{padding-block:10px}
+  #pages{grid-template-columns:repeat(auto-fit,minmax(min(100%,308px),1fr))}
+  #line{font-size:15px;gap:8px}
+  #desks{gap:8px}
+}
+@media(max-width:680px){
+  #desks{flex-direction:column;align-items:center}
+  #desks section{width:100%}
+  [data-mode=pair] .holder iframe{height:55dvh}
+  .bar{flex-wrap:wrap;padding-block:10px 0}
+  nav{order:3;flex-basis:100%;justify-content:space-between;border-top:1px solid var(--stroke)}
+  nav button{flex:1;white-space:nowrap}
+  .readerTools{gap:0}
+  .readerTools button{padding-inline:6px}
+  .readerTools label{font-size:14px}
+  .readerTools select{padding-inline:2px}
+  .search{width:100%}
+  .search input{flex:1}
+  #groups button{min-height:36px}
+  h2{font-size:20px}
+  .holder iframe{height:max(420px,100dvh - 220px)}
+}

@@ -86,6 +86,19 @@ test('雪谷问候、并列候选和未选父链，只读取一次资料，过�
   await assert.rejects(validate(chat),/末楼/)
 })
 
+test('人物志校录只接受对应身份的可编辑字段，重算校验也不能夹带越权路径或重复路径',async()=>{
+  for(const [id,paths] of [['player',['持有']],['player',['人物ID']],['player',['持有','持有']],
+    ['player',['持有.灵石']],['player',['时地.人物']],['player',['npc信息']],[npc,['时地.天气']],[npc,['持有']]]){
+    const chat=fixture(),tail=chat.at(-1).variables[1],prior=tail.remake_meta
+    const person=tail.stat_data.人物[id==='player'?'沈青舟':'韩映雪'],before=structuredClone(person)
+    person.持有.灵石=125
+    tail.remake_meta={...prior,statHash:stateHash(tail)}
+    recordChange(tail.remake_meta,prior,{id,kind:'folio',paths},before,person)
+    if(id==='player'&&paths.length===1&&paths[0]==='持有')await validate(chat)
+    else await assert.rejects(validate(chat),/修订字段/)
+  }
+})
+
 test('真实自定义开局、校录与所选恢复点，改号仅重绑定父修订和记忆父键',async()=>{
   const start=openingMessage(buildOpening(data,presetChoices(1)),'入口',makeBinding(ref,null,'opening'))
   assert.deepEqual(await validate(projectChat([start]).chat),{turns:0,candidates:1,snapshots:1,expired:0})

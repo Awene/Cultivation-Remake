@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f9f8f3">
+  <title>控制面板试阅 · 本格修仙</title>
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <link rel="stylesheet" href="面板.css">
+  <link rel="stylesheet" href="设置.css">
+  <link rel="stylesheet" href="记录.css">
+  <link rel="stylesheet" href="存档.css">
+  <link rel="stylesheet" href="世界书.css">
+  <link rel="stylesheet" href="交接.css">
+  <link rel="stylesheet" href="提示词.css">
+  <link rel="stylesheet" href="目录.css">
+  <link rel="stylesheet" href="反馈.css">
+  <script defer src="面板.js"></script>
+  <script defer src="目录.js"></script>
+  <script defer src="书库.js"></script>
+  <script defer src="本地底稿.js"></script>
+  <script defer src="设置.js"></script>
+  <script defer src="记录.js"></script>
+  <script defer src="存档.js"></script>
+  <script defer src="世界书.js"></script>
+  <script defer src="交接.js"></script>
+  <script defer src="提示词.js"></script>
+  <link rel="stylesheet" href="反馈片段.css">
+  <script defer src="反馈片段.js"></script>
+  <script defer src="反馈.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <filter id="paper-ink" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1.1 0 0 0 .04  0 1.1 0 0 .04  0 0 1.1 0 .04  -2.8 -2.8 -2.8 8.33 0"/>
+      </filter>
+    </defs>
+  </svg>
+  <a class="skip" href="#content">跳到正文</a>
+  <div class="desk">
+    <aside class="spine">
+      <a class="brand" href="#home" aria-label="本格修仙控制面板首页">
+        <span>本格修仙</span><small>控制面板</small>
+      </a>
+      <button id="fold-menu" aria-controls="menu" type="button"></button>
+      <nav aria-label="面板目录" id="menu"></nav>
+      <div class="footnote"><a href="#feedback" id="report-link">异常反馈</a><button id="preview" type="button"></button></div>
+    </aside>
+    <main>
+      <div class="wrap">
+        <header class="mast">
+          <h1 id="heading" tabindex="-1">运行概览</h1>
+          <div class="tools">
+            <label class="chooser">
+              <span>试阅情境</span>
+              <select id="scenario" aria-label="试阅情境" autocomplete="off">
+                <option value="ready">正常运行</option>
+                <option value="pending">结算超时</option>
+                <option value="saved">等待补存</option>
+                <option value="readonly">只读模式</option>
+              </select>
+            </label>
+            <button id="theme" type="button"></button>
+            <button id="help" type="button" title="试阅说明" aria-label="试阅说明"></button>
+          </div>
+        </header>
+        <div id="content" tabindex="-1"></div>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title"></h2>
+      <button type="button" id="dismiss" aria-label="关闭"></button>
+    </div>
+    <div id="dialog-body"></div>
+    <div id="dialog-actions"></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

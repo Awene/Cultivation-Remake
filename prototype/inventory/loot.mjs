@@ -65,7 +65,7 @@ export function 搜刮意向(panel,selected) {
 }
 
 // 一次只执行玩家发来的面板选择。模型没有可填写的金额、掉落、物品或数量字段。
-function 读取选择(input,panels) {
+function 读取选择(input,panels,sentences) {
   const chosen=new Map()
   const tokens=String(input??'').split('【搜刮 ').slice(1)
   for (const part of tokens) {
@@ -80,10 +80,22 @@ function 读取选择(input,panels) {
         throw Error('搜刮选择重复、不可领取或数量无效')
       chosen.set(row.ref,{panel,row,n})
     }
-    if (!input.includes(搜刮意向(panel,selections))) throw Error('搜刮文字与勾选不符，请在清单中调整数量')
+    const sentence=搜刮意向(panel,selections)
+    if (!input.includes(sentence)) throw Error('搜刮文字与勾选不符，请在清单中调整数量')
+    sentences?.push(sentence)
   }
   if (!chosen.size) throw Error('请先在战后清单勾选要搜刮的物品并发送')
   return chosen.values()
+}
+
+// 只认完整清单。夹带其他文字时仅提供选组线索，是否行动仍由规划决定。
+export function 搜刮指令(input,panels) {
+  if(!input?.includes('【搜刮 ')) return null
+  const lines=[]
+  try {
+    const rows=[...读取选择(input,panels,lines)]
+    return {only:input.trim().replaceAll('\r\n','\n')===lines.join('\n'),count:rows.length}
+  } catch { return null }
 }
 
 function 取走(save,who,row,n) {

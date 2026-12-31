@@ -132,9 +132,95 @@ function 交割(save,p,a,npcName,panels,在场){
   return r;
 }
 
-export function 执行资产(input,who,name,args,{panels,在场,前缀,玩家输入}){
-  const schema=资产工具集.find(t=>t.function.name===name).function.parameters;
+// 只看玩家原话中的报价与后续决定。模型自填的 reason、展示报价都不是成交凭据。
+export function 议价未定(input){
+  let pending=false;
+  for(const part of (input??'').split(/[，,；;。！？!?\n]/)){
+    const line=part.replace(/\s/g,'');
+    if(/卖不卖|买不买|怎么卖|多少钱|(?:卖|值|要|需|收)多少灵石|(?:只|先)(?:问价|询价|还价)|能便宜|能打折/.test(line)||
+       /(?:[零一二两三四五六七八九十百千万亿\d]+(?:枚|颗|块)?(?:灵石)?|便宜[点些]?|打个?折)(?:行不行|可不可以|怎么样|如何|可以吗|行吗|成吗|能?卖吗|收吗|收不收|可否)/.test(line)){
+      pending=true;
+    }else if(pending&&!/不买|不卖|不付|别买|先别|不要|等我|再说|算了|没同意/.test(line)&&
+             /^(?:我|那|就|直接|好|现在)*(?:成交|付款|付钱|付清|买下|卖给)|(?:答应|同意|点头|愿意|可以|肯卖|肯买).{0,8}(?:就|便|则)(?:买|卖|付|成交)|(?:就|便|则)(?:买下|卖给|付款|付钱|成交)/.test(line)){
+      pending=false;
+    }
+  }
+  return pending;
+}
+export function 核对议价(input){
+  if(议价未定(input)) throw Error('玩家仍在询价或议价，未确认成交。保留报价，不交割钱物。');
+}
+
+// 卖家应价仍可写入剧情，已经付钱或拿货则与没有交割的回执矛盾。
+export function 写成已交割({beats,stopAt,factsLocked=[]}){
+  const lines=[stopAt,...factsLocked,...beats.flatMap(b=>[b.summary,...(b.newFacts??[])])];
+  return lines.some(text=>String(text).split(/[，,。！？；;\n]/).some(part=>
+    !/未|没|不|别|等|待|若|才|是否|能否|准备|打算|要求|须|需要|方可/.test(part)&&
+    /钱货两清|银货两讫|货款已结|交易完成|已(?:经)?(?:成交|交割|交付|买下|付清|付款)|(?:付清|付了|支付了|交出|递上|收下).{0,10}灵石|付[零一二两三四五六七八九十百千万亿\d]+[枚颗块]?灵石|灵石.{0,6}(?:交给|递过|递给|到手|入账)|(?:交到|塞到).{0,8}手里/.test(part)));
+}
+
+// 完整的同场商铺勾选只确定货物、数量和标价。是否成交仍由规划根据当前剧情决定。
+export function 标价清单(input,save,panels){
+  if(!input?.startsWith('我想购买「')) return;
+  const rows=可用展示(save,panels),items=[],seen=new Set();
+  let scene,total=0;
+  for(const line of input.trim().split(/\r?\n/)){
+    const match=/^我想购买「([^」]+)」(?:([1-9]\d*) 份)?【展示 ([^】]+)】。$/.exec(line);
+    if(!match) return;
+    const [,name,count,ref]=match,row=rows.get(ref),quantity=Number(count??1);
+    if(!row||row.持有者||row.意图!=='购买'||row.定义.名称!==name||seen.has(ref)||
+       !Number.isSafeInteger(row.报价)||row.报价<0||quantity>row.剩余||quantity>9999||
+       (row.数量>1)!==!!count||(scene!==undefined&&scene!==row.场景)) return;
+    scene=row.场景;
+    seen.add(ref);
+    total+=row.报价*quantity;
+    items.push({ref,quantity,action:'获得'});
+  }
+  if(!Number.isSafeInteger(total)) return;
+  return {items,total,scene};
+}
+export const 清单交割工具=cart=>工具('change_assets',
+  '当前勾选共 '+cart.items.length+' 项，合计 '+cart.total+' 灵石。确认仍可按展示价成交时仅填 step 调用一次，程序整单交割，勿拆单。',{step},['step']);
+
+// 玩家明确照价购买时，分批交割只能收本批所选货物的小计。议定价和混合交换不套标价。
+function 核对标价(input,save,panels,items,currency){
+  if(!items.length||!input?.includes('【展示 ')) return;
+  const text=input.replace(/我想购买「[^」]*」(?:\d+ 份)?【展示 [^】]+】。/g,'');
+  if(!/按(?:照)?(?:标价|原价|报价)|照价/.test(text)||
+     /不按|别按|折|优惠|减免|抵扣|另付|还价|议价|便宜|赠送/.test(text)) return;
+  const rows=可用展示(save,panels);
+  let subtotal=0;
+  for(const {action,ref,quantity=1} of items){
+    const row=rows.get(ref);
+    if(action!=='获得'||row?.意图!=='购买'||!Number.isSafeInteger(row.报价)||
+       !input.includes('【展示 '+ref+'】')) return;
+    subtotal+=row.报价*quantity;
+  }
+  if(!Number.isSafeInteger(subtotal)) throw Error('展示小计超出可结算范围');
+  if(currency!==-subtotal) throw Error('本批 '+items.length+' 项按标价合计 '+subtotal+' 灵石，请随本批货物填写 currency='+(-subtotal)+'，不要重复收取整单金额。');
+}
+
+// 单方收支与人物间转账共用一个入口。发现漏填只退回，不能从叙述猜出收款人后自行入账。
+function 涉及人物转账(save,在场,reason){
+  const text=reason.replace(/\s/g,'');
+  if(/(?:交给|转给|借给|递给)(?:你|他|她|对方)/.test(text)) return true;
+  return Object.entries(save.人物).some(([name,p])=>{
+    if(!p.npc信息||!在场.includes(p.人物ID)) return false;
+    const pos=text.indexOf(name);
+    return pos>=0&&(/(?:给|交|托|向|从|借|还|赠|付)$/.test(text.slice(0,pos))||
+      /^(?:收下|交付|借出|借给|归还|代管|垫付)/.test(text.slice(pos+name.length)));
+  });
+}
+
+export function 执行资产(input,who,name,args,{panels,在场,前缀,玩家输入,cart}){
+  const bulk=name==='change_assets'&&cart;
+  const schema=(bulk?清单交割工具(cart):资产工具集.find(t=>t.function.name===name)).function.parameters;
   检查(args,schema,name);
+  if(bulk){
+    const current=标价清单(玩家输入,input,panels);
+    if(!current||!同定义(current,cart)) throw Error('展示清单已变动，请重新确认');
+    args={...args,items:current.items,currency:-current.total,reason:'按勾选购买'};
+  }
   if(name==='collect_loot') return 搜刮遗留(input,who,panels,玩家输入);
   const save=structuredClone(input),p=save.人物[who];
   if(input.战况) throw Error('战斗中不能操作场外资产');
@@ -158,6 +244,10 @@ export function 执行资产(input,who,name,args,{panels,在场,前缀,玩家输
   }
   const {currency=0,npcName,items=[],reason}=args;
   if(!currency&&!items.length) throw Error('没有资产变动');
+  核对议价(玩家输入);
+  核对标价(玩家输入,save,panels,items,currency);
+  if(currency&&!items.length&&!npcName&&涉及人物转账(save,在场,reason))
+    throw Error('人物间灵石转账须填 npcName，双方均未入账。');
   const npc=npcName?同行(save,npcName,在场):null;
   const 明细=items.map(a=>交割(save,p,a,npcName,panels,在场));
   if(currency){
@@ -166,5 +256,6 @@ export function 执行资产(input,who,name,args,{panels,在场,前缀,玩家输
   }
   if(currency) 明细.push({摘要:(npcName?('与'+npcName+'结算，'):'')+'灵石 '+(currency>0?'+':'')+currency+'，余额 '+p.持有.灵石});
   out.背包={摘要:reason+'，'+明细.map(x=>x.摘要).join('，'),明细,灵石变化:currency,余额:p.持有.灵石};
+  if(bulk) out.背包.清单已购=true;
   return out;
 }

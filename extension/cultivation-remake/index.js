@@ -1,7 +1,7 @@
 // 本格修仙 · 重构引擎（方案 D · 纯浏览器零 Node TT 2.5.1 扩展入口）
 import * as st from '/script.js'
 import { loadStaticSliceData, createLocalRecoveryStore } from './src/slice-session.mjs'
-import { createPlanDController, ensureExtensionSettings, getCharacterKey, isBoundSingleChat } from './src/host-tt.mjs'
+import { createPlanDController, ensureExtensionSettings, getCharacterKey, isBoundSingleChat, recoveryIdentity } from './src/host-tt.mjs'
 import { mountPlanDUI } from './src/ui.mjs'
 
 import { createReleaseShelf } from './src/release-shelf.mjs'
@@ -47,7 +47,8 @@ function boot() {
   releases?.ready.then(()=>ui.refreshUI())
   // 独立加载，状态栏资源缺失时不影响已有开局和结算。
   import('./ui/status/index.mjs').then(({mountStatus})=>{
-    refreshStatus=mountStatus({st,art,loadStatic:getStaticData,
+    refreshStatus=mountStatus({st,art,controller,loadStatic:getStaticData,
+      scope:()=>recoveryIdentity(SillyTavern.getContext()),
       bound:()=>isBoundSingleChat(SillyTavern.getContext())})
   }).catch(err=>console.warn('[Cultivation-Remake] 楼层状态栏未加载',err))
 

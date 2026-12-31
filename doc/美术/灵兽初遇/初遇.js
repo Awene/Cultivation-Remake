@@ -89,7 +89,7 @@
     </section>`
   }
   const imagePlate=()=>`<span class="painting" data-animal="${key}">${key==='marten'?'<span class="moon"><i></i></span>':''}</span>`
-  function encounter({basic:b,profile:p,record:u,player}){
+  function encounter({basic:b,profile:p,record:u,player},label='初遇'){
     const compare=u?.对照
     const art=p?`<button id="zoom" aria-label="查看${esc(b.name)}画像与习性" aria-haspopup="dialog">${imagePlate()}${icon('放大')}</button>`:''
     const trait=u?Object.entries(u.特长).map(([k,v])=>`<span>${esc(k)} <b>${num(v)}</b></span>`).join(''):''
@@ -99,7 +99,7 @@
       `<span class="me">你 · ${esc(player.境界)}</span><button data-act="辨识">辨识</button>`
     return `<header class="arrival">${art}
       <div class="caption">
-        <h2 id="name"><span class="seal">初遇</span>${esc(b.name)} ${u?badge(u.五行):''}${grade(b.quality)}</h2>
+        <h2 id="name"><span class="seal">${label}</span>${esc(b.name)} ${u?badge(u.五行):''}${grade(b.quality)}</h2>
         <div class="facts">${p?`<span>${esc(p.种族)}</span>`:''}<span>${esc(b.realm)}</span>${p?`<span>${esc(p.体型)}</span>`:''}</div>
         ${trait?`<div class="talents">${trait}</div>`:''}
         <div class="status">${esc(b.status)}${more}</div>
@@ -145,7 +145,7 @@
         <section><h3>${portrait(entry,28)}${esc(b.name)}</h3><small>${esc(b.realm)} · ${esc(b.quality)}品</small>${rows(right)}<strong>意志抵抗 ${num(c.抵抗)}</strong></section>
       </div>
       <p>${difference}。持平即可收服。</p>
-      <small>按初遇时的情况估算。实际尝试时重新判定，收服后可在随行里安排出战。</small>`)
+      <small>按当时的情况估算。实际尝试时重新判定，收服后可在随行里安排出战。</small>`)
   }
 
   // 每个情境保留自己的输入。只允许撤回最后一次追加且其后未编辑的文字。

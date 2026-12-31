@@ -679,10 +679,15 @@ export function resolveRound(战况, 指令, {
     const guard = 人物[id]?.资源池.战斗状态.find(x => x.名称 === '被保护' && free(x.来源));
     return guard?.来源 ?? id;
   }
+  // 只筛选托管决策，明示的招式与持续效果仍使用完整索引。
+  function 自动候选(id) {
+    const all=learned.get(id), off=人物[id].停用功法;
+    return off?.length ? new Map([...all].filter(([key])=>!off.includes(key))) : all;
+  }
   function autoAttack(目标, 基础招式 = false, 原招, reserve = 0) {
     const v = stats(actor);
     const receiver = 原招 ? 目标 : 预计受击者(目标);
-    return 托管攻击(目标, v, learned.get(actor), {
+    return 托管攻击(目标, v, 自动候选(actor), {
       对手: { 类别:人物[receiver]?.类别 }, 可用灵气: 行动灵气(v).可用,
       试算: (v, sources) => convertCost(actor, v, sources).费用,
       缴械: has(人物[actor], '缴械'), 沉默: has(人物[actor], '沉默'), 封灵: has(人物[actor], '封灵'), 基础招式, 原招, reserve,
@@ -694,7 +699,7 @@ export function resolveRound(战况, 指令, {
       const v = stats(id), pending = 待行动.has(id) && !guarded.has(id);
       const plan = pending ? planFor(id) : {};
       const owner = 持有者(id);
-      const u = { id, p:人物[id], v, 可行动:free(id), 待行动:pending, 已学:learned.get(id),
+      const u = { id, p:人物[id], v, 可行动:free(id), 待行动:pending, 已学:自动候选(id),
         玩家侧:!!玩家名 && owner === 玩家名, 主人:owner !== id ? owner : undefined,
         意愿:参战[id].战斗意愿 ?? '正常', 上次出招:参战[id].上次出招,
         已受创:参战[id].已受创 || 受创.has(id), 连续受控:参战[id].连续受控 ?? 0,

@@ -1,3 +1,4 @@
+import { partnerNote, unambiguousAlias, companionLabels } from './folio-context.mjs'
 import { 工具 } from '../lib/inventory/tools.mjs'
 import { 五维 } from '../lib/growth/scales.mjs'
 import { 战外读数 } from '../lib/growth/clock.mjs'
@@ -45,11 +46,12 @@ export const fallbackInstructions=[
 const partnerKey=(kind,name)=>'持有.'+kind+'.'+name+'.描述'
 function fields(save,name,hero) {
   const p=save.人物[name], h=p.持有, list=new Map()
+  const alias=hero?unambiguousAlias(save,name):undefined
   function add(section,field,obj,k,label,options={}){
     if (!obj || !Object.hasOwn(obj,k)) return
     const before=obj[k]
     if (typeof before!=='number' && typeof before!=='string') return
-    list.set(field,{section,field,label,before,obj,k,...options})
+    list.set(field,{section,field,label,before,obj,k,alias,...options})
   }
   add('人物','持有.灵石',h,'灵石','灵石')
   for(const k of 五维) add('人物','属性.'+k,p.属性,k,k)
@@ -77,10 +79,12 @@ function fields(save,name,hero) {
     if(def && (item.来源??'正式')==='正式')
       add('装备','持有.装备.'+key+'.完整度',item,'完整度',def.名称,{max:100,key,def})
   }
+  const labels=hero?new Set(companionLabels(p).filter(x=>!x.重名).map(x=>x.称呼)):new Set()
   if (hero) for(const kind of ['灵兽','傀儡']){
     for(const [key,u] of Object.entries(h[kind]??{})){
+      const note=partnerNote(p,kind,key)
       list.set(partnerKey(kind,key),{section:'随行',field:partnerKey(kind,key),obj:u,k:'描述',label:key,
-        before:u.描述??'',kind,count:u.数量})
+        before:note?.描述??u.描述??'',kind,count:u.数量,call:labels.has(note?.称呼)?note.称呼:undefined})
     }
   }
   return list
@@ -92,7 +96,7 @@ function snapshot(save,name,hero){
   if(!hero) for(const k of [...npcDescriptions,'好感度','关系','道侣']) out.set('npc信息.'+k,p.npc信息[k])
   for(const [field,x] of fields(save,name,hero)){
     let stamp=x.before
-    if(x.kind) stamp=JSON.stringify([x.obj,p.出战配置?.类别===x.kind&&p.出战配置.名称===x.label])
+    if(x.kind) stamp=JSON.stringify([x.obj,x.before,p.出战配置?.类别===x.kind&&p.出战配置.名称===x.label])
     if(x.section==='装备') stamp=JSON.stringify([x.obj,gearSlot(p,x.key),x.def])
     if(x.section==='物品') stamp=JSON.stringify([x.before,x.def])
     if(x.obj===p.资源池) stamp=JSON.stringify([x.before,p.资源池.恢复余量?.[x.label]])
@@ -111,12 +115,66 @@ function excerpt(text,quote,what){
     throw Error(what+'须为肯定的本轮连续原文')
   return lead+quote
 }
-function evidenceFor(row,{playerInput,prose},name,hero){
+function evidenceFor(row,{playerInput,prose},name,hero,alias){
   const order=excerpt(playerInput,row.order,'order')
   const quote=excerpt(prose,row.quote,'quote')
-  if (!(row.quote.includes(name)||hero&&/[你我]/.test(row.quote)) || !hero&&!row.order.includes(name))
+  if (!(row.quote.includes(name)||hero&&(/[你我]/.test(row.quote)||alias&&row.quote.includes(alias))) || !hero&&!row.order.includes(name))
     throw Error('玩家要求与主线原句须对应当事人 '+name)
   return {order,quote}
+}
+
+// 灵石的数量和方向须指向同一笔收支。“借到”是入账，不能把“到”当作余额。
+function stoneEvidence(text){
+  const line=text.replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/[ \t　]/g,'')
+  if(uncertain.test(line)||/没|未|不|若|别|本想|计划|差点|险些|拒付|拟将|打算|欲将|能否/.test(line))return
+  const parts=line.split(/[。！；，,、\n]/)
+  const clauses=parts.filter(s=>s.includes('灵石'))
+  // 先从自己的钱袋拿出，再把同一笔丢掉。两次提及须同额，且原指令必须独立支持这笔支出。
+  if(clauses.length===2){
+    const take=/^(?:[我你他她])?(?:从(?:自己(?:的)?)?(?:里面|(?:荷包|钱袋|储物袋|袖中|怀中)[里中]?))?(?:摸出|取出|数出|掏出|拿出)([零一二两三四五六七八九十百千万亿\d]+)[枚颗块]?灵石$/.exec(clauses[0])
+    if(!take||!/^(?:[我你他她])?(?:把|将)(?:这|那)?[零一二两三四五六七八九十百千万亿\d]+[枚颗块]?灵石[掷抛扔丢][进入]/.test(clauses[1]))return
+    const n=/^\d/.test(take[1])?Number(take[1]):chineseNumber(take[1])
+    const last=stoneEvidence(clauses[1])
+    if(last?.direction===-1&&last.n===n)return {direction:-1,n,repeated:true}
+    return
+  }
+  if(clauses.length!==1)return
+  const [clause]=clauses
+  const numbers=[...clause.matchAll(/\d+(?:\.\d+)?|[零一二两三四五六七八九十百千万亿]+/g)]
+  const amounts=numbers.filter(m=>/^(?:枚|颗|块)?灵石/.test(clause.slice(m.index+m[0].length))||
+    /灵石(?:余额)?(?:为|剩余|还剩|剩下|变为|变成|改为|设为|调整为|降至|升至|增至|减至|涨至|增加|减少|[+＋\-−])?$/.test(clause.slice(0,m.index)))
+  if(amounts.length>1||!amounts.length&&numbers.length)return
+  const m=amounts[0]
+  const n=m&&(/^\d/.test(m[0])?Number(m[0]):chineseNumber(m[0]))
+  if(m&&/(?:余额为?|剩下|剩余|还剩|只剩|变为|变成|改为|设为|调整为|降至|升至|增至|减至|涨至|灵石为)[:：]?$/.test(clause.slice(0,m.index)))
+    return {balance:n}
+  // 允许紧随数额的收付款确认，其他分句的动词不能给这一笔定方向。
+  const confirmation=parts[parts.indexOf(clause)+1]??''
+  const action=clause+(/^(?:确认|已确认)(?:已经|已)?(?:收款|付款|入账|支付)$/.test(confirmation)?confirmation:'')
+  const retained=/自己|手中|袋|囊|储物|戒指|怀中|的是/
+  const destination=action.split(/[掷抛扔丢][入进]/)[1]
+  if(destination&&retained.test(destination))return
+  const income=/增加|获得|得到|收下|收到|收取|收款|入账|捡到|拾得|借到|借入|赚到|赚得|多了|[+＋]/.test(action)
+  const expense=/支付|打赏|花掉|花费|花了|付款|付出|付了|付给|交出|交付|送出|赠出|借出|借给|减少|扣除|扣了|损失|失去|消耗|耗去|用掉|少了|埋下|埋进|扔|丢弃|丢掉|丢了|[掷抛][入进]|毁掉|[-−]/.test(action)
+  if(income!==expense)return {direction:income?1:-1,n}
+  // “数出三枚灵石，掷入深潭”省略了宾语。必须再用玩家原句独立核对方向和数量。
+  if(!income&&n>0&&/(?:数出|取出|掏出|拿出|摸出)[零一二两三四五六七八九十百千万亿\d]+[枚颗块]?灵石$/.test(clause)&&
+     /^(?:随即|随后|尽数)?[掷抛扔丢][入进].{1,12}$/.test(confirmation)&&
+     !retained.test(confirmation))
+    return {direction:-1,n,implicit:true}
+}
+function checkStones(row,after,delta){
+  const result=stoneEvidence(row.quote)
+  if(result?.balance!==undefined)return result.balance===after
+  if(result?.direction!==Math.sign(delta))return false
+  if(result.implicit||result.repeated){
+    const order=stoneEvidence(row.order)
+    return order?.direction===-1&&!(result.implicit&&order.implicit)&&order.n===result.n&&result.n===-delta
+  }
+  // 主线只说已付款或收款，才从同方向的原指令取数。
+  if(result.n!==undefined)return result.n===Math.abs(delta)
+  const request=stoneEvidence(row.order)
+  return request?.direction===result.direction&&request.n===Math.abs(delta)
 }
 
 // 只接受可核对的终值或差额，包括正文常用的中文整数。
@@ -124,6 +182,10 @@ function checkAmount(x,after,row){
   if(typeof after!=='number'||after<0||after>(x.max??Number.MAX_SAFE_INTEGER)||(!x.fraction&&!Number.isSafeInteger(after)))
     throw Error(x.field+' 的数值超出允许范围')
   const delta=Number((after-x.before).toPrecision(12))
+  if(x.field==='持有.灵石'){
+    if(!checkStones(row,after,delta))throw Error('持有.灵石 须明确余额或本次收支方向与数额，不可估算')
+    return
+  }
   const words=[x.label]
   if(x.k==='修炼进度') words.push('修为')
   if(x.k==='寿命') words.push('寿元','寿数')
@@ -173,7 +235,7 @@ function applyField(p,x,row){
   }
   if(row.replace!==undefined) throw Error('仅人物描述接受 replace')
   if(typeof before==='string'){
-    if(typeof after!=='string'||!after.trim()||after.length>320||!row.quote.includes(after)||x.kind&&!row.quote.includes(x.label))
+    if(typeof after!=='string'||!after.trim()||after.length>320||!row.quote.includes(after)||x.kind&&!row.quote.includes(x.label)&&!(x.call&&row.quote.includes(x.call)))
       throw Error('描述须逐字摘录对应对象的主线原文')
   }else{
     checkAmount(x,after,row)
@@ -192,7 +254,9 @@ function applyField(p,x,row){
     }
     if(x.obj===p.资源池 && !after){恢复资源(x.obj,x.label,before);return}
   }
-  x.obj[x.k]=after
+  const note=x.kind&&partnerNote(p,x.kind,x.label)
+  if(note?.描述!=null)note.描述=after
+  else x.obj[x.k]=after
 }
 
 function checkRemoval(row,order,quote){
@@ -253,9 +317,9 @@ export function createFallback(save,player,ids,playerInput,draft){
     const entries=[]
     for(const x of fields.values()){
       if(section!=='全部'&&x.section!==section&&!(section==='档案'&&x.description)) continue
-      if(![x.field,x.label].some(v=>v?.includes(search))) continue
+      if(![x.field,x.label,x.call].some(v=>v?.includes(search))) continue
       const {field,label,before,kind,count,limit}=x
-      entries.push({section:x.section,field,label,before,locked:locks.has(partKey(id,field)),...(kind&&{kind,count}),
+      entries.push({section:x.section,field,label,before,locked:locks.has(partKey(id,field)),...(kind&&{kind,count}),...(x.call&&{称呼:x.call}),
         ...(x.def&&stockDetails(p,x)),
         ...(limit!=null&&{上限:limit,当前:limit-before})})
     }
@@ -298,7 +362,7 @@ export function createFallback(save,player,ids,playerInput,draft){
       if(x.section==='装备'&&original.持有.装备[x.key]?.本源ID!==x.obj.本源ID ||
         x.section==='档案'&&id!=='player'&&original.npc信息.公开档案?.[x.k]!==x.before)
         throw Error('专门流程已处理此项，禁止再次补录 '+field)
-      const proof=evidenceFor(row,{playerInput,prose},name,id==='player')
+      const proof=evidenceFor(row,{playerInput,prose},name,id==='player',id==='player'&&unambiguousAlias(state,name))
       return {p,x,fields,...proof}
     }
     for(const row of mvuChanges){

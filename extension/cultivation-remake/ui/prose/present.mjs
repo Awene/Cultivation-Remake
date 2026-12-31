@@ -6,8 +6,14 @@ import {art} from './media.mjs'
 import {endBook} from './volume.mjs'
 import {node,pointNotice} from './common.mjs'
 import {receiptLayouts,sceneKind} from './receipts.mjs'
+import {actionLayouts,actionState,restoreAction,sightingsTogether,intentSelector,refreshIntents} from './actions.mjs'
 import {selectionLayouts,selectionState,restoreSelection} from './selection.mjs'
-export {refreshOffers,offerSelector} from './selection.mjs'
+import {refreshOffers as refreshLists,offerSelector as lists} from './selection.mjs'
+export const offerSelector=lists+','+intentSelector
+export function refreshOffers(root,recent,save,chat=[]){
+  refreshLists(root,recent,save)
+  refreshIntents(root,chat,save)
+}
 export {pointNotice}
 
 // 同一 scene 也承载转场、钱物和生产。只匹配明确的分流标题，不按摘要中的关键词过滤。
@@ -22,6 +28,7 @@ const byType=new Map([
   ['retraining','retrain'],['physique','physique'],['study','study']
 ])
 export function presentation(p){
+  if(p?.type==='battle'&&p.title&&Array.isArray(p.rounds)&&p.rounds.length)return 'battle'
   const d=p?.data
   if(!d)return
   if(p.type==='medicine'&&d.标题==='服用洗髓丹')return 'marrow'
@@ -114,7 +121,7 @@ function loot(d){
 }
 
 const layouts={
-  ...receiptLayouts,...selectionLayouts,
+  ...receiptLayouts,...selectionLayouts,...actionLayouts,
   check:[[view.CheckCSS],p=>view.CheckUI.render(p.data),view.checkArt],
   field:[[view.CheckCSS,view.FieldCSS],p=>view.FieldUI.render({data:p.data}),view.checkArt],
   transfer:[[view.ProgressCSS,view.ResultCSS],p=>transfer(p.data),view.progressArt],
@@ -210,7 +217,7 @@ RemakeTheme.onChange(()=>{
 })
 
 // HTML 格式化完成后再挂载。浏览器不支持隔离样式、旧回执缺项或绘制异常时保留原卡。
-export function eventSlots(el){
+export function eventSlots(el,portrait){
   const tasks=[]
   return {
     place(kind,panel,fallback){
@@ -223,10 +230,20 @@ export function eventSlots(el){
       for(const slot of el.querySelectorAll('[data-remake-placement]')){
         const task=tasks[slot.dataset.remakePlacement]
         if(!task||!Object.hasOwn(tasks,slot.dataset.remakePlacement))continue
+        if(!slot.parentNode)continue
         const {kind,panel}=task
         try{
           const [css,draw,defs]=layouts[kind]
-          const card=draw(panel)
+          const siblings=[]
+          if(kind==='encounter'&&panel.sighting){
+            for(let n=slot.nextSibling;n;n=n.nextSibling){
+              if(n.nodeName==='BR'||n.nodeType===3&&!n.textContent.trim())continue
+              const other=tasks[n.dataset?.remakePlacement]
+              if(other?.kind!=='encounter'||!sightingsTogether(panel,other.panel))break
+              siblings.push({node:n,panel:other.panel})
+            }
+          }
+          const card=kind==='encounter'?draw(panel,[panel,...siblings.map(s=>s.panel)]):kind==='battle'?draw(panel,portrait):draw(panel)
           if(!card)continue
           const host=node('div','remake-event')
           host.dataset.remakeIcons=''
@@ -242,6 +259,10 @@ export function eventSlots(el){
           paper.append(card)
           root.append(paper)
           slot.replaceWith(host)
+          for(const {node} of siblings){
+            while(host.nextSibling&&host.nextSibling!==node)host.nextSibling.remove()
+            node.remove()
+          }
         }catch(error){
           console.warn('[本格修仙] 正文组件回退到原始回执',kind,error)
         }finally{
@@ -267,6 +288,9 @@ export function eventState(el){
     const root=host.shadowRoot
     return {
       details:[...root.querySelectorAll('details')].map(d=>d.open),
+      action:actionState(root),scale:root.querySelector('[data-scale=raw]')?.getAttribute('aria-pressed')==='true',
+      battle:root.querySelector('.fight:not(.live) [aria-pressed=true]')?.dataset.view,
+      round:root.querySelector('.fight input')?.value,
       selection:selectionState(root),
       expanded:[...root.querySelectorAll('.marrow button.context,.turn[aria-expanded]')].map(b=>b.getAttribute('aria-expanded')==='true'),
       ledger:root.querySelector('#ledgerRows')?.hidden===false,
@@ -282,6 +306,13 @@ export function restoreEvents(el,states){
     const state=states?.[i]
     if(!state)return
     const root=host.shadowRoot
+    restoreAction(root,state.action)
+    if(state.scale)root.querySelector('[data-scale=raw]')?.click()
+    if(state.battle){
+      const seek=root.querySelector('.fight input')
+      if(seek&&state.round){seek.value=state.round;seek.dispatchEvent(new Event('input'))}
+      root.querySelectorAll('.fight [data-view]').forEach(b=>{if(b.dataset.view===state.battle)b.click()})
+    }
     restoreSelection(root,state.selection)
     root.querySelectorAll('.marrow button.context,.turn[aria-expanded]').forEach((b,j)=>{
       if(state.expanded?.[j]&&b.getAttribute('aria-expanded')==='false')b.click()

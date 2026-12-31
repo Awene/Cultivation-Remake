@@ -362,6 +362,7 @@ function 改铸(input,who,a,分析){
   if(Object.values(input.配方库??{}).some(x=>x.来源==='特殊'&&x.产物ID===实例.物品ID)
     &&a.operations.some(k=>k!=='修复')) throw Error('特殊配方装备仅可修复');
   const {物,完整度,表现,附加难度,分钟}=改铸方案(原件,实例,a,分析);
+  if(分析.记录)分析.记录.计划秒=分钟*60;
   if(完整度===实例.完整度&&标准(物)===标准(原件)) throw Error('改铸未产生变化');
   const out=推进时间(input,who,分钟*60),next=out.save,actor=next.人物[who];
   const 完成=out.elapsedSeconds===分钟*60&&!out.reason;
@@ -380,13 +381,13 @@ function 改铸(input,who,a,分析){
   return out;
 }
 
-export function 执行生产(input,who,name,a){
-  const out=生产结算(input,who,name,a);
+export function 执行生产(input,who,name,a,记录){
+  const out=生产结算(input,who,name,a,记录);
   if(out.生产?.产物||out.生产?.工具) out.生产.估值=生产参考价(out.save,out.生产);
   return out;
 }
 
-function 生产结算(input,who,name,a){
+function 生产结算(input,who,name,a,记录){
   检查(name,a);
   if(input.战况) throw Error('战斗中无法生产');
   const save=structuredClone(input),p=save.人物[who],h=p.持有;
@@ -397,6 +398,10 @@ function 生产结算(input,who,name,a){
     if(save.在途) throw Error('请先结束赶路');
     const x=取素材(save,h,a.materialId,1);
     const 分析=工序分析(save,who,'炼器',[x],a);
+    if(记录){
+      分析.记录=记录;
+      Object.assign(记录,{能力:分析.能力,辅助:分析.助力.合计,计划秒:7200});
+    }
     return 加工素材(input,who,a,x,分析);
   }
   if(a.keywords?.some(k=>筑基丹关键词.includes(k))){
@@ -423,6 +428,10 @@ function 生产结算(input,who,name,a){
   for(const x of 素材) 取素材(save,h,x.物品ID,数量);
   const 辅助=辅助表(save,h,技艺,a,大境界.indexOf(素材[0].大境界));
   const 分析=工序分析(save,who,技艺,素材,a,辅助);
+  if(记录){
+    分析.记录=记录;
+    Object.assign(记录,{能力:分析.能力,辅助:分析.助力.合计,器具:分析.助力.明细.工具,共鸣:分析.共鸣加分});
+  }
   if(改) return 改铸(input,who,a,分析);
   // 沿用试算默认值。装备和机关单独成形，普通消耗品一炉八份。
   const 形式=自由?a.form:配方.形式;
@@ -441,6 +450,20 @@ function 生产结算(input,who,name,a){
   const 已投=Math.ceil(out.elapsedSeconds/每炉秒);
   const 已用份数=n=>n===0?0:Math.min(数量,Number(自由)+Math.max(0,n-Number(自由))*plan.单炉容量);
   const 消耗=已用份数(已投),实际=Math.min(已用份数(完炉),plan.成品数);
+  // 与真实投料共用同一个分界。超长任务保留成果和总账，避免历史楼层膨胀。
+  if(记录&&已投>0&&已投<=96){
+    Object.assign(记录,{计划秒:plan.总分钟*60,基础炉量,容量:plan.单炉容量,逐件:[],炉次:[]});
+    if(plan.研发?.成功){
+      const {工艺档,材料档,额外百分比}=plan.研发;
+      记录.品质={craft:工艺档,material:材料档,bonus:额外百分比};
+    }
+    for(let i=0;i<已投;i++){
+      const paid=已用份数(i+1)-已用份数(i);
+      const count=Math.max(0,Math.min(paid,实际-已用份数(i)));
+      记录.炉次.push({kind:自由&&!i?'试制':'复刻',seconds:Math.min(每炉秒,out.elapsedSeconds-i*每炉秒),
+        paid,count,interrupted:i>=完炉});
+    }
+  }
   for(const k of ids) if((actor.持有.物品[k]-=消耗)===0) delete actor.持有.物品[k];
   let detail,成长;
   if(实际){

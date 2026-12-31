@@ -2031,6 +2031,47 @@ async function backupFixture(t,storage={}) {
   return {...f,original,change,releases,api:controller.backup,writes:()=>writes,a,b}
 }
 
+test('S4 人物志校录灵石、时地和境界后可导出、预检、导入并继续一轮',async t=>{
+  const {api,controller,st,change,turn}=await backupFixture(t)
+  const tail=()=>st.chat.at(-1).variables[0]
+  const year=tail().stat_data.时间.年+1
+  for(const fields of [{purse:125},{name:'山中客',rank:'化神前期','time.year':year,'time.weather':'薄雨'}]){
+    const slot=tail()
+    await controller.setFolio({chatId:'chat',slot,id:'player',expectedHash:slot.remake_meta.statHash,operation:{type:'edit',fields}})
+    const info=await api.inspectFile(JSON.stringify((await api.exportChat()).file))
+    assert.ok(info.verified,JSON.stringify(info))
+  }
+  const file=JSON.stringify((await api.exportChat()).file)
+  await change('校录副本')
+  await api.importCopy((await api.inspectFile(file)).token)
+  assert.equal(tail().stat_data.人物.沈青舟.持有.灵石,125)
+  assert.equal(tail().stat_data.时间.年,year)
+  assert.ok((await turn('继续。',planArgs(),{verdict:'OK'})).ok)
+})
+
+test('S4 仅导入后重开原目标的 CHAT_CHANGED 可以继续核对，切走再切回、停止和切候选仍须中断',async t=>{
+  const {api,st,ctx,change}=await backupFixture(t)
+  const file=JSON.stringify((await api.exportChat()).file),reload=st.reloadCurrentChat
+  for(const mode of ['同聊天','切走再切回','GENERATION_STOPPED','MESSAGE_SWIPED','读回不符']){
+    await change(mode)
+    const info=await api.inspectFile(file)
+    assert.ok(info.canImport,JSON.stringify(info))
+    st.reloadCurrentChat=async()=>{
+      await reload()
+      if(mode==='切走再切回'){
+        ctx.getCurrentChatId=()=> '别处'
+        st.eventSource.emit('CHAT_CHANGED','别处')
+        ctx.getCurrentChatId=()=>mode
+      }
+      if(mode.includes('_'))st.eventSource.emit(mode)
+      if(mode==='读回不符')st.chat[2].mes='被修改'
+      st.eventSource.emit('CHAT_CHANGED',mode)
+    }
+    if(mode==='同聊天')assert.match(await api.importCopy(info.token),/重开核对/)
+    else await assert.rejects(api.importCopy(info.token),mode==='读回不符'?/不符/:/撤销|未能确认|取消|变化/)
+  }
+})
+
 for (const kind of ['chat','offline','point']) test('S4 '+kind+' 导出、异地预检、空聊天恢复、重开和下一轮',async t=>{
   const {api,change,original,controller,st,turn,requests,writes}=await backupFixture(t)
   const before=JSON.stringify(original)
@@ -2150,4 +2191,33 @@ test('S4 缺件时离线资料仅预检，确认恢复后才补回原版，不�
   await api.importCopy(plan.token)
   assert.equal(kept,n+1)
   assert.ok((await turn('恢复后。',planArgs(),{verdict:'OK'})).ok)
+})
+test('山河人物志校录只写当前候选，拒绝过期表单，写盘失败恢复原候选并能重试',async t=>{
+  const {st,controller,slot,requests}=await rosterFixture(t)
+  const msg=st.chat.at(-1),source=slot(),count=requests.length
+  msg.swipes.push(msg.mes)
+  msg.variables.push(structuredClone(source))
+  msg.swipe_id=1
+  slot().remake_meta.swipe=1
+  const untouched=structuredClone(st.chat)
+  const args=(fields,id='player')=>({chatId:'chat',slot:slot(),id,expectedHash:slot().remake_meta.statHash,operation:{type:'edit',fields}})
+  const first=args({name:'新称呼','time.weather':'晴','bag.0.3':'随身说明'})
+  st.saveChatConditional=async()=>false
+  await assert.rejects(controller.setFolio(first),/未能保存/)
+  assert.deepEqual(st.chat,untouched)
+  st.saveChatConditional=async()=>{st.disk=JSON.parse(JSON.stringify(st.chat))}
+  await controller.setFolio(first)
+  assert.equal(slot().stat_data.人物.沈青舟.本局校录.称呼,'新称呼')
+  assert.equal(slot().stat_data.天气,'晴')
+  assert.equal(slot().remake_meta.statHash,stateHash(slot()))
+  assert.deepEqual(st.chat.slice(0,-1),untouched.slice(0,-1))
+  assert.deepEqual(msg.variables[0],untouched.at(-1).variables[0])
+  assert.deepEqual(slot().stat_data.物品库,source.stat_data.物品库)
+  assert.deepEqual(slot().stat_data.功法库,source.stat_data.功法库)
+  assert.equal(slot().remake_meta.commitVersion,source.remake_meta.commitVersion)
+  await assert.rejects(controller.setFolio(first),/候选/)
+  await assert.rejects(controller.setFolio({...args({name:'旧表单'}),expectedHash:first.expectedHash}),/存档已更新/)
+  await controller.setFolio(args({favor:23},han))
+  assert.equal(slot().stat_data.人物.韩映雪.npc信息.好感度,23)
+  assert.equal(requests.length,count)
 })

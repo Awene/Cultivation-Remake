@@ -14,7 +14,7 @@ const 字段={
   actorName:{type:'string',minLength:1,description:'主动方，省略为玩家。'},
   scene:选项([...Object.keys(场景表),'属性判定','技艺判定']),
   attribute:选项(五维),skill:选项(技艺表),
-  targetName:{type:'string',minLength:1,description:'在场防守方、诊断救治的病人，或驯服妖兽时本地野生灵兽的名称。填写后不指定境界和难度。'},
+  targetName:{type:'string',minLength:1,description:'在场防守方、诊断救治的病人，或驯服、辨识妖兽时本地野生灵兽的名称。填写后不指定境界。指名辨识可填静态难度，缺省寻常。'},
   effectName:{type:'string',minLength:1,description:'仅对人救治时填已发作的叙述状态显示名。'},
   realm:选项(大境界),stage:选项(['前期','中期','后期']),difficulty:选项(Object.keys(难度表))
 };
@@ -52,14 +52,15 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
   let 目标,病人,病灶;
   if(args.effectName!==undefined && !(targetName&&scene==='救治')) throw Error('只在救治指定人物时填 effectName');
   const 驯服=scene==='驯服妖兽';
-  if(驯服){
+  const 辨识=scene==='辨识妖兽'&&!!targetName;
+  if(驯服||辨识){
     const 兽=Object.hasOwn(input.野生灵兽??{},targetName)&&input.野生灵兽[targetName];
-    if(!targetName||realm||stage||difficulty||!兽||!input.地点?.节点||input.在途||兽.所在地点!==input.地点.节点)
-      throw Error('驯服须用 targetName 指定本地野生灵兽，难度由程序计算');
+    if(!targetName||realm||stage||(驯服&&difficulty)||!兽||!input.地点?.节点||input.在途||兽.所在地点!==input.地点.节点)
+      throw Error(辨识?'须指定本地野生灵兽，辨识境界取自该兽':'驯服须用 targetName 指定本地野生灵兽，难度由程序计算');
     const Q=品质表.indexOf(兽.品质??'凡');
     if(Q<0||兽.寿元.年龄>=兽.寿元.寿命||兽.数量<1||
       兽.资源池.气血损失>=兽.数量*人物气血上限({...兽,类别:'灵兽'})) throw Error('野生灵兽已死亡或数据无效');
-    目标={修炼进度:兽.修炼进度,属性:兽.属性,额外难度:Q};
+    目标=辨识?{修炼进度:兽.修炼进度,难度:difficulty??'寻常'}:{修炼进度:兽.修炼进度,属性:兽.属性,额外难度:Q};
   }else if(targetName && ['诊断伤势','救治'].includes(scene)){
     if(realm||stage||difficulty) throw Error('人物诊断与救治由程序定标');
     参判人(input,targetName,玩家,在场,scene,{});
@@ -114,7 +115,7 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
     明细.push(玩家+' · '+本人.场景+' · '+(本人.技艺||'境界')+'分 '+本人.基础+'，'+本人.属性.join('、')+'修正 '+本人.修正+
       (词条.length?'，'+词条.join('，'):'')+'，合计 '+本人.合计);
   }
-  if(!targetName) 明细.push(realm+(stage??'')+' · '+difficulty+' '+r.目标.合计+(本人?'，差值 '+r.差值:''));
+  if(!targetName||辨识) 明细.push(目标.修炼进度.大境界+(目标.修炼进度.小境界??'')+' · '+目标.难度+' '+r.目标.合计+(本人?'，差值 '+r.差值:''));
   if(胜者===玩家 && g) 明细.push(g.技艺+' +'+g.实得+'（'+g.原值+' → '+g.新值+'）'+(g.余量?'，另有不足 1 点留至下次':''));
   return {save,elapsedSeconds:0,变化:{},非战斗:{摘要,明细,结果:r.结果,胜者,成长:胜者===玩家?g:null}};
 }

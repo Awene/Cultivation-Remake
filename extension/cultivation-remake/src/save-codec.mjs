@@ -89,7 +89,7 @@ function restoreValley(stat,staticData) {
   for (const name of valleyNames) {
     const old=save.人物[name]
     // 只有旧写入器必定裁掉的字段才取种子。曾经可写而缺省的配置、档案等保持缺省。
-    const preset=Object.fromEntries(Object.entries(seed.人物[name]).filter(([k])=>!人物存档字段.includes(k)))
+    const preset=Object.fromEntries(Object.entries(seed.人物[name]).filter(([k])=>(!人物存档字段.includes(k)||k==='种族')))
     const p=save.人物[name]={...preset,...old}
     if (!Object.hasOwn(old,'境界')) p.境界={大境界:p.修炼进度.大境界,小境界:p.修炼进度.小境界}
   }
@@ -184,7 +184,7 @@ function 典籍与灵兽功法引用(save) {
 }
 
 // 以下筛选规则仅服务仍在运行的开发期旧写入器。S2 主路径始终完整写出。
-const 人物存档字段=['人物ID','身份','外貌','性格','着装','私密档案','寿元','先天属性','属性','待分配','突破记录','灵根','体质','技艺','技艺余量',
+const 人物存档字段=['人物ID','停用功法','本局校录','种族','身世','身份','外貌','性格','着装','私密档案','寿元','先天属性','属性','待分配','突破记录','灵根','体质','技艺','技艺余量',
   '研读进度','修炼进度','资源池','持有','战斗配装','运转功法','出战配置','npc信息','生平','本源ID','离体本源']
 
 // 新人物的功法和装备没有固定切片种子，跨楼必须连同定义一起保留。

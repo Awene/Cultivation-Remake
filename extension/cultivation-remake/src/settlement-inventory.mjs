@@ -1,3 +1,4 @@
+import { localDescription } from './folio-context.mjs'
 import { 操作 } from '../lib/inventory/tools.mjs'
 import { 登记物品 } from '../lib/inventory/generate.mjs'
 import { 附器中 } from '../lib/character/spirits.mjs'
@@ -27,7 +28,7 @@ export function gearSlot(p,key){
 export function stockDetails(p,x){
   const gear=x.section==='装备'
   const slot=gear&&gearSlot(p,x.key)
-  return {count:gear?1:x.before,description:x.def.描述,...(slot&&{slot}),
+  return {count:gear?1:x.before,description:localDescription(p,x.section,x.key)??x.def.描述,...(slot&&{slot}),
     ...(gear&&x.obj.本源ID&&{textOnly:true})}
 }
 
@@ -36,7 +37,7 @@ function identify(p,x,entries,order,quote,verb){
   const a=clause(order,x.label,verb),b=clause(quote,x.label,verb)
   if(!a||!b) throw Error('原话和主线均须明确对应物品及已执行的动作 '+x.label)
   if(p.npc信息 ? ![a,b].every(line=>line.includes(p.姓名)) :
-    !/[你我]/.test(b)&&!b.includes(p.姓名)||/让|请|命令|阻止|看着|看见|见到|替|帮|他[的把将]|她[的把将]/.test(a+b))
+    !/[你我]/.test(b)&&!b.includes(p.姓名)&&!(x.alias&&b.includes(x.alias))||/让|请|命令|阻止|看着|看见|见到|替|帮|他[的把将]|她[的把将]/.test(a+b))
     throw Error('丢弃或修改的物品须属于执行动作的本人')
   const matches=[...entries.values()].filter(y=>y.def&&y.label===x.label)
   if(matches.length>1 && ![x.key,gearSlot(p,x.key)].some(k=>k&&a.includes(k)&&b.includes(k)))
@@ -77,6 +78,7 @@ export function applyInventory(save,p,x,row,entries,order,quote){
     checkDiscard(p,x,entries,order,quote,n)
     if(slot) 操作(save,p,{op:'卸下',id:x.key})
     操作(save,p,{op:'丢弃',id:x.key,kind:x.section,quantity:n})
+    if(n===count&&p.本局校录?.[x.section])delete p.本局校录[x.section][x.key]
     return {before:count,after:count-n}
   }
   const id=gear?x.obj.物品ID:x.key
@@ -87,7 +89,8 @@ export function applyInventory(save,p,x,row,entries,order,quote){
   const naming=op==='改名'
   const lines=identify(p,x,entries,order,quote,naming?rename:/./)
   checkScope(lines,x,n,count)
-  const key=naming?'名称':'描述',before=x.def[key]
+  const key=naming?'名称':'描述',note=localDescription(p,x.section,x.key)
+  const before=naming?x.def.名称:note??x.def.描述
   if(naming&&(!after?.trim()||after!==after.trim()||after.length>40||/[<>\r\n]/.test(after)||
     replace!==undefined||!lines.every(line=>{
       const title=line.replace(x.label,'').split(rename).at(-1).replace(/^(?:字)?(?:为|作|成|叫)?[\s「“《『"]*/,'')
@@ -96,6 +99,11 @@ export function applyInventory(save,p,x,row,entries,order,quote){
     throw Error('改名须在原话和主线中同时确认原名与新名')
   const text=naming?after:mergeDescription(before,after,replace,row.quote)
   if(before===text) throw Error('物品文字未发生变化')
+  // 整件/整叠已有校录时，续写同一份本局描述。部分分叠继续由原登记流程分配新编号。
+  if(note&&!naming&&n===count){
+    p.本局校录[x.section][x.key]=text
+    return {before,after:text}
+  }
   // 只复制持有对象引用的定义。不得原地改写共用货样、预设种子或他人的同款物品。
   const newId=登记物品(save,{...structuredClone(x.def),[key]:text})
   if(gear) x.obj.物品ID=newId
@@ -104,6 +112,10 @@ export function applyInventory(save,p,x,row,entries,order,quote){
     if(Object.hasOwn(bag,newId)) throw Error('改动将与已有堆叠合并，请核对目标')
     操作(save,p,{op:'丢弃',kind:'物品',id:x.key,quantity:n})
     bag[newId]=n
+    if(naming&&note){
+      p.本局校录.物品[newId]=note
+      if(n===count)delete p.本局校录.物品[x.key]
+    }
   }
   return {before,after:text,物品ID:newId}
 }

@@ -148,8 +148,11 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
       delete profile[fieldNames[key]]
     }
     for (const [key,v] of Object.entries(review.fields ?? {})) {
-      if (!request?.fields.includes(key) || typeof v !== 'string' || !v.trim() || v.length>600 || /[<>]/.test(v) || !visible.includes(v))
+      if (!request?.fields.includes(key) || typeof v !== 'string' || !v.trim() || v.length>600 || /[<>]/.test(v))
         return fail('补录必须逐字摘录正文且属于许可字段 ' + d.id + '.' + key)
+      // 核验有时原样回传档案块。仅跳过同一个人物已保留的相同字段，不把档案当作正文证据。
+      if (profile[fieldNames[key]]===v.trim()) continue
+      if (!visible.includes(v)) return fail('补录只可逐字摘录正文，无正文依据请省略 fields 中的 ' + d.id + '.' + key)
       profile[fieldNames[key]] = v.trim()
     }
     if (Object.keys(profile).length>1 && !profiles.includes(profile)) profiles.push(profile)

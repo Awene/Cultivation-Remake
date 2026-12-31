@@ -57,6 +57,18 @@
     set,toggle,onChange,
     subscribe(fn){fn(dark);return onChange(fn)}
   })
+  // 双击总览时 file: 各页存储可能互不相通。仅接受试阅父窗的临时显示偏好。
+  if(root.document?.currentScript?.hasAttribute('data-remake-preview') && root.parent && root.parent!==root &&
+    new URLSearchParams(root.location.search).has('remake-gallery')){
+    let applying=false
+    root.addEventListener('message',e=>{
+      if(e.source!==root.parent || e.origin!==root.location.origin || !valid(e.data?.remakeGalleryTheme))return
+      preference=e.data.remakeGalleryTheme
+      applying=true
+      try{refresh()}finally{applying=false}
+    })
+    onChange(()=>{if(!applying)root.parent.postMessage({remakeGalleryTheme:dark?'dark':'light'},'*')})
+  }
   system?.addEventListener?.('change',refresh)
   root.addEventListener?.('storage',event=>{
     if(event.key!==key && event.key!==null)return

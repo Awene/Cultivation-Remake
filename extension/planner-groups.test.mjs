@@ -58,14 +58,14 @@ test('使用者询价与成交、习方与生产、测根与换根分别拥有�
 
 const load=(...groups)=>[select,{groups}]
 const done=[submit,{elapsedSeconds:0,scene:{},beats:[{order:1,summary:'停步'}],stopAt:'等候'}]
-async function exercise(queue,context='我问他，倘若我想买丹药，又要几枚灵石？') {
+async function exercise(queue,context='我问他，倘若我想买丹药，又要几枚灵石？',respond,route={source:'deepseek'}) {
   const sent=[],executed=[]
   const menu=createPlannerMenu(tools,context)
   const result=await runPlanDToolLoop({
-    stage:'plan',route:{source:'deepseek'},menu,userContent:'本轮详细资料',terminalTool:submit,maxTurns:9,
+    stage:'plan',route,menu,userContent:'本轮详细资料',terminalTool:submit,maxTurns:9,
     sideEffectTools:PLAN_D_PLANNER_ACTIONS,
     async hostSendRequest(_,messages,maxTokens,options,override){
-      sent.push({messages:structuredClone(messages),names:names(override.tools),maxTokens})
+      sent.push({messages:structuredClone(messages),names:names(override.tools),choice:override.tool_choice,maxTokens})
       const next=queue.shift()
       if (!next) throw Error('出现额外请求')
       const calls=Array.isArray(next[0])?next:[next]
@@ -73,7 +73,7 @@ async function exercise(queue,context='我问他，倘若我想买丹药，又�
         tool_calls:calls.map(([name,args],i)=>({id:'t'+sent.length+'-'+i,type:'function',
           function:{name,arguments:JSON.stringify(args)}}))}}]}
     },
-    execTool(name,args){executed.push(name);return {accepted:true,marker:'保留前一步的回执',step:args.step}}
+    execTool(name,args){executed.push(name);return respond?.(name,args)??{accepted:true,marker:'保留前一步的回执',step:args.step}}
   })
   return {result,sent,executed}
 }
@@ -143,4 +143,66 @@ test('首次选组不占原有 8 次规划预算。缺交接安全停止，下�
   assert.equal(b.result.status,'LOOP_LIMIT')
   assert.equal(b.result.terminalAttempts,0)
   assert.ok(!b.sent[1].names.includes('advance_battle'))
+})
+
+test('末次只交接，前一轮仍能执行行动；无交接时末次的伪造扣款不执行',async()=>{
+  const q=['search_nodes',{query:'山门'}],pay=['change_assets',{step:1,currency:-70,reason:'已购'}]
+  const start=[load('物品交易'),...Array(6).fill(q)]
+  const a=await exercise([...start,pay,done])
+  assert.equal(a.result.status,'TERMINAL_ACCEPTED')
+  assert.deepEqual(a.sent.at(-1).names,[submit])
+  assert.ok(a.sent.at(-2).names.includes('change_assets'))
+  assert.match(a.sent.at(-2).messages.at(-1).content,/剩余.*2/)
+  for(const req of a.sent.slice(1)){
+    assert.equal(req.messages[1].content,'本轮详细资料')
+    assert.equal(req.messages.filter(m=>m.content?.includes('【规划预算】')).length,req===a.sent[6]||req===a.sent[7]||req===a.sent[8]?1:0)
+    assert.doesNotMatch(req.messages.at(-1).content??'',/无战斗回执/)
+  }
+  assert.match(a.sent.at(-1).messages.at(-1).content,/仅.*交接/)
+  assert.ok(a.sent.slice(0,-1).every(req=>req.choice==='auto'))
+  assert.deepEqual(a.sent.at(-1).choice,{type:'function',function:{name:submit}})
+  const other=await exercise([...start,pay,done],undefined,undefined,{source:'custom',model:'other'})
+  assert.equal(other.sent.at(-1).choice,'auto')
+  assert.deepEqual(a.executed.slice(-2),['change_assets',submit])
+  const b=await exercise([...start,q,pay])
+  assert.equal(b.result.status,'LOOP_LIMIT')
+  assert.equal(b.result.reqCount,9)
+  assert.ok(!b.executed.includes('change_assets'))
+})
+
+test('倒数第二次仍能推进既有战斗，不能再新建需要后续行动的草案或补选',async()=>{
+  const q=['search_nodes',{query:'山门'}]
+  const a=await exercise([load('战斗搜刮'),...Array(6).fill(q),['create_battle',{}],done])
+  assert.ok(a.sent.at(-3).names.includes('create_battle'))
+  assert.ok(a.sent.at(-2).names.includes('advance_battle'))
+  assert.ok(!a.sent.at(-2).names.includes('create_battle'))
+  assert.ok(!a.sent.at(-2).names.includes(select))
+  assert.ok(!a.executed.includes('create_battle'))
+  assert.match(a.sent.at(-1).messages.at(-2).content,/剩余请求不足/)
+  assert.match(a.sent.at(-2).messages.at(-1).content,/无战斗回执/)
+  assert.match(a.sent.at(-1).messages.at(-1).content,/无战斗回执/)
+  assert.equal(a.result.status,'TERMINAL_ACCEPTED')
+})
+test('空事件和空章节各自关闭，首轮选组不变，查人物和原文不受影响',()=>{
+  for(const events of [[],[{}]])for(const chapters of [[],[{}]]){
+    const menu=createPlannerMenu(tools,'测试',{events,chapters})
+    assert.deepEqual(available(menu.current()),[select])
+    menu.select({groups:['地点回查']})
+    const v=menu.current()
+    assert.equal(available(v).includes('search_memory'),!!events.length)
+    assert.equal(available(v).includes('search_chapters'),!!chapters.length)
+    assert.ok(available(v).includes('get_floor_excerpt')&&available(v).includes('search_character'))
+  }
+})
+
+test('换词但检索未新增记录才收起该工具，同批算一次，有新命中则重新计算',async()=>{
+  const q=query=>['search_memory',{query}],empty=q('空'),same=q('旧')
+  const {result,sent,executed}=await exercise([load('地点回查'),[empty,empty],same,empty,q('新'),same,same,empty,done],
+    '查一查', (name,args)=>name==='search_memory'?{items:args.query==='空'?[]:[{id:args.query}]}:null)
+  assert.equal(result.status,'TERMINAL_ACCEPTED')
+  assert.ok(sent.slice(1,7).every(x=>x.names.includes('search_memory')))
+  assert.ok(!sent[7].names.includes('search_memory'))
+  assert.ok(sent[7].names.includes('search_chapters'))
+  assert.equal(executed.filter(x=>x==='search_memory').length,7)
+  assert.equal(result.trace.at(-2).accepted,false)
 })

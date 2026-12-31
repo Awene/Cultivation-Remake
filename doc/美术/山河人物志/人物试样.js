@@ -20,6 +20,7 @@ const npcSample=(()=>{
     if(matched.length!==1||matched[0].id!==p.id||matched[0].rawName!==name)return []
     const options=levels.slice(rank+1).map(level=>['升为'+level,'（将'+name+'的人物重要性提升为'+level+'）'])
     if(rank>0)options.push(['降低一档','（降级'+name+'人物重要性）'])
+    if(rank===2)options.push(['降为普通人物','（将'+name+'的人物重要性降低为普通人物）'])
     const lock=p.locked?'解锁':'锁定'
     options.push([lock+'等级','（'+lock+name+'人物重要性）'])
     return options

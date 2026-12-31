@@ -91,3 +91,30 @@ define('灵兽','月照貂',(body,edge,gold,dark,hi)=>
 在已打开页面里试画时可用 `RemakeIcons.register(kind, name, art)`，参数与 `define` 相同，当前页面重载后试画失效。此操作会原地更新普通图片、楼层状态栏与同源开局窗口。自建开放式 Shadow DOM 的宿主可标记 `data-remake-icons`，也可调用 `RemakeIcons.refresh(root)`。用 `bindImage` 的 SVG 节点同步换图。自取 `src` 的画布在下次绘制时取新图。
 
 运行 `node --test extension/item-icons.test.mjs` 检查跨面板引用、补图、回退、五行和品阶。
+
+## 山河人物志
+
+正式入口在 [status/index.mjs](status/index.mjs)。每个已展开的楼层使用独立文档，沿用当前窗口的 RemakeTheme 和 RemakeIcons，最多保持三处展开。换日夜不读档。旧楼可切换最新和本楼，始终只读。
+
+[readSnapshot](status/read.mjs) 校验并解码当前选中的候选，[projectFolio](../src/folio.mjs) 只解析当局已经记录的人物和持有，界面不会载入试阅存档。开局画像可沿用聊天附件。换画和取景存入浏览器的 IndexedDB，按宿主提供的账号、角色卡、聊天和人物或伙伴标识隔离。未提供账号时受当前浏览器来源范围限制。图片与最近访问记录不进入 MVU。
+
+版本管理决定该局采用的内容组合，世界书和共用定义提供初始资料。楼层校录只修改已实例化的当局记录。主角改名记录于该人物的「本局校录.称呼」，原姓名键保留以维持历史引用。装备、物品和功法的本局描述按持有编号保存，伙伴按类别与持有名保存。当前气血、灵气折算成资源损失，程序词条和计算上限只读。地点按公开节点核对，赶路中锁定时地。
+
+下一轮由 [folio-context.mjs](../src/folio-context.mjs) 将当前分支的称呼和持有描述提供给规划、正文和结算。模型查询沿用原人物表键和持有编号，同名装备按实例区分。体质叙述沿用开局的「叙述效果」，兼容早期校录的「叙述词条」。校录文字不参与属性计算。
+
+- 关注、校录、战外穿卸、功法配置和伙伴出战由 [host-tt.mjs](../src/host-tt.mjs) 提交至末楼所选的已结算候选。保存前核对聊天、候选、修订、正文和状态，写盘失败恢复原候选。战斗中只读配装和资料。旧档缺少「停用功法」时默认均可选，停用只影响托管，手动指令保留。
+- 加点、调级与锁定、用物、读书、制造、喂养、授技、维修、联络及战斗指令只填入酒馆输入框。发送后由正常回合结算。编辑取消或撤销只丢弃未保存的表单内容。
+
+画面源为 [山河人物志](../../../doc/美术/山河人物志/index.html)。适配在 [build-folio.mjs](../../build-folio.mjs) 和 [folio](../../folio) 中完成。调整画面后在库根执行以下命令，生成的 status/book/volume.js 和 volume.css 随扩展交付。
+
+~~~powershell
+node extension/build-folio.mjs
+node extension/build-folio.mjs --check
+node extension/build.mjs --check
+node --test extension/folio.test.mjs extension/status.test.mjs extension/memory.test.mjs
+node extension/check-folio.mjs
+~~~
+
+浏览器验收使用 Edge 和 playwright-core。可通过环境变量 REMAKE_PLAYWRIGHT 指定模块的文件 URL。设置 REMAKE_FOLIO_PACKAGE 为库外生成的 cultivation-remake 目录，可用同一测试核对安装包，页面只读取该目录的运行资源。
+
+打包使用 [开局的安装说明](opening/README.md#tt-建档)。常规包包含人物志画稿、各卷图籍、地志，复用开局的卷底与州名。给打包命令追加 --full-map 可一并复制多级瓦片、潮海贴片和风物原图，约额外 900 MB。开发树直接引用地图原件。

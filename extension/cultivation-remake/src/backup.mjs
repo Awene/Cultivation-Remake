@@ -86,7 +86,7 @@ function checkText(rows) {
 }
 
 export function createBackupController({st,getCtx,identity,bound,canWrite,storeFor,coordinator,acquire,chronicle,
-    opening,unconfirmed,releases}) {
+    opening,unconfirmed,releases,reloadImportedChat=()=>st.reloadCurrentChat()}) {
   let preview
   function status() {
     const ctx=getCtx(),id=ctx.getCurrentChatId?.(),chat=st.chat
@@ -285,7 +285,7 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
         notice('宿主拒绝保存副本，原件与备份未改。')
       }
       if(!match())notice('保存期间副本发生变化，请重新核对。')
-      await st.reloadCurrentChat()
+      await reloadImportedChat()
       guard()
       if(!match())notice('重新打开后副本不符，请保留原件和备份。')
       return '副本已在目标聊天保存并重开核对。原聊天未改动。'

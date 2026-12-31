@@ -1,0 +1,6 @@
+html,body{min-height:0!important;background:transparent!important;padding:0!important;margin-block:0!important}
+body{margin-inline:auto}
+#scroll{margin:0 auto;display:flow-root}
+#notice.showNotice{top:8px;bottom:auto}
+dialog{max-height:calc(100dvh - 12px)}
+[role=alert]{overflow-wrap:anywhere;font-size:14px}

@@ -1,0 +1,97 @@
+import '../npc-draft.js'
+import {bundled} from '../../src/bundled.mjs'
+import {validatePortrait} from '../opening/portrait.mjs'
+import {portrait,painting} from '../opening/paintings.mjs'
+import {images,fullMap} from './media.mjs'
+import {selected} from './read.mjs'
+
+const url=path=>new URL(path,import.meta.url).href
+const resource=name=>url(bundled?'book/media/'+name:'../../../../doc/美术/'+images[name])
+const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="theme-color">'+
+  '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<link rel="stylesheet" href="'+url('book/volume.css')+'"></head><body>'+
+  '<main id="scroll" aria-label="楼层状态栏" tabindex="-1"></main><p class="assist" role="status" id="notice"></p>'+
+  '<dialog id="gallery" aria-label="立绘鉴赏"></dialog><dialog id="inspect" aria-labelledby="panelTitle"></dialog>'+
+  '<script src="'+url('book/volume.js')+'"></script></body></html>'
+
+function heroImage(p,custom,art){
+  if(custom){
+    try{
+      validatePortrait(custom)
+      return {src:custom.image,x:custom.x/custom.w*100,y:custom.y/custom.h*100,zoom:1.8}
+    }catch{ /* 遇到损坏附件则回退种族画像。 */ }
+  }
+  const {id,x,y,zoom}=portrait(p.race||'人族',Number(p.sex==='女'))
+  const path='ui/opening/media/'+id+'.webp'
+  return {src:bundled?(art?.url(path,url('../../'+path))??url('../../'+path)):url('../../../art/'+painting[id]),x,y,zoom}
+}
+function appendCommand(command,previous,orders){
+  const input=document.querySelector('#send_textarea')
+  if(!input||input.disabled||input.readOnly)throw Error('输入框暂不可用。')
+  const levels=orders?.filter(x=>x[2]).map(x=>x[1])
+  const choices=levels?.includes(command)?levels:[command,...(previous?[previous]:[])]
+  globalThis.RemakeNpcDraft.revise(input,choices.map(command=>({command})),command)
+  input.focus()
+  input.setSelectionRange(input.value.length,input.value.length)
+  input.scrollTop=input.scrollHeight
+}
+export function displayVolume(item,{model,state,i,old,st,art,controller,scope,chatId,bound,refresh,close,focus,photo}){
+  const {slot,host,box}=item
+  const owner=scope?.()??chatId
+  const chat=st.chat,expectedHash=slot.remake_meta.statHash
+  const frame=document.createElement('iframe')
+  frame.title='第 '+i+' 楼 · 山河人物志'
+  frame.style.cssText='display:block;width:100%;height:640px;border:0;color-scheme:normal'
+  const readonly=old||model.dead
+  function guard(){
+    if(readonly||!frame.isConnected||!bound()||(scope?.()??chatId)!==owner||chat!==st.chat||i!==chat.length-1||
+       SillyTavern.getContext().getCurrentChatId()!==chatId||selected(chat,i)!==slot||
+       expectedHash!==slot.remake_meta.statHash)throw Error('请回最新已结算的候选操作。')
+    if(st.isGenerating?.()||controller.isRunning()||controller.hasPendingDraft())throw Error('请先完成当前回合。')
+  }
+  const atlas={}
+  if(bundled)for(const [path,file] of [['合卷/卷底.webp','world.webp'],['州界/舒体.webp','states.webp']]){
+    const key='ui/opening/media/'+file
+    atlas[path]=art?.url(key,url('../../'+key))??url('../../'+key)
+  }
+  frame.folioPort={
+    model,theme:globalThis.RemakeTheme,icons:globalThis.RemakeIcons,scope:owner,
+    local:state.local,old,readonly,previous:state.book,focus,
+    portrait:heroImage(model.people[0],photo,art),media:resource,images:Object.keys(images),
+    mapRoot:url(bundled?'book/map/':'../../../../map/'),atlas,fullMap,
+    resize(height){frame.style.height=height+'px'},
+    remember(view){
+      state.book=Object.fromEntries(['person','group','tab','world','slot','move','ally','kind','craft','filter','goods','find','order','design','newsKind']
+        .map(k=>[k,view[k]]))
+    },
+    fold(){state.closed=true;state.focus='fold';close(slot);refresh()},
+    switchLocal(local){state.local=local;state.focus=local?'local':'live';refresh()},
+    draft(command,previous){
+      guard()
+      const orders=model.people.find(x=>x.orders.some(y=>y[1]===command))?.orders
+      appendCommand(command,previous,orders)
+    },
+    async run(person,operation){
+      guard()
+      const id=model.people.find(x=>x.id===person)?.actor
+      if(!id)throw Error('当前候选找不到此人。')
+      const args={chatId,slot,id,expectedHash}
+      if(operation.type==='follow')await controller.setNpcFollow({...args,follow:operation.follow})
+      else await controller.setFolio({...args,operation})
+      refresh()
+    },
+    error(e){
+      if(frame!==item.frame)return
+      frame.remove()
+      box.style.removeProperty('display')
+      console.warn('[Cultivation-Remake] 人物志加载失败',e)
+      item.panel.innerHTML='<p role="alert">人物志加载失败，请收起后重试。</p><button data-action="fold">收起</button>'
+    }
+  }
+  frame.srcdoc=html
+  frame.onload=()=>{if(!frame.contentWindow?.syncTheme)frame.folioPort.error(Error('无法载入人物志脚本。'))}
+  box.style.display='none'
+  item.frame?.remove()
+  item.frame=frame
+  host.shadowRoot.append(frame)
+}

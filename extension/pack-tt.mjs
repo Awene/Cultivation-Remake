@@ -6,8 +6,10 @@ import {buildArtPacks} from './build-art-packs.mjs'
 import {fileURLToPath} from 'node:url'
 import {atlasData} from './art/月下问道/atlas-data.mjs'
 import {entryTemplate,encodeEntryPng} from './cultivation-remake/src/entry-template.mjs'
+import {images} from './cultivation-remake/ui/status/media.mjs'
+import {atlasIndexFiles} from './cultivation-remake/ui/opening/atlas.mjs'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
-import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
+import {prosePaintings,proseFile} from './cultivation-remake/ui/prose/media.mjs'
 import {isHome} from './cultivation-remake/ui/opening/choices.mjs'
 import {buildNpcCatalog} from './build-npcs.mjs'
 import {parseYaml} from '../prototype/world/yaml-lite.mjs'
@@ -42,7 +44,7 @@ copyTree(source,target)
 const proseMedia=join(target,'ui/prose/media')
 mkdirSync(proseMedia,{recursive:true})
 for(const [id,path] of Object.entries(prosePaintings))
-  copyFileSync(join(root,'extension/art',path),join(proseMedia,id+'.png'))
+  copyFileSync(join(root,'extension/art',path),join(proseMedia,proseFile(id)))
 mkdirSync(media,{recursive:true})
 for (const [id,path] of Object.entries(painting)) {
   copyFileSync(join(root,'extension/art',path),join(media,id+path.slice(path.lastIndexOf('.'))))
@@ -55,6 +57,23 @@ writeFileSync(join(media,'atlas.json'),JSON.stringify({...atlas,image:'media/wor
 writeFileSync(join(target,'data/lore_domains.json'),JSON.stringify(domains))
 writeFileSync(join(target,'data/characters.json'),JSON.stringify(npcCatalog))
 
+const book=join(target,'ui/status/book')
+mkdirSync(join(book,'media'),{recursive:true})
+for(const [name,file] of Object.entries(images))copyFileSync(join(root,'doc/美术',file),join(book,'media',name))
+const indexes=atlasIndexFiles(read(join(root,'map/凡界舆图.html'))).filter(x=>!x.includes('旧索引'))
+for(const path of [...indexes,'潮海/海图.js']){
+  const dest=join(book,'map',path)
+  mkdirSync(dirname(dest),{recursive:true})
+  copyFileSync(join(root,'map',path),dest)
+}
+if(process.argv.includes('--full-map')){
+  for(const path of readdirSync(join(root,'map'),{recursive:true})){
+    if(!/(?:^|[\\/])(?:凡界瓦片|风物|潮海)[\\/][^\\/]+\.webp$/.test(path))continue
+    const dest=join(book,'map',path)
+    mkdirSync(dirname(dest),{recursive:true})
+    copyFileSync(join(root,'map',path),dest)
+  }
+}else writeFileSync(join(target,'ui/status/media.mjs'),'export const images='+JSON.stringify(images)+'\nexport const fullMap=false\n')
 const art=await buildArtPacks(target,{split:process.argv.includes('--split-art')})
 const {manifest}=await writeRelease(target,implementation,art)
 const png=readFileSync(join(root,'extension/art',painting.jade))

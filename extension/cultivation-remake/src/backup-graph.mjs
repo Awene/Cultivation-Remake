@@ -3,6 +3,7 @@ import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chapterPosition } from '../lib/memory/chapters.mjs'
 import { 时间戳 } from '../lib/growth/clock.mjs'
 import { boundedStat } from './backup-file.mjs'
+import { isFolioField } from './folio-edit.mjs'
 import { classifyStat, checkReferences } from './save-codec.mjs'
 import { assertBinding, assertParent, checkSnapshot, contentReference, effectiveRef, legacyMeta, rebindParent, stateHash } from './snapshot.mjs'
 
@@ -15,17 +16,36 @@ const allowed=(obj,names)=>Object.keys(obj).every(k=>names.includes(k))
 // 与 memory/branch.mjs 的 sourceKey 同口径，每个候选只计算一次，包含宿主坐标。
 const branchKey=m=>hashText(JSON.stringify([m.memoryParent,m.floor,m.swipe,m.commitVersion,m.textHash]))
 
-function verifyState(stat,meta,places,parent) {
+function verifyChapter(stat,meta,parent,time) {
+  const position=chapterPosition(stat)
+  // 分章记录的是回合提交时的位置。按修订逆序核对校录前的时间和境界，
+  // 下一楼仍以校录后的时间作为父楼时间。
+  let committedTime=time
+  for(const change of meta.changes.slice().reverse()){
+    if(change.kind!=='folio'||change.subject!=='player')continue
+    for(const {path,before,after} of change.fields){
+      if(path==='时地.时间'){
+        if(!before.present||!after.present||时间戳(after.value)!==committedTime)fail('校录时间与快照不符。')
+        committedTime=时间戳(before.value)
+        position.year=before.value.年
+      }else if(path==='修炼进度'){
+        if(!before.present||!after.present||after.value?.大境界!==position.era)fail('校录境界与快照不符。')
+        position.era=before.value?.大境界
+      }
+    }
+  }
+  if(parent?.time>committedTime)fail('候选时间早于父楼。')
+  if(meta.chapterPosition && Object.keys(position).some(k=>position[k]!==meta.chapterPosition[k]))
+    fail('分章的年份、世界或境界与快照不符。')
+}
+
+function verifyState(stat,meta,places,parent,operations) {
   classifyStat(stat,meta.saveSchema)
   checkReferences(stat)
   const time=时间戳(stat.时间)
   const hero=stat.玩家名??'沈青舟'
-  if(parent?.time>time)fail('候选时间早于父楼。')
   if(parent?.hero && hero!==parent.hero)fail('分支主角与父楼不符。')
   if(!places.has(stat.地点.节点))fail('所在地点未收录在本局图谱。')
-  const position=chapterPosition(stat)
-  if(meta.chapterPosition && Object.keys(position).some(k=>position[k]!==meta.chapterPosition[k]))
-    fail('分章的年份、世界或境界与快照不符。')
   const people=new Set(['player'])
   for(const [name,p] of Object.entries(stat.人物)) {
     if(name!==hero) {
@@ -39,6 +59,8 @@ function verifyState(stat,meta,places,parent) {
     for(const id of Object.values(p.战斗配装?.装备栏??{}))
       if(id && !Object.hasOwn(h.装备,id))fail('穿戴的装备未归此人持有。')
   }
+  verifyChanges(meta,operations,people)
+  verifyChapter(stat,meta,parent,time)
   return {time,hero,people}
 }
 
@@ -46,10 +68,11 @@ function verifyChanges(meta,operations,people) {
   let last,upgraded=false
   for(const change of meta.changes) {
     if(!text(change?.operationId) || operations.has(change.operationId) || change.effective!=='after' ||
-       !['follow','profile','upgrade'].includes(change.kind) || !text(change.subject) ||
+       !['follow','profile','folio','upgrade'].includes(change.kind) || !text(change.subject) ||
        people && !people.has(change.subject) || !Array.isArray(change.fields) || !change.fields.length ||
        !text(change.previousHash) || !text(change.nextHash) || last && change.previousHash!==last)
       fail('人物修订记录重复、断裂或来源不明。')
+    const seen=new Set()
     if(change.kind==='upgrade') {
       const field=change.fields[0]
       if(upgraded || !meta.nextRelease || change.subject!=='player' || change.fields.length!==1 ||
@@ -60,10 +83,12 @@ function verifyChanges(meta,operations,people) {
       upgraded=true
     } else for(const field of change.fields) {
       const {path,before,after}=field??{}
-      if(!text(path) || typeof before?.present!=='boolean' || typeof after?.present!=='boolean' ||
-        !(change.kind==='follow'?path==='npc信息.特别关注':
+      if(!text(path) || seen.has(path) || typeof before?.present!=='boolean' || typeof after?.present!=='boolean' ||
+        !(change.kind==='folio'?isFolioField(change.subject==='player',path):
+          change.kind==='follow'?path==='npc信息.特别关注':
           path==='体质.元阴' || path==='体质.元阳' || path.startsWith('私密档案.')))
         fail('人物修订字段不符。')
+      seen.add(path)
     }
     last=change.nextHash
     operations.add(change.operationId)
@@ -211,16 +236,16 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}
       if(Object.hasOwn(slot,'remake_expired')) {
         if(slot.remake_expired!==true || 'stat_data' in slot || 'remake_gzip' in slot)
           fail('过期楼只能回看，不可携带活动状态。')
+        verifyChanges(m,operations)
         stats.expired++
       } else {
         if(('stat_data' in slot)===('remake_gzip' in slot))fail('快照缺失或存有两份状态。')
         const stat=await boundedStat(slot,budget)
         guard()
         if(stateHash({stat_data:stat,remake_meta:m})!==m.statHash)fail('候选状态或回执校验失败。')
-        Object.assign(node,verifyState(stat,m,places,parent))
+        Object.assign(node,verifyState(stat,m,places,parent,operations))
         stats.snapshots++
       }
-      verifyChanges(m,operations,node.people)
       current.set(m.candidateId,node)
       stats.candidates++
     }

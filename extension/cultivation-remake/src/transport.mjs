@@ -149,6 +149,7 @@ export async function sendToolTurn({
   getLiveProfile,
   messages,
   tools,
+  toolChoice = 'auto',
   maxTokens = 2000,
   timeoutMs = 75000,
   signal = null,
@@ -169,7 +170,7 @@ export async function sendToolTurn({
     }
   }
 
-  const overrideArgs = buildSafeToolOverrideArgs(route, { tools, toolChoice: 'auto', disableThinking })
+  const overrideArgs = buildSafeToolOverrideArgs(route, { tools, toolChoice, disableThinking })
 
   const timerController = new AbortController()
   let timedOut = false

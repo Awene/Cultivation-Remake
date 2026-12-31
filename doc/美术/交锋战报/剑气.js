@@ -1,7 +1,7 @@
 // 当楼战斗演出，不计算命中、伤害或状态。传入起止点使用画布局部 CSS 像素。
 // 每次出手只绘制 800ms。剑尖在 315ms 处抵达，随后留下残锋与碎光。
 // controlled 模式只随 at(本招已过毫秒) 绘制，倍速和暂停由外部回放时钟统一推进。
-function createSwordFX(canvas) {
+function createSwordFX(canvas,embedded=false) {
   const ctx = canvas.getContext('2d')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const duration = 800, contact = 315/duration
@@ -473,8 +473,11 @@ function createSwordFX(canvas) {
   function onResize() { resize(canvas.clientWidth,canvas.clientHeight) }
   const observer = new ResizeObserver(([entry])=>resize(entry.contentRect.width,entry.contentRect.height))
   observer.observe(canvas)
-  reduced.addEventListener('change',clear)
-  window.addEventListener('resize',onResize)
+  // 正文组件可能随楼层滚动被移除，由元素观察器处理尺寸，不让全局监听保留旧楼。
+  if(!embedded){
+    reduced.addEventListener('change',clear)
+    window.addEventListener('resize',onResize)
+  }
   function destroy() {
     if (destroyed) return
     destroyed = true

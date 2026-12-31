@@ -25,7 +25,7 @@ export function checkBuildInputs(root,dir) {
     if (text!==read(join(root,'prototype',path))) throw Error('规则镜像不一致 '+path)
     files['lib/'+path.replaceAll('\\','/')]=hash(text)
   }
-  for(const path of ['slice-session','save-codec','opening-state','planner-groups','physique-action','reincarnation'])
+  for(const path of ['slice-session','folio-context','folio-edit','settlement-inventory','settlement-fallback','save-codec','opening-state','planner-groups','physique-action','reincarnation'])
     files[path]=hash(read(join(dir,'src',path+'.mjs')))
   return hash(JSON.stringify(files))
 }
