@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { companionQuestion } from './cultivation-remake/src/turn-encounters.mjs'
 import { answerFacts,recentPayments } from './cultivation-remake/src/turn-answers.mjs'
 import { createTurnConsistency } from './cultivation-remake/src/turn-consistency.mjs'
 import { createPlanDTurnSession } from './cultivation-remake/src/slice-session.mjs'
@@ -338,4 +339,29 @@ test('物名边界、相似纹样和描述套话不能代替完整指定特征�
   assert.match(r.error,/指定交付特征/)
   const t=make(give.replace('把银龙纹','把刻有银龙纹的那枚'),second.finalSave)
   assert.match(t.buildPlanningUserMessage(),/自动交物/)
+})
+
+test('只询问点名随行，规划和正文取同一份归属，不需要战报，不能只复述名字',()=>{
+  const t=make('我只想知道乘风和藏雪各是什么，分别跟着谁。别叫它们出来。')
+  assert.match(t.buildPlanningUserMessage(),/主角的灵兽「乘风」.*厉无常的傀儡「藏雪」/)
+  const plan=handoff(t,'两人说起各自的随行。',[han,'npc_enemy_li'])
+  assert.ok(plan.accepted,plan.error)
+  assert.match(t.getGeminiBriefText(),/逐一说明类别与主人/)
+  t.buildSettlementUserMessage('乘风和藏雪都在原地。')
+  assert.match(t.storyConflict(),/随行/)
+  t.buildSettlementUserMessage('乘风是厉无常的灵兽，藏雪是你的傀儡。')
+  assert.match(t.storyConflict(),/主人/)
+  t.buildSettlementUserMessage('乘风是你的灵兽，藏雪是厉无常的傀儡。')
+  assert.ok(!t.storyConflict())
+})
+
+test('未点名、未持有、缺席或在场配置重名时不披露随行，询问后确实切磋仍走战报',()=>{
+  const pet=(id,qty)=>({人物ID:id,出战配置:{类别:'灵兽',名称:'青羽'},持有:{灵兽:{青羽:{数量:qty}}}})
+  const ask='我只想知道青羽是什么，跟着谁。'
+  const saved={人物:{甲:pet('a',1),乙:pet('b',1),丙:pet('c',0)}}
+  const request=(present,input=ask)=>companionQuestion(saved,hero,present,input)
+  for(const ids of [[],['c'],['a','b']])assert.equal(request(ids),undefined)
+  assert.equal(request(['a'],ask.replace('青羽','它')),undefined)
+  assert.deepEqual(request(['a']).rows,[{name:'青羽',owner:'甲',kind:'灵兽'}])
+  assert.equal(request(['a'],ask+'然后放出青羽切磋一轮。').ask,false)
 })

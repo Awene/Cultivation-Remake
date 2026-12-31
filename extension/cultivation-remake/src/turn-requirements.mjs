@@ -5,7 +5,7 @@ import { chineseNumber } from './companion-actions.mjs'
 import { designatedMark } from './quest-delivery.mjs'
 import { messages } from './turn-messages.mjs'
 import { answers } from './turn-answers.mjs'
-import { acquaintance,combat } from './turn-encounters.mjs'
+import { acquaintance,combat,companionAnswers } from './turn-encounters.mjs'
 
 // 只有明确的当轮行动才补充“不能漏做”的条件。口语识别不负责授权、建档或结算。
 export function actionText(input){
@@ -367,4 +367,4 @@ const claims={
   }
 }
 
-export const requirements=[answers,messages,acquaintance,combat,pairedItems,quests,recall,payouts,claims]
+export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims]

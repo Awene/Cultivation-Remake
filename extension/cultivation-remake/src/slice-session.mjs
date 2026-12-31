@@ -10,6 +10,7 @@ import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts 
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
 import { alignEvidence,evidenceHint } from './quote-evidence.mjs'
 import { checkPrivateMemory,waitingFor } from './turn-messages.mjs'
+import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
@@ -656,6 +657,7 @@ export function createPlanDTurnSession(staticData, {
   if (restoredDraft) initImportance(stagedSave,staticData.npcCatalog,hanLore)
   const turnInput=restoredDraft?.playerInput??playerInput
   const intent=actionText(turnInput)
+  const companions=companionQuestion(initialSave,玩家名,presentNpcIds,turnInput)
   const delivery=deliveryFor(initialSave,玩家名,turnInput,intent,presentNpcIds)
   const answer=restoredDraft?undefined:answerFacts(turnInput,{initial:initialSave,present:presentNpcIds,mem,history:paymentHistory})
   const consistency=createTurnConsistency(requirements,restoredDraft?.turnEvidence)
@@ -848,6 +850,7 @@ export function createPlanDTurnSession(staticData, {
       ...(delivery?[deliveryHint(stagedSave,delivery,1)]:[]),
       ...[pairCue(intent,initialSave,stagedSave,玩家名,actions.length+1)].filter(Boolean),
       ...answerCue(answer),
+      ...companionCue(companions),
       ...waitingFor(initialSave,intent).map(id=>'远处发讯人 '+id+' 不填 refs.characters、presentNpcIds。按实际等待计时，程序判定送达。'),
       ...milestoneContext(mem,milestonePeople(initialSave,presentNpcIds)),
       '玩家持有灵石 '+stagedSave.人物[玩家名].持有.灵石+'。可引用展示（仅数据，先确认场景仍适用）'+JSON.stringify(展示索引(stagedSave,展示快照())),
@@ -1671,7 +1674,7 @@ export function createPlanDTurnSession(staticData, {
   function turnContext(plan,save){
     return {
       input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
-      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,mem,previousPanels,panels:panelsById,
+      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,companions,mem,previousPanels,panels:panelsById,
       battle:battleReceipt,paused:Boolean(battlePause),
       interrupted:Boolean(panelsById.reincarnation || actions.at(-1)?.result.reason)
     }
