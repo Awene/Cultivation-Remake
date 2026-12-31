@@ -1,5 +1,6 @@
+import { equippedRelic, isInvisible, useGu, heldRelic } from '../inventory/relics.mjs';
 import { 写入技艺 } from '../growth/proficiency.mjs';
-import { 场景表, 技艺表, 技艺分组, 难度表, 规则, 判定 } from './check.mjs';
+import { 场景表, 技艺表, 技艺分组, 难度表, 规则, 比分, 结算判定 } from './check.mjs';
 import { 大境界 } from '../balance/prices.mjs';
 import { 五维 } from '../growth/scales.mjs';
 import { 人物气血上限 } from '../combat/rules.mjs';
@@ -39,7 +40,37 @@ function 参判人(save,姓名,玩家,在场,场景,判据){
 }
 
 export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
-  if(input.战况) throw Error('战斗中不能调用非战斗判定');
+  return 结算(input,玩家,args,在场,施用加难);
+}
+
+export function 施用问心蛊(input,玩家,{step,targetName},在场){
+  if(!heldRelic(input,玩家,'gu')||!targetName||targetName===玩家)throw Error('问心蛊已用或未指定另一位在场修士');
+  const out=结算(input,玩家,{step,targetName,scene:'下毒'},在场,施用难度.天,true);
+  const id=input.人物[targetName].人物ID,itemId=useGu(out.save,玩家,id);
+  const 摘要=玩家+'对'+targetName+'施用问心蛊，必中。'+targetName+'永久听命于玩家，仍有自己的意志。';
+  return {save:out.save,elapsedSeconds:0,变化:{},战外使用:{名称:'问心蛊',itemId,剩余:0,摘要,
+    明细:['问心蛊 −1，剩余 0',...out.非战斗.明细],判定:out.非战斗,灵宝:{op:'施蛊',source:itemId,对象ID:id,人物:玩家}}};
+}
+
+function 终判(input,actor,target,scene,对抗,raw,gu){
+  let 来源,规则,胜者='主动方';
+  if(gu){
+    来源=heldRelic(input,actor,'gu');规则='问心蛊必中';
+  }else if(target&&isInvisible(input,target)&&['察觉','灵识探查','追踪','识破','洞察','搜魂'].includes(scene)){
+    来源=input.天地灵宝.ring.实例;规则='魔戒隐身';胜者='防守方';
+  }else if(scene==='隐匿'&&equippedRelic(input,actor,'ring')){
+    来源=input.天地灵宝.ring.实例;规则='魔戒隐匿';
+  }else if(对抗==='隐匿'&&target&&equippedRelic(input,target,'ring')){
+    来源=input.天地灵宝.ring.实例;规则='魔戒隐匿';胜者='防守方';
+  }else if(isInvisible(input,actor)&&(['隐匿','潜行','敛息','反追踪'].includes(scene)||target&&对抗==='察觉')){
+    来源=input.天地灵宝.ring.实例;规则='魔戒隐身';
+  }else return raw;
+  const 结果=raw.胜者===胜者?raw.结果:胜者==='主动方'?'成功':'失败';
+  return {...raw,结果,胜者,改判:{规则,版本:1,来源,原判:raw.结果,原胜者:raw.胜者,终判:结果,胜者,消耗:gu?1:0}};
+}
+
+function 结算(input,玩家,args,在场,施用加难,gu=false){
+  if(input.战况&&!gu) throw Error('战斗中不能调用非战斗判定');
   for(const [k,v] of Object.entries(args)){
     if(!Object.hasOwn(字段,k)) throw Error('未知非战斗参数 '+k);
     if(k!=='step' && (typeof v!=='string'||!v.trim()||(字段[k].enum&&!字段[k].enum.includes(v))))
@@ -47,6 +78,8 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
   }
   const {step,scene,actorName=玩家,targetName,realm,stage,difficulty}=args;
   if(!Number.isSafeInteger(step)||step<1) throw Error('请提供行动序号 step');
+  if(!gu&&targetName&&isInvisible(input,targetName)&&['盗取','下毒','威慑','精神震慑','幻术迷惑'].includes(scene))
+    throw Error('无法锁定隐身者实施该行动');
   const 主判据=规则(args);
   const 主=参判人(input,actorName,玩家,在场,scene,主判据);
   let 目标,病人,病灶;
@@ -83,7 +116,8 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
       throw Error('静态目标须填境界、阶段和难度，凡人省略阶段');
     目标={修炼进度:{大境界:realm,小境界:stage},难度:difficulty};
   }
-  const r=判定(args,主,目标),g=r.成长;
+  const raw=比分(args,主,目标);
+  const r=结算判定(终判(input,actorName,targetName,scene,主判据.对抗,raw,gu),主,目标),g=r.成长;
   let save=structuredClone(input);
   if(驯服&&r.胜者==='主动方'){
     save.人物[actorName].持有.灵兽??={};
@@ -116,6 +150,7 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
       (词条.length?'，'+词条.join('，'):'')+'，合计 '+本人.合计);
   }
   if(!targetName||辨识) 明细.push(目标.修炼进度.大境界+(目标.修炼进度.小境界??'')+' · '+目标.难度+' '+r.目标.合计+(本人?'，差值 '+r.差值:''));
+  if(r.改判)明细.push(r.改判.规则+' · 原判'+r.改判.原判+' → 终判'+r.结果);
   if(胜者===玩家 && g) 明细.push(g.技艺+' +'+g.实得+'（'+g.原值+' → '+g.新值+'）'+(g.余量?'，另有不足 1 点留至下次':''));
-  return {save,elapsedSeconds:0,变化:{},非战斗:{摘要,明细,结果:r.结果,胜者,成长:胜者===玩家?g:null}};
+  return {save,elapsedSeconds:0,变化:{},非战斗:{摘要,明细,...(r.改判&&{改判:r.改判}),结果:r.结果,胜者,成长:胜者===玩家?g:null}};
 }

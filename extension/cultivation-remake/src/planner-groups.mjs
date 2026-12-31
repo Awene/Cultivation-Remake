@@ -155,7 +155,8 @@ const choosePrompt=[
 // 每个规划循环持有自己的可见集合。组名来自 DS 的结构化回复，不读取玩家输入来猜意图。
 export const plannerGroupNames=Object.freeze([...keys])
 export function createPlannerMenu(tools,selectionContext,archive,hints=[],customRules=worldRules) {
-  const classified=[...common,...keys.flatMap(k=>groups[k].names)]
+  const optional=tools.some(t=>t.function.name==='use_relic')?['use_relic']:[]
+  const classified=[...common,...optional,...keys.flatMap(k=>groups[k].names)]
   const known=new Set(classified)
   if (known.size!==classified.length || tools.length!==known.size ||
       tools.some(t=>!known.delete(t.function.name))) throw Error('规划工具存在缺失或重复分类')
@@ -181,7 +182,7 @@ export function createPlannerMenu(tools,selectionContext,archive,hints=[],custom
   function current() {
     if (choosing) return {tools:[selector],systemPrompt:choosePrompt,userContent:selectionContext,choosing:true}
     const active=keys.filter(k=>enabled.has(k))
-    const names=new Set([...common,...active.flatMap(k=>groups[k].names)])
+    const names=new Set([...common,...optional,...active.flatMap(k=>groups[k].names)])
     if(battleDone){
       names.delete('create_battle')
       names.delete('advance_battle')

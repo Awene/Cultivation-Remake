@@ -1,3 +1,4 @@
+import { 施用问心蛊 } from './tool.mjs'
 import { 战外读数 } from '../growth/clock.mjs'
 import { 越阶 } from '../growth/scales.mjs'
 import { 校验功法, 展开数值状态 } from '../combat/arts.mjs'
@@ -96,6 +97,7 @@ export function 战外使用结算(input,who,args,在场=[]) {
   const patient=Object.hasOwn(input.人物,targetName)&&input.人物[targetName]
   const 自用=who===targetName
   if(!patient||!自用&&(!patient.npc信息||!在场.includes(patient.人物ID))) throw Error('仅限本人和在场 NPC')
+  if(itemId==='天地灵器/gu')return 施用问心蛊(input,who,args,在场)
   const {来源,效果}=取用(input,input.人物[who],itemId,artId)
   if (!效果.length) throw Error('没有可在战外生效的效果')
   const ref=来源.效果?.施加状态
