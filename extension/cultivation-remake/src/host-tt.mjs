@@ -1049,6 +1049,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         recentPanels: baseCommitVersion ? 最近展示(prefix) : [],
         previousStat: baseCommitVersion ? resolveParent(prev,parent) : null,
         previousProse: previousCommittedProse(prevMsg),
+        previousPanels: prev?.remake_meta?.panels,
         baseCommitVersion
       })
 
@@ -1309,6 +1310,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         const prior=st.chat[draft.targetFloor-2]
         const session= engineFor(staticData).createPlanDTurnSession(staticData, {
           binding:draft.binding,previousSchema:prior?.variables?.[prior.swipe_id??0]?.remake_meta?.saveSchema,
+          previousPanels:prior?.variables?.[prior.swipe_id??0]?.remake_meta?.panels,
           memoryArchive:branch.archive,memoryParent:branch.key,
           floor:draft.storyFloor,swipe:draft.storySwipe,playerInput:draft.playerInput,
           previousStat:draft.baseCommitVersion ? resolveParent(prior?.variables?.[prior.swipe_id??0],lock.parent) : null,
@@ -1463,6 +1465,14 @@ async function runSettlementAndCommit({
 }) {
   const {targetFloor:targetIndex,targetSwipe,rawProse}=draft
   assertTarget(st,lock,draft,targetMsg)
+  const userContent=session.buildSettlementUserMessage(rawProse)
+  const conflict=session.storyConflict?.()
+  if(conflict){
+    const status='PAUSED_HARD_CONFLICT'
+    keepDraft(lock,{...draft,status,lastError:conflict})
+    notify('正文核对暂停，未结算。'+conflict)
+    return {ok:false,status,error:conflict,conflicts:[conflict],elapsedMs:0,reqCount:0,terminalAttempts:0}
+  }
   // 先把“核验已开始”写实。若后续两处都写不成，重开也不会把旧草稿误认为未核验。
   const marker=keepDraft(lock,{...draft,status:'SETTLING'})
   if (!marker.persisted) {
@@ -1475,7 +1485,7 @@ async function runSettlementAndCommit({
     route,
     getLiveProfile,
     systemPrompt: PLAN_D_SETTLEMENT_PROMPT,
-    userContent: session.buildSettlementUserMessage(rawProse),
+    userContent,
     tools: PLAN_D_SETTLEMENT_TOOLS,
     execTool: (name, args) => session.execSettlementTool(name, args),
     terminalTool: 'submit_settlement',

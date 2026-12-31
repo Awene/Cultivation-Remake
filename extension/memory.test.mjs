@@ -2806,3 +2806,49 @@ test('扩测 G14 长文中同一笔十枚灵石只计一次，另一笔同额支
   assert.equal(requests.filter(([name])=>name==='change_assets').length,3)
   assert.equal(briefs.length,1)
 })
+
+test('主线凭空接单在核验前暂停，原楼仅留草稿。重开重试不花模型调用、不伪造历史',async t=>{
+  const {st,turn,requests,controller}=hostFixture(t)
+  const result=await turn('你正式接下了这份委托。',planArgs(),{verdict:'OK'})
+  assert.equal(result.settleOutcome.status,'PAUSED_HARD_CONFLICT')
+  assert.equal(requests.length,1)
+  assert.ok(st.chat[2].variables[0].remake_pending)
+  assert.equal(st.chat[2].variables[0].remake_meta,undefined)
+  const {draft}=controller.exportPending()
+  assert.equal(draft.turnEvidence.version,1)
+  assert.match(result.settleOutcome.error,/委托/)
+  assert.ok(!Object.hasOwn(draft,'lastError'))
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  const retry=await controller.retrySettlementOnly()
+  assert.equal(retry.status,'PAUSED_HARD_CONFLICT')
+  assert.equal(requests.length,1)
+  assert.equal(st.chat[2].variables[0].stat_data,undefined)
+})
+
+for(const field of ['物品','面板','记忆'])test('保存读回与核验包比对，即使外部另算了合法指纹也不接受变化的'+field,async t=>{
+  const {st,scriptedTurn,controller,requests}=hostFixture(t)
+  const plan=planArgs()
+  plan.beats=[{order:1,panelId:'1',summary:'拾取。'},{order:2,panelId:'2',summary:'收好。'}]
+  let saves=0
+  st.saveChatConditional=async()=>{
+    if(++saves!==2)return
+    const slot=st.chat.at(-1).variables[0]
+    if(field==='面板')delete slot.remake_meta.panels[1]
+    if(field==='记忆')slot.remake_meta.memoryDelta.newEvents.push({summary:'另一次操作。'})
+    if(field==='物品'){
+      const item=Object.values(slot.stat_data.物品库).find(p=>p.名称==='木简')
+      item.描述='不同的刻字'
+    }
+    reseal(slot)
+  }
+  await assert.rejects(scriptedTurn('我捡起两件都叫“木简”的物件，一件刻青鸟，另一件刻白鹿。','你拾起青鸟和白鹿两件木简。',
+    ['load_tool_groups',{groups:['物品交易']}],
+    ...['青鸟','白鹿'].map((description,i)=>['generate_item',{step:i+1,name:'木简',form:'杂物',description,origin:'探索'}]),
+    ['submit_plan_handoff',plan],['submit_settlement',{verdict:'OK'}]),{code:'SAVE_READBACK_MISMATCH'})
+  assert.equal(requests.length,4)
+  const {draft}=controller.exportPending()
+  assert.equal(draft.status,'PENDING_SAVE')
+  assert.ok(draft.candidate.panels[1])
+  assert.deepEqual(draft.candidate.memoryDelta.newEvents,[])
+  assert.equal(Object.values(draft.candidate.finalSave.物品库).filter(p=>p.名称==='木简' && /青鸟|白鹿/.test(p.描述)).length,2)
+})

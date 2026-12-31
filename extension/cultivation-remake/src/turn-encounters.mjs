@@ -1,0 +1,78 @@
+// 准备、检索和列为备选都不是出场。已有的路人、传闻与只问一次路不强制入档。
+const firstMeeting=text=>/初次见面|初见|第一次(?:见|遇|碰见)|素未谋面|从未见过|新认识/.test(text)
+const connect=text=>/认真结识|正式结识|长期(?:请教|往来|交往)|日后还要来找|记住.{0,6}(?:外表|相貌|性情|模样)/.test(text)
+const failed=text=>/未能见到|未曾露面|没见到|拒绝见面|未能结识|尚未现身/.test(text)
+
+export const acquaintance={
+  id:'acquaintance',
+  plan({intent,summary,debuts,registry,initial,interrupted,plan}){
+    if (interrupted || failed(summary) || !firstMeeting(intent) || !connect(intent)) return
+    const known=Object.values(initial.人物).some(p=>p.人物ID && intent.includes(p.姓名) &&
+      plan.refs.characters?.some(ref=>ref.id===p.人物ID))
+    const named=[...registry.drafts.values()].filter(d=>intent.includes(d.name))
+    const label=/(?:人称|大家都叫他|大家都叫她)([^，。！？]{2,8})(?:，|$)/.exec(intent)?.[1]
+    const selected=named.length ? named.map(x=>debuts.find(d=>d.id===x.id)) : debuts
+    if (!named.length && known && !debuts.length && !label) return
+    if (!selected.length || selected.some(d=>!d))
+      throw Error('要正式结识新人物，请用 prepare_character 并把本人 ID 放进 refs.characters。')
+    // 多个未点名的候选由正文和引文消歧，不能要求所有备选都现身。
+    return {every:named.length>0,people:selected.map(({id,panelId})=>({id,panelId}))}
+  },
+  check({every,people},{save,panels}){
+    const installed=({id,panelId})=>panels[panelId]?.characterId===id &&
+      Object.values(save.人物).some(p=>p.人物ID===id && p.npc信息)
+    if (!(every?people.every(installed):people.some(installed)))
+      throw Error('正式结识缺人物或初见面板。请核对 appearanceReviews 本人登场原句，未登场报 HARD_CONFLICT。')
+  }
+}
+
+const played=text=>/(?:切磋|交手|交锋|过招|对战|比试|打完|防守)(?:了|完|第|只|共|约|过|满|上|打)?(?:一|两|[二三四五六七八九十\d]+)(?:个)?(?:轮|回合)|(?:完成|打完|结束)(?:了)?(?:这场|本次|本轮|一场)(?:交锋|战斗|切磋|比试)/.test(text)
+const didNotFight=text=>/未交手|尚未(?:开始|交锋|出手)|没有(?:交手|开打)|(?:拒绝|取消|暂缓|推迟)(?:了)?(?:比试|交手|切磋|交锋)/.test(text)
+function checkAllies(allies,text,where){
+  for(const {name,kind} of allies){
+    const wrong=kind==='灵兽'?'傀儡':'灵兽'
+    if (!text.includes(name) || [wrong+name,wrong+'「'+name+'」',wrong+'名为'+name,name+'是'+wrong].some(t=>text.includes(t)))
+      throw Error(where+'须与实战随行一致：'+kind+'「'+name+'」。')
+  }
+}
+export const combat={
+  id:'combat',
+  plan({intent,summary,battle,panels,initial,player,interrupted,paused}){
+    const expected=played(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
+      played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
+    if(!battle){
+      if(expected)throw Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。')
+      return
+    }
+    const {panelId,roundsSettled,participants}=battle
+    const allies=[]
+    if(expected && /唤出|放出|随.{0,6}参战|带.{0,6}出战/.test(intent)){
+      for(const [owner,p] of Object.entries(initial.人物)){
+        if(owner!==player && !participants.some(x=>x.name===owner) && !intent.includes(owner))continue
+        for(const kind of ['灵兽','傀儡']){
+          for(const name of Object.keys(p.持有?.[kind]??{})){
+            if(name.length>=2 && intent.includes(name))allies.push({owner,kind,name})
+          }
+        }
+      }
+    }
+    const proof={panelId,roundsSettled,allies,remember:/记住|记下|记到|记入/.test(intent),expected}
+    this.check(proof,{panels})
+    return proof
+  },
+  story({allies,expected},{text}){
+    if(expected && didNotFight(text))throw Error('正文否认已经结算的交锋。')
+    checkAllies(allies,text,'正文')
+  },
+  check({panelId,roundsSettled,allies,remember,expected},{panels,memory}){
+    const panel=panels[panelId]
+    if(panel?.type!=='battle'||!panel.rounds?.length || expected && !roundsSettled)
+      throw Error('缺少实际战斗轮报，请核对 advance_battle 的停止原因。')
+    for(const a of allies){
+      if(!panel.replay?.allies.some(x=>x.name===a.name && x.owner===a.owner && x.kind===a.kind))
+        throw Error('战报中缺少'+a.owner+'的'+a.kind+'「'+a.name+'」，请核对参战名单。')
+    }
+    if(memory && remember && allies.length)
+      checkAllies(allies,[...memory.newEvents,...memory.updatedEvents].map(x=>x.summary).join('\n'),'memoryOps')
+  }
+}

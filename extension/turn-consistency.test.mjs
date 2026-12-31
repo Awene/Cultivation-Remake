@@ -1,0 +1,159 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { createTurnConsistency } from './cultivation-remake/src/turn-consistency.mjs'
+import { createPlanDTurnSession } from './cultivation-remake/src/slice-session.mjs'
+
+const read=k=>JSON.parse(fs.readFileSync(new URL('./cultivation-remake/data/'+k+'.json',import.meta.url)))
+const data={rawGraph:read('fanjie_graph'),loreDomains:read('lore_domains'),hanPreset:read('preset_han'),hanLore:read('lore_han')}
+const hero='沈青舟',client='韩映雪',han='npc_fj_04_002'
+const title='云舟信物'
+const order='我和韩映雪约定，替她寻回银龙纹铜符，她给我七枚灵石。我正式接受这项任务，尚未交付。'
+const collect='我捡起两枚均名为「铜符」的信物。一枚刻银龙纹，另一枚刻赤凤纹。'
+const give='我只把银龙纹铜符交给韩映雪，保留赤凤纹铜符，她照约付我七枚灵石，委托已经结清。'
+const accept={step:1,title,op:'接取',npcName:client,terms:{goal:'寻回银龙纹铜符',delivery:'交还银龙纹铜符',currency:7}}
+const make=(playerInput,previousStat,options)=>createPlanDTurnSession(data,{playerInput,previousStat,...options})
+const run=(s,name,args)=>{
+  const r=s.execPlannerTool(name,args)
+  assert.ok(r.accepted,r.error)
+  return r
+}
+function handoff(s,summary='继续。',ids=[han]){
+  const panels=Object.keys(s.getStats().panelsById).filter(k=>/^\d+$/.test(k))
+  return s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:ids},
+    refs:{characters:ids.map(id=>({id})),events:[]},stopAt:'等待回应',
+    beats:(panels.length?panels:[null]).map((panelId,i)=>({order:i+1,summary,...(panelId?{panelId}:{})}))})
+}
+function finish(s,text){
+  const plan=handoff(s)
+  assert.ok(plan.accepted,plan.error)
+  s.buildSettlementUserMessage(text)
+  const r=s.execSettlementTool('submit_settlement',{verdict:'OK'})
+  assert.equal(r.action,'READY_TO_COMMIT',JSON.stringify(r))
+  return JSON.parse(JSON.stringify(s.getCommitCandidate()))
+}
+const item=(step,description,name='铜符')=>({step,name,description,origin:'探索',form:'杂物'})
+function acquired(){
+  const s=make(order)
+  run(s,'manage_quest',accept)
+  const first=finish(s,'你接下了委托。')
+  const t=make(collect,first.finalSave)
+  const ids=['银龙纹','赤凤纹'].map((mark,i)=>run(t,'generate_item',item(i+1,mark)).result.背包.明细[0].物品ID)
+  const second=finish(t,'你拾起银龙纹与赤凤纹两枚铜符。')
+  return {ids,second}
+}
+
+test('另一个系统只登记自己的动作凭据。失败不入账，归档不复制快照或工具参数，恢复后继续核对',()=>{
+  const rules=[{
+    id:'example',
+    capture:step=>step.units,
+    plan:({expected},rows)=>{
+      const units=rows.reduce((a,b)=>a+b,0)
+      if(units!==expected)throw Error('未完成')
+      return {units}
+    },
+    check:({units},{save})=>assert.equal(save.count,units)
+  },{id:'reject',capture:({blocked})=>{if(blocked)throw Error('不可执行')},plan(){}}]
+  const s=createTurnConsistency(rules)
+  assert.throws(()=>s.record({units:2,blocked:true}),/不可执行/)
+  assert.throws(()=>s.plan({expected:2}),/未完成/)
+  s.record({units:2,freeText:'这部分不进存档'})
+  s.plan({expected:2})
+  const copy=JSON.parse(JSON.stringify(s.export()))
+  assert.deepEqual(copy.rows,[{id:'example',value:{units:2}}])
+  const restored=createTurnConsistency(rules,copy)
+  copy.rows[0].value.units=99
+  restored.verify('check',{save:{count:2}})
+  assert.throws(()=>restored.verify('check',{save:{count:99}}))
+  assert.throws(()=>createTurnConsistency([],copy),/内核不能核对/)
+})
+
+test('未做行动不能靠规划自述、面板、记忆补齐。误操作退回同一步',()=>{
+  const s=make(order)
+  run(s,'inspect_quests',{})
+  assert.match(handoff(s).error,/manage_quest/)
+  assert.equal(s.execPlannerTool('manage_quest',{...accept,terms:{...accept.terms,currency:9}}).accepted,false)
+  assert.ok(!s.getStats().panelsById[1])
+  const receipt=run(s,'manage_quest',accept)
+  assert.deepEqual(run(s,'manage_quest',accept),receipt)
+  assert.equal(finish(s,'你接受了这项任务。').finalSave.历练[title].灵石,7)
+  const t=make('去看看。')
+  assert.match(handoff(t,'你接下委托。').error,/manage_quest/)
+  assert.match(handoff(t,'你与对方交手两轮。').error,/advance_battle/)
+  assert.throws(()=>t.getCommitCandidate(),/尚未通过/)
+})
+
+test('交接前识别给同名物添前缀、漏一枚、重复登记、只建定义未实际持有',()=>{
+  const s=make(collect)
+  assert.match(s.execPlannerTool('generate_item',item(1,'银龙纹','银龙纹铜符')).error,/description/)
+  const first=run(s,'generate_item',item(1,'银龙纹'))
+  assert.deepEqual(first,run(s,'generate_item',item(1,'银龙纹')))
+  assert.match(handoff(s).error,/物品 ID/)
+  assert.equal(s.execPlannerTool('generate_item',item(2,'银龙纹')).accepted,false)
+  run(s,'generate_item',item(2,'赤凤纹'))
+  const c=finish(s,'你捡起两枚铜符。')
+  assert.equal(Object.values(c.finalSave.物品库).filter(x=>x.名称==='铜符').length,2)
+  const t=make(collect)
+  for(const [i,m] of ['银龙纹','赤凤纹'].entries()){
+    const args=item(i+1,m)
+    delete args.origin
+    run(t,'generate_item',args)
+  }
+  assert.match(handoff(t).error,/物品 ID/)
+})
+
+test('同名异物按委托目标和前后持有人校验。交错、未交即领奖均可在原步纠正',()=>{
+  const {ids:[a,b],second}=acquired()
+  const t=make(give,second.finalSave)
+  const pay=step=>({step,op:'交付',title,npcName:client})
+  const move=id=>({step:2,actions:[{op:'交给',kind:'物品',id,npcName:client}]})
+  run(t,'manage_quest',{step:1,title,op:'达成',progress:'已经找回。'})
+  assert.equal(t.execPlannerTool('manage_inventory',move(b)).accepted,false)
+  assert.equal(t.execPlannerTool('manage_quest',pay(2)).accepted,false)
+  run(t,'manage_inventory',move(a))
+  run(t,'manage_quest',pay(3))
+  const c=finish(t,'你交出银龙纹铜符，收下七枚灵石。')
+  const people=c.finalSave.人物
+  assert.equal(people[client].持有.物品[a],1)
+  assert.equal(people[hero].持有.物品[b],1)
+  assert.equal(people[hero].持有.灵石-second.finalSave.人物[hero].持有.灵石,7)
+  assert.equal(people[client].持有.灵石-second.finalSave.人物[client].持有.灵石,-7)
+  assert.equal(c.panels[3].exchange.clientId,han)
+  const question='我问韩映雪上回交给她什么，自己留下什么？只回忆，不重复结算。'
+  const q=make(question,c.finalSave,{previousPanels:c.panels})
+  assert.ok(handoff(q).accepted)
+  assert.match(q.getGeminiBriefText(),/交出银龙纹，自留赤凤纹/)
+  const draft=JSON.parse(JSON.stringify(q.exportRecoveryDraft({rawProse:'她只说收到了银龙纹铜符。'})))
+  const retry=make('',c.finalSave,{restoredDraft:draft})
+  retry.buildSettlementUserMessage(draft.rawProse)
+  assert.equal(retry.execSettlementTool('submit_settlement',{verdict:'OK'}).action,'PAUSE_HARD_CONFLICT')
+  assert.equal(retry.getCommitCandidate().action,'PAUSE_HARD_CONFLICT')
+  const other=make(question,c.finalSave)
+  assert.ok(handoff(other).accepted)
+  assert.doesNotMatch(other.getGeminiBriefText(),/上次交割/)
+})
+
+test('仅重试结算时仍使用首次通过规划的数量和归属，不能把损坏的暂存副本当依据',()=>{
+  const s=make(collect)
+  const id=run(s,'generate_item',item(1,'银龙纹')).result.背包.明细[0].物品ID
+  run(s,'generate_item',item(2,'赤凤纹'))
+  assert.ok(handoff(s).accepted)
+  const draft=JSON.parse(JSON.stringify(s.exportRecoveryDraft({rawProse:'你捡起两枚铜符。'})))
+  draft.stagedSave.人物[hero].持有.物品[id]++
+  const retry=make('',null,{restoredDraft:draft})
+  retry.buildSettlementUserMessage(draft.rawProse)
+  const result=retry.execSettlementTool('submit_settlement',{verdict:'OK'})
+  assert.equal(result.accepted,false)
+  assert.match(result.errors[0].reason,/同名物品/)
+  assert.throws(()=>retry.getCommitCandidate(),/尚未通过/)
+})
+
+test('未知人仅问路、提议切磋、拒绝接取、传言、假设、回忆或中途取消不自动认定已经成功',()=>{
+  for(const input of ['我第一次遇见渔翁，只问路。','我向他提议切磋，等他答复。','暂不接下这份委托。',
+    '我听说你接下了委托。','如果我接下委托，会怎样？','我回忆上次交手一轮的得失。','我本打算接下委托，后来放弃了。',
+    '我问：“我接下委托，你就出手吗？”','我想知道为何要收两件同名之物。']){
+    const s=make(input)
+    const c=finish(s,'你原地停留，等候韩映雪回应。')
+    assert.ok(!c.finalSave.历练)
+  }
+})

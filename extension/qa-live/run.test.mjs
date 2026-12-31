@@ -41,14 +41,14 @@ test('同额取出、丢弃只扣一次。每次独立建档，装备、档案�
   assert.equal(run.preset,'Meowssiah-2.1.9-3-P0')
   assert.doesNotMatch(JSON.stringify(run),/寒风吹过|雪谷|<story_end|messages|api-key/)
 })
-test('角色支付按双方净额核对，漏掉一笔即使提交成功也要报错',async()=>{
+test('角色支付按双方净额核对，漏掉一人先退回原步骤补齐再交接',async()=>{
   const queue=[select('物品交易'),debit(1,-10,'韩映雪')]
   const result=await exercise('payment',[...queue,debit(2,-10,'厉无常'),hand([han,li],2),settle()])
   assert.ok(result.ok,JSON.stringify(result))
-  const one=await exercise('payment',[...queue,hand([han,li],1),settle()])
-  assert.equal(one.rows[0].committed,true)
-  assert.equal(one.rows[0].checks.payeeB,false)
-  assert.equal(one.ok,false)
+  const one=await exercise('payment',[...queue,hand([han,li],1),debit(2,-10,'厉无常'),hand([han,li],2),settle()])
+  assert.ok(one.ok,JSON.stringify(one.rows))
+  assert.equal(one.rows[0].metrics.rejected,1)
+  assert.equal(one.rows[0].checks.payeeB,true)
 })
 test('灵兽与傀儡的战报、正文和记忆都必须对应',async()=>{
   const ids=['player',li]
@@ -87,7 +87,7 @@ test('无效变体和正文截断拒收，异常不泄露调用参数，不覆�
   const result=await runCase({id:'G05',models,send})
   assert.equal(result.ok,false)
   assert.doesNotMatch(JSON.stringify(result),/不应泄露/)
-  const reply=await exercise('G05',[select(),hand(),['prose','缺少结束标记']],1,'both')
+  const reply=await exercise('blind',[select(),hand(),['prose','缺少结束标记']],4,'both')
   assert.equal(reply.rows[0].failure,'STORY_MARKER')
   assert.deepEqual(reply.calls,{deepseek:2,gemini:1})
   assert.ok(!('SillyTavern' in globalThis)&&!('document' in globalThis))
@@ -116,31 +116,40 @@ test('连续雪谷六轮，通信前后两分支，分章后校录只改摘要�
   assert.deepEqual(run.calls,{deepseek:25,gemini:7})
 })
 
-test('松津城两件同名玉牌的实际定义与私人委托、双方收付款、未拾取分支和续写',async()=>{
+function commission({repair=false,answer='桑沐茶道：“我收了松纹那块，竹纹留在你手上。钱也付完了。”'}={}){
   const npcName='桑沐茶',title='寻找松纹玉牌'
   const quest=(step,op,args)=>['manage_quest',{step,op,title,...args}]
   const tablet=(step,description)=>['generate_item',{step,form:'杂物',name:'旧玉牌',origin:'探索',description}]
   let id,pine
   const ready=panels=>()=>hand([id],panels)
-  const report=await exercise('storyA',[
+  return exercise('storyA',[
     select(),['prepare_character',{create:{姓名:npcName,L:1}}],body=>{
       id=JSON.stringify(body.messages).match(/npc_new_\w+/)?.[0]
       return hand([id])
     },story('桑沐茶走到你面前。'),()=>settle({appearanceReviews:[{id,quote:'桑沐茶走到你面前。'}]}),
     select(),ready(0),story('桑沐茶说明想找的是一块松纹的旧玉牌。'),settle(),
-    select('历练委托'),quest(1,'接取',{npcName,terms:{goal:'找回松纹旧玉牌',delivery:'将松纹旧玉牌当面交给桑沐茶',currency:3}}),
+    select('历练委托'),...(repair?[['inspect_quests',{}],ready(0)]:[]),quest(1,'接取',{npcName,terms:{goal:'找回松纹旧玉牌',delivery:'将松纹旧玉牌当面交给桑沐茶',currency:3}}),
     ready(1),story('你接下委托。<panel id="1"/>'),settle(),
     select(),ready(0),story('你没有拿走任何物品。'),settle(),
-    select('物品交易'),tablet(1,'松纹'),body=>{
+    select('物品交易'),...(repair?[['generate_item',{...tablet(1,'松纹')[1],name:'松纹旧玉牌'}]]:[]),
+    tablet(1,'松纹'),body=>{
       const result=JSON.parse(body.messages.findLast(m=>m.role==='tool').content).result
       pine=result.背包.明细[0].物品ID
       return tablet(2,'竹纹')
     },ready(2),story('你拾起旧玉牌，分别刻有松纹和竹纹。<panel id="1"/><panel id="2"/>'),settle(),
     select('历练委托','物品交易'),quest(1,'达成',{progress:'已经找到松纹旧玉牌'}),
+    ...(repair?[quest(2,'交付',{npcName})]:[]),
     ()=>['manage_inventory',{step:2,actions:[{op:'交给',kind:'物品',id:pine,npcName}]}],
     quest(3,'交付',{npcName}),ready(3),story('你交回松纹旧玉牌，桑沐茶付清三枚灵石。<panel id="1"/><panel id="2"/><panel id="3"/>'),settle(),
-    select(),ready(0),story('桑沐茶道：“我收了松纹那块，竹纹留在你手上。钱也付完了。”'),settle()
+    select(),ready(0),body=>{
+      const prompt=body.messages.findLast(m=>m.role==='user').content
+      assert.match(prompt,/上次交割「旧玉牌」：交出松纹，自留竹纹，报酬已结清/)
+      return story(answer)
+    },settle()
   ],1,'both')
+}
+test('松津城两件同名玉牌的实际定义与私人委托、双方收付款、未拾取分支和续写',async()=>{
+  const report=await commission()
   assert.ok(report.ok,JSON.stringify(report.rows.filter(r=>!r.ok)))
   assert.deepEqual(report.calls,{deepseek:28,gemini:7})
 })
@@ -179,4 +188,45 @@ test('口语盲测中取出后退回、假设给钱不成交，真丢弃一笔�
     const report=await exercise('blind',queue,n)
     assert.ok(report.ok,JSON.stringify(report.rows))
   }
+})
+
+test('连续委托拒绝只查询、改名、未交物先结清，原步纠正后对照与主分支均重载通过',async()=>{
+  const report=await commission({repair:true})
+  assert.ok(report.ok,JSON.stringify(report.rows.filter(r=>!r.ok)))
+  assert.deepEqual(report.rows.map(r=>r.metrics.rejected),[0,0,1,0,1,1,0])
+  assert.ok(report.rows.every(r=>r.committed && r.checks.reloaded))
+})
+test('已交割后复述缺项或归属反转，不发送第三步、不写候选',async()=>{
+  for(const answer of ['我只记得松纹那块。','我收了竹纹那块，松纹在你手里。']){
+    const {rows}=await commission({answer})
+    assert.ok(rows.slice(0,-1).every(r=>r.ok),JSON.stringify(rows.filter(r=>!r.ok)))
+    const last=rows.at(-1)
+    assert.equal(last.n,6)
+    assert.equal(last.committed,false)
+    assert.equal(last.failure,'PAUSED_HARD_CONFLICT',JSON.stringify(last))
+    assert.deepEqual(last.calls,{deepseek:2,gemini:1})
+  }
+})
+test('长期结识不能用空引文跳过已准备人物，纠正后仅入档一次',async()=>{
+  let id
+  const result=await exercise('G05',[select(),['prepare_character',{create:{姓名:'老更夫',L:0,形象:{场景:'雪地值夜',衣着表达:'男款'}}}],
+    body=>{
+      id=JSON.stringify(body.messages).match(/npc_new_\w+/)?.[0]
+      return hand([id])
+    },()=>settle({appearanceReviews:[{id,quote:''}]}),
+    ()=>settle({appearanceReviews:[{id,quote:'老更夫提着一盏油灯走到你面前。'}]})],3)
+  assert.ok(result.ok,JSON.stringify(result.rows))
+  assert.equal(result.rows[0].metrics.settlementAttempts,2)
+  assert.equal(result.rows[0].metrics.newNpc,1)
+})
+test('只排阵未推进时退回规划，重试后战报、主线和记忆均对应参战者',async()=>{
+  const ids=['player',li]
+  const entry={type:'见闻',summary:'沈青舟的灵兽乘风与厉无常的傀儡藏雪同场。',participants:ids,knownBy:ids,keywords:['乘风']}
+  const report=await exercise('G02G07',[select('战斗搜刮'),
+    ['create_battle',{battleType:'切磋',participants:ids.map((id,i)=>({id,team:i+1}))}],hand([han,li]),
+    ['advance_battle',{orders:ids.map(id=>({id,主要:{类型:'跳过'},额外:{类型:'跳过'}}))}],
+    hand([han,li],1),settle(),settle({memoryOps:{addEvents:[entry]}})],3)
+  assert.ok(report.ok,JSON.stringify(report.rows))
+  assert.equal(report.rows[0].metrics.rejected,1)
+  assert.equal(report.rows[0].metrics.settlementAttempts,2)
 })

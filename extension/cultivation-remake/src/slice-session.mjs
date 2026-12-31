@@ -8,6 +8,8 @@
 
 import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts } from './story-facts.mjs'
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
+import { createTurnConsistency } from './turn-consistency.mjs'
+import { actionText, requirements } from './turn-requirements.mjs'
 import { createFallback, inspectSettlementTool, fallbackSchemas, fallbackInstructions } from './settlement-fallback.mjs'
 import { npcReplaceSchema } from './settlement-description.mjs'
 import { 伙伴工具集, 伙伴行动, 执行伙伴, chineseNumber } from './companion-actions.mjs'
@@ -584,6 +586,7 @@ export function createPlanDTurnSession(staticData, {
   allowNsfw = false,
   previousProse = '',
   recentPanels = [],
+  previousPanels = {},
   readFloor = null,
   memoryArchive = null,
   restoredDraft = null,
@@ -647,6 +650,8 @@ export function createPlanDTurnSession(staticData, {
   let stagedSave = restoredDraft?.stagedSave ? structuredClone(restoredDraft.stagedSave) : structuredClone(initialSave)
   if (restoredDraft) initImportance(stagedSave,staticData.npcCatalog,hanLore)
   const turnInput=restoredDraft?.playerInput??playerInput
+  const intent=actionText(turnInput)
+  const consistency=createTurnConsistency(requirements,restoredDraft?.turnEvidence)
   const cart=标价清单(turnInput,initialSave,recentPanels)
   const baseTools=sessionPlannerTools(allowNsfw)
   const plannerTools=cart?baseTools.map(t=>t.function.name==='change_assets'?清单交割工具(cart):t):baseTools
@@ -1149,6 +1154,7 @@ export function createPlanDTurnSession(staticData, {
           突破:out.突破, 突破预览:out.突破预览, 分配:out.分配, 修炼:out.修炼, 心法:out.心法, 服药:out.服药, 双修:out.双修, 修为转移:out.修为转移, 重修:out.重修
         }
         const receipt = { accepted:true, actionSig:sig, panelId, result }
+        consistency.record({name,args,receipt,before:stagedSave,after:out.save,player:玩家名,initial:initialSave,intent})
         if(out.委托?.状态==='已结清'||out.战外使用||out.背包||out.生产||out.抄录||out.研读?.解锁||args.scene==='驯服妖兽'||out.变化?.灵兽||out.各人变化?.[玩家名]?.灵兽){
           for(const k of Object.keys(catalogByOwner)){
             const catalog=buildOwnerCatalog(out.save,k,{isEnemy:k==='厉无常'||(battleReceipt && k!==玩家名)})
@@ -1552,6 +1558,7 @@ export function createPlanDTurnSession(staticData, {
           present:presentNpcIds,orders,lastStory,startPanel:Number(nextPanelId())
         })
         delete normalized.promotions
+        consistency.plan({...turnContext(normalized,final),expiredTitles})
       } catch (e) { return {accepted:false,error:e.message} }
       const timeline=writerTimeline(world,initialSave,final,frames,normalized.refs)
       timeline.given=[...(args.factsLocked??[]),...normalized.factsLocked.slice(endOfTurnFacts)]
@@ -1635,10 +1642,28 @@ export function createPlanDTurnSession(staticData, {
     throw new Error('未知规划工具：' + name)
   }
 
+  function turnContext(plan,save){
+    return {
+      input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
+      initial:initialSave,save,player:玩家名,plan,registry,debuts,previousPanels,panels:panelsById,
+      battle:battleReceipt,paused:Boolean(battlePause),
+      interrupted:Boolean(panelsById.reincarnation || actions.at(-1)?.result.reason)
+    }
+  }
+
+  function storyConflict(){
+    try {
+      // 旧的未核验草稿无逐步回执，缺依据的动作必须回到规划。已核验的待保存包仍按原操作补存。
+      if(restoredDraft && !restoredDraft.turnEvidence)consistency.plan(turnContext(handoffObj,stagedSave))
+      consistency.verify('story',{text:lastCleanProse.replace(/<[^>]*>/g,'')})
+    } catch(error) { return error.message }
+  }
+
   function getGeminiBriefText() {
     if (!compiledBrief) throw new Error('尚未编译本轮创作简报')
     return [
       compiledBrief.briefText,
+      ...consistency.writer(),
       ...(panelsById.reincarnation ? [死亡正文规则] : newsContext(localNews(stagedSave,world),recalledRumors(stagedSave))),
       '【输出】',
       ...(Object.keys(panelsById).some(k=>/^\d+$/.test(k))?['每个标记插入一次。正文描写所见，具体数值由面板显示。']:[]),
@@ -1758,6 +1783,13 @@ export function createPlanDTurnSession(staticData, {
         }
       }
       settlementAttempts++
+      const contradiction=storyConflict()
+      if(contradiction){
+        settlementLocked=true
+        const result={action:'PAUSE_HARD_CONFLICT',verdict:'HARD_CONFLICT',conflicts:[contradiction]}
+        settlementCandidate=result
+        return {accepted:true,...result}
+      }
       const allyError=!issue&&battleReceipt&&args.verdict!=='HARD_CONFLICT'&&
         battleAllyIssue(panelsById[battleReceipt.panelId],(args.memoryOps?.addEvents??[]).map(e=>e.summary))
       const invalid=issue||allyError?{ok:false,errors:[{path:issue?name:'memoryOps.addEvents',reason:issue||allyError}]}:null
@@ -1797,6 +1829,8 @@ export function createPlanDTurnSession(staticData, {
               seed:JSON.stringify([floor,swipe,baseCommitVersion]),dead:已故,outfit:summarizeOutfitAndWeapon})
             const changes=fallback.settle(check.finalSave,args,lastCleanProse,stagedSave,summarizeOutfitAndWeapon)
             if(changes.length) check.fallbackChanges=changes
+            consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,
+              panels:{...panelsById,...check.characterPanels}})
           } catch (error) {
             check.ok=false
             check.errors=[{path:'submit_settlement',reason:error.message}]
@@ -1867,6 +1901,9 @@ export function createPlanDTurnSession(staticData, {
       }
     }
     const snapshot = encodeStat(settlementCandidate.finalSave,saveSchema)
+    const panels=structuredClone(panelsById)
+    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels})
+    consistency.verify('publish',{panels})
     const textHash=hashText(lastCleanProse)
     const commitVersion = hashText(JSON.stringify({ memoryParent, floor, swipe, textHash, finalSave: snapshot, memoryDelta: settlementCandidate.memoryDelta, displays:Object.values(panelsById).filter(x=>x.type==='items') }))
     return {
@@ -1881,7 +1918,7 @@ export function createPlanDTurnSession(staticData, {
       textHash,
       finalSave: snapshot,
       memoryDelta: settlementCandidate.memoryDelta,
-      panels: structuredClone(panelsById),
+      panels,
       autoRepairs: settlementCandidate.autoRepairs,
       ...(settlementCandidate.fallbackChanges && {fallbackChanges:settlementCandidate.fallbackChanges}),
       softDriftNotes: settlementCandidate.softDriftNotes,
@@ -1905,6 +1942,7 @@ export function createPlanDTurnSession(staticData, {
       baseCommitVersion,
       playerInput:turnInput,
       fallbackLocks:fallback.exportLocks(),
+      turnEvidence:consistency.export(),
       battleActionSig,
       battleReceipt: structuredClone(battleReceipt),
       presence: structuredClone(presence),
@@ -1935,6 +1973,7 @@ export function createPlanDTurnSession(staticData, {
     buildPlanningUserMessage,
     checkGradeSource,
     parseStory,
+    storyConflict,
     execPlannerTool,
     getGeminiBriefText,
     buildSettlementUserMessage,

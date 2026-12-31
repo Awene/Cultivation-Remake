@@ -500,7 +500,8 @@ export function atomicCommit(candidate, { targetGuard, store, expectedBaseCommit
         ...(prevVar?.stat_data && typeof prevVar.stat_data === 'object' ? prevVar.stat_data : {}),
         ...structuredClone(candidate.finalSave)
       },
-      remake_meta: {
+      // 宿主和核验包不能共用面板、记忆、章节等对象，否则宿主改写时比对依据也会被更改。
+      remake_meta: structuredClone({
         commitVersion,
         ...(Object.hasOwn(candidate,'memoryParent') && {memoryParent:candidate.memoryParent}),
         ...(candidate.chapterOrigin && {chapterOrigin:candidate.chapterOrigin}),
@@ -511,10 +512,10 @@ export function atomicCommit(candidate, { targetGuard, store, expectedBaseCommit
         verdict: candidate.verdict,
         autoRepairs: candidate.autoRepairs,
         softDriftNotes: candidate.softDriftNotes,
-        ...(candidate.fallbackChanges && {fallbackChanges:structuredClone(candidate.fallbackChanges)}),
+        ...(candidate.fallbackChanges && {fallbackChanges:candidate.fallbackChanges}),
         memoryDelta: candidate.memoryDelta,
         ...(panels ? { panels } : {})
-      }
+      })
     }
     store.writeVariable(targetGuard.floor, targetGuard.swipe, mergedVariable, commitVersion)
     const readBackVar = store.readVariable(targetGuard.floor, targetGuard.swipe)
