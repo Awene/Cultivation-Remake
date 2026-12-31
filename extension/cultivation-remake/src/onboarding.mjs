@@ -2,7 +2,8 @@
 import {approved,compatibility,sensitive} from './compatibility.mjs'
 import {validateProfileRoute} from './transport.mjs'
 import {SETTINGS_KEY} from './host-tt.mjs'
-import {entryRevision} from './entry-template.mjs'
+import {entryRevision,versionedEntry} from './entry-template.mjs'
+import {hashText} from '../lib/settlement/mvu-commit.mjs'
 import {shellVersion} from './release-context.mjs'
 
 const list=value=>Array.isArray(value)?value:[]
@@ -66,7 +67,28 @@ function versionLabel(m){
 }
 
 // 按选中的新局发行检测。当前存档单列，不能拿旧局或默认发行替代失效的选择。
-export function environment({ctx,hostVersion,releases,snapshot,opening,selectedRelease,verified=false,blocked},catalog=approved){
+export function environment(input,catalog=approved){
+  return checkEnvironment(input,catalog).report
+}
+
+// 用于导入前的两次复核。界面只展示 report，revision 仅保留在本次确认的闭包中。
+export function entryReview(input,catalog=approved){
+  const {ctx,blocked,selectedRelease}=input
+  const {report,preset,relevant}=checkEnvironment(input,catalog)
+  const e=ctx.extensionSettings,manager=e?.connectionManager,id=e?.[SETTINGS_KEY]?.profileId
+  const profiles=savedProfiles(ctx).filter(p=>p.id===id).map(p=>
+    [p.mode,p.api,p.model,p['api-url'],p['secret-id'],p.proxy])
+  const settings=ctx.chatCompletionSettings,source=settings?.chat_completion_source
+  const plugins=relevant.map(rule=>list(ctx.remakeCompatibility?.plugins).filter(p=>p?.id===rule.id)
+    .map(p=>[p.id,p.enabled,p.version,rule.feature&&p.features?.[rule.feature]]))
+  // 同名连接、隐藏的服务地址、启用项等量替换均不一定改变展示摘要。
+  const revision=hashText(JSON.stringify([report,blocked,selectedRelease,id,profiles,manager?.selectedProfile,
+    ctx.mainApi,source,source==='custom'?settings.custom_url:null,settings?.reverse_proxy,
+    preset?.revision,plugins,ctx.characterId,ctx.groupId]))
+  return {report:{...report,blocked},revision}
+}
+
+function checkEnvironment({ctx,hostVersion,releases,snapshot,opening,selectedRelease,verified=false,blocked},catalog){
   const rows=[],warnings=[],unknown=[]
   const ref=setupReference(releases,snapshot,selectedRelease)
   const next=releases&&ref
@@ -97,9 +119,14 @@ export function environment({ctx,hostVersion,releases,snapshot,opening,selectedR
   rows.push(['角色卡',ctx.groupId?'群聊不支持开局':card?
     displayName(card.name)+(bound?' · 已绑定':' · 未绑定')+(card.data?.character_version?' · v'+displayName(card.data.character_version):''):'尚未选择角色卡','info'])
   if(bound)rows.push(['自定义开局',opening?'确认后保存并发送开局设定':'当前聊天仅供试选与封存','info'])
-  const entries=list(ctx.characters).filter(c=>c?.data?.extensions?.cultivation_remake_opening===true)
-  if(entries.length)warnings.push(entries.some(c=>ref&&c.data.extensions.cultivation_remake_release===ref.releaseId)
-    ?'酒馆已存在所选版本的入口卡。继续将另建一张卡。':'酒馆里已有本格修仙入口卡。继续将新增入口，不会覆盖原卡。')
+  const entries=list(ctx.characters).filter(c=>!c?.shallow&&c?.data?.extensions?.cultivation_remake_opening===true)
+  let entryName
+  if(selectedRelease&&verified)try{entryName=versionedEntry(ref).name}catch{}
+  if(entries.some(c=>ref&&c.data.extensions.cultivation_remake_release===ref.releaseId))
+    warnings.push('酒馆已存在所选版本的入口卡。继续将另建一张卡。')
+  else if(entryName&&list(ctx.characters).some(c=>c?.shallow&&c.name===entryName))
+    warnings.push('酒馆已有同名角色，版本尚未核实。请先打开原卡核对，继续导入会另建一张卡。')
+  else if(entries.length)warnings.push('酒馆里已有本格修仙入口卡。继续将新增入口，不会覆盖原卡。')
 
   const available=!disabled.includes('connection-manager')&&typeof ctx.ConnectionManagerRequestService?.sendRequest==='function'
   const manager=disabled.includes('connection-manager')?'已停用':available?'请求接口可读':'请求接口不可用'
@@ -156,5 +183,5 @@ export function environment({ctx,hostVersion,releases,snapshot,opening,selectedR
     const kind=rule?.targets.includes(w)?'预设必关项':'已知插件冲突'
     warnings.push([kind,w.name,w.reason,w.action].map(x=>displayName(x)).join(' · '))
   }
-  return {rows,warnings,unknown}
+  return {report:{rows,warnings,unknown},preset,relevant}
 }

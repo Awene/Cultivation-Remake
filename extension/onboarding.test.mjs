@@ -1,7 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {environment,planningStatus,storyStatus} from './cultivation-remake/src/onboarding.mjs'
+import {environment,entryReview,planningStatus,storyStatus} from './cultivation-remake/src/onboarding.mjs'
+import {versionedEntry,entryRevision} from './cultivation-remake/src/entry-template.mjs'
+import {deliverEntry,importIssue} from './cultivation-remake/src/entry-import.mjs'
 import {readPreset,targetHash,approved} from './cultivation-remake/src/compatibility.mjs'
 import {shellVersion} from './cultivation-remake/src/release-context.mjs'
 
@@ -134,4 +136,94 @@ test('切换选版只核对目标发行，缺失或校验失败不以默认版�
   assert.equal(state(check('missing')).新局版本,'fail')
   assert.equal(other.warnings.length,0)
   assert.match(Object.fromEntries(other.rows).新局版本,/内核 1.9/)
+})
+
+test('导入复核绑定实际路由、预设启用顺序和适用插件，不输出配置明文',()=>{
+  const s=sample(),{ctx,profile}=s,settings=ctx.chatCompletionSettings
+  const m=ctx.extensionSettings.connectionManager
+  m.profiles.push({...profile,id:'p2'})
+  Object.assign(settings,{chat_completion_source:'custom',custom_model:'m',custom_url:'https://one.invalid'})
+  const read=()=>entryReview(s,s.catalog)
+  const change=fn=>{
+    const before=read()
+    fn()
+    const after=read()
+    assert.notEqual(after.revision,before.revision)
+    assert.equal(read().revision,after.revision)
+    assert.doesNotMatch(JSON.stringify(after),/private|https?:|hidden\.invalid/)
+  }
+  change(()=>ctx.extensionSettings.cultivationRemakePlanD.profileId='p2')
+  change(()=>m.profiles[1]['api-url']='https://two.invalid')
+  change(()=>m.profiles[1]['secret-id']='private-ref-2')
+  change(()=>settings.custom_url='https://other.invalid')
+  change(()=>m.selectedProfile='p2')
+  settings.prompts.push({...settings.prompts[0],identifier:'b'})
+  const order=settings.prompt_order[0].order
+  order.push({identifier:'b',enabled:false})
+  change(()=>{order[0].enabled=false;order[1].enabled=true})
+  change(()=>order.reverse())
+  change(()=>{ctx.remakeCompatibility.plugins[0].features.x=false})
+  const after=read()
+  m.profiles[0].model='未选插头'
+  ctx.remakeCompatibility.plugins.push({id:'not-in-catalog',enabled:true})
+  assert.deepEqual(read(),after)
+})
+
+test('精简列表的同名角色只提示先核对，不宣称已核准发行',()=>{
+  const s=sample(),hash='a'.repeat(64)
+  const m={...s.releases.describe(),entryRevision,manifestHash:hash,releaseId:'official/'+hash}
+  s.releases.describe=()=>m
+  const card=versionedEntry(m)
+  s.ctx.characters=[{name:card.name,shallow:true,data:card}]
+  const warnings=environment({...s,selectedRelease:m.releaseId,verified:true}).warnings.join(' ')
+  assert.match(warnings,/同名角色.*先打开原卡/)
+  assert.doesNotMatch(warnings,/已存在所选版本/)
+})
+
+test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂起不得冒充回执',async t=>{
+  const expected='official/'+'b'.repeat(64),name='同名'
+  const full=avatar=>({name,avatar,data:{extensions:{cultivation_remake_bound:true,
+    cultivation_remake_opening:true,cultivation_remake_release:expected}}})
+  const old=full('old.png'),original=structuredClone(old)
+  let ctx,reads,delivered,clock=0
+  const input={type:'file',files:[],matches:()=>false,dispatchEvent(){
+    delivered++
+    input.files=[]
+    ctx.characters.push({name:'其他',avatar:'other.png',shallow:true},
+      {name,avatar:'new.png',shallow:true})
+  }}
+  const previous={document:globalThis.document,DataTransfer:globalThis.DataTransfer}
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){
+    if(value===undefined)delete globalThis[key]
+    else globalThis[key]=value
+  }})
+  globalThis.document={getElementById:()=>input}
+  globalThis.DataTransfer=class{files=[];items={add:file=>this.files.push(file)}}
+  t.mock.method(Date,'now',()=>clock)
+  t.mock.method(globalThis,'setTimeout',(fn,ms)=>{clock+=ms;queueMicrotask(fn)})
+  for(const mode of ['ok','index','wrong','unbound','noOpening','throws','hang','returnedOnly','missing','removed']){
+    reads=[];delivered=0
+    ctx={characters:[old],characterId:0}
+    const load=async avatar=>{
+      reads.push(avatar)
+      const card=full(avatar)
+      if(mode==='throws')throw Error('不可用')
+      if(mode==='hang')return new Promise(()=>{})
+      if(mode==='returnedOnly')return card
+      if(mode==='removed'){ctx.characters.pop();return}
+      if(mode==='wrong')card.data.extensions.cultivation_remake_release='other'
+      if(mode==='unbound')card.data.extensions.cultivation_remake_bound=false
+      if(mode==='noOpening')delete card.data.extensions.cultivation_remake_opening
+      ctx.characters[ctx.characters.findIndex(c=>c.avatar===avatar)]=card
+    }
+    if(mode==='index')ctx.unshallowCharacter=i=>load(ctx.characters[i].avatar)
+    else if(mode!=='missing')ctx.getOneCharacter=load
+    const ok=await deliverEntry(()=>ctx,new File(['qa'],name+'.png'),expected)
+    assert.equal(ok,['ok','index'].includes(mode),mode)
+    assert.equal(importIssue(),undefined)
+    assert.deepEqual(reads,mode==='missing'?[]:['new.png'])
+    assert.equal(delivered,1)
+    assert.equal(ctx.characterId,0)
+    assert.deepEqual(ctx.characters[0],original)
+  }
 })

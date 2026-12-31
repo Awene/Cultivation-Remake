@@ -1,4 +1,5 @@
 // 无参数时检查双版本与连接变化。传包父目录和灵宝标识时走真实打包入口。
+// 在灵宝标识后追加 --shallow 可验证 TT 精简列表延迟补全。
 // 仅操作浏览器内的合成角色与聊天，不连接酒馆或模型。
 import {chromium} from '../map/node_modules/playwright-core/index.mjs'
 import assert from 'node:assert/strict'
@@ -83,7 +84,7 @@ try{
   const choice=content.getByLabel('选择游玩版本'),proceed=cmd('已了解，确认导入')
   p.on('download',()=>errors.push('出现手动下载'))
   p.on('filechooser',()=>errors.push('出现手动选档'))
-  const installImport=()=>p.evaluate(()=>{
+  const installImport=()=>p.evaluate(shallow=>{
     const file=document.getElementById('character_import_file')
     file.onchange=async()=>{
       const png=await file.files[0].arrayBuffer(),view=new DataView(png)
@@ -98,10 +99,20 @@ try{
       }
       const {data}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0))))
       const ctx=SillyTavern.getContext()
-      ctx.characters.push({name:data.name,data,avatar:file.files[0].name})
+      const card={name:data.name,data,avatar:file.files[0].name}
+      if(shallow){
+        // TT 首先提供精简列表。角色详情在宿主按头像读取后替换该项，不是返回值。
+        ctx.characters.push({name:card.name,avatar:card.avatar,shallow:true,data:{extensions:{}}})
+        window.detailReads=[]
+        ctx.getOneCharacter=async avatar=>{
+          window.detailReads.push(avatar)
+          await new Promise(resolve=>setTimeout(resolve,190))
+          if(avatar===card.avatar)ctx.characters[ctx.characters.findIndex(c=>c.avatar===avatar)]=card
+        }
+      }else ctx.characters.push(card)
       file.value=''
     }
-  })
+  },process.argv.includes('--shallow'))
   const back=async()=>{
     await p.locator('#remake-api-return button').click()
     await pick.waitFor()
@@ -127,6 +138,11 @@ try{
     assert.equal(await p.evaluate(()=>SillyTavern.getContext().characters.length),0)
     await proceed.click()
     await content.getByText(/已导入「/).waitFor()
+    if(process.argv.includes('--shallow')){
+      assert.deepEqual(await p.evaluate(()=>[window.detailReads.length,
+        window.detailReads[0]===SillyTavern.getContext().characters[0].avatar,
+        SillyTavern.getContext().characterId==null,window.writes]),[1,true,true,0])
+    }
     assert.deepEqual(await p.evaluate(()=>SillyTavern.getContext().characters.map(c=>c.data.extensions.cultivation_remake_release)),[a.releaseId])
     await panel.getByRole('button',{name:'关闭控制面板'}).click()
     await p.evaluate(async()=>{
