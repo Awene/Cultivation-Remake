@@ -53,7 +53,11 @@ function versionInfo(releases,ref){
       typeof m.contentVersion==='string'&&m.contentVersion)return m
   }catch{return undefined}
 }
-export function setupReference(releases,snapshot){
+export function setupReference(releases,snapshot,id){
+  if(id!=null){
+    const m=versionInfo(releases,id)
+    return m?.releaseId===id?m:undefined
+  }
   return releases?versionInfo(releases):snapshot?.bound?undefined:snapshot?.ref
 }
 function versionLabel(m){
@@ -61,58 +65,71 @@ function versionLabel(m){
     ' · 内容 '+m.contentVersion.slice(0,10)+' · 存档 v'+m.saveSchema+' · 入口 v'+m.entryRevision
 }
 
-// 无卡按新局默认发行检测。旧局单列，避免用旧局快照替新卡下兼容结论。
-export function environment({ctx,hostVersion,releases,snapshot,opening},catalog=approved){
+// 按选中的新局发行检测。当前存档单列，不能拿旧局或默认发行替代失效的选择。
+export function environment({ctx,hostVersion,releases,snapshot,opening,selectedRelease,verified=false,blocked},catalog=approved){
   const rows=[],warnings=[],unknown=[]
-  const ref=setupReference(releases,snapshot)
+  const ref=setupReference(releases,snapshot,selectedRelease)
   const next=releases&&ref
   const current=snapshot?.bound&&snapshot.ref&&snapshot.slot?.remake_meta
     ?versionInfo(releases,snapshot.ref):null
   const card=ctx.characters?.[ctx.characterId],extensions=ctx.extensionSettings
   const host=displayName(ctx.remakeCompatibility?.host||hostVersion,'')
   const disabled=list(extensions?.disabledExtensions)
-  rows.push(['酒馆',host||'版本未提供'],['插件','v'+(releases?.shell??shellVersion)+' · 随附入口卡 v'+entryRevision])
+  const knownHost=/^TauriTavern\s+v?2\.5\.1$/i.test(host)
+  rows.push(['酒馆版本',host||'版本未提供',knownHost?'ok':'unknown'],
+    ['插件与模板','v'+(releases?.shell??shellVersion)+' · 随附入口卡 v'+entryRevision,next?.entryRevision===entryRevision?'ok':next?'fail':'unknown'])
   if(!host)unknown.push('无法核对酒馆版本。')
-  else if(!/^TauriTavern\s+v?2\.5\.1$/i.test(host))
+  else if(!knownHost)
     unknown.push('目标客户端为 TauriTavern 2.5.1。仅凭当前版本信息无法确认宿主兼容性。')
-  if(next)rows.push(['新局版本',versionLabel(next)])
+  if(next)rows.push(['新局版本',versionLabel(next),verified?'ok':selectedRelease?'fail':'unknown'])
   else {
-    rows.push(['新局版本',releases?'发行不可用':'未加载正式发行清单'])
+    rows.push(['新局版本',releases?'发行不可用':'未加载正式发行清单','fail'])
     unknown.push('无法核对新局内核与内容版本。')
   }
-  if(current)rows.push(['当前存档',versionLabel(current)])
+  if(blocked)warnings.push(blocked)
+  if(selectedRelease)rows.push(['角色导入',blocked||'可通过酒馆新增入口卡',blocked?'fail':'ok'])
+  if(current)rows.push(['当前存档',versionLabel(current),'info'])
   else if(snapshot?.bound&&snapshot.slot?.remake_meta)unknown.push('无法核对当前存档锁定的版本。')
   const warning=releases?.warning?.()
   if(warning)warnings.push(displayName(warning))
   if(snapshot?.error||!snapshot)warnings.push('当前资料不可用，请在版本管理中核对。')
   const bound=snapshot?.bound
   rows.push(['角色卡',ctx.groupId?'群聊不支持开局':card?
-    displayName(card.name)+(bound?' · 已绑定':' · 未绑定')+(card.data?.character_version?' · v'+displayName(card.data.character_version):''):'尚未选择角色卡'])
-  if(bound)rows.push(['自定义开局',opening?'确认后保存并发送开局设定':'当前聊天仅供试选与封存'])
-  if(list(ctx.characters).some(c=>c?.data?.extensions?.cultivation_remake_opening===true))
-    warnings.push('酒馆里已有本格修仙入口卡。更新插件后可继续使用原卡，导入时请勿覆盖原卡。')
+    displayName(card.name)+(bound?' · 已绑定':' · 未绑定')+(card.data?.character_version?' · v'+displayName(card.data.character_version):''):'尚未选择角色卡','info'])
+  if(bound)rows.push(['自定义开局',opening?'确认后保存并发送开局设定':'当前聊天仅供试选与封存','info'])
+  const entries=list(ctx.characters).filter(c=>c?.data?.extensions?.cultivation_remake_opening===true)
+  if(entries.length)warnings.push(entries.some(c=>ref&&c.data.extensions.cultivation_remake_release===ref.releaseId)
+    ?'酒馆已存在所选版本的入口卡。继续将另建一张卡。':'酒馆里已有本格修仙入口卡。继续将新增入口，不会覆盖原卡。')
 
-  const manager=disabled.includes('connection-manager')?'已停用':
-    typeof ctx.ConnectionManagerRequestService?.sendRequest==='function'?'请求接口可读':'请求接口不可用'
-  rows.push(['连接管理器',manager+' · 可选插头 '+savedProfiles(ctx).length+' 个'])
-  if(disabled.includes('regex'))rows.push(['正则扩展','已停用'])
+  const available=!disabled.includes('connection-manager')&&typeof ctx.ConnectionManagerRequestService?.sendRequest==='function'
+  const manager=disabled.includes('connection-manager')?'已停用':available?'请求接口可读':'请求接口不可用'
+  if(!available)warnings.push('请检查酒馆连接管理器是否启用且可用。')
+  rows.push(['连接管理器',manager+' · 可选插头 '+savedProfiles(ctx).length+' 个',available?'ok':'fail'])
+  if(disabled.includes('regex'))rows.push(['正则扩展','已停用','info'])
   const plan=planningStatus(ctx,extensions?.[SETTINGS_KEY]?.profileId)
   const story=storyStatus(ctx)
   for(const [title,status] of [['规划与核验',plan],['正文',story]]){
-    rows.push([title,status.name??'未配置'])
+    rows.push([title+'配置',status.name??'未配置',status.issue?'fail':'ok'])
     if(status.issue)warnings.push(title+' · '+status.issue)
   }
-  const {preset,rule,warnings:conflicts}=compatibility(ctx,ref,catalog,{includeCharacter:!!bound})
+  const includeCharacter=!!bound&&(!selectedRelease||card?.data?.extensions?.cultivation_remake_release===selectedRelease)
+  const {preset,rule,warnings:conflicts}=compatibility(ctx,ref,catalog,{includeCharacter})
   if(preset){
     const on=preset.rows.filter(r=>r.active)
     const prompts=on.filter(r=>r.id.startsWith('prompt/')).length
-    rows.push(['当前预设',displayName(preset.name)+' · 特征码 '+preset.version+' · 已启用提示词 '+prompts+' 项、正则 '+(on.length-prompts)+' 项'])
+    rows.push(['当前预设',displayName(preset.name)+' · 特征码 '+preset.version+' · 已启用提示词 '+prompts+' 项、正则 '+(on.length-prompts)+' 项',prompts?'ok':'fail'])
     if(!prompts)warnings.push('未读到启用的预设提示词，请检查提示词管理器。')
-  }else unknown.push('无法读取聊天补全预设，请在酒馆检查提示词顺序和正则。')
-  if(!bound)unknown.push('未绑定时只核对全局和预设正则，导入后请再核对本卡正则。')
-  if(!rule)unknown.push('预设没有精确匹配的作者记录，兼容性未验证。')
+  }else {
+    rows.push(['当前预设','无法读取聊天补全预设','unknown'])
+    unknown.push('无法读取聊天补全预设，请在酒馆检查提示词顺序和正则。')
+  }
+  if(!includeCharacter)unknown.push('当前只核对全局和预设正则，请打开对应版本的入口卡后再核对本卡正则。')
+  if(!rule){
+    rows.push(['预设兼容','暂无匹配的作者记录','unknown'])
+    unknown.push('预设没有精确匹配的作者记录，兼容性未验证。')
+  }
   else {
-    rows.push(['预设适配','匹配作者记录 · 修订 '+displayName(String(rule.revision))])
+    rows.push(['预设兼容','匹配作者记录 · 修订 '+displayName(String(rule.revision)),conflicts.some(w=>rule.targets.includes(w))?'fail':'ok'])
     for(const item of rule.targets)if(!item.required&&preset.rows.some(r=>r.id===item.id&&r.active))
       warnings.push('建议核对 · '+displayName(item.name)+' · '+displayName(item.action))
   }
@@ -122,8 +139,9 @@ export function environment({ctx,hostVersion,releases,snapshot,opening},catalog=
     const targets=list(plugins).filter(p=>p?.id===id)
     if(targets.length!==1)continue
     const p=targets[0],status=p.enabled===true?'已启用':p.enabled===false?'已停用':'开关未知'
-    rows.push([displayName(relevant.find(r=>r.id===id).name),displayName(p.version,'版本未知')+' · '+status])
+    rows.push([displayName(relevant.find(r=>r.id===id).name),displayName(p.version,'版本未知')+' · '+status,'info'])
   }
+  const prior=unknown.length
   if(!ref?.releaseId)unknown.push('缺少发行标识，无法核对插件冲突。')
   else if(!relevant.length)unknown.push('本发行尚无已核实的插件冲突条目。')
   else if(!Array.isArray(plugins)||relevant.some(rule=>{
@@ -131,7 +149,9 @@ export function environment({ctx,hostVersion,releases,snapshot,opening},catalog=
     return hit.length!==1||typeof hit[0].enabled!=='boolean'||hit[0].enabled&&
       (!hit[0].version||rule.feature&&hit[0].version===rule.version&&typeof hit[0].features?.[rule.feature]!=='boolean')
   }))unknown.push('无法完整核实其他插件的启用状态、版本或功能。')
-  else rows.push(['插件核对','按本发行 '+relevant.length+' 条已收录规则核对'])
+  const clash=conflicts.some(w=>catalog.plugins.includes(w))
+  rows.push(['插件冲突',clash?'命中已收录冲突':unknown.length>prior?unknown.at(-1):'已核对本发行 '+relevant.length+' 条记录',
+    clash?'fail':unknown.length>prior?'unknown':'ok'])
   for(const w of conflicts){
     const kind=rule?.targets.includes(w)?'预设必关项':'已知插件冲突'
     warnings.push([kind,w.name,w.reason,w.action].map(x=>displayName(x)).join(' · '))

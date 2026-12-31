@@ -66,7 +66,7 @@ export function models(env){
 function preset(env,profiles){
   const {root,snapshot:s,cfg,ctx,getCtx,preferences,guard,signal}=env
   const state=()=>s?.bound?compatibility(getCtx(),s.ref):
-    compatibility(getCtx(),setupReference(env.controller.releases,s),undefined,{includeCharacter:false})
+    compatibility(getCtx(),setupReference(env.controller.releases,s,env.session.releaseId||env.selectedRelease||undefined),undefined,{includeCharacter:false})
   const {preset,rule,warnings}=state(),a=ctx.remakeCompatibility?.adapter
   add(root,'h2','预设与插件兼容')
   for(const x of warnings)add(root,'p',x.name+' · '+x.reason+'　'+x.action,'danger')

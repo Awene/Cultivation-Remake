@@ -1,7 +1,8 @@
-import {environment,planningStatus,storyStatus,savedProfiles,profileLabel} from '../../src/onboarding.mjs'
-import {entryTemplate,encodeEntryPng} from '../../src/entry-template.mjs'
+import {environment,planningStatus,storyStatus,savedProfiles,profileLabel,setupReference,displayName} from '../../src/onboarding.mjs'
+import {versionedEntry} from '../../src/entry-template.mjs'
+import {prepareEntry,importIssue,deliverEntry} from '../../src/entry-import.mjs'
 import {canStartOpening} from '../../src/entrance.mjs'
-import {add,button,row,note,select,fold} from './dom.mjs'
+import {add,button,row,note,select,fold,glyph} from './dom.mjs'
 
 function ready(env){
   env.guard()
@@ -26,12 +27,12 @@ function nativeSetup(env,mode){
   add(bar,'p',plan?'选择聊天补全，填写后用连接管理器新建插头。请切回正文连接，再返回选择规划插头。':
     (pick?'在连接管理器中选择已保存的正文插头。':'选择聊天补全，手动填写正文连接。')+'请核对酒馆当前模型和预设。')
   const opened=!block.classList.contains('openDrawer')
-  const {refresh,reopen}=env
+  const {refresh,reopen,session}=env
   const back=button(bar,'返回环境检测',()=>{
     bar.remove()
     if(opened&&block.classList.contains('openDrawer'))toggle.click()
     refresh()
-    return reopen()
+    return reopen(session.releaseId)
   },'menu_button')
   block.prepend(bar)
   env.close()
@@ -108,77 +109,137 @@ function hostVersion(st){
   }
 }
 
-function importEntry(env,root,inspect,refresh){
+const label=m=>displayName(m.name,'本格修仙')+' · '+m.engineVersion+' · '+m.manifestHash?.slice(0,8)
+const indicators={ok:['check','通过'],fail:['close','未通过'],unknown:['help','未验证'],info:['info','参考信息']}
+function showChecks(root,result){
+  root.replaceChildren()
+  const facts=add(root,'dl',null,'facts')
+  for(const [k,v,status] of result.rows){
+    const dt=add(facts,'dt'),[icon,text]=indicators[status]
+    const mark=add(dt,'span',null,'status-'+status)
+    mark.setAttribute('role','img')
+    mark.setAttribute('aria-label',text)
+    mark.title=text
+    glyph(mark,icon)
+    add(dt,'span',k)
+    add(facts,'dd',v)
+  }
+  if(result.warnings.length){
+    const list=add(root,'ul',null,'danger')
+    for(const w of result.warnings)add(list,'li',w)
+  }
+  note(root,'绿勾表示通过，红叉表示未通过，问号表示尚未验证。这里只检查本机配置，不调用模型。')
+}
+
+function importEntry(env,root,inspect,refresh,choice,m,active){
+  const {controller,getCtx}=env
   add(root,'h3','导入角色卡')
-  note(root,'首次使用可先下载「'+entryTemplate.name+'.png」，再用酒馆选择该文件。导入后请打开这张单人卡，从首楼进入自定义开局。')
-  const actions=row(root),confirmBox=add(root,'div')
-  confirmBox.tabIndex=-1
-  confirmBox.setAttribute('role','region')
-  confirmBox.setAttribute('aria-label','导入前确认')
-  confirmBox.setAttribute('aria-live','polite')
-  confirmBox.hidden=true
-  let busy=false
-  button(actions,'下载官方入口卡',async()=>{
-    ready(env)
-    let png
-    try{
-      const res=await fetch(new URL('../opening/media/jade.png',import.meta.url),{mode:'same-origin',signal:env.signal})
-      if(!res.ok)throw Error()
-      png=encodeEntryPng(await res.arrayBuffer())
-    }catch{throw Error('未能读取随附卡面，请使用发布包中的官方入口卡。')}
-    ready(env)
-    env.save(png,'image/png',entryTemplate.name+'.png')
-  })
-  const start=button(actions,'在酒馆导入角色卡',()=>review(false),'cmd primary')
+  note(root,'将「'+label(m)+'」添加到酒馆。用这张卡开新局时使用所选版本，原卡和已有存档不变。')
+  const actions=row(root),box=add(root,'div')
+  box.tabIndex=-1
+  box.setAttribute('role','region')
+  box.setAttribute('aria-label','导入前确认')
+  box.setAttribute('aria-live','polite')
+  box.hidden=true
+  const start=button(actions,'导入所选版本到酒馆',()=>review(false),'cmd primary')
+  start.disabled=!!inspect().blocked
   function review(changed){
     ready(env)
+    if(!active())return
     const result=inspect()
     refresh(result)
-    confirmBox.replaceChildren()
-    confirmBox.hidden=false
+    box.replaceChildren()
+    box.hidden=false
     actions.hidden=true
-    add(confirmBox,'h3',changed?'配置已变化，请重新核对':'请先核对以下提示')
-    messages(confirmBox,result)
-    note(confirmBox,'仍可继续。下一步由酒馆选择文件，取消选择不会导入。')
-    const buttons=row(confirmBox),missing=add(confirmBox,'p','','danger')
-    button(buttons,'已了解，继续导入',()=>{
+    add(box,'h3',(changed?'配置已变化，请重新核对 · ':'确认导入 · ')+label(m))
+    messages(box,result)
+    const actions2=row(box),progress=add(box,'p','','note')
+    const confirm=button(actions2,'已了解，确认导入',async()=>{
       ready(env)
-      if(busy)return
-      if(JSON.stringify(inspect())!==JSON.stringify(result))return review(true)
-      const cmd=document.getElementById('character_import_button'),file=document.getElementById('character_import_file')
-      if(!cmd||cmd.matches(':disabled,[aria-disabled="true"]')||file?.type!=='file'||file.matches(':disabled')){
-        missing.textContent='未找到可用的酒馆导入入口。请在酒馆「角色管理」中手动导入下载的 PNG。'
-        return
-      }
-      busy=true
-      env.close()
-      cmd.click()
+      if(!active())return
+      const stale=()=>JSON.stringify(inspect())!==JSON.stringify(result)
+      if(stale())return review(true)
+      cancel.disabled=choice.disabled=true
+      const id=m.releaseId
+      let sent=false
+      try{
+        progress.textContent='正在核对版本并生成入口卡…'
+        const file=await prepareEntry(controller.releases,id,env.signal)
+        if(!active())return
+        ready(env)
+        if(stale())return review(true)
+        sent=true
+        actions2.hidden=true
+        progress.textContent='已提交酒馆，正在等待角色库确认…'
+        const found=await deliverEntry(getCtx,file,id)
+        if(!active())return
+        progress.textContent=found?'已导入「'+file.name.slice(0,-4)+'」。请在酒馆打开该单人卡，点击首楼开始新局。':
+          '未收到所选版本的导入确认。请先检查酒馆角色库，避免重复导入。'
+        progress.className=found?'status-ok':'danger'
+        refresh(inspect())
+      }catch{
+        progress.className='danger'
+        progress.textContent=sent?'未能确认酒馆导入结果，请检查角色库后再试。':'无法读取所选版本或入口卡面，请检查版本管理并重新检测。'
+      }finally{choice.disabled=cancel.disabled=false}
     },'cmd primary')
-    button(buttons,'取消',()=>{confirmBox.hidden=true;actions.hidden=false;start.focus()})
-    confirmBox.focus()
-    confirmBox.scrollIntoView({block:'start'})
+    confirm.disabled=!!result.blocked
+    const cancel=button(actions2,'取消',()=>{box.hidden=true;actions.hidden=false;start.focus()})
+    box.focus()
+    box.scrollIntoView({block:'start'})
   }
 }
 
 export function onboarding(env,mirror){
-  const {root,snapshot,st,controller,getCtx}=env
+  const {root,snapshot,st,controller,getCtx,session}=env
   const title='环境检测与角色卡导入'
   const host=snapshot?.bound?fold(root,title,env.setup):add(root,'section')
   if(!snapshot?.bound)add(host,'h2',title,'section-title')
   host.classList.add('onboarding')
-  const inspect=()=>{
-    const ctx=getCtx()
-    return environment({ctx,hostVersion:hostVersion(st),releases:controller.releases,snapshot,
-      opening:snapshot?.bound&&canStartOpening(ctx,st.chat)&&!controller.recoveryStatus()?.readOnly})
+  const releases=controller.releases
+  const versions=releases?.list()??[]
+  session.releaseId??=env.selectedRelease||''
+  const options=versions.map(m=>[m.releaseId,label(m)+(releases.defaultId()===m.releaseId?' · 默认':'')])
+  const choice=select(host,'选择游玩版本',[['','请选择已安装版本'],...options],session.releaseId)
+  choice.name='remake-entry-release'
+  if(!choice.value)session.releaseId=choice.value=''
+  const progress=note(host,'')
+  progress.setAttribute('role','status')
+  const body=add(host,'div')
+  let generation=0
+  async function check(){
+    const serial=++generation,id=session.releaseId=choice.value
+    const active=()=>serial===generation&&!env.signal.aborted&&host.isConnected
+    body.replaceChildren()
+    if(!id){
+      choice.disabled=!versions.length
+      progress.textContent=versions.length?'选定后将检查这版的内核、内容、模型配置与兼容记录。':'未找到已安装的正式发行，请先检查版本管理。'
+      return
+    }
+    const m=setupReference(releases,snapshot,id)
+    let issue='',verified=false
+    progress.textContent='正在核对所选版本…'
+    if(m){
+      try{await releases.load(id);verified=true}
+      catch{issue='版本资源缺失或校验失败，请在版本管理中恢复后重试。'}
+      if(verified)try{versionedEntry(m)}catch{issue='缺少与此版本匹配的入口卡模板。'}
+    }else issue='当前插件无法运行此版本，请在版本管理中检查。'
+    if(!active())return
+    progress.textContent=''
+    const report=add(body,'div')
+    const inspect=()=>{
+      const ctx=getCtx()
+      const blocked=issue||(!setupReference(releases,snapshot,id)?'所选版本已不可用。':null)||
+        (st.isGenerating?.()?'请等待酒馆生成结束后再导入。':importIssue())
+      const result=environment({ctx,hostVersion:hostVersion(st),releases,snapshot,selectedRelease:id,verified,blocked,
+        opening:snapshot?.bound&&canStartOpening(ctx,st.chat)&&!controller.recoveryStatus()?.readOnly})
+      return {...result,blocked}
+    }
+    const refresh=result=>showChecks(report,result)
+    refresh(inspect())
+    if(issue||!m)return
+    connections(env,body,value=>{mirror(env,'profile_sel',value);refresh(inspect())})
+    importEntry(env,body,inspect,refresh,choice,m,active)
   }
-  const report=add(host,'div')
-  function refresh(result){
-    report.replaceChildren()
-    const facts=add(report,'dl',null,'facts')
-    for(const [k,v] of result.rows){add(facts,'dt',k);add(facts,'dd',v)}
-    messages(report,result)
-  }
-  refresh(inspect())
-  connections(env,host,value=>{mirror(env,'profile_sel',value);refresh(inspect())})
-  importEntry(env,host,inspect,refresh)
+  choice.onchange=check
+  check()
 }

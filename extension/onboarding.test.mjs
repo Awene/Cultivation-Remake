@@ -114,3 +114,24 @@ test('未绑定时排除其他角色的专属正则。绑定后核对已授权�
   s.ctx.extensionSettings.disabledExtensions=['regex']
   assert.match(status(),/正则 0 项/)
 })
+
+test('切换选版只核对目标发行，缺失或校验失败不以默认版代替',()=>{
+  const s=sample(),base=s.releases.describe()
+  s.releases.describe=id=>{
+    if(id==='new'||id==null)return base
+    if(id==='other')return {...base,releaseId:id,engineVersion:'1.9'}
+    throw Error('未安装')
+  }
+  const check=(id,verified=true)=>environment({...s,selectedRelease:id,verified},s.catalog)
+  const state=r=>Object.fromEntries(r.rows.map(([key,,status])=>[key,status]))
+  const first=check('new'),other=check('other')
+  assert.equal(state(first).预设兼容,'fail')
+  assert.equal(state(first).插件冲突,'fail')
+  assert.equal(state(other).预设兼容,'unknown')
+  assert.equal(state(other).插件冲突,'unknown')
+  assert.equal(state(other).新局版本,'ok')
+  assert.equal(state(check('new',false)).新局版本,'fail')
+  assert.equal(state(check('missing')).新局版本,'fail')
+  assert.equal(other.warnings.length,0)
+  assert.match(Object.fromEntries(other.rows).新局版本,/内核 1.9/)
+})

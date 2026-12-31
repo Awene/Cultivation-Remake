@@ -43,7 +43,17 @@ pre{background:var(--wash);padding:1em;white-space:pre-wrap;overflow-wrap:anywhe
 .facts{display:grid;grid-template-columns:minmax(5em,25%) minmax(0,1fr);margin-top:.7em}
 .facts>*{border-bottom:1px solid var(--line);margin:0;padding:.68em 0}
 .facts dt{color:var(--muted)}
-.onboarding .facts{column-gap:.85em;font-variant-numeric:tabular-nums}
+.onboarding .facts{grid-template-columns:clamp(7.4em,24%,13em) minmax(0,1fr);column-gap:.7em;font-variant-numeric:tabular-nums}
+.onboarding dt{display:flex;align-items:baseline;gap:.42em}
+.onboarding dt svg{vertical-align:middle;stroke-width:2.4}
+.onboarding .status-ok{color:#177052}
+.onboarding .status-fail{color:#ae2b23}
+.onboarding .status-unknown{color:#94620b}
+[data-remake-theme=dark] .onboarding .status-ok{color:#7dddb3}
+[data-remake-theme=dark] .onboarding .status-fail{color:#ff9088}
+[data-remake-theme=dark] .onboarding .status-unknown{color:#efc374}
+.onboarding>[role=status]:empty{display:none}
+.onboarding>.control-field select{font-size:1.08em;font-weight:600}
 .onboarding .facts>*{padding-block:.44em}
 .onboarding ul{padding-left:1.4em;margin:.35em 0 .8em}
 .onboarding summary{cursor:pointer;padding:.55em 0;color:var(--jade);font-weight:600}

@@ -4,9 +4,13 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {resolve,sep} from 'node:path'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
-import {entryTemplate,encodeEntryPng} from './cultivation-remake/src/entry-template.mjs'
+import {dataFiles,describeRelease} from './cultivation-remake/src/release-context.mjs'
 
 const root=resolve('extension/cultivation-remake'),jade=resolve('extension/art',painting.jade)
+const source=Object.fromEntries(Object.entries(dataFiles).map(([k,v])=>[k,JSON.parse(readFileSync(resolve(root,'data',v+'.json')))]))
+const a=await describeRelease(source,{name:'测试甲'})
+source.npcCatalog[0].name='乙版人物'
+const b=await describeRelease(source,{name:'测试乙'})
 const browser=await chromium.launch({channel:'msedge',headless:true})
 try{
   const context=await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'})
@@ -21,6 +25,15 @@ try{
       <div id="sys-settings-button"><button class="drawer-toggle">API</button>
         <div id="rm_api_block" hidden><select id="main_api"></select><select id="connection_profiles"></select></div>
       </div></html>`})
+    if(path==='/src/bundled.mjs')return r.fulfill({contentType:'text/javascript',body:'export const bundled='+JSON.stringify({manifest:a})})
+    if(path==='/src/release-shelf.mjs')return r.fulfill({contentType:'text/javascript',body:`
+      import {readBundle} from './release-context.mjs'
+      export const createReleaseShelf=()=>({list:()=>[${JSON.stringify(b)}],keep(){},async load(){
+        const data=await readBundle(location.href)
+        data.npcCatalog[0].name='乙版人物'
+        return data
+      }})
+    `})
     if(path==='/script.js')return r.fulfill({contentType:'text/javascript',body:`
       export const chat=[],displayVersion="SillyTavern 1.2.3 'private-branch' (fixture)"
       export const event_types=new Proxy({},{get:(_,k)=>k})
@@ -28,7 +41,7 @@ try{
       export function Generate(){window.calls++}
       export function saveChatConditional(){window.calls++}
     `})
-    if(path.startsWith('/data/'))data.push(path)
+    if(path.startsWith('/data/')&&path!=='/data/art-manifest.json')data.push(path)
     if(path==='/ui/opening/media/jade.png')return r.fulfill({path:jade})
     const file=resolve(root,path.slice(1))
     if(!file.startsWith(root+sep))return r.abort()
@@ -59,7 +72,9 @@ try{
   assert.deepEqual(errors,[])
   const panel=p.locator('#remake-control'),content=panel.locator('#content'),cmd=name=>content.getByRole('button',{name,exact:true})
   const open=p.locator('#remake_d_control_settings'),pick=content.getByLabel('规划与结算共用插头')
-  const proceed=cmd('已了解，继续导入')
+  const choice=content.getByLabel('选择游玩版本'),proceed=cmd('已了解，确认导入')
+  p.on('download',()=>errors.push('出现手动下载'))
+  p.on('filechooser',()=>errors.push('出现手动选档'))
   const back=async()=>{
     await p.locator('#remake-api-return button').click()
     await pick.waitFor()
@@ -68,11 +83,28 @@ try{
   }
   assert.match(await open.innerText(),/环境检测/)
   await open.click()
+  await choice.waitFor()
+  assert.deepEqual(data,[])
+  assert.equal(await pick.count(),0)
+  await choice.selectOption(a.releaseId)
   await pick.waitFor()
+  await content.getByText(/此宿主未提供可用的角色导入控件/).first().waitFor()
+  assert.equal(await cmd('导入所选版本到酒馆').isDisabled(),true)
+  await p.evaluate(()=>{
+    const file=document.createElement('input')
+    file.id='character_import_file';file.type='file';file.hidden=true
+    document.body.append(file)
+  })
+  await choice.selectOption(b.releaseId)
+  await pick.waitFor()
+  assert.ok((await content.locator('.status-ok').count())>=2)
+  assert.ok((await content.locator('.status-fail').count())>=2)
+  assert.ok((await content.locator('.status-unknown').count())>=2)
   const first=await content.innerText()
   for(const s of ['SillyTavern 1.2.3','尚未选择角色卡','示例预设','未验证','DeepSeek','公益站','请选择酒馆','正文来源'])assert.ok(first.includes(s),s)
   assert.doesNotMatch(await content.innerHTML()+await p.locator('#remake_plan_d_settings').innerHTML(),/private/)
-  assert.deepEqual(data,[])
+  assert.match(first,new RegExp(b.contentVersion.slice(0,10)))
+  assert.doesNotMatch(first,new RegExp(a.contentVersion.slice(0,10)))
   for(const width of [1120,320]){
     await p.setViewportSize({width,height:820})
     await p.evaluate(width=>RemakeTheme.set(width===320?'dark':'light'),width)
@@ -107,20 +139,12 @@ try{
   await cmd('选择已存正文连接').click()
   await back()
   assert.doesNotMatch(JSON.stringify(await cfg()),/private|正文示例|新插头/)
-  const [download]=await Promise.all([p.waitForEvent('download'),cmd('下载官方入口卡').click()])
-  assert.equal(download.suggestedFilename(),entryTemplate.name+'.png')
-  const buffer=readFileSync(await download.path())
-  assert.ok(buffer.equals(encodeEntryPng(readFileSync(jade))))
-  await cmd('在酒馆导入角色卡').click()
-  if(process.env.REMAKE_SETUP_SHOTS)await p.screenshot({path:process.env.REMAKE_SETUP_SHOTS+'review.png'})
-  await proceed.click()
-  await content.getByText(/未找到可用的酒馆导入入口/).waitFor()
+  assert.equal(await choice.inputValue(),b.releaseId)
+  await cmd('导入所选版本到酒馆').click()
   await cmd('取消').click()
+  assert.equal(await p.locator('#character_import_file').evaluate(el=>el.files.length),0)
   await p.evaluate(()=>{
-    const b=document.createElement('button'),file=document.createElement('input')
-    b.id='character_import_button';file.id='character_import_file';file.type='file'
-    b.onclick=()=>file.click()
-    document.body.append(b,file)
+    const file=document.getElementById('character_import_file')
     file.onchange=async()=>{
       const png=await file.files[0].arrayBuffer(),view=new DataView(png)
       let b64
@@ -134,27 +158,45 @@ try{
       }
       const {data}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0))))
       const ctx=SillyTavern.getContext()
-      ctx.characters.push({name:data.name,data})
-      ctx.characterId=0
-      const {chat}=await import('/script.js')
-      chat.push({mes:data.first_mes})
-      __CULTIVATION_REMAKE_PLAN_D__.refreshUI()
+      ctx.characters.push({name:data.name,data,avatar:file.files[0].name})
+      file.value=''
     }
   })
-  await cmd('在酒馆导入角色卡').click()
+  await cmd('导入所选版本到酒馆').click()
+  await choice.selectOption(a.releaseId)
+  await pick.waitFor()
+  assert.equal(await proceed.count(),0)
+  await choice.selectOption(b.releaseId)
+  await pick.waitFor()
+  await cmd('导入所选版本到酒馆').click()
   await p.evaluate(()=>SillyTavern.getContext().onlineStatus='no_connection')
   await proceed.click()
   const review=content.getByRole('region',{name:'导入前确认'})
   assert.match(await review.innerText(),/配置已变化/)
   assert.match(await review.innerText(),/未连接/)
   assert.match(await review.innerText(),/尚未验证/)
-  const [chooser]=await Promise.all([p.waitForEvent('filechooser'),proceed.press('Enter')])
   assert.equal(await p.evaluate(()=>SillyTavern.getContext().characters.length),0)
-  await chooser.setFiles({name:download.suggestedFilename(),mimeType:'image/png',buffer})
+  await proceed.press('Enter')
+  await review.getByText(/已导入「/).waitFor()
+  assert.equal(await p.evaluate(()=>SillyTavern.getContext().characters.length),1)
+  assert.equal(await p.evaluate(()=>SillyTavern.getContext().characters[0].data.extensions.cultivation_remake_release),b.releaseId)
+  assert.equal((await cfg()).newGameRelease,undefined)
+  await panel.getByRole('button',{name:'关闭控制面板'}).click()
+  await p.evaluate(async()=>{
+      const ctx=SillyTavern.getContext()
+      ctx.characterId=0
+      const data=ctx.characters[0].data
+      const {chat}=await import('/script.js')
+      chat.push({mes:data.first_mes})
+      __CULTIVATION_REMAKE_PLAN_D__.refreshUI()
+  })
+  assert.equal(await p.evaluate(()=>__CULTIVATION_REMAKE_PLAN_D__.controller.openingSource().ref),b.releaseId)
+  assert.equal(await p.evaluate(async()=>(await __CULTIVATION_REMAKE_PLAN_D__.controller.openingSource().preview()).catalog[0].name),'乙版人物')
   await p.waitForFunction(()=>__CULTIVATION_REMAKE_PLAN_D__.isBoundSingleChat())
   await p.setViewportSize({width:1080,height:820})
   await open.click()
   await cmd('环境检测与角色卡导入').click()
+  await choice.selectOption(a.releaseId)
   await pick.waitFor()
   assert.match(await content.innerText(),/已有本格修仙入口卡/)
   assert.equal(await pick.inputValue(),'new')
@@ -176,5 +218,5 @@ try{
   assert.equal(await p.evaluate(()=>window.calls),0)
   assert.deepEqual(external,[])
   assert.deepEqual(errors,[])
-  console.log('无卡启动、双连接、警告确认、官方 PNG、模拟酒馆选档和开局往返通过，模型与存档写入均为 0。')
+  console.log('无卡启动、双连接、警告确认、跨版原生直导、回读版本和开局往返通过，模型与存档写入均为 0。')
 }finally{await browser.close()}
