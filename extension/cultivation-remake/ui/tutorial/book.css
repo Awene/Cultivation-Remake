@@ -40,6 +40,9 @@ dialog {
   overflow: visible;
   overscroll-behavior: contain;
   -webkit-tap-highlight-color: #b88a4a30;
+  /* 纸面上的文字和词解不产生选区。检索输入框单独保留原生选字。 */
+  -webkit-user-select: none;
+  user-select: none;
 }
 dialog[data-theme=dark] {
   color-scheme: dark;
@@ -222,11 +225,9 @@ blockquote b {
   border-radius: 2px;
 }
 
-/* 鼠标可抓住书页空白和画稿。正文可复制，翻页过程中不产生文字选区。 */
-.spread > .leaf { cursor: grab; user-select: none }
+.spread > .leaf { cursor: grab }
 .spread.manual { perspective: clamp(3900px, 570vw, 7000px) }
-.steps p, .formula, blockquote { user-select: text; cursor: text }
-.spread.dragging, .spread.dragging * { cursor: grabbing; user-select: none }
+.spread.dragging, .spread.dragging * { cursor: grabbing }
 
 /* 书脊位置固定。纸背与纸面共用一套排版和滚动位置。 */
 .staying, .fold, .bone, .face, .shade { position: absolute; top: 0; bottom: 0; pointer-events: none }
@@ -339,7 +340,7 @@ nav button[data-formulas] small { min-width: 2ch; color: inherit }
   border-radius: 0;
   min-width: 0;
 }
-.filters input { flex: 1 }
+.filters input { flex: 1; -webkit-user-select: text; user-select: text }
 .filters input::placeholder { color: var(--soft) }
 .summary { font-size: 16px; margin: .6em 0; color: var(--soft) }
 .matches {
@@ -414,7 +415,6 @@ button.term {
   text-underline-offset: .23em;
   text-decoration-skip-ink: none;
   cursor: help;
-  user-select: text;
 }
 .term[aria-describedby], .term:focus-visible {
   background: var(--wash);

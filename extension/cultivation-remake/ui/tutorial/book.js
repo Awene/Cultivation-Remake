@@ -351,7 +351,7 @@
     }
     const anchor = e => e.target.closest('.term')
     book.addEventListener('pointerover', e => {
-      if (held || e.pointerType !== 'mouse') return
+      if (held || e.pointerType !== 'mouse' || e.buttons) return
       const term = anchor(e)
       if (!term) return
       clearTimeout(timer)
@@ -729,13 +729,14 @@
       }
       motion = turn(old, fresh, reverse, single, spread, old.map(node => node.scrollTop), true)
     }
-    // 鼠标从页边、留白、标题或插画起拖。正文仍可划选，触屏保留纵向滚动和双指缩放。
+    // 正文与公式均可起拖。词语先接收正常点击，确认横拖后才把指针交给书页。
     function releasePointer() {
       if (!drag) return
-      const {id} = drag
+      const {id, origin} = drag
       drag = null
       spread.classList.remove('dragging')
       if (spread.hasPointerCapture(id)) spread.releasePointerCapture(id)
+      else if (origin.hasPointerCapture(id)) origin.releasePointerCapture(id)
     }
     function abortDrag() {
       const started = drag?.direction
@@ -747,12 +748,16 @@
       const leaf = e.target.closest('.spread > .leaf:not(.staying)')
       if (!leaf || !e.isPrimary || e.button !== 0 || finder.visible()) return
       if (e.pointerType === 'mouse') {
-        if (e.target.closest('button, .steps p, blockquote, .formula')) return
+        const button = e.target.closest('button')
+        if (button && !button.classList.contains('term')) return
         if (e.clientX >= leaf.getBoundingClientRect().left + leaf.clientWidth) return
-        e.preventDefault()
-        spread.setPointerCapture(e.pointerId)
+        if (button) button.setPointerCapture(e.pointerId)
+        else {
+          e.preventDefault()
+          spread.setPointerCapture(e.pointerId)
+        }
       }
-      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, distance:0, speed:0}
+      drag = {id:e.pointerId, origin:e.target, x:e.clientX, y:e.clientY, time:e.timeStamp, distance:0, speed:0}
     })
     spread.addEventListener('pointermove', e => {
       const d = drag
