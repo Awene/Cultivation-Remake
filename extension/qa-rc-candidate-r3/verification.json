@@ -1,0 +1,479 @@
+{
+  "stage": "R3 integrated candidate, fixed responses",
+  "base": "19a2a4c701fbdb14a8581c438c434b931315b7e9",
+  "parents": [
+    "9817e9b2b4450eae796f7f65313af84cd757aae7",
+    "c3c6265a9cf6c93afd8aae0c44f0b100ced30ab5",
+    "87cd2faab996ccc7f0f7c5cbc1ddf2e947594964",
+    "e371db09d619695d2b2b5ab6c88e0381128c4acb"
+  ],
+  "runtime": "b8a31ef3fc483d8d02b52d4dd5db785c20b951d5",
+  "inputs": {
+    "qa-story": "e865570711f87da00876a85bd3fb751ab87489f3",
+    "qa-story-r1": "10b2d4b1de9187929d841e1d429b7235d429095a",
+    "qa-story-r2": "07e23b4fdd7607d83ce5c59df1cf077fe7558cc0",
+    "qa-gameplay": "a65d2c4952368d2c120af858b081de879093ff36",
+    "qa-persistence-r2": "925bf1b19de7393c4e9f56ea01132e370c806488",
+    "browser": [
+      "609b33e24c478af665ae1b5531cda217e95e9bf4",
+      "5fa46821a8cd421a390d2e4ae62ecc388509fa2b",
+      "56bb5f4cc102abb92ff33dce1b981f0d497076d8"
+    ],
+    "legacy": [
+      "old a7b8636",
+      "R1 83e984c"
+    ]
+  },
+  "runtimeFiles": 36,
+  "budget": {
+    "deepseek": 0,
+    "gemini": 0
+  },
+  "realHost": {
+    "isolated": true,
+    "provider": "fixed",
+    "engine": "TauriTavern",
+    "D": {
+      "points": {
+        "inputDigest": "18cd9785277f688bc5f2f2296be5b23cfa1d165df9f801cd6f1b93c6974c0988",
+        "logDigest": "d6a2b8617b22713056ba032bb2d6ff4b913cb29239c96fcedaa0f53c6a691b05",
+        "cases": 12,
+        "previousErrors": 7,
+        "files": 24,
+        "results": {
+          "restored": 3,
+          "preservedOnly": 9
+        }
+      },
+      "intent": {
+        "inputDigest": "bacb924f3fc6efc3d9df16f2b7e5e2bc29935090bdd41226dd0bbae0d7e62b46",
+        "logDigest": "082d40039c49117584fa4417e8f7f314dcc00939015efe0eee7b20225d0e2867",
+        "cases": 21,
+        "previousErrors": 6,
+        "files": 21,
+        "results": {
+          "authorized": 6,
+          "declinedIdle": 15
+        }
+      },
+      "claims": {
+        "inputDigest": "755617f71b514f04c9b4053a84e20ca30a2b5dcdf065005fdd0e05e9cc758cd3",
+        "logDigest": "84e74ec47df07fa0268200d508542796bf280c164b6c5d0039ea349abb61974a",
+        "cases": 18,
+        "previousErrors": 9,
+        "files": 18,
+        "results": {
+          "completed": 8,
+          "planRejected": 1,
+          "paused": 9
+        }
+      }
+    },
+    "version": "2.5.1",
+    "streaming": {
+      "before": "c73694e66bb1794a1148b241bff8b7ba2d42b722",
+      "beforeVisibleOnForcedLeak": true,
+      "after": {
+        "normal": {
+          "sentName": false,
+          "visibleName": false,
+          "rawBufferHasName": false,
+          "committed": true,
+          "pending": false,
+          "reopenedWithName": false
+        },
+        "hidden": {
+          "sentName": false,
+          "visibleName": false,
+          "rawBufferHasName": true,
+          "committed": false,
+          "pending": true,
+          "reopenedWithName": false
+        },
+        "self": {
+          "sentName": true,
+          "visibleName": true,
+          "rawBufferHasName": true,
+          "committed": true,
+          "pending": false,
+          "reopenedWithName": true
+        }
+      },
+      "logSha256": "4b7cfd923feac144f12b85d9f98e42a4f68a46032d6ba4aeeeda774890f853d0",
+      "beforeLogSha256": "ec21bc89a9ab86193fe4502f36cd19104e7b9582d5a26e022aeba3156e85266b"
+    },
+    "native": {
+      "variant": "regular",
+      "logSha256": [
+        "9c6e84872aacc6b186d96ae82d13b9eaf31d963a8a817c73f3ac9de814ac92bc",
+        "81f45c47fe523699347cb68ef9dcd475f193f3054892b5cf3541120c781ef118"
+      ],
+      "verified": 3,
+      "avatars": 4,
+      "original": 5,
+      "copy": 3,
+      "candidates": 2,
+      "selectedIndex": 1,
+      "snapshots": 3,
+      "map": {
+        "shift": 74,
+        "offset": 0,
+        "deltaY": 0,
+        "client": [
+          1280,
+          800
+        ],
+        "focus": true,
+        "focusCheck": "focus before open and after close"
+      },
+      "confirmedAfterRestart": true
+    }
+  },
+  "playerData": false,
+  "sourceTests": {
+    "A": 629,
+    "B": 377,
+    "other": 1895
+  },
+  "identity": {
+    "anonymousBriefs": 9,
+    "leaked": 0,
+    "deniedInjections": 4,
+    "legacyCases": 2,
+    "previous": {
+      "sha": "c3c6265a9cf6c93afd8aae0c44f0b100ced30ab5",
+      "change": [
+        "extension/cultivation-remake/lib/memory/disclosure.mjs",
+        "extension/cultivation-remake/lib/npc/absence.mjs",
+        "extension/cultivation-remake/lib/npc/evidence.mjs",
+        "extension/cultivation-remake/lib/npc/narration.mjs",
+        "extension/cultivation-remake/lib/npc/turn.mjs",
+        "extension/cultivation-remake/src/identity.mjs",
+        "extension/cultivation-remake/src/settlement-description.mjs",
+        "extension/cultivation-remake/src/settlement-fallback.mjs",
+        "extension/cultivation-remake/src/slice-session.mjs"
+      ],
+      "known": [
+        "G05",
+        "G08",
+        "G09",
+        "G10",
+        "G12",
+        "G13",
+        "G16",
+        "U03",
+        "U06",
+        "U09",
+        "U14",
+        "U16",
+        "Q11",
+        "Q13",
+        "J02",
+        "J04",
+        "J05",
+        "J07",
+        "I02",
+        "I06",
+        "I09",
+        "I10"
+      ],
+      "packs": {
+        "tt": [
+          840,
+          "87124da1b404d8790e9adff92592a10aef42e93b57f8d5276c3ca9a2286a10fb"
+        ],
+        "regular": [
+          840,
+          "8d58ea86a239a75c7d4b787b67fd178489c86783280c22cf5cfe44e305606174"
+        ],
+        "full": [
+          6235,
+          "97aa0ce57c23bd9f2204bdb6c700be9c6341bbb3fcccf824562cfd6b8f1bd041"
+        ]
+      }
+    },
+    "previousResolvedByCore": true
+  },
+  "replay": {
+    "points": {
+      "inputDigest": "31a67773f560efe2b9293aafa91567b2d151b541fb92dc34291ae49abcde1d7b",
+      "adapted": "18cd9785277f688bc5f2f2296be5b23cfa1d165df9f801cd6f1b93c6974c0988",
+      "pass": 12
+    },
+    "intent": {
+      "inputDigest": "bc12c281adce925b3aaf4499dc1ea60b11173c5293709e8f71b3b081ec7052b4",
+      "adapted": "bacb924f3fc6efc3d9df16f2b7e5e2bc29935090bdd41226dd0bbae0d7e62b46",
+      "pass": 21
+    },
+    "claims": {
+      "inputDigest": "19c91a95bde67b836d3ad890fd845e90595001393284df9c9ce5e0a14e7133d7",
+      "adapted": "755617f71b514f04c9b4053a84e20ca30a2b5dcdf065005fdd0e05e9cc758cd3",
+      "pass": 18
+    }
+  },
+  "packs": {
+    "tt": {
+      "tests": 1150,
+      "release": "official/dd72cea341d5a2b5dfd8e85c8495a36f5d3c6adc6f37b7ebee62039e942abf12",
+      "casesSha256": "4c9750bcb817be39e4ae4a73ae316ecc987aa8d9fd82588b55ba4db4c41087c4",
+      "D": {
+        "branches": 65,
+        "claims": 18,
+        "intent": 21,
+        "points": 12,
+        "recovery": 44
+      },
+      "downloads": {
+        "verified": 6,
+        "raw": 18,
+        "cancelled": 4,
+        "sourceWrites": 0
+      }
+    },
+    "regular": {
+      "tests": 1150,
+      "release": "official/dd72cea341d5a2b5dfd8e85c8495a36f5d3c6adc6f37b7ebee62039e942abf12",
+      "casesSha256": "4c9750bcb817be39e4ae4a73ae316ecc987aa8d9fd82588b55ba4db4c41087c4",
+      "D": {
+        "branches": 65,
+        "claims": 18,
+        "intent": 21,
+        "points": 12,
+        "recovery": 44
+      },
+      "downloads": {
+        "verified": 6,
+        "raw": 18,
+        "cancelled": 4,
+        "sourceWrites": 0
+      }
+    },
+    "full": {
+      "tests": 1150,
+      "release": "official/dd72cea341d5a2b5dfd8e85c8495a36f5d3c6adc6f37b7ebee62039e942abf12",
+      "casesSha256": "4c9750bcb817be39e4ae4a73ae316ecc987aa8d9fd82588b55ba4db4c41087c4",
+      "D": {
+        "branches": 65,
+        "claims": 18,
+        "intent": 21,
+        "points": 12,
+        "recovery": 44
+      },
+      "downloads": {
+        "verified": 6,
+        "raw": 18,
+        "cancelled": 4,
+        "sourceWrites": 0
+      }
+    }
+  },
+  "stress": {
+    "long": 1,
+    "five": {
+      "candidates": 10000,
+      "expired": 9400,
+      "snapshots": 600,
+      "turns": 5000,
+      "bytes": 39917042,
+      "exportMs": 843,
+      "readAndVerifyMs": 1838,
+      "peakRssMiB": 457
+    },
+    "bytes": [
+      {
+        "actual": 536870911,
+        "checked": 600,
+        "writes": 1
+      },
+      {
+        "actual": 536870912,
+        "checked": 600,
+        "writes": 1
+      },
+      {
+        "actual": 536870913,
+        "checked": 0,
+        "writes": 0
+      }
+    ],
+    "longRun": {
+      "N": 312,
+      "count": 627,
+      "writes": 1396,
+      "calls": 2506,
+      "prose": 627,
+      "boots": 11,
+      "hot": 11,
+      "cold": 590,
+      "expired": 27,
+      "points": [
+        62,
+        306,
+        312
+      ],
+      "bytes": 9486965,
+      "medianDayMs": 284,
+      "maxDayMs": 827,
+      "totalMs": 111429,
+      "peakMiB": 790
+    },
+    "edits": {
+      "pack": "tt",
+      "name": "edits",
+      "seen": 600,
+      "writes": 1
+    }
+  },
+  "legacy": {
+    "tt": {
+      "originalAndR1": 181,
+      "historical": 13
+    },
+    "regular": {
+      "originalAndR1": 181,
+      "historical": 12
+    },
+    "full": {
+      "originalAndR1": 181,
+      "historical": 12
+    }
+  },
+  "related": 158,
+  "deliveries": {
+    "tt": {
+      "files": 865,
+      "extension": 843,
+      "tiles": 0,
+      "art": 21,
+      "sha256": "99a92e0cef622d085190277cc6437ea8bcd5a511389d1da1b9d4987f1daa6120",
+      "artFiles": 468
+    },
+    "regular": {
+      "files": 844,
+      "extension": 843,
+      "tiles": 0,
+      "art": 0,
+      "sha256": "878aae4d137a0ff806f06578ba3c54aba915e8ab2c585d3e418a86900b19f770",
+      "artFiles": 468
+    },
+    "full": {
+      "files": 6239,
+      "extension": 6238,
+      "tiles": 5395,
+      "art": 0,
+      "sha256": "d8d19d05e90339ce2386ffd8e3d832e4c98520afb59bfa93c6424b548d0f8d71",
+      "artFiles": 468
+    }
+  },
+  "browser": {
+    "tt": {
+      "old": 13,
+      "races": 19,
+      "receipts": 5,
+      "variants": 13,
+      "atlas": 4,
+      "map": 6,
+      "nested": 2
+    },
+    "regular": {
+      "old": 13,
+      "races": 19,
+      "receipts": 5,
+      "variants": 13,
+      "atlas": 4,
+      "map": 6,
+      "nested": 2
+    },
+    "full": {
+      "old": 13,
+      "races": 19,
+      "receipts": 5,
+      "variants": 13,
+      "atlas": 4,
+      "map": 6,
+      "nested": 2
+    }
+  },
+  "checkpoints": {
+    "preUi": {
+      "runtime": "81b3dd6103bc45cbd75d51b30c5521ba1e77886b",
+      "source": {
+        "A": 629,
+        "B": 377,
+        "other": 1893
+      },
+      "packs": {
+        "tt": 1148,
+        "regular": 1148,
+        "full": 1148
+      },
+      "release": "official/6b4964e5717c2f3554dd2b0ca7259fb5af3741165bc35252b8fcfb5e6f99a6b6"
+    },
+    "firstMerge": {
+      "runtime": "c73694e66bb1794a1148b241bff8b7ba2d42b722",
+      "source": {
+        "A": 629,
+        "B": 377,
+        "other": 1893
+      },
+      "packs": {
+        "tt": 1148,
+        "regular": 1148,
+        "full": 1148
+      },
+      "release": "official/6b4964e5717c2f3554dd2b0ca7259fb5af3741165bc35252b8fcfb5e6f99a6b6",
+      "forcedStreamLeakObserved": true,
+      "realHostD": {
+        "points": {
+          "inputDigest": "33056e56d35ed9a9f59240c2608e65888337641a5d824bfc92f15270226ffe5c",
+          "logDigest": "fd145091dd5e7ec27c9f6ac64d01bae6653cb378ce074a93688fd88939b99bcc",
+          "cases": 12,
+          "previousErrors": 7,
+          "files": 24,
+          "results": {
+            "restored": 3,
+            "preservedOnly": 9
+          }
+        },
+        "intent": {
+          "inputDigest": "c4a4bf51fd60e699b7698c253feeb78f926fb18f6363664062107a908dc7a9bc",
+          "logDigest": "ffaac441efa0ac37ffca18418b63ab2c50dc2588387ec56688cae303cf195924",
+          "cases": 21,
+          "previousErrors": 6,
+          "files": 21,
+          "results": {
+            "authorized": 6,
+            "declinedIdle": 15
+          }
+        },
+        "claims": {
+          "inputDigest": "46d435184ec760f411316c67f9ed958fcff6996ae46efbce80bfb1906dc26928",
+          "logDigest": "9b263742dfa647798518725464c59417b6d267483f77960d675d2dc0d138af83",
+          "cases": 18,
+          "previousErrors": 9,
+          "files": 18,
+          "results": {
+            "completed": 8,
+            "planRejected": 1,
+            "paused": 9
+          }
+        }
+      }
+    }
+  },
+  "extra": {
+    "expanded": "071682d0230b422faea70264cb8f8cad7d044d95f7f7085f565b77299fe20c76",
+    "history": "f876271fea861c080d3b4966a023151328911eea183ba9f4ac726fbc6d778f16",
+    "control": "f619987e802140ee9b645e863549a6e043754b8d4d797ab9ae51329a112117b9",
+    "backup": "4f6111b8d565d0bc9fd4547930e6e4c9ddf9a8adaf67dd1b0954a21f3483f7ac",
+    "tt": "bf4cc567e9588009fd1e9cc2532a6587d23b80e45e5986b730b83fa62f7fa7cf",
+    "entrance-tt": "056160a0d7cfdf5a9dc802a655fcb030755c3758b51a0a9bb948b4476db48bc9",
+    "recovery-ui-tt": "029e6f861cf4a158cd7fc6fc50b5b2a9eab9dc5ef6940dc91830f20cf822e5db",
+    "regular": "bf4cc567e9588009fd1e9cc2532a6587d23b80e45e5986b730b83fa62f7fa7cf",
+    "entrance-regular": "44272d3a95868886ed323a7c56a4d67b9493a332f0e76f3dc6d462e3deabaa02",
+    "recovery-ui-regular": "029e6f861cf4a158cd7fc6fc50b5b2a9eab9dc5ef6940dc91830f20cf822e5db",
+    "full": "bf4cc567e9588009fd1e9cc2532a6587d23b80e45e5986b730b83fa62f7fa7cf",
+    "entrance-full": "b8320bc9894bbccf716407de4c040b7aa17dbf954eff093ff8e89a42555d92d7",
+    "recovery-ui-full": "029e6f861cf4a158cd7fc6fc50b5b2a9eab9dc5ef6940dc91830f20cf822e5db"
+  }
+}
