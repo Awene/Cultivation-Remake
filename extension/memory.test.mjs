@@ -2883,3 +2883,40 @@ test('正文请求构造过程中撤回许可，注入前再次检查',async t=>
   await assert.rejects(turn('应被拦截。',plan,{verdict:'OK'}),/许可已关闭/)
   assert.deepEqual(briefs,['我停下来。'])
 })
+
+test('控制面板仅为预演读取压缩收据，重载后与正式交接同值，损坏只阻止核账预演',async t=>{
+  const {ctx,st,turn,scriptedTurn,briefs,controller}=hostFixture(t)
+  const {peekStat,clearHistoryCache}=await import('./cultivation-remake/src/history.mjs')
+  ctx.extensionSettings.cultivationRemakePlanD.autoChapters=false
+  const pay=planArgs()
+  pay.beats[0].panelId='1'
+  const result=await scriptedTurn('我把七枚灵石交给韩映雪。','韩映雪收了七枚。<panel id="1"/>',
+    ['load_tool_groups',{groups:['物品交易']}],['change_assets',{step:1,currency:-7,npcName:'韩映雪',reason:'交给韩映雪'}],
+    ['submit_plan_handoff',pay],['submit_settlement',{verdict:'OK'}])
+  assert.ok(result.ok,JSON.stringify(result).slice(0,120))
+  for(let i=0;i<5;i++)assert.ok((await turn('你停步。',planArgs(),{verdict:'OK'})).ok)
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  const cold=st.chat[2].variables[0]
+  assert.ok(cold.remake_gzip&&!cold.stat_data)
+  const ask='我问韩映雪收了多少灵石？'
+  clearHistoryCache()
+  assert.equal((await controller.controlSnapshot({withPreview:false})).preview,undefined)
+  assert.equal(peekStat(cold),undefined)
+  const view=await controller.controlSnapshot()
+  const session=view.preview(ask)
+  const cue='韩映雪本人实收7枚灵石'
+  assert.ok(session.buildPlanningUserMessage().includes(cue))
+  assert.ok(session.execPlannerTool('submit_plan_handoff',planArgs()).accepted)
+  assert.ok(session.getGeminiBriefText().includes(cue))
+  assert.ok(!cold.stat_data)
+  const raw=cold.remake_gzip
+  cold.remake_gzip='损坏'
+  const bad=await controller.controlSnapshot()
+  assert.ok(bad.preview('看风景。'))
+  assert.throws(()=>bad.preview(ask),/压缩存档/)
+  cold.remake_gzip=raw
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  const accepted=await scriptedTurn(ask,'韩映雪说收了七枚。',['submit_plan_handoff',planArgs()],['submit_settlement',{verdict:'OK'}])
+  assert.ok(accepted.ok)
+  assert.ok(briefs.at(-1).includes(cue))
+})

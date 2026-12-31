@@ -39,10 +39,10 @@ export function answerFacts(input,{initial,present,mem,history}){
   const payment=paidQuestion.test(input),secret=replyScope(input).common
   if(!payment&&!secret)return
   const audience=present.filter(id=>label(initial,id))
-  const named=audience.filter(id=>{
-    const [name,npc]=label(initial,id)
-    return [name,npc.npc信息?.称呼].some(x=>x&&input.includes(x))
-  })
+  // 先按本档人物识别点名，再同本轮听众核对。等人回来前不能把旁人的收据当作答复。
+  const named=Object.entries(initial.人物).filter(([name,p])=>p.人物ID&&p.人物ID!=='player'&&
+    [name,p.npc信息?.称呼].some(x=>x&&input.includes(x))).map(([,p])=>p.人物ID)
+  if(named.some(id=>!audience.includes(id)))return
   const asked=named.length?named:audience
   if(!asked.length)return
   const facts={}

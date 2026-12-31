@@ -180,6 +180,10 @@ test('追问只引用当前候选实收，校验失败不回退到别的候选�
   const entry={status:'active',knownBy:['player',han],quote:'口令是白鹭归舟。'}
   const ctx={initial:{人物:{韩映雪:{人物ID:han},路人:{人物ID:'other'}}},present:[han],mem:{archive:{events:[entry]}},history:()=>[]}
   const ask=()=>answerFacts('请说出当时的口令。',ctx)
+  const payments={...ctx,history:()=>[[{id:han,amount:12},{id:'other',amount:7}]]}
+  assert.equal(answerFacts('我问路人收了多少？',payments),undefined)
+  assert.equal(answerFacts('我问韩映雪和路人各收了多少？',payments),undefined)
+  assert.equal(answerFacts('我问路人收了多少？',{...payments,present:[han,'other']}).payments[0].amount,7)
   assert.equal(ask().phrase.value,'白鹭归舟')
   ctx.present.push('other')
   assert.equal(ask(),undefined)

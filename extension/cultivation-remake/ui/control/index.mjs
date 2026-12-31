@@ -178,7 +178,7 @@ export function openControl(options){
     heading.focus({preventScroll:true})
     notice('正在核对当前候选…')
     let snapshot,error
-    try{snapshot=await controller.controlSnapshot()}catch(e){error=e.message}
+    try{snapshot=await controller.controlSnapshot({withPreview:key==='prompts'})}catch(e){error=e.message}
     if(!here()||signal.aborted)return
     notice(error||snapshot?.error||'',!!error||!!snapshot?.error)
     function guard(){

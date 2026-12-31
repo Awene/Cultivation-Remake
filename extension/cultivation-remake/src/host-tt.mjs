@@ -828,7 +828,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   }
   // 管理页读本候选原始记忆。快照、身份、绑定或后台成章变化，旧表单立即失效。
   const traces=new Map()
-  async function controlSnapshot(){
+  async function controlSnapshot({withPreview=true}={}){
     const ctx=getCtx(),chat=st.chat,chatId=ctx.getCurrentChatId?.(),ownerKey=identity(ctx)
     const floor=chat.length-1,msg=chat[floor],swipe=msg?.swipe_id??0,slot=msg?.variables?.[swipe]
     const meta=slot?.remake_meta,hash=meta?.statHash
@@ -854,10 +854,12 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       if(!current())throw Error('候选已变化')
       raw=checkTurnStart(chatId,chat.length,parent)
       checkLineage(chat,chat.length,RULES_VERSION,ref)
-      // 控制面板还承载本局修订。旧付款楼损坏只应阻止对应的核账预演。
-      try{payments=await recentPayments(chat,validState,current)}catch(e){paymentError=e}
-      if(!current())throw Error('候选已变化')
-      checkLineage(chat,chat.length,RULES_VERSION,ref)
+      // 只有预演需要同步组装历史事实。切换其他页面不反复解压旧付款楼。
+      if(withPreview){
+        try{payments=await recentPayments(chat,validState,current)}catch(e){paymentError=e}
+        if(!current())throw Error('候选已变化')
+        checkLineage(chat,chat.length,RULES_VERSION,ref)
+      }
       branch=readMemoryBranch(chat)
       save=decodeStat(raw,data,meta.saveSchema)
     }catch(e){
@@ -871,11 +873,14 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const status=recoveryStatus()
     return {...base,save,name,controls:save.人物[name].本局管理??{},archive:branch.archive,hash,
       readOnly:!!(status.readOnly||status.canExport||opening||coordinator.isRunning()||st.isGenerating?.()),
-      preview:input=>{
+      preview:withPreview?input=>{
         if(!current())throw Error('请先刷新候选')
-        if(paymentError&&asksPayment(input))throw paymentError
+        if(asksPayment(input)){
+          if(paymentError)throw paymentError
+          checkLineage(chat,chat.length,RULES_VERSION,ref)
+        }
         return engineFor(data).createPlanDTurnSession(data,{...options,playerInput:input,allowNsfw:ensureExtensionSettings(getCtx()).allowNsfw===true})
-      }}
+      }:undefined}
   }
   async function changeControl({chatId,slot,hash,operation}){
     if(!hash||slot?.remake_meta?.statHash!==hash)throw Error('存档已更新，请重新读取')
