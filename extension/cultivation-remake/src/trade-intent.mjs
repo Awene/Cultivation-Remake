@@ -91,8 +91,8 @@ export function tradeIntent(input,save,player){
       }
     }
     // 主体识别会略去“最后”等时间词。按原直接话语区分最终定价和明确追加。
-    const decision=/^(?:我|本人|主角)?(?:最后|最终)决定(?:我)?(?:只|就|仅)?/.exec(direct.replace(/\s/g,''))
-    const revise=decision?!/^(?:另|再|又|追加|加上)/.test(decision.input.slice(decision[0].length)):frame.correction==='replace'
+    const decision=/^(?:我|本人|主角)?(?:最后|最终)决定(?:我)?(.*)$/.exec(direct.replace(/\s/g,''))
+    const revise=decision?!/^(?:只|就|仅)?(?:另|再|又|追加|加上)/.test(decision[1]):frame.correction==='replace'
     const replace=(!removed&&revise)||(amending&&!frame.reset)
     amending=false
     removed=false
@@ -100,10 +100,13 @@ export function tradeIntent(input,save,player){
       if(/^(?:我)?(?:更正|修正|改口)(?:一下)?$/.test(s)){amending=true;continue}
       const position=ordinal.exec(s)?.[1]
       const fixed=coin.exec(s)??abbreviated.exec(s.replace(ordinal,''))
+      // 单笔最终改选收款人时，不能按新名字查旧账而把原先的付款也保留下来。
+      const redirect=/(?:改为给|改付给|改给|改向)/.test(s)||
+        (orders.length===1&&orders[0].kind==='transfer'&&decision&&/^(?:只|仅)(?:付|支付|交|转)?给/.test(decision[1]))
       const base=position?labelsByOrder.get(quantity(position)):
         /(?:首笔|前一笔)/.test(s)?orders[0]:
-        people.length===1&&!/(?:改为给|改付给|改给|改向)/.test(s)?orders.findLast(o=>o.to===people[0]):orders.at(-1)
-      if(base&&orders.includes(base)&&(fixed||who&&/(?:改为给|改付给|改给|改向)/.test(s))){
+        people.length===1&&!redirect?orders.findLast(o=>o.to===people[0]):orders.at(-1)
+      if(base&&orders.includes(base)&&(fixed||who&&redirect)){
         if(people.includes(null)||people.length>1)return {orders:[],denied:true,ambiguous:true}
         if(who&&base.to!==people[0]){
           base.to=people[0]

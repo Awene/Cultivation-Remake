@@ -115,6 +115,8 @@ test('连续改价只按最后一次定价，明确追加才形成新交易',()=
   for(const phrase of ['最后决定','我最终决定']){
     const base='我付给甲方七枚灵石。改成九枚。'+phrase
     assert.deepEqual(pay(base+'只给甲方四枚灵石。'),[['A',4]])
+    assert.deepEqual(pay(base+'只付给乙方四枚灵石。'),[['B',4]])
+    assert.deepEqual(pay(base+'仅给乙方。'),[['B',9]])
     assert.deepEqual(pay(base+'再给甲方四枚灵石。'),[['A',9],['A',4]])
     assert.deepEqual(pay(base+'另付给乙方四枚灵石。'),[['A',9],['B',4]])
   }
