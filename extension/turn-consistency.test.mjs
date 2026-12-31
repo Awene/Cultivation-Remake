@@ -231,3 +231,37 @@ test('收件人有歧义、纯物名、否定或假设不能触发代交',()=>{
   saved.物品库[id].描述='铜符'
   assert.equal(auto(give),false)
 })
+
+test('核验只还原唯一排版差异，存入原文，重试保持输入与初见字段权限',()=>{
+  const t=make('我向提灯的卢七问好。')
+  const {id}=run(t,'prepare_character',{create:{姓名:'卢七',L:1}}).result
+  assert.ok(handoff(t,'卢七问好',[id]).accepted)
+  const line='卢七提灯道：“山里风大，留神。”'
+  t.buildSettlementUserMessage(line)
+  const submit=a=>t.execSettlementTool('submit_settlement',a)
+  const event={type:'见闻',summary:'卢七提灯向主角问好并叮嘱小心。',participants:[id,'player'],knownBy:[id,'player'],keywords:['提灯'],quote:'卢七提灯道:"山里风大,留神。"'}
+  const attempt={verdict:'OK',appearanceReviews:[{id,quote:'卢七提灯道：“山里无风，留神。”'}],memoryOps:{addEvents:[event]}}
+  const failed=submit(attempt)
+  assert.equal(failed.accepted,false)
+  assert.ok(failed.hint.includes('山里风大'))
+  attempt.appearanceReviews[0].quote='卢七 提灯道：「山里风大，留神。」'
+  attempt.appearanceReviews[0].fields={clothing:'山里风大'}
+  assert.equal(submit(attempt).accepted,false)
+  delete attempt.appearanceReviews[0].fields
+  const prev=structuredClone(attempt)
+  const res=submit(attempt)
+  assert.equal(res.action,'READY_TO_COMMIT',JSON.stringify(res))
+  assert.deepEqual(attempt,prev)
+  assert.equal(res.autoRepairs.filter(x=>x.includes('原文排版还原')).length,2)
+  assert.equal(t.getCommitCandidate().memoryDelta.newEvents[0].quote,line)
+})
+
+test('重复、数字改变、改写、跨面板、跨段、词间空格不予对齐',async()=>{
+  const {alignEvidence}=await import('./cultivation-remake/src/quote-evidence.mjs')
+  for(const [prose,quote] of [
+    ['他提灯，进门。他提灯，进门。','他提灯,进门。'],
+    ['付了十枚灵石。','付了七枚灵石。'],['没有再见到她。','又见到她。'],
+    ['他提灯<panel id="1"/>进门。','他提灯进门。'],['他提灯\n\n进门。','他提灯进门。'],
+    ['共付1 2枚灵石。','共付12枚灵石。'],['他提灯，进门。','他提灯进门。']
+  ])assert.equal(alignEvidence({appearanceReviews:[{quote}]},prose).repairs.length,0)
+})
