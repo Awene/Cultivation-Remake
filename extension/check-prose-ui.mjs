@@ -317,8 +317,24 @@ try{
   await built.setViewportSize({width:320,height:780})
   await built.locator('#views [data-view=replay]').click()
   assert.ok(await built.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  // 旧格式缺少增强快照时按回执阅读。原始清单仍可查阅，不能提交购买或搜刮。
+  await built.goto(new URL('总览/插件实样.html#history=',preview).href)
+  await built.locator('.fight.legacy').first().waitFor()
+  assert.equal(await built.locator('section[aria-label="已接入正文"] > article').count(),8)
+  assert.equal(await built.locator('.fight.live,.pr-panel[data-mode=replay],.skill-open,figure.radar').count(),0)
+  for(const kind of ['market','spoils']){
+    const list=built.locator('[data-event='+kind+']')
+    assert.match(await list.locator('.paper').innerText(),/仅供回看/)
+    assert.equal(await list.locator('[data-choice]:enabled').count(),0)
+  }
+  for(const kind of ['production','encounter','feed','teach','evolution']){
+    assert.ok((await built.locator('[data-event='+kind+'] .paper').first().innerText()).trim())
+  }
+  await built.locator('nav select').selectOption('进化品阶')
+  await built.locator('.fight.legacy').first().waitFor({state:'detached'})
+  assert.equal(await built.locator('[data-event=evolution]').count(),2)
   assert.deepEqual(errors,[])
-  console.log('本机双击总览、筛选、单页、并排、日夜同步与键盘返回通过')
+  console.log('本机双击总览、筛选、单页、并排、日夜同步、键盘返回与历史回看通过')
 }finally{
   if(errors.length)console.error(errors)
   await browser.close()

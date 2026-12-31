@@ -38,17 +38,22 @@ import {renderProseWithBattlePanels} from 'remake/src/host-tt.mjs'
 import {setProseArt} from 'remake/ui/prose/media.mjs'
 import {refreshOffers} from 'remake/ui/prose/present.mjs'
 const media=/*MEDIA*/
-const samples=/*PANELS*/,nearby=/*NEARBY*/
+const current=/*PANELS*/,archive=/*HISTORY*/,nearby=/*NEARBY*/
 const input=document.getElementById('send_textarea')
 input.oninput=()=>{document.getElementById('composer').hidden=!input.value}
 setProseArt({url:(key,fallback)=>media[key]?new URL(media[key],document.baseURI).href:fallback})
 const theme=document.querySelector('#theme'),menu=document.querySelector('select'),stage=document.querySelector('section')
 theme.onclick=RemakeTheme.toggle
 RemakeTheme.subscribe(dark=>theme.textContent=dark?'日读':'夜读')
-menu.append(new Option('全部实样',''))
-for(const name of Object.keys(samples))menu.append(new Option(name,name))
+const footer=document.querySelector('footer'),ordinaryHint=footer.textContent
 function draw(){
-  const id=new URLSearchParams(location.hash.slice(1)).get('case')
+  const params=new URLSearchParams(location.hash.slice(1))
+  const old=params.has('history')
+  const samples=old?archive:current
+  const id=params.get(old?'history':'case')
+  menu.replaceChildren(new Option(old?'全部历史回看':'全部实样',''))
+  for(const name of Object.keys(samples))menu.append(new Option(name,name))
+  footer.textContent=old?'仅展示旧回执保留的内容。清单只供查阅，缺失的明细不会从新楼补入。':ordinaryHint
   menu.value=Object.hasOwn(samples,id)?id:''
   stage.replaceChildren()
   for(const [name,panel] of Object.entries(samples)){
@@ -65,11 +70,14 @@ function draw(){
     const panels=Object.fromEntries(rows.map((row,i)=>[i+1,row]))
     renderProseWithBattlePanels(mount,rows.map((_,i)=>'<panel id="'+(i+1)+'"/>').join(''),'沈青舟',1,panels)
     const pending=panel.replay?.pending
-    const snapshot=pending?{战况:{待回应:pending}}:rows[0].sighting?nearby:null
-    refreshOffers(mount,[],snapshot,[{variables:[{remake_meta:{commitVersion:name,panels}}]}])
+    const snapshot=old?null:pending?{战况:{待回应:pending}}:rows[0].sighting?nearby:null
+    refreshOffers(mount,[],snapshot,old?[]:[{variables:[{remake_meta:{commitVersion:name,panels}}]}])
   }
 }
-menu.onchange=()=>location.hash=menu.value?'case='+encodeURIComponent(menu.value):''
+menu.onchange=()=>{
+  const key=new URLSearchParams(location.hash.slice(1)).has('history')?'history':'case'
+  location.hash=key+'='+encodeURIComponent(menu.value)
+}
 window.addEventListener('hashchange',draw)
 draw()
 </script>
