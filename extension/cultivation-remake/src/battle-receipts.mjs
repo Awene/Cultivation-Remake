@@ -10,27 +10,38 @@ const retracted=/(?:撤回|取消|撤销|放弃|收回|推迟|暂缓|拒绝|停�
 const truce=/停战|休战|罢战|结束(?:战斗|交锋|切磋)|双方(?:立即|立刻)?收手/
 const fightAgain=/继续(?:战斗|切磋|攻击|交手|打)|开战|开打|应战|续战|同意(?:交手|切磋)/
 const proposal=/提议|商议|邀请|征求|询问|等待答复|请示|打算|准备/
-const historic=frame=>frame.mode==='reported'||frame.mode==='conditional'
+const historic=frame=>frame.stage?frame.stage!=='current':frame.mode==='reported'||frame.mode==='conditional'
+const ordersToOthers=/(?:命令|指挥|吩咐|下令|号令|勒令|指示|要求|嘱咐)(?!我|主角|本人|自己)/
+const guard=/(?:只|仅|专心|专注|纯粹|全力)(?:是|做|作)?(?:防守|防御|格挡|招架|抵挡|闪避|躲闪)|(?:不|别|禁止|不许|不准|不得)(?:再|要|主动|发起|进行|做出|作出|继续)*(?:进攻|攻击|出击|反击|还手|出手|反攻|反打)/
+const strike=/(?:主动|近身|发起|出招|转而|决定|改为|改成|还是|选择|开始)(?:主动|近身)?(?:攻击|进攻|出击|还手|反击)|(?:我要|我|本人|主角)(?:攻击|进攻|还手|反击)/
+const first=/(?:第一|首|头一|第1)(?:轮|回合)/
+const watching=/(?:只|仅|在旁|一旁|旁边|留在旁边)(?:是|作|当|做|在旁|在一旁)?(?:观战|观看|旁观)|不(?:参加|参与|参战|上场|加入战斗)(?:(?:本次|这场)?(?:切磋|比试|战斗|交锋|交手))?$/
+const changeCount=new RegExp('^(?:我|本轮|现在|决定|改为|改成|更正为|调整为|换成|只|最多)*'+count+'$')
 
 // 只有明确限定才约束工具，不用一句“防守”推断所有随行或下一轮的动作。
 export function battleIntent(input,player,initial){
   const frames=actionFrames(input,player,Object.keys(initial.人物))
-  let background=false,allowed,limit,lastDuel,stop=false,defend=false,firstOnly=false,noAuto=false
+  const choices=[]
+  let background=false,allowed,limit,lastDuel,stop=false,noAuto=false,spectator=false
   for(const frame of frames){
     const s=frame.direct.replace(/\s/g,'')
-    if(historic(frame)||frame.actor==='other'||frame.delegate||!s){
+    const givingOrder=frame.delegate||ordersToOthers.test(s)
+    if(frame.stage==='observed'&&frame.actor==='self'&&!givingOrder&&watching.test(s))spectator=true
+    if(historic(frame)||frame.actor==='other'||givingOrder||!s){
       if(encounter.test(frame.text))background=true
       if(!s||historic(frame))continue
     }
     const retract=frame.undo&&lastDuel===frame.undo
-    if(frame.mode==='act'&&!frame.delegate&&frame.actor!=='other'&&encounter.test(s))lastDuel=frame.direct
     if(frame.actor==='other'&&!/双方|两人|我们/.test(s)){
       if(allowed===false&&/已(?:经)?(?:答应|同意)|应战/.test(s))allowed=true
       continue
     }
-    if(frame.delegate)continue
+    if(givingOrder||frame.retain)continue
+    if(watching.test(s)){spectator=true;continue}
+    if(frame.undo&&choices.at(-1)?.source===frame.undo)choices.pop()
+    if(frame.mode==='act'&&encounter.test(s))lastDuel=frame.direct
     const cap=until.exec(s)
-    const n=rounds.exec(s)?.[1]
+    const n=rounds.exec(s)?.[1]??(lastDuel&&frame.correction==='replace'?changeCount.exec(s)?.[1]:undefined)
     if(/(?:不|别|禁止|无需|不要|不许|不准)(?:再|连续|自动|进入)*托管/.test(s))noAuto=true
     if(/(?:不要|拒绝|不愿|不同意|暂不|别|不打算|不想|不)(?:立即|立刻)?停战|不(?:会|再)?取消/.test(s))continue
     if(truce.test(s)&&!cap&&!n&&!/(?:提议|请求|建议|尝试|之后|随后)/.test(s)){
@@ -41,32 +52,37 @@ export function battleIntent(input,player,initial){
     if(retracted.test(s)||retract){
       allowed=false
       limit=undefined
-      defend=false
+      choices.length=0
       continue
     }
     if(encounter.test(s)&&proposal.test(s)&&!/已同意|已答应/.test(s))allowed=false
     else if((encounter.test(s)||fightAgain.test(s)||n)&&frame.mode==='act'){
       allowed=true
       stop=false
+      if(encounter.test(s)||fightAgain.test(s))spectator=false
       if(n)limit=number(n)
     }
     if(cap)limit=Math.min(limit??Infinity,number(cap[1]??cap[2]))
-    if(/(?:只|仅|专心|纯粹|全力)(?:做|作)?(?:防守|防御|格挡)|(?:不|别|禁止|不许)(?:再|主动|发起|进行)*(?:进攻|攻击|出击|反击)/.test(s)){
-      defend=true
-      firstOnly=/(?:第一|首|头一|第1)(?:轮|回合)/.test(s)
-    }else if(frame.mode==='act'&&/(?:改为|改成|还是|转而|决定)(?:主动)?(?:攻击|进攻|出击)/.test(s))defend=false
+    // 指令按主体逐条更新。撤回了一条进攻指令，上一条有效的防守要求仍然保留。
+    if(frame.mode==='cancel'||/(?:不|别|拒绝)(?:再|要)?(?:只|仅)?(?:防守|防御|格挡|招架)/.test(s))continue
+    const defense=guard.test(s)||first.test(s)&&/(?:防守|防御|招架|格挡)$/.test(s)
+    if(defense||frame.mode==='act'&&(strike.test(s)||frame.correction==='replace'&&/攻击|进攻|出击|反击/.test(s)))
+      choices.push({source:frame.direct,defend:defense,firstOnly:defense&&first.test(s)})
   }
-  return {allowed,stop,background,limit:noAuto?Math.min(limit??Infinity,1):limit,defend,firstOnly}
+  const {defend=false,firstOnly=false}=choices.at(-1)??{}
+  return {allowed,stop,background,spectator,limit:noAuto?Math.min(limit??Infinity,1):limit,defend,firstOnly}
 }
 
 export function authorizeBattle({name,input,player,initial,state,args}){
   if(name!=='create_battle'&&name!=='advance_battle')return
-  const {stop,allowed,background,limit,defend,firstOnly}=battleIntent(input,player,initial)
+  const {stop,allowed,background,spectator,limit,defend,firstOnly}=battleIntent(input,player,initial)
   const advance=name==='advance_battle'
   if(advance&&args.event==='停战')return
   if(stop)throw Error('已要求立刻停战，只能以停战事件处理，不可再推进交锋。')
   if(advance&&args.event==='接受求饶')return
   if(allowed===false)throw Error('切磋已撤回或仍在征求同意，不能直接排阵或推进战斗。')
+  if(spectator&&(advance?state?.参战?.[player]&&!state.参战[player].离场:args.participants?.some(p=>p.id==='player')))
+    throw Error('本轮主角明确只在旁观看，不得替主角参战或出手。')
   if(!advance){
     if(background&&allowed==null&&args.battleType==='切磋'&&args.participants?.some(x=>x.id==='player'))
       throw Error('仅有询问、旧事或旁人的切磋，尚无主角参加切磋的决定。')
@@ -79,6 +95,42 @@ export function authorizeBattle({name,input,player,initial,state,args}){
   const action=Array.isArray(args.orders)&&args.orders.find(row=>row?.id==='player')?.主要?.类型
   if(!['跳过','保护','辅助','挣脱'].includes(action)||n>1&&!firstOnly)
     throw Error('主角只防守，不得代为攻击或留空托管出手。可明确跳过主要动作。')
+}
+
+// 只取真实发生的出手与跳过。命中事件包括被闪避的攻击，格挡、反伤不算防守方出手。
+// 工具 orders 可能被受控、问心蛊或战况临时改变，不能当作执行结果。
+export function battleActs(result,participants,boundId){
+  const rounds=result.逐轮.filter(x=>x.耗时秒>0)
+  if(!rounds.length)return []
+  const events=rounds[0].战报??[]
+  const rows=[]
+  for(const {id,name,离场} of participants){
+    if(离场||id!=='player'&&(!boundId||id!==boundId))continue
+    const acts=events.filter(e=>e.行动者===name&&(e.阶段==='主要'||e.阶段==='额外'))
+    const attacked=acts.some(e=>['命中','俘获','干扰'].includes(e.事件))
+    const idle=['主要','额外'].every(p=>acts.some(e=>e.阶段===p&&e.事件==='跳过'))
+    if(attacked||idle)rows.push({id,name,attacked})
+  }
+  return rows
+}
+
+const claimed=/^(?:当即|随即|立刻|率先|抢先|仍然|依然|却|又|已|主动|立即|继续|发起|发动|近身|挥剑|拔剑|上前|直接|向前|选择|突然)*(?:攻击|出击|进攻|反击|还手|出手攻击|出手反击|发动攻势)(?!的|时|前|欲|打算|之际|力|性|方向|范围|意图|计划|命令|架势|姿态)/
+const heldBack=/^(?:在这轮|本轮|这轮|全程|从头到尾|始终|依然|一直|仍|都|也|并|完全|只是)*(?:只(?:是)?(?:招架|防守|闪避|格挡)|(?:没有|未曾|并未|从未|没|未)(?:主动)?(?:攻击|进攻|出手|出击|还手)|跳过(?:了)?(?:全部|本轮)行动)/
+
+// 单轮且点名的陈述才可对照。多轮先守后攻、被动受击、假设、命令或引用不据此归责。
+export function verifyBattleActs(rows,text,source){
+  if(!rows?.length||!text)return
+  for(const f of actionFrames(text)){
+    if(historic(f)||f.delegate||f.mode==='cancel')continue
+    const s=f.direct.replace(/\s/g,'').replace(/^(?:随后|这轮|本轮|这次|这一轮|而后|当即|接着|最后|于是|不过|但|然而)*/,'')
+    const actor=rows.find(x=>s.startsWith(x.name))??rows.find(x=>x.id==='player'&&/^(?:你|主角|我)(?!们)/.test(s))
+    if(!actor)continue
+    const body=s.startsWith(actor.name)?s.slice(actor.name.length):s.replace(/^(?:你|主角|我)/,'')
+    if(actor.attacked?heldBack.test(body):claimed.test(body)){
+      const reason=actor.attacked?'实际已经出手，不得写成全程没有进攻。':'实际跳过了主要与额外动作，不得写成主动攻击。'
+      throw Object.assign(Error(source+'与战斗回执不符，'+actor.name+reason),{code:'RECEIPT_CONFLICT'})
+    }
+  }
 }
 
 const denied=/(?:没有|没能|未曾|并未|尚未|未)(?:真正|实际|发生|开始|继续)*(?:开打|交手|交锋|切磋|开战|过招|战斗)|(?:拒绝|取消|暂缓|推迟)了?(?:比试|交手|切磋|交锋)/

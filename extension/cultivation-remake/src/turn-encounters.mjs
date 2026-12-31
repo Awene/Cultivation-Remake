@@ -1,4 +1,5 @@
-import {authorizeBattle,battleIntent,verifyRounds} from './battle-receipts.mjs'
+import {authorizeBattle,battleIntent,verifyBattleActs,verifyRounds} from './battle-receipts.mjs'
+import {commandFor} from './gu-intent.mjs'
 
 // 准备、检索和列为备选都不是出场。已有的路人、传闻与只问一次路不强制入档。
 const firstMeeting=text=>/初次见面|初见|第一次(?:见|遇|碰见)|素未谋面|从未见过|新认识/.test(text)
@@ -86,16 +87,24 @@ export const companionAnswers={
 export const combat={
   id:'combat',
   authorize:authorizeBattle,
-  plan({input,intent,summary,battle,panels,initial,player,interrupted,paused}){
+  plan({input,intent,summary,battle,observedActs,panels,initial,save,player,interrupted,paused}){
     const order=battleIntent(input,player,initial)
     const expected=played(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
-      order.allowed!==false && played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
+      order.allowed!==false && !(order.background&&order.allowed==null) && !order.spectator && played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
     if(!battle){
       if(expected)throw Object.assign(Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。'),{missingReceipt:'battle'})
       return
     }
     const {panelId,roundsSettled,participants}=battle
     verifyRounds(summary,roundsSettled,'交接')
+    // 首轮只核对本人的明确限制与受蛊者本轮命令。后续托管轮数不能沿用首轮动作。
+    for(const row of observedActs??[]){
+      if(!row.attacked)continue
+      const held=row.id==='player'?order.defend:commandFor(input,save,row.name,player)?.stop
+      if(held)throw Error(row.name+'的实际攻击与本轮防守或停手要求冲突。')
+    }
+    const acts=roundsSettled===1&&observedActs?.length?observedActs:undefined
+    verifyBattleActs(acts,summary,'交接')
     const allies=[]
     if(expected && /唤出|放出|随.{0,6}参战|带.{0,6}出战/.test(intent)){
       for(const [owner,p] of Object.entries(initial.人物)){
@@ -107,7 +116,7 @@ export const combat={
         }
       }
     }
-    const proof={panelId,roundsSettled,allies,remember:/记住|记下|记到|记入/.test(intent),expected}
+    const proof={panelId,roundsSettled,allies,...(acts&&{acts}),remember:/记住|记下|记到|记入/.test(intent),expected}
     this.check(proof,{panels})
     return proof
   },
@@ -115,17 +124,20 @@ export const combat={
     if(!remember||!allies.length)return []
     return ['按战报记入事件摘要，'+allies.map(a=>a.owner+'的'+a.kind+'「'+a.name+'」').join('、')+'。']
   },
-  story({allies,roundsSettled},{text}){
+  story({allies,roundsSettled,acts},{text}){
     verifyRounds(text,roundsSettled,'正文')
+    verifyBattleActs(acts,text,'正文')
     checkAllies(allies,text,'正文')
   },
-  check({panelId,roundsSettled,allies,remember,expected},{panels,memory}){
+  check({panelId,roundsSettled,allies,acts,remember,expected},{panels,memory}){
     const panel=panels[panelId]
     if(panel?.type!=='battle'||!panel.rounds?.length || expected && !roundsSettled)
       throw Error('缺少实际战斗轮报，请核对 advance_battle 的停止原因。')
     if(roundsSettled>0 && panel.rounds.length!==roundsSettled)throw Error('战报轮数与推进回执不符。')
-    for(const event of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])])
+    for(const event of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])]){
       verifyRounds(event.summary,roundsSettled,'记忆')
+      verifyBattleActs(acts,event.summary,'记忆')
+    }
     for(const a of allies){
       if(!panel.replay?.allies.some(x=>x.name===a.name && x.owner===a.owner && x.kind===a.kind))
         throw Error('战报中缺少'+a.owner+'的'+a.kind+'「'+a.name+'」，请核对参战名单。')

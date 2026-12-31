@@ -11,7 +11,7 @@ import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts 
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
 import { alignEvidence,evidenceHint } from './quote-evidence.mjs'
 import { checkPrivateMemory,waitingFor } from './turn-messages.mjs'
-import { normalizeBattleHandoff } from './battle-receipts.mjs'
+import { battleActs,normalizeBattleHandoff } from './battle-receipts.mjs'
 import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
@@ -695,6 +695,7 @@ export function createPlanDTurnSession(staticData, {
   const storyRumors=()=>[...localNews(stagedSave,world),...recalledRumors(stagedSave)]
   let battleActionSig = restoredDraft?.battleActionSig || null
   let battleReceipt = restoredDraft?.battleReceipt ? structuredClone(restoredDraft.battleReceipt) : null
+  let observedActs
   let autoCombatMvuRefs = restoredDraft?.autoCombatMvuRefs ? structuredClone(restoredDraft.autoCombatMvuRefs) : []
   const panelsById = restoredDraft?.panelsById ? structuredClone(restoredDraft.panelsById) : { start: 时空面板(initialSave,'start') }
   const 展示快照=()=>[...recentPanels,...Object.values(panelsById)]
@@ -1289,6 +1290,7 @@ export function createPlanDTurnSession(staticData, {
         catalogByOwner[name]=buildOwnerCatalog(working,name,{isEnemy:id!=='player'})
       battleActionSig=sig
       battleExecCount++
+      observedActs=battleActs(res,participants,working.天地灵宝?.受蛊人)
       stagedSave=res.存档
       presence.battle=[]
       for (const {name,id,离场} of people) {
@@ -1716,7 +1718,7 @@ export function createPlanDTurnSession(staticData, {
     return {
       input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
       initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,audience,companions,delivery,mem,previousPanels,panels:panelsById,
-      battle:battleReceipt,paused:Boolean(battlePause),
+      battle:battleReceipt,observedActs,paused:Boolean(battlePause),
       interrupted:Boolean(panelsById.reincarnation || actions.at(-1)?.result.reason)
     }
   }
@@ -2037,6 +2039,8 @@ export function createPlanDTurnSession(staticData, {
   // 本地恢复须保留人物实例（含私密档案），不导出密钥、请求头、完整提示词或整份人物书。
   function exportRecoveryDraft({ chatId, targetFloor, targetSwipe, rawProse = '', status = 'DRAFT', lastError = '' } = {}) {
     const clean = rawProse ? parseStory(rawProse).cleanProse : lastCleanProse
+    const draftPanels=structuredClone(panelsById)
+    consistency.verify('snapshot',{panels:draftPanels})
     return {
       rulesVersion: activeRules,
       ...(binding ? {binding:structuredClone(binding)} : saveSchema===undefined ? {} : {saveSchema}),
@@ -2061,7 +2065,7 @@ export function createPlanDTurnSession(staticData, {
       debuts: structuredClone(debuts),
       handoffObj: structuredClone(handoffObj),
       compiledBrief: compiledBrief ? { briefTokens: compiledBrief.briefTokens, styleWarnings: compiledBrief.styleWarnings } : null,
-      panelsById: structuredClone(panelsById),
+      panelsById: draftPanels,
       rawProse,
       cleanProse: clean,
       textHash: clean ? hashText(clean) : '',

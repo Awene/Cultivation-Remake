@@ -1,4 +1,5 @@
 import {actionClauses} from './action-intent.mjs'
+import {authorizePill,capturePill,practiceIssue} from './practice-receipts.mjs'
 import {allowMeditation} from './meditation-intent.mjs'
 import {authorizeProduction,captureProduction,planProduction,productionIssue} from './production-receipts.mjs'
 import {captureBreakthroughs,breakthroughIssue} from './breakthrough-receipts.mjs'
@@ -9,13 +10,15 @@ export const gameplayRule={
     const {name,input,player,before,args}=step
     if(name==='meditate')allowMeditation(input,player,before,args,prior)
     authorizeProduction(step,prior)
+    authorizePill(step,prior)
   },
   capture(step){
     const gates=captureBreakthroughs(step)
     const production=captureProduction(step)
+    const pill=capturePill(step)
     const sitting=step.name==='meditate'
-    if(gates.length||production||sitting)return {step:step.args.step,actor:step.player,gates,production,
-      ...(sitting&&{meditateSeconds:step.receipt.result.elapsedSeconds})}
+    if(gates.length||production||sitting||pill)return {step:step.args.step,actor:step.player,gates,production,
+      ...(pill&&{pill}),...(sitting&&{meditateSeconds:step.receipt.result.elapsedSeconds,startTime:step.before?.时间})}
   },
   plan(context,rows){
     const {player,summary,save,audience=[]}=context
@@ -45,8 +48,8 @@ function claims(text){
     .filter(s=>s&&!/假使|倘使|假设|倘能|假若|若是|若能|若有|若成功|一旦|本可|本能|要想|盼望|有望|有朝一日|预计|预期|打算|计划|上次|此前|曾经|从前|能否|会不会|本该|以为|想象|万一/.test(s))
 }
 function compare(evidence,text,productionOnly=false){
-  if(!text||!evidence.rows.some(r=>r.production||(!productionOnly&&r.gates?.length)))return
+  if(!text||!evidence.rows.some(r=>r.production||(!productionOnly&&(r.gates?.length||r.pill||r.meditateSeconds!=null))))return
   const lines=claims(text)
-  const issue=productionIssue(evidence.rows,lines)||(!productionOnly&&breakthroughIssue(evidence,lines))
+  const issue=productionIssue(evidence.rows,lines)||(!productionOnly&&(breakthroughIssue(evidence,lines)||practiceIssue(evidence,lines)))
   if(issue)conflict(issue)
 }
