@@ -10,7 +10,7 @@ import { validateProfileRoute, TransportError } from './transport.mjs'
 import '../ui/item-icons.js'
 import '../ui/private-profile.js'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
-import { recentPayments } from './turn-answers.mjs'
+import { recentPayments,asksPayment } from './turn-answers.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'
 import { 遗留卡, 绑定遗留, 刷新遗留 } from '../lib/inventory/loot-panel.mjs'
 import {reviseControls} from './control-data.mjs'
@@ -848,11 +848,15 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     if(!current()) throw Error('目标已变化，请重新打开')
     Object.assign(base,{data,ref})
     if(!bound || !meta?.commitVersion||slot.remake_pending||slot.remake_expired)return base
-    let raw,branch,save
+    let raw,branch,save,payments,paymentError
     try{
       const parent=await parentState(chat,floor)
       if(!current())throw Error('候选已变化')
       raw=checkTurnStart(chatId,chat.length,parent)
+      checkLineage(chat,chat.length,RULES_VERSION,ref)
+      // 控制面板还承载本局修订。旧付款楼损坏只应阻止对应的核账预演。
+      try{payments=await recentPayments(chat,validState,current)}catch(e){paymentError=e}
+      if(!current())throw Error('候选已变化')
       checkLineage(chat,chat.length,RULES_VERSION,ref)
       branch=readMemoryBranch(chat)
       save=decodeStat(raw,data,meta.saveSchema)
@@ -862,13 +866,14 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     }
     const name=save.玩家名??'沈青舟'
     const options={memoryArchive:branch.archive,memoryParent:branch.key,readFloor:branch.readFloor,previousStat:raw,previousSchema:meta.saveSchema,
-      previousPanels:meta.panels,paymentHistory:()=>recentPayments(chat,validState),
+      previousPanels:meta.panels,paymentHistory:()=>payments,
       previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,allowNsfw:ensureExtensionSettings(ctx).allowNsfw===true,recentPanels:最近展示(chat),floor:floor+2}
     const status=recoveryStatus()
     return {...base,save,name,controls:save.人物[name].本局管理??{},archive:branch.archive,hash,
       readOnly:!!(status.readOnly||status.canExport||opening||coordinator.isRunning()||st.isGenerating?.()),
       preview:input=>{
         if(!current())throw Error('请先刷新候选')
+        if(paymentError&&asksPayment(input))throw paymentError
         return engineFor(data).createPlanDTurnSession(data,{...options,playerInput:input})
       }}
   }
@@ -1033,6 +1038,10 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const prev = prevMsg?.variables?.[prevMsg.swipe_id ?? 0]
       const baseCommitVersion = prev?.remake_meta?.commitVersion || null
       const prefix=pendingInput ? history.slice(0,firstIndex) : history
+      const payments=asksPayment(playerInput)
+        ? await recentPayments(prefix,validState,()=>!lock.signal.aborted&&stillHere()&&
+          (!pendingInput||prefix.every((m,i)=>m===history[i]))) : []
+      checkBase()
       const branch=readMemoryBranch(prefix,firstIndex,{
         canRead:()=>!lock.signal.aborted && stillHere() && (!pendingInput || prefix.every((m,i)=>m===history[i]))
       })
@@ -1052,7 +1061,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         previousStat: baseCommitVersion ? resolveParent(prev,parent) : null,
         previousProse: previousCommittedProse(prevMsg),
         previousPanels: prev?.remake_meta?.panels,
-        paymentHistory:()=>recentPayments(prefix,validState),
+        paymentHistory:()=>payments,
         baseCommitVersion
       })
 

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { companionQuestion } from './cultivation-remake/src/turn-encounters.mjs'
-import { answerFacts,recentPayments } from './cultivation-remake/src/turn-answers.mjs'
+import { replyScope,answerFacts,recentPayments } from './cultivation-remake/src/turn-answers.mjs'
 import { createTurnConsistency } from './cultivation-remake/src/turn-consistency.mjs'
 import { createPlanDTurnSession } from './cultivation-remake/src/slice-session.mjs'
 
@@ -172,18 +172,23 @@ test('未知人仅问路、提议切磋、拒绝接取、传言、假设、回�
   }
 })
 
-test('追问只引用当前候选实收，校验失败不回退到别的候选。旁听者、纠正记录和未授权秘密不进入简报',()=>{
-  const sw=(amount,swipe)=>({remake_meta:{commitVersion:'v',statHash:'s',floor:0,swipe,panels:{1:{payment:{id:han,amount}}}}})
+test('追问只引用当前候选实收，校验失败不回退到别的候选。旁听者、纠正记录和未授权秘密不进入简报',async()=>{
+  const sw=(amount,swipe)=>({stat_data:{},remake_meta:{commitVersion:'v',statHash:'s',floor:0,swipe,panels:{1:{payment:{id:han,amount}}}}})
   const chat=[{swipe_id:1,variables:[sw(8,0),sw(12,1)]}]
-  assert.deepEqual(recentPayments(chat,()=>true),[[{id:han,amount:12}]])
-  assert.deepEqual(recentPayments(chat,()=>false),[])
+  assert.deepEqual(await recentPayments(chat,()=>true),[[{id:han,amount:12}]])
+  assert.deepEqual(await recentPayments(chat,()=>false),[])
   const entry={status:'active',knownBy:['player',han],quote:'口令是白鹭归舟。'}
   const ctx={initial:{人物:{韩映雪:{人物ID:han},路人:{人物ID:'other'}}},present:[han],mem:{archive:{events:[entry]}},history:()=>[]}
   const ask=()=>answerFacts('请说出当时的口令。',ctx)
   assert.equal(ask().phrase.value,'白鹭归舟')
   ctx.present.push('other')
   assert.equal(ask(),undefined)
+  entry.type='秘密'
+  entry.knownBy.push('other')
+  assert.equal(ask().phrase.value,'白鹭归舟')
+  entry.knownBy.pop()
   ctx.present.pop()
+  assert.equal(ask(),undefined)
   entry.status='corrected'
   assert.equal(ask(),undefined)
   entry.status='active'
@@ -364,4 +369,33 @@ test('未点名、未持有、缺席或在场配置重名时不披露随行，�
   assert.equal(request(['a'],ask.replace('青羽','它')),undefined)
   assert.deepEqual(request(['a']).rows,[{name:'青羽',owner:'甲',kind:'灵兽'}])
   assert.equal(request(['a'],ask+'然后放出青羽切磋一轮。').ask,false)
+})
+
+test('答复范围先排除被否定的要求，保留同时要求回答的两种口令',()=>{
+  assert.deepEqual(replyScope('只问各自私下的暗号，不是共同接头语。'),{separate:true,common:false})
+  assert.deepEqual(replyScope('请说出我们共同的口令，不提私下谈话。'),{separate:false,common:true})
+  assert.deepEqual(replyScope('各自私下复述，随后说出大家的接头暗号。'),{separate:true,common:true})
+  assert.deepEqual(replyScope('只说收了多少，别提暗号。'),{separate:false,common:false})
+})
+test('历史选中候选异步读回时拒绝换候选、旧版本回填及损坏的压缩收据',async()=>{
+  const {packJSON}=await import('./cultivation-remake/src/history.mjs')
+  const {stateHash}=await import('./cultivation-remake/src/snapshot.mjs')
+  const slot={stat_data:{检验:42},remake_meta:{commitVersion:'saved',floor:0,swipe:0,panels:{1:{payment:{id:han,amount:9}}}}}
+  slot.remake_meta.statHash=stateHash(slot)
+  const cold={remake_gzip:await packJSON(JSON.stringify(slot.stat_data)),remake_meta:slot.remake_meta}
+  const chat=[{variables:[cold]}]
+  const valid=(v,state)=>stateHash({...v,stat_data:state})===v.remake_meta.statHash
+  const a=recentPayments(chat,valid)
+  chat[0].swipe_id=1
+  await assert.rejects(a,/候选已改变/)
+  chat[0].swipe_id=0
+  const data=await recentPayments(chat,valid)
+  assert.equal(data[0][0].amount,9)
+  data[0][0].amount=12
+  assert.equal(cold.remake_meta.panels[1].payment.amount,9)
+  assert.equal(cold.stat_data,undefined)
+  chat[0].variables[0]={...cold,remake_gzip:await packJSON('{"检验":43}')}
+  await assert.rejects(recentPayments(chat,valid),/压缩存档/)
+  chat[0].variables[0]={...cold,remake_expired:true}
+  assert.deepEqual(await recentPayments(chat,valid),[])
 })

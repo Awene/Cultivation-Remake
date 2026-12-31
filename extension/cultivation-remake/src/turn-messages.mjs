@@ -1,5 +1,5 @@
 import { chineseNumber } from './companion-actions.mjs'
-import { phraseIn } from './turn-answers.mjs'
+import { phraseIn,replyScope } from './turn-answers.mjs'
 
 // 识别明确的私下交代和定期传音，只核对本轮的凭据。是否能建立联络、何时送达都由原联络系统判定。
 const amount=s=>/^\d/.test(s)?Number(s):chineseNumber(s)
@@ -28,7 +28,7 @@ function appointment(intent,people){
 }
 
 function separateAnswers(input,people,mem){
-  if(!/分开|分别/.test(input)||!/对方听不到|旁人听不到|各自私下/.test(input)||
+  if(!replyScope(input).separate||!/分开|分别/.test(input)||!/对方听不到|旁人听不到|各自私下/.test(input)||
       !/复述|说出|回忆/.test(input)||!/单独|暗号|口令/.test(input))return []
   const named=people.filter(([name])=>input.includes(name))
   if(named.length<2)return []

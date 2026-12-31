@@ -1,24 +1,29 @@
 import { chineseNumber } from './companion-actions.mjs'
+import { readHistory } from './history.mjs'
 
-// 只读当前分支已核对的候选。旧楼没有收据时不能用当前余额推测历史。
-export function recentPayments(chat,valid){
-  const batches=[]
-  let count=0
-  for(let i=chat.length-1;i>=0 && count<12;i--){
-    const m=chat[i],sw=m?.swipe_id??0,slot=m?.variables?.[sw],meta=slot?.remake_meta
-    if(!meta?.commitVersion || m.is_user || m.is_system || meta.floor!==i || meta.swipe!==sw)continue
-    count++
-    const receipts=Object.values(meta.panels??{}).flatMap(p=>p?.payment?[p.payment]:[])
-    if(!receipts.length)continue
-    if(slot.remake_pending || slot.remake_expired || !meta.statHash || !valid(slot))break
-    batches.push(receipts)
-  }
-  return batches
+// 只从已结算候选提取收据。旧版没有收据时不从余额倒推。
+export function recentPayments(chat,valid,current){
+  return readHistory(chat,{limit:12,valid,current,
+    select:meta=>Object.values(meta.panels??{}).some(p=>p?.payment),
+    project:meta=>Object.values(meta.panels).flatMap(p=>p?.payment?[p.payment]:[])
+  })
 }
 
 const keyword=/(?:接头暗号|暗号|口令|密语|接头语)/
 const question=/问|考考|核账|对账|核一下账|复述|说出|说说|多少|报出|记得|回忆|告诉我|[？?]/
+// 先确定答复范围，再取证。公私两段分别提出时保留两段，排除项不生成新要求。
+export function replyScope(input){
+  const parts=input.split(/[，,。！？!?；;\n]/).map(x=>x.trim()).filter(Boolean)
+  const personal=/私下|私密|单独|分别.{0,8}保管|只告诉|对方听不到|旁人听不到/
+  const shared=/共同|共有|公开|大家|所有人|三人/
+  const excluded=/(?:不是|而非|不要|不必|不想|不再|不用|不许|不提|不问|别问|别提|别说|排除|除去)/
+  const positive=parts.map(x=>x.split(excluded)[0])
+  const separate=positive.some(x=>personal.test(x))
+  const common=positive.some(x=>shared.test(x)&&keyword.test(x))
+  return {separate,common:common||(!separate&&positive.some(x=>keyword.test(x)))}
+}
 const paidQuestion=/(?:收下|收了|收到|实收|收取|付给|支付|给了).{0,12}(?:多少|几枚|灵石数|数目|金额)|各自.{0,8}(?:金额|灵石数)/
+export const asksPayment=input=>question.test(input)&&paidQuestion.test(input)
 const digits=/\d+|[零一二两三四五六七八九十百千万亿]+/g
 const label=(s,id)=>Object.entries(s.人物).find(([,p])=>p.人物ID===id)
 export function phraseIn(event){
@@ -31,7 +36,7 @@ export function phraseIn(event){
 // 只针对明确追问且能唯一定位的事实。资料有歧义或问的是假设、未执行行动时不产生答案。
 export function answerFacts(input,{initial,present,mem,history}){
   if(!question.test(input)||/再付给|另付|重新支付|随后付|假如|如果|要是|假设|不必回答|别回答|不要回答|先不问/.test(input))return
-  const payment=paidQuestion.test(input),secret=keyword.test(input)
+  const payment=paidQuestion.test(input),secret=replyScope(input).common
   if(!payment&&!secret)return
   const audience=present.filter(id=>label(initial,id))
   const named=audience.filter(id=>{
@@ -42,7 +47,7 @@ export function answerFacts(input,{initial,present,mem,history}){
   if(!asked.length)return
   const facts={}
   if(secret){
-    const events=mem.archive.events.filter(e=>e.status==='active'&&e.knownBy?.includes('player') &&
+    const events=mem.archive.events.filter(e=>!(e.type==='秘密'&&e.knownBy?.length===2)&&e.status==='active'&&e.knownBy?.includes('player') &&
       audience.every(id=>e.knownBy.includes(id)) && keyword.test([e.quote,e.summary].join(' ')))
     const codes=[...new Set(events.map(phraseIn).filter(Boolean))]
     if(codes.length===1)facts.phrase={value:codes[0],known:audience}

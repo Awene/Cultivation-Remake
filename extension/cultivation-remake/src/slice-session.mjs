@@ -659,7 +659,9 @@ export function createPlanDTurnSession(staticData, {
   const intent=actionText(turnInput)
   const companions=companionQuestion(initialSave,玩家名,presentNpcIds,turnInput)
   const delivery=deliveryFor(initialSave,玩家名,turnInput,intent,presentNpcIds)
-  const answer=restoredDraft?undefined:answerFacts(turnInput,{initial:initialSave,present:presentNpcIds,mem,history:paymentHistory})
+  const openingAudience=[...presentNpcIds]
+  const factsFor=present=>restoredDraft?undefined:answerFacts(turnInput,{initial:initialSave,present,mem,history:paymentHistory})
+  const answer=factsFor(openingAudience)
   const consistency=createTurnConsistency(requirements,restoredDraft?.turnEvidence)
   const cart=标价清单(turnInput,initialSave,recentPanels)
   const baseTools=sessionPlannerTools(allowNsfw)
@@ -1672,6 +1674,10 @@ export function createPlanDTurnSession(staticData, {
   }
 
   function turnContext(plan,save){
+    // 交接才知道哪些旧识在本楼回来。扩大听众后须重新核对口令知情范围和点名收据。
+    const audience=[...new Set([...openingAudience,...(plan.scene?.presentNpcIds??[]),
+      ...(plan.refs?.characters??[]).map(r=>r.id)])]
+    const answer=factsFor(audience)
     return {
       input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
       initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,companions,mem,previousPanels,panels:panelsById,

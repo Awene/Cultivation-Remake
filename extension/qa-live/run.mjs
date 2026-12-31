@@ -65,7 +65,7 @@ async function withHost(ctx,doc,fn) {
 async function traceReceipts(chat,ids,metrics){
   const paired=list=>list.some(batch=>ids.every((id,i)=>batch.some(r=>r.id===id&&r.amount===[7,13][i])))
   const valid=slot=>!!slot.stat_data&&slot.remake_meta.statHash===stateHash(slot)
-  metrics.pairedWithoutInflate=paired(recentPayments(chat,valid))
+  metrics.pairedWithoutInflate=paired(await recentPayments(chat,valid))
   const copy=chat.slice()
   metrics.compressedReceipts=0
   for(let i=copy.length-1;i>=0;i--){
@@ -79,7 +79,7 @@ async function traceReceipts(chat,ids,metrics){
       copy[i]={...m,variables:{...m.variables,[sw]:{...cold,stat_data}}}
     }catch{metrics.receiptReadFailed=true}
   }
-  metrics.pairedReceipts=paired(recentPayments(copy,valid))
+  metrics.pairedReceipts=paired(await recentPayments(copy,valid))
 }
 
 async function turn({chat,data,initial,id,mode,variant,n,control,order,send,models,presetConfig,iteration}) {

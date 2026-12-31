@@ -402,6 +402,7 @@ test('十三轮同档，付酬后询价、成交、再核旧账和切磋不串�
   assert.deepEqual([recent.pairedWithoutInflate,recent.pairedReceipts,recent.amountCues],[true,true,2])
   assert.deepEqual([paid.payeesAtStart,paid.payeesInPlan,paid.pairedReceipts],[2,2,true])
   assert.ok(paid.compressedReceipts>0)
+  assert.equal(paid.amountCues,2)
 })
 
 for(const regroup of [false,true])test('旧收据已压缩，漏答不能算专项通过，'+(regroup?'本轮重逢':'持续在场'),async()=>{
@@ -411,7 +412,9 @@ for(const regroup of [false,true])test('旧收据已压缩，漏答不能算专�
   assert.deepEqual([row.metrics.payeesAtStart,row.metrics.payeesInPlan,row.metrics.pairedReceipts],[regroup?0:2,2,true])
   assert.ok(row.metrics.compressedReceipts>0)
   assert.ok(!run.ok&&!row.ok)
-  if(row.committed)assert.equal(row.checks.amounts,false)
+  assert.equal(row.metrics.amountCues,2)
+  assert.equal(row.localConflict,'recall')
+  assert.equal(row.committed,false)
 })
 
 test('同档校录后选已损分支，下楼恢复日常与关停开关都不再提供资料',async()=>{
@@ -440,4 +443,14 @@ test('单独复述时混入三人共同口令应由专项检出，不能计为�
   assert.ok(row&&!row.ok)
   if(row.committed)assert.equal(row.checks.privateOnly,false)
   assert.equal(run.ok,false)
+})
+
+test('同档第十五轮点明私下暗号并排除共同接头语，下一轮共同核账仍只用公共信息',async()=>{
+  const run=await exercise('storyD',bridgeQueue(),2,'both')
+  assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
+  const middle=run.rows.find(x=>x.n===15)
+  assert.equal(middle.metrics.commonCue,false)
+  assert.equal(middle.metrics.secretsInBrief,2)
+  assert.equal(run.rows.at(-1).metrics.amountCues,2)
+  assert.equal(run.rows.at(-1).checks.noPrivateAnswer,true)
 })

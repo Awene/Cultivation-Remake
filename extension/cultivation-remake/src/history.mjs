@@ -25,6 +25,40 @@ export function peekStat(v) {
   if(entry && entry.source===v.remake_gzip && entry.hash===v.remake_meta?.statHash)return entry.value
 }
 
+// 业务只提取当前分支上已核验的记录，不回填变量，也不让消费方长期持有完整旧存档。
+// select 只用来定位目标楼。遇到不可验证的目标即中断，不能拿更早记录冒充最近记录。
+export async function readHistory(chat,{limit,select,project,valid,current=()=>true}){
+  if(!Number.isSafeInteger(limit)||limit<1||limit>HISTORY_LIMIT)throw Error('历史读取范围无效')
+  const end=chat.length,targets=[]
+  for(let i=end-1;i>=0&&targets.length<limit;i--){
+    const msg=chat[i],sw=msg?.swipe_id??0,slot=msg?.variables?.[sw],meta=slot?.remake_meta
+    if(!meta?.commitVersion||msg.is_user||msg.is_system)continue
+    if(meta.floor!==i||meta.swipe!==sw)break
+    const {statHash,commitVersion,bindingHash}=meta
+    const {stat_data,remake_gzip,remake_expired,remake_pending}=slot
+    const matches=()=>chat[i]===msg&&(msg.swipe_id??0)===sw&&msg.variables?.[sw]===slot&&
+      slot.stat_data===stat_data&&slot.remake_gzip===remake_gzip&&
+      slot.remake_pending===remake_pending&&slot.remake_expired===remake_expired&&
+      slot.remake_meta===meta&&meta.statHash===statHash&&meta.commitVersion===commitVersion&&
+      meta.bindingHash===bindingHash&&meta.floor===i&&meta.swipe===sw
+    targets.push({slot,meta,matches})
+  }
+  const guard=()=>{
+    if(chat.length!==end||!current()||!targets.every(t=>t.matches()))throw Error('读取历史时聊天或候选已改变，请重试。')
+  }
+  guard()
+  const result=[]
+  for(const {slot,meta} of targets){
+    if(!select(meta))continue
+    if(slot.remake_pending||slot.remake_expired||!meta.statHash)break
+    const stat=await readStat(slot)
+    guard()
+    if(!stat||slot.remake_pending||slot.remake_expired||!valid(slot,stat))break
+    result.push(structuredClone(project(meta,stat)))
+  }
+  return result
+}
+
 function base64(bytes){
   if(bytes.toBase64)return bytes.toBase64()
   let s=''
