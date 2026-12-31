@@ -258,3 +258,106 @@ blockquote b { color: var(--gold); margin-right: .35em; font-weight: normal }
   .running { font-size: 15px }
   h2 { font-size: 28px }
 }
+
+/* 卷目、算式页与索引共用纸张和字阶，不改变书脊及翻页层。 */
+nav > div { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: stretch }
+nav button[data-formulas] { gap: 7px; margin-left: 8px; font-size: .86em; color: var(--seal) }
+nav button[data-formulas] small { min-width: 2ch; color: inherit }
+.running button { min-height: 30px; padding: 0 5px; color: var(--seal); font-size: inherit }
+.running button:hover, .filters button:hover { text-decoration: underline; text-underline-offset: .25em }
+.calculation { font-size: clamp(17px,min(1.57vw,2.22vh),20px) }
+.calculation h2 { font-size: clamp(26px,min(3.05vw,4.4vh),39px); text-wrap: balance }
+.calculation .steps { justify-content: center; gap: .82em; padding-block: .95em }
+.calculation .steps p { line-height: 1.62 }
+.formula {
+  padding: .64em .4em;
+  font-weight: bold;
+  font-size: 1.06em;
+  color: var(--ink);
+  background: linear-gradient(90deg,transparent,#92744912 17% 83%,transparent);
+  border-block: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.56;
+  text-wrap: balance;
+}
+.formula span { white-space: nowrap }
+.calculation blockquote { font-size: .98em; color: var(--ink) }
+.calculation blockquote b { color: var(--gold); padding-right: .32em }
+.lookup:not([hidden]) {
+  position: absolute;
+  inset: 53px 6px 55px;
+  background: var(--paper);
+  padding: clamp(12px, 2.5vw, 32px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr);
+  z-index: 5;
+  box-shadow: 0 4px 18px #1115, inset 0 0 0 1px var(--line);
+}
+.filters { display: flex; gap: 10px; align-items: stretch }
+.filters button { color: var(--seal); white-space: nowrap; padding: 0 4px }
+.filters input, .filters select {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  background: var(--paper);
+  padding: 5px 10px;
+  border-radius: 0;
+  min-width: 0;
+}
+.filters input { flex: 1 }
+.filters input::placeholder { color: var(--soft) }
+.summary { font-size: 16px; margin: .6em 0; color: var(--soft) }
+.matches {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: 0 3%;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.matches button {
+  display: flex;
+  min-height: max-content;
+  justify-content: start;
+  align-items: start;
+  text-align: left;
+  flex-direction: column;
+  padding: .65em .4em;
+  border-top: 1px solid var(--line);
+  gap: 1px;
+  overflow-wrap: anywhere;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 115px;
+}
+.matches button:hover { background: #ba955215 }
+.matches small { color: var(--gold); font-size: .83em }
+.matches strong { color: var(--seal); font-size: 1.08em }
+.matches span { color: var(--soft); font-size: .95em }
+@media (max-width:839px) {
+  .matches { grid-template-columns: 1fr }
+  .filters { flex-wrap:wrap; gap: 5px }
+  .filters input { flex: 1 0 100%; min-height: 42px }
+  .filters select { flex: 1 }
+  .lookup:not([hidden]) { inset: 50px 6px 55px }
+  .calculation { font-size: 17px }
+  .running { gap: 6px; font-size: 14px }
+}
+@media (max-width:450px) {
+  header { gap: 0 }
+  header h1 { font-size: 23px; letter-spacing: .02em }
+  header button { padding: 0 5px; min-width: 36px; font-size: 16px }
+  nav button { gap: 7px; padding: 0 2px }
+  nav button[data-formulas] { margin-left: 5px; gap: 4px }
+  .front h2 { font-size: 2em }
+  .formula { font-size: 1em }
+  .calculation h2 { font-size: 26px }
+}
+@media (max-height:640px) {
+  .lookup:not([hidden]) { inset: 43px 5px 43px }
+  .summary { margin-block: 4px }
+}

@@ -4,6 +4,12 @@ import {fileURLToPath} from 'node:url'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
 import {prosePaintings, proseFile} from './cultivation-remake/ui/prose/media.mjs'
 
+for (const name of ['fundamentals', 'cultivation', 'combat', 'crafting'])
+  await import('./cultivation-remake/ui/tutorial/' + name + '.js')
+const chapters = Object.values(globalThis.RemakeTutorialMath)
+const formulas = chapters.flat()
+const total = 2 * chapters.length + formulas.length
+
 const {chromium} = await import(process.env.REMAKE_PLAYWRIGHT || '../map/node_modules/playwright-core/index.mjs')
 const file = path => fileURLToPath(new URL(path, import.meta.url))
 const media = new Map()
@@ -28,9 +34,11 @@ try {
   const checkPages = async () => {
     const info = await leaves.evaluateAll(async pages => Promise.all(pages.map(async el => {
       const img = el.querySelector('img')
-      await img.decode()
+      if (img) await img.decode()
       return {
-        title: el.querySelector('h2').textContent, source: decodeURI(img.src),
+        title: el.querySelector('h2').textContent, source: img && decodeURI(img.src),
+        formula: el.querySelector('.formula')?.textContent,
+        example: el.querySelector('blockquote')?.textContent,
         number: Number(el.querySelector('.running span:last-child').textContent),
         width: el.scrollWidth - el.clientWidth,
         steps: el.querySelectorAll('.steps p').length
@@ -38,7 +46,14 @@ try {
     })))
     for (const p of info) {
       assert.equal(p.width, 0, p.title)
-      assert.equal(p.steps, p.number === 1 ? 0 : 3, p.title)
+      if (p.source) assert.equal(p.steps, p.number === 1 ? 0 : 3, p.title)
+      else {
+        const expected = formulas.find(row => row.title === p.title)
+        assert(expected, p.title)
+        assert.equal(p.steps, expected.steps.length)
+        assert.equal(p.formula, expected.formula)
+        assert.equal(p.example, '算例' + expected.example)
+      }
     }
     return info
   }
@@ -51,12 +66,14 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'tutorial')
   await page.locator('#tutorial').click()
   await show()
-  assert.equal(await page.locator('nav button').count(), 10)
-  await page.locator('[data-to="8"]').click()
+  const guides = page.locator('nav button[data-to]')
+  assert.equal(await guides.count(), chapters.length)
+  const battle = Number(await guides.nth(4).getAttribute('data-to'))
+  await guides.nth(4).click()
   await page.locator('.fold .bone').first().waitFor({state:'attached'})
   await page.keyboard.press('ArrowLeft')
   await page.locator('.fold').waitFor({state:'detached'})
-  assert.deepEqual((await checkPages()).map(p => p.number), [7, 8])
+  assert.deepEqual((await checkPages()).map(p => p.number), [battle - 1, battle])
   await control('theme').click()
   assert.equal(await page.locator('dialog').getAttribute('data-theme'), 'dark')
   await page.emulateMedia({reducedMotion: 'reduce'})
@@ -64,15 +81,39 @@ try {
   await page.keyboard.press('Home')
   await page.waitForFunction(() => document.querySelector('#remake-tutorial').shadowRoot.querySelectorAll('.spread > .leaf').length === 1)
   assert(await control('prev').isDisabled())
+  const matches = page.locator('.matches button')
+  const search = page.locator('.filters input')
+  await page.locator('nav [data-formulas="4"]').click()
+  assert.equal(await matches.count(), chapters[4].length)
+  await page.keyboard.press('Escape')
+  assert(await search.isHidden())
+  await control('find').click()
+  assert.equal(await matches.count(), formulas.length)
+  assert(await matches.evaluateAll(els => els.every(el =>
+    el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)))
+  await search.fill('没有这一招')
+  assert.equal(await matches.count(), 0)
+  await search.fill('破阵')
+  assert((await matches.allTextContents()).some(text => text.includes('战外判定')))
+  await search.fill('打坐')
+  await search.press('Enter')
+  assert((await checkPages())[0].title.includes('打坐'))
+  await page.locator('.running button').click()
+  await page.locator('.running [data-formulas]').click()
+  assert.equal(await matches.count(), chapters[1].length)
+  await control('back').click()
+  await page.keyboard.press('Home')
   const offline = []
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= total; i++) {
     const [p] = await checkPages()
     assert.equal(p.number, i)
     offline.push(p)
-    if (i < 20) await control('next').click()
+    if (i === 1) await control('next').click()
+    else if (i < total) await control('next').evaluate(el => el.click())
     assert.equal(await page.locator('.fold').count(), 0)
   }
   assert(await control('next').isDisabled())
+  assert.deepEqual(offline.filter(p => p.formula).map(p => p.title), formulas.map(p => p.title))
   assert.equal(await page.locator('dialog').evaluate(el => el.scrollWidth - el.clientWidth), 0)
   await control('close').click()
   await host.waitFor({state:'detached'})
@@ -95,22 +136,23 @@ try {
   await show()
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('remake:open-tutorial')))
   await show()
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < total / 2; i++) {
     const spread = await checkPages()
     assert.equal(spread.length, 2)
     for (const [k, p] of spread.entries()) {
       const source = offline[2 * i + k]
       assert.equal(p.title, source.title)
       assert.equal(p.number, source.number)
-      assert(source.source.endsWith('/art/' + media.get(new URL(p.source).pathname.slice(1))), p.title)
+      assert.equal(p.formula, source.formula)
+      if (source.source) assert(source.source.endsWith('/art/' + media.get(new URL(p.source).pathname.slice(1))), p.title)
     }
-    if (i < 9) await page.keyboard.press('ArrowRight')
+    if (i + 1 < total / 2) await page.keyboard.press('ArrowRight')
   }
   await page.keyboard.press('Escape')
   await host.waitFor({state:'detached'})
   assert.equal(await page.locator('#send_textarea').inputValue(), '原来的草稿')
   assert.deepEqual(errors, [])
-  console.log('教程宝典 · 10 卷 20 页，离线画稿、正文事件、翻页、日夜、窄屏、减弱动效、合卷及草稿检查通过')
+  console.log('教程宝典 · 10 卷 ' + total + ' 页，公式索引、检索和算例、离线画稿、正文事件、翻页、日夜、窄屏、减弱动效、合卷及草稿检查通过')
 } finally {
   await browser.close()
 }

@@ -1,8 +1,8 @@
-// 酒馆入口与双击试阅共用。本书只讲操作，不读取角色、回合、存档或输入框。
+// 酒馆入口与双击试阅共用。本书只讲操作和判定，不读取角色、回合、存档或输入框。
 ;(() => {
   if (globalThis.RemakeTutorial) return
 
-  // 每一卷正好一对书页。首卷左页为可跳转的书目，窄屏逐页阅读。
+  // 每卷先给一对操作页。首卷左页为可跳转的书目，窄屏逐页阅读。
   const volumes = [
     ['初入仙途', null, {
       title: '第一回合怎么走', art: 'cloud', flow: ['查状态', '本格行动', '看结果'],
@@ -176,48 +176,149 @@
     }]
   ]
 
+  // 每卷两页操作说明，随后是成对的计算页。页码和索引统一从书稿生成。
   const chapters = '一二三四五六七八九十'
-  const pages = volumes.flatMap(([, left, right]) => [left, right])
   const label = i => '卷' + chapters[i] + '　' + volumes[i][0]
   const pad = n => String(n).padStart(2, '0')
   const event = 'remake:open-tutorial'
+  const pages = [], starts = []
   let installed = false
+  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+  // 窄页按算符换行，避免把「根基」「境界分」等短词拆在两行。
+  const equation = text => escape(text).replace(/[一-龥]+/g, term =>
+    term.length <= 8 ? '<span>' + term + '</span>' : term)
+  function typeset() {
+    for (const [volume, [, left, right]] of volumes.entries()) {
+      starts.push(pages.length)
+      const maths = globalThis.RemakeTutorialMath[volume + 1]
+      for (const entry of [left, right, ...maths]) {
+        const text = entry?.formula && [
+          entry.title, entry.keywords, entry.formula, ...entry.steps.flat(), entry.example
+        ].filter(Boolean).map(normalize).join(' ')
+        pages.push({volume, entry, text: text || ''})
+      }
+    }
+  }
 
-  // 仅有这里用静态书稿拼版。插画地址由现有美术解析器给出，绝不读取事件载荷。
+  // 只有本地书稿、卷号与页码参与拼版。搜索词、事件载荷都不会作为 HTML 插入。
   function pageAt(n, picture) {
-    const volume = Math.floor(n / 2)
-    const entry = pages[n]
+    const {volume, entry} = pages[n]
     const el = document.createElement('article')
     el.tabIndex = 0
     el.className = entry ? 'leaf' : 'leaf index'
     if (n % 2) el.classList.add('right')
     el.setAttribute('aria-label', entry ? entry.title : '卷目')
+    const nav = !entry ? '' : entry.formula
+      ? '<button type="button" data-to="' + (starts[volume] || 1) + '">回到指引</button>'
+      : '<button type="button" data-formulas="' + volume + '">本卷公式</button>'
     const head = '<div class="running"><span>' + (entry ? label(volume) : '本格修仙') +
-      '</span><i></i><span>' + pad(n + 1) + '</span></div>'
+      '</span><i></i>' + nav + '<span>' + pad(n + 1) + '</span></div>'
     const image = '<img alt="" width="640" height="240" draggable="false">'
     if (!entry) {
       const rows = volumes.map(([name], i) => {
-        const target = i ? 2 * i : 1
-        return '<button type="button" data-to="' + target + '">' +
-          '<b>' + chapters[i] + '</b><span>' + name + '</span><i></i><small>' + pad(target + 1) + '</small></button>'
+        const target = starts[i] || 1
+        const end = starts[i + 1] || pages.length
+        return '<div><button type="button" data-to="' + target + '">' +
+          '<b>' + chapters[i] + '</b><span>' + name + '</span><i></i><small>' + pad(target + 1) +
+          '</small></button><button type="button" data-formulas="' + i + '" aria-label="查' + name + '的公式">公式' +
+          '<small>' + (end - starts[i] - 2) + '篇</small></button></div>'
       })
       el.innerHTML = head + '<div class="front">' + image +
         '<h2>卷目</h2><span class="seal">本格<br>修仙</span></div><nav aria-label="书中卷目">' + rows.join('') + '</nav>'
     } else {
+      const rows = entry.steps.map(([key, text]) => '<p><strong>' + escape(key) + '</strong>' + escape(text) + '</p>')
+      const steps = '<div class="steps">' + rows.join('') + '</div>'
+      const title = '<h2>' + escape(entry.title) + '</h2>'
+      if (entry.formula) {
+        el.classList.add('calculation')
+        el.innerHTML = head + title + '<div class="formula">' + equation(entry.formula) + '</div>' + steps +
+          '<blockquote><b>算例</b>' + escape(entry.example) + '</blockquote>'
+        return el
+      }
       const flow = entry.flow?.map((word, i) =>
         (i ? '<i>' + (entry.signs?.[i - 1] || '→') + '</i>' : '') + '<span>' + word + '</span>'
       ).join('')
-      const rows = entry.steps.map(([key, text]) => '<p><strong>' + key + '</strong>' + text + '</p>')
-      el.innerHTML = head + '<h2>' + entry.title + '</h2><div class="painting">' + image +
-        (flow ? '<div class="flow">' + flow + '</div>' : '') +
-        '</div><div class="steps">' + rows.join('') + '</div><blockquote><b>试着说</b>「' +
-        entry.example + '」</blockquote>'
+      el.innerHTML = head + title + '<div class="painting">' + image +
+        (flow ? '<div class="flow">' + flow + '</div>' : '') + '</div>' + steps +
+        '<blockquote><b>试着说</b>「' + escape(entry.example) + '」</blockquote>'
     }
     const img = el.querySelector('img')
     img.dataset.scene = entry?.art || 'scroll'
     img.onerror = () => { img.hidden = true }
     img.src = picture(entry?.art || 'scroll')
     return el
+  }
+
+  function lookup() {
+    const options = volumes.map((_, i) => '<option value="' + i + '">' + label(i) + '</option>')
+    return '<section class="lookup" aria-label="公式索引" hidden>' +
+      '<div class="filters"><input type="search" aria-label="搜索公式与算例" name="formula" autocomplete="off" ' +
+      'spellcheck="false" placeholder="查公式、算例，如破阵、丹毒…">' +
+      '<select aria-label="限定分卷"><option value="">全部十卷</option>' + options.join('') + '</select>' +
+      '<button type="button" data-action="back">回书页</button></div>' +
+      '<p class="summary" role="status"></p><div class="matches"></div></section>'
+  }
+
+  function bindLookup(book) {
+    const panel = book.querySelector('.lookup')
+    const input = panel.querySelector('input')
+    const select = panel.querySelector('select')
+    const results = panel.querySelector('.matches')
+    const area = [book.querySelector('.binding'), book.querySelector('footer')]
+    const button = book.querySelector('[data-action="find"]')
+    let previous
+    function update() {
+      const query = normalize(input.value)
+      const rows = []
+      pages.forEach(({volume, entry, text}, n) => {
+        if (!text || (select.value && +select.value !== volume) || !text.includes(query)) return
+        const item = '<button type="button" data-to="' + n + '"><small>' + label(volume) + '　' + pad(n + 1) +
+          '</small><strong>' + escape(entry.title) + '</strong><span>' + escape(entry.formula) + '</span></button>'
+        const named = normalize(entry.title).includes(query) || entry.keywords?.split(' ').includes(query)
+        const score = named ? 0 : normalize(entry.formula).includes(query) ? 1 : 2
+        rows.push({item, score})
+      })
+      results.innerHTML = rows.sort((a, b) => a.score - b.score).map(x => x.item).join('')
+      results.scrollTop = 0
+      panel.querySelector('.summary').textContent = rows.length
+        ? '共 ' + rows.length + ' 篇，选一篇查看推算和例题'
+        : '没有匹配的算式。试试更短的词，或选「全部十卷」。'
+    }
+    function show(volume) {
+      previous = book.getRootNode().activeElement
+      if (volume != null) {
+        input.value = ''
+        select.value = String(volume)
+      } else {
+        select.value = ''
+      }
+      update()
+      panel.hidden = false
+      for (const node of area) node.inert = true
+      button.setAttribute('aria-expanded', 'true')
+      if (matchMedia('(pointer:fine)').matches) {
+        input.focus({preventScroll:true})
+        input.select()
+      } else select.focus({preventScroll:true})
+    }
+    function hide(restore = true) {
+      if (panel.hidden) return
+      panel.hidden = true
+      for (const node of area) node.inert = false
+      button.setAttribute('aria-expanded', 'false')
+      if (restore) (previous?.isConnected ? previous : button).focus({preventScroll:true})
+      results.replaceChildren()
+    }
+    input.oninput = update
+    select.onchange = update
+    input.onkeydown = e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault()
+        results.querySelector('button')?.click()
+      }
+    }
+    return {show, hide, visible: () => !panel.hidden}
   }
 
   const glyph = path => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" ' +
@@ -229,13 +330,14 @@
   function layout() {
     return '<header><h1 id="book-title">教程宝典</h1>' +
       '<button type="button" data-action="index">卷目</button>' +
+      '<button type="button" data-action="find" aria-expanded="false">查公式</button>' +
       '<button type="button" data-action="theme"></button>' +
       '<button type="button" data-action="close" aria-label="合卷关闭">' +
       glyph('<path d="m5 5 14 14M19 5 5 19"/>') + '<span>合卷</span></button></header>' +
       '<div class="binding"><div class="spread"></div></div>' +
       '<footer><button type="button" data-action="prev">' + arrow + '上一页</button>' +
       '<output aria-live="polite" aria-atomic="true"></output>' +
-      '<button type="button" data-action="next">下一页' + arrow + '</button></footer>'
+      '<button type="button" data-action="next">下一页' + arrow + '</button></footer>' + lookup()
   }
 
   // 每条纸带有独立的正反面。由书脊向页边逐段弯折，反向翻页复用同一条弧线。
@@ -311,6 +413,7 @@
     const find = query => book.querySelector(query)
     const control = action => find('[data-action="' + action + '"]')
     const spread = find('.spread')
+    const finder = bindLookup(book)
     const narrow = matchMedia('(max-width: 839px)')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const lifetime = new AbortController()
@@ -331,7 +434,7 @@
       control('prev').disabled = start === 0
       control('next').disabled = last() === pages.length - 1
       const range = narrow.matches ? pad(start + 1) : pad(start + 1) + ' — ' + pad(start + 2)
-      find('output').innerHTML = '<span>' + volumes[Math.floor(start / 2)][0] + '</span>' +
+      find('output').innerHTML = '<span>' + volumes[pages[start].volume][0] + '</span>' +
         '<small>' + range + ' / ' + pages.length + '</small>'
     }
     function go(target, focusPage = false) {
@@ -372,17 +475,32 @@
     const flip = delta => go(delta < 0 ? first() - 1 : last() + 1)
     const close = () => book.close()
     const actions = {
-      index: () => go(0, true), prev: () => flip(-1), next: () => flip(1),
+      find: () => { cleanup(); finder.visible() ? finder.hide() : finder.show() },
+      back: () => finder.hide(),
+      index: () => { finder.hide(false); go(0, true) }, prev: () => flip(-1), next: () => flip(1),
       theme: () => RemakeTheme.toggle(), close
     }
     book.addEventListener('click', e => {
       const button = e.target.closest('button')
       if (!button) return
-      if (button.dataset.to != null) go(Number(button.dataset.to), true)
-      else actions[button.dataset.action]()
+      if (button.dataset.formulas != null) {
+        cleanup()
+        finder.show(+button.dataset.formulas)
+      } else if (button.dataset.to != null) {
+        finder.hide(false)
+        go(Number(button.dataset.to), true)
+      } else actions[button.dataset.action]()
     })
     book.addEventListener('keydown', e => {
       if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return
+      if (finder.visible()) {
+        e.stopPropagation()
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          finder.hide()
+        }
+        return
+      }
       const keys = {ArrowRight: actions.next, ArrowLeft: actions.prev, Home: actions.index,
         End: () => go(pages.length - 1, true), Escape: close}
       if (!Object.hasOwn(keys, e.key)) return
@@ -430,6 +548,7 @@
 
   function mount(options) {
     if (installed) return
+    typeset()
     installed = true
     document.addEventListener(event, () => {
       if (!document.getElementById('remake-tutorial')) read(options)
