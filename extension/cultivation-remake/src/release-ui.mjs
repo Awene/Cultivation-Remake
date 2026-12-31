@@ -26,7 +26,7 @@ export function mountReleases(session,controller,save,refresh) {
   function update() {
     use.disabled=!select.value || select.value===releases.defaultId()
     const m=releases.list().find(item=>item.releaseId===select.value)
-    diff.textContent=m?m.changes+'。只用于以后开局，原聊天继续使用原版。':'请选择可用发行，原默认版本已缺失。'
+    diff.textContent=m?m.changes+'。只影响未指定版本的新局，已选版入口卡和原存档保持原版。':'请选择可用发行，原默认版本已缺失。'
   }
   select.onchange=()=>{message.textContent='';update()}
   use.onclick=async()=>{
@@ -40,9 +40,10 @@ export function mountReleases(session,controller,save,refresh) {
     fill()
     const meta=controller.currentRelease()
     try {
-      const m=releases.describe(meta)
+      const pin=meta?undefined:controller.cardRelease?.()
+      const m=releases.describe(meta??pin)
       heading.textContent='版本与新局设置 · '+m.name
-      current.textContent='插件 '+releases.shell+' · '+(meta?'本局':'新局')+'第 '+m.generation+' 代 · '+m.contentVersion.slice(0,10)
+      current.textContent='插件 '+releases.shell+' · '+(meta?'本局':pin?'入口卡':'新局')+'第 '+m.generation+' 代 · '+m.contentVersion.slice(0,10)
       details.textContent='内核 '+m.engineVersion+' · 规则 '+m.rulesVersion+' · 入口 '+m.entryRevision+' · 存档 v'+m.saveSchema+' '+releases.warning()
     } catch(e) {heading.textContent='版本与新局设置 · 原版不可用';current.textContent=e.message;details.textContent=''}
     if (!select.disabled) {select.value=releases.defaultId();update()}

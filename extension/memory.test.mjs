@@ -450,8 +450,8 @@ test('人物志只读已公开的背景，隐藏预设外貌、私人资料与�
   assert.doesNotMatch(JSON.stringify(stranger),/厉无常|千形宗/)
 })
 
-function openingFixture(t,preset=1) {
-  const f=hostFixture(t),{ctx,st,controller,briefs,queue}=f
+function openingFixture(t,preset=1,releases) {
+  const f=hostFixture(t,releases),{ctx,st,controller,briefs,queue}=f
   ctx.characters[0].data={extensions:{cultivation_remake_opening:true}}
   st.chat=[{mes:greeting}]
   st.replaceChatContents=rows=>{st.chat=rows}
@@ -1960,6 +1960,40 @@ test('S2 资料漂移、未知格式或必需能力均只读保全，拒绝发�
     assert.equal(preserved.verified,false)
   }
   assert.equal(requests.length,2)
+})
+
+test('选版入口卡只决定新局，首轮按所选版写档，旧档优先且不改全局默认',async t=>{
+  const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
+  const {versionedEntry}=await import('./cultivation-remake/src/entry-template.mjs')
+  const changed=structuredClone(data),settings={}
+  changed.npcCatalog[0].name='选版角色'
+  const a=await describeRelease(data,{name:'甲'}),b=await describeRelease(changed,{name:'乙'})
+  const registry=createReleases({currentGeneration:1,initial:a.releaseId,settings,entries:[
+    {manifest:a,load:async()=>data,engine:planD},
+    {manifest:b,load:async()=>changed,engine:planD}
+  ]})
+  const {ctx,controller,st,turn,begin}=openingFixture(t,1,registry)
+  const card=ctx.characters[0]
+  card.data=versionedEntry(b)
+  assert.equal(controller.openingSource().ref,b.releaseId)
+  assert.equal((await controller.controlSnapshot()).ref.releaseId,b.releaseId)
+  const first=await begin()
+  assert.equal(st.disk[0].variables[0].remake_meta.releaseId,b.releaseId)
+  assert.ok(first.ok,first.error)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.releaseId,b.releaseId)
+  assert.equal(settings.newGameRelease,undefined)
+  card.data=versionedEntry(a)
+  assert.equal(controller.openingSource().ref.releaseId,b.releaseId)
+  const second=await turn('掌柜点了点头。',planArgs([],[]),{verdict:'OK'})
+  assert.ok(second.ok,second.error)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.releaseId,b.releaseId)
+  st.chat=[{mes:'新局'}]
+  assert.equal(controller.openingSource().ref,a.releaseId)
+  card.data.extensions.cultivation_remake_release='official/'+'0'.repeat(64)
+  await assert.rejects(controller.openingSource().preview(),/未安装/)
+  card.data.extensions.cultivation_remake_release='unknown'
+  assert.throws(()=>controller.openingSource(),/标识无效/)
+  assert.throws(()=>versionedEntry({...a,entryRevision:'9.0'}),/模板/)
 })
 
 test('S3 两局交替读取，开局、规划、回执和旧草稿均固定运行入口，不按新局默认顶替',async t=>{

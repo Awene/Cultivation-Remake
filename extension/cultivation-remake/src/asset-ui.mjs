@@ -1,5 +1,5 @@
 // 当前局与恢复的两个独立折页。打开前不读缓存、卡片或图片，下载均由玩家点击。
-import { entryTemplate, entryRevision, previewEntry, mergeEntry, encodeEntryPng } from './entry-template.mjs'
+import { entryTemplate, entryRelease, entryRevision, previewEntry, mergeEntry, encodeEntryPng } from './entry-template.mjs'
 
 function node(tag,text,cls) {
   const el=document.createElement(tag)
@@ -113,8 +113,9 @@ function mountArt(root,art,refresh) {
 }
 
 // 即便合并结果保留了原卡的附加字段，也只把可见的入口字段放进下载副本。
-function exportFields(card,rows) {
+function exportFields(card,rows,pin) {
   const data=structuredClone(entryTemplate)
+  if(pin)data.extensions.cultivation_remake_release=pin
   for (const {key} of rows) {
     if (typeof entryTemplate[key]!=='string') continue
     // 原卡缺失和主动清空都不能回填为新版文案。入口卡文本按空字符串导出。
@@ -143,7 +144,8 @@ function mountEntry(root,getCard,save) {
       if (current!=null && typeof current!=='string') throw Error('入口字段格式异常')
       return [key,current]
     }))
-    return {current:current && fields,previous,rows,stamp:JSON.stringify(rows)}
+    const pin=entryRelease(current)
+    return {current:current && fields,previous,rows,pin,stamp:JSON.stringify([rows,pin])}
   }
   function update() {
     const left=[...choices.values()].filter(select=>!select.value).length
@@ -205,14 +207,14 @@ function mountEntry(root,getCard,save) {
       if (!result.ok) throw Error()
       const jade=await result.arrayBuffer()
       if (!root.isConnected || !box.open) return
-      const {current,previous,rows,stamp:latest}=compare()
+      const {current,previous,rows,pin,stamp:latest}=compare()
       if (stamp!==latest || stamp!==version) {
         render(true)
         message.textContent='入口卡已变更，请重新核对后下载。'
         return
       }
       const card=current?mergeEntry(previous,current,entryTemplate,selection):entryTemplate
-      await save(encodeEntryPng(jade,exportFields(card,rows)),'image/png','本格修仙-Remake.png')
+      await save(encodeEntryPng(jade,exportFields(card,rows,pin)),'image/png','本格修仙-Remake.png')
       message.textContent='已请求下载，请到酒馆手动导入新卡。'
     } catch {
       message.textContent='无法生成入口卡，请核对选择和插件内的玉阙原图后重试。'

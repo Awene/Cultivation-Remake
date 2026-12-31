@@ -44,7 +44,11 @@ function openCreator(ctx,controller,chat,animate=false) {
     dialog.remove()
   }
   // 仅本次打开的同源页面持有回调。不会从聊天正文监听建档消息。
-  const sourceRelease=controller.releases?controller.openingSource():undefined
+  let sourceRelease
+  try{
+    if(controller.releases)sourceRelease=controller.openingSource()
+    else controller.cardRelease?.()
+  }catch(e){alert(e.message);return}
   frame.remakeOpening={
     preview:sourceRelease?.preview,
     artURL:(path,fallback)=>controller.art?.url(path,fallback)??fallback,
@@ -476,11 +480,11 @@ export function mountPlanDUI({ st, controller }) {
       : '暂无记录'
   }
 
-  async function control(start,setup=false) {
+  async function control(start,setup=false,selectedRelease) {
     try{
       const {openControl}=await import('../ui/control/index.mjs')
       await openControl({st,getCtx,cfg:ensureExtensionSettings(getCtx()),settingsBox,actionBar,controller,save:downloadFile,
-        refresh:()=>refreshUI(),reopen:()=>control('home',true),start,setup})
+        refresh:()=>refreshUI(),reopen:id=>control('home',true,id),start,setup,selectedRelease})
     }catch(e){refreshUI({stageText:'控制面板未能打开，'+e.message})}
   }
   const badge=actionBar.querySelector('#remake_d_compat')
