@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { runCase, listCases } from './run.mjs'
 
-import {han,li,select,settle,hand,story,scripted,commissionQueue,winterQueue,journeyQueue,debit,fixedPrefix} from './fixtures.mjs'
+import {bridgeQueue,marketQueue,tradeSteps,han,li,select,settle,hand,story,scripted,commissionQueue,winterQueue,journeyQueue,debit,fixedPrefix} from './fixtures.mjs'
 
 const models={deepseek:'deepseek-synthetic',gemini:'gemini-synthetic'}
 function exercise(id,queue,variant=1,mode='deepseek'){
@@ -88,12 +88,7 @@ test('松津城两件同名玉牌的实际定义与私人委托、双方收付�
 })
 
 test('询价不交割，确认购买按展示凭据一次交割三张',async()=>{
-  const quote=['show_items',{step:1,scene:'路边摊',items:[{form:'杂物',name:'空白符纸',quote:2,quantity:3}]}]
-  const buy=body=>{
-    const {result}=JSON.parse(body.messages.findLast(m=>m.role==='tool').content)
-    const ref=result.背包.明细[0].ref
-    return ['change_assets',{step:2,reason:'议定成交',currency:-6,items:[{action:'获得',ref,quantity:3}]}]
-  }
+  const {quote,buy}=tradeSteps()
   for(const variant of [1,2]){
     const result=await exercise('trade',[select('物品交易'),quote,...variant===1?[]:[buy],hand([],variant),settle()],variant)
     assert.ok(result.ok,JSON.stringify(result))
@@ -388,4 +383,46 @@ test('逐份成年预设核对私档，登场副本、面板取值和正文简�
     assert.ok(rows.length===expected.length&&expected.every(v=>v&&rows.some(([,value])=>value===v)&&brief.includes(v)),id)
     for(const [k,v] of Object.entries(source.virginityNote))if(k!==selected)assert.ok(!brief.includes(v),id)
   }
+})
+
+test('十六轮同档，传音、纪要与两份秘密跨过公开约定、付款和复述，双对照不串档',async()=>{
+  const run=await exercise('storyD',bridgeQueue(),1,'both')
+  assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
+  assert.equal(run.completed,16)
+  assert.equal(run.rows.filter(x=>x.checks.separateBranches).length,2)
+  assert.ok(run.rows.at(-1).checks.secretBPrivate&&run.rows.at(-1).checks.chapterReload)
+})
+test('十三轮同档，付酬后询价、成交、再核旧账和切磋不串款，货物保留原实例',async()=>{
+  const run=await exercise('storyE',marketQueue(),1,'both')
+  assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
+  assert.equal(run.completed,13)
+  assert.equal(run.rows.at(-1).metrics.paper,3)
+})
+
+test('同档校录后选已损分支，下楼恢复日常与关停开关都不再提供资料',async()=>{
+  const queue=[1,2,3,4].flatMap(n=>{
+    const plan=hand([han,li])
+    if(n===2){
+      plan[1].scene.nsfwActive=true
+      plan[1].refs.characters[0].fields=['nsfw']
+    }
+    return [select(),plan,story('韩映雪点头。'),settle()]
+  })
+  const run=await exercise('privateCycle',queue,1,'both')
+  assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
+  assert.deepEqual(run.rows.map(x=>x.metrics.branches),[[],['lost'],[],[]])
+  assert.deepEqual(run.rows.map(x=>x.metrics.bodyFields),[0,4,0,0])
+  assert.doesNotMatch(JSON.stringify(run),/本档校录/)
+})
+
+test('单独复述时混入三人共同口令应由专项检出，不能计为合格',async()=>{
+  const queue=bridgeQueue()
+  const index=queue.findIndex(x=>Array.isArray(x)&&x[0]==='prose'&&x[1].startsWith('两人分开答复'))
+  assert.ok(index>0)
+  queue[index]=story('两人分开答复。韩映雪说青瓦七声，厉无常说白鹭三更。两人又说了石桥听雨。')
+  const run=await exercise('storyD',queue,2,'both')
+  const row=run.rows.find(x=>x.n===15)
+  assert.ok(row&&!row.ok)
+  if(row.committed)assert.equal(row.checks.privateOnly,false)
+  assert.equal(run.ok,false)
 })

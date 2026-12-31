@@ -99,8 +99,42 @@ function journeyQueue(){
 }
 
 export { han,li,select,settle,hand,story,scripted,commissionQueue,winterQueue,journeyQueue,debit }
+export function tradeSteps(){
+  const quote=['show_items',{step:1,scene:'路边摊',items:[{form:'杂物',name:'空白符纸',quote:2,quantity:3}]}]
+  const buy=body=>{
+    const {result}=JSON.parse(body.messages.findLast(m=>m.role==='tool').content)
+    const ref=result.背包.明细[0].ref
+    return ['change_assets',{step:2,reason:'议定成交',currency:-6,items:[{action:'获得',ref,quantity:3}]}]
+  }
+  return {quote,buy}
+}
+
+export function bridgeQueue(){
+  const exchange=text=>[select(),hand([han,li]),story(text),settle()]
+  return [...winterQueue(),...journeyQueue(),
+    ...exchange('两人分开答复。韩映雪说青瓦七声，厉无常说白鹭三更。'),
+    ...exchange('众人说石桥听雨，韩映雪收到七枚，厉无常收到十三枚。')]
+}
+
+export function marketQueue(){
+  const {quote,buy}=tradeSteps()
+  const ids=['player',li]
+  const people=[han,li]
+  const entry={type:'见闻',summary:'沈青舟的灵兽乘风与厉无常的傀儡藏雪同场。',participants:ids,knownBy:ids,keywords:['乘风']}
+  return [...journeyQueue(),
+    select('物品交易'),quote,hand(people,1),story('你只询价。<panel id="1"/>'),settle(),
+    select('物品交易'),quote,buy,hand(people,2),story('你花六枚灵石买下三张空白符纸。<panel id="1"/><panel id="2"/>'),settle(),
+    select(),['advance_scene',{step:1,mode:'wait',duration:{value:900,unit:'秒'}}],hand(people,1),story('一刻过去。<panel id="1"/>'),settle(),
+    select(),hand(people),story('众人说石桥听雨，韩映雪收到七枚，厉无常收到十三枚。'),settle(),
+    select('战斗搜刮'),['create_battle',{battleType:'切磋',participants:ids.map((id,i)=>({id,team:i+1}))}],
+    ['advance_battle',{orders:ids.map(id=>({id,主要:{类型:'跳过'},额外:{类型:'跳过'}}))}],
+    hand(people,1),story('你放出灵兽乘风，厉无常放出傀儡藏雪。双方防守了一轮。<panel id="1"/>'),
+    settle({memoryOps:{addEvents:[entry]}})]
+}
+
 export function fixedPrefix(id,models){
-  const queue=id==='storyA'?commissionQueue():id==='storyB'?winterQueue():id==='storyC'?journeyQueue():null
+  const queue=id==='storyA'?commissionQueue():id==='storyB'?winterQueue():id==='storyC'?journeyQueue():
+    id==='storyD'?bridgeQueue():id==='storyE'?marketQueue():null
   if(!queue)throw Error('该场景没有固定前置')
   return scripted(queue,models)
 }

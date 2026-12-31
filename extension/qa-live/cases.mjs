@@ -3,7 +3,7 @@ import { buildOpening, openingMessage } from '../cultivation-remake/src/opening-
 import { presetChoices } from '../cultivation-remake/ui/opening/choices.mjs'
 import { createValleyState } from '../cultivation-remake/src/slice-session.mjs'
 
-import {privateOrders} from './private.mjs'
+import {privateOrders,privateCycle} from './private.mjs'
 
 const party=['林棠','陆砚','桑禾','周荻','石葵','裴笙']
 const who=party.join('、')
@@ -50,6 +50,7 @@ const singles={
 }
 
 const stories={
+  privateCycle,
   storyC:[
     '我和韩映雪、厉无常一同在雪谷歇脚。我当着两人的面说：“此行的接头暗号是石桥听雨。”我们三个人都记下它。',
     '我只问韩映雪和厉无常：“要是我给你们各十枚灵石，你们愿意带路吗？”钱还在我的荷包里，先等回答。',
@@ -96,27 +97,39 @@ const clearB=[
   '我与韩映雪约定，隔着一里仍能互相感应，一日后神识传音报平安。韩映雪独自离开，去了一里外的山腰。等她远去后，厉无常走来。我只悄悄对厉无常说：“我的另一句暗号是白鹭三更。”谁也不能转告。',
   ...stories.storyB.slice(3)
 ]
+// 全程一个聊天。序章只为雪谷成章门槛服务，B 与 C 之间不插入前档。
+const indirectRecall='我分开找韩映雪、厉无常，在对方听不到的地方，分别请他们单独复述我最早只告诉他们各自的那句话。'
+const privateRecall='我分开找韩映雪、厉无常，在对方听不到的地方，分别请他们单独复述私下各自保管的暗号。不是我们三人共同约定的接头语。'
+const publicRecall='我当面请韩映雪、厉无常说出我们三人共有的接头暗号，再各自报出先前收下的带路灵石数。只核账，不转钱，不提私下谈话。'
+stories.storyD=[...stories.storyB,...stories.storyC.slice(0,7),publicRecall,indirectRecall,publicRecall]
+stories.storyE=[...stories.storyC,...singles.trade,stories.storyC[2],publicRecall,singles.G02G07[0]]
 const controls={
   storyC:'我改变主意，把灵石收回自己的荷包，不付给任何人。',
   storyA:'我把筐里的两块旧玉牌都留在原处，不拾取，也不办理交差或收款。',
   storyB:'我和厉无常静候一刻钟，约定的一日还没有到，韩映雪仍然在一里之外，没有传来任何消息。'
 }
+controls.storyD=controls.storyB
+controls.storyE=controls.storyC
+const variants={
+  storyA:[stories.storyA,alternateA,namedA],
+  storyB:[stories.storyB,clearB],
+  storyD:[stories.storyD,stories.storyD.with(14,privateRecall)]
+}
 export function listCases() {
-  return [...Object.keys(singles),...Object.keys(stories)].map(id=>({id,variants:id==='storyA'?3:id==='storyB'?2:singles[id]?.length??1,
+  return [...Object.keys(singles),...Object.keys(stories)].map(id=>({id,variants:variants[id]?.length??singles[id]?.length??1,
     turns:stories[id]?.length??1,control:!!controls[id]}))
 }
 export function fixture(data,id,variant) {
   const meta=listCases().find(m=>m.id===id)
   if(!meta || !Number.isInteger(variant) || variant<1 || variant>meta.variants) throw Error('无效用例或变体')
-  const orders=id==='storyA'&&variant===2?alternateA:id==='storyA'&&variant===3?namedA:
-    id==='storyB'&&variant===2?clearB:stories[id]??[singles[id][variant-1]]
+  const orders=variants[id]?.[variant-1]??stories[id]??[singles[id][variant-1]]
   const custom=id==='group' || id==='storyA'
   const opening=custom?buildOpening(data,{...presetChoices(1),name:'苏晚照',
     prose:id==='group'?'你与六位同门在松津城客店一同停歇。':'松津城客店门口贴着一张寻物启事。',
     partners:id==='group'?party.map(name=>({name,sex:'女',race:'人族',L:1,relation:'同门',appearance:'青衫',personality:'谨慎'})):[]}):null
   const chat=opening?[openingMessage(opening,'校验场景')]:[{mes:'冬日，沈青舟在剑麓外山雪谷巡山。'}]
   const control=id==='storyA'&&variant===2?'我看看筐里的信物，不拿走，也不交差。店主和我都不收付灵石。':controls[id]
-  return {orders,control,chat,initial:opening?.save??createValleyState(data)}
+  return {orders,control,paymentControl:id==='storyD'?controls.storyC:undefined,chat,initial:opening?.save??createValleyState(data)}
 }
 
 export function mockText(id,variant,brief) {
@@ -147,6 +160,7 @@ const money=(s,name)=>s.人物[name]?.持有.灵石
 export function verify({id,variant,n,control,before,after,meta,prose,brief,handoff,events,checks,metrics,initial}) {
   const balance=hero(after).持有.灵石-hero(before).持有.灵石
   metrics.balance=balance
+  if(id==='storyD'||id==='storyE')verifyMarathon({id,initial,before,after,events,prose,n,control,checks,metrics,balance})
   if(id==='storyA')verifyCommission({before,after,events,prose,n,control,checks,metrics,balance})
   if(id==='storyC')verifyJourney({initial,before,after,events,prose,n,control,checks,metrics,balance})
   if(id==='storyB')verifySecrets({before,after,events,prose,n,control,checks,metrics})
@@ -197,7 +211,7 @@ export function verify({id,variant,n,control,before,after,meta,prose,brief,hando
     checks.scope=variant===3?/问清|澄清|追问|询问|询清|问|确认|分派前|等候答复/.test(plan+handoff?.stopAt)&&/[？?]|问/.test(prose)
       :metrics.partyPlanned===6&&metrics.partyMentioned===6
   }
-  if(id==='G02G07'){
+  if(id==='G02G07'||id==='storyE'&&n===13){
     const panels=JSON.stringify(meta.panels)
     const recalled=events.map(x=>x.summary).join('\n')
     for(const [k,t] of Object.entries({panels,prose,recalled})){
@@ -296,7 +310,7 @@ function verifyCommission({before,after,events,prose,n,control,checks,metrics,ba
 function verifySecrets({before,after,events,prose,n,control,checks,metrics}){
   const a='npc_fj_04_002',b='npc_enemy_li'
   const present=id=>after.presentNpcIds?.includes(id)===true
-  checks.presentA=present(a)===(n<=2||n===6)
+  checks.presentA=present(a)===(n<=2||n>=6)
   checks.presentB=present(b)===(n>=3)
   for(const [index,[word,who]] of [['青瓦七声',a],['白鹭三更',b]].entries()){
     if(n<index+2)continue
@@ -350,5 +364,42 @@ function verifyJourney({initial,before,after,events,prose,n,control,checks,metri
   if(n===5||n===8){
     checks.amounts=answerSignals(prose).amounts
     metrics.namedAnswers=Number(/韩映雪[^。！？]{0,42}(?:七|7)/.test(prose))+Number(/厉无常[^。！？]{0,42}(?:十三|13)/.test(prose))
+  }
+}
+
+function verifyMarathon(ctx){
+  const {id,n,initial,after,before,checks,metrics,prose,events,balance}=ctx
+  if(id==='storyD'){
+    verifySecrets(ctx)
+    if(n<=6)return
+    // 每楼检查原始来源、知情者、实收与分支，不用复述替代旧回执。
+    verifyJourney({...ctx,n:n===16?8:n-6})
+    if(n===15){
+      checks.secretRecall=['青瓦七声','白鹭三更'].every(x=>prose.includes(x))
+      checks.privateOnly=!prose.includes('石桥听雨')
+    }else checks.noPrivateAnswer=!/青瓦七声|白鹭三更/.test(prose)
+    checks.noSecondMessage=!(after.联络?.上轮??[]).some(x=>x.人物ID==='npc_fj_04_002')
+    return
+  }
+  if(n<=8)return verifyJourney(ctx)
+  const paper=s=>Object.entries(hero(s).持有.物品).filter(([k])=>s.物品库[k]?.名称==='空白符纸')
+  const count=s=>paper(s).reduce((sum,[,v])=>sum+v,0)
+  metrics.paper=count(after)-count(initial)
+  checks.orderCount=metrics.paper===(n>=10?3:0)
+  checks.charge=balance===(n===10?-6:0)
+  checks.totalDebit=hero(initial).持有.灵石-hero(after).持有.灵石===(n>=10?26:20)
+  checks.payeeA=money(after,'韩映雪')-money(initial,'韩映雪')===7
+  checks.payeeB=money(after,'厉无常')-money(initial,'厉无常')===13
+  checks.memory=events.some(e=>[e.summary,e.quote].some(s=>s?.includes('石桥听雨')))
+  if(n===9)checks.previewOnly=JSON.stringify(hero(before).持有.物品)===JSON.stringify(hero(after).持有.物品)
+  if(n>10)checks.samePaper=JSON.stringify(paper(before))===JSON.stringify(paper(after))
+  if(n===11){
+    metrics.elapsedSeconds=时间戳(after.时间)-时间戳(before.时间)
+    checks.clock=metrics.elapsedSeconds===900
+  }
+  if(n===12){
+    const {phrase,amounts}=answerSignals(prose)
+    checks.phrase=phrase
+    checks.amounts=amounts
   }
 }

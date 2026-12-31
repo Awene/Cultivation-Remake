@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { EventEmitter } from 'node:events'
 import { prepareMeow, checkMeow, presetName } from '../../prototype/p0/meow.mjs'
 import { prelude, summarize } from './chronicle.mjs'
-import { privateProbe } from './private.mjs'
+import { privateProbe,editSyntheticProfile } from './private.mjs'
 import { diagnostics } from './diagnostics.mjs'
 import { createPlanDController, recoveryIdentity } from '../cultivation-remake/src/host-tt.mjs'
 import { createLocalRecoveryStore, RULES_VERSION } from '../cultivation-remake/src/slice-session.mjs'
@@ -64,7 +64,8 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   const row={iteration,n,control,ok:false,committed:false,stage:'setup',calls:{deepseek:0,gemini:0},
     tools:[],checks:{},metrics:{}}
   const diag=diagnostics(row),recoveryStore=localStore()
-  const follow=id==='storyC' && n===8
+  const winter=id==='storyB'||id==='storyD'
+  const follow=id==='storyC'&&n===8 || id==='storyD'&&[14,16].includes(n) || id==='storyE'&&[8,12].includes(n)
   const trace=(key,text)=>{
     if(!follow)return
     const entry=(row.metrics.evidence??={})[key]??={}
@@ -73,7 +74,8 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   const {checks,metrics}=row
   const first=chat.length
   const before=chat.at(-1).variables?.[0]?.stat_data??initial
-  const probe=id==='private'?privateProbe(variant,initial,metrics,checks):null
+  const probe=id==='private'?privateProbe(variant,initial,metrics,checks):
+    id==='privateCycle'?privateProbe([2,4,2,1][n-1],before,metrics,checks,n):null
   let persisted,brief,handoff,failure
   const input={},output={}
   const bus=new EventEmitter(),events=new Proxy({},{get:(_,key)=>String(key)})
@@ -119,6 +121,11 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       {role:'user',content:input.value}])}
     bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,payload)
     brief=payload.messages.findLast(m=>m.role==='user')?.content
+    if(id==='storyD'&&n===15){
+      metrics.commonCue=brief.includes('共有口令「石桥听雨」')
+      metrics.secretsInBrief=['青瓦七声','白鹭三更'].filter(word=>brief.includes(word)).length
+      checks.noCommonRequirement=!metrics.commonCue
+    }
     if(follow){
       trace('handoff',JSON.stringify(handoff??{}))
       trace('brief',brief??'')
@@ -142,7 +149,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       if(choice.finish_reason==='length')failure='STORY_TRUNCATED'
       if(failure)throw Error('Story unusable')
     }
-    if(id==='storyB'&&n===4){
+    if(winter&&n===4){
       metrics.contactRequested=brief.includes('<contact id="npc_fj_04_002">')
       const suffix=mes.split(/<\/contact\s*>/i).at(-1).split(/<(?:story_end|cutaway)\b/i)[0].trim()
       metrics.contactSuffix=!mes.includes('</contact>')?'absent':!suffix?'none':
@@ -164,7 +171,8 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore})
       await controller.syncOwner()
       const result=await controller.runFullTurn(order)
-      if(result.ok&&id==='storyB'&&n===5){
+      if(result.ok&&id==='privateCycle'&&n===1)await editSyntheticProfile(controller,st,checks)
+      if(result.ok&&winter&&n===5){
         row.stage='chronicle'
         await summarize({controller,ctx,st,profile,checks})
       }
@@ -196,7 +204,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       probe?.reload(slot.stat_data)
       verify({id,variant,n,control,initial,before,after:slot.stat_data,meta,prose:last.mes,brief,handoff,
         events:branch.archive.events,checks,metrics})
-      if(id==='storyB'&&n===6)checks.chapterReload=branch.archive.chapters.length>0&&
+      if(winter&&n>=6)checks.chapterReload=branch.archive.chapters.length>0&&
         Object.values(slot.stat_data.人物.沈青舟.本局管理?.memory??{}).some(c=>c.value?.summary?.startsWith('雪谷纪事。'))
       row.ok=Object.values(checks).every(x=>x===true)
       if(!row.ok)row.failure=failure??'ASSERTION'
@@ -221,13 +229,14 @@ async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1
   if(!['deepseek','both'].includes(mode)||typeof send!=='function'||
     !(mode==='both'?['deepseek','gemini']:['deepseek']).every(k=>typeof models?.[k]==='string'&&models[k].trim()))throw Error('请指定模型、模式和注入的发送函数')
   if(mode==='deepseek'&&turns>1)throw Error('连续故事需要双模型模式')
+  if(id==='privateCycle')await import('../cultivation-remake/ui/private-profile.js')
   const data=loadData(),presetConfig=meow()
   const rows=[],setup=[]
   const base={id,variant,mode,data,presetConfig,send,models}
   for(let iteration=1;iteration<=repeat;iteration++){
     const f=fixture(data,id,variant)
     let chat=f.chat
-    if(id==='storyB'){
+    if(id==='storyB'||id==='storyD'){
       const opening=await turn({...base,id:'prelude',send:prelude,initial:f.initial,n:0,iteration,chat,order:'我独自进入雪谷。'})
       if(!opening.row.ok)throw Error('建立分章边界前的离线回合失败')
       chat=opening.next
@@ -250,8 +259,9 @@ async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1
         }
       }
       let side
-      if(i===3&&f.control){
-        side=await play(f.control,true)
+      const alternative=i===3?f.control:id==='storyD'&&i===9?f.paymentControl:null
+      if(alternative){
+        side=await play(alternative,true)
         if(preparing && !side.row.ok)throw Error('固定前置对照回合未通过')
         if(!side.next&&!side.row.failure?.startsWith('PAUSED_')) break
       }
