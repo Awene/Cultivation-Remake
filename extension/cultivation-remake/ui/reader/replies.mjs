@@ -1,4 +1,5 @@
 import {phrases} from './phrases.mjs'
+import {replyIcon} from './reply-icons.mjs'
 
 const customKey='cultivation-remake.quick-replies.v1'
 const asList=value=>Array.isArray(value)?value:[]
@@ -80,7 +81,9 @@ export function mountReplies(root,{context}){
     return el
   }
   let active,signature,selected='daily',chosen=['','',''],categories
-  let notice,groups,menu,content,actors,chatKey,remember,draft
+  const lastGroup=new Map()
+  const templates=new WeakMap()
+  let notice,caption,groups,menu,content,actors,chatKey,remember,draft
   const say=message=>{if(notice)notice.textContent=message}
   const resolve=t=>resolveReply(t,active,chosen)
   // 每次实际操作都重查身份与权限，异步文件读取结束也需核对当时打开的编辑器。
@@ -105,8 +108,13 @@ export function mountReplies(root,{context}){
     say('已追加到输入框。')
   }
   function choice(item){
-    const el=action(item.label,()=>fill(item.text),'cr-fill')
-    el.onpointerenter=el.onfocus=()=>{el.title=resolve(item.text)}
+    const el=action(item.label,button=>{
+      fill(item.text)
+      if(button.animate&&!doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        button.animate([{backgroundColor:'var(--cr-tint)',borderColor:'var(--cr-accent)'},{}],480)
+      }
+    },'cr-fill')
+    templates.set(el,item.text)
     el.title=resolve(item.text)
     return el
   }
@@ -227,8 +235,48 @@ export function mountReplies(root,{context}){
     redraw()
   }
 
+  function showGroup(group){
+    lastGroup.set(selected,group.id)
+    for(const tab of groups.children){
+      const active=tab.dataset.group===group.id
+      tab.setAttribute('aria-selected',String(active))
+      tab.tabIndex=active?0:-1
+    }
+    caption.textContent=group.label+' · '+group.replies.length+' 项'
+    content.setAttribute('aria-labelledby','cr-group-'+group.id)
+    const list=make('div','','cr-list')
+    list.append(...group.replies.map(choice))
+    content.replaceChildren(list)
+  }
+  function groupTabs(category){
+    const current=category.groups.find(g=>g.id===lastGroup.get(category.id))||category.groups[0]
+    groups.replaceChildren(...category.groups.map(g=>{
+      const tab=action(g.label,el=>{
+        if(el.getAttribute('aria-selected')!=='true'){
+          say('点击填入输入框，不会自动发送')
+          showGroup(g)
+        }
+        revealTab(el)
+      })
+      tab.prepend(replyIcon(doc,g.id))
+      tab.dataset.group=g.id
+      tab.id='cr-group-'+g.id
+      tab.setAttribute('role','tab')
+      tab.setAttribute('aria-controls',content.id)
+      return tab
+    }))
+    groups.scrollLeft=0
+    content.setAttribute('role','tabpanel')
+    showGroup(current)
+    revealTab(groups.querySelector('[aria-selected=true]'))
+  }
+  function revealTab(tab){
+    const box=groups.getBoundingClientRect(),rect=tab.getBoundingClientRect()
+    if(rect.left<box.left)groups.scrollLeft+=rect.left-box.left
+    if(rect.right>box.right)groups.scrollLeft+=rect.right-box.right
+  }
   function draw(){
-    say('点击回复追加到输入框，可继续编辑。')
+    say('点击填入输入框，不会自动发送')
     const category=categories.find(c=>c.id===selected)
     groups.hidden=!category
     for(const el of menu.children)el.setAttribute('aria-pressed',String(el.dataset.category===selected))
@@ -236,21 +284,13 @@ export function mountReplies(root,{context}){
     remember=null
     content.replaceChildren()
     if(!category){
+      caption.textContent='自定义快捷回复'
+      content.removeAttribute('role')
+      content.removeAttribute('aria-labelledby')
       try{custom()}catch(e){say(e.message)}
       return
     }
-    const group=category.groups.find(g=>g.id===groups.value)||category.groups[0]
-    if(groups.value!==group.id){
-      groups.replaceChildren(...category.groups.map(g=>{
-        const option=make('option',g.label)
-        option.value=g.id
-        return option
-      }))
-      groups.value=group.id
-    }
-    const list=make('div','','cr-list')
-    list.append(...group.replies.map(choice))
-    content.append(list)
+    groupTabs(category)
   }
   function sync(){
     const current=context()
@@ -261,6 +301,7 @@ export function mountReplies(root,{context}){
     remember=null
     if(current.key!==chatKey){
       draft=null
+      lastGroup.clear()
       selected='daily'
       chatKey=current.key
       chosen=['','','']
@@ -269,7 +310,7 @@ export function mountReplies(root,{context}){
     active=current.allowed?current:null
     root.replaceChildren()
     if(!active){
-      groups=actors=content=menu=notice=null
+      groups=actors=content=menu=notice=caption=null
       root.append(make('div',current.reason||'当前无法填写快捷回复。','cr-notice'))
       return
     }
@@ -279,6 +320,8 @@ export function mountReplies(root,{context}){
     if(selected!=='custom'&&!categories.some(c=>c.id===selected))selected='daily'
     const top=make('div','','cr-tools')
     menu=make('div','','cr-categories')
+    menu.setAttribute('role','group')
+    menu.setAttribute('aria-label','回复分类')
     for(const c of [...categories,{id:'custom',label:'自定'}]){
       const button=action(c.label,()=>{
         if(selected===c.id)return
@@ -286,11 +329,28 @@ export function mountReplies(root,{context}){
         draw()
       })
       button.dataset.category=c.id
+      button.prepend(replyIcon(doc,c.id))
       menu.append(button)
     }
-    groups=make('select')
+    groups=make('div','','cr-groups')
+    groups.setAttribute('role','tablist')
     groups.setAttribute('aria-label','回复分组')
-    groups.onchange=()=>{if(valid(groups))draw()}
+    groups.onkeydown=event=>{
+      const tabs=[...groups.children],i=tabs.indexOf(event.target)
+      if(i<0||event.altKey||event.ctrlKey||event.metaKey)return
+      const next={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key]
+      if(!Number.isInteger(next))return
+      event.preventDefault()
+      event.stopPropagation()
+      tabs[next].focus({preventScroll:true})
+      tabs[next].click()
+    }
+    groups.addEventListener('wheel',event=>{
+      if(event.ctrlKey||event.shiftKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return
+      const before=groups.scrollLeft
+      groups.scrollLeft+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?groups.clientWidth:1)
+      if(groups.scrollLeft!==before)event.preventDefault()
+    },{passive:false})
     actors=make('div','','cr-actors')
     const toggle=action('指定人物',el=>{
       actors.hidden=!actors.hidden
@@ -299,11 +359,20 @@ export function mountReplies(root,{context}){
     const updateActors=()=>{
       const n=chosen.filter(Boolean).length
       toggle.textContent=n?'指定人物 · '+n:'指定人物'
+      toggle.prepend(replyIcon(doc,'actors'))
       toggle.setAttribute('aria-label','指定人物')
+      toggle.title=n?'已指定 '+n+' 位人物':'指定人物'
+      // 更新预览文字时保留玩家当前浏览的行和自定编辑草稿。
+      for(const el of root.querySelectorAll('.cr-fill'))el.title=resolve(templates.get(el))
     }
     updateActors()
     actors.hidden=true
     toggle.setAttribute('aria-expanded','false')
+    const player=make('div','主角','cr-player')
+    const name=make('strong',active.user)
+    name.title=active.user
+    player.append(name)
+    actors.append(player)
     labels.forEach((name,i)=>{
       const label=make('label',name)
       const select=make('select')
@@ -318,17 +387,26 @@ export function mountReplies(root,{context}){
         if(!valid(select))return
         chosen[i]=select.value
         updateActors()
-        if(selected!=='custom')draw()
         say('已更新人物，重复选择会使用分身。')
       }
       label.append(select)
       actors.append(label)
     })
-    top.append(menu,groups,toggle)
+    actors.append(action('清空',()=>{
+      chosen=['','','']
+      for(const select of actors.querySelectorAll('select'))select.value=''
+      updateActors()
+      say('已清空指定人物。')
+    },'cr-clear'))
+    top.append(menu,toggle)
     content=make('div')
+    content.id='cr-reply-content'
+    const head=make('div','','cr-reply-head')
+    caption=make('span')
     notice=make('div','','cr-notice')
     notice.setAttribute('role','status')
-    root.append(top,actors,content,notice)
+    head.append(caption,notice)
+    root.append(top,actors,groups,head,content)
     draw()
   }
   // 防止自定义输入时的回车被聊天页快捷键接管。

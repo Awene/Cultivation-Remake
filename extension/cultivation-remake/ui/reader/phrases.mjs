@@ -1,4 +1,4 @@
-// 旧卡「行动快捷回复.json」v6。保留分组前缀和人物模板，省略旧版 UI 图标。
+// 旧卡「行动快捷回复.json」v6。分类与分组图标由 reply-icons.mjs 按 id 绘制。
 export const phrases = [
   {"id":"daily","label":"日常","groups":[
     {"id":"cultivation","label":"修行","replies":[

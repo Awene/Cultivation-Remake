@@ -48,7 +48,8 @@
 /* 行动栏不继承 #form_sheld 的 nowrap。展开区独立滚动，底部始终给原生输入框留位置。 */
 #remake_plan_d_bar{
   box-sizing:border-box;container:cr-desk / inline-size;width:100%;min-width:0;
-  max-height:min(54dvh,570px);overflow:auto;overscroll-behavior:contain;
+  --cr-bar-limit:min(56dvh,570px);
+  max-height:var(--cr-bar-limit);overflow:auto;overscroll-behavior:contain;
   margin:0;padding:6px 12px 3px;column-gap:14px;row-gap:0;
   font:15px/1.4 var(--cr-kai);white-space:normal;overflow-wrap:anywhere;
   border:0;border-block:1px solid var(--cr-line);border-radius:0;
@@ -56,6 +57,10 @@
     var(--cr-cloud,none) right 71% / cover no-repeat var(--cr-paper);
 }
 #remake_plan_d_bar [hidden]{display:none!important}
+#remake_plan_d_bar:has(#cr-quick:not([hidden]) .cr-actors:not([hidden])){--cr-bar-limit:min(63dvh,570px)}
+@media (max-height:650px){
+  #remake_plan_d_bar:has(#cr-quick:not([hidden])){--cr-bar-limit:64dvh}
+}
 #remake_plan_d_bar :where(.cr-toolbar,.cr-progress,#cr-reading,#cr-quick){flex:1 0 100%;min-width:0;box-sizing:border-box}
 #remake_plan_d_bar :where(.cr-toolbar,.cr-progress,#cr-reading){
   display:flex;align-items:center;gap:5px;flex-wrap:wrap

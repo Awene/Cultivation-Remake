@@ -1,8 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {appendReply,availablePhrases,mergeReplies,resolveReply} from './cultivation-remake/ui/reader/replies.mjs'
+import {replyPaths} from './cultivation-remake/ui/reader/reply-icons.mjs'
 
 const actor={user:'沈青舟',female:true}
+test('旧卡分类、各分组、自定和指定人物均有独立的本地图标入口',()=>{
+  const keys=availablePhrases(true).flatMap(c=>[c.id,...c.groups.map(g=>g.id)])
+  assert.equal(keys.length,43)
+  for(const id of [...keys,'custom','actors'])assert.match(replyPaths[id],/^M/,id)
+})
+
 test('快捷回复沿用旧卡四类预设，私密分组按许可读取，模板及前缀均能代入',()=>{
   const all=availablePhrases(true),normal=availablePhrases(false)
   assert.deepEqual(all.map(c=>[c.id,c.groups.flatMap(g=>g.replies).length]),
