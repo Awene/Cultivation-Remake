@@ -1,7 +1,9 @@
+import { 状态 } from './rules.mjs';
 import { 本轮实践 } from './experience.mjs';
 import { resolveRound, 轮次种子 } from './round.mjs';
 import { 回写遭遇单位, 交付俘获单位 } from './companions.mjs';
 import { 附器中 } from '../character/spirits.mjs';
+import { isInvisible, prepareRelicTransfer } from '../inventory/relics.mjs';
 import { 兽尸, 存素材 } from '../inventory/materials.mjs';
 
 // 是否继续观战由叙事端决定，玩家离场不影响其他人的战斗。
@@ -42,6 +44,19 @@ export function 结算战斗(存档, 指令 = {}, { 开战, ...options } = {}) {
   const 实践 = 本轮实践(常驻参战者);
   const result = resolveRound(state, 指令, {
     ...options, 物品库: save.物品库, 保留名: new Set(Object.keys(save.人物)),
+    核验隐身离场: name => {
+      if (!常驻参战者.has(name) || !isInvisible(save, name)) return false;
+      if (!active || name !== options.隐身离场 || options.战斗事件 || Object.keys(指令).length)
+        throw Error('隐身中不能参战，请先显形或完成隐身脱战');
+      return true;
+    },
+    核验灵宝转交: (from, to, id, actors) => {
+      if (!save.天地灵宝) return;
+      // 本轮可能连续转交。用最新背包核验，仅把常驻人物映射进存档，临时单位不能承接授权。
+      const 人物 = { ...save.人物 };
+      for (const name of people) 人物[name] = actors[name];
+      return prepareRelicTransfer({ ...save, 人物 }, actors[from], actors[to], id);
+    },
     常驻参战者, 记录实践: 实践.使用, 玩家名: people.includes(options.玩家名) ? options.玩家名 : undefined,
   });
   const { 战况 } = result;
@@ -83,6 +98,19 @@ export function 结算战斗(存档, 指令 = {}, { 开战, ...options } = {}) {
   }
   delete result.战况;
   return { 存档: save, ...result };
+}
+
+// 在开关已写入的候选上即时结算。观战或已经离场不重结，队友尚在交战时保留战况。
+export function 隐身脱战(save, who) {
+  const slot = save.战况?.参战?.[who];
+  if (!slot || slot.离场 || Object.hasOwn(save.战况.人物 ?? {}, who)) return;
+  if (!isInvisible(save, who)) throw Error('仅已获准且已开启隐身的人物可以隐身脱战');
+  const { 存档, ...step } = 结算战斗(save, {}, { 玩家名: save.玩家名 ?? '沈青舟', 隐身离场: who });
+  if (!存档.战况) delete save.战况;
+  Object.assign(save, 存档);
+  const { 结局, 技艺成长 } = step;
+  return { 逐轮: [step], 耗时秒: 0, 停止原因: 结局 ? '战斗结束' : '玩家离场',
+    ...(结局 && { 结局 }), ...(技艺成长 && { 技艺成长 }) };
 }
 
 // 每个批次只返回一份最终存档。固定指令可直接重用，条件策略由本地程序逐轮求值。
@@ -130,6 +158,16 @@ export function 连续战斗(存档, 策略, { 轮数, 开战, 玩家名, 玩家
     }
     // 时钟同样在试算副本内推进，预停废弃整轮，观战受伤或寿尽也不能继续托管。
     const 玩家死亡=推进时钟?.(next,r.耗时秒,轮初);
+    // 轮初已离场的主角只随场外时钟结算。战报也应显示本秒毒伤、恢复和到期后的结果。
+    const viewer = r.轮后[玩家名];
+    if (推进时钟 && r.耗时秒 && viewer?.离场 && 轮初.参战[玩家名]?.离场
+        && !Object.hasOwn(轮初.人物 ?? {}, 玩家名)) {
+      const person = next.人物[玩家名];
+      viewer.气血 = Math.max(0, viewer.气血上限 - person.资源池.气血损失);
+      viewer.灵气 = Math.max(0, viewer.灵气上限 - person.资源池.灵气损失);
+      viewer.寿命 = person.寿元.寿命;
+      viewer.状态 = 状态(person).map(x => x.显示名 ?? x.名称);
+    }
     if (玩家死亡 && !单轮执行) { 停止原因='玩家遇险'; break; }
     current = next;
     逐轮.push(r);

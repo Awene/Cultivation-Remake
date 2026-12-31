@@ -3,6 +3,7 @@ import { 文字, 选项 } from '../inventory/generate.mjs'
 import { 穿戴部位 } from './items.mjs'
 import { 读取配装 } from './equipment.mjs'
 import { 附器中 } from '../character/spirits.mjs'
+import { isInvisible } from '../inventory/relics.mjs'
 import { 连续战斗 } from './session.mjs'
 import { 编入战况 } from './companions.mjs'
 
@@ -70,6 +71,7 @@ export function 登记开战(save,args,{玩家名,registry,present,dead}) {
     const p=working.人物[name]
     if (!p || (id!=='player' && (!ids.includes(id) || !p.npc信息 || p.人物ID!==id)))
       throw Error('参战人物不在场，请先 prepare_character '+id)
+    if (isInvisible(working,name)) throw Error('隐身中不能参战，请先显形 '+id)
     if (附器中(p)) throw Error('器灵附器中，请先离体再独立参战 '+id)
     if (dead(p)) throw Error('已死亡或寿尽的人物不能再次参战 '+id)
     return [name,{阵营:'队伍'+team,战斗意愿:will??'正常'}]

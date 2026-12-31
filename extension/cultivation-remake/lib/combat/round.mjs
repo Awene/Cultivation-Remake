@@ -43,6 +43,7 @@ export const 轮次种子 = (轮次, 初值 = 1) => (初值 + Math.imul(轮次, 
 export function resolveRound(战况, 指令, {
   种子 = 轮次种子(战况.已过轮数 ?? 0), 骰序 = [], 战斗事件, 玩家名, 玩家声明以伤换伤, 保留名, 自动战斗 = false,
   物品库 = 战况.物品库 ?? {}, 自动用物 = '仅NPC', 托管检查, 记录决策 = false, 常驻参战者, 记录实践, 轮末寿尽,
+  核验隐身离场, 核验灵宝转交,
 } = {}) {
   if (!['仅NPC','全部','关闭'].includes(自动用物)) throw new Error('自动用物应为仅NPC、全部或关闭');
   if (![false, true, '改令'].includes(自动战斗)) throw new Error('自动战斗应为布尔值或改令');
@@ -173,6 +174,7 @@ export function resolveRound(战况, 指令, {
       throw new Error(n + ' 战斗数据不完整');
     if (!slot.离场 && (v.气血 <= 0 || (lifespan.length && p.寿元.寿命 <= p.寿元.年龄))) throw new Error(n + ' 已无参战能力');
   }
+  const 隐身离场 = names.find(n => present(n) && 核验隐身离场?.(n));
   for (const n of names) validate(n, next, learned);
   const deploy = 出战调度(next, { names, learned, validate, count, log, 保留名 });
   if (!next.已过轮数) {
@@ -355,9 +357,16 @@ export function resolveRound(战况, 指令, {
     triggers.emit(owner, '放出后', { 目标: 成员[0], 类别, 成员 });
   }
 
-  const elapsed = stop || 个人认输 ? 0 : 1;
+  const elapsed = stop || 个人认输 || 隐身离场 ? 0 : 1;
   fields = 管理阵法(next, { names, learned, present, random, stats, log, emit:(...args)=>triggers.emit(...args) });
-  const 交涉前 = 个人认输 && snapshot();
+  const 交涉前 = (个人认输 || 隐身离场) && snapshot();
+  // 只由存档层核验过的隐身开关触发。沿用离场结算，但不走行动、追击、状态跳伤或时钟。
+  if (隐身离场) {
+    actor = 隐身离场;
+    leave(actor, '脱战');
+    delete next.待回应;
+    actor = '';
+  }
   if (个人认输) {
     leave(个人认输, '认输');
     if (over()) stop = { 结束原因:'求饶获准', 求饶方:参战[个人认输].阵营, 胜方:teams.keys().next().value ?? null };
@@ -1341,6 +1350,7 @@ export function resolveRound(战况, 指令, {
     // 临时单位战后不回写背包，不能让本体随战况消失。
     if (type === '装备' && item.本源ID && 常驻参战者 && !常驻参战者.has(n))
       return fail('器灵本体只能转交给存档中的人物');
+    const 转交完成 = 核验灵宝转交?.(owner, n, key, 人物);
     if (type === '物品' && typeof from[key] === 'number') {
       if (key in to && (!Number.isSafeInteger(to[key]) || to[key] >= Number.MAX_SAFE_INTEGER)) return fail('目标库存异常');
       to[key] = (to[key] ?? 0) + 1;
@@ -1357,6 +1367,7 @@ export function resolveRound(战况, 指令, {
       delete 人物[owner].持有.装备[remove];
     }
     if (type === '物品') take(key);
+    转交完成?.();
     log('传递', (物品库[item.物品ID ?? key]?.名称 ?? key) + ' ×1 → ' + n,
       { 目标: n, [type]: key, ...(owner !== actor && { 持有者: owner }) });
   }
