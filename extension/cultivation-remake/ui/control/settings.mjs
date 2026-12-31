@@ -1,7 +1,7 @@
 import {readPreset,compatibility,applyCompatibility,analysisRoute,prepareAnalysis,analyzeOnce} from '../../src/compatibility.mjs'
 import {displayName,setupReference} from '../../src/onboarding.mjs'
 import {connections,onboarding} from './onboarding.mjs'
-import {add,button,field,select,fold,row,note,glyph,pretty} from './dom.mjs'
+import {add,button,field,select,fold,row,note,pretty} from './dom.mjs'
 
 function mirror(env,id,value){
   env.guard()
@@ -35,16 +35,8 @@ function toggle(env,id,title,hint){
 }
 export function setup(env){onboarding(env,mirror)}
 export function game(env){
-  const {root,cfg,preferences,signal}=env
+  const {root,cfg,preferences}=env
   root.classList.add('pref-page')
-  const themes=add(root,'div',null,'pref-themes')
-  for(const [value,title,key] of [['light','日间','sun'],['dark','夜间','moon']]){
-    const b=button(themes,title,()=>RemakeTheme.set(value),'pref-theme pref-'+value)
-    glyph(b,key)
-    glyph(add(b,'span'),'check')
-    const off=RemakeTheme.subscribe(()=>b.setAttribute('aria-pressed',String(RemakeTheme.value===value)))
-    signal.addEventListener('abort',off,{once:true})
-  }
   const scale=field(root,'面板字号',cfg.controlScale??100,'range')
   Object.assign(scale,{min:85,max:125,step:5,value:cfg.controlScale??100})
   const out=add(root,'output',scale.value+'%')
