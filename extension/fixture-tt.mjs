@@ -76,6 +76,7 @@ export async function fixture(browser,root){
         ctx.extensionSettings.connectionManager.profiles.push({id:'only-analysis',name:'离线分析',api:'makersuite',model:'gemini'})
         window.testRequests=[]
         window.testControl=controller
+        window.testChat=chat
       }
     },normal)
     return page

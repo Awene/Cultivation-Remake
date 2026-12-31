@@ -271,6 +271,15 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false,blo
   return stats
 }
 
+// 导出、预检和直接读取分支共用此处。原坐标先过整条父链，改号后再验实际将写入的副本。
+export async function validateRestoreRows(chat,{point=false,onCold,...options}={}) {
+  const stats=await validateBackupChat(chat,{...options,point,onCold:point?undefined:onCold})
+  if(!point)return {stats,rows:chat}
+  const rows=normalizePoint(chat)
+  await validateBackupChat(rows,{...options,onCold})
+  return {stats,rows}
+}
+
 // 恢复点只保留选中的候选。改号会改变本楼及后续所有楼的分支键。
 // 只重绑原分支可读的连续章节，不能给来源已失效的旧摘要补发有效标记。
 function pointChapters(rows) {

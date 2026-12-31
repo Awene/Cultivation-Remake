@@ -1,4 +1,15 @@
 // 只在折页内保留预检摘要。正文、候选和快照由备份控制器处理。
+// 操作栏和控制面板下载同一次校验得到的文件，确认后不重新读取聊天或再次打包。
+export async function downloadPoint(controller,choice,current,save) {
+  if(!choice || !current())return
+  const {point,file,verified}=await controller.preparePointDownload(choice)
+  if(!current())return
+  const message=verified?'导出所选分支的恢复点。':'无法验证，文件只能保全原始资料，不能作为可玩副本恢复。'
+  if(!window.confirm(message+'含正文和人物私密资料，请妥善保存。确认下载吗？') || !current())return
+  const name=verified?'恢复点':'原始资料'
+  return save(JSON.stringify(file),'application/json','Remake-'+name+'-'+point.selected.floor+'-'+Date.now()+'.json')
+}
+
 function add(parent,tag,text) {
   const el=document.createElement(tag)
   if (text!=null) el.textContent=text

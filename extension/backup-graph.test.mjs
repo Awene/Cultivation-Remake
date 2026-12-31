@@ -93,6 +93,140 @@ function setRelic(slot,value,parent){
   resign(slot,parent?{parentRevision:parent.remake_meta.bindingHash}:{})
 }
 
+function pointContext(chat,choice=pointChoices(chat,()=>false)[0]){
+  return {chat,choice,pending:()=>false,current:()=>true,load,rulesVersion:ref.rulesVersion}
+}
+
+test('恢复点只验所选前缀，坏兄弟不影响热档，早期冷档损坏只保留原始字节',async()=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {service}=await volumeFixture()
+  const chat=fixture()
+  const src=service(chat,'from')
+  const check=async valid=>{
+    const before=JSON.stringify(chat)
+    const job=pointContext(chat)
+    assert.equal((await makePoint(job)).verified,valid)
+    const {point,file,verified}=await src.api.preparePoint(job)
+    assert.equal(verified,valid)
+    assert.equal(point.verified,valid)
+    assert.equal(file.kind,valid?'remake-backup':'remake-point')
+    const target=service([{mes:'',variables:[{foreign:'存留'}]}],'other')
+    const preview=await target.api.inspectFile(JSON.stringify(file))
+    assert.equal(preview.canImport,valid)
+    if(valid)await target.api.importCopy(preview.token)
+    else{
+      assert.deepEqual(point.chat[2].variables[1],chat[2].variables[1])
+      await assert.rejects(target.api.importCopy(preview.token))
+      assert.deepEqual(target.st.chat,[{mes:'',variables:[{foreign:'存留'}]}])
+    }
+    assert.equal(target.writes(),Number(valid))
+    assert.equal(src.writes(),0)
+    assert.equal(JSON.stringify(chat),before)
+  }
+  chat[2].variables[0].stat_data.时间.年++
+  await check(true)
+  const prior=chat[2].variables[1]
+  prior.stat_data.时间.年++
+  await check(false)
+  prior.remake_gzip=gzipSync(JSON.stringify(prior.stat_data)).toString('base64')
+  delete prior.stat_data
+  await check(false)
+  prior.remake_gzip='损坏的冷快照'
+  await check(false)
+})
+
+test('已重签的违规父链不能导出为可恢复点，仍可导出分歧前的合法候选',async()=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {service}=await volumeFixture()
+  for(const [a,b] of [[relic('gu',npc),relic('gu')],[relic('gu',npc),relic('gu','npc_enemy_li')],
+    [undefined,relic('ring')],[relic('ring'),undefined],[relic('ring'),relic('field')]]){
+    const chat=fixture(),parent=chat[2].variables[1]
+    setRelic(parent,a)
+    setRelic(chat[4].variables[1],b,parent)
+    const src=service(chat,'from')
+    const [tail,earlier]=pointChoices(chat,()=>false)
+    for(const choice of [tail,earlier]){
+      const job=pointContext(chat,choice)
+      const {point,file,verified}=await src.api.preparePoint(job)
+      assert.equal(verified,choice===earlier)
+      assert.equal((await makePoint(job)).verified,verified)
+      assert.equal(point.verified,verified)
+      assert.equal(point.selected.swipe,1)
+      const target=service([{mes:''}],'to')
+      assert.equal((await target.api.inspectFile(JSON.stringify(file))).canImport,verified)
+      assert.equal(src.writes()+target.writes(),0)
+    }
+  }
+})
+
+test('最终封装也要检查正文和发行资料，不能在导出时跳过或修复旧数据',async()=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {service}=await volumeFixture()
+  for(const missing of [true,false]){
+    const chat=fixture(missing)
+    if(!missing)chat[0].mes='<style>html{color:red}</style>'
+    const src=service(chat,'from')
+    const {point,file,verified}=await src.api.preparePoint(pointContext(chat))
+    assert.equal(verified,false)
+    assert.equal(point.verified,false)
+    assert.equal(file,point)
+    assert.equal(file.chat[0].mes,chat[0].mes)
+    const target=service([{mes:''}],'to')
+    const preview=await target.api.inspectFile(JSON.stringify(file))
+    assert.equal(preview.canImport,false)
+    assert.match(preview.issues.join(' '),missing?/缺少|版本|发行/:/主动内容/)
+    assert.equal(src.writes()+target.writes(),0)
+  }
+})
+
+test('封装中变更所选分支、目标聊天或草稿必须中止，不把过时的副本当保全件',async()=>{
+  for(const mode of ['ancestor','selection','owner','draft']){
+    const chat=fixture(),job=pointContext(chat)
+    let active=true
+    const verify=async()=>{
+      await Promise.resolve()
+      active=false
+      if(mode==='ancestor')chat[2].variables[1].stat_data.时间.年++
+      if(mode==='selection')chat[4].swipe_id=0
+      return mode!=='owner'
+    }
+    await assert.rejects(makePoint({...job,verify,current:()=>mode!=='owner'||active,
+      pending:i=>mode==='draft'&&!active&&i===2}),/聊天已改变|未确认/)
+    assert.equal(active,false)
+  }
+})
+
+test('导出等待中切楼或取消确认不触发下载，成功确认复用同一份已封装文件',async t=>{
+  const {downloadPoint}=await import('./cultivation-remake/src/backup-ui.mjs')
+  const win=Object.getOwnPropertyDescriptor(globalThis,'window')
+  t.after(()=>{if(win)Object.defineProperty(globalThis,'window',win);else delete globalThis.window})
+  for(const change of ['switch','dismiss','after','normal']){
+    let active=true,prepared=0,asked=0,saved=0
+    const choice={floor:4},file={stamp:'原文件'}
+    globalThis.window={confirm(text){
+      asked++
+      assert.match(text,/恢复点/)
+      if(change==='after')active=false
+      return change!=='dismiss'
+    }}
+    const controller={async preparePointDownload(selected){
+      prepared++
+      assert.equal(selected,choice)
+      if(change==='switch')active=false
+      return {point:{selected},verified:true,file}
+    }}
+    await downloadPoint(controller,choice,()=>active,(content,type,name)=>{
+      saved++
+      assert.equal(type,'application/json')
+      assert.match(name,/^Remake-恢复点-4-/)
+      assert.deepEqual(JSON.parse(content),file)
+    })
+    assert.equal(prepared,1)
+    assert.equal(asked,Number(change!=='switch'))
+    assert.equal(saved,Number(change==='normal'))
+  }
+})
+
 test('问心蛊首次使用只改变本分支，非零候选恢复、重编号与冷读均沿各自父链',async()=>{
   const chat=fixture()
   for(const i of [0,1]){

@@ -49,7 +49,7 @@ import { makeBinding, bindSnapshot, checkSnapshot, assertParent, assertBinding, 
   effectiveRef, recordChange, contentReference } from './snapshot.mjs'
 import { createBackupController } from './backup.mjs'
 import { engineFor } from './release-context.mjs'
-import { pointChoices,makePoint } from './restore-point.mjs'
+import { pointChoices } from './restore-point.mjs'
 
 export const SETTINGS_KEY = 'cultivationRemakePlanD'
 
@@ -1425,10 +1425,13 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const context=pointContext()
     return context?pointChoices(context.chat,context.pending):[]
   }
-  async function exportPoint(choice=listPoints()[0]) {
+  async function preparePointDownload(choice=listPoints()[0]) {
     const context=pointContext()
     if (!context || !choice) throw Error('当前没有可导出的静止快照。')
-    return makePoint({...context,choice})
+    return backup.preparePoint({...context,choice})
+  }
+  async function exportPoint(choice) {
+    return (await preparePointDownload(choice)).point
   }
 
   async function inspectChat() {
@@ -1454,7 +1457,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     opening:()=>opening,unconfirmed:v=>localCandidate.has(v),chronicle,releases,reloadImportedChat})
   syncOwner()
   return {
-    backup,syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,
+    backup,syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,preparePointDownload,
     controlSnapshot,changeControl,
     traceFor(slot){
       const meta=slot?.remake_meta,item=traces.get(meta?.operationId),ctx=getCtx()

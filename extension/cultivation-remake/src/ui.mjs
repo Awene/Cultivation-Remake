@@ -1,7 +1,7 @@
 // 方案 D 最小可观测 UI（绝不修改 TT 全局 Agent 开关、绝不劫持非目标卡发送键）
 import '../ui/theme.js'
 import { compatibility,approved } from './compatibility.mjs'
-import { mountBackup } from './backup-ui.mjs'
+import { mountBackup,downloadPoint } from './backup-ui.mjs'
 import { mountReleases } from './release-ui.mjs'
 import '../ui/npc-draft.js'
 import { openProfileEditor } from '../ui/profile-editor.mjs'
@@ -369,12 +369,8 @@ export function mountPlanDUI({ st, controller }) {
     download.onclick=async()=>{
       download.disabled=true
       try {
-        const point=await controller.exportPoint(choices[floors.selectedIndex])
-        if (ticket!==inspection || !session.open) return
-        const message=point.verified?'导出所选分支的恢复点。':'无法验证，文件只能保全原始资料。'
-        if (window.confirm(message+'含正文和人物私密资料，请妥善保存。确认下载吗？'))
-          saveJSON((controller.releases && point.verified)?(await controller.backup.exportChat({point})).file:point,
-            (point.verified?'恢复点':'原始资料')+'-'+point.selected.floor)
+        const index=floors.selectedIndex
+        await downloadPoint(controller,choices[index],()=>ticket===inspection && session.open && floors.selectedIndex===index,downloadFile)
       } catch(e) { fields.textContent='导出失败，'+e.message }
       finally { download.disabled=false }
     }
