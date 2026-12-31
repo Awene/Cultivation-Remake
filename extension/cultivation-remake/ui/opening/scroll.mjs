@@ -8,7 +8,7 @@ export function seal(){
     '<path d="M14 41 28 19l8 16 5-7 9 12M22 40l6-13 4 10M29 44l7-6 3 2 3-3 4 5M22 45h19M28 49h9"/></g></svg></button>';
 }
 
-export function bindScroll(book,motion,show){
+export function bindScroll(book,motion,show,first){
   let drag,layer,animation,reveal,ignoreClick=false;
   const behind=t=>'translate3d('+(86*(1-t))+'%,0,0)';
   function prepare(){
@@ -25,7 +25,7 @@ export function bindScroll(book,motion,show){
     layer.setAttribute('aria-hidden','true');
     layer.append(skin);
     document.body.append(layer);
-    show(1);
+    show(first());
     window.scrollTo(0,0);
   }
   function settle(commit,from){
@@ -54,7 +54,7 @@ export function bindScroll(book,motion,show){
   }
   function start(){
     if(layer||book.dataset.step!=='0')return;
-    if(!motion.enabled()){show(1);window.scrollTo(0,0);return}
+    if(!motion.enabled()){show(first());window.scrollTo(0,0);return}
     prepare();
     settle(true,0);
   }

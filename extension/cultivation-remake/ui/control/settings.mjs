@@ -1,5 +1,6 @@
 import {readPreset,compatibility,applyCompatibility,analysisRoute,prepareAnalysis,analyzeOnce} from '../../src/compatibility.mjs'
-import {inspectProfileBadge} from '../../src/transport.mjs'
+import {displayName,setupReference} from '../../src/onboarding.mjs'
+import {connections,onboarding} from './onboarding.mjs'
 import {add,button,field,select,fold,row,note,glyph,pretty} from './dom.mjs'
 
 function mirror(env,id,value){
@@ -32,6 +33,7 @@ function toggle(env,id,title,hint){
     }catch(e){box.checked=!!source?.checked;env.notice(e.message,true)}
   }
 }
+export function setup(env){onboarding(env,mirror)}
 export function game(env){
   const {root,cfg,preferences,signal}=env
   root.classList.add('pref-page')
@@ -49,6 +51,7 @@ export function game(env){
   scale.oninput=()=>{out.textContent=scale.value+'%';preferences({controlScale:Number(scale.value)})}
   const motion=field(root,'界面动效',cfg.controlMotion!==false,'checkbox')
   motion.onchange=()=>preferences({controlMotion:motion.checked})
+  button(root,'环境检测与角色卡导入',()=>env.go('home',true))
   add(root,'h2','游戏偏好')
   toggle(env,'bind_char','绑定当前角色卡','在这张单人卡的聊天输入框上方显示「本格行动」。')
   toggle(env,'auto_chapters','自动章节总结与封卷','回合保存后按需整理记忆，可能额外调用一次规划连接。')
@@ -56,31 +59,22 @@ export function game(env){
   if(source)toggle(env,'allow_nsfw',source.labels[0].textContent.trim(),env.settingsBox.querySelector('#remake_d_nsfw_note').textContent)
 }
 export function models(env){
-  const {root,cfg,ctx}=env
-  const profiles=ctx.extensionSettings.connectionManager?.profiles??[]
-  const o=ctx.chatCompletionSettings,api=o?.chat_completion_source
-  note(root,'正文由酒馆的连接和预设生成。当前来源　'+(ctx.mainApi==='openai'?api??'未提供':ctx.mainApi??'未提供'))
-  const sel=select(root,'规划与结算共用插头',[['','请选择'],...profiles.map(p=>[p.id,p.name+' · '+p.api])],cfg.profileId??'')
-  sel.disabled=!env.settingsBox||env.controller.isRunning()
-  const badge=note(root,inspectProfileBadge(profiles.find(p=>p.id===sel.value)).text)
-  sel.onchange=()=>{
-    try{mirror(env,'profile_sel',sel.value);badge.textContent=inspectProfileBadge(profiles.find(p=>p.id===sel.value)).text}
-    catch(e){env.notice(e.message,true);sel.value=cfg.profileId??''}
-  }
+  const profiles=connections(env,env.root,value=>mirror(env,'profile_sel',value))
   toggle(env,'disable_think','DeepSeek 自动关闭思考','沿用酒馆规划和核验连接的思考选项。')
   preset(env,profiles)
 }
 function preset(env,profiles){
   const {root,snapshot:s,cfg,ctx,getCtx,preferences,guard,signal}=env
-  const state=()=>compatibility(getCtx(),s?.ref)
+  const state=()=>s?.bound?compatibility(getCtx(),s.ref):
+    compatibility(getCtx(),setupReference(env.controller.releases,s,env.session.releaseId||env.selectedRelease||undefined),undefined,{includeCharacter:false})
   const {preset,rule,warnings}=state(),a=ctx.remakeCompatibility?.adapter
   add(root,'h2','预设与插件兼容')
   for(const x of warnings)add(root,'p',x.name+' · '+x.reason+'　'+x.action,'danger')
-  if(!s?.bound)return note(root,'请先在单人卡绑定本插件。')
   if(!preset)return note(root,'无法核对。请在酒馆聊天补全的提示词管理器、正则扩展里检查启用状态。')
-  note(root,preset.name+' · '+preset.version+(rule?' · 已收录':' · 暂无完全匹配的作者记录'))
+  note(root,displayName(preset.name)+' · '+preset.version+(rule?' · 已收录':' · 暂无完全匹配的作者记录'))
   if(rule){
     for(const t of rule.targets)note(root,(t.required?'必关 · ':'建议 · ')+t.name+'　'+t.reason+'　'+t.action)
+    if(!s?.bound)return note(root,'请先绑定单人卡，再核对本卡的适配操作。')
     if(a?.cardOnly){
       const run=async restore=>{
         guard()
@@ -96,21 +90,22 @@ function preset(env,profiles){
     }else note(root,'酒馆未提供单卡开关，请按说明手动核对。')
     return
   }
+  if(!s?.bound)return note(root,'请先绑定单人卡，再按需发起预设分析。')
   const box=fold(root,'分析当前预设')
   note(box,'仅供建议。只选要发送的提示词条目与正则，可裁剪为原文中的一段。资料会交给选定服务，可能计费。不附带聊天、人物或存档。')
   const options=[['','请选择插头']],choices=[]
   for(const p of profiles){
     try{
       const route=analysisRoute(ctx,p.id)
-      options.push([p.id,(p.name??'酒馆')+' · '+route.label])
+      options.push([p.id,displayName(p.name,'酒馆')+' · '+displayName(route.label)])
       choices.push(p)
-    }catch{note(box,(p.name??'插头')+' 暂不可用。请核对聊天补全、模型、代理和当前认证。')}
+    }catch{note(box,displayName(p.name,'插头')+' 暂不可用。请核对聊天补全、模型、代理和当前认证。')}
   }
   for(const [key,name,test] of [['ds','DeepSeek',/deepseek/i],['gemini','Gemini',/gemini|makersuite/i]]){
     const available=choices.filter(p=>test.test(p.api+' '+p.model))
     const id=cfg.analysisProfiles?.[key]
     if(available.some(p=>p.id===id))options.push(['@'+key,'插件保存 · '+name])
-    const pick=select(box,'插件保存的 '+name+' 插头',[['','未保存'],...available.map(p=>[p.id,p.name])],id??'')
+    const pick=select(box,'插件保存的 '+name+' 插头',[['','未保存'],...available.map(p=>[p.id,displayName(p.name)])],id??'')
     pick.onchange=()=>{preferences({analysisProfiles:{...cfg.analysisProfiles,[key]:pick.value}});env.go('models')}
   }
   note(box,'插件仅保存插头引用。实际认证由酒馆管理。')

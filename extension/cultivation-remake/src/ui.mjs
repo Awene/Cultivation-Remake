@@ -6,8 +6,8 @@ import { mountReleases } from './release-ui.mjs'
 import '../ui/npc-draft.js'
 import { openProfileEditor } from '../ui/profile-editor.mjs'
 import { icon } from '../ui/opening/icons.mjs'
-import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat, escapeHtml } from './host-tt.mjs'
-import { inspectProfileBadge } from './transport.mjs'
+import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat } from './host-tt.mjs'
+import { savedProfiles, profileLabel, planningStatus } from './onboarding.mjs'
 import { frameAvatar, validatePortrait } from '../ui/opening/portrait.mjs'
 import { peekStat, readStat } from './history.mjs'
 import { canStartOpening, mountEntrance } from './entrance.mjs'
@@ -44,14 +44,17 @@ function openCreator(ctx,controller,chat,animate=false) {
     dialog.remove()
   }
   // 仅本次打开的同源页面持有回调。不会从聊天正文监听建档消息。
-  const sourceRelease=controller.releases?controller.openingSource():undefined
+  let sourceRelease
+  try{
+    if(controller.releases)sourceRelease=controller.openingSource()
+    else controller.cardRelease?.()
+  }catch(e){alert(e.message);return}
   frame.remakeOpening={
     preview:sourceRelease?.preview,
     artURL:(path,fallback)=>controller.art?.url(path,fallback)??fallback,
     theme:RemakeTheme,
     card:ctx.characters[ctx.characterId].name,
     previewOnly:controller.recoveryStatus?.().readOnly || !canStartOpening(ctx,chat),
-    profile:inspectProfileBadge(ctx.extensionSettings.connectionManager?.profiles?.find(p=>p.id===ensureExtensionSettings(ctx).profileId)).text,
     async start(choices) {
       if (!dialog.open || close.disabled) return
       close.disabled=true
@@ -389,7 +392,7 @@ export function mountPlanDUI({ st, controller }) {
     if (update?.stageText) lastStageText = update.stageText
     const ctx = getCtx()
     const cfg = ensureExtensionSettings(ctx)
-    const profiles = ctx.extensionSettings?.connectionManager?.profiles || []
+    const profiles = savedProfiles(ctx)
 
     if (settingsBox) {
       const sel = settingsBox.querySelector('#remake_d_profile_sel')
@@ -406,16 +409,16 @@ export function mountPlanDUI({ st, controller }) {
 
       if (sel) {
         const currentVal = cfg.profileId || ''
-        sel.innerHTML = `<option value="">-- 请选择 DeepSeek / custom 连接 --</option>` +
-          profiles.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name || p.id)} [${escapeHtml(p.api || '?')}]</option>`).join('')
+        sel.replaceChildren(new Option('-- 请选择 DeepSeek / custom 连接 --',''),...profiles.map(p=>new Option(profileLabel(p),p.id)))
         sel.value = currentVal
       }
 
-      const activeProf = profiles.find(p => p.id === cfg.profileId) || null
+      const controlButton=settingsBox.querySelector('#remake_d_control_settings')
+      controlButton.textContent=isBoundSingleChat(ctx)?'控制面板':'控制面板 · 环境检测'
       if (badgeEl) {
-        const badge = inspectProfileBadge(activeProf)
-        badgeEl.className = `remake-d-badge ${badge.level}`
-        badgeEl.textContent = badge.text
+        const plan = planningStatus(ctx,cfg.profileId)
+        badgeEl.className = 'remake-d-badge '+(plan.issue?'warn':'ok')
+        badgeEl.textContent = plan.issue??(plan.name+' · 配置可读，未试连')
       }
       if (bindCb) {
         const key = getCharacterKey(ctx)
@@ -477,11 +480,11 @@ export function mountPlanDUI({ st, controller }) {
       : '暂无记录'
   }
 
-  async function control(start) {
+  async function control(start,setup=false,selectedRelease) {
     try{
       const {openControl}=await import('../ui/control/index.mjs')
       await openControl({st,getCtx,cfg:ensureExtensionSettings(getCtx()),settingsBox,actionBar,controller,save:downloadFile,
-        refresh:()=>refreshUI(),start})
+        refresh:()=>refreshUI(),reopen:id=>control('home',true,id),start,setup,selectedRelease})
     }catch(e){refreshUI({stageText:'控制面板未能打开，'+e.message})}
   }
   const badge=actionBar.querySelector('#remake_d_compat')
@@ -495,7 +498,7 @@ export function mountPlanDUI({ st, controller }) {
   if(approved.presets.length||approved.plugins.length)setInterval(warnings,2500)
   badge?.addEventListener('click',()=>control('models'))
   actionBar.querySelector('#remake_d_control')?.addEventListener('click',()=>control('home'))
-  settingsBox?.querySelector('#remake_d_control_settings')?.addEventListener('click',()=>control('game'))
+  settingsBox?.querySelector('#remake_d_control_settings')?.addEventListener('click',()=>control(isBoundSingleChat(getCtx())?'game':'home'))
   // 事件绑定
   if (settingsBox) {
     settingsBox.querySelector('#remake_d_profile_sel')?.addEventListener('change', (e) => {

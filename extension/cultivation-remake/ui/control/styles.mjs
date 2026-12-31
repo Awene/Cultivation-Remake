@@ -43,6 +43,24 @@ pre{background:var(--wash);padding:1em;white-space:pre-wrap;overflow-wrap:anywhe
 .facts{display:grid;grid-template-columns:minmax(5em,25%) minmax(0,1fr);margin-top:.7em}
 .facts>*{border-bottom:1px solid var(--line);margin:0;padding:.68em 0}
 .facts dt{color:var(--muted)}
+.onboarding .facts{grid-template-columns:clamp(7.4em,24%,13em) minmax(0,1fr);column-gap:.7em;font-variant-numeric:tabular-nums}
+.onboarding dt{display:flex;align-items:baseline;gap:.42em}
+.onboarding dt svg{vertical-align:middle;stroke-width:2.4}
+.onboarding .status-ok{color:#177052}
+.onboarding .status-fail{color:#ae2b23}
+.onboarding .status-unknown{color:#94620b}
+[data-remake-theme=dark] .onboarding .status-ok{color:#7dddb3}
+[data-remake-theme=dark] .onboarding .status-fail{color:#ff9088}
+[data-remake-theme=dark] .onboarding .status-unknown{color:#efc374}
+.onboarding>[role=status]:empty{display:none}
+.onboarding>.control-field select{font-size:1.08em;font-weight:600}
+.onboarding .facts>*{padding-block:.44em}
+.onboarding ul{padding-left:1.4em;margin:.35em 0 .8em}
+.onboarding summary{cursor:pointer;padding:.55em 0;color:var(--jade);font-weight:600}
+.onboarding h3,.connection-pair h3{font:600 1.1em/1.5 var(--kai);margin:.8em 0 .4em}
+.connection-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19em,100%),1fr));gap:.3em 2em;border-block:1px solid var(--line);padding:.25em 0 .85em}
+.connection-pair>*{min-width:0}
+.onboarding [role=region]{scroll-margin-top:5em;border-left:3px solid var(--gold);padding-left:1em}
 @media(max-width:820px){.catalog{display:block}.catalog select[size]{max-height:11em}.scene .intro{max-width:100%}}
 @media(max-width:620px){
  .desk:not(.reading){display:block}.desk:not(.reading) .spine{width:100%;height:auto;position:relative;min-height:0}
@@ -50,6 +68,7 @@ pre{background:var(--wash);padding:1em;white-space:pre-wrap;overflow-wrap:anywhe
  .desk:not(.reading) .nav-group{margin:0;padding:0;border:0}
  .desk:not(.reading) .footnote{display:block;padding:.5em 1em}
  #menu .nav-main{min-height:42px;letter-spacing:0;font-size:.94em}
+ .desk:not(.reading) .mast{grid-template-columns:minmax(0,1fr) repeat(3,auto)}
  .mast h1{font-size:1.14em}.tools button{width:30px}
  .sheet .wrap{padding-inline:12px}.desk.reading{--nav:30px}
  .line .control-field{flex-basis:100%}

@@ -11,6 +11,23 @@ export const entryTemplate=Object.freeze({
   extensions:Object.freeze({cultivation_remake_bound:true,cultivation_remake_opening:true})
 })
 
+// 只记录已登记发行的标识，不从卡内读取代码、资源路径或规则。已有存档的绑定始终优先。
+const releaseKey='cultivation_remake_release'
+const official=/^official\/[a-f0-9]{64}$/
+export function entryRelease(data){
+  const e=data?.extensions
+  if(e?.cultivation_remake_opening!==true||!Object.hasOwn(e,releaseKey))return
+  const id=e[releaseKey]
+  if(typeof id!=='string'||!official.test(id))throw Error('入口卡版本标识无效，请重新导入官方入口卡。')
+  return id
+}
+export function versionedEntry(manifest){
+  if(!manifest||manifest.entryRevision!==entryRevision||manifest.releaseId!=='official/'+manifest.manifestHash||
+    !official.test(manifest.releaseId))throw Error('没有与所选发行匹配的入口卡模板。')
+  return {...entryTemplate,name:entryTemplate.name+' · '+manifest.manifestHash.slice(0,8),
+    extensions:{...entryTemplate.extensions,[releaseKey]:manifest.releaseId}}
+}
+
 const managed={description:'角色说明',creator_notes:'作者备注',first_mes:'开场首句'}
 
 export function previewEntry(previous,current,next=entryTemplate) {

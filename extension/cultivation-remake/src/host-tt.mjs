@@ -28,6 +28,7 @@ import { atomicCommit, parseInlineProfiles, hashText } from '../lib/settlement/m
 import { readMemoryBranch } from '../lib/memory/branch.mjs'
 import { createChronicleWorker } from './chronicle.mjs'
 import { 已故, 本世终止提示 } from './reincarnation.mjs'
+import { entryRelease } from './entry-template.mjs'
 import { canStartOpening } from './entrance.mjs'
 import { openingMessage, stateHash } from './opening-state.mjs'
 import { inlineCheck, formatChecks } from './inline-check.mjs'
@@ -828,7 +829,14 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   }
   // 管理页读本候选原始记忆。快照、身份、绑定或后台成章变化，旧表单立即失效。
   const traces=new Map()
-  async function controlSnapshot({withPreview=true}={}){
+  function cardRelease(ctx=getCtx()){
+    if(!isBoundSingleChat(ctx))return
+    const id=entryRelease(ctx.characters?.[ctx.characterId]?.data)
+    if(id&&!releases)throw Error('入口卡指定的发行不可用，请检查版本管理。')
+    return id
+  }
+
+  async function controlSnapshot({withPreview=true,setupOnly=false}={}){
     const ctx=getCtx(),chat=st.chat,chatId=ctx.getCurrentChatId?.(),ownerKey=identity(ctx)
     const floor=chat.length-1,msg=chat[floor],swipe=msg?.swipe_id??0,slot=msg?.variables?.[swipe]
     const meta=slot?.remake_meta,hash=meta?.statHash
@@ -837,9 +845,15 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       identity(getCtx())===ownerKey && getCtx().getCurrentChatId?.()===chatId && isBoundSingleChat(getCtx())===bound &&
       (msg?.swipe_id??0)===swipe && msg?.variables?.[swipe]===slot && slot?.remake_meta?.statHash===hash
     const base={current,bound,chatId,slot,swipe,floor,readOnly:true,load:meta=>getStaticData(effectiveRef(meta))}
+    // 安装时先看本机环境和发行清单，无需先加载人物、地图或任何存档数据。
+    if(setupOnly&&!bound){
+      await releases?.ready
+      if(!current())throw Error('目标已变化，请重新打开')
+      return base
+    }
     let data,ref
     try {
-      data=await getStaticData(bound?effectiveRef(meta):undefined)
+      data=await getStaticData(bound?(effectiveRef(meta)??cardRelease(ctx)):undefined)
       ref=contentReference(data,RULES_VERSION)
     }catch{
       if(!current())throw Error('目标已变化，请重新打开')
@@ -1428,8 +1442,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         if (meta) return effectiveRef(meta)
       }
     },
+    cardRelease,
     openingSource() {
-      const ref=this.currentRelease()??releases.defaultId()
+      const ref=this.currentRelease()??cardRelease()??releases.defaultId()
       return {ref,preview:async()=>{
         const data=await getStaticData(ref)
         return engineFor(data).preview(data)
@@ -1437,6 +1452,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     },
     async startOpening(choices,source,onSaved,release) {
       writable(source)
+      const pin=cardRelease()
+      if(pin&&release!=null&&pin!==release)throw Error('入口卡版本已变化，请重新打开开局。')
+      release??=pin
       if (opening || coordinator.isRunning() || selectedDraft(source)) throw Error('请先完成当前回合。')
       opening=true
       chronicle.cancel()
@@ -1452,7 +1470,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         onUiUpdate?.()
       }
       // 先关闭全屏页，玩家可看到发言、生成进度和停止按钮。末楼已有输入，复用补回复流程。
-      releases?.rememberFirst(st.chat[0]?.variables?.[0]?.remake_meta)
+      if(!pin)releases?.rememberFirst(st.chat[0]?.variables?.[0]?.remake_meta)
       onSaved?.()
       const pending=()=>getCtx().getCurrentChatId?.()===source && st.chat.at(-1)===input
       if (!pending()) return {ok:false,stage:'opening'}
