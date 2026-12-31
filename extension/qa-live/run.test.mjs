@@ -397,6 +397,21 @@ test('十三轮同档，付酬后询价、成交、再核旧账和切磋不串�
   assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
   assert.equal(run.completed,13)
   assert.equal(run.rows.at(-1).metrics.paper,3)
+  const paid=run.rows.find(x=>x.n===12).metrics
+  const recent=run.rows.find(x=>x.n===8).metrics
+  assert.deepEqual([recent.pairedWithoutInflate,recent.pairedReceipts,recent.amountCues],[true,true,2])
+  assert.deepEqual([paid.payeesAtStart,paid.payeesInPlan,paid.pairedReceipts],[2,2,true])
+  assert.ok(paid.compressedReceipts>0)
+})
+
+for(const regroup of [false,true])test('旧收据已压缩，漏答不能算专项通过，'+(regroup?'本轮重逢':'持续在场'),async()=>{
+  const run=await runCase({id:'storyE',throughTurn:12,models,send:scripted(marketQueue({regroup,omitAmounts:true}),models)})
+  const row=run.rows.at(-1)
+  assert.equal(row.n,12)
+  assert.deepEqual([row.metrics.payeesAtStart,row.metrics.payeesInPlan,row.metrics.pairedReceipts],[regroup?0:2,2,true])
+  assert.ok(row.metrics.compressedReceipts>0)
+  assert.ok(!run.ok&&!row.ok)
+  if(row.committed)assert.equal(row.checks.amounts,false)
 })
 
 test('同档校录后选已损分支，下楼恢复日常与关停开关都不再提供资料',async()=>{

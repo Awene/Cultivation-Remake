@@ -10,6 +10,8 @@ import { createLocalRecoveryStore, RULES_VERSION } from '../cultivation-remake/s
 import { dataFiles } from '../cultivation-remake/src/release-context.mjs'
 import { checkLineage, contentReference, stateHash } from '../cultivation-remake/src/snapshot.mjs'
 import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
+import { readStat } from '../cultivation-remake/src/history.mjs'
+import { recentPayments } from '../cultivation-remake/src/turn-answers.mjs'
 import { fixture, listCases, verify, mockText, answerSignals } from './cases.mjs'
 export { listCases }
 
@@ -59,6 +61,27 @@ async function withHost(ctx,doc,fn) {
   try { return await fn() }
   finally { delete globalThis.SillyTavern; delete globalThis.document }
 }
+// 独立读回。只给测试副本解压，正式控制器仍从未经修改的父楼构建提示。
+async function traceReceipts(chat,ids,metrics){
+  const paired=list=>list.some(batch=>ids.every((id,i)=>batch.some(r=>r.id===id&&r.amount===[7,13][i])))
+  const valid=slot=>!!slot.stat_data&&slot.remake_meta.statHash===stateHash(slot)
+  metrics.pairedWithoutInflate=paired(recentPayments(chat,valid))
+  const copy=chat.slice()
+  metrics.compressedReceipts=0
+  for(let i=copy.length-1;i>=0;i--){
+    const m=copy[i],sw=m.swipe_id??0,slot=m.variables?.[sw]
+    if(!slot?.remake_gzip||slot.remake_expired||slot.remake_pending||
+       !Object.values(slot.remake_meta?.panels??{}).some(p=>p.payment))continue
+    metrics.compressedReceipts++
+    try{
+      const stat_data=await readStat(structuredClone(slot))
+      const {remake_gzip,...cold}=slot
+      copy[i]={...m,variables:{...m.variables,[sw]:{...cold,stat_data}}}
+    }catch{metrics.receiptReadFailed=true}
+  }
+  metrics.pairedReceipts=paired(recentPayments(copy,valid))
+}
+
 async function turn({chat,data,initial,id,mode,variant,n,control,order,send,models,presetConfig,iteration}) {
   const started=Date.now()
   const row={iteration,n,control,ok:false,committed:false,stage:'setup',calls:{deepseek:0,gemini:0},
@@ -74,6 +97,12 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   const {checks,metrics}=row
   const first=chat.length
   const before=chat.at(-1).variables?.[0]?.stat_data??initial
+  if(follow){
+    const ids=['韩映雪','厉无常'].map(name=>before.人物[name]?.人物ID)
+    metrics.payeesAtStart=ids.filter(id=>before.presentNpcIds?.includes(id)).length
+    await traceReceipts(chat,ids,metrics)
+    checks.receiptsVerified=metrics.pairedReceipts&&!metrics.receiptReadFailed
+  }
   const probe=id==='private'?privateProbe(variant,initial,metrics,checks):
     id==='privateCycle'?privateProbe([2,4,2,1][n-1],before,metrics,checks,n):null
   let persisted,brief,handoff,failure
@@ -127,6 +156,9 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       checks.noCommonRequirement=!metrics.commonCue
     }
     if(follow){
+      const ids=['韩映雪','厉无常'].map(name=>before.人物[name]?.人物ID)
+      metrics.payeesInPlan=ids.filter(id=>handoff?.refs?.characters?.some(x=>x.id===id)).length
+      metrics.amountCues=brief.match(/本人实收(?:7|13)枚灵石/g)?.length??0
       trace('handoff',JSON.stringify(handoff??{}))
       trace('brief',brief??'')
       trace('history',payload.messages.filter(m=>m.role==='assistant').map(m=>m.content).join('\n'))

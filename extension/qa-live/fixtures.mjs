@@ -116,16 +116,21 @@ export function bridgeQueue(){
     ...exchange('众人说石桥听雨，韩映雪收到七枚，厉无常收到十三枚。')]
 }
 
-export function marketQueue(){
+export function marketQueue({regroup=false,omitAmounts=false}={}){
   const {quote,buy}=tradeSteps()
   const ids=['player',li]
   const people=[han,li]
   const entry={type:'见闻',summary:'沈青舟的灵兽乘风与厉无常的傀儡藏雪同场。',participants:ids,knownBy:ids,keywords:['乘风']}
+  const movement=(status,action)=>people.map((id,i)=>({id,status,quote:['韩映雪','厉无常'][i]+action+'。'}))
+  const leave=movement('离场','告辞离开'),enter=movement('在场','走来')
+  const lines=rows=>rows.map(r=>r.quote).join('')
   return [...journeyQueue(),
     select('物品交易'),quote,hand(people,1),story('你只询价。<panel id="1"/>'),settle(),
     select('物品交易'),quote,buy,hand(people,2),story('你花六枚灵石买下三张空白符纸。<panel id="1"/><panel id="2"/>'),settle(),
-    select(),['advance_scene',{step:1,mode:'wait',duration:{value:900,unit:'秒'}}],hand(people,1),story('一刻过去。<panel id="1"/>'),settle(),
-    select(),hand(people),story('众人说石桥听雨，韩映雪收到七枚，厉无常收到十三枚。'),settle(),
+    select(),['advance_scene',{step:1,mode:'wait',duration:{value:900,unit:'秒'}}],hand(regroup?[]:people,1,people),
+    story('一刻过去。<panel id="1"/>'+(regroup?lines(leave):'')),settle(regroup?{presenceReviews:leave}:{}),
+    select(),hand(people),story((regroup?lines(enter):'')+(omitAmounts?'他们记得石桥听雨。':'众人说石桥听雨，韩映雪收到七枚，厉无常收到十三枚。')),
+    settle(regroup?{presenceReviews:enter}:{}),
     select('战斗搜刮'),['create_battle',{battleType:'切磋',participants:ids.map((id,i)=>({id,team:i+1}))}],
     ['advance_battle',{orders:ids.map(id=>({id,主要:{类型:'跳过'},额外:{类型:'跳过'}}))}],
     hand(people,1),story('你放出灵兽乘风，厉无常放出傀儡藏雪。双方防守了一轮。<panel id="1"/>'),
