@@ -2237,3 +2237,47 @@ test('异地未送达的传闻不扩散秘密，拒绝新增和追加知情者',
   }
   assert.ok(settle(s,{updateEvents:[{id:'e',addKnownBy:['player'],quote}]}).accepted)
 })
+
+test('控制台世界书锁版本和候选，预演与真实回合沿用个人设定，原件及历史不动',async t=>{
+  const {controller,slot,turn,requests,briefs,st}=await rosterFixture(t)
+  const {personalBook}=await import('./cultivation-remake/src/control-data.mjs')
+  const first=await controller.controlSnapshot()
+  assert.ok(!first.readOnly)
+  const book=personalBook(first.ref,'雪中记')
+  book.entries=[{id:'world-rules',kind:'global',name:'常驻设定',fields:{常驻正文:'梅林地处东岸，风雪不息。'}}]
+  const old=slot()
+  await controller.changeControl({...first,operation:{type:'book',book}})
+  assert.notEqual(old,slot())
+  assert.equal(old.stat_data.人物.沈青舟.本局管理,undefined)
+  await assert.rejects(controller.changeControl({...first,operation:{type:'book',book:null}}))
+  const current=await controller.controlSnapshot()
+  assert.equal(current.preview('沿溪而上。').worldRules,book.entries[0].fields.常驻正文)
+  await assert.rejects(controller.changeControl({...current,operation:{type:'book',book:{...book,version:'错版'}}}))
+  assert.ok((await turn('你沿溪而上。',planArgs(),{verdict:'OK'})).ok)
+  assert.ok(JSON.stringify(requests.at(-2)).includes('梅林地处东岸'))
+  assert.match(briefs.at(-1),/梅林地处东岸/)
+  assert.ok(controller.traceFor(slot())?.brief.includes('梅林地处东岸'))
+  assert.equal(controller.getDiagnostics()[0].floor,st.chat.length-1)
+})
+test('控制台只改当前分支确认的记忆文字，不重放知情或改原文，保存失败可重试',async t=>{
+  const {controller,turn,st}=hostFixture(t)
+  const {memoryRows}=await import('./cultivation-remake/src/control-data.mjs')
+  const entry={type:'见闻',participants:['player',han],knownBy:['player'],summary:'山中留下了青色的脚印。',keywords:['山中']}
+  assert.ok((await turn('你看到青色的脚印。',planArgs(),{verdict:'OK',memoryOps:{addEvents:[entry]}})).ok)
+  const before=await controller.controlSnapshot(),[row]=memoryRows(before.archive)
+  const operation={type:'memory',id:row.id,source:row.source,value:{title:'山间脚印',summary:'溪边留下了蓝绿色的脚印。',keywords:['溪边']}}
+  const prior=st.saveChatConditional
+  st.saveChatConditional=async()=>false
+  await assert.rejects(controller.changeControl({...before,operation}))
+  assert.equal((await controller.controlSnapshot()).slot,before.slot)
+  st.saveChatConditional=prior
+  await controller.changeControl({...before,operation})
+  const after=await controller.controlSnapshot()
+  assert.equal(after.archive.events[0].summary,entry.summary)
+  const actual=after.preview('脚印').mem.archive.events[0]
+  assert.deepEqual(actual.knownBy,entry.knownBy)
+  assert.equal(actual.summary,operation.value.summary)
+  await assert.rejects(controller.changeControl({...after,operation}))
+  await controller.changeControl({...after,operation:{...operation,before:after.controls.memory[row.id],reset:true}})
+  assert.equal((await controller.controlSnapshot()).preview('雪').mem.archive.events[0].summary,entry.summary)
+})

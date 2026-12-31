@@ -68,7 +68,7 @@ function verifyChanges(meta,operations,people) {
   let last,upgraded=false
   for(const change of meta.changes) {
     if(!text(change?.operationId) || operations.has(change.operationId) || change.effective!=='after' ||
-       !['follow','profile','folio','upgrade'].includes(change.kind) || !text(change.subject) ||
+       !['follow','profile','folio','upgrade','control'].includes(change.kind) || !text(change.subject) ||
        people && !people.has(change.subject) || !Array.isArray(change.fields) || !change.fields.length ||
        !text(change.previousHash) || !text(change.nextHash) || last && change.previousHash!==last)
       fail('人物修订记录重复、断裂或来源不明。')
@@ -84,7 +84,8 @@ function verifyChanges(meta,operations,people) {
     } else for(const field of change.fields) {
       const {path,before,after}=field??{}
       if(!text(path) || seen.has(path) || typeof before?.present!=='boolean' || typeof after?.present!=='boolean' ||
-        !(change.kind==='folio'?isFolioField(change.subject==='player',path):
+        !(change.kind==='control'?change.subject==='player'&&path==='本局管理':
+          change.kind==='folio'?isFolioField(change.subject==='player',path):
           change.kind==='follow'?path==='npc信息.特别关注':
           path==='体质.元阴' || path==='体质.元阳' || path.startsWith('私密档案.')))
         fail('人物修订字段不符。')

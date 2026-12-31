@@ -153,7 +153,8 @@ const choosePrompt=[
 ].join('\n')
 
 // 每个规划循环持有自己的可见集合。组名来自 DS 的结构化回复，不读取玩家输入来猜意图。
-export function createPlannerMenu(tools,selectionContext,archive,hints=[]) {
+export const plannerGroupNames=Object.freeze([...keys])
+export function createPlannerMenu(tools,selectionContext,archive,hints=[],customRules=worldRules) {
   const classified=[...common,...keys.flatMap(k=>groups[k].names)]
   const known=new Set(classified)
   if (known.size!==classified.length || tools.length!==known.size ||
@@ -194,7 +195,7 @@ export function createPlannerMenu(tools,selectionContext,archive,hints=[]) {
       rules.push('装备或心法传本可在 keywords 指定一项固定场景名加“判定”，如隐匿判定。点数由预算决定。')
     if (enabled.has('物品交易')||enabled.has('生产改铸'))
       rules.push('装备可指定灵兽增伤、蓄力落雷等联动词条。按成品的触发条件生效，放出灵兽、获得蓄力等前提由实战提供。')
-    const systemPrompt=[PLAN_D_PLANNER_PROMPT,'【已选】'+(active.join('、')||'仅常驻'),
+    const systemPrompt=[PLAN_D_PLANNER_PROMPT.replace(worldRules,()=>customRules),'【已选】'+(active.join('、')||'仅常驻'),
       '【可补选目录】',catalog,...rules].join('\n')
     return {tools:[...available,selector],systemPrompt,choosing:false}
   }

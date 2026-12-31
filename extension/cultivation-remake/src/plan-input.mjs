@@ -4,7 +4,7 @@ import {runPlanDToolLoop} from './tool-loop.mjs'
 // 只有完整的面板勾选才直接交给原工具。动作只改本轮暂存，和普通规划共用交接、核验及保存。
 export async function planTurn(session,options) {
   const {groups,loot}=session.panelInput?.()??{groups:[]}
-  const menu=createPlannerMenu(session.plannerTools,loot?.only?'':session.buildSelectionContext(),session.mem.archive,groups)
+  const menu=createPlannerMenu(session.plannerTools,loot?.only?'':session.buildSelectionContext(),session.mem.archive,groups,session.worldRules)
   let input,local
   if(loot?.only) {
     options.guard?.assertActive()

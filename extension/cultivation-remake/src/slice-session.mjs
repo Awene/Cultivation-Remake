@@ -32,7 +32,9 @@ import { 人物工具集, createNpcRegistry, currentClothing, findNpc } from '..
 import { openPresence, meet, presenceSchema, presenceInstructions, settlePresence } from '../lib/npc/absence.mjs'
 import { selectCutaways, cutawayInstructions, splitCutaways, settleCutaways } from '../lib/npc/cutaways.mjs'
 import { writerTimeline } from './writer-timeline.mjs'
-import { worldRules, settlementRules, factCues } from './world-rules.mjs'
+import {applyBook,reviseArchive} from './control-data.mjs'
+import {contentReference} from './snapshot.mjs'
+import { worldRules as officialRules, settlementRules, factCues } from './world-rules.mjs'
 import { contactTool, queryContact } from '../lib/npc/contact.mjs'
 import { planOutreach, outreachInstructions, takeDeliveries, settleOutreach, previousContacts } from '../lib/npc/outreach.mjs'
 import { initImportance, gradeContext, gradeReviewInstructions, planGrades, playerOrders, promotionSchema, promotionReviewSchema } from '../lib/npc/importance.mjs'
@@ -601,6 +603,11 @@ export function createPlanDTurnSession(staticData, {
     throw Error('恢复草稿与候选的绑定信息不匹配。')
   if (restoredDraft && !restoredDraft.stagedSave) throw Error('恢复草稿缺少暂存数据。')
   binding=structuredClone(binding)
+  const raw=previousStat??restoredDraft?.stagedSave
+  const controls=raw?.人物?.[raw.玩家名??'沈青舟']?.本局管理
+  const personal=controls?.book&&applyBook(staticData,controls.book,binding??contentReference(staticData,activeRules),raw)
+  const worldRules=personal?.rules??officialRules
+  if(personal)staticData=personal.data
   const { rawGraph, loreDomains, hanLore } = staticData
   const world = createWorldSystem(rawGraph, loreDomains, staticData.npcCatalog)
 
@@ -625,7 +632,7 @@ export function createPlanDTurnSession(staticData, {
   const fixedNames = fixedOwners(initialSave)
   initImportance(initialSave,staticData.npcCatalog,hanLore)
   const archive={...structuredClone(memoryArchive ?? {}),currentFloor:floor}
-  const mem = new MemoryEngine(archive,readFloor)
+  const mem = new MemoryEngine(reviseArchive(archive,controls?.memory),readFloor)
 
   const initialIds=custom || previousStat?.时间 ? saved.presentNpcIds ?? [] : ['npc_fj_04_002','npc_enemy_li']
   let presentNpcIds = 排除已故人物(initialIds,initialSave)
@@ -1917,6 +1924,7 @@ export function createPlanDTurnSession(staticData, {
 
   return {
     world,
+    worldRules,
     mem,
     plannerTools,
     panelInput,

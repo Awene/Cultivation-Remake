@@ -12,6 +12,7 @@ import '../ui/private-profile.js'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'
 import { 遗留卡, 绑定遗留, 刷新遗留 } from '../lib/inventory/loot-panel.mjs'
+import {reviseControls} from './control-data.mjs'
 import { planTurn } from './plan-input.mjs'
 import { 标准 as stableJson } from '../lib/inventory/generate.mjs'
 import { runPlanDToolLoop, flashEstimate } from './tool-loop.mjs'
@@ -824,6 +825,45 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       return {...npc,npc信息:{...npc.npc信息,特别关注:follow}}
     })
   }
+  // 管理页读本候选原始记忆。快照、身份、绑定或后台成章变化，旧表单立即失效。
+  const traces=new Map()
+  async function controlSnapshot(){
+    const ctx=getCtx(),chat=st.chat,chatId=ctx.getCurrentChatId?.(),ownerKey=identity(ctx)
+    const floor=chat.length-1,msg=chat[floor],swipe=msg?.swipe_id??0,slot=msg?.variables?.[swipe]
+    const meta=slot?.remake_meta,hash=meta?.statHash
+    const bound=isBoundSingleChat(ctx)
+    const current=()=>st.chat===chat && chat.length===floor+1 && chat[floor]===msg &&
+      identity(getCtx())===ownerKey && getCtx().getCurrentChatId?.()===chatId && isBoundSingleChat(getCtx())===bound &&
+      (msg?.swipe_id??0)===swipe && msg?.variables?.[swipe]===slot && slot?.remake_meta?.statHash===hash
+    const data=await getStaticData(effectiveRef(meta))
+    if(!current()) throw Error('目标已变化，请重新打开')
+    const ref=contentReference(data,RULES_VERSION)
+    const base={data,ref,current,bound,chatId,slot,swipe,floor,readOnly:true}
+    if(!bound||!meta?.commitVersion||slot.remake_pending||slot.remake_expired)return base
+    const parent=await parentState(chat,floor)
+    if(!current())throw Error('候选已变化')
+    const raw=checkTurnStart(chatId,chat.length,parent)
+    checkLineage(chat,chat.length,RULES_VERSION,ref)
+    const branch=readMemoryBranch(chat)
+    const save=decodeStat(raw,data,meta.saveSchema)
+    const name=save.玩家名??'沈青舟'
+    const options={memoryArchive:branch.archive,memoryParent:branch.key,previousStat:raw,previousSchema:meta.saveSchema,
+      previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,recentPanels:最近展示(chat),floor:floor+2}
+    const status=recoveryStatus()
+    return {...base,save,name,controls:save.人物[name].本局管理??{},archive:branch.archive,hash,
+      readOnly:!!(status.readOnly||status.canExport||opening||coordinator.isRunning()||st.isGenerating?.()),
+      preview:input=>{
+        if(!current())throw Error('请先刷新候选')
+        return engineFor(data).createPlanDTurnSession(data,{...options,playerInput:input})
+      }}
+  }
+  async function changeControl({chatId,slot,hash,operation}){
+    if(!hash||slot?.remake_meta?.statHash!==hash)throw Error('存档已更新，请重新读取')
+    const cmd=structuredClone(operation)
+    return editPerson({chatId,slot,id:'player',kind:'control',paths:['本局管理']},
+      (p,data,ref)=>reviseControls(p,cmd,data,ref,readMemoryBranch(st.chat).archive))
+  }
+
   async function setFolio({chatId,slot,id,expectedHash,operation}){
     if(!expectedHash||slot?.remake_meta?.statHash!==expectedHash)throw Error('存档已更新，请重新打开人物志。')
     const op=structuredClone(operation)
@@ -882,7 +922,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         changed={...save,人物:{...save.人物,[name]:person}}
         for(const key of world)changed[key]=result.save[key]
         decodeStat(changed,sourceData,schema)
-      }else person=update(npc)
+      }else person=update(npc,sourceData,ref)
       if(!person)return
       // 只复制变更路径。删楼后露出的压缩候选恢复为热存档，旧楼和其他候选不动。
       const next={...slot,stat_data:changed??{...save,人物:{...save.人物,[name]:person}},remake_meta:{...slot.remake_meta}}
@@ -892,6 +932,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       if(world.length){
         const keys=paths.concat(world.map(k=>'时地.'+k))
         recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths:keys},{...npc,时地:save},{...person,时地:changed})
+      }else if(kind==='control'){
+        const digest=p=>p.本局管理?{本局管理:hashText(JSON.stringify(p.本局管理))}:{}
+        recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths},digest(npc),digest(person))
       }else recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths},npc,person)
       const revision=next.remake_meta.bindingHash
       msg.variables[swipe]=next
@@ -1164,10 +1207,23 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
       viewport?.schedule()
       if (settleOutcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
+      // 本机内存只保留最近十条可检查的回合，无 API 消息、连接或密钥落盘。
+      const elapsed={plan:planRes.elapsedMs,write:proseMs,settle:settleOutcome.elapsedMs}
+      const counts={plan:planRes.reqCount,write:1,settle:settleOutcome.reqCount}
+      try {
+        const saved=targetMsg.variables?.[targetSwipe]?.remake_meta
+        if(settleOutcome.ok && history===st.chat && getCtx().getCurrentChatId?.()===chatId &&
+          history[targetIndex]===targetMsg && saved?.operationId===draftBeforeSettle.operationId){
+          traces.set(saved.operationId,{owner:identity(ctx),chatId,candidate:saved.candidateId,
+            value:structuredClone({elapsed,counts,handoff:draftBeforeSettle.handoffObj,brief:compiledBrief,
+              tools:planRes.trace.map(t=>({tool:t.tool,accepted:t.accepted})).filter(t=>t.tool)})})
+          if(traces.size>10)traces.delete(traces.keys().next().value)
+        }
+      } catch { /* 临时调试信息不可阻止已保存的回合返回成功 */ }
       const charges=[planRes,settleOutcome].map(x=>flashEstimate(route,x.usage))
       const estimate=charges.every(x=>x!=null)?'｜DS 高峰估算 ¥'+(charges[0]+charges[1]).toFixed(4):''
       recoveryStore.appendDiagnostic(chatId, {
-        stage: 'full_turn',
+        stage: 'full_turn',floor:targetIndex,swipe:targetSwipe,elapsed,counts,
         status: settleOutcome.status,
         elapsedMs: Date.now() - tTotal,
         reqCount: planRes.reqCount + (settleOutcome.reqCount || 0),
@@ -1313,6 +1369,13 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   syncOwner()
   return {
     backup,syncOwner,recoveryStatus,exportPending,inspectChat,listPoints,exportPoint,
+    controlSnapshot,changeControl,
+    traceFor(slot){
+      const meta=slot?.remake_meta,item=traces.get(meta?.operationId),ctx=getCtx()
+      if(item && identity(ctx)===item.owner && ctx.getCurrentChatId?.()===item.chatId &&
+          item.candidate===meta.candidateId && st.chat[meta.floor]?.variables?.[meta.swipe]===slot)
+        return structuredClone(item.value)
+    },
     releases,art,
     getEntryCard() {
       const ctx=getCtx(),card=ctx.characters?.[ctx.characterId]?.data

@@ -180,6 +180,9 @@ function createStore(storage, prefix, identity) {
       const sanitized = {
         ts: new Date().toISOString(),
         stage: entry.stage || '',
+        ...(Number.isSafeInteger(entry.floor)&&Number.isSafeInteger(entry.swipe)&&{floor:entry.floor,swipe:entry.swipe,
+          ...Object.fromEntries(['elapsed','counts'].map(k=>[k,Object.fromEntries(['plan','write','settle']
+            .filter(s=>Number.isFinite(entry[k]?.[s])).map(s=>[s,entry[k][s]]))]))}),
         status: entry.status || '',
         elapsedMs: entry.elapsedMs || 0,
         reqCount: entry.reqCount || 0,
