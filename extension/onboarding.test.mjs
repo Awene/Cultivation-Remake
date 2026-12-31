@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {environment,entryReview,planningStatus,storyStatus} from './cultivation-remake/src/onboarding.mjs'
 import {versionedEntry,entryRevision} from './cultivation-remake/src/entry-template.mjs'
-import {deliverEntry,importIssue} from './cultivation-remake/src/entry-import.mjs'
+import {prepareEntry,deliverEntry,importIssue} from './cultivation-remake/src/entry-import.mjs'
 import {readPreset,targetHash,approved} from './cultivation-remake/src/compatibility.mjs'
 import {shellVersion} from './cultivation-remake/src/release-context.mjs'
 
@@ -169,6 +169,45 @@ test('导入复核绑定实际路由、预设启用顺序和适用插件，不�
   assert.deepEqual(read(),after)
 })
 
+test('导入复核包含占位、序位和可读正文，管理器不可用时不伪造预设识别结果',()=>{
+  for(const mode of ['normal','absent','throws']){
+    const s=sample(),{ctx}=s,o=ctx.chatCompletionSettings
+    if(mode==='absent')delete ctx.getPresetManager
+    if(mode==='throws')ctx.getPresetManager=()=>{throw Error('不可用')}
+    const order=o.prompt_order[0].order
+    o.prompts.push({identifier:'chatHistory',marker:true},{identifier:'b',content:'private-b'})
+    order.push({identifier:'chatHistory',enabled:true},{identifier:'b',enabled:false})
+    const read=()=>entryReview(s,s.catalog)
+    const change=fn=>{
+      const before=read()
+      fn()
+      const after=read()
+      assert.notEqual(after.revision,before.revision,mode)
+      assert.deepEqual(read(),after)
+      assert.doesNotMatch(JSON.stringify(after),/private|hidden\.invalid/)
+      if(mode!=='normal')assert.equal(after.report.rows.find(([k])=>k==='当前预设')[2],'unknown')
+    }
+    change(()=>order[1].enabled=false)
+    change(()=>order[1].enabled=true)
+    change(()=>order.unshift(order.splice(1,1)[0]))
+    change(()=>{order[1].enabled=false;order[2].enabled=true})
+    change(()=>o.prompts[2].content='private-replacement')
+    change(()=>o.prompts[2].role='system')
+    change(()=>o.prompts[2].injection_order=2)
+    const before=read()
+    o.prompts.reverse()
+    o.prompt_order.push({character_id:453,order:[{identifier:'x',enabled:true}]})
+    o.prompts.push({identifier:'x',content:'private-other'})
+    assert.deepEqual(read(),before)
+    ctx.characterId=453
+    change(()=>o.prompt_order.at(-1).order[0].enabled=false)
+    if(mode!=='normal'){
+      delete o.prompt_order
+      change(()=>o.prompts.at(-1).content='private-without-order')
+    }
+  }
+})
+
 test('精简列表的同名角色只提示先核对，不宣称已核准发行',()=>{
   const s=sample(),hash='a'.repeat(64)
   const m={...s.releases.describe(),entryRevision,manifestHash:hash,releaseId:'official/'+hash}
@@ -181,7 +220,12 @@ test('精简列表的同名角色只提示先核对，不宣称已核准发行',
 })
 
 test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂起不得冒充回执',async t=>{
-  const expected='official/'+'b'.repeat(64),name='同名'
+  const hash='b'.repeat(64),expected='official/'+hash
+  const m={entryRevision,manifestHash:hash,releaseId:expected}
+  const releases={describe:()=>m,load:async()=>{}}
+  const name=versionedEntry(m).name,key='cultivation_remake_import_id'
+  const png=readFileSync(new URL('./art/雪谷三式/画稿/玉阙.png',import.meta.url))
+  t.mock.method(globalThis,'fetch',async()=>({ok:true,arrayBuffer:async()=>png}))
   const full=avatar=>({name,avatar,data:{extensions:{cultivation_remake_bound:true,
     cultivation_remake_opening:true,cultivation_remake_release:expected}}})
   const old=full('old.png'),original=structuredClone(old)
@@ -201,25 +245,45 @@ test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂�
   globalThis.DataTransfer=class{files=[];items={add:file=>this.files.push(file)}}
   t.mock.method(Date,'now',()=>clock)
   t.mock.method(globalThis,'setTimeout',(fn,ms)=>{clock+=ms;queueMicrotask(fn)})
-  for(const mode of ['ok','index','wrong','unbound','noOpening','throws','hang','returnedOnly','missing','removed']){
+  const ids=new Set()
+  for(const mode of ['ok','index','wrong','unbound','noOpening','throws','hang','returnedOnly','missing','removed',
+    'noReceipt','stale','rename','renamedData','twoMatches']){
     reads=[];delivered=0
     ctx={characters:[old],characterId:0}
+    const file=await prepareEntry(releases,expected)
+    const bytes=Buffer.from(await file.arrayBuffer())
+    const start=bytes.indexOf('tEXtchara\0')
+    assert(start>0)
+    const encoded=bytes.toString('latin1',start+10,start+4+bytes.readUInt32BE(start-4))
+    const {data}=JSON.parse(Buffer.from(encoded,'base64').toString('utf8'))
+    assert.match(data.extensions[key],/^[0-9a-f]{32}$/)
+    assert(!ids.has(data.extensions[key]))
+    ids.add(data.extensions[key])
+    assert.equal(versionedEntry(m).extensions[key],undefined)
     const load=async avatar=>{
       reads.push(avatar)
-      const card=full(avatar)
+      const card={name,avatar,data}
       if(mode==='throws')throw Error('不可用')
       if(mode==='hang')return new Promise(()=>{})
       if(mode==='returnedOnly')return card
       if(mode==='removed'){ctx.characters.pop();return}
       if(mode==='wrong')card.data.extensions.cultivation_remake_release='other'
+      if(mode==='noReceipt')delete data.extensions[key]
+      if(mode==='stale')data.extensions[key]=[...ids][0]
+      if(mode==='rename')card.name='改名'
+      if(mode==='renamedData')data.name='改名'
+      if(mode==='twoMatches')ctx.characters.push({...card,avatar:'duplicate.png'})
       if(mode==='unbound')card.data.extensions.cultivation_remake_bound=false
       if(mode==='noOpening')delete card.data.extensions.cultivation_remake_opening
       ctx.characters[ctx.characters.findIndex(c=>c.avatar===avatar)]=card
     }
     if(mode==='index')ctx.unshallowCharacter=i=>load(ctx.characters[i].avatar)
     else if(mode!=='missing')ctx.getOneCharacter=load
-    const ok=await deliverEntry(()=>ctx,new File(['qa'],name+'.png'),expected)
+    await assert.rejects(deliverEntry(()=>ctx,new File(['qa'],name+'.png'),expected),/重新生成/)
+    await assert.rejects(deliverEntry(()=>ctx,file,'other'),/重新生成/)
+    const ok=await deliverEntry(()=>ctx,file,expected)
     assert.equal(ok,['ok','index'].includes(mode),mode)
+    await assert.rejects(deliverEntry(()=>ctx,file,expected),/重新生成/)
     assert.equal(importIssue(),undefined)
     assert.deepEqual(reads,mode==='missing'?[]:['new.png'])
     assert.equal(delivered,1)
