@@ -49,12 +49,16 @@ export function alignEvidence(input,prose){
 export function evidenceHint(errors,drafts,requests,prose){
   const first=errors?.[0]
   if(!first)return
+  if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason))
+    return '原本同场、没有实际进出的角色省略该条。确有进出时逐字引用含本人和动作的完整分句。'
+  if(first.path==='memoryOps.milestones')
+    return '未达精选条件只保留原事件，省略对应 milestones。'
   if(first.path==='appearanceReviews'){
     const d=drafts.find(d=>first.reason.includes(d.id))??(drafts.length===1?drafts[0]:undefined)
     if(!d)return
     const fields=requests.find(x=>x.id===d.id)?.fields??[]
     if(/补录|丢弃|定稿/.test(first.reason))
-      return 'fields、discard 只可用 '+(fields.join('、')||'空集')+'。无逐字依据就省略可选字段。'
+      return '无原文依据时删除对应 fields 项。保留 '+d.id+' 的 id、quote，允许补录 '+(fields.join('、')||'无')+'。'
     if(!/登场原句|登场引文|按 ID 核验/.test(first.reason))return
     const line=prose.replace(/<[^>]*>/g,'\n').match(/[^。！？\n]+[。！？]?/g)?.find(s=>s.includes(d.name)&&s.length<=100)
     return '核对 '+d.id+' 是否实际出现，quote 须逐字连续摘录。'+(line?'含名句供核对 '+JSON.stringify(line.trim()):'不要拼接或转述。')

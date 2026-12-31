@@ -1779,6 +1779,30 @@ export function createPlanDTurnSession(staticData, {
     ].join('\n')
   }
 
+  // 仅收窄本次发给模型的声明。逐人权限、原文证据仍由 settleAppearances 终审。
+  function settlementTools(){
+    const tools=structuredClone(PLAN_D_SETTLEMENT_TOOLS)
+    const props=tools.find(t=>t.function.name==='submit_settlement').function.parameters.properties
+    const review=props.appearanceReviews
+    const ids=new Set(debuts.map(d=>d.id))
+    if(!ids.size){
+      props.appearanceReviews={type:'array',maxItems:0,items:{type:'object'},description:'本轮无初见，省略。'}
+    }else{
+      review.items.properties.id.enum=[...ids]
+      const permitted=new Set((handoffObj?.profilesToGenerate??[]).filter(r=>ids.has(r.id)).flatMap(r=>r.fields))
+      const fields=review.items.properties.fields.properties
+      for(const key of Object.keys(fields))if(!permitted.has(key))delete fields[key]
+      const keys=Object.keys(fields)
+      if(!keys.length){
+        delete review.items.properties.fields
+        delete review.items.properties.discard
+      }else review.items.properties.discard.items.enum=keys
+      review.description='逐人填 id、quote。未登场填空。仅缺档且有连续原句才补 fields。'
+    }
+    props.presenceReviews.description='只报主线进出。一直同场请省略。在场须有到场动作，离场须有分别依据。'
+    return tools
+  }
+
   function execSettlementTool(name, args = {}) {
     if (!handoffObj || !lastCleanProse.trim()) return {accepted:false,error:'请先完成本轮规划交接和正文生成'}
     const issue=parameterIssue(settlementSchemas,name,args)
@@ -2000,6 +2024,7 @@ export function createPlanDTurnSession(staticData, {
     execPlannerTool,
     getGeminiBriefText,
     buildSettlementUserMessage,
+    settlementTools,
     execSettlementTool,
     getCommitCandidate,
     exportRecoveryDraft,

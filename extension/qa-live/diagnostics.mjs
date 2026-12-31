@@ -3,6 +3,9 @@ import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
 
 // Only report local rule names. Never include the model's arguments, tool response or offending prose.
 const categories=[
+  ['milestone',/精选|旧事|newEvent/],
+  ['eventState',/更新旧事件|事件状态|旧事件只|事件 ID/],
+  ['presenceEvidence',/在场变动|在场引文/],
   ['step',/行动序号/],
   ['capacity',/剩余请求不足|仅能提交交接/],
   ['unselected',/尚未选择该组|本次不可用|没有新的检索/],

@@ -1489,7 +1489,7 @@ async function runSettlementAndCommit({
     getLiveProfile,
     systemPrompt: PLAN_D_SETTLEMENT_PROMPT,
     userContent,
-    tools: PLAN_D_SETTLEMENT_TOOLS,
+    tools: session.settlementTools?.()??PLAN_D_SETTLEMENT_TOOLS,
     execTool: (name, args) => session.execSettlementTool(name, args),
     terminalTool: 'submit_settlement',
     sideEffectTools: [],

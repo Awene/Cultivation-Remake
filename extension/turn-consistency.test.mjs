@@ -265,3 +265,19 @@ test('重复、数字改变、改写、跨面板、跨段、词间空格不予�
     ['共付1 2枚灵石。','共付12枚灵石。'],['他提灯，进门。','他提灯进门。']
   ])assert.equal(alignEvidence({appearanceReviews:[{quote}]},prose).repairs.length,0)
 })
+
+test('发给核验的字段随当前请求收窄，重开草稿和并行会话都不改公共工具表',()=>{
+  const tool=t=>t.settlementTools().find(x=>x.function.name==='submit_settlement').function.parameters.properties
+  const alone=make('我看看雪。')
+  assert.ok(handoff(alone).accepted)
+  assert.equal(tool(alone).appearanceReviews.maxItems,0)
+  const t=make('我向守门人齐七问好。')
+  const {id}=run(t,'prepare_character',{create:{姓名:'齐七',L:1}}).result
+  assert.ok(handoff(t,'齐七问好',[id]).accepted)
+  const props=tool(t).appearanceReviews.items.properties
+  assert.deepEqual(props.id.enum,[id])
+  assert.ok(!props.fields?.properties.clothing)
+  assert.equal(tool(alone).appearanceReviews.maxItems,0)
+  const restored=make('',undefined,{restoredDraft:JSON.parse(JSON.stringify(t.exportRecoveryDraft({rawProse:'齐七问好。'})))})
+  assert.deepEqual(tool(restored).appearanceReviews,tool(t).appearanceReviews)
+})
