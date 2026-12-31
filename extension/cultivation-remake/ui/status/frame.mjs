@@ -35,11 +35,61 @@ function appendCommand(command,previous,orders){
   input.setSelectionRange(input.value.length,input.value.length)
   input.scrollTop=input.scrollHeight
 }
+// 全图只能感知内框的 100dvh。展开时保留楼层占位，将原内框提到宿主可见层，
+// 不搬动 iframe 节点，避免重载人物志、丢失焦点或被聊天滚动容器裁切。
+function expandAtlas(frame,space){
+  const css=frame.style.cssText
+  space.style.height=frame.style.height
+  space.setAttribute('aria-hidden','true')
+  frame.before(space)
+  const viewport=window.visualViewport
+  const fit=()=>{
+    const bounds=space.getBoundingClientRect()
+    const width=viewport?.width??document.documentElement.clientWidth
+    const height=viewport?.height??window.innerHeight
+    const left=viewport?.offsetLeft??0
+    const top=viewport?.offsetTop??0
+    // 窄屏酒馆的头像、楼层边距会把正文压至约 200px。全图可借用两侧空白，
+    // 至少留出 304px 给搜索和两行工具栏，始终以实际可见宽度为上限。
+    const w=Math.min(Math.max(304,bounds.width||width),width)
+    const x=bounds.width<w?left+(width-w)/2:bounds.left
+    // 视口先于 resize 回调收窄时，CSS 仍保留原左右余量，防止首帧工具栏出界。
+    const gap=Math.max(0,window.innerWidth-w)
+    Object.assign(frame.style,{width:w+'px',height:height+'px',top:top+'px',
+      maxWidth:'min(100dvw, max(304px, 100dvw - '+gap+'px))',
+      left:Math.max(left,Math.min(x,left+width-w))+'px'})
+  }
+  Object.assign(frame.style,{position:'fixed',inset:'auto',zIndex:'2147483647',
+    margin:'0',padding:'0',maxHeight:'100dvh'})
+  if(frame.showPopover){
+    frame.popover='manual'
+    frame.showPopover()
+  }
+  fit()
+  const observer=new ResizeObserver(fit)
+  observer.observe(space)
+  const events=new AbortController()
+  const options={signal:events.signal}
+  window.addEventListener('resize',fit,options)
+  viewport?.addEventListener('resize',fit,options)
+  viewport?.addEventListener('scroll',fit,options)
+  function restore(){
+    events.abort()
+    observer.disconnect()
+    frame.removeAttribute('popover')
+    frame.style.cssText=css
+    frame.style.height=space.style.height
+    space.remove()
+  }
+  frame.contentWindow.addEventListener('pagehide',restore,options)
+  return restore
+}
 export function displayVolume(item,{model,state,i,old,st,art,controller,scope,chatId,bound,refresh,close,focus,photo}){
   const {slot,host,box}=item
   const owner=scope?.()??chatId
   const chat=st.chat,expectedHash=slot.remake_meta.statHash
   const frame=document.createElement('iframe')
+  const space=document.createElement('div')
   frame.title='第 '+i+' 楼 · 山河人物志'
   frame.style.cssText='display:block;width:100%;height:640px;border:0;color-scheme:normal'
   const readonly=old||model.dead
@@ -59,7 +109,8 @@ export function displayVolume(item,{model,state,i,old,st,art,controller,scope,ch
     local:state.local,old,readonly,previous:state.book,focus,
     portrait:heroImage(model.people[0],photo,art),media:resource,images:Object.keys(images),
     mapRoot:url(bundled?'book/map/':'../../../../map/'),atlas,fullMap,
-    resize(height){frame.style.height=height+'px'},
+    resize(height){(space.isConnected?space:frame).style.height=height+'px'},
+    expandAtlas(){return expandAtlas(frame,space)},
     remember(view){
       state.book=Object.fromEntries(['person','group','tab','world','slot','move','ally','kind','craft','filter','goods','find','order','design','newsKind']
         .map(k=>[k,view[k]]))

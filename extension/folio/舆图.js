@@ -141,7 +141,7 @@ const worldAtlas=(()=>{
     const c={W:0,H:0,dpr:1,x:0,y:0,s:1,borders:false,names:true}
     const painter=createFolioPainter(canvas,c,near,atlas,asset,port.fullMap)
     let focus=near?home:null,free=false,active=null,tick=0
-    const fit=()=>Math.min((c.W-10)/sheet.w,(c.H-10)/sheet.h)
+    const fit=()=>Math.min(Math.max(1,c.W-10)/sheet.w,Math.max(1,c.H-10)/sheet.h)
     const wheel=near?null:FanjieWater.wheel({
       scale:()=>c.s,min:fit,max:48,zoom,rate:.0021,limit:350
     })
@@ -173,15 +173,22 @@ const worldAtlas=(()=>{
     function schedule(){
       if(!tick)tick=requestAnimationFrame(update)
     }
-    const observer=new ResizeObserver(([entry])=>{
+    function resize({width,height}){
       if(!stage.isConnected)return
+      const dpr=Math.min(devicePixelRatio||1,2)
+      if(width===c.W&&height===c.H&&dpr===c.dpr)return
       wheel?.stop()
-      const {width,height}=entry.contentRect
-      c.W=width;c.H=height;c.dpr=Math.min(devicePixelRatio||1,2)
+      // 手动缩放后隐藏州域目录会改变画布高度。保持相对于全览的倍率，转屏同理。
+      const ratio=free&&c.W&&c.H?c.s/fit():0
+      c.W=width;c.H=height;c.dpr=dpr
+      // 全览目录出现时先按新尺寸重置基准，避免下一帧重绘前的放大沿用旧比例。
+      if(!near&&!free&&!focus)c.s=fit()
+      if(ratio&&width&&height)c.s=clamp(ratio*fit(),fit(),48)
       canvas.width=Math.round(width*c.dpr)
       canvas.height=Math.round(height*c.dpr)
       schedule()
-    })
+    }
+    const observer=new ResizeObserver(([entry])=>resize(entry.contentRect))
     observer.observe(stage)
     function center(p,detail=false){
       wheel?.stop()
@@ -251,7 +258,8 @@ const worldAtlas=(()=>{
         zoom(2,[e.clientX-r.left,e.clientY-r.top])
       }
     }
-    return {center,zoom(...args){wheel?.stop();zoom(...args)},toggle(key){c[key]=!c[key];schedule();return c[key]},
+    return {center,resize:()=>resize(stage.getBoundingClientRect()),
+      zoom(...args){wheel?.stop();zoom(...args)},toggle(key){c[key]=!c[key];schedule();return c[key]},
       destroy(){wheel?.stop();observer.disconnect();cancelAnimationFrame(tick);painter.destroy()}}
   }
   function page(){
@@ -309,6 +317,7 @@ const worldAtlas=(()=>{
       clear()
       input.value=''
       if(p&&!p.box){
+        index.hidden=true
         aside.hidden=false
         aside.innerHTML='<div>'+tool('less','close','','收起地志')+'<span>'+esc([p.domain,p.type].filter(Boolean).join(' · '))+'</span>'+
           '<h3>'+esc(p.name)+'</h3></div>'+
@@ -337,9 +346,11 @@ const worldAtlas=(()=>{
       else{input.value=value;input.focus();suggest(value)}
     }
     control('close').onclick=close
+    const restore=port.expandAtlas()
     dialog.onclose=()=>{
       map?.destroy()
       dialog.remove()
+      restore()
       full=null
       if(previous?.isConnected)previous.focus({preventScroll:true})
       else document.querySelector('[data-map-open]')?.focus({preventScroll:true})
@@ -372,7 +383,12 @@ const worldAtlas=(()=>{
         switch(b?.dataset.ma){
           case 'fit':choose(null);break
           case 'here':choose(home);break
-          case 'less':aside.hidden=true;stage.focus({preventScroll:true});break
+          case 'less':
+            aside.hidden=true
+            // 先让画布接收新尺寸，再交还键盘焦点。同帧的方向键不应按旧画布平移。
+            map.resize()
+            stage.focus({preventScroll:true})
+            break
           case 'plus':map.zoom(1.5);break
           case 'minus':map.zoom(1/1.5);break
           case 'edges':b.setAttribute('aria-pressed',String(map.toggle('borders')));break

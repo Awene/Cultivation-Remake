@@ -31,7 +31,7 @@ export function importIssue(){
   if(pending||input.files?.length)return '酒馆正在处理其他导入，请稍后再试。'
 }
 
-// TT 2.5.1 的列表只有精简资料。只对本次新增的候选按头像补读一次。
+// TT 2.5.1 在每次导入后重建精简列表。只对本次新增候选的每轮精简状态补读一次。
 // 宿主的异步方法会更新列表，返回值本身不作回执，不切卡、不写聊天。
 async function readDetail(ctx,avatar,index){
   if(typeof ctx.getOneCharacter==='function')await ctx.getOneCharacter(avatar)
@@ -51,13 +51,15 @@ export async function deliverEntry(getCtx,file,id){
   const before=new Set(characters.map(c=>c?.avatar))
   const added=c=>typeof c?.avatar==='string'&&c.avatar!==''&&!before.has(c.avatar)
   const matches=c=>{
-    if(!added(c)||c.shallow)return false
     const e=c.data?.extensions
     return (c.name??c.data?.name)===name&&(c.data?.name??c.name)===name&&
       e?.[importKey]===token&&e.cultivation_remake_opening===true&&
       e.cultivation_remake_bound===true&&e.cultivation_remake_release===id
   }
-  const requested=new Set()
+  const candidate=c=>added(c)&&(!c.name||c.name===name)
+  const incomplete=c=>c.shallow||!c.data
+  const awaiting=new Set(),loading=new Set()
+  let previous
   const transfer=new DataTransfer()
   transfer.items.add(file)
   prepared.delete(file)
@@ -70,14 +72,32 @@ export async function deliverEntry(getCtx,file,id){
     do{
       const ctx=getCtx()
       for(const [index,c] of (ctx.characters??[]).entries()){
-        if(!added(c)||!c.shallow||requested.has(c.avatar)||(c.name&&c.name!==name))continue
-        requested.add(c.avatar)
-        // 不让挂起或失败的详情请求延长导入锁。超时后仍由玩家核对角色库。
-        void readDetail(ctx,c.avatar,index).catch(()=>{})
+        if(!candidate(c)||!incomplete(c)||awaiting.has(c.avatar)||loading.has(c.avatar))continue
+        const {avatar}=c
+        awaiting.add(avatar)
+        loading.add(avatar)
+        // 一次补读可能重排整个列表。等待写回，但不让挂起的请求延长总时限。
+        void readDetail(ctx,avatar,index).then(()=>{
+          // 两次轮询之间也可能先补全再被精简。不使用方法返回值或缓存关联号。
+          const row=ctx.characters?.[index]
+          if(row?.avatar===avatar&&!incomplete(row))awaiting.delete(avatar)
+        }).catch(()=>{}).finally(()=>loading.delete(avatar))
       }
-      // 补读可能同步替换或重排列表，重新取一次完整快照，多个匹配也不报成功。
-      const found=(getCtx().characters??[]).filter(matches)
-      if(found.length)return found.length===1
+      // 不能仅在已读完的子集里判唯一。补读中暂时消失的头像也须等到重新可核对。
+      const rows=[]
+      for(const c of getCtx().characters??[]){
+        if(!added(c))continue
+        if(!incomplete(c))awaiting.delete(c.avatar)
+        if(candidate(c))rows.push(c)
+      }
+      if(loading.size||awaiting.size||rows.some(incomplete))previous=null
+      else{
+        // 连续两次读库都得到同一组候选与匹配关系才确认。列表重排不影响结果。
+        const found=rows.filter(matches)
+        const current=found.length?JSON.stringify([rows.map(c=>c.avatar).sort(),found.map(c=>c.avatar).sort()]):null
+        if(current&&current===previous)return found.length===1
+        previous=current
+      }
       await new Promise(resolve=>setTimeout(resolve,150))
     }while(Date.now()<until)
     return false
