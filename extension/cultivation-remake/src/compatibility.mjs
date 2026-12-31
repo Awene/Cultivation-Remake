@@ -5,7 +5,7 @@ export const approved=Object.freeze({presets:[],plugins:[]})
 export const sensitive=text=>/(?:https?:\/\/|(?:bearer|basic)\s+\S{6,}|(?:sk|AIza)[-_A-Za-z0-9]{10,}|(?:api[_ -]?key|access[_ -]?token|password|secret|authorization|cookie|密钥|密码)["'\s]*[:=：]\s*\S)/i.test(text)
 const digest=x=>hashText(JSON.stringify(x))
 const list=x=>Array.isArray(x)?x:[]
-export function readPreset(ctx){
+export function readPreset(ctx,{includeCharacter=true}={}){
   try{
     if(ctx.mainApi!=='openai')return
     const manager=ctx.getPresetManager?.(),o=ctx.chatCompletionSettings,e=ctx.extensionSettings
@@ -20,7 +20,7 @@ export function readPreset(ctx){
       if(p&&!p.marker&&typeof p.content==='string')rows.push({id:'prompt/'+p.identifier,name:p.name||p.identifier,
         active:x.enabled===true,body:p.content,scope:'提示词 · '+(p.role??''),condition:JSON.stringify([p.injection_position,p.injection_depth,p.injection_trigger])})
     }
-    const card=ctx.characters?.[ctx.characterId]
+    const card=includeCharacter?ctx.characters?.[ctx.characterId]:null
     function include(scope,items,granted){
       for(const r of list(items)){
         if(!r.id||typeof r.findRegex!=='string')continue
@@ -38,14 +38,15 @@ export function readPreset(ctx){
   }catch{return}
 }
 export const targetHash=({id,body,scope,condition})=>digest([id,body,scope,condition])
-export function compatibility(ctx,ref,catalog=approved){
-  const preset=readPreset(ctx),env=ctx.remakeCompatibility,release=ref?.releaseId
+export function compatibility(ctx,ref,catalog=approved,options){
+  const preset=readPreset(ctx,options),env=ctx.remakeCompatibility,release=ref?.releaseId
   const matches=preset&&release?catalog.presets.filter(r=>r.name===preset.name&&r.version===preset.version&&
     r.release===release&&r.host&&r.host===env?.host&&r.targets.every(t=>preset.rows.some(p=>p.id===t.id&&targetHash(p)===t.hash))):[]
   const rule=matches.length===1?matches[0]:null
   const warnings=(rule?.targets??[]).filter(t=>t.required&&preset.rows.some(p=>p.id===t.id&&p.active))
   for(const p of catalog.plugins){
-    const live=env?.plugins?.find(x=>x.id===p.id)
+    const matches=list(env?.plugins).filter(x=>x?.id===p.id)
+    const live=matches.length===1?matches[0]:null
     if(release&&p.release===release&&live?.enabled===true&&live.version===p.version&&(!p.feature||live.features?.[p.feature]===true))warnings.push(p)
   }
   return {preset,rule,warnings}

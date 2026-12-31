@@ -828,7 +828,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   }
   // 管理页读本候选原始记忆。快照、身份、绑定或后台成章变化，旧表单立即失效。
   const traces=new Map()
-  async function controlSnapshot({withPreview=true}={}){
+  async function controlSnapshot({withPreview=true,setupOnly=false}={}){
     const ctx=getCtx(),chat=st.chat,chatId=ctx.getCurrentChatId?.(),ownerKey=identity(ctx)
     const floor=chat.length-1,msg=chat[floor],swipe=msg?.swipe_id??0,slot=msg?.variables?.[swipe]
     const meta=slot?.remake_meta,hash=meta?.statHash
@@ -837,6 +837,12 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       identity(getCtx())===ownerKey && getCtx().getCurrentChatId?.()===chatId && isBoundSingleChat(getCtx())===bound &&
       (msg?.swipe_id??0)===swipe && msg?.variables?.[swipe]===slot && slot?.remake_meta?.statHash===hash
     const base={current,bound,chatId,slot,swipe,floor,readOnly:true,load:meta=>getStaticData(effectiveRef(meta))}
+    // 安装时先看本机环境和发行清单，无需先加载人物、地图或任何存档数据。
+    if(setupOnly&&!bound){
+      await releases?.ready
+      if(!current())throw Error('目标已变化，请重新打开')
+      return base
+    }
     let data,ref
     try {
       data=await getStaticData(bound?effectiveRef(meta):undefined)
