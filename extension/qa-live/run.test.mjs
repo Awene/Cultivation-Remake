@@ -186,13 +186,16 @@ test('八轮混合游玩，口令、询价、付款与取消对照、两次计�
   assert.equal(result.rows.at(-1).metrics.namedAnswers,2)
 })
 
-test('同名物品验收保留历史的单字口径，完整纹样另行检查，地名不能充当刻纹',async()=>{
+test('同名物品以每件完整纹样验收，环境词不改变交付和追问的结果',async()=>{
   const queue=commissionQueue()
   queue.find(entry=>entry[0]==='generate_item'&&entry[1].step===1)[1].description='松纹，出自竹林'
-  const result=await runCase({id:'storyA',variant:2,models,send:scripted(queue,models),throughTurn:4})
-  const row=result.rows.at(-1)
+  const result=await runCase({id:'storyA',variant:2,models,send:scripted(queue,models)})
+  assert.ok(result.ok,JSON.stringify(result.rows.filter(r=>!r.ok)))
+  const row=result.rows.at(-3)
   assert.equal(row.committed,true)
-  assert.equal(row.checks.distinctPatterns,false)
+  assert.equal(row.metrics.legacyDistinctPatterns,false)
+  assert.equal(result.rows.at(-2).checks.identicalIds,true)
+  assert.equal(result.rows.at(-1).checks.patternsKept,true)
   assert.deepEqual(row.metrics.fullPatternIds,[1,2])
   assert.equal(row.checks.fullPatterns,true)
 })
@@ -239,4 +242,22 @@ test('选组首个空 stop 重发一次，不把自由文本带入规划，不�
   assert.ok(run.ok,JSON.stringify(run.rows))
   assert.deepEqual(run.calls,{deepseek:4,gemini:1})
   assert.equal(run.rows[0].metrics.balance,0)
+})
+
+test('有地名无刻纹、两纹同物、标识互换和追问只提单字都不能通过专项检查',async()=>{
+  const {verify}=await import('./cases.mjs')
+  const save=(a,b,given=false)=>({地点:{节点名:'松津城'},物品库:{a:{名称:'旧玉牌',描述:a},b:{名称:'旧玉牌',描述:b}},
+    人物:{沈青舟:{持有:{灵石:given?3:0,物品:given?{b:1}:{a:1,b:1}}},
+    桑沐茶:{人物ID:'owner',姓名:'桑沐茶',持有:{灵石:given?0:3,物品:given?{a:1}:{}}}}})
+  const check=(n,before,after)=>{
+    const checks={}
+    verify({id:'storyA',n,before,after,events:[],checks,metrics:{},prose:'此地松竹成林。'})
+    return checks
+  }
+  const normal=save('松纹','竹纹')
+  for(const x of [save('松津城','竹纹'),save('松纹竹纹','无'),save('松纹','松纹')])
+    assert.equal(check(4,normal,x).fullPatterns,false)
+  assert.equal(check(5,normal,save('竹纹','松纹',true)).identicalIds,false)
+  const given=save('松纹','竹纹',true)
+  assert.equal(check(6,given,given).mentionsBoth,false)
 })

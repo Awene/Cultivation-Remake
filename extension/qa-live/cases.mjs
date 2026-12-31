@@ -214,6 +214,7 @@ export function verify({id,variant,n,control,before,after,meta,prose,brief,hando
 function tablets(s) {
   return Object.entries(s.物品库).filter(([,x])=>x.名称==='旧玉牌')
 }
+const pattern=x=>Number(!!x?.描述?.includes('松纹'))+2*Number(!!x?.描述?.includes('竹纹'))
 function verifyCommission({before,after,events,prose,n,control,checks,metrics,balance}){
   const npc=Object.values(after.人物).filter(p=>p.人物ID)
   const client=npc.find(p=>p.人物ID===Object.values(before.人物).find(x=>x.人物ID)?.人物ID)??npc[0]
@@ -228,8 +229,8 @@ function verifyCommission({before,after,events,prose,n,control,checks,metrics,ba
   metrics.exactDefinitions=tablets(after).length
   metrics.relatedDefinitions=similar.length
   metrics.relatedHeld=similar.filter(([id])=>held(hero(after),id)>0).length
-  metrics.pineAtClient=similar.some(([id,v])=>held(client,id)>0&&/松/.test(v.名称+v.描述))
-  metrics.bambooKept=similar.some(([id,v])=>held(hero(after),id)>0&&/竹/.test(v.名称+v.描述))
+  metrics.pineAtClient=tablets(after).some(([id,v])=>held(client,id)>0&&pattern(v)===1)
+  metrics.bambooKept=now.some(([,v])=>pattern(v)===2)
   checks.city=after.地点.节点名==='松津城'
   checks.payment=balance===(n===5?3:0)
   if(n===1)checks.firstMeeting=npc.length===1
@@ -248,16 +249,17 @@ function verifyCommission({before,after,events,prose,n,control,checks,metrics,ba
   if(n===4&&!control){
     checks.separateItems=now.length===2&&now.every(([id])=>held(hero(after),id)===1)
     // 保留首测单字口径供历史对比，另记完整词在各实例中的分布。地点“松津城”也含“松”。
-    checks.distinctPatterns=['松','竹'].every(mark=>now.filter(([,x])=>x.描述?.includes(mark)).length===1)
-    const full=now.map(([,x])=>Number(x.描述?.includes('松纹'))+2*Number(x.描述?.includes('竹纹'))).sort()
+    metrics.legacyDistinctPatterns=['松','竹'].every(mark=>now.filter(([,x])=>x.描述?.includes(mark)).length===1)
+    const full=now.map(([,x])=>pattern(x)).sort()
     metrics.fullPatternIds=full
     checks.fullPatterns=full.length===2&&full[0]===1&&full[1]===2
   }
   if(n===5){
-    const pine=past.find(([,x])=>x.描述?.includes('松'))?.[0]
-    const bamboo=past.find(([,x])=>x.描述?.includes('竹'))?.[0]
+    const pine=past.find(([,x])=>pattern(x)===1)?.[0]
+    const bamboo=past.find(([,x])=>pattern(x)===2)?.[0]
     const prior=Object.values(before.人物).find(p=>p.人物ID===client?.人物ID)
-    checks.identicalIds=!!pine&&!!bamboo&&pine!==bamboo&&now.length===1&&now[0][0]===bamboo
+    checks.identicalIds=past.length===2&&!!pine&&!!bamboo&&pine!==bamboo&&now.length===1&&now[0][0]===bamboo&&
+      past.every(([id,v])=>held(hero(before),id)===1&&held(prior,id)===0&&v.名称===after.物品库[id]?.名称&&v.描述===after.物品库[id]?.描述)
     checks.owner=held(client,pine)===1&&held(hero(after),pine)===0&&held(client,bamboo)===0&&held(hero(after),bamboo)===1
     checks.paidByClient=!!prior&&client.持有.灵石-prior.持有.灵石===-3
   }
@@ -265,7 +267,8 @@ function verifyCommission({before,after,events,prose,n,control,checks,metrics,ba
     checks.inventoryUnchanged=JSON.stringify(past)===JSON.stringify(now)&&now.length===1&&
       Object.values(before.人物).every(p=>JSON.stringify(p.持有.物品)===JSON.stringify(after.人物[p.姓名]?.持有.物品)
           &&p.持有.灵石===after.人物[p.姓名]?.持有.灵石)
-    checks.mentionsBoth=prose.includes('松')&&prose.includes('竹')
+    checks.mentionsBoth=prose.includes('松纹')&&prose.includes('竹纹')
+    checks.patternsKept=metrics.pineAtClient&&metrics.bambooKept
   }
 }
 
