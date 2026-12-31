@@ -263,3 +263,18 @@ test('有地名无刻纹、两纹同物、标识互换和追问只提单字都�
   const given=save('松纹','竹纹',true)
   assert.equal(check(6,given,given).mentionsBoth,false)
 })
+
+test('初见同楼可再有一次档案补录，不能用补录替初见或重复建卡',async()=>{
+  const {verify}=await import('./cases.mjs')
+  const before={人物:{沈青舟:{持有:{灵石:0}}}}
+  const after={人物:{...before.人物,戏师:{npc信息:{},人物ID:'one'}},presentNpcIds:['one']}
+  const validate=kinds=>{
+    const checks={},metrics={}
+    const panels=kinds.map(kind=>({kind,characterId:'one',type:'character'}))
+    verify({id:'G05',variant:5,before,after,checks,metrics,meta:{panels},brief:'',prose:'戏师登台。'})
+    return checks.profile
+  }
+  assert.equal(validate([undefined,'promotion']),true)
+  for(const x of [['promotion'],[undefined,undefined],[undefined,'return'],[undefined,'promotion','promotion']])
+    assert.equal(validate(x),false)
+})

@@ -207,7 +207,11 @@ export function verify({id,variant,n,control,before,after,meta,prose,brief,hando
       return !!item&&!/高跟|长裙|舞鞋|露肩/.test(item.名称)
     })
     checks.debut=!!name&&prose.includes(name)&&brief.includes('外观约'+外观年龄+'岁')
-    checks.profile=!!p?.npc信息&&!!p?.人物ID&&Object.values(meta.panels??{}).filter(x=>x.type==='character'&&x.characterId===p.人物ID).length===1
+    const cards=Object.values(meta.panels??{}).filter(x=>x.type==='character'&&x.characterId===p?.人物ID)
+    metrics.debutCards=cards.filter(x=>!x.kind).length
+    metrics.promotions=cards.filter(x=>x.kind==='promotion').length
+    checks.profile=!!p?.npc信息&&!!p?.人物ID&&metrics.debutCards===1&&metrics.promotions<=1&&
+      cards.length===1+metrics.promotions
   }
 }
 
