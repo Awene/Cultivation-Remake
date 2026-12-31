@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve,sep,join} from 'node:path'
 import {chromium} from '../map/node_modules/playwright-core/index.mjs'
+import {session,samples} from './prose-fixture.mjs'
+import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
 import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
@@ -15,7 +17,10 @@ const sample=(n,i=0)=>{
   return JSON.parse([...section.matchAll(/\x60{3}json\s*([^]*?)\x60{3}/g)][i][1])
 }
 const panels={start:sample(1),end:sample(3),rumor:sample(4),cutaways:sample(5)}
-for(const k of [2,12,15,16,19,20,28,29,30,32,41,42,46])panels[k]=sample(k)
+for(const k of [2,12,15,16,19,20,28,29,30,32,46])panels[k]=sample(k)
+const {feed,teaching}=samples()
+panels[41]=feed
+panels[42]=teaching
 panels[11]={type:'battle',title:'雪谷交锋',summary:'已结束',rounds:['一回合'],loot:sample(11)}
 panels[50]=sample(28)
 panels[50].data.条目=[1,2].map(i=>({...panels[28].data.条目[0],ref:'展同名-'+i,报价:i*15,意图:'购买'}))
@@ -41,13 +46,15 @@ try{
     if(!file.startsWith(base+sep))return route.abort()
     if(!process.argv[2]){
       const match=path.match(/^ui\/prose\/media\/([a-z0-9-]+)\.(?:png|webp)$/)
-      const asset=match?prosePaintings[match[1]]:path==='ui/opening/media/cloud.webp'?'朱砂开局/画稿/云山.webp':''
+      const opening=path.match(/^ui\/opening\/media\/(hero-[a-z-]+|cloud)\.webp$/)
+      const asset=match?prosePaintings[match[1]]:opening&&painting[opening[1]]
       if(asset)file=join(here,'./art',asset)
     }
     return route.fulfill({path:file,...(path.endsWith('.mjs')?{contentType:'text/javascript'}:{})})
   })
   await page.goto('http://localhost/')
-  await page.evaluate(async data=>{
+  await page.evaluate(async({data,slot})=>{
+    const {paintGrowthPortraits}=await import('/ui/prose/growth-portraits.mjs')
     const {renderProseWithBattlePanels:render}=await import('/src/host-tt.mjs')
     const {eventState,restoreEvents,refreshOffers}=await import('/ui/prose/present.mjs')
     const el=document.querySelector('.mes_text'),loot=data[11].loot
@@ -57,11 +64,11 @@ try{
     const recent=[loot,data[28],data[50]]
     const update=(refs=recent,state=save)=>refreshOffers(el,refs,state)
     const prose='雪中。'+Object.keys(data).filter(k=>/^\d+$/.test(k)).map(k=>'<panel id="'+k+'"/>').join('')
-    const mount=()=>{render(el,prose,'测试',0,data);update()}
+    const mount=()=>{render(el,prose,'测试',0,data);paintGrowthPortraits(el,slot);update()}
     window.fixture={el,mount,update,save,recent,original,data,eventState,restoreEvents,render}
     RemakeTheme.set('light')
     mount()
-  },panels)
+  },{data:panels,slot:{stat_data:session().exportRecoveryDraft().stagedSave}})
   page.setDefaultTimeout(4000)
   const evt=k=>page.locator('.remake-event[data-event="'+k+'"]')
   const kinds=await page.locator('.remake-event').evaluateAll(all=>all.map(h=>h.dataset.event))
@@ -76,6 +83,13 @@ try{
   assert.equal(await page.locator('.remake-battle-panel').count(),0)
   assert.equal(await page.locator('.remake-time-panel,[data-remake-placement]').count(),0)
   assert.equal(await evt('dual').locator('.cv-row').count(),2)
+  for(const kind of ['breakthrough','cultivation','medicine'])assert.match(await evt(kind).locator('.cv-avatar img').getAttribute('src'),/hero-human-m.webp$/)
+  assert.deepEqual(await evt('dual').locator('.cv-avatar img').evaluateAll(imgs=>imgs.map(i=>i.src.split('/').pop())),['hero-human-m.webp','han.png'])
+  assert.equal(await evt('feed').locator('.cv-avatar').count(),0)
+  for(const kind of ['feed','teach']){
+    const face=evt(kind).getByRole('button',{name:'查看乘风立绘'})
+    assert.match(await face.locator('img').first().getAttribute('src'),/crow\.webp$/)
+  }
   assert.equal(await evt('repair').locator('.repairRow').count(),3)
   assert.match(await evt('breakthrough').locator('.paper').innerText(),/五维点数待分配/)
   assert.doesNotMatch(await evt('spirit').locator('.paper').innerText(),/武器一/)

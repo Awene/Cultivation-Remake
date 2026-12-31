@@ -33,6 +33,10 @@ function drawChange(host,id,raw){
   }
   const final=lines.find(x=>x.includes(' · 进度 '))
   const values=el(panel,'div','changeValues')
+  if(!cultivationExamples[id].entries){
+    values.append(RemakeCultivation.avatar('沈青舟'))
+    illustrate(values)
+  }
   for(const key of Object.keys(before)){
     const part=el(values,'div',key==='天谴'?'storm':'toxin')
     el(part,'span','',key)

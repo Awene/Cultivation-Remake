@@ -758,6 +758,8 @@ export const RepairUI=(()=>{
     const title=add(r,'div','toolName',name)
     if(meta?.slot||unit)add(title,'small','',unit?unit[2]:meta.slot)
     if(unit){
+      const ref=RemakeIcons.ref(meta?.def,{kind:'傀儡',name})
+      RemakeCompanionArt.mount(icon,ref,'100%')
       add(r,'span','mended','结构已修复')
       return
     }
@@ -3078,6 +3080,21 @@ export const ProgressCSS=String.raw`.cv-results {
   --cv-old:linear-gradient(#6583a0,#9cb2cc 62%,#607c97);
   --cv-new:linear-gradient(#3ead9a,#8bdcbe 62%,#33a98c)
 }
+.cv-avatar{
+  display:inline-grid;place-items:center;flex:none;position:relative;overflow:hidden;
+  width:var(--cv-size,46px);aspect-ratio:1;border-radius:50%;isolation:isolate;
+  background:linear-gradient(150deg,#fdf9ee,#ebdfc7);color:#776039;
+  border:1px solid var(--gold);outline:1px solid var(--line);outline-offset:2px
+}
+[data-theme=night] .cv-avatar{background:linear-gradient(145deg,#36445c,#1c293d);color:#f1d4a0}
+.cv-avatar:not(:has(img))::before{content:attr(data-seal);font:23px/1 var(--flow)}
+.cv-avatar img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.cv-row:has(>.cv-avatar){
+  --cv-size:clamp(40px,8cqi,52px);position:relative;
+  min-height:var(--cv-size);padding-inline-start:calc(var(--cv-size) + clamp(12px,2.4cqi,19px));
+  display:flex;flex-direction:column;justify-content:center
+}
+.cv-row>.cv-avatar{position:absolute;left:0;top:50%;transform:translateY(-50%)}
 .cv-row{--cv-color:var(--cv-jade);--cv-fill:var(--cv-new);padding:0 0 3px}
 .cv-row+.cv-row{margin-top:19px}
 .cv-down{--cv-color:var(--cv-red);--cv-fill:repeating-linear-gradient(120deg,#cb6f54 0 5px,#de8e71 5px 8px)}
@@ -8561,6 +8578,7 @@ function portrait(person){
     const def=person.kind==='阵法'?{...person,kind:'功法',类型:'阵法'}:person
     if(window.RemakeIcons)face.innerHTML=RemakeIcons.icon(def,{size:44})
     if(!face.firstChild)face.append(icon(person.kind==='阵法'?'guard':'summon'))
+    if(person.kind==='灵兽'||person.kind==='傀儡')RemakeCompanionArt.mount(face,person,'100%')
     return face
   }
   const mat=el('span','mat')
@@ -9324,6 +9342,29 @@ const pct=v=>Number.isFinite(v)&&v>=0&&v<=100
 const plus=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0'
 const running=new WeakMap()
 
+// 单人回执用空串表示主角。只有展示层能挂载画稿，回执自身不能指定图片地址。
+function avatar(name){
+  const frame=document.createElement('span')
+  frame.className='cv-avatar'
+  frame.dataset.person=name
+  frame.dataset.seal=Array.from(name)[0]||'修'
+  frame.setAttribute('role','img')
+  frame.setAttribute('aria-label',(name||'主角')+'头像')
+  return frame
+}
+function paint(frame,src,x=50,y=50,zoom=1){
+  const img=new Image()
+  img.alt=''
+  img.draggable=false
+  img.onerror=()=>img.remove()
+  if(zoom!==1)Object.assign(img.style,{
+    width:zoom*100+'%',height:'auto',left:'50%',top:'45%',transform:'translate('+(-x)+'%,'+(-y)+'%)'
+  })
+  frame.replaceChildren(img)
+  if(src)img.src=src
+  return img
+}
+
 function build(host,entry){
   const {name,role,previous,current,steps=[],note}=entry
   const old=previous?.realm
@@ -9337,6 +9378,8 @@ function build(host,entry){
   const loss=delta<0
   const color=loss?'down':delta===0?'zero':across?'rise':delta>0?'up':'plain'
   const row=append(host,'div','cv-row cv-'+color)
+  const actor=entry.actor??name
+  if(typeof actor==='string')row.append(avatar(actor))
   const head=append(row,'div','cv-line')
   if(name){
     const person=append(head,'span','cv-person')
@@ -9457,7 +9500,7 @@ function draw(host,entries,{motion=true}={}){
   running.set(host,finish)
   id=requestAnimationFrame(tick)
 }
-return Object.freeze({draw,stop})
+return Object.freeze({draw,stop,avatar,paint})
 })()
 
 function splitTime(value){

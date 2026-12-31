@@ -46,7 +46,10 @@ function evolve({data,evolution}){
   find('#name').textContent=name
   find('#kind').textContent=kind
   find('#owner').textContent='主人　'+owner
-  find('.companion-art').innerHTML=RemakeIcons.icon(full?evolution.进化后:null,{kind,name,rank:after,size:104})
+  const face=find('.companion-art')
+  const ref=RemakeIcons.ref(full?evolution.进化后:null,{kind,name,rank:after})
+  face.innerHTML=RemakeIcons.icon(ref,{size:104})
+  if(full)RemakeCompanionArt.mount(face,{...ref,owner})
   for(const [key,q] of [['.old',before],['.new',after]]){
     const value=find(key)
     value.dataset.q=q

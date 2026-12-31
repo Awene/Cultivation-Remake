@@ -53,9 +53,19 @@ function panel(parent,line,style) {
   row.setAttribute('aria-label',line)
   if(match&&Array.from(match[2]).length>4)row.classList.add('long-name')
   const body=add(row,'div','inscription')
-  if(style!=='line'){
+  if(!back||style!=='line'){
     if(back)art(body,'return-seal','portrait')
-    else add(body,'span','portrait').innerHTML=RemakeIcons.icon({kind,name:match[2]},{size:84})
+    else {
+      const holder=add(body,'span','portrait')
+      const animal=kind==='灵兽'
+      const ref={kind,name:match[2]}
+      if(ref.name===(animal?fallback.beast:fallback.puppet)){
+        ref.prototypeName=animal?'火鸦':'藏锋匣'
+        ref.owner=animal?'沈青舟':'厉无常'
+      }
+      holder.innerHTML=RemakeIcons.icon(ref,{size:84})
+      RemakeCompanionArt.mount(holder,ref,'76%')
+    }
   }
   const title=add(body,'div','identity')
   if(kind) add(title,'span','kind',kind)
@@ -110,8 +120,8 @@ function render(replay=true) {
   $('receipts').replaceChildren()
   for(const line of lines)add($('receipts'),'li','',line)
   const info={
-    beast:'灵兽按回执中的名字查图。指定出战只设置战外出战位。',
-    puppet:'傀儡按回执中的名字查图。出战位只能指定一名伙伴。',
+    beast:'点乘风头像查看立绘，改名试排时显示图标。指定出战只设置战外出战位。',
+    puppet:'点藏雪头像查看立绘，改名试排时显示图标。出战位只能指定一名伙伴。',
     recall:'收回回执没有名字或类别，保留「出战伙伴」的称呼。',
     series:'同楼先指定灵兽，再改派傀儡，最后收回。三条回执各自保留。'
   }

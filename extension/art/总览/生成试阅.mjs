@@ -22,7 +22,8 @@ function collect(url){
 }
 for(const id of ['src/host-tt.mjs','ui/prose/media.mjs'])collect(new URL(id,base))
 import {painting} from '../../../extension/cultivation-remake/ui/opening/paintings.mjs'
-const sources={'ui/opening/media/cloud.webp':'../朱砂开局/画稿/云山.webp'}
+const sources={'ui/opening/media/cloud.webp':'../朱砂开局/画稿/云山.webp',
+  'ui/status/book/media/机关与蛟龙剪影.png':'../山河人物志/机关与蛟龙剪影.png'}
 for(const [key,value] of Object.entries(painting))if(key.startsWith('hero-'))sources['ui/opening/media/'+key+'.webp']='../../../extension/art/'+value
 for(const [key,value] of Object.entries(prosePaintings))sources['ui/prose/media/'+proseFile(key)]='../../../extension/art/'+value
 const {panels,forge,encounter,evolution,battle,practice,known,herd,ambush,wild,puppet,feed,teaching,parley,mercy}=samples()

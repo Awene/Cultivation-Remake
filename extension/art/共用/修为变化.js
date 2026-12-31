@@ -13,6 +13,29 @@ const pct=v=>Number.isFinite(v)&&v>=0&&v<=100
 const plus=v=>v>0?'+'+v:v<0?'−'+Math.abs(v):'0'
 const running=new WeakMap()
 
+// 单人回执用空串表示主角。只有展示层能挂载画稿，回执自身不能指定图片地址。
+function avatar(name){
+  const frame=document.createElement('span')
+  frame.className='cv-avatar'
+  frame.dataset.person=name
+  frame.dataset.seal=Array.from(name)[0]||'修'
+  frame.setAttribute('role','img')
+  frame.setAttribute('aria-label',(name||'主角')+'头像')
+  return frame
+}
+function paint(frame,src,x=50,y=50,zoom=1){
+  const img=new Image()
+  img.alt=''
+  img.draggable=false
+  img.onerror=()=>img.remove()
+  if(zoom!==1)Object.assign(img.style,{
+    width:zoom*100+'%',height:'auto',left:'50%',top:'45%',transform:'translate('+(-x)+'%,'+(-y)+'%)'
+  })
+  frame.replaceChildren(img)
+  if(src)img.src=src
+  return img
+}
+
 function build(host,entry){
   const {name,role,previous,current,steps=[],note}=entry
   const old=previous?.realm
@@ -26,6 +49,8 @@ function build(host,entry){
   const loss=delta<0
   const color=loss?'down':delta===0?'zero':across?'rise':delta>0?'up':'plain'
   const row=append(host,'div','cv-row cv-'+color)
+  const actor=entry.actor??name
+  if(typeof actor==='string')row.append(avatar(actor))
   const head=append(row,'div','cv-line')
   if(name){
     const person=append(head,'span','cv-person')
@@ -146,5 +171,5 @@ function draw(host,entries,{motion=true}={}){
   running.set(host,finish)
   id=requestAnimationFrame(tick)
 }
-globalThis.RemakeCultivation=Object.freeze({draw,stop})
+globalThis.RemakeCultivation=Object.freeze({draw,stop,avatar,paint})
 })()

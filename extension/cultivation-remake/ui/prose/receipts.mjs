@@ -14,6 +14,10 @@ export function sceneKind(data){
 function picture(kind,name,size=38,definition){
   const span=node('span')
   span.innerHTML=RemakeIcons.icon(definition??{名称:name},{kind,name,size})
+  if(kind==='灵兽'&&definition){
+    span.style.display='block'
+    RemakeCompanionArt.mount(span,RemakeIcons.ref(definition,{kind,name}))
+  }
   return span
 }
 function notes(parent,rows){
@@ -102,7 +106,7 @@ function practice({type,data:d}){
       tail.push(end[3])
     }else tail.push(row)
   }
-  if(current)entries.push({current,delta})
+  if(current)entries.push({actor:'',current,delta})
   else if(delta!=null)tail.unshift('修为 +'+delta+' 个百分点')
   if(entries.length)progress(page,entries)
   if(type==='medicine'&&tail.some(line=>/^丹毒 100(?: · |$)/.test(line))&&!tail.some(line=>line.includes('丹毒已满')))
@@ -120,7 +124,7 @@ function breakthrough({data:d}){
   const success=title[2]!=='突破失败'
   if(!realm||!end||!Number.isFinite(Number(end[1]))||success&&realm!==title[4])return
   if(!success)page.append(node('p','target',title[3]+' → '+title[4]+' · 未成'))
-  progress(page,[{current:{realm,progress:Number(end[1])},previous:success?{realm:title[3]}:undefined}])
+  progress(page,[{actor:title[1]??'',current:{realm,progress:Number(end[1])},previous:success?{realm:title[3]}:undefined}])
   const more=node('details','reckoning')
   more.append(node('summary','','破境明细'))
   for(const line of d.变化){

@@ -88,7 +88,9 @@ function transform(d){
   const box=node('div')
   template(box,view.transformHTML)
   const scroll=box.querySelector('.scroll')
-  box.querySelector('.origin').innerHTML=RemakeIcons.icon({kind:'灵兽',name:pair[1]},{size:108})
+  const origin=box.querySelector('.origin')
+  origin.innerHTML=RemakeIcons.icon({kind:'灵兽',name:pair[1]},{size:108})
+  RemakeCompanionArt.mount(origin,{kind:'灵兽',name:pair[1],origin:pair[2]})
   for(const [side,name] of [['.left',pair[1]],['.right',pair[2]]]){
     const part=scroll.querySelector(side)
     part.querySelector('h2').textContent=name

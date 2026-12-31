@@ -81,6 +81,7 @@ function portrait(person){
     const def=person.kind==='阵法'?{...person,kind:'功法',类型:'阵法'}:person
     if(window.RemakeIcons)face.innerHTML=RemakeIcons.icon(def,{size:44})
     if(!face.firstChild)face.append(icon(person.kind==='阵法'?'guard':'summon'))
+    if(person.kind==='灵兽'||person.kind==='傀儡')RemakeCompanionArt.mount(face,person,'100%')
     return face
   }
   const mat=el('span','mat')

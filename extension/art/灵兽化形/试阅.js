@@ -55,7 +55,10 @@ function transformation(change) {
   }
   const [,before,after] = match
   const panel = $('scroll').content.firstElementChild.cloneNode(true)
-  panel.querySelector('.origin').innerHTML=RemakeIcons.icon({kind:'灵兽',name:before},{size:108})
+  const origin=panel.querySelector('.origin')
+  const ref={kind:'灵兽',name:before,prototypeName:'火鸦'}
+  origin.innerHTML=RemakeIcons.icon(ref,{size:108})
+  RemakeCompanionArt.mount(origin,ref)
   for (const [side,name] of [['.left',before],['.right',after]]) {
     const label = panel.querySelector(side)
     label.querySelector('h2').textContent = name

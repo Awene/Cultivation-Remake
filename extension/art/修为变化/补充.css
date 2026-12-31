@@ -26,7 +26,8 @@
 @keyframes transferGlow{0%{opacity:0}80%{opacity:1}}
 @keyframes revealDelta{from{opacity:0;transform:translateY(5px)}}
 @container(max-width:570px){
-  .conversion .changeValues{display:grid;gap:4px}
+  .conversion .changeValues{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+  .conversion .cv-avatar{grid-row:1 / span 2;--cv-size:38px}
   .conversion .changeValues>div{display:grid;grid-template-columns:2.4em 3.65em 1fr 3em;gap:6px;justify-content:start}
   .conversion .changeValues strong{font-size:26px;grid-column:3}
   .conversion .changeValues::before{left:auto;right:1%;width:22%;opacity:.18;z-index:-1}
@@ -51,7 +52,11 @@
 }
 @keyframes purge{from{transform:scaleX(var(--from))}}
 @container(max-width:440px){
+  .conversion .changeValues>div{grid-template-columns:2.3em 3.1em 1fr 2.8em;gap:4px;font-size:16px}
+  .conversion .changeValues strong{font-size:22px}
+  .conversion .changeDelta{font-size:16px;padding-left:5px}
   .cleansing .art{width:45px}
+  .cleansing .cv-avatar{--cv-size:38px}
   .cleansing .changeHead{gap:4px}
   .cleansing h2{font-size:20px}
 }
