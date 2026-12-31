@@ -1,3 +1,4 @@
+import {publicProjection} from '../../src/identity.mjs'
 import {checkLineage} from '../../src/snapshot.mjs'
 import {selected,readSnapshot} from '../status/read.mjs'
 import {createPlannerMenu,plannerGroupNames} from '../../src/planner-groups.mjs'
@@ -36,16 +37,18 @@ export async function inspectTurn(env,t){
   if(!s.bound||!guard())throw Error('请重新选择当前分支')
   checkLineage(st.chat,floor+1)
   const meta=slot.remake_meta,trace=controller.traceFor(slot),save=await readSnapshot(slot,s.load)
+  const show=publicProjection(save)
   const parent=selected(st.chat,floor-2),pm=parent?.remake_meta
   let changes
   if(pm?.candidateId&&pm.candidateId===meta.parentCandidateId&&pm.bindingHash===meta.parentRevision){
     const previous=await readSnapshot(parent,s.load)
     if(selected(st.chat,floor-2)!==parent)throw Error('前一候选已切换')
-    changes=differences(previous,save)
+    // 过滤匿名人物的内部路径，避免以别名展示其完整人物底稿。其他路径的值也要按本候选遮挡。
+    changes=show(differences(previous,save).filter(change=>show(change.field)===change.field))
   }
   if(!guard())throw Error('楼层有变动')
-  return {...t,trace,changes,events:meta.memoryDelta?.newEvents??[],
-    input:st.chat[floor-1]?.is_user?st.chat[floor-1].mes:'',prose:st.chat[floor].mes}
+  return {...t,trace:show(trace),changes,events:show(meta.memoryDelta?.newEvents??[]),
+    input:st.chat[floor-1]?.is_user?show(st.chat[floor-1].mes):'',prose:show(st.chat[floor].mes)}
 }
 export function records(env){
   const {root,st,snapshot,go,session}=env
@@ -96,7 +99,7 @@ export function diagnostics({root,controller,snapshot,go,session}){
       add(body,'p',title+'　'+(ms==null?'耗时未记录':ms+' ms')+'　'+(count==null?'次数未记录':count+' 次'))
     }
     if(d.failureCategory)add(body,'p',d.failureCategory,'danger')
-    add(fold(body,'调试摘要'),'p',d.summary||'未记录')
+    add(fold(body,'调试摘要'),'p',publicProjection(snapshot.save)(d.summary)||'未记录')
     button(body,'反馈此操作',()=>{session.log=d;return go('feedback')})
   }
   choose.onchange()
@@ -133,8 +136,8 @@ export function prompts({root,snapshot:s,session}){
   button(root,'组装预演',()=>{
     if(!input.value.trim())throw Error('请先输入行动')
     session.input=input.value
-    const result=simulate(s,{input:input.value,beat:beat.value||input.value,prose:prose.value||beat.value||input.value,
-      groups:groups.filter(([,el])=>el.checked).map(([k])=>k)})
+    const result=publicProjection(s.save)(simulate(s,{input:input.value,beat:beat.value||input.value,prose:prose.value||beat.value||input.value,
+      groups:groups.filter(([,el])=>el.checked).map(([k])=>k)}))
     body.replaceChildren()
     for(const [k,v] of Object.entries(result))documentText(fold(body,k,k==='选择工具组'),pretty(v))
   },'cmd primary')

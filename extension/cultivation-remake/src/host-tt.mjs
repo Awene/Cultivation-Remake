@@ -1,3 +1,4 @@
+import {proseVisibility} from './prose-visibility.mjs'
 // 方案 D 薄 TT 2.5.1 宿主适配器（隔离 TT API 与业务逻辑，零侵入非目标角色卡/群聊/斜杠命令）
 // 核心机制：
 //   1. 独占运行代次锁（TurnCoordinator）：停发/切聊天/换候选/超时先撤销提交权，再发 Abort；旧 finally 只释放自己的锁；
@@ -601,12 +602,14 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   // 挂在 TT 的显示阶段，不把 HTML 写入 mes、候选、存档或模型上下文。
   const area=globalThis.document?.getElementById?.('chat')
   const viewport=panelViewport({st,area,bound:()=>isBoundSingleChat(getCtx()),render:renderFloor,rendered:renderedPanels})
-  let liveProse
+  const visibility=proseVisibility({st,bus,events,
+    current:scope=>isBoundSingleChat(getCtx())&&scope.chatId===getCtx().getCurrentChatId?.(),
+    canWrite:id=>owner.canWrite(id),
+    saveFailed:()=>notify('未公开姓名已遮挡，酒馆未确认保存。请在离开当前聊天前重试保存。')})
   const formatter = getCtx().messageFormatter
   formatter?.addHook?.((html, {messageId, isSystem, isUser, isReasoning}) => {
     if (isSystem || isUser || isReasoning) return html
-    if(liveProse && liveProse.floor===Number(messageId) && liveProse.chat===st.chat &&
-      liveProse.chatId===getCtx().getCurrentChatId?.())html=liveProse.preview(html)
+    html=visibility.display(html,Number(messageId))
     if (!/<panel\s/i.test(html) || !isBoundSingleChat(getCtx())) return html
     if(viewport && !recentReplies(st.chat).includes(Number(messageId)))return html
     const panels = floorPanels(messageId)
@@ -1191,13 +1194,16 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         userMsg.content += '\n\n' + compiledBrief
       }
 
+      let showing
       const onReceive = (index, type) => {
         if ((getCtx().getCurrentChatId?.() || 'default') !== chatId) return
         if (index!==firstIndex+1 || (native?.type==='swipe' ? type!=='swipe' :
             type!=='normal' && !(pendingInput && type==='regenerate'))) return
         const msg = st.chat[index]
         if (!msg || msg.is_user || msg.is_system) return
-        seen.set(index, { message: msg, swipe: msg.swipe_id ?? 0, raw: msg.mes })
+        const captured=showing?.seal()
+        if(showing&&!captured)return
+        seen.set(index,captured??{message:msg,swipe:msg.swipe_id??0,raw:msg.mes,clean:msg.mes})
       }
 
       bus.on(events.CHAT_COMPLETION_SETTINGS_READY, onSettingsReady)
@@ -1208,7 +1214,10 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       let targetCandidate = null
       const tProse = Date.now()
       // 旧内核没有显示投影，仍按原接口生成。当前回合只处理目标楼，不动酒馆的原始流。
-      if(session.prosePreview)liveProse={lock,chat:history,chatId,floor:targetIndex,preview:session.prosePreview()}
+      const priorMessage=history[firstIndex-1]
+      if(session.prosePreview)showing=visibility.begin({lock,chat:history,chatId,floor:targetIndex,
+        swipe:native?.swipe??0,preview:session.prosePreview(),valid:()=>history[firstIndex-1]===priorMessage&&
+          matchesInput(history[firstIndex],playerInput)&&(!pendingInput||history[firstIndex]===pendingInput)})
       try {
         let genResult
         if (native) {
@@ -1226,6 +1235,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
         targetCandidate = seen.get(targetIndex)
         const liveChat = st.chat
+        showing?.seal()
         if (
           (getCtx().getCurrentChatId?.() || 'default') !== chatId ||
           !targetCandidate ||
@@ -1234,7 +1244,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           !matchesInput(liveChat[targetIndex - 1],playerInput) ||
           liveChat[targetIndex] !== targetCandidate.message ||
           (liveChat[targetIndex].swipe_id ?? 0) !== targetCandidate.swipe ||
-          liveChat[targetIndex].mes !== targetCandidate.raw
+          liveChat[targetIndex].mes !== targetCandidate.clean
         ) {
           throw new TransportError('TARGET_CHANGED', '正文生成完成后目标楼层或候选已变动，中止结算。')
         }
@@ -1242,7 +1252,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           throw new TransportError('INJECT_COUNT_MISMATCH', `期望正文请求注入 1 次，实际 ${injectCount} 次。`)
         }
         // 原生操作的 Generate Promise 归 TT 持有，等其空闲后核验同一条收信事件与最终正文。
-        storyWithoutMarker = readBoundedStory(native ? liveChat[targetIndex].mes : genResult)
+        storyWithoutMarker = readBoundedStory(native || genResult===targetCandidate.clean ? targetCandidate.raw : genResult)
         if (storyWithoutMarker !== readBoundedStory(targetCandidate.raw)) {
           throw new TransportError('STORY_MISMATCH', 'Generate 返回正文与楼层实际内容不一致。')
         }
@@ -1264,8 +1274,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         status: 'PENDING_SETTLEMENT'
       })
       const {cleanProse}=draftBeforeSettle
-      assertTarget(st,lock,{...draftBeforeSettle,cleanProse:targetCandidate.raw},targetMsg,true)
+      assertTarget(st,lock,{...draftBeforeSettle,cleanProse:targetCandidate.clean},targetMsg,true)
       keepDraft(lock,draftBeforeSettle)
+      showing?.staged()
       targetMsg.mes = cleanProse
       if (Array.isArray(targetMsg.swipes)) targetMsg.swipes[targetSwipe] = cleanProse
       targetMsg.variables ??= []
@@ -1330,7 +1341,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         settleOutcome
       }
     } finally {
-      if(liveProse?.lock===lock)liveProse=null
+      await visibility.close(lock)
       chronicle.endTurn()
       lock.release()
       onUiUpdate?.()
@@ -1538,7 +1549,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     isRunning: () => opening || coordinator.isRunning(),
     hasPendingDraft: () => Boolean(selectedDraft(getCtx().getCurrentChatId?.() || 'default')),
     pendingNotice,
-    getDiagnostics: () => storeFor().loadDiagnostics(getCtx().getCurrentChatId?.())
+    // 规划失败信息可能回显尚未登场的工具参数。普通诊断只取已验证的选组，不复用当前楼去解锁其他候选。
+    getDiagnostics: () => storeFor().loadDiagnostics(getCtx().getCurrentChatId?.()).map(row=>
+      row.stage==='plan'?{...row,summary:(row.summary??'').split('｜',1)[0]+'｜规划未完成'}:row)
   }
 }
 

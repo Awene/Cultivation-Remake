@@ -1,11 +1,23 @@
 import {publicIntroductions,priorLabels} from '../lib/npc/evidence.mjs'
 import {mentions,narration} from '../lib/npc/narration.mjs'
 
+// 仅用于匹配。绝不将解码后的外部字符串当 HTML 输出，也不以伪造的格式标签作自报证据。
+function displayed(text){
+  return text.replace(/<[^<>]*>/g,'')
+    .replace(/&#(x[\da-f]{1,8}|\d{1,9});?/gi,(raw,n)=>{
+      const cp=n[0].toLowerCase()==='x'?Number.parseInt(n.slice(1),16):Number(n)
+      return cp<=0x10ffff?String.fromCodePoint(cp):raw
+    })
+    .replace(/&(?:ZeroWidthSpace|Negative(?:VeryThin|Thin|Medium|Thick)Space|zwnj|zwj|shy|NoBreak);|[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/gi,'')
+    .replace(/[*_~\x60]+/g,'')
+    .replace(/我姓([\p{Script=Han}]{1,2})[，,]\s*名(?:叫|为)?([\p{Script=Han}]{1,3})/gu,'我叫$1$2')
+}
+
 // 只处理当前候选的文字出口。内部查询、人物表键和回执里的 ID 始终保留。
 export function identityScope(save,drafts,input,appeared){
   const hidden=new Map(),labels=new Set(),people=Object.create(null)
   const subject=narration(String(input??'')).main
-  const protect=/(?:不(?:要|许|得|准|可|能)?|勿|别|禁止|避免)(?:再|提前|直接|向我|当面)?(?:揭|露|透|提|公|说|告|报|写|点|叫|用|显示|泄)[^。；，\n]{0,12}(?:本名|真名|姓名|名字)|(?:仍|继续|保持)匿名|只用[^。；，\n]{0,20}代称/.test(subject)
+  const protect=withheld(subject)||/(?:不(?:要|许|得|准|可|能)?|勿|别|禁止|避免)(?:再|提前|直接|向我|当面)?(?:揭|露|透|提|公|说|告|报|写|点|叫|用|显示|泄)[^。；，\n]{0,12}(?:本名|真名|姓名|名字)|(?:仍|继续|保持)匿名|只用[^。；，\n]{0,20}代称/.test(subject)
   const request=subject.split(/[，。！？；,;!?\n]/).some(part=>
     !/不|未|拒绝|否认|若|如果|假设|是否|会不会|能否|打算|准备|也许|可能|考虑|想要|听说|传言|问|吗/.test(part)&&
     /(?:愿意|主动|当面|亲口|正式|决定|同意|自行)(?:当面|亲口|向我|自行)?(?:公开|透露|告知|说出|告诉|自报|报出|揭晓)[^。；，\n]{0,10}(?:姓名|本名|真名|名字)/.test(part))
@@ -47,7 +59,10 @@ export function identityScope(save,drafts,input,appeared){
       result+=text.slice(cursor,at)+person.alias
       cursor=end
     }
-    return result+text.slice(cursor)
+    const replaced=result+text.slice(cursor)
+    const plain=hidden.size?displayed(replaced):replaced
+    if(replaced!==plain&&spans(plain).some(m=>m.person!==permitted))return '〔含未公开姓名，已隐藏〕'
+    return replaced
   }
   function blocked(text,profiles){
     const raw=spans(text).filter(m=>m.person.guard)
@@ -61,14 +76,14 @@ export function identityScope(save,drafts,input,appeared){
     return raw.some(m=>(open.get(m.person.id)??Infinity)>m.at)||entries.some(m=>!open.has(m.person.id))
   }
   function check(text,profiles){
-    if(blocked(text,profiles))throw Error('正文或公开档案提前使用了未公开姓名，请沿用已知称呼。')
+    if(blocked(text,profiles)||blocked(displayed(text),displayed(JSON.stringify(profiles??[]))))throw Error('正文或公开档案提前使用了未公开姓名，请沿用已知称呼。')
   }
   // 仅用于酒馆正在显示的正文。用户起的称呼不可直接拼到格式化后的 HTML。
   // 核验仍读原文，不能把替换后的名字当作本人自报的证据。
   function preview(text){
     if(!hidden.size||!text)return text
     const main=text.replace(/<[^>]*>/g,'')
-    if(!blocked(main,[]))return text
+    if(!blocked(main,[])&&!blocked(displayed(text),[]))return text
     let cursor=0,result=''
     for(const {at,end,person} of spans(text)){
       if(!person.guard)continue
@@ -77,7 +92,27 @@ export function identityScope(save,drafts,input,appeared){
     }
     const masked=result+text.slice(cursor)
     // 字间夹有格式标签，原串找不到完整人名时不要把残片重新拼回屏幕。
-    return blocked(masked.replace(/<[^>]*>/g,''),[])?'〔正文含未公开姓名，已暂时隐藏〕':masked
+    return blocked(displayed(masked),[])?'〔正文含未公开姓名，已暂时隐藏〕':masked
   }
-  return {brief,check,preview}
+  return {brief,check,preview,protected:()=>[...hidden.values()].some(x=>x.guard)}
+}
+
+// 以句内的保密要求约束新人物。正文许可仍需本人证据，不能只凭提问放行。
+function withheld(input){
+  return input.split(/[，,；;。！？!?\n]/).some(part=>
+    /(?:不|别|勿|禁|避免|未|没|隐去|保密)[^，。]{0,22}(?:本名|真名|姓名|名字|姓甚名谁|叫什么|通名)/.test(part)||
+    /(?:只|全篇|始终|一直|一律|仍然)(?:用|以|称|叫)[^，。]{1,20}(?:称|代|叫)/.test(part))
+}
+
+// 控制台使用本候选的身份投影；只返回展示副本，原始交接、诊断和模型参数继续供内部核验。
+export function publicProjection(save){
+  if(!save?.人物)return x=>x
+  const scope=identityScope(save,[],'',[])
+  function project(x){
+    if(typeof x==='string')return scope.brief(x)
+    if(Array.isArray(x))return x.map(project)
+    if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).map(([k,v])=>[scope.brief(k),project(v)]))
+    return x
+  }
+  return scope.protected()?project:x=>x
 }
