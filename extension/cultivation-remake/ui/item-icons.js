@@ -99,11 +99,13 @@ function ref(value,options={}) {
   const remains=x.类别==='尸体'||x.类别==='遗骸'
   const def=x.def??(remains?x.素材:null)??x
   const name=label(options.name??x.name??x.名称??def.名称)
-  const type=label(options.type??x.type??def.类型??x.spec?.position??def.部位??def.槽位).replace(/[一二]$/,'')
+  const type=label(options.type??x.type??def.类型??x.spec?.position??def.部位??def.槽位??def.位置).replace(/[一二]$/,'')
   const companion=!type&&(def.成长?.原型||def.原型||def.种族)?(def.成长?.战斗倾向?'傀儡':'灵兽'):''
   const stored=remains?x.类别:def.内容?.配方ID?'配方':type==='典籍'?'典籍':def.类别
   const kind=category(label(options.kind??x.kind??stored)||companion,type)
-  const form=label(options.form??x.form??def.形式??def.子类??x.spec?.form)
+  const book=type==='典籍'&&def.内容?.技艺?'技艺典籍':undefined
+  const form=label(options.form??x.form??book??def.形式??def.子类??x.spec?.form)
+  const craft=label(options.craft??x.craft??def.生产特长??x.spec?.craft)
   const prototypeName=kind==='灵兽'||kind==='傀儡'?
     label(options.prototypeName||x.prototypeName||def.成长?.原型||def.原型||x.spec?.prototypeName||def.种族):''
   const key=label(options.key??x.key??def.图标键)
@@ -119,6 +121,7 @@ function ref(value,options={}) {
   if(kind==='技艺'&&!name&&from(trainingTypes,type))pointer.name=type
   if(type)pointer.type=type
   if(form)pointer.form=form
+  if(craft&&(type==='工具'||['器具','火焰'].includes(form)||['器具','火焰'].includes(type)))pointer.craft=craft
   if(name)pointer.name=name
   if(prototypeName)pointer.prototypeName=prototypeName
   if(key)pointer.key=key
@@ -768,28 +771,108 @@ for(const [skill,base] of Object.entries(trainingTypes)){
   })
 }
 
+// WebP 只参与显示。保留原 SVG 的图案编号，未随页交付的图、空槽和补画仍能原位显示。
+const basePaint=globalThis.RemakePaintBase
+const paintings=new Map()
+for(const row of [...(basePaint?.rows??[]),...(globalThis.RemakePaintCollection??[])]){
+  for(const name of row.names){
+    const family=['灵兽','傀儡','功法'].includes(row.group)?row.group:row.family
+    paintings.set(indexKey(family,name),row)
+  }
+}
+const painted=(family,name)=>paintings.get(indexKey(family,name))
+const overrides=new Set()
+const beastForms={fox:'雪原白狐',bird:'霜隼',tiger:'白额虎',monkey:'灵猿',deer:'白泽鹿',serpent:'碧鳞蛇',
+  turtle:'岩甲龟',beetle:'蜂后',herb:'古木精',jian:'青锋剑灵',pendant:'古镜器灵',banner:'万魂幡',spirit:'游魂'}
+const legacyForms={
+  jian:'刀剑',spear:'长兵',hammer:'重器',whip:'软兵',fist:'拳套',bow:'射器',guard:'盾牌',fan:'扇类',
+  lute:'乐器',staff:'术器','halo-ring':'阵器',banner:'幡类','split-light':'奇门',
+  ring:'戒指',necklace:'项链',bracelet:'手饰',pendant:'佩饰',earring:'耳饰',
+  pills:'丹药',wine:'灵酒',poison:'毒物',charm:'符箓',beetle:'蛊虫',bomb:'爆珠'
+}
+const oldArts={'sun-strike':'咒法',storm:'咒法','wind-claw':'近身','sword-rain':'御物','split-light':'阵法','halo-ring':'阵法'}
+// 正式素材只保留名称和描述。与入包后相同，按材料名末尾的实物词取形制，不读取五行前缀。
+function materialShape(name){
+  if(/(木|竹|竹节|藤芯|藤条|竹根|竹髓|藤皮|树脂|松脂|琥珀|胶脂|木珀)$/.test(name))return '灵木'
+  if(/(铁|铜|钢|铁砂|银砂|铜砂|铁精|矿砂|铜精|玉|玉髓|玛瑙|晶石|石英|水晶|云母|砂晶|晶簇|砂|岩|页岩|砾石|陶土|细砂|石粉|岩屑|矿石)$/.test(name))return '矿石'
+  if(/(露|泉液|洞泉|玉液|石乳|琼浆|灵浆|蜜髓|玉膏|髓液|灵液)$/.test(name))return '灵液'
+  if(/(鳞|龟甲|蟹壳|蝉蜕|甲片|鹿角|狼牙|豹爪|犀角|猿骨|鲨齿|虎骨|鹰爪|鹤羽|鸾羽|狐尾绒|鹰翎|雉翎|狼毫|雁翎|妖材)$/.test(name))return '妖材'
+  if(/(丝|麻线|绒线|纱|绫|锦|绸|绢|麻布|缎|鲛绡|织材)$/.test(name))return '织材'
+  return '草药'
+}
+function paintingFor({id,kind,type,form,craft,key,name='',prototypeName,empty,portraitFrame}){
+  if(!basePaint||!kind||empty||portraitFrame||kind==='技艺'||kind==='灵石袋')return
+  for(const token of [key,prototypeName,name]){
+    if(!token)continue
+    if(overrides.has(indexKey(kind,token)))return
+    // 有明确原型就不把玩家给伙伴取的昵称当成另一种生物。
+    if(kind==='灵兽'||kind==='傀儡'){
+      const exact=painted(kind,token)
+      if(exact)return exact
+      if(prototypeName&&token===prototypeName)break
+    }
+  }
+  if(kind==='灵兽')return painted(kind,from(beastForms,prototypeName?beast(prototypeName):id)||'雪原白狐')
+  if(kind==='傀儡')return painted(kind,'回春木偶')
+  if(id==='corpse')return painted('素材','遗骸')
+  if(kind==='灵石'||id==='crystal')return painted('灵石','灵石')
+  if(kind==='配方'||id==='recipe')return painted('典籍','配方')
+  if(kind==='典籍'||type==='典籍')return painted('典籍',form==='技艺典籍'?'技艺典籍':'功法传本')
+  if(kind==='功法'||skillTypes.includes(type))return painted('功法',type)||painted('功法',from(oldArts,id))
+  if(type==='素材'||form==='素材')return painted('素材',form)||painted('素材',materialShape(name))
+  if(type==='杂物')return painted('杂物','杂物')
+  if(type==='工具'||form==='火焰'||form==='器具'||type==='火焰'||type==='器具')
+    return painted(form==='火焰'||type==='火焰'?'火焰':'器具',craft)
+  if(['头部','上装','下装','足部','外套','内衣','袜装'].includes(type)){
+    return painted(type,form)||painted(type,id==='trousers'||id==='shoe'?'常服':'法衣')
+  }
+  const shape=from(legacyForms,id)
+  if(type==='武器')return painted(type,form)||painted(type,shape)||painted(type,'其他')
+  if(type==='饰品')return painted(type,form)||painted(type,shape)||painted(type,'佩饰')
+  if(type==='消耗品'||type==='物品'&&form)return painted('消耗品',form)||painted('消耗品',shape)||painted('消耗品','其他')
+  if(id==='bag'&&!form)return painted('杂物','杂物')
+  if(id==='herb')return painted('素材',materialShape(name))
+  if(id==='book')return painted('典籍','功法传本')
+  for(const family of ['武器','饰品','消耗品']){
+    const row=painted(family,form||type)||painted(family,shape)
+    if(row)return row
+  }
+}
+// 外框在独立 SVG 的同一坐标系叠加。只嵌入本地画稿，适用于 img、SVG image 与画布。
+function composition(art,rank){
+  const border=from(basePaint.frames,rank)
+  const layer=(image,offset,size)=>'<image x="'+offset+'" y="'+offset+'" width="'+size+'" height="'+size+'" href="data:image/webp;base64,'+image+'"/>'
+  const body=border?'<clipPath id="inner"><rect x="3.25" y="3.25" width="93.5" height="93.5" rx="6.5"/></clipPath><g clip-path="url(#inner)">'+layer(art,3.25,93.5)+'</g>'+layer(border,0,100):layer(art,0,100)
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="160" height="160">'+body+'</svg>'
+}
+
 // 一个图标对应一个图片节点，不把整张符号表复制到各历史楼层的 ShadowRoot。
 const cache=new Map()
-function source(spec){
-  const key=[spec.portraitFrame?'@portrait':spec.id,spec.element,spec.rank,spec.empty].join('/')
+function source(spec,row){
+  const art=row&&(row.art.原色||from(row.art,spec.element))
+  const key=[art?'@'+row.no:spec.portraitFrame?'@portrait':spec.id,spec.element,spec.rank,spec.empty].join('/')
   if(!cache.has(key)){
     if(cache.size>=192)cache.delete(cache.keys().next().value)
-    cache.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(spec)).replaceAll("'",'%27'))
+    cache.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art?composition(art,spec.rank):draw(spec)).replaceAll("'",'%27'))
   }
   return cache.get(key)
 }
-function src(def,options){return source(describe(def,options))}
+function src(def,options){
+  const spec=describe(def,options)
+  return source(spec,paintingFor(spec))
+}
 const encodeRef=pointer=>encodeURIComponent(JSON.stringify(pointer)).replaceAll("'",'%27')
 function icon(def,options={}){
   const pointer=ref(def,options)
   const spec={...pointer,id:lookup(pointer)}
   const framed=options.portraitFrame&&!pointer.empty&&['灵兽','傀儡'].includes(pointer.kind)
+  const row=framed?undefined:paintingFor(spec)
   const link=framed?' data-portrait-frame=""':!pointer.empty&&(pointer.name||pointer.prototypeName||pointer.key)?
     ' data-icon-ref="'+encodeRef(pointer)+'"':''
   const size=Number.isFinite(options.size)?Math.max(1,Math.round(options.size)):36
   return '<img class="rm-item-art" alt="" aria-hidden="true" draggable="false" width="'+size+'" height="'+size+
-    '" data-form="'+spec.id+'" data-element="'+spec.element+'" data-grade="'+spec.rank+'"'+(spec.empty?' data-empty=""':link)+
-    ' src="'+source(framed?{...spec,portraitFrame:true}:spec)+'">'
+    '" data-form="'+spec.id+'" data-element="'+spec.element+'" data-grade="'+spec.rank+'"'+(spec.empty?' data-empty=""':link)+(row?' data-paint="'+row.no+'"':'')+
+    ' src="'+source(framed?{...spec,portraitFrame:true}:spec,row)+'">'
 }
 // SVG 的 image 节点保留所属面板的坐标与动画，仅由图鉴维护图像。
 function bindImage(node,value,options){
@@ -801,7 +884,10 @@ function bindImage(node,value,options){
 function updateImage(node,pointer){
   const spec=describe(pointer)
   const attr=node.localName==='image'?'href':'src'
-  const next=source(spec)
+  const row=paintingFor(spec)
+  const next=source(spec,row)
+  if(row)node.dataset.paint=row.no
+  else delete node.dataset.paint
   if(node.getAttribute(attr)!==next)node.setAttribute(attr,next)
   node.dataset.form=spec.id
   node.dataset.element=spec.element
@@ -823,6 +909,7 @@ function refresh(root=globalThis.document){
 }
 function register(kind,name,art){
   define(kind,name,art)
+  overrides.add(indexKey(category(label(kind)),label(name)))
   cache.clear()
   refresh()
 }

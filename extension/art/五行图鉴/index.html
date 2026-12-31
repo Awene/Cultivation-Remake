@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>五行图鉴 · 本格修仙</title>
 <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<script src="../../../extension/cultivation-remake/ui/icons/base.js"></script>
+<script src="../../../extension/cultivation-remake/ui/icons/collection.js"></script>
 <script src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -31,7 +33,7 @@ option{background:Canvas;color:CanvasText}
 section{background:var(--paper);box-shadow:0 6px 30px var(--shadow);border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:-6px;padding:19px clamp(12px,3vw,40px) 22px;display:grid;grid-template-columns:minmax(0,1fr) 206px;gap:24px}
 table{width:100%;table-layout:fixed;text-align:center;border-collapse:collapse}
 th{font-weight:400;font-size:20px;padding:8px 0}
-thead th:first-child{width:17%;color:var(--red);font:26px/1.2 var(--brush);letter-spacing:.05em}
+thead th:first-child{width:17%;overflow-wrap:anywhere;color:var(--red);font:26px/1.2 var(--brush);letter-spacing:.05em}
 tbody th{font-size:18px}
 tr+tr,thead{border-color:var(--rule)}
 thead{border-bottom:1px solid var(--rule)}
@@ -105,13 +107,27 @@ for(const {kind,name} of RemakeIcons.entries()){
  }
 }
 const ranks=['凡','黄','玄','地','天'],elements=['金','木','水','火','土','混沌']
-const notes=['素面金属边，平涂器身','铜饰压角，单圈光晕','银蓝镶边，双弧流光','金饰护角，星砂点缀','凤翼叠金，阵轮绕身']
+const notes=['素铜细边','赤铜压角','银蓝镶边','鎏金嵌玉','朱漆凤羽']
+const fixed=new Set()
+for(const {group:kind,family,names,art} of [...RemakePaintBase.rows,...RemakePaintCollection]){
+ for(const name of names){
+  const companion=kind==='傀儡'||kind==='灵兽'
+  const key=companion?name:family+' · '+name
+  const data=companion?{kind,prototypeName:name}:kind==='装备'?{类型:family,子类:name}:
+    kind==='功法'?{kind,type:name}:family==='典籍'?{kind:name==='配方'?'配方':'典籍',form:name}:
+    ['器具','火焰'].includes(family)?{类型:'工具',子类:family,生产特长:name}:{类型:family,形式:name}
+  groups[key]=[kind,companion?kind:kind==='装备'?family:'',data]
+  if(art.原色)fixed.add(key)
+ }
+}
+
 const initial=decodeURIComponent(location.hash.slice(1))
 let topic=Object.hasOwn(groups,initial)?initial:'傀儡',element='木',rank='地'
 const image=(element,rank,size)=>RemakeIcons.icon(groups[topic][2]??{类型:groups[topic][0],名称:topic},{element,rank,size})
 function choose(a,b){
- element=a;rank=b
- const label=element+' · '+rank+'品'
+ if(elements.includes(a))element=a
+ rank=b
+ const label=a+' · '+rank+'品'
  document.querySelectorAll('td button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cell===label))
  el('single').innerHTML=image(a,b,174)+'<h2></h2>'
  el('single').lastElementChild.textContent=topic
@@ -127,12 +143,20 @@ function draw(name){
  el('topic').style.fontSize=name.length>3?'clamp(13px,1.4vw,19px)':''
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===name))
  el('more').value=Object.keys(groups).slice(8).includes(name)?name:''
+ const palette=fixed.has(name)?['原色']:elements
+ const head=el('topic').parentElement
+ head.replaceChildren(el('topic'))
+ for(const e of palette){
+   const th=document.createElement('th')
+   th.textContent=e;th.scope='col'
+   head.append(th)
+ }
  const body=document.querySelector('tbody')
  body.replaceChildren()
  for(const r of ranks){
   const row=body.insertRow()
   row.innerHTML='<th scope="row">'+r+'品</th>'
-  for(const a of elements){
+  for(const a of palette){
    const btn=document.createElement('button')
    btn.dataset.cell=a+' · '+r+'品'
    btn.setAttribute('aria-label',name+' '+btn.dataset.cell)
@@ -141,12 +165,7 @@ function draw(name){
    row.insertCell().append(btn)
   }
  }
- choose(element,rank)
-}
-for(const e of elements){
- const th=document.createElement('th')
- th.textContent=e;th.scope='col'
- document.querySelector('thead tr').append(th)
+ choose(fixed.has(name)?'原色':element,rank)
 }
 Object.keys(groups).forEach((label,i)=>{
  if(i>=8){el('more').add(new Option(label,label));return}

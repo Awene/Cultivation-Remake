@@ -7,7 +7,7 @@
 //   5. 支持重载恢复与「仅重试结算」（直接读取本地持久化草稿复用 stagedSave 与 battleReceipt，绝不重演战斗）。
 
 import { validateProfileRoute, TransportError } from './transport.mjs'
-import '../ui/item-icons.js'
+import '../ui/item-icons.mjs'
 import '../ui/private-profile.js'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'

@@ -1,6 +1,6 @@
 // 只读所选候选的 panels。这里不引用 stat_data，也不拿后续楼层的持有补历史。
 import '../theme.js'
-import '../item-icons.js'
+import '../item-icons.mjs'
 import * as view from './library.mjs'
 import {art} from './media.mjs'
 import {endBook} from './volume.mjs'

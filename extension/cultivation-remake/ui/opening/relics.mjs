@@ -1,7 +1,7 @@
 import { 装备类型, 物品定义 } from '../../lib/combat/items.mjs';
 import { 登记装备 } from '../../lib/equipment/generate.mjs';
 import { icon } from './icons.mjs';
-import '../item-icons.js';
+import '../item-icons.mjs';
 
 // 只允许作者指定的物品定义。未启用的构想仅在试选页展示，不进入物品描述或叙事上下文。
 export const relics=[

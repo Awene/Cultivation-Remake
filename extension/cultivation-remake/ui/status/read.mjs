@@ -1,5 +1,5 @@
 // 从当前楼脱离出来的只读展示数据。持有表决定哪些定义属于玩家。
-import '../item-icons.js'
+import '../item-icons.mjs'
 import { 战外读数 } from '../../lib/growth/clock.mjs'
 import { 查阅典籍 } from '../../lib/growth/study.mjs'
 import { hashText } from '../../lib/settlement/mvu-commit.mjs'

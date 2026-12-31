@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-import '../../../extension/cultivation-remake/ui/item-icons.js'
+import '../../../extension/cultivation-remake/ui/item-icons.mjs'
 import {技艺表} from '../../../prototype/noncombat/check.mjs'
 const window={}
 for(const file of ['样例.js','研习.js'])runInNewContext(readFileSync(new URL(file,import.meta.url),'utf8'),{window})
