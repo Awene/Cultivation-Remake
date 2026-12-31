@@ -33,10 +33,11 @@ function capture(chat,floor,pending) {
   return JSON.stringify(rows)
 }
 
-export async function makePoint({chat,choice,pending,current,load,rulesVersion}) {
+export async function makePoint({chat,choice,pending,current,load,rulesVersion,verify}) {
   const {floor,swipe,id,revision}=choice
   if (!pointChoices(chat,pending).some(c=>c.floor===floor && c.swipe===swipe && c.id===id && c.revision===revision))
     throw Error('所选快照已变化，请重新选择。')
+  const selected={floor,swipe,id,revision}
   const source=capture(chat,floor,pending),rows=JSON.parse(source)
   const slot=rows[floor].variables[swipe],meta=slot.remake_meta
   let issue,format
@@ -54,9 +55,29 @@ export async function makePoint({chat,choice,pending,current,load,rulesVersion})
     const data=await load(effectiveRef(meta))
     if (meta.saveSchema) checkLineage(rows,rows.length,rulesVersion,contentReference(data,rulesVersion))
     decodeStat(raw,data,meta.saveSchema)
+    // 脱离宿主调用本模块时，正式快照也须核对全部祖先。旧开发档仍按 S2 检查可读性。
+    if(!verify && meta.manifestHash){
+      const {validateRestoreRows}=await import('./backup-graph.mjs')
+      const {prepareBackupBlocks}=await import('./backup-file.mjs')
+      const copy=structuredClone(rows)
+      const blocks=await prepareBackupBlocks(copy,()=>{})
+      await validateRestoreRows(copy,{point:true,load,blocks})
+    }
   } catch (e) {
     issue=e?.code??'UNVERIFIED'
   }
-  if (!current() || capture(chat,floor,pending)!==source) throw Error('聊天已改变，请重新选择恢复点。')
-  return {kind:'remake-point',version:1,selected:choice,format,issue,verified:!issue,chat:rows}
+  const point={kind:'remake-point',version:1,selected,format,issue,verified:!issue,chat:rows}
+  const check=()=>{
+    if(!current() || capture(chat,floor,pending)!==source) throw Error('聊天已改变，请重新选择恢复点。')
+  }
+  check()
+  if(point.verified && verify){
+    // 正式入口以最终封装结果为准。切聊天、取消和宿主异常必须中止，不降级成下载。
+    if(!await verify(point)){
+      point.verified=false
+      point.issue='UNVERIFIED'
+    }
+    check()
+  }
+  return point
 }

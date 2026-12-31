@@ -3,7 +3,7 @@ import {theme} from './library.mjs'
 import {controls} from './styles.mjs'
 import {art,openingArt} from '../prose/media.mjs'
 import {mountReleases} from '../../src/release-ui.mjs'
-import {mountBackup} from '../../src/backup-ui.mjs'
+import {mountBackup,downloadPoint} from '../../src/backup-ui.mjs'
 import {hashText} from '../../lib/settlement/mvu-commit.mjs'
 import {add,glyph,note,select,button,row} from './dom.mjs'
 import {lore,memory} from './editor.mjs'
@@ -63,13 +63,11 @@ function saves({root,controller,signal,guard,save,refresh,snapshot:s}){
   if(choices.length){
     const pick=select(root,'分支恢复点',choices.map((p,i)=>[i,caption(p)]))
     button(root,'导出所选分支',async()=>{
-      guard()
-      const point=await controller.exportPoint(choices[pick.value])
-      guard()
-      if(!confirm((point.verified?'只包含所选分支。':'未能验证，仅保全原始资料。')+'文件含隐私，请妥善保管。确认导出？'))return
-      const result=controller.releases&&point.verified?(await controller.backup.exportChat({point})).file:point
-      guard()
-      save(JSON.stringify(result),'application/json','Remake-'+(point.verified?'point':'raw')+'.json')
+      const index=pick.value
+      await downloadPoint(controller,choices[index],()=>{
+        guard()
+        return pick.value===index
+      },save)
     })
   }else note(root,'当前没有可导出的分支恢复点。')
   if(!controller.backup||!s?.bound)return note(root,'请先绑定单人卡，核对备份功能。')

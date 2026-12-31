@@ -4,6 +4,7 @@ import { validatePortrait } from '../ui/opening/portrait.mjs'
 import { operationId,checkSnapshot,pinReference,planUpgrade,contentReference } from './snapshot.mjs'
 import { verifyBundle } from './release-context.mjs'
 import { MAX_BYTES,packJSON } from './history.mjs'
+import { makePoint } from './restore-point.mjs'
 
 const slotFields=['remake_meta','stat_data','remake_gzip','remake_expired']
 const own=new Set([...slotFields,'remake_pending','remake_candidate','remake_operation'])
@@ -143,15 +144,29 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
     } finally {chronicle.endTurn();lock.release()}
   }
 
-  async function exportChat({offline=false,point}={}) {
+  // 只在 makePoint 持有原分支并负责前后逐字比对时跳过全局投影。损坏的兄弟或后续楼不参与。
+  async function preparePoint(context) {
+    let file
+    const verify=releases?async point=>{
+      const result=await protect(()=>exportChat({point},true),'分支导出失败，请保留原件并检查容量。')
+      if(result.issues.length)return false
+      file=result.file
+      return true
+    }:undefined
+    const point=await makePoint({...context,verify})
+    // 开发目录没有发行清单。保留 S2 可读性标志，下载时只标为原始资料。
+    return {point,file:file??point,verified:!!file}
+  }
+
+  async function exportChat({offline=false,point}={},preparingPoint=false) {
     if (!status().canExport) notice('请先打开静止的游戏聊天。')
     return exclusive(false,async(guard,source)=>{
       const {sealBackup,prepareBackupBlocks}=await import('./backup-file.mjs')
       guard()
-      const original=capture(snapshot()),projected=original.copy()
+      const original=preparingPoint?null:capture(snapshot())
       await releases?.ready
       const {chat,issues,candidates}=point?{chat:structuredClone(point.chat),issues:point.verified?[]:[invalid],
-        candidates:point.chat.filter(r=>at(r)?.remake_meta).length}:projected
+        candidates:point.chat.filter(r=>at(r)?.remake_meta).length}:original.copy()
       const manifests=[],materials=[]
       try {
         for(const meta of dependencies(chat).values()){
@@ -169,16 +184,18 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
         }catch(e){issues.push(e?.publicMessage??invalid)}
       }
       guard()
+      // 校验失败时保全原始 S2 投影，不把转换中的半成品交给播放器。
+      if(preparingPoint && issues.length)return {issues}
       const file=await sealBackup(bundle)
       guard()
-      if(!original.matches(snapshot()))notice('聊天在导出时发生变化，请重新导出。')
+      if(original && !original.matches(snapshot()))notice('聊天在导出时发生变化，请重新导出。')
       return {file,issues,candidates}
     })
   }
 
   // 只用当前登记表中的清单。预检时即使附带资料可用也不写资料库。
   async function checkBundle(bundle,guard,importing=true) {
-    const {validateBackupChat,normalizePoint}=await import('./backup-graph.mjs')
+    const {validateRestoreRows}=await import('./backup-graph.mjs')
     const {chat,manifests,materials,kind}=bundle
     await releases?.ready
     checkText(chat)
@@ -227,10 +244,7 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
       if(compressed>MAX_BYTES)notice(tooLarge)
       guard()
     }
-    const point=kind==='point'
-    const stats=await validateBackupChat(chat,{load,guard,point,blocks,onCold:point?undefined:onCold})
-    const rows=point?normalizePoint(chat):chat
-    if(point)await validateBackupChat(rows,{load,guard,blocks,onCold})
+    const {stats,rows}=await validateRestoreRows(chat,{load,guard,point:kind==='point',blocks,onCold})
     const restored=blocks?rows.map(row=>{
       if(!row.variables)return row
       const variables=Array.isArray(row.variables)?row.variables.slice():{...row.variables}
@@ -352,7 +366,7 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
       return '宿主保存调用已返回，内存读回一致。未验证关闭后重开。'
     })
   }
-  return {capabilities:status,discardPreview:token=>{if(token===preview?.token)preview=null},
+  return {capabilities:status,preparePoint,discardPreview:token=>{if(token===preview?.token)preview=null},
     exportChat:opts=>protect(()=>exportChat(opts),'导出失败，请保留原件并检查容量。'),
     inspectFile:file=>protect(()=>inspectFile(file),'预检失败，请检查文件。'),
     importCopy:(token,upgrade)=>protect(()=>importCopy(token,upgrade),'副本保存未能确认。请重开目标核对，原聊天未改。'),
