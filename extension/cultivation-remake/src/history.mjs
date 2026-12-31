@@ -36,8 +36,7 @@ async function unpack(source){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   return new Response(stream).text()
 }
-async function pack(stat){
-  const json=JSON.stringify(stat)
+export async function packJSON(json){
   const stream=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))
   const source=base64(new Uint8Array(await new Response(stream).arrayBuffer()))
   if(await unpack(source)!==json)throw Error('压缩回读不符')
@@ -156,7 +155,7 @@ export async function prepareHistory(chat,{metadata={},budget=BUDGET,guard=()=>{
       for(const s of row.slots){
         if(!s.next.stat_data)continue
         guard()
-        const source=await pack(s.next.stat_data)
+        const source=await packJSON(JSON.stringify(s.next.stat_data))
         guard()
         archive(s,source)
       }

@@ -2281,3 +2281,528 @@ test('控制台只改当前分支确认的记忆文字，不重放知情或改�
   await controller.changeControl({...after,operation:{...operation,before:after.controls.memory[row.id],reset:true}})
   assert.equal((await controller.controlSnapshot()).preview('雪').mem.archive.events[0].summary,entry.summary)
 })
+
+// B02/B10 沿用正式宿主的候选、控制台、规划、正文和核验，只替换外部模型与磁盘。
+const personalEvent={type:'见闻',participants:['player',han],knownBy:['player'],summary:'冰湖下藏着一只旧灯。',keywords:['冰湖']}
+const revisedEvent={title:'遗灯',summary:'冰湖下藏着一盏紫铜灯。',keywords:['冰湖','紫铜灯']}
+const witness=event=>({verdict:'OK',memoryOps:{addEvents:[event]}})
+async function reviseLighting(controller) {
+  const {memoryRows}=await import('./cultivation-remake/src/control-data.mjs')
+  const a=await controller.controlSnapshot()
+  const row=memoryRows(a.archive).find(r=>r.original.summary===personalEvent.summary)
+  assert.ok(row)
+  await controller.changeControl({...a,operation:{type:'memory',id:row.id,source:row.source,value:revisedEvent}})
+  return controller.controlSnapshot()
+}
+async function stampBook(controller,changes) {
+  const {personalBook,officialRows}=await import('./cultivation-remake/src/control-data.mjs')
+  const a=await controller.controlSnapshot(),book=personalBook(a.ref,'冰湖记')
+  const rows=officialRows(a.data)
+  book.entries=Object.entries(changes).map(([id,patch])=>{
+    const {name,fields,kind}=rows.find(r=>r.id===id)
+    return {name,id,kind,fields:{...fields,...patch}}
+  })
+  await controller.changeControl({...a,operation:{type:'book',book}})
+  return controller.controlSnapshot()
+}
+test('扩测 B02 两候选交替登场、重生成及删回，世界书、地志与知情记忆均按所在分支读取',async t=>{
+  const {st,controller,turn,roll,scriptedTurn,select,removeFrom,requests,briefs}=nativeFixture(t)
+  const npc=data.npcCatalog.find(n=>n.name==='谢衡山')
+  const {id,name,homeNodeId}=npc
+  const ice='湖上只有旧灯的倒影。'
+  assert.ok((await turn(ice,planArgs(),witness(personalEvent))).ok)
+  await roll('swipe',7,{text:'湖上只余月影。',settlement:witness(personalEvent)})
+  const floor=st.chat.at(-1),both=structuredClone(floor.swipes),untouched=structuredClone(floor.variables[1])
+  select(0)
+  const before=await controller.controlSnapshot()
+  const hanBefore=structuredClone(before.save.人物.韩映雪)
+  const placeBefore=before.save.地点.节点
+  assert.equal(placeBefore,homeNodeId)
+  await stampBook(controller,{
+    [homeNodeId]:{简述:'古渡口旁有三重石桥。'},
+    [han]:{相貌:'存量不应改成七彩眉'},
+    [id]:{身份:'铸剑阁守炉长老',相貌:'眉间一粒青玉痣'}
+  })
+  const a=await reviseLighting(controller)
+  assert.deepEqual(a.save.人物.韩映雪,hanBefore)
+  assert.equal(a.archive.events[0].summary,personalEvent.summary)
+  const base=structuredClone(floor.variables[0])
+  for (const choice of [1,0,1]) {
+    select(choice)
+    const custom=choice===0
+    const view=await controller.controlSnapshot()
+    const event=view.archive.events[0],expected=custom?revisedEvent.summary:personalEvent.summary
+    const preview=view.preview('冰湖与谢衡山')
+    assert.deepEqual(preview.mem.archive.events[0].knownBy,['player'])
+    assert.equal(preview.mem.archive.events[0].summary,expected)
+    assert.equal(view.save.人物[name],undefined)
+    assert.equal(!!view.controls.book,custom)
+    assert.equal(preview.buildPlanningUserMessage().includes('三重石桥'),custom)
+    const plan=planArgs([{id:event.id,mode:'summary',audience:['player',han]}],[id,han])
+    plan.refs.characters[0].fields=['appearance']
+    const quote='谢衡山走上前来'
+    const result=await scriptedTurn('我想起冰湖的旧事，再看向谢衡山。',quote+'。',
+      ['prepare_character',{id}],['submit_plan_handoff',plan],
+      ['submit_settlement',{verdict:'OK',appearanceReviews:[{id,quote}]}])
+    assert.ok(result.ok,result.error||result.status)
+    const planning=JSON.stringify(requests.at(-2)),brief=briefs.at(-1)
+    for(const text of [planning,brief]){
+      for (const term of ['三重石桥','铸剑阁守炉长老','青玉痣']) assert.equal(text.includes(term),custom,term)
+      assert.doesNotMatch(text,/七彩眉/)
+    }
+    assert.ok(brief.includes(expected))
+    assert.match(brief,/仅限主角调用/)
+    const spawned=(await controller.controlSnapshot()).save.人物[name]
+    assert.equal(spawned.人物ID,id)
+    assert.equal(spawned.npc信息.外貌.includes('青玉痣'),custom)
+    assert.deepEqual(readMemoryBranch(st.chat).archive.events[0].knownBy,['player'])
+    if (custom) {
+      const edited=await stampBook(controller,{[id]:{相貌:'新写的金色眉毛'}})
+      const existing=edited.preview('再遇谢衡山').execPlannerTool('prepare_character',{id}).result
+      assert.equal(existing.已登场,true)
+      assert.equal(existing.外貌,spawned.npc信息.外貌)
+      await roll('swipe',8)
+      assert.equal((await controller.controlSnapshot()).save.人物[name],undefined)
+      select(0)
+      assert.equal((await controller.controlSnapshot()).save.人物[name].npc信息.外貌,spawned.npc信息.外貌)
+    }
+    removeFrom(3)
+    assert.deepEqual(floor.variables[1],untouched)
+    assert.deepEqual(floor.variables[0],base)
+    assert.deepEqual(floor.swipes,both)
+  }
+})
+
+const chapterFixture={title:'冰上照影',summary:'冰灯再燃，旧渡重开。',keywords:['冰灯']}
+const afterBackground=()=>new Promise(resolve=>setImmediate(resolve))
+test('扩测 B02 非零候选的分支点恢复后，已成章的修订与原摘要仍可分别检索',async t=>{
+  const {api,controller,st,change,turn,requests,briefs}=await backupFixture(t)
+  assert.equal(st.chat[2].swipe_id,1)
+  const made=await turn('归渡。'.repeat(4000),planArgs(),witness(personalEvent),
+    ['submit_chronicle',{chapter:chapterFixture}])
+  assert.ok(made.ok)
+  await afterBackground()
+  const {memoryRows}=await import('./cultivation-remake/src/control-data.mjs')
+  const a=await reviseLighting(controller)
+  const row=memoryRows(a.archive).find(r=>r.kind==='chapters')
+  assert.ok(row)
+  const revised={...chapterFixture,summary:'三盏紫铜灯照亮渡口。'}
+  await controller.changeControl({...a,operation:{type:'memory',id:row.id,source:row.source,value:revised}})
+  const source=await controller.controlSnapshot(),original=st.chat,unchanged=JSON.stringify(original)
+  assert.equal(source.preview('冰灯').mem.archive.chapters[0].summary,revised.summary)
+  const file=JSON.stringify((await api.exportChat({point:await controller.exportPoint()})).file)
+  await change('再赴冰湖')
+  const check=await api.inspectFile(file)
+  assert.ok(check.canImport,JSON.stringify(check.issues))
+  await api.importCopy(check.token)
+  const restored=await controller.controlSnapshot()
+  assert.equal(restored.archive.chapters.length,1)
+  assert.deepEqual(restored.archive,JSON.parse(JSON.stringify(source.archive)))
+  const preview=restored.preview('冰灯').mem.archive
+  assert.equal(preview.events[0].summary,revisedEvent.summary)
+  assert.equal(preview.chapters[0].summary,revised.summary)
+  const follow=await turn('你点亮紫铜灯。',planArgs([{id:preview.events[0].id,mode:'summary',audience:['player']}]),{verdict:'OK'})
+  assert.ok(follow.ok)
+  assert.ok(JSON.stringify(requests.at(-2)).includes(revised.summary))
+  assert.ok(briefs.at(-1).includes(revisedEvent.summary))
+  assert.ok(!briefs.at(-1).includes(revised.summary))
+  assert.equal(requests.filter(([name])=>name==='submit_chronicle').length,1)
+  assert.equal(JSON.stringify(original),unchanged)
+})
+
+for (const change of ['改名','记忆','切候选','解绑','切聊天']) test('扩测 B04 成章请求返回前'+change+'，不覆盖前台修改或其他分支',async t=>{
+  const {st,ctx,controller,roll,turn,requests,emit}=nativeFixture(t)
+  const gate=Promise.withResolvers()
+  t.after(()=>gate.resolve())
+  let writes=0,disk
+  st.saveChatConditional=async()=>{writes++;disk=JSON.stringify(st.chat)}
+  assert.ok((await turn('冰'.repeat(12000),planArgs(),witness(personalEvent),['submit_chronicle',{chapter:chapterFixture},gate])).ok)
+  assert.equal(requests.at(-1)[0],'submit_chronicle')
+  const source=await controller.controlSnapshot()
+  assert.equal(source.archive.chapters.length,0)
+  if(change==='改名')await controller.setFolio({...source,id:'player',expectedHash:source.hash,operation:{type:'edit',fields:{name:'过客'}}})
+  if(change==='记忆')await reviseLighting(controller)
+  if(change==='切候选')await roll('swipe',5,{text:'你沿冰面向北而去。'})
+  if(change==='解绑'){
+    ctx.extensionSettings.cultivationRemakePlanD.boundCharacters.雪谷=false
+    await controller.syncOwner()
+  }
+  if(change==='切聊天'){
+    ctx.getCurrentChatId=()=>'另一局'
+    st.chat=[{mes:'独立聊天'}]
+    emit('CHAT_CHANGED')
+  }
+  const previousWrites=writes,previousJson=JSON.stringify(st.chat)
+  gate.resolve()
+  await afterBackground()
+  assert.equal(requests.filter(([name])=>name==='submit_chronicle').length,1)
+  if(change==='改名'||change==='记忆'){
+    assert.equal(writes,previousWrites+1)
+    assert.equal(disk,JSON.stringify(st.chat))
+    st.chat=JSON.parse(disk)
+    const now=await controller.controlSnapshot()
+    assert.equal(now.archive.chapters[0].summary,chapterFixture.summary)
+    assert.equal(now.hash,stateHash(now.slot))
+    if(change==='改名')assert.equal(now.save.人物[now.name].本局校录.称呼,'过客')
+    else assert.equal(now.preview('冰湖').mem.archive.events[0].summary,revisedEvent.summary)
+  }else{
+    assert.equal(source.slot.remake_meta.chronicle,undefined)
+    assert.equal(writes,previousWrites)
+    assert.equal(JSON.stringify(st.chat),previousJson)
+  }
+})
+
+for(const stop of ['规划完成','半篇正文','正文落盘','核验落盘失败','回执丢失']) test('扩测 B03 '+stop+'，扣款、时间和事件严格随同一候选提交一次',async t=>{
+  const {st,controller,turn,requests,queue,briefs,store,emit,select,removeFrom}=nativeFixture(t)
+  assert.ok((await turn('你看见渡口。',planArgs(),{verdict:'OK'})).ok)
+  const parent=structuredClone(st.chat[2].variables[0]),before=parent.stat_data
+  const order='我停下来。',prose='你花十枚灵石买下旧灯。<panel id="1"/>'
+  const start=st.Generate
+  let writes=0,disk
+  st.saveChatConditional=async()=>{
+    writes++
+    if(stop==='核验落盘失败'&&writes===2)return false
+    disk=JSON.stringify(st.chat)
+    if(stop==='正文落盘'&&writes===1)emit('GENERATION_STOPPED')
+    if(stop==='回执丢失'&&writes===2)throw Error('模拟写后断线')
+  }
+  if(stop==='规划完成'||stop==='半篇正文'){
+    st.Generate=async()=>{
+      if(stop==='规划完成'){
+        emit('GENERATION_STOPPED')
+        return ''
+      }
+      const payload={messages:[{role:'user',content:order}]}
+      emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+      briefs.push(payload.messages[0].content)
+      const mes='你花十枚灵石'
+      st.chat.push({is_user:true,mes:order},{mes,swipe_id:0,swipes:[mes]})
+      emit('MESSAGE_RECEIVED',st.chat.length-1,'normal')
+      return mes
+    }
+  }
+  const pay=()=>{
+    queue.push(['load_tool_groups',{groups:['物品交易']}],['change_assets',{step:1,reason:'购买旧灯',currency:-10}])
+    const plan={...planArgs(),elapsedSeconds:23}
+    plan.beats[0].panelId='1'
+    return turn(prose,plan,witness(personalEvent))
+  }
+  const error={'规划完成':{code:'ABORTED'},'半篇正文':/结束标记/,'正文落盘':{code:'ABORTED'},
+    '核验落盘失败':{code:'SAVE_FAILED'},'回执丢失':/模拟写后断线/}
+  await assert.rejects(pay(),error[stop])
+  const retryFromStart=['规划完成','半篇正文'].includes(stop)
+  assert.equal(controller.hasPendingDraft(),!retryFromStart)
+  if(retryFromStart){
+    assert.equal(writes,0)
+    assert.equal(st.chat.at(-1).variables?.[0]?.remake_pending,undefined)
+    assert.equal(readMemoryBranch(st.chat).archive.events.length,0)
+    // 玩家删去残文后重新行动。丢弃未调用的假核验回包，不沿用失败请求。
+    removeFrom(3)
+    st.Generate=start
+    assert.equal(queue.shift()[0],'submit_settlement')
+    assert.ok((await pay()).ok)
+  }else{
+    st.chat=JSON.parse(disk)
+    const draft=store.loadDraft('chat')
+    assert.equal(draft.status,stop==='正文落盘'?'PENDING_SETTLEMENT':'PENDING_SAVE')
+    const msg=st.chat.at(-1)
+    msg.swipes.push('另一候选。')
+    msg.variables[1]={foreign:'旁支'}
+    select(1)
+    const count=requests.length
+    await assert.rejects(controller.retrySettlementOnly(),{code:'NO_PENDING_DRAFT'})
+    assert.deepEqual(msg.variables[1],{foreign:'旁支'})
+    assert.equal(requests.length,count)
+    select(0)
+    const retried=await controller.retrySettlementOnly()
+    assert.ok(retried.ok)
+    assert.equal(msg.variables[0].remake_meta.operationId,draft.operationId)
+    assert.equal(requests.length,count+Number(stop==='正文落盘'))
+  }
+  assert.deepEqual(st.chat[2].variables[0],JSON.parse(JSON.stringify(parent)))
+  assert.equal(controller.hasPendingDraft(),false)
+  assert.equal(queue.length,0)
+  assert.equal(writes,stop==='核验落盘失败'?3:2)
+  const final=st.chat.at(-1).variables[0].stat_data
+  assert.equal(final.人物.沈青舟.持有.灵石,before.人物.沈青舟.持有.灵石-10)
+  assert.equal(final.时间.秒,before.时间.秒+23)
+  assert.deepEqual(readMemoryBranch(st.chat).archive.events.map(e=>e.summary),[personalEvent.summary])
+  assert.equal(requests.filter(([n])=>n==='change_assets').length,retryFromStart?2:1)
+  assert.equal(requests.filter(([n])=>n==='submit_settlement').length,2)
+  assert.equal(briefs.length,stop==='半篇正文'?3:2)
+})
+
+test('扩测 B05 双页竞争写入，持有页退出后旧表单不能接管，重开读盘再换装',async t=>{
+  const {st,ctx,api,releases,rootStore,requests}=await backupFixture(t)
+  const {personalBook}=await import('./cultivation-remake/src/control-data.mjs')
+  const file=JSON.stringify((await api.exportChat()).file),calls=requests.length
+  ctx.getCurrentChatId=()=>'同一副本'
+  let disk=JSON.stringify(st.chat),writes=0
+  const held=new Set(),saving=Promise.withResolvers(),resume=Promise.withResolvers()
+  const locks={async request(name,options,use){
+    assert.deepEqual(options,{mode:'exclusive',ifAvailable:true})
+    if(held.has(name))return use(null)
+    held.add(name)
+    try{await use({name})}finally{held.delete(name)}
+  }}
+  function open() {
+    const page=new EventTarget()
+    const host={...st,eventSource:new EventEmitter(),chat:JSON.parse(disk),
+      async saveChatConditional(){
+        if(++writes===1){saving.resolve();await resume.promise}
+        disk=JSON.stringify(host.chat)
+      },
+      async reloadCurrentChat(){host.chat=JSON.parse(disk)},
+      replaceChatContents(rows){host.chat=structuredClone(rows)}}
+    const controller=createPlanDController({st:host,releases,getStaticData:releases.load,recoveryStore:rootStore,ownerOptions:{page,locks}})
+    const close=()=>page.dispatchEvent(new Event('pagehide'))
+    return {controller,host,close}
+  }
+  const a=open()
+  assert.ok(await a.controller.syncOwner())
+  const b=open()
+  assert.equal(await b.controller.syncOwner(),false)
+  const left=await a.controller.controlSnapshot(),right=await b.controller.controlSnapshot()
+  assert.equal(right.readOnly,true)
+  const book=personalBook(left.ref,'原页题记')
+  const save=a.controller.changeControl({...left,operation:{type:'book',book}})
+  await Promise.race([saving.promise,save.then(()=>assert.fail('没有进入宿主保存'))])
+  const equip=s=>({...s,id:'player',expectedHash:s.hash,operation:{type:'equipment',slot:'武器一',id:'沈青舟/武器一',remove:true}})
+  const stale={...right,operation:{type:'book',book:personalBook(right.ref,'过时副本')}}
+  try{
+    await assert.rejects(b.controller.changeControl(stale),{code:'READ_ONLY'})
+    await assert.rejects(b.controller.setFolio(equip(right)),{code:'READ_ONLY'})
+    const checked=await b.controller.backup.inspectFile(file)
+    assert.ok(checked.verified)
+    assert.equal(checked.canImport,false)
+    assert.match(checked.issues.join(''),/只读/)
+    await assert.rejects(b.controller.backup.importCopy(checked.token),/预检已失效/)
+    assert.equal(writes,1)
+  }finally{resume.resolve();await save}
+  a.close()
+  await afterBackground()
+  assert.equal(held.size,0)
+  assert.equal(await b.controller.syncOwner(),false)
+  await assert.rejects(b.controller.changeControl(stale),{code:'READ_ONLY'})
+  ctx.getCurrentChatId=()=>'暂时离开'
+  await b.controller.syncOwner()
+  await b.host.reloadCurrentChat()
+  ctx.getCurrentChatId=()=>'同一副本'
+  assert.ok(await b.controller.syncOwner())
+  await assert.rejects(b.controller.changeControl(stale),/候选/)
+  await assert.rejects(b.controller.setFolio(equip(right)),/候选/)
+  const fresh=await b.controller.controlSnapshot()
+  assert.equal(fresh.controls.book.id,book.id)
+  assert.equal(fresh.readOnly,false)
+  await b.controller.setFolio(equip(fresh))
+  await b.host.reloadCurrentChat()
+  const final=await b.controller.controlSnapshot()
+  const player=final.save.人物[final.name]
+  assert.equal(player.战斗配装.装备栏.武器一,undefined)
+  assert.ok(player.持有.装备['沈青舟/武器一'])
+  assert.equal(final.controls.book.id,book.id)
+  b.close()
+  await afterBackground()
+  assert.equal(held.size,0)
+  assert.equal(writes,2)
+  assert.equal(requests.length,calls)
+})
+
+// 开发包只有辰州和梵洲。与 pack-tt.mjs 一样按文件名加载全部州，走真实的版本绑定与宿主流程。
+let allDomains
+async function fullWorldFixture(t){
+  const {parseYaml}=await import('../prototype/world/yaml-lite.mjs')
+  const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
+  const root=new URL('../lore/fanjie/',import.meta.url)
+  allDomains??=fs.readdirSync(root).filter(f=>f.endsWith('.yaml')).sort().map(f=>parseYaml(fs.readFileSync(new URL(f,root),'utf8')))
+  const source={...data,loreDomains:allDomains}
+  const manifest=await describeRelease(source)
+  const releases=createReleases({currentGeneration:1,initial:manifest.releaseId,entries:[{manifest,load:async()=>source,engine:planD}]})
+  return hostFixture(t,releases)
+}
+// 与 npc-blueprint.test.mjs 的全量人物书/原名册比对互补。这里从个人世界书走完整宿主落盘。
+for(const [name,key,expected,reason] of [
+  ['法蒂玛','元阴',false,'明写与名册相反'],
+  ['巴赫拉姆','元阳',false,'明写与名册相同'],
+  ['妩烟','元阴',false,'缺省继承否'],
+  ['谢衡山','元阳',true,'缺省继承是']
+])test('扩测 B10 '+name+'（'+reason+'）个人地志与形象贯穿预演、登场、人物志及重逢',async t=>{
+  const {st,turn,controller,scriptedTurn,requests,briefs}=await fullWorldFixture(t)
+  const {id,homeNodeId}=data.npcCatalog.find(n=>n.name===name)
+  assert.ok((await turn('你在冰面上驻足。',planArgs(),witness(personalEvent))).ok)
+  const start=await controller.controlSnapshot()
+  await controller.setFolio({...start,id:'player',expectedHash:start.hash,operation:{type:'edit',fields:{'time.sect':homeNodeId}}})
+  const look='左眉尾有一道浅银印记'
+  await stampBook(controller,{[homeNodeId]:{简述:'溪边悬有银色缎带。'},[id]:{相貌:look}})
+  const source=await reviseLighting(controller)
+  const preview=source.preview('看清'+name+'的容貌。')
+  const local=preview.world.tools.getLocation({nodeId:homeNodeId,mode:'planner'}).node
+  assert.equal(local.roster.find(r=>r.npcId===id).args[key],expected)
+  const visible=preview.execPlannerTool('prepare_character',{id}).result
+  assert.equal(visible.外貌,look)
+  assert.equal(visible.已登场,false)
+  assert.ok(!Object.hasOwn(visible.体质,key))
+  const plan=planArgs([{id:source.archive.events[0].id,mode:'summary',audience:['player']}],[id])
+  plan.refs.characters[0].fields=['appearance']
+  assert.ok(preview.execPlannerTool('submit_plan_handoff',plan).accepted)
+  assert.equal(preview.exportRecoveryDraft().debuts[0].人物.体质[key],expected)
+  const quote=name+'在渡口现身'
+  const result=await scriptedTurn('我在渡口等待。',quote+'。',
+    ['prepare_character',{id}],['submit_plan_handoff',plan],
+    ['submit_settlement',{verdict:'OK',appearanceReviews:[{id,quote}]}])
+  assert.ok(result.ok,result.error||result.status)
+  const prepareResult=JSON.parse(requests.at(-2)[1].find(m=>m.role==='tool').content).result
+  assert.equal(prepareResult.外貌,look)
+  assert.ok(!Object.hasOwn(prepareResult.体质,key))
+  for(const term of [look,'银色缎带',revisedEvent.summary])assert.ok(briefs.at(-1).includes(term),term)
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  const saved=await controller.controlSnapshot()
+  assert.equal(saved.save.人物[name].体质[key],expected)
+  assert.equal(saved.save.人物[name].npc信息.外貌,look)
+  assert.equal((await controller.readProfile({...saved,id})).体质[key],expected)
+  const after=await stampBook(controller,{[id]:{相貌:'右颊有红痣'}})
+  assert.equal(after.preview('重逢').execPlannerTool('prepare_character',{id}).result.外貌,look)
+  assert.ok((await turn(name+'在渡口等候。',plan,{verdict:'OK'})).ok)
+  assert.equal((await controller.controlSnapshot()).save.人物[name].体质[key],expected)
+  assert.ok(briefs.at(-1).includes(look))
+  assert.doesNotMatch(briefs.at(-1),/右颊有红痣/)
+})
+
+test('扩测 B02 改号不激活原分支已失效的旧章，正文仍可重新成章',async t=>{
+  const {api,controller,st,change,turn}=await backupFixture(t)
+  assert.ok((await turn('冰'.repeat(12000),planArgs(),{verdict:'OK'},['submit_chronicle',{chapter:chapterFixture}])).ok)
+  await afterBackground()
+  const stale=st.chat.at(-1).variables[0].remake_meta.chronicle
+  assert.equal(stale.chapter.summary,chapterFixture.summary)
+  stale.source='已失效'
+  assert.equal(readMemoryBranch(st.chat).archive.chapters.length,0)
+  const file=JSON.stringify((await api.exportChat({point:await controller.exportPoint()})).file)
+  await change('丢弃失效摘要')
+  const info=await api.inspectFile(file)
+  assert.ok(info.canImport,JSON.stringify(info.issues))
+  await api.importCopy(info.token)
+  assert.equal(readMemoryBranch(st.chat).archive.chapters.length,0)
+  assert.ok(readMemoryBranch(st.chat,st.chat.length,{summarize:true}).pending)
+  const updated={...chapterFixture,summary:'旧渡仍未开通。'}
+  assert.ok((await turn('你停在渡口。',planArgs(),{verdict:'OK'},['submit_chronicle',{chapter:updated}])).ok)
+  await afterBackground()
+  assert.deepEqual(readMemoryBranch(st.chat).archive.chapters.map(c=>c.summary),[updated.summary])
+})
+
+test('扩测长局 90 回合不中断，封卷后分支点重开，回看首章、找旧事并再走一轮',async t=>{
+  const {api,controller,st,turn,change,requests,briefs,queue}=await backupFixture(t)
+  // 开头两回合已有一个非零父候选。之后完全沿用正式回合，跨过 5 楼热窗口和 15 章封卷线。
+  const parent=await controller.controlSnapshot(),seconds=parent.save.时间.秒
+  const node=parent.save.地点.节点
+  await stampBook(controller,{[node]:{简述:'河边立有石鱼标。'}})
+  const volume={title:'冰原之行',summary:'一路沿石鱼标前往旧渡。'}
+  for(let n=3;n<=90;n++){
+    const chapter={title:'行记'+n/6,summary:'行至石鱼标第'+n+'段。',keywords:['石鱼标']}
+    const calls=n%6===0?[['submit_chronicle',{chapter,...n===90&&{volume}}]]:[]
+    const body='你沿河向前走到第'+n+'段。'
+    const result=await turn(body,{...planArgs(),elapsedSeconds:2},n===3?witness(personalEvent):{verdict:'OK'},...calls)
+    assert.ok(result.ok,n+' '+(result.error||result.status))
+    if(n===3)await reviseLighting(controller)
+    if(calls.length)await afterBackground()
+    assert.equal(queue.length,0,n+' 回合有未消费的预设响应')
+  }
+  assert.equal(st.chat.length,181)
+  assert.ok(st.chat[6].variables[0].remake_gzip)
+  assert.equal(requests.filter(([name])=>name==='submit_chronicle').length,15)
+  const tip=await controller.controlSnapshot()
+  assert.equal(tip.save.时间.秒,seconds+176)
+  assert.equal(tip.archive.chapters.length,15)
+  assert.equal(tip.archive.volumes[0].summary,volume.summary)
+  assert.deepEqual(tip.archive.volumes[0].floorRange,[1,180])
+  const text=JSON.stringify((await api.exportChat({point:await controller.exportPoint()})).file)
+  await change('封卷副本')
+  const info=await api.inspectFile(text)
+  assert.ok(info.canImport,JSON.stringify(info.issues))
+  assert.equal(info.turns,90)
+  await api.importCopy(info.token)
+  const restored=await controller.controlSnapshot()
+  assert.deepEqual(restored.archive.chapters,tip.archive.chapters)
+  assert.deepEqual(restored.archive.volumes,tip.archive.volumes)
+  const first=restored.preview('冰湖').mem.archive.events[0]
+  assert.equal(first.summary,revisedEvent.summary)
+  assert.deepEqual(first.knownBy,['player'])
+  queue.push(['load_tool_groups',{groups:['地点回查']}],['search_chapters',{query:'第6段',volumeIndex:1}])
+  const next=planArgs([{id:first.id,mode:'summary',audience:['player']}])
+  assert.ok((await turn('你取出紫铜灯。',next,{verdict:'OK'})).ok)
+  const follow=JSON.stringify(requests.at(-2))
+  assert.ok(follow.includes('石鱼标第6段'))
+  assert.ok(briefs.at(-1).includes(revisedEvent.summary))
+  assert.ok(briefs.at(-1).includes('河边立有石鱼标'))
+  assert.equal(requests.filter(([name])=>name==='submit_chronicle').length,15)
+})
+
+test('扩测 B03 切磋一合并丢弃物品，写后断线重开只认原回执，灵兽、傀儡、装备均不重演',async t=>{
+  const {st,controller,scriptedTurn,requests,briefs,turn}=hostFixture(t)
+  assert.ok((await turn('你走近厉无常。',planArgs([],[enemy]),{verdict:'OK'})).ok)
+  const before=await controller.controlSnapshot(),ids=['player',enemy]
+  const item='沈青舟/随身1'
+  assert.equal(before.save.人物.沈青舟.持有.物品[item],1)
+  const plan={...planArgs([],[enemy]),beats:[{order:1,summary:'丢弃金露护体丹。',panelId:'1'},
+    {order:2,summary:'与厉无常切磋一合。',panelId:'2'}]}
+  let disk,writes=0
+  st.saveChatConditional=async()=>{
+    disk=JSON.stringify(st.chat)
+    if(++writes===2)throw Error('模拟战斗回执丢失')
+  }
+  const summary='你与厉无常切磋一合。沈青舟的灵兽乘风与厉无常的傀儡藏雪同场。'
+  const story='你丢掉了金露护体丹。<panel id="1"/>'+summary+'<panel id="2"/>'
+  const fight=scriptedTurn('扔掉金露护体丹，再与厉无常切磋一合。',story,
+    ['load_tool_groups',{groups:['物品交易','战斗搜刮']}],
+    ['manage_inventory',{step:1,actions:[{op:'丢弃',kind:'物品',id:item}]}],
+    ['create_battle',{battleType:'切磋',participants:ids.map((id,i)=>({id,team:i+1}))}],
+    ['advance_battle',{orders:ids.map(id=>({id,主要:{类型:'跳过'},额外:{类型:'跳过'}}))}],
+    ['submit_plan_handoff',plan],
+    ['submit_settlement',witness({type:'见闻',summary,keywords:['切磋'],participants:ids,knownBy:ids})])
+  await assert.rejects(fight,/模拟战斗回执丢失/)
+  const count=requests.length
+  st.chat=JSON.parse(disk)
+  const receipt=await controller.retrySettlementOnly()
+  assert.ok(receipt.ok&&receipt.alreadyCommitted)
+  assert.equal(writes,2)
+  assert.equal(requests.length,count)
+  assert.equal(requests.filter(([name])=>name==='advance_battle').length,1)
+  assert.equal(briefs.length,2)
+  const {save,archive}=await controller.controlSnapshot()
+  const team=save.战况.参战
+  assert.equal(save.战况.已过轮数,1)
+  assert.equal(save.时间.秒,before.save.时间.秒+1)
+  assert.equal(save.人物.沈青舟.持有.物品[item],undefined)
+  assert.equal(team.沈青舟.当前出战,'乘风')
+  assert.equal(team.乘风.阵营,team.沈青舟.阵营)
+  assert.equal(save.人物.沈青舟.持有.灵兽.乘风.种族,'火鸦')
+  assert.equal(team.沈青舟.装备栏.武器一,before.save.人物.沈青舟.战斗配装.装备栏.武器一)
+  assert.equal(team.厉无常.当前出战,'藏雪')
+  assert.equal(team.藏雪.阵营,team.厉无常.阵营)
+  assert.notEqual(team.藏雪.阵营,team.乘风.阵营)
+  assert.ok(save.人物.厉无常.持有.傀儡.藏雪)
+  assert.match(JSON.stringify(requests.at(-1)[1]),/灵兽「乘风」.*傀儡「藏雪」/)
+  assert.deepEqual(archive.events.map(e=>e.summary),[summary])
+})
+
+test('扩测 G14 长文中同一笔十枚灵石只计一次，另一笔同额支出和中断重试分别核对',async t=>{
+  const {st,scriptedTurn,controller,requests,queue,briefs}=hostFixture(t)
+  const balance=session().exportRecoveryDraft().stagedSave.人物.沈青舟.持有.灵石
+  const first={step:1,currency:-10,reason:'丢进井里'}
+  const plan={...planArgs(),beats:[{order:1,summary:'十枚灵石落井。',panelId:'1'},
+    {order:2,summary:'另用十枚灵石支付渡资。',panelId:'2'}]}
+  const order='先取出十枚灵石，随后把这十枚丢进井里。再另外支付十枚灵石作渡资。'
+  const story='你取出十枚灵石。'+'旧渡口的灯火映着远山。'.repeat(700)+'你把这十枚灵石丢进井里。<panel id="1"/>你又另付十枚灵石作渡资。<panel id="2"/>'
+  const paused=await scriptedTurn(order,story,['load_tool_groups',{groups:['物品交易']}],
+    ['change_assets',first],['change_assets',first],['change_assets',{step:2,currency:-10,reason:'渡资'}],
+    ['submit_plan_handoff',plan],['submit_settlement',{verdict:'HARD_CONFLICT',conflicts:['模拟停顿']}])
+  assert.equal(paused.status,'PAUSED_HARD_CONFLICT')
+  const receipts=requests.at(-2)[1].filter(m=>m.role==='tool').map(m=>JSON.parse(m.content))
+  assert.deepEqual(receipts.map(r=>r.panelId),['1','1','2'])
+  assert.deepEqual(receipts[0],receipts[1])
+  st.chat=JSON.parse(JSON.stringify(st.chat))
+  queue.push(['submit_settlement',{verdict:'OK'}])
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal((await controller.controlSnapshot()).save.人物.沈青舟.持有.灵石,balance-20)
+  assert.equal(requests.filter(([name])=>name==='change_assets').length,3)
+  assert.equal(briefs.length,1)
+})

@@ -3,7 +3,7 @@ import { canStartOpening } from './entrance.mjs'
 import { validatePortrait } from '../ui/opening/portrait.mjs'
 import { operationId,checkSnapshot,pinReference,planUpgrade,contentReference } from './snapshot.mjs'
 import { verifyBundle } from './release-context.mjs'
-import { MAX_BYTES } from './history.mjs'
+import { MAX_BYTES,packJSON } from './history.mjs'
 
 const slotFields=['remake_meta','stat_data','remake_gzip','remake_expired']
 const own=new Set([...slotFields,'remake_pending','remake_candidate','remake_operation'])
@@ -61,6 +61,19 @@ export function projectChat(rows,{pending=()=>false}={}) {
     return row
   })
   return {chat,issues:[...issues],candidates}
+}
+
+// 逐行冻结与核对，不再反复拼接整局 UTF-16 大字符串。保留逐字比较，
+// 包括未选候选、原话、未确认状态与第三方变量告警，不能只看末楼摘要。
+function capture(projection){
+  const lines=projection.chat.map(row=>JSON.stringify(row))
+  const issues=projection.issues.slice()
+  return {
+    copy:()=>({...projection,issues:issues.slice(),chat:lines.map(line=>JSON.parse(line))}),
+    matches:value=>value.chat.length===lines.length&&value.candidates===projection.candidates&&
+      value.issues.length===issues.length&&value.issues.every((s,i)=>s===issues[i])&&
+      value.chat.every((row,i)=>JSON.stringify(row)===lines[i])
+  }
 }
 
 function dependencies(chat) {
@@ -133,11 +146,11 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
   async function exportChat({offline=false,point}={}) {
     if (!status().canExport) notice('请先打开静止的游戏聊天。')
     return exclusive(false,async(guard,source)=>{
-      const {sealBackup}=await import('./backup-file.mjs')
+      const {sealBackup,prepareBackupBlocks}=await import('./backup-file.mjs')
       guard()
-      const original=JSON.stringify(snapshot()), projected=JSON.parse(original)
+      const original=capture(snapshot()),projected=original.copy()
       await releases?.ready
-      const {chat,issues,candidates}=point?{chat:point.chat,issues:point.verified?[]:[invalid],
+      const {chat,issues,candidates}=point?{chat:structuredClone(point.chat),issues:point.verified?[]:[invalid],
         candidates:point.chat.filter(r=>at(r)?.remake_meta).length}:projected
       const manifests=[],materials=[]
       try {
@@ -147,16 +160,24 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
           if (offline) materials.push({releaseId:m.releaseId,data:await releases.load(meta)})
         }
       } catch(e){issues.push(e.publicMessage??missing)}
-      const file=await sealBackup({kind:point?'point':offline?'offline':'chat',source,chat,manifests,materials,issues,
-        selected:point?.selected})
+      const bundle={kind:point?'point':offline?'offline':'chat',source,chat,manifests,materials,issues,
+        selected:point?.selected}
+      if(issues.every(s=>s===thirdParty)){
+        try{
+          bundle.blocks=await prepareBackupBlocks(chat,guard)
+          await checkBundle(bundle,guard,false)
+        }catch(e){issues.push(e?.publicMessage??invalid)}
+      }
       guard()
-      if(original!==JSON.stringify(snapshot()))notice('聊天在导出时发生变化，请重新导出。')
+      const file=await sealBackup(bundle)
+      guard()
+      if(!original.matches(snapshot()))notice('聊天在导出时发生变化，请重新导出。')
       return {file,issues,candidates}
     })
   }
 
   // 只用当前登记表中的清单。预检时即使附带资料可用也不写资料库。
-  async function checkBundle(bundle,guard) {
+  async function checkBundle(bundle,guard,importing=true) {
     const {validateBackupChat,normalizePoint}=await import('./backup-graph.mjs')
     const {chat,manifests,materials,kind}=bundle
     await releases?.ready
@@ -196,11 +217,30 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
       const meta=slot.remake_meta
       if(meta?.nextRelease && !releases.upgrades(meta).some(x=>x.id===meta.nextRelease.releaseId))notice(missing)
     }
-    const stats=await validateBackupChat(chat,{load,guard,point:kind==='point'})
-    const rows=kind==='point'?normalizePoint(chat):chat
-    if(kind==='point')await validateBackupChat(rows,{load,guard})
+    // 传输用的块号绝不写入酒馆。还原独立 gzip 后按宿主实际字段计量。
+    const {blocks}=bundle,packed=new Map()
+    let compressed=0
+    async function onCold(slot,stat){
+      const ids=slot.remake_gzip,key=JSON.stringify(ids)
+      if(!packed.has(key))packed.set(key,ids.length===1?blocks[ids[0]]:await packJSON(JSON.stringify(stat)))
+      compressed+=packed.get(key).length
+      if(compressed>MAX_BYTES)notice(tooLarge)
+      guard()
+    }
+    const point=kind==='point'
+    const stats=await validateBackupChat(chat,{load,guard,point,blocks,onCold:point?undefined:onCold})
+    const rows=point?normalizePoint(chat):chat
+    if(point)await validateBackupChat(rows,{load,guard,blocks,onCold})
+    const restored=blocks?rows.map(row=>{
+      if(!row.variables)return row
+      const variables=Array.isArray(row.variables)?row.variables.slice():{...row.variables}
+      for(const [index,v] of Object.entries(variables))if(v?.remake_gzip)
+        variables[index]={...v,remake_gzip:packed.get(JSON.stringify(v.remake_gzip))}
+      return {...row,variables}
+    }):rows
     guard()
-    return {stats,rows,repairs}
+    materialize(restored,importing&&status().canImport?st.chat:[])
+    return {stats,rows:restored,repairs}
   }
 
   async function inspectFile(file) {
@@ -209,7 +249,8 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
     const origin=status()
     const guard=()=>{if(status().targetKey!==origin.targetKey)notice('校验时已切换聊天。')}
     let bundle
-    try {bundle=await openBackup(file)} catch {
+    try {bundle=await openBackup(file)} catch (e){
+      if(e?.code==='BACKUP_LIMIT')throw e
       try {bundle=await openPoint(file)} catch {notice('文件损坏、超限或格式不受支持。请保留原件。')}
     }
     guard()
@@ -228,13 +269,21 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
     return {token,canImport,kind,issues,upgrades,verified:!!verified,...(verified?.stats??emptyStats),
       versions:manifests.map(m=>m.name+' · '+m.contentVersion.slice(0,10))}
   }
-  function materialize(rows) {
+  const tooLarge='恢复后的副本超过酒馆容量上限（200 MB）。请保留原档，另行导出所选分支。'
+  function materialize(rows,original) {
     const ctx=getCtx()
-    return rows.map(row=>{
-      const msg={...row,name:row.is_user?st.name1??'玩家':st.name2??ctx.characters[ctx.characterId].name,
+    let total=1
+    return rows.map((row,index)=>{
+      const msg={...row,name:row.is_user?st.name1??'玩家':st.name2??ctx.characters?.[ctx.characterId]?.name??'角色',
         send_date:Date.now(),extra:row.extra??{}}
       if(row.swipes)msg.swipe_info=row.swipes.map(()=>({send_date:msg.send_date,extra:{}}))
       if(row.variables)msg.variables=Array.from({length:row.swipes?.length??1},(_,i)=>row.variables[i]??{})
+      if(!index&&original[0]?.variables?.[0]){
+        msg.variables??=[{}]
+        msg.variables[0]={...original[0].variables[0],...msg.variables[0]}
+      }
+      total+=size(msg)+1
+      if(total>MAX_BYTES)notice(tooLarge)
       return msg
     })
   }
@@ -263,19 +312,14 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
         if (!data.rawGraph.nodes.some(n=>n.id===slot.stat_data?.地点?.节点))notice('升级后缺少当前地点，或末楼没有可用热快照。')
         slot.remake_meta=planUpgrade(meta,contentReference(data))
       }
-      const original=st.chat.slice(),next=materialize(rows)
-      if(original[0]?.variables?.[0]) {
-        next[0].variables??=[{}]
-        next[0].variables[0]={...original[0].variables[0],...next[0].variables[0]}
-      }
-      if(size(next)>MAX_BYTES)notice('副本超过宿主容量上限，未写入。')
-      const expected=JSON.stringify(projectChat(next).chat)
+      const original=st.chat.slice(),next=materialize(rows,original)
+      const expected=capture(projectChat(next))
       for(const {m,data} of repairs) {
         await releases.restoreContent(m,data)
         empty()
       }
       st.replaceChatContents(next)
-      const match=()=>JSON.stringify(projectChat(st.chat).chat)===expected
+      const match=()=>expected.matches(projectChat(st.chat))
       guard()
       if(!match())notice('装入的副本与文件不符，未请求保存。')
       const result=await st.saveChatConditional()
@@ -294,15 +338,17 @@ export function createBackupController({st,getCtx,identity,bound,canWrite,storeF
   async function saveCurrent() {
     if(!status().canSave)notice('当前候选无法安全保存。')
     return exclusive(true,async guard=>{
-      const before=snapshot(),raw=JSON.stringify(before)
+      const raw=capture(snapshot()),before=raw.copy()
       if(before.issues.some(s=>s!==thirdParty))notice('存在缺失或待处理的回复，未保存。')
       const {validateBackupChat}=await import('./backup-graph.mjs')
-      await validateBackupChat(before.chat,{load:releases.load,guard})
+      const {prepareBackupBlocks}=await import('./backup-file.mjs')
+      const blocks=await prepareBackupBlocks(before.chat,guard)
+      await validateBackupChat(before.chat,{load:releases.load,guard,blocks})
       guard()
-      if(JSON.stringify(snapshot())!==raw)notice('候选已改变，未保存。')
+      if(!raw.matches(snapshot()))notice('候选已改变，未保存。')
       if(await st.saveChatConditional()===false)notice('宿主拒绝保存。')
       guard()
-      if(JSON.stringify(snapshot())!==raw)notice('回读与保存前不符，请核对原聊天。')
+      if(!raw.matches(snapshot()))notice('回读与保存前不符，请核对原聊天。')
       return '宿主保存调用已返回，内存读回一致。未验证关闭后重开。'
     })
   }

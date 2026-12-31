@@ -187,7 +187,7 @@ export function mountBackup({root,controller,save,refresh}) {
       const {file,issues,candidates}=await api.exportChat({offline})
       if (!valid()) return
       const name=offline?kinds.offline:kinds.chat
-      const title=name+' · 取得 '+count(candidates)+' 个候选'
+      const title=name+' · 取得 '+count(candidates)+' 个候选'+(file.version===2?' · 分块格式 v2，恢复需支持此格式的插件':'')
       summary(title,issues)
       const gaps=issues.length?'\n'+issues.slice(0,4).join('\n')+(issues.length>4?'\n还有其他缺口，请先核对清单。':''):''
       if (!window.confirm(title+gaps+'\n'+privacy+'确认下载吗？')) return say('已取消下载。')

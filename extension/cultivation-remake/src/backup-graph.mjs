@@ -2,6 +2,7 @@
 import {validateControls} from './control-data.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chapterPosition } from '../lib/memory/chapters.mjs'
+import { readMemoryBranch } from '../lib/memory/branch.mjs'
 import { 时间戳 } from '../lib/growth/clock.mjs'
 import { boundedStat } from './backup-file.mjs'
 import { isFolioField } from './folio-edit.mjs'
@@ -164,13 +165,13 @@ function verifyEvents(roots) {
   }
 }
 
-export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}) {
+export async function validateBackupChat(chat,{load,guard=()=>{},point=false,blocks,onCold}={}) {
   if(!Array.isArray(chat) || !chat.length)fail('备份缺少聊天。')
   guard()
   // S2 导出只携带所选路径。先隔离原件，归零入口只能拿到实际验证过的副本。
   if(point)points.delete(chat)
   const rows=point?structuredClone(chat):chat
-  const budget={bytes:0},stats={candidates:0,expired:0,snapshots:0,turns:0}
+  const budget={bytes:0,blocks},stats={candidates:0,expired:0,snapshots:0,turns:0}
   const ids=new Set(),operations=new Set(),roots=[],versions=new Map()
   async function resolve(meta) {
     if(typeof load!=='function')fail('未提供可核对的发行资料。')
@@ -248,6 +249,7 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}
         Object.assign(node,verifyState(stat,m,places,parent,operations))
         try{validateControls(stat.人物[node.hero].本局管理,data,ref)}
         catch{fail('本局世界书副本或记忆修订不符合当前格式。')}
+        if(blocks&&slot.remake_gzip&&onCold)await onCold(slot,stat)
         stats.snapshots++
       }
       current.set(m.candidateId,node)
@@ -264,10 +266,22 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}
   return stats
 }
 
+// 恢复点只保留选中的候选。改号会改变本楼及后续所有楼的分支键。
+// 只重绑原分支可读的连续章节，不能给来源已失效的旧摘要补发有效标记。
+function pointChapters(rows) {
+  if(!rows.some(m=>m.swipe_id) || !rows.some(m=>m.variables?.[m.swipe_id??0]?.remake_meta?.chronicle))return
+  const {chapters,volumes}=readMemoryBranch(rows).archive
+  const seals=new Map(volumes.map(v=>[v.floorRange[1],v.reason]))
+  // 同 memory/chapters.mjs 的 readChapters，楼号、章号和封卷原因都取自核验结果。
+  return new Map(chapters.map(({floorRange,volumeIndex},i)=>
+    [floorRange[1],[floorRange,i+1,volumeIndex,seals.get(floorRange[1])??'']]))
+}
+
 export function normalizePoint(chat) {
   const rows=points.get(chat)
   if(!rows || chat.length!==rows.length || rows.some((r,i)=>JSON.stringify(r)!==JSON.stringify(chat[i])))
     fail('请先核验原始恢复点，验证后不能再修改分支。')
+  const chapters=pointChapters(rows)
   const copy=structuredClone(rows)
   let parent,key=null
   for(const msg of copy) {
@@ -280,6 +294,13 @@ export function normalizePoint(chat) {
     msg.variables={0:{...slot,remake_meta:meta}}
     parent=meta
     key=branchKey(meta)
+    if(chapters && meta.chronicle) {
+      const source=chapters.get(meta.floor)
+      if(source)meta.chronicle.source=hashText(JSON.stringify([key,...source]))
+      else delete meta.chronicle
+    }
   }
+  if(chapters && readMemoryBranch(copy).archive.chapters.length!==chapters.size)
+    fail('恢复点改号后无法核对原章节，请保留原件。')
   return copy
 }
