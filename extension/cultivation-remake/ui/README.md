@@ -26,6 +26,10 @@ node extension/check-history-ui.mjs
 
 [书稿与翻页](tutorial/book.js)的 `volumes` 每卷先放两页指引，首卷左页自动生成卷目。其后成对拼入公式页。页码、卷目、索引由书稿生成，宽屏翻一对，窄屏翻一页。点「本卷公式」只查本卷，点「查公式」查全书。可搜标题、常用叫法、算式、步骤和算例。按回车跳到首个匹配项。按 Esc 先退出索引，再合卷。
 
+[术语释义](tutorial/terms.js)与两种入口共用。日读用轻纹白纸，夜读用深色纸面，纸纹随翻页共用同一 CSS 底图。青色虚线标明可查词，每页最多五处，相同词只标一次。鼠标悬停或键盘聚焦可读注，点击、轻触或按回车可固定，再次激活、点空白或按 Esc 可收起。翻页与进入检索会清除浮注。
+
+添加术语时写短释义，多义词用默认解释和对应书页标题区分（如装备、傀儡、典籍的完整度）。改标题时同步检查这些释义。标注只处理书稿的公式、步骤正文和算例。自动检查会核对书页原文、术语覆盖与两种入口的一致性。
+
 | 章节 | 计算书稿 | 核对位置 |
 | --- | --- | --- |
 | 一、七、九、十 | [基础、战外、随行、远行和离场](tutorial/fundamentals.js) | `lib/growth`、`noncombat`、`companions`、`npc`、`quests` 和 `src/companion-actions.mjs` |
@@ -33,7 +37,7 @@ node extension/check-history-ui.mjs
 | 五、六 | [战斗与托管](tutorial/combat.js) | `lib/combat`，同时核对实际结算和托管预估 |
 | 八 | [买卖与制造](tutorial/crafting.js) | `lib/economy`、`lib/crafting` 和 `lib/equipment` |
 
-每篇写明 `title`、`formula`、`steps`、`example`，可用 `keywords` 补充常用检索词。示例为独立固定场景。规则变化时核对取整、上限、平分、失败或中断的结果，在[算例测试](../../tutorial-math.test.mjs)里直接用正式函数验证关键数字。勿在界面复制一套结算逻辑。新增书稿文件要同时注册到模块入口与[离线试阅](../../art/游戏教程宝典/index.html)，并更新两个检查脚本的导入。
+每篇写明 `title`、`formula`、`steps`、`example`，可用 `keywords` 补充常用检索词。示例为独立固定场景。规则变化时核对取整、上限、平分、失败或中断的结果，在[算例测试](../../tutorial-math.test.mjs)里直接用正式函数验证关键数字。勿在界面复制一套结算逻辑。新增公式书稿文件要同时注册到模块入口与[离线试阅](../../art/游戏教程宝典/index.html)，并更新两个检查脚本的导入。
 
 改行动说明时核对 `src/planner-groups.mjs`、对应规则和 `extension/folio/` 的实际按钮，区分保存配置和填写草稿。插画复用正文与开局画稿，换图须同步离线试阅的源图对应表。
 

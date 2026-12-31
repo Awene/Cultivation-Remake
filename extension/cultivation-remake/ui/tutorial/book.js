@@ -234,6 +234,7 @@
         el.classList.add('calculation')
         el.innerHTML = head + title + '<div class="formula">' + equation(entry.formula) + '</div>' + steps +
           '<blockquote><b>算例</b>' + escape(entry.example) + '</blockquote>'
+        annotate(el)
         return el
       }
       const flow = entry.flow?.map((word, i) =>
@@ -243,11 +244,154 @@
         (flow ? '<div class="flow">' + flow + '</div>' : '') + '</div>' + steps +
         '<blockquote><b>试着说</b>「' + escape(entry.example) + '」</blockquote>'
     }
+    if (entry) annotate(el)
     const img = el.querySelector('img')
     img.dataset.scene = entry?.art || 'scroll'
     img.onerror = () => { img.hidden = true }
     img.src = picture(entry?.art || 'scroll')
     return el
+  }
+
+  const dictionary = globalThis.RemakeTutorialTerms
+  const names = Object.keys(dictionary).sort((a, b) => b.length - a.length)
+  const pattern = new RegExp(names.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu')
+
+  // 每页只标少量首见词。只遍历已排版的书稿文本，保留原本的标题、算符和例句。
+  function annotate(leaf) {
+    const seen = new Set()
+    const areas = leaf.querySelectorAll('.formula, .steps p, blockquote')
+    for (const area of areas) {
+      if (seen.size >= 5) break
+      let left = area.matches('blockquote') ? 1 : 2
+      const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT)
+      const nodes = []
+      while (walker.nextNode()) nodes.push(walker.currentNode)
+      for (const node of nodes) {
+        if (!left || seen.size >= 5) break
+        if (node.parentElement.matches('strong, b')) continue
+        const source = node.data
+        const parts = []
+        let start = 0
+        // 同段候选过多时先保留更具体的长词，最后按行文顺序排回。
+        const candidates = new Map()
+        for (const match of source.matchAll(pattern)) {
+          const [term] = match
+          // “在途中晋阶”中的“在”是介词，不是行程状态。
+          if (term === '在途' && source.startsWith('在途中', match.index)) continue
+          if (!seen.has(term) && !candidates.has(term)) candidates.set(term, match)
+        }
+        const chosen = [...candidates.values()].sort((a,b) => b[0].length - a[0].length)
+          .slice(0, Math.min(left, 5 - seen.size)).sort((a,b) => a.index - b.index)
+        for (const match of chosen) {
+          const [term] = match
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.className = 'term'
+          button.textContent = term
+          button.setAttribute('aria-pressed', 'false')
+          parts.push(source.slice(start, match.index), button)
+          start = match.index + term.length
+          seen.add(term)
+          left--
+        }
+        if (parts.length) node.replaceWith(...parts, source.slice(start))
+      }
+    }
+  }
+
+  // 释义浮在书页之外，避免被滚动容器裁掉，也不随翻页纸带复制。
+  function bindGlossary(book, opts) {
+    const note = document.createElement('aside')
+    note.hidden = true
+    note.id = 'gloss'
+    note.setAttribute('role', 'tooltip')
+    note.innerHTML = '<div><b aria-hidden="true">释</b><strong></strong><small></small></div><p></p>'
+    book.append(note)
+    let current, held = false, timer, placementScroll
+    function clear() {
+      clearTimeout(timer)
+      if (!current) return
+      current.setAttribute('aria-pressed', 'false')
+      current.removeAttribute('aria-describedby')
+      note.hidden = true
+      current = null
+      held = false
+    }
+    function show(button, pin = false) {
+      clear()
+      current = button
+      held = pin
+      const term = button.textContent
+      const entry = dictionary[term]
+      note.querySelector('strong').textContent = term
+      const leaf = button.closest('.leaf')
+      placementScroll = leaf.scrollTop
+      const title = leaf.getAttribute('aria-label')
+      note.querySelector('p').textContent = typeof entry === 'string' ? entry : entry[title] ?? entry.default
+      note.querySelector('small').textContent = pin ? '已固定' : '词解'
+      button.setAttribute('aria-pressed', String(pin))
+      button.setAttribute('aria-describedby', note.id)
+      note.style.maxHeight = ''
+      note.hidden = false
+
+      const bounds = book.getBoundingClientRect()
+      const rect = button.getBoundingClientRect()
+      const gap = 9
+      const margin = bounds.width >= 800 ? 22 : gap
+      const bottom = rect.bottom - bounds.top + gap
+      const above = rect.top - bounds.top - gap
+      const below = bounds.height - bottom
+      const up = below < note.offsetHeight + gap && above > below
+      note.style.maxHeight = Math.max(76, (up ? above : below) - gap) + 'px'
+      const x = rect.left - bounds.left + (rect.width - note.offsetWidth) / 2
+      const y = up ? above - note.offsetHeight : bottom
+      note.style.left = Math.max(margin, Math.min(x, bounds.width - note.offsetWidth - margin)) + 'px'
+      note.style.top = Math.max(gap, Math.min(y, bounds.height - note.offsetHeight - gap)) + 'px'
+      note.scrollTop = 0
+    }
+    const anchor = e => e.target.closest('.term')
+    book.addEventListener('pointerover', e => {
+      if (held || e.pointerType !== 'mouse') return
+      const term = anchor(e)
+      if (!term) return
+      clearTimeout(timer)
+      if (term !== current) timer = setTimeout(() => show(term), 180)
+    })
+    const leave = () => {
+      if (held) return
+      clearTimeout(timer)
+      if (current) timer = setTimeout(clear, 180)
+    }
+    book.addEventListener('pointerout', e => {
+      if (anchor(e) && e.pointerType === 'mouse') leave()
+    })
+    note.addEventListener('pointerenter', () => clearTimeout(timer))
+    note.addEventListener('pointerleave', leave)
+    book.addEventListener('focusin', e => {
+      const term = anchor(e)
+      if (term && term.matches(':focus-visible')) {
+        term.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'})
+        show(term)
+      } else if (!term) clear()
+    })
+    book.addEventListener('focusout', e => {
+      if (e.target === current && !held) clear()
+    })
+    book.addEventListener('pointerdown', e => {
+      if (!note.contains(e.target) && !anchor(e)) clear()
+    })
+    book.addEventListener('scroll', e => {
+      if (!e.target.matches('.leaf')) return
+      // 键盘移入视野时产生的滚动事件晚于定位，不要立即关掉刚出现的注释。
+      if (e.target.contains(current) && placementScroll === e.target.scrollTop) return
+      clear()
+    }, {capture:true})
+    window.addEventListener('resize', clear, opts)
+    return {
+      clear,
+      toggle: button => held && current === button ? clear() : show(button, true),
+      visible: () => !note.hidden
+    }
   }
 
   function lookup() {
@@ -418,10 +562,12 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const lifetime = new AbortController()
     const opts = {signal: lifetime.signal}
+    const glossary = bindGlossary(book, opts)
     let active = 0, motion, touch
     const first = () => narrow.matches ? active : active - active % 2
     const last = () => first() + (narrow.matches ? 0 : 1)
-    const cleanup = () => {
+    const cleanup = (resetNote = true) => {
+      if (resetNote) glossary.clear()
       spread.classList.remove('opening')
       motion?.fold.remove()
       motion = null
@@ -470,7 +616,7 @@
       const front = reverse ? fresh.at(-1) : old.at(-1)
       const back = single ? null : reverse ? old[0] : fresh[0]
       const current = motion = turn(front, back, reverse, single, spread, offsets)
-      current.animation.onfinish = () => { if (current === motion) cleanup() }
+      current.animation.onfinish = () => { if (current === motion) cleanup(false) }
     }
     const flip = delta => go(delta < 0 ? first() - 1 : last() + 1)
     const close = () => book.close()
@@ -483,7 +629,9 @@
     book.addEventListener('click', e => {
       const button = e.target.closest('button')
       if (!button) return
-      if (button.dataset.formulas != null) {
+      if (button.classList.contains('term')) {
+        glossary.toggle(button)
+      } else if (button.dataset.formulas != null) {
         cleanup()
         finder.show(+button.dataset.formulas)
       } else if (button.dataset.to != null) {
@@ -493,6 +641,12 @@
     })
     book.addEventListener('keydown', e => {
       if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return
+      if (e.key === 'Escape' && glossary.visible()) {
+        e.preventDefault()
+        e.stopPropagation()
+        glossary.clear()
+        return
+      }
       if (finder.visible()) {
         e.stopPropagation()
         if (e.key === 'Escape') {

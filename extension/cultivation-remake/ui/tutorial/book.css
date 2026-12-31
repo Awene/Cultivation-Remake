@@ -1,14 +1,23 @@
 :host { all: initial; }
 *, *::before, *::after { box-sizing: border-box }
 dialog {
-  --paper: #fafbf9;
-  --ink: #242d40;
-  --soft: #53637a;
-  --gold: #876531;
-  --seal: #a12c28;
-  --line: #ac844468;
-  --channel: #47341d35;
-  --glint: #fff;
+  --paper: #fbfbf8;
+  --ink: #293842;
+  --body: #374448;
+  --soft: #515e63;
+  --gold: #7d603b;
+  --seal: #914235;
+  --jade: #23635e;
+  --mark: #457a749c;
+  --wash: #51878319;
+  --line: #98764956;
+  --channel: #4638283b;
+  --glint: #ffffffaf;
+  --patina: #a78d610d;
+  /* 同一张无缝纸纹供纸面与翻页纸带使用，细粒间带一点顺纹纤维。 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22280%22 height%3D%22280%22%3E%3Cfilter id%3D%22p%22 x%3D%220%22 y%3D%220%22 width%3D%22100%25%22 height%3D%22100%25%22 color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%22.56%22 numOctaves%3D%223%22 seed%3D%2213%22 stitchTiles%3D%22stitch%22 result%3D%22a%22%2F%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%22.063 .42%22 numOctaves%3D%223%22 seed%3D%224%22 stitchTiles%3D%22stitch%22%2F%3E%3CfeComposite in2%3D%22a%22 operator%3D%22arithmetic%22 k2%3D%22.35%22 k3%3D%22.65%22 result%3D%22mix%22%2F%3E%3CfeColorMatrix in%3D%22mix%22 values%3D%220 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .19 .16 .06 0 0 -.09%22 result%3D%22fiber%22%2F%3E%3CfeColorMatrix in%3D%22mix%22 values%3D%220 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.22 0 -.12 0 .13%22%2F%3E%3CfeMerge%3E%3CfeMergeNode in%3D%22fiber%22%2F%3E%3CfeMergeNode%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3Cpath fill%3D%22white%22 filter%3D%22url(%23p)%22 d%3D%22M0 0h280v280H0z%22%2F%3E%3C%2Fsvg%3E");
+  --reading: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --numbers: Cambria, "Times New Roman", var(--reading);
   --cloth: #263951;
   --kai: KaiTi, "楷体", "Kaiti SC", STKaiti, FangSong, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
   --brush: STXingkai, "华文行楷", var(--kai);
@@ -34,9 +43,10 @@ dialog {
 }
 dialog[data-theme=dark] {
   color-scheme: dark;
-  --paper: #1d283a; --ink: #f0ede8; --soft: #bdc9dd;
-  --seal: #ffad9c; --gold: #e3bd83; --line: #dbc09365;
-  --channel: #020917a8; --glint: #ffffff25; --cloth: #121d30;
+  --paper: #202d38; --ink: #e7e3d9; --body: #d2d9d8; --soft: #b8c6c9;
+  --seal: #e4a491; --gold: #d3b689; --line: #dbc09358;
+  --jade: #96d2c6; --mark: #98d8c08c; --wash: #8cd1c51a;
+  --channel: #071320c9; --glint: #ffffff0f; --cloth: #121d30; --patina: #809dba0b;
 }
 dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto }
 dialog::backdrop {
@@ -98,7 +108,8 @@ output small { font: 16px/1.25 Georgia, serif; font-variant-numeric: tabular-num
   flex-direction: column;
   color: var(--ink);
   background: linear-gradient(var(--axis),var(--channel), transparent 7%, transparent 96%,#8765310a),
-    linear-gradient(var(--axis),transparent 4%,var(--glint) 10%,transparent 22%), var(--paper);
+    linear-gradient(var(--axis),transparent 4%,var(--glint) 10%,transparent 22%),
+    var(--grain), radial-gradient(ellipse at 46% 46%,transparent 40%,var(--patina)), var(--paper);
   padding: clamp(13px,2.6vh,28px) var(--edge) clamp(18px,3.6vh,39px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -111,7 +122,7 @@ output small { font: 16px/1.25 Georgia, serif; font-variant-numeric: tabular-num
   white-space: normal;
   text-wrap: pretty;
 }
-.leaf.right { --axis: to right }
+.leaf.right { --axis: to right; background-position: 0 0, 0 0, 109px 73px, 0 0 }
 .leaf:focus-visible { outline-color: var(--line); outline-offset: -6px }
 .leaf > * { flex-shrink: 0 }
 .running { display: flex; gap: 13px; color: var(--gold); align-items: center; font-size: .85em }
@@ -180,17 +191,36 @@ nav b { font-weight: normal; font-size: .89em; color: var(--seal) }
 nav i { border-bottom-style: dotted; opacity: .8 }
 nav small { font: 16px Georgia,serif; color: var(--soft); font-variant-numeric: tabular-nums }
 .steps { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; padding-block: .6em; gap: .58em }
-.steps p { margin: 0; line-height: 1.64 }
-.steps strong { color: var(--seal); margin-right: .65em; font-weight: bold }
+.steps p {
+  margin: 0;
+  font: 400 clamp(16px, min(1.48vw, 2.12vh), 18px)/1.82 var(--reading);
+  color: var(--body);
+  letter-spacing: .015em;
+}
+.steps strong {
+  font: bold 1.11em/1.25 var(--kai);
+  color: var(--seal);
+  margin-right: .56em;
+  letter-spacing: .035em;
+}
 blockquote {
   margin: 0;
   color: var(--soft);
-  font-size: .94em;
-  line-height: 1.58;
+  font: 400 clamp(15.5px, min(1.4vw, 2.03vh), 17.5px)/1.78 var(--reading);
+  font-variant-numeric: tabular-nums;
   border-top: 1px solid var(--line);
   padding-top: .72em;
 }
-blockquote b { color: var(--gold); margin-right: .35em; font-weight: normal }
+blockquote b {
+  display: inline-block;
+  vertical-align: .05em;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  font: bold 1em/1.3 var(--kai);
+  margin-right: .56em;
+  padding: .02em .25em;
+  border-radius: 2px;
+}
 
 /* 书脊位置固定。纸背与纸面共用一套排版和滚动位置。 */
 .staying, .fold, .bone, .face, .shade { position: absolute; top: 0; bottom: 0; pointer-events: none }
@@ -223,7 +253,7 @@ blockquote b { color: var(--gold); margin-right: .35em; font-weight: normal }
   .front { height: 14vh }
   .leaf { padding-block: 12px 16px }
   .front h2 { font-size: 2.35em; top: 10% }
-  .steps p { line-height: 1.5 }
+  .steps p { line-height: 1.72 }
   header, footer { padding-block: 2px }
 }
 @media (max-width:839px) {
@@ -245,7 +275,7 @@ blockquote b { color: var(--gold); margin-right: .35em; font-weight: normal }
 @media (max-width:410px) {
   header h1 { font-size: 25px }
   .leaf { font-size: 17px; --edge: 17px }
-  .steps p { line-height: 1.6 }
+  .steps p { line-height: 1.8 }
   nav button { font-size: 17px }
   .flow { font-size: 15px }
 }
@@ -268,13 +298,13 @@ nav button[data-formulas] small { min-width: 2ch; color: inherit }
 .calculation { font-size: clamp(17px,min(1.57vw,2.22vh),20px) }
 .calculation h2 { font-size: clamp(26px,min(3.05vw,4.4vh),39px); text-wrap: balance }
 .calculation .steps { justify-content: center; gap: .82em; padding-block: .95em }
-.calculation .steps p { line-height: 1.62 }
 .formula {
   padding: .64em .4em;
-  font-weight: bold;
-  font-size: 1.06em;
+  font-family: var(--numbers);
+  font-weight: 600;
+  font-size: 1.02em;
   color: var(--ink);
-  background: linear-gradient(90deg,transparent,#92744912 17% 83%,transparent);
+  background: linear-gradient(90deg,transparent,var(--wash) 20% 80%,transparent);
   border-block: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -282,12 +312,10 @@ nav button[data-formulas] small { min-width: 2ch; color: inherit }
   text-wrap: balance;
 }
 .formula span { white-space: nowrap }
-.calculation blockquote { font-size: .98em; color: var(--ink) }
-.calculation blockquote b { color: var(--gold); padding-right: .32em }
 .lookup:not([hidden]) {
   position: absolute;
   inset: 53px 6px 55px;
-  background: var(--paper);
+  background: var(--grain), var(--paper);
   padding: clamp(12px, 2.5vw, 32px);
   display: grid;
   grid-template-rows: auto auto minmax(0,1fr);
@@ -337,7 +365,9 @@ nav button[data-formulas] small { min-width: 2ch; color: inherit }
 .matches button:hover { background: #ba955215 }
 .matches small { color: var(--gold); font-size: .83em }
 .matches strong { color: var(--seal); font-size: 1.08em }
-.matches span { color: var(--soft); font-size: .95em }
+.matches span { color: var(--soft); font: 16px/1.66 var(--reading) }
+.matches small { font-family: var(--numbers); font-size: 15px }
+.filters input, .filters select, .summary { font: 16px/1.5 var(--reading) }
 @media (max-width:839px) {
   .matches { grid-template-columns: 1fr }
   .filters { flex-wrap:wrap; gap: 5px }
@@ -360,4 +390,58 @@ nav button[data-formulas] small { min-width: 2ch; color: inherit }
 @media (max-height:640px) {
   .lookup:not([hidden]) { inset: 43px 5px 43px }
   .summary { margin-block: 4px }
+}
+
+/* 首见词与页边小注。保留书页原有行高，点按、键盘和鼠标使用同一释义。 */
+button.term {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  color: var(--jade);
+  text-decoration: underline dashed var(--mark) 1px;
+  text-underline-offset: .23em;
+  text-decoration-skip-ink: none;
+  cursor: help;
+  user-select: text;
+}
+.term[aria-describedby], .term:focus-visible {
+  background: var(--wash);
+  text-decoration-style: solid;
+  text-decoration-color: var(--jade);
+  outline-offset: 2px;
+}
+#gloss {
+  position: absolute;
+  z-index: 6;
+  width: min(330px, 100% - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: var(--body);
+  background: var(--grain), var(--paper);
+  box-shadow: 0 7px 26px #0c192d36, 0 2px 4px #24181015, inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--line);
+  padding: 15px 18px 16px;
+  font: 16px/1.72 var(--reading);
+}
+#gloss div { display: flex; align-items: center; gap: 9px }
+#gloss b {
+  border: 1px solid var(--seal);
+  border-radius: 2px;
+  padding: 2px;
+  color: var(--seal);
+  font: bold 15px/1 var(--kai);
+}
+#gloss strong { font: bold 22px/1.3 var(--kai); color: var(--ink) }
+#gloss small { display:flex; flex:1; align-items:center; gap:10px; font: 15px/1.5 var(--kai); color:var(--gold) }
+#gloss small::before { content:""; flex:1; height:1px; background:var(--line) }
+#gloss p { margin: .52em 0 0; text-wrap: pretty }
+@media (max-width:410px) {
+  #gloss { font-size: 15px; padding: 12px 15px 14px }
 }

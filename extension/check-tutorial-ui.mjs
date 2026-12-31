@@ -6,6 +6,8 @@ import {prosePaintings, proseFile} from './cultivation-remake/ui/prose/media.mjs
 
 for (const name of ['fundamentals', 'cultivation', 'combat', 'crafting'])
   await import('./cultivation-remake/ui/tutorial/' + name + '.js')
+await import('./cultivation-remake/ui/tutorial/terms.js')
+const glossary = globalThis.RemakeTutorialTerms
 const chapters = Object.values(globalThis.RemakeTutorialMath)
 const formulas = chapters.flat()
 const total = 2 * chapters.length + formulas.length
@@ -41,11 +43,14 @@ try {
         example: el.querySelector('blockquote')?.textContent,
         number: Number(el.querySelector('.running span:last-child').textContent),
         width: el.scrollWidth - el.clientWidth,
-        steps: el.querySelectorAll('.steps p').length
+        steps: el.querySelectorAll('.steps p').length,
+        terms: Array.from(el.querySelectorAll('button.term'), el => el.textContent)
       }
     })))
     for (const p of info) {
       assert.equal(p.width, 0, p.title)
+      if (p.number > 1) assert(p.terms.length && p.terms.length <= 5, p.title)
+      assert.equal(p.terms.length, new Set(p.terms).size, p.title)
       if (p.source) assert.equal(p.steps, p.number === 1 ? 0 : 3, p.title)
       else {
         const expected = formulas.find(row => row.title === p.title)
@@ -66,6 +71,32 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement.id), 'tutorial')
   await page.locator('#tutorial').click()
   await show()
+  // 悬停不挪动原段落，浮注本身可停留。点击、键盘、翻页均可退出。
+  const note = page.getByRole('tooltip')
+  const rootWord = leaves.getByRole('button', {name:'灵根', exact:true})
+  const inside = box => box.evaluate(el => {
+    const {left, right, top, bottom} = el.getBoundingClientRect()
+    return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight && el.scrollWidth <= el.clientWidth
+  })
+  await rootWord.hover()
+  await note.waitFor({state:'visible'})
+  assert((await note.innerText()).includes('吐纳基础速度'))
+  assert(await inside(note))
+  await note.hover()
+  await page.mouse.move(0,0)
+  await note.waitFor({state:'hidden'})
+  await rootWord.click()
+  assert.equal(await rootWord.getAttribute('aria-pressed'), 'true')
+  await page.keyboard.press('Escape')
+  assert(await note.isHidden())
+  await page.keyboard.press('Tab')
+  assert.equal(await note.locator('strong').innerText(), '本格行动')
+  await page.keyboard.press('Enter')
+  assert.equal(await note.locator('small').innerText(), '已固定')
+  await page.keyboard.press('ArrowRight')
+  assert(await note.isHidden())
+  await page.keyboard.press('Home')
+  await page.locator('.fold').waitFor({state:'detached'})
   const guides = page.locator('nav button[data-to]')
   assert.equal(await guides.count(), chapters.length)
   const battle = Number(await guides.nth(4).getAttribute('data-to'))
@@ -81,6 +112,18 @@ try {
   await page.keyboard.press('Home')
   await page.waitForFunction(() => document.querySelector('#remake-tutorial').shadowRoot.querySelectorAll('.spread > .leaf').length === 1)
   assert(await control('prev').isDisabled())
+  // 小窗口按 Tab 自动滚入视野后，释义仍应可见。手动滚动则收起。
+  await page.setViewportSize({width:320, height:388})
+  await control('next').click()
+  await leaves.focus()
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  assert((await leaves.evaluate(el => el.scrollTop)) > 0)
+  assert.equal(await note.locator('strong').innerText(), '本格行动')
+  await leaves.evaluate(el => { el.scrollTop = 0 })
+  await note.waitFor({state:'hidden'})
+  await page.keyboard.press('Home')
+  await page.setViewportSize({width:320, height:568})
   const matches = page.locator('.matches button')
   const search = page.locator('.filters input')
   await page.locator('nav [data-formulas="4"]').click()
@@ -98,6 +141,11 @@ try {
   await search.fill('打坐')
   await search.press('Enter')
   assert((await checkPages())[0].title.includes('打坐'))
+  const firstTerm = leaves.locator('.term').first()
+  await firstTerm.click()
+  assert(await inside(note))
+  await firstTerm.click()
+  assert(await note.isHidden())
   await page.locator('.running button').click()
   await page.locator('.running [data-formulas]').click()
   assert.equal(await matches.count(), chapters[1].length)
@@ -108,11 +156,27 @@ try {
     const [p] = await checkPages()
     assert.equal(p.number, i)
     offline.push(p)
+    if (['读书能长多少技艺', '傀儡能撑多久', '看懂兵甲的五行精华'].includes(p.title)) {
+      const word = leaves.getByRole('button', {name:'完整度', exact:true})
+      await word.click()
+      const variants = glossary.完整度
+      assert.equal(await note.locator('p').textContent(), variants[p.title] ?? variants.default)
+      assert(await inside(note))
+      await page.keyboard.press('Escape')
+    }
     if (i === 1) await control('next').click()
     else if (i < total) await control('next').evaluate(el => el.click())
     assert.equal(await page.locator('.fold').count(), 0)
   }
   assert(await control('next').isDisabled())
+  assert.deepEqual(new Set(offline.flatMap(p => p.terms)), new Set(Object.keys(glossary)))
+  for (const entry of Object.values(glossary)) {
+    if (typeof entry === 'string') { assert(entry.trim()); continue }
+    assert(entry.default.trim())
+    for (const key of Object.keys(entry)) {
+      if (key !== 'default') assert(offline.some(p => p.title === key), key)
+    }
+  }
   assert.deepEqual(offline.filter(p => p.formula).map(p => p.title), formulas.map(p => p.title))
   assert.equal(await page.locator('dialog').evaluate(el => el.scrollWidth - el.clientWidth), 0)
   await control('close').click()
@@ -143,6 +207,7 @@ try {
       const source = offline[2 * i + k]
       assert.equal(p.title, source.title)
       assert.equal(p.number, source.number)
+      assert.deepEqual(p.terms, source.terms)
       assert.equal(p.formula, source.formula)
       if (source.source) assert(source.source.endsWith('/art/' + media.get(new URL(p.source).pathname.slice(1))), p.title)
     }
@@ -152,7 +217,7 @@ try {
   await host.waitFor({state:'detached'})
   assert.equal(await page.locator('#send_textarea').inputValue(), '原来的草稿')
   assert.deepEqual(errors, [])
-  console.log('教程宝典 · 10 卷 ' + total + ' 页，公式索引、检索和算例、离线画稿、正文事件、翻页、日夜、窄屏、减弱动效、合卷及草稿检查通过')
+  console.log('教程宝典 · 10 卷 ' + total + ' 页，' + Object.keys(glossary).length + ' 词的标注、释义交互、公式索引、检索和算例、离线画稿、正文事件、翻页、日夜、窄屏、减弱动效、合卷及草稿检查通过')
 } finally {
   await browser.close()
 }
