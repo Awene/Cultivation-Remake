@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { validateBackupChat, normalizePoint } from './cultivation-remake/src/backup-graph.mjs'
-import { BACKUP_LIMITS } from './cultivation-remake/src/backup-file.mjs'
+import { BACKUP_LIMITS,sealBackup } from './cultivation-remake/src/backup-file.mjs'
 import { projectChat } from './cultivation-remake/src/backup.mjs'
 import { createReleases, dataFiles, describeRelease, planD } from './cultivation-remake/src/release-context.mjs'
 import { bindSnapshot, checkLineage, contentReference, makeBinding, planUpgrade, recordChange, stateHash } from './cultivation-remake/src/snapshot.mjs'
@@ -84,6 +84,81 @@ test('雪谷问候、并列候选和未选父链，只读取一次资料，过�
   tail.remake_expired=true
   delete tail.stat_data
   await assert.rejects(validate(chat),/末楼/)
+})
+
+const relic=(id,used)=>id?{来源:'官方开局',规则:2,标识:id,...used&&{受蛊人:used}}:undefined
+function setRelic(slot,value,parent){
+  if(value)slot.stat_data.天地灵宝=value
+  else delete slot.stat_data.天地灵宝
+  resign(slot,parent?{parentRevision:parent.remake_meta.bindingHash}:{})
+}
+
+test('问心蛊首次使用只改变本分支，非零候选恢复、重编号与冷读均沿各自父链',async()=>{
+  const chat=fixture()
+  for(const i of [0,1]){
+    const before=chat[2].variables[i],after=chat[4].variables[i]
+    setRelic(before,relic('gu',i?undefined:npc))
+    setRelic(after,relic('gu',npc),before)
+    before.remake_gzip=gzipSync(JSON.stringify(before.stat_data)).toString('base64')
+    delete before.stat_data
+  }
+  assert.equal((await validate(chat)).snapshots,4)
+  const pending=()=>false
+  const point=await makePoint({chat,choice:pointChoices(chat,pending)[0],pending,current:()=>true,load,rulesVersion:ref.rulesVersion})
+  assert.equal(point.verified,true)
+  await validate(point.chat,{point:true})
+  const copy=normalizePoint(point.chat)
+  await validate(copy)
+  assert.equal(copy[4].variables[0].stat_data.天地灵宝.受蛊人,npc)
+  // 另一条候选已用，不允许将它重置，也不影响原先合法的所选恢复点。
+  setRelic(chat[4].variables[0],relic('gu'),chat[2].variables[0])
+  await assert.rejects(validate(chat),/问心蛊/)
+  await validate(copy)
+})
+
+test('同世父子不能丢失、添加、换种、清空或换人，独立封装的旧备份也在预检时拒绝',async()=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {service}=await volumeFixture()
+  for(const [parent,child] of [
+    [relic('ring'),undefined],[undefined,relic('field')],[relic('field'),relic('furnace')],
+    [relic('gu',npc),relic('gu')],[relic('gu',npc),relic('gu','npc_enemy_li')]
+  ]){
+    const rows=fixture(),prior=rows[2].variables[1],last=rows[4].variables[1]
+    setRelic(prior,parent)
+    setRelic(last,child,prior)
+    const original=JSON.stringify(rows)
+    const file=await sealBackup({source:'old',chat:rows,manifests:[a]})
+    const target=service([{mes:'',variables:[{foreign:'存留'}]}],'other')
+    const check=await target.api.inspectFile(JSON.stringify(file))
+    assert.equal(check.canImport,false)
+    assert.match(check.issues.join(' '),/天地灵宝|问心蛊/)
+    await assert.rejects(target.api.importCopy(check.token))
+    assert.deepEqual(target.st.chat,[{mes:'',variables:[{foreign:'存留'}]}])
+    const src=service(rows,'source')
+    await assert.rejects(src.api.saveCurrent(),/天地灵宝|问心蛊/)
+    assert.equal(src.writes()+target.writes(),0)
+    assert.equal(JSON.stringify(rows),original)
+  }
+})
+
+test('过期楼不洗掉先前已知的受蛊人，历史全缺时不擅自补值',async()=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {sample}=await volumeFixture()
+  const rows=projectChat(sample(3,2,false).chat).chat
+  let parent
+  for(const i of [2,4,6]){
+    for(const slot of Object.values(rows[i].variables)){
+      slot.stat_data=structuredClone(slot.stat_data)
+      setRelic(slot,relic('gu',i===6?undefined:npc),parent)
+      if(i===4){delete slot.stat_data;slot.remake_expired=true}
+    }
+    parent=rows[i].variables[1]
+  }
+  await assert.rejects(validate(rows),/问心蛊/)
+  for(const slot of Object.values(rows[2].variables)){delete slot.stat_data;slot.remake_expired=true}
+  const before=JSON.stringify(rows)
+  assert.equal((await validate(rows)).expired,4)
+  assert.equal(JSON.stringify(rows),before)
 })
 
 test('人物志校录只接受对应身份的可编辑字段，重算校验也不能夹带越权路径或重复路径',async()=>{

@@ -1,4 +1,5 @@
 // 只核验副本。不读宿主、不创建角色、不重放战斗或结算。
+import {assertRelicTransition} from './relic-transition.mjs'
 import {validateControls} from './control-data.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chapterPosition } from '../lib/memory/chapters.mjs'
@@ -47,6 +48,10 @@ function verifyState(stat,meta,places,parent,operations) {
   const time=时间戳(stat.时间)
   const hero=stat.玩家名??'沈青舟'
   if(parent?.hero && hero!==parent.hero)fail('分支主角与父楼不符。')
+  // hero 仅在有过可核验快照时存在。过期楼沿父链传递最后已知依据，不推测缺失状态。
+  if(parent?.hero){
+    try{assertRelicTransition(parent.relic,stat.天地灵宝)}catch(e){fail(e.message)}
+  }
   if(!places.has(stat.地点.节点))fail('所在地点未收录在本局图谱。')
   const people=new Set(['player'])
   for(const [name,p] of Object.entries(stat.人物)) {
@@ -63,7 +68,7 @@ function verifyState(stat,meta,places,parent,operations) {
   }
   verifyChanges(meta,operations,people)
   verifyChapter(stat,meta,parent,time)
-  return {time,hero,people}
+  return {time,hero,people,relic:stat.天地灵宝}
 }
 
 function verifyChanges(meta,operations,people) {
@@ -233,7 +238,7 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false,blo
       assertParent(m,parent?.meta)
       if(parent)assertBinding(m,ref.rulesVersion,effectiveRef(parent.meta))
       if(m.memoryParent!==(parent?.key??null))fail('分支记忆父键不匹配。')
-      const node={meta:m,prose,key:branchKey(m),children:[],time:parent?.time,hero:parent?.hero}
+      const node={meta:m,prose,key:branchKey(m),children:[],time:parent?.time,hero:parent?.hero,relic:parent?.relic}
       if(m.parentCandidateId===null)roots.push(node)
       else parent.children.push(node)
       if(Object.hasOwn(slot,'remake_expired')) {
