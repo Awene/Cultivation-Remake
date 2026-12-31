@@ -2,6 +2,7 @@ import { 到期委托 } from '../lib/quests/tools.mjs'
 import { 标准 } from '../lib/inventory/generate.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
+import { designatedMark } from './quest-delivery.mjs'
 import { messages } from './turn-messages.mjs'
 import { answers } from './turn-answers.mjs'
 import { acquaintance,combat } from './turn-encounters.mjs'
@@ -130,6 +131,9 @@ function exchangeFor({initial,save,player,intent},q){
   }
   const pairs=[]
   for(const [name,ids] of grouped){
+    const explicit=designatedMark(target,name)
+    if(explicit && goal.includes(explicit) && ids.filter(id=>initial.物品库[id]?.描述?.includes(explicit)).length!==1)
+      throw Error('指定交付特征与现有实例不能唯一对应。')
     if(ids.length===1){
       const [id]=ids
       if(target.includes(name) && goal.includes(name) &&
@@ -139,7 +143,8 @@ function exchangeFor({initial,save,player,intent},q){
     }
     const descriptions=ids.map(id=>initial.物品库[id].描述??'')
     const marks=text=>descriptions.map((desc,i)=>sharedMark(desc,descriptions.filter((_,j)=>i!==j).join('，'),text))
-    const wanted=marks(target??''), promised=marks(goal)
+    const wanted=explicit && goal.includes(explicit)?descriptions.map(d=>d.includes(explicit)?explicit:undefined):marks(target??'')
+    const promised=marks(goal)
     const unique=rows=>rows.filter(Boolean).length===1?rows.findIndex(Boolean):-1
     const wantedId=unique(wanted),promisedId=unique(promised)
     const chosen=wantedId<0?promisedId:wantedId

@@ -5,14 +5,15 @@ const completed=/(?:委托|任务|差事|悬赏)(?:已(?:经)?|就此|至此|正
 const rejected=/不交|别交|未交|没有交|不还|改主意|放弃|反悔|取消|要是|假如|如果|拒绝|暂缓|等到|打算|准备|能否|[？?]/
 const exactOne=/只把|只将|仅把|只交|仅交|那[块件枚张本把只颗]|一[块件枚张本把只颗]/
 
-// 取目标和原约都提到、其他同名实例没有的连续特征。模糊、冲突或多选时留给显式转交。
-function uniqueFeature(text,goal,desc,others,name){
-  for(let i=0;i<desc.length-1;i++){
-    const token=desc.slice(i,i+2)
-    if(/^[\p{L}\d]+$/u.test(token) && !name.includes(token) && text.includes(token) && goal.includes(token) &&
-        others.every(s=>!s.includes(token)))return true
-  }
-  return false
+// 只取“把/将…物名交给…”中完整的定语，不能拿与物名相邻的两个字冒充独有特征。
+export function designatedMark(target,name){
+  const start=target.split(/把|将/).at(-1)
+  if(start===target||!start.includes(name))return
+  const mark=start.slice(0,start.indexOf(name))
+    .replace(/^(?:这|那|一)[块件枚张本只颗]/,'')
+    .replace(/^(?:刻有|刻着|印有|印着|标有|写着|带有|刻)/,'')
+    .replace(/的?(?:那|这|一)[块件枚张本只颗]$/,'').replace(/的$/,'')
+  if(/^[\p{L}\d]{2,12}$/u.test(mark))return mark
 }
 
 export function deliveryFor(initial,player,input,intent,present){
@@ -34,8 +35,9 @@ export function deliveryFor(initial,player,input,intent,present){
     })
     for(const id of ids){
       const item=initial.物品库[id]
-      if(held(initial,player,id)!==1 || !uniqueFeature(target,goal,item.描述??'',
-        ids.filter(k=>k!==id).map(k=>initial.物品库[k].描述??''),item.名称))continue
+      const mark=designatedMark(target,item.名称)
+      if(held(initial,player,id)!==1 || !mark || !goal.includes(mark) || !item.描述?.includes(mark) ||
+          ids.some(k=>k!==id && initial.物品库[k].描述?.includes(mark)))continue
       proposals.push({title,id,name:item.名称,client,player,clientId:q.人物ID,previous:held(initial,client,id)})
     }
   }

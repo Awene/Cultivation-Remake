@@ -318,3 +318,18 @@ test('后续回合不能用新记忆摘要扩大旧秘密的知情范围，保�
   archive.events[0].status='corrected'
   checkPrivateMemory(archive,delta)
 })
+
+test('物名边界、相似纹样和描述套话不能代替完整指定特征。仅持相似物也不能过户',()=>{
+  const {ids:[a,b],second}=acquired()
+  const saved=structuredClone(second.finalSave)
+  saved.物品库[b].描述='金龙纹铜符'
+  delete saved.人物[hero].持有.物品[a]
+  const wrong=make(give,saved)
+  assert.doesNotMatch(wrong.buildPlanningUserMessage(),/自动交物/)
+  run(wrong,'manage_quest',{step:1,title,op:'达成',progress:'查验。'})
+  const r=wrong.execPlannerTool('manage_inventory',{step:2,actions:[{op:'交给',kind:'物品',id:b,npcName:client}]})
+  assert.equal(r.accepted,false)
+  assert.match(r.error,/指定交付特征/)
+  const t=make(give.replace('把银龙纹','把刻有银龙纹的那枚'),second.finalSave)
+  assert.match(t.buildPlanningUserMessage(),/自动交物/)
+})
