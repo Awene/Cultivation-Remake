@@ -1,4 +1,6 @@
 import {authorizeBattle,battleIntent,verifyBattleActs,verifyRounds} from './battle-receipts.mjs'
+import {verifyCombatClaims} from './battle-claims.mjs'
+import {eventTexts} from './event-claims.mjs'
 import {commandFor} from './gu-intent.mjs'
 
 // 准备、检索和列为备选都不是出场。已有的路人、传闻与只问一次路不强制入档。
@@ -87,7 +89,7 @@ export const companionAnswers={
 export const combat={
   id:'combat',
   authorize:authorizeBattle,
-  plan({input,intent,summary,battle,observedActs,panels,initial,save,player,interrupted,paused}){
+  plan({input,intent,summary,battle,observedActs,battleFacts,panels,initial,save,player,interrupted,paused}){
     const order=battleIntent(input,player,initial)
     const expected=played(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
       order.allowed!==false && !(order.background&&order.allowed==null) && !order.spectator && played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
@@ -117,6 +119,7 @@ export const combat={
       }
     }
     const proof={panelId,roundsSettled,allies,...(acts&&{acts}),remember:/记住|记下|记到|记入/.test(intent),expected}
+    if(battleFacts)proof.facts=battleFacts
     this.check(proof,{panels})
     return proof
   },
@@ -124,20 +127,17 @@ export const combat={
     if(!remember||!allies.length)return []
     return ['按战报记入事件摘要，'+allies.map(a=>a.owner+'的'+a.kind+'「'+a.name+'」').join('、')+'。']
   },
-  story({allies,roundsSettled,acts},{text}){
-    verifyRounds(text,roundsSettled,'正文')
-    verifyBattleActs(acts,text,'正文')
-    checkAllies(allies,text,'正文')
+  story(proof,{text}){
+    verifyCombatClaims(proof,[text],'正文')
+    checkAllies(proof.allies,text,'正文')
   },
-  check({panelId,roundsSettled,allies,acts,remember,expected},{panels,memory}){
+  check(proof,{panels,memory}){
+    const {panelId,roundsSettled,allies,remember,expected}=proof
     const panel=panels[panelId]
     if(panel?.type!=='battle'||!panel.rounds?.length || expected && !roundsSettled)
       throw Error('缺少实际战斗轮报，请核对 advance_battle 的停止原因。')
     if(roundsSettled>0 && panel.rounds.length!==roundsSettled)throw Error('战报轮数与推进回执不符。')
-    for(const event of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])]){
-      verifyRounds(event.summary,roundsSettled,'记忆')
-      verifyBattleActs(acts,event.summary,'记忆')
-    }
+    verifyCombatClaims(proof,eventTexts(memory),'记忆')
     for(const a of allies){
       if(!panel.replay?.allies.some(x=>x.name===a.name && x.owner===a.owner && x.kind===a.kind))
         throw Error('战报中缺少'+a.owner+'的'+a.kind+'「'+a.name+'」，请核对参战名单。')
