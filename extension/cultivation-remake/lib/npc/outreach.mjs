@@ -177,7 +177,7 @@ export function planOutreach(save,{start,plan,dead,world}) {
 export function outreachInstructions({offers},save) {
   if(!offers.length) return []
   return [
-    '【本轮主线末尾的来讯与来访】每条依次独占一段，放在主线末尾、切镜之前。照抄标签，只替换标签内的短讯。',
+    '【本轮主线末尾的来讯与来访】写完全部主线文字和面板，最后逐行照抄以下标签，替换其中的短讯。最后一条结束后只能接切镜或全文结束标记。',
     '传音、符信和玉简可写短讯。书信只写待领取的通知。来访写到候见或留言，主角的回应留给玩家。',
     ...offers.map(x=>{
       const p=Object.values(save.人物).find(p=>p.人物ID===x.人物ID)

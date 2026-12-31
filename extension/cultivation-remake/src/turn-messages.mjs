@@ -93,7 +93,8 @@ export const messages={
   },
   writer({secret,link,recall}){
     return [
-      ...(link?[link.name+'离场前，用连续原句写清相隔'+link.li+'里仍能互相感应，约定'+link.day+'日后神识传音。另用姓名写明本人离开。']:[]),
+      ...(link?[link.name+'离场前，用连续原句写清相隔'+link.li+'里仍能互相感应，约定'+link.day+'日后神识传音。另用本人姓名作主语写明离开。']:[]),
+      ...(link&&secret&&secret.id!==link.id?[secret.name+'与主角随后见面，请用其姓名作主语写明到场动作。']:[]),
       ...(secret?['只私下告知'+secret.name+'「'+secret.phrase+'」，其他人听不到。']:[]),
       ...recall.map(p=>p.name+'与主角单独相见时才私下复述「'+p.phrase+'」，旁人不在场。')
     ]

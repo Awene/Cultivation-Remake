@@ -140,6 +140,10 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
     }
     if(id==='storyB'&&n===4){
       metrics.contactRequested=brief.includes('<contact id="npc_fj_04_002">')
+      const suffix=mes.split(/<\/contact\s*>/i).at(-1).split(/<(?:story_end|cutaway)\b/i)[0].trim()
+      metrics.contactSuffix=!mes.includes('</contact>')?'absent':!suffix?'none':
+        /^<panel\b/.test(suffix)?'panel':/[<>]/.test(suffix)?'other-tags':'text'
+      metrics.contactBeforeCut=!mes.includes('<cutaway') || mes.indexOf('<contact')<mes.indexOf('<cutaway')
       metrics.contactTags=mes.match(/<contact\b/gi)?.length??0
       metrics.expectedTag=/<contact\s+id=["']npc_fj_04_002["']\s*>[^<>]{1,600}<\/contact\s*>/i.test(mes)
     }

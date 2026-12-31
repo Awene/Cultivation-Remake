@@ -51,10 +51,11 @@ export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[]){
   if(!first)return
   if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason)){
     const rows=proposal?.presenceReviews??[]
-    const same=rows.filter(r=>r.status==='在场'&&prior.includes(r.id))
+    const same=rows.filter(r=>r.status==='在场'&&(prior.includes(r.id)||
+      drafts.some(d=>d.id===r.id && proposal?.appearanceReviews?.some(x=>x.id===d.id&&x.quote?.trim()))))
     if(same.length)return (same.length===rows.length?'如仍同场，重提时填 "presenceReviews":[]。':
       '如仍同场，删除重复在场项 '+same.map(r=>r.id).join('、')+'。')+'不影响人物的其余核验。'
-    return '若无实际进出动作，省略对应项。确有进出时逐字引用含本人和动作的完整分句。'
+    return '若无实际进出动作，省略对应项。进出时截取同一分句中姓名在前、动作在后的原句，分别引用离开和走来，不用传音作证。'
   }
   if(first.path==='memoryOps.milestones')
     return '未达精选条件只保留原事件，省略对应 milestones。'
