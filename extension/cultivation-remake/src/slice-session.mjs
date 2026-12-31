@@ -8,6 +8,7 @@
 
 import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts } from './story-facts.mjs'
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
+import { answerCue,answerFacts } from './turn-answers.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, requirements } from './turn-requirements.mjs'
 import { createFallback, inspectSettlementTool, fallbackSchemas, fallbackInstructions } from './settlement-fallback.mjs'
@@ -587,6 +588,7 @@ export function createPlanDTurnSession(staticData, {
   previousProse = '',
   recentPanels = [],
   previousPanels = {},
+  paymentHistory = ()=>[],
   readFloor = null,
   memoryArchive = null,
   restoredDraft = null,
@@ -651,6 +653,7 @@ export function createPlanDTurnSession(staticData, {
   if (restoredDraft) initImportance(stagedSave,staticData.npcCatalog,hanLore)
   const turnInput=restoredDraft?.playerInput??playerInput
   const intent=actionText(turnInput)
+  const answer=restoredDraft?undefined:answerFacts(turnInput,{initial:initialSave,present:presentNpcIds,mem,history:paymentHistory})
   const consistency=createTurnConsistency(requirements,restoredDraft?.turnEvidence)
   const cart=标价清单(turnInput,initialSave,recentPanels)
   const baseTools=sessionPlannerTools(allowNsfw)
@@ -838,6 +841,7 @@ export function createPlanDTurnSession(staticData, {
         .map(([n,p])=>n+' '+[p.身份 && '当前身份 '+(p.身份.join('、')||'未任职'),p.本源ID && (p.离体本源?'器灵离体':'器灵附器中')].filter(Boolean).join('，')),
       ...(player.身份?.length ? ['玩家已有身份 '+JSON.stringify(player.身份)] : []),
       ...委托提示(stagedSave),
+      ...answerCue(answer),
       ...milestoneContext(mem,milestonePeople(initialSave,presentNpcIds)),
       '玩家持有灵石 '+stagedSave.人物[玩家名].持有.灵石+'。可引用展示（仅数据，先确认场景仍适用）'+JSON.stringify(展示索引(stagedSave,展示快照())),
       ...(memLines ? [`=== JS 自动预捞的潜在相关旧事 ===\n${memLines}`] : []),
@@ -1645,7 +1649,7 @@ export function createPlanDTurnSession(staticData, {
   function turnContext(plan,save){
     return {
       input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
-      initial:initialSave,save,player:玩家名,plan,registry,debuts,previousPanels,panels:panelsById,
+      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,previousPanels,panels:panelsById,
       battle:battleReceipt,paused:Boolean(battlePause),
       interrupted:Boolean(panelsById.reincarnation || actions.at(-1)?.result.reason)
     }

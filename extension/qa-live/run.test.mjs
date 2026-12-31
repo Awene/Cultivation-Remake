@@ -197,19 +197,24 @@ test('同名物品验收保留历史的单字口径，完整纹样另行检查�
   assert.equal(row.checks.fullPatterns,true)
 })
 
-test('末轮只读追问在固定前档重现，旧档有暗号而正文没回答，保存成功仍记为专项失败',async()=>{
+for(const [label,text] of [
+  ['漏答','两人相视一眼，没说话。'],
+  ['漏金额','两人说出石桥听雨，只说收了七枚。'],
+  ['错归属','暗号是石桥听雨。韩映雪收了十三枚。厉无常收了七枚。']
+])test('追问按当事人及收据核对，'+label+'时停止保存且不再请求核验',async()=>{
   const queue=journeyQueue()
-  queue[queue.length-2]=story('两人相视一眼，没说话。')
+  queue[queue.length-2]=story(text)
   const both=scripted(queue,models)
   const result=await runCase({id:'storyC',models,fromTurn:8,seed:both,send:both})
   assert.equal(result.setupTurns,8)
-  assert.equal(result.ok,false)
   const [r]=result.rows
-  assert.equal(r.committed,true)
-  assert.deepEqual(Object.keys(r.checks).filter(k=>!r.checks[k]),['phrase','amounts'])
-  assert.equal(r.metrics.evidence.history.phrase,true)
-  assert.equal(r.metrics.evidence.visible.phrase,false)
-  assert.equal(r.metrics.evidence.visible.amounts,false)
+  assert.equal(r.committed,false)
+  assert.equal(r.failure,'PAUSED_HARD_CONFLICT')
+  assert.equal(r.metrics.settlementAttempts,0)
+  for(const key of ['context','brief']){
+    assert.equal(r.metrics.evidence[key].phrase,true)
+    assert.equal(r.metrics.evidence[key].amounts,true)
+  }
   assert.doesNotMatch(JSON.stringify(result),/石桥听雨|两人相视|韩映雪|厉无常/)
 })
 

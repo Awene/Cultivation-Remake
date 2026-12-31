@@ -2,6 +2,7 @@ import { 到期委托 } from '../lib/quests/tools.mjs'
 import { 标准 } from '../lib/inventory/generate.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
+import { answers } from './turn-answers.mjs'
 import { acquaintance,combat } from './turn-encounters.mjs'
 
 // 只有明确的当轮行动才补充“不能漏做”的条件。口语识别不负责授权、建档或结算。
@@ -332,4 +333,4 @@ const claims={
   }
 }
 
-export const requirements=[acquaintance,combat,pairedItems,quests,recall,payouts,claims]
+export const requirements=[answers,acquaintance,combat,pairedItems,quests,recall,payouts,claims]

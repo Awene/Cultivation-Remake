@@ -6,7 +6,7 @@ const categories=[
   ['questAccept',/manage_quest 接取|接取报酬|委托出资人|私人约定|委托目标与/],
   ['questDeliver',/manage_quest 交付|按原物品 ID|指定交付|委托人|同名物品缺少|交割相反/],
   ['pairedItems',/沿用同名|各自特征|各入袋|同名物品的实例/],
-  ['recall',/追问交出|交付和保留|回忆不能|仅回忆|已结清的报酬/],
+  ['recall',/共同口令|逐笔回答|收款人的实际|追问交出|交付和保留|回忆不能|仅回忆|已结清的报酬/],
   ['acquaintance',/正式结识/],
   ['combatReceipt',/交锋尚无|实际战斗轮报|战报中缺少|实战随行|已写交锋/],
   ['proseConflict',/正文否认|正文写成|正文缺少|正文与两件/],

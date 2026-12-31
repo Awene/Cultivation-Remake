@@ -10,6 +10,7 @@ import { validateProfileRoute, TransportError } from './transport.mjs'
 import '../ui/item-icons.js'
 import '../ui/private-profile.js'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
+import { recentPayments } from './turn-answers.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'
 import { 遗留卡, 绑定遗留, 刷新遗留 } from '../lib/inventory/loot-panel.mjs'
 import {reviseControls} from './control-data.mjs'
@@ -861,6 +862,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     }
     const name=save.玩家名??'沈青舟'
     const options={memoryArchive:branch.archive,memoryParent:branch.key,readFloor:branch.readFloor,previousStat:raw,previousSchema:meta.saveSchema,
+      previousPanels:meta.panels,paymentHistory:()=>recentPayments(chat,validState),
       previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,allowNsfw:ensureExtensionSettings(ctx).allowNsfw===true,recentPanels:最近展示(chat),floor:floor+2}
     const status=recoveryStatus()
     return {...base,save,name,controls:save.人物[name].本局管理??{},archive:branch.archive,hash,
@@ -1050,6 +1052,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         previousStat: baseCommitVersion ? resolveParent(prev,parent) : null,
         previousProse: previousCommittedProse(prevMsg),
         previousPanels: prev?.remake_meta?.panels,
+        paymentHistory:()=>recentPayments(prefix,validState),
         baseCommitVersion
       })
 

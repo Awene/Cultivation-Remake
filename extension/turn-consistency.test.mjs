@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { answerFacts,recentPayments } from './cultivation-remake/src/turn-answers.mjs'
 import { createTurnConsistency } from './cultivation-remake/src/turn-consistency.mjs'
 import { createPlanDTurnSession } from './cultivation-remake/src/slice-session.mjs'
 
@@ -156,4 +157,23 @@ test('未知人仅问路、提议切磋、拒绝接取、传言、假设、回�
     const c=finish(s,'你原地停留，等候韩映雪回应。')
     assert.ok(!c.finalSave.历练)
   }
+})
+
+test('追问只引用当前候选实收，校验失败不回退到别的候选。旁听者、纠正记录和未授权秘密不进入简报',()=>{
+  const sw=(amount,swipe)=>({remake_meta:{commitVersion:'v',statHash:'s',floor:0,swipe,panels:{1:{payment:{id:han,amount}}}}})
+  const chat=[{swipe_id:1,variables:[sw(8,0),sw(12,1)]}]
+  assert.deepEqual(recentPayments(chat,()=>true),[[{id:han,amount:12}]])
+  assert.deepEqual(recentPayments(chat,()=>false),[])
+  const entry={status:'active',knownBy:['player',han],quote:'口令是白鹭归舟。'}
+  const ctx={initial:{人物:{韩映雪:{人物ID:han},路人:{人物ID:'other'}}},present:[han],mem:{archive:{events:[entry]}},history:()=>[]}
+  const ask=()=>answerFacts('请说出当时的口令。',ctx)
+  assert.equal(ask().phrase.value,'白鹭归舟')
+  ctx.present.push('other')
+  assert.equal(ask(),undefined)
+  ctx.present.pop()
+  entry.status='corrected'
+  assert.equal(ask(),undefined)
+  entry.status='active'
+  entry.knownBy=[han]
+  assert.equal(ask(),undefined)
 })

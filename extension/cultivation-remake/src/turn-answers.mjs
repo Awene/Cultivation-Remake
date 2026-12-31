@@ -1,0 +1,124 @@
+import { chineseNumber } from './companion-actions.mjs'
+
+// 只读当前分支已核对的候选。旧楼没有收据时不能用当前余额推测历史。
+export function recentPayments(chat,valid){
+  const batches=[]
+  let count=0
+  for(let i=chat.length-1;i>=0 && count<12;i--){
+    const m=chat[i],sw=m?.swipe_id??0,slot=m?.variables?.[sw],meta=slot?.remake_meta
+    if(!meta?.commitVersion || m.is_user || m.is_system || meta.floor!==i || meta.swipe!==sw)continue
+    count++
+    const receipts=Object.values(meta.panels??{}).flatMap(p=>p?.payment?[p.payment]:[])
+    if(!receipts.length)continue
+    if(slot.remake_pending || slot.remake_expired || !meta.statHash || !valid(slot))break
+    batches.push(receipts)
+  }
+  return batches
+}
+
+const keyword=/(?:接头暗号|暗号|口令|密语|接头语)/
+const question=/问|考考|核账|对账|核一下账|复述|说出|说说|多少|报出|记得|回忆|告诉我|[？?]/
+const paidQuestion=/(?:收下|收了|收到|实收|收取|付给|支付|给了).{0,12}(?:多少|几枚|灵石数|数目|金额)|各自.{0,8}(?:金额|灵石数)/
+const digits=/\d+|[零一二两三四五六七八九十百千万亿]+/g
+const label=(s,id)=>Object.entries(s.人物).find(([,p])=>p.人物ID===id)
+function phraseIn(event){
+  for(const source of [event.quote,event.summary]){
+    const match=/(?:接头暗号|暗号|口令|密语|接头语)(?:定为|改为|就是|是|为|叫|[:：]|约定为)?[\s「“『"]*([\p{Script=Han}A-Za-z0-9]{2,18})(?=[。”」』"，！？、\s；]|$)/u.exec(source??'')
+    if(match && !/不知|未知|未定|不能|不可|保密|秘密|不得|不明|告诉|只有|忘了|记下|保留/.test(match[1]))return match[1]
+  }
+}
+
+// 只针对明确追问且能唯一定位的事实。资料有歧义或问的是假设、未执行行动时不产生答案。
+export function answerFacts(input,{initial,present,mem,history}){
+  if(!question.test(input)||/再付给|另付|重新支付|随后付|假如|如果|要是|假设|不必回答|别回答|不要回答|先不问/.test(input))return
+  const payment=paidQuestion.test(input),secret=keyword.test(input)
+  if(!payment&&!secret)return
+  const audience=present.filter(id=>label(initial,id))
+  const named=audience.filter(id=>input.includes(label(initial,id)[0]))
+  const asked=named.length?named:audience
+  if(!asked.length)return
+  const facts={}
+  if(secret){
+    const events=mem.archive.events.filter(e=>e.status==='active'&&e.knownBy?.includes('player') &&
+      audience.every(id=>e.knownBy.includes(id)) && keyword.test([e.quote,e.summary].join(' ')))
+    const codes=[...new Set(events.map(phraseIn).filter(Boolean))]
+    if(codes.length===1)facts.phrase={value:codes[0],known:audience}
+  }
+  if(payment){
+    const batch=history().find(list=>list.some(r=>asked.includes(r.id)))
+    if(batch){
+      const entries=[]
+      for(const id of asked){
+        const payments=batch.filter(r=>r.id===id)
+        if(!payments.length || !payments.every(r=>Number.isSafeInteger(r.amount)&&r.amount>0))continue
+        const [name,p]=label(initial,id)
+        entries.push({id,name:p.npc信息?.称呼||name,amount:payments.reduce((s,x)=>s+x.amount,0)})
+      }
+      if(entries.length && (!named.length || entries.length===named.length))facts.payments=entries
+    }
+  }
+  return facts.phrase||facts.payments?facts:undefined
+}
+
+export function answerCue(facts){
+  if(!facts)return []
+  const values=[]
+  if(facts.phrase)values.push('共有口令「'+facts.phrase.value+'」')
+  if(facts.payments)values.push(...facts.payments.map(p=>p.name+'本人实收'+p.amount+'枚灵石'))
+  return ['本轮追问，请本人逐项答清，不重复结算。'+values.join('，')+'。']
+}
+
+function verifyAnswers({phrase,payments=[]},text){
+  if(phrase && !text.includes(phrase.value))throw Error('追问的共同口令未在主线答复中出现。')
+  if(!payments.length)return
+  const numbers=[...text.matchAll(digits)].map(m=>({start:m.index,value:/^\d/.test(m[0])?Number(m[0]):chineseNumber(m[0])}))
+  for(const p of payments){
+    const hit=numbers.findIndex(r=>r.value===p.amount)
+    if(hit<0)throw Error('主线未逐笔回答收款金额。')
+    numbers.splice(hit,1)
+    // 只有明确点名、单一主语和明确收款语义才判断归属，不能把相邻对话的人名套给旁人。
+    for(const line of text.split(/[。！？；\n]/)){
+      if(!line.includes(p.name)||payments.some(q=>p!==q&&line.includes(q.name))||/并非|不是|没有|没收|假如|如果/.test(line))continue
+      const match=/(?:收了|收下|收到|实收|拿到)(?:了|的是|的|共|整)?(\d+|[零一二两三四五六七八九十百千万亿]+)[枚颗块]/.exec(line.slice(line.indexOf(p.name)))
+      if(match && (/^\d/.test(match[1])?Number(match[1]):chineseNumber(match[1]))!==p.amount)
+        throw Error('主线答复与收款人的实际金额相反。')
+    }
+  }
+}
+
+export const answers={
+  id:'answers',
+  capture({name,args,receipt,before,after,player}){
+    if(name!=='change_assets'||!args.npcName||!(args.currency<0))return
+    const npc=before.人物[args.npcName]
+    if(!npc?.人物ID)return
+    const amount=-args.currency
+    if(before.人物[player].持有.灵石-after.人物[player].持有.灵石!==amount ||
+        after.人物[args.npcName]?.持有.灵石-npc.持有.灵石!==amount)throw Error('收付双方实际变动与转账金额不符。')
+    return {panelId:receipt.panelId,id:npc.人物ID,amount}
+  },
+  plan({answer,plan,save,initial,player,interrupted},receipts){
+    if(!answer&&!receipts.length)return
+    const facts=interrupted?undefined:answer
+    if(facts){
+      const ids=(plan.refs.characters??[]).map(x=>x.id)
+      if(facts.phrase && (!ids.length || ids.some(id=>!facts.phrase.known.includes(id))))
+        throw Error('请核对答话者与共同知情范围。')
+      if(facts.payments?.some(p=>!ids.includes(p.id)))throw Error('核账须在 refs.characters 列出答话的收款人。')
+      if(facts.payments && (receipts.length||initial.人物[player].持有.灵石!==save.人物[player].持有.灵石))
+        throw Error('仅核对收款记录，不得再次转账。')
+    }
+    const balance=facts?.payments && [player,...facts.payments.map(p=>label(save,p.id)[0])].map(name=>[name,save.人物[name].持有.灵石])
+    return {facts,receipts,balance}
+  },
+  writer:({facts})=>answerCue(facts),
+  story({facts},{text}){
+    if(facts)verifyAnswers(facts,text)
+  },
+  check({balance},{save}){
+    if(balance?.some(([name,amount])=>save.人物[name]?.持有.灵石!==amount))throw Error('核账答复不能再次改变收付。')
+  },
+  publish({receipts},{panels}){
+    for(const {panelId,id,amount} of receipts)panels[panelId].payment={id,amount}
+  }
+}
