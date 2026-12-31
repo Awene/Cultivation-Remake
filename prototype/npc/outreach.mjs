@@ -177,12 +177,13 @@ export function planOutreach(save,{start,plan,dead,world}) {
 export function outreachInstructions({offers},save) {
   if(!offers.length) return []
   return [
-    '【本轮主线末尾的来讯与来访】每条依送达时刻各写一次，放在切镜前。使用对应 id，格式 <contact id="人物ID">纯文本</contact>，约40至100字。',
+    '【本轮主线末尾的来讯与来访】每条依次独占一段，放在主线末尾、切镜之前。照抄标签，只替换标签内的短讯。',
     '传音、符信和玉简可写短讯。书信只写待领取的通知。来访写到候见或留言，主角的回应留给玩家。',
     ...offers.map(x=>{
       const p=Object.values(save.人物).find(p=>p.人物ID===x.人物ID)
-      return JSON.stringify({id:x.人物ID,称呼:x.称呼,方式:x.渠道,最早送抵:时刻文本(x.送抵),
-        意图:x.动机,依据:x.事由,性格:p?.npc信息.性格,关系:p?.npc信息.关系})
+      return JSON.stringify({称呼:x.称呼,方式:x.渠道,最早送抵:时刻文本(x.送抵),
+        意图:x.动机,依据:x.事由,性格:p?.npc信息.性格,关系:p?.npc信息.关系})+
+        '\n<contact id="'+x.人物ID+'">此处写40至100字纯文本短讯</contact>'
     })
   ]
 }
@@ -202,7 +203,7 @@ export function takeDeliveries(text,{offers}) {
     const x=offers.find(o=>o.人物ID===id)
     if(!x) continue
     if(seen.has(id)) rows.delete(id)
-    else if(body.trim() && body.length<=600 && !/[<>]/.test(body))
+    else if(body.trim() && body.trim()!=='此处写40至100字纯文本短讯' && body.length<=600 && !/[<>]/.test(body))
       rows.set(id,'【'+x.称呼+' · '+x.渠道+'】'+body.trim().replace(/[\r\n]+/g,' '))
     seen.add(id)
   }

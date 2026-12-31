@@ -75,6 +75,9 @@ test('连续雪谷六轮，通信前后两分支，分章后校录只改摘要�
   const run=await exercise('storyB',winterQueue(),1,'both')
   assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
   assert.deepEqual(run.calls,{deepseek:25,gemini:7})
+  assert.equal(run.rows[3].metrics.contactRequested,false)
+  assert.equal(run.rows[4].metrics.contactRequested,true)
+  assert.equal(run.rows[4].metrics.expectedTag,true)
 })
 
 const commission=opts=>exercise('storyA',commissionQueue(opts),1,'both')

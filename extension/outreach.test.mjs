@@ -58,6 +58,8 @@ test('约定异地符信，三日修炼结束后寄出。提前一秒不泄露�
   const due=wait(a,1)
   assert.equal(events(due).offers[0].人物ID,han)
   assert.match(due.getGeminiBriefText(),/本轮主线末尾的来讯/)
+  assert.ok(due.getGeminiBriefText().includes('<contact id="'+han+'">'))
+  assert.ok(!due.getGeminiBriefText().includes('<contact id="人物ID">'))
   assert.ok(!due.exportRecoveryDraft().cutawayOffers.some(x=>x.id===han))
   const raw=text+tag('剑练完了。你若有空，来吃碗面？')
   const draft=JSON.parse(JSON.stringify(due.exportRecoveryDraft({rawProse:raw})))
@@ -112,7 +114,7 @@ test('在途时改道、相见或身故不再投递。漏写、冒名、重复�
     assert.ok(!submit(s,text).finalSave.联络?.在途)
   }
   const due=wait(sent,day),offer=events(due)
-  for(const bad of [tag('假的',li),tag('甲')+tag('乙'),tag('<panel id="1"/>'),tag(tag('夹带')),'<contact id="x">残片']){
+  for(const bad of [tag('此处写40至100字纯文本短讯'),tag('假的',li),tag('甲')+tag('乙'),tag('<panel id="1"/>'),tag(tag('夹带')),'<contact id="x">残片']){
     assert.deepEqual(takeDeliveries(text+bad,offer),{text,delivered:[]})
   }
   const ignored=submit(due,text+'<cutaway id="'+han+'">'+tag('不可见')+'</cutaway>')

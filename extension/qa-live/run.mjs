@@ -138,6 +138,11 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       if(choice.finish_reason==='length')failure='STORY_TRUNCATED'
       if(failure)throw Error('Story unusable')
     }
+    if(id==='storyB'&&n===4){
+      metrics.contactRequested=brief.includes('<contact id="npc_fj_04_002">')
+      metrics.contactTags=mes.match(/<contact\b/gi)?.length??0
+      metrics.expectedTag=/<contact\s+id=["']npc_fj_04_002["']\s*>[^<>]{1,600}<\/contact\s*>/i.test(mes)
+    }
     if(follow)trace('generated',mes.replace(/<[^>]+>/g,''))
     checks.endMarker=mes.match(/<story_end\/>/g)?.length===1&&mes.trimEnd().endsWith('<story_end/>')
     st.chat.push({is_user:true,mes:input.value},{mes,swipe_id:0,swipes:[mes]})
