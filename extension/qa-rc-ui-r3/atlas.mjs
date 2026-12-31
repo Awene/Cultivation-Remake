@@ -91,6 +91,20 @@ try{
   await tap(action('plus'))
   await wait(400)
   assert.equal(await scale(),150)
+  // 目录出现、画布刚刚变矮的同一帧再次放大，避免只覆盖完全静止后的点击。
+  await stage.evaluate(el=>{
+    const host=el.closest('dialog')
+    const h=el.clientHeight
+    const changed=new ResizeObserver(()=>{
+      if(el.clientHeight>=h)return
+      changed.disconnect()
+      host.querySelector('[data-ma="plus"]').click()
+    })
+    changed.observe(el)
+    host.querySelector('[data-ma="fit"]').click()
+  })
+  await wait(500)
+  assert.equal(await scale(),150,'全览重排同帧放大')
   for(const [width,height] of [[390,320],[736,320],[1120,770],[320,390]]){
     await check(width,height)
     assert.equal(await scale(),150)
@@ -131,11 +145,35 @@ try{
   const previous=await theme()
   await frame.locator('[data-key="night"]').first().click()
   assert.notEqual(await theme(),previous)
+  // TT 2.5.1 在 320px 窗口只给正文约 204px，展开时应利用窗口两侧的空间。
+  await page.addStyleTag({content:'.mes{padding-left:74px;padding-right:26px}'})
+  await wait(250)
+  assert.equal(Math.round((await iframe.boundingBox()).width),204)
   await trigger.click()
   await dialog.getByText('100%',{exact:true}).waitFor()
   await check(320,390)
+  assert((await dialog.locator('input').boundingBox()).width>=100)
+  assert.equal(Math.round((await iframe.boundingBox()).x),8)
+  await tap(dialog.locator('input'))
+  await page.keyboard.insertText('松津城')
+  await place.waitFor()
+  await tap(place)
+  await chosen.waitFor()
+  const origin=await pos()
+  // 决定性重放：收起地志和左键在同一帧到达，右键在画布重排后到达。
+  await action('less').evaluate(el=>{
+    el.click()
+    el.ownerDocument.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}))
+  })
+  await wait(300)
+  const shift=await pos()-origin
+  await page.keyboard.press('ArrowRight')
+  await wait(280)
+  const offset=await pos()-origin
+  assert(Math.abs(shift-74)<2&&Math.abs(offset)<2,JSON.stringify({shift,offset}))
   await tap(action('close'))
   await dialog.waitFor({state:'detached'})
+  assert.equal(Math.round((await iframe.boundingBox()).width),204)
   console.log('PASS 键盘退出、焦点、切换日夜、再开再关')
   // 模拟换候选重建楼层的卸载过程，旧视口监听器和占位不能遗留。
   await trigger.click()

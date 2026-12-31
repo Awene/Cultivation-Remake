@@ -246,7 +246,8 @@ test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂�
   t.mock.method(Date,'now',()=>clock)
   t.mock.method(globalThis,'setTimeout',(fn,ms)=>{clock+=ms;onPoll?.();queueMicrotask(fn)})
   const ids=new Set()
-  const batch=['duplicate','different','manual','delayedWrite','temporaryGap','resolveOnly','hungSecond','failedSecond']
+  const batch=['duplicate','different','manual','delayedWrite','temporaryGap','resolveOnly','hungSecond','failedSecond',
+    'refreshDifferent','refreshDuplicate']
   for(const mode of ['ok','index','wrong','unbound','noOpening','throws','hang','returnedOnly','missing','removed',
     'noReceipt','stale','rename','renamedData','twoMatches',...batch]){
     reads=[];delivered=0
@@ -265,7 +266,24 @@ test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂�
     const load=async avatar=>{
       reads.push(avatar)
       const card={name,avatar,data}
-      if(batch.includes(mode)){
+      if(mode.startsWith('refresh')){
+        if(avatar==='new.png'&&reads.length===1){
+          const other=structuredClone(card)
+          other.data.extensions[key]='other'
+          ctx.characters[2]=other
+          let polls=0
+          onPoll=()=>{
+            if(++polls!==6)return
+            // TT 再导入一张卡会重建精简列表。第一次的完整详情不能代替第二次回读。
+            ctx.characters=[old,{name,avatar:'other-new.png',shallow:true},{name,avatar,shallow:true}]
+          }
+          return
+        }
+        if(avatar==='new.png'&&mode==='refreshDifferent'){
+          card.data=structuredClone(data)
+          card.data.extensions[key]='other'
+        }
+      }else if(batch.includes(mode)){
         if(avatar==='new.png')ctx.characters.push({name,avatar:'other-new.png',shallow:true})
         else{
           if(mode==='failedSecond')throw Error('读取失败')
@@ -309,7 +327,7 @@ test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂�
     await assert.rejects(deliverEntry(()=>ctx,file,'other'),/重新生成/)
     const startTime=clock
     const ok=await deliverEntry(()=>ctx,file,expected)
-    assert.equal(ok,['ok','index','different','manual'].includes(mode),mode)
+    assert.equal(ok,['ok','index','different','manual','refreshDifferent'].includes(mode),mode)
     if(batch.includes(mode)){
       const timeout=['hungSecond','failedSecond','resolveOnly'].includes(mode)
       assert.ok(clock-startTime>=(timeout?10000:900)&&clock-startTime<10150,mode)
@@ -317,7 +335,10 @@ test('原生交卡只补读新增头像，旧卡、错误回包、异常和挂�
     }
     await assert.rejects(deliverEntry(()=>ctx,file,expected),/重新生成/)
     assert.equal(importIssue(),undefined)
-    assert.deepEqual(reads,mode==='missing'?[]:batch.includes(mode)?['new.png','other-new.png']:['new.png'])
+    const expectedReads=mode==='missing'?[]:['new.png']
+    if(batch.includes(mode))expectedReads.push('other-new.png')
+    if(mode.startsWith('refresh'))expectedReads.push('new.png')
+    assert.deepEqual(reads,expectedReads)
     assert.equal(delivered,1)
     assert.equal(ctx.characterId,0)
     assert.deepEqual(ctx.characters[0],original)

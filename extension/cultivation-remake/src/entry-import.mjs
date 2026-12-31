@@ -31,7 +31,7 @@ export function importIssue(){
   if(pending||input.files?.length)return '酒馆正在处理其他导入，请稍后再试。'
 }
 
-// TT 2.5.1 的列表只有精简资料。只对本次新增的候选按头像补读一次。
+// TT 2.5.1 在每次导入后重建精简列表。只对本次新增候选的每轮精简状态补读一次。
 // 宿主的异步方法会更新列表，返回值本身不作回执，不切卡、不写聊天。
 async function readDetail(ctx,avatar,index){
   if(typeof ctx.getOneCharacter==='function')await ctx.getOneCharacter(avatar)
@@ -58,7 +58,7 @@ export async function deliverEntry(getCtx,file,id){
   }
   const candidate=c=>added(c)&&(!c.name||c.name===name)
   const incomplete=c=>c.shallow||!c.data
-  const requested=new Set(),loading=new Set()
+  const awaiting=new Set(),loading=new Set()
   let previous
   const transfer=new DataTransfer()
   transfer.items.add(file)
@@ -72,21 +72,25 @@ export async function deliverEntry(getCtx,file,id){
     do{
       const ctx=getCtx()
       for(const [index,c] of (ctx.characters??[]).entries()){
-        if(!candidate(c)||!incomplete(c)||requested.has(c.avatar))continue
+        if(!candidate(c)||!incomplete(c)||awaiting.has(c.avatar)||loading.has(c.avatar))continue
         const {avatar}=c
-        requested.add(avatar)
+        awaiting.add(avatar)
         loading.add(avatar)
         // 一次补读可能重排整个列表。等待写回，但不让挂起的请求延长总时限。
-        void readDetail(ctx,avatar,index).catch(()=>{}).finally(()=>loading.delete(avatar))
+        void readDetail(ctx,avatar,index).then(()=>{
+          // 两次轮询之间也可能先补全再被精简。不使用方法返回值或缓存关联号。
+          const row=ctx.characters?.[index]
+          if(row?.avatar===avatar&&!incomplete(row))awaiting.delete(avatar)
+        }).catch(()=>{}).finally(()=>loading.delete(avatar))
       }
       // 不能仅在已读完的子集里判唯一。补读中暂时消失的头像也须等到重新可核对。
-      const missing=new Set(requested),rows=[]
+      const rows=[]
       for(const c of getCtx().characters??[]){
         if(!added(c))continue
-        if(!incomplete(c))missing.delete(c.avatar)
+        if(!incomplete(c))awaiting.delete(c.avatar)
         if(candidate(c))rows.push(c)
       }
-      if(loading.size||missing.size||rows.some(incomplete))previous=null
+      if(loading.size||awaiting.size||rows.some(incomplete))previous=null
       else{
         // 连续两次读库都得到同一组候选与匹配关系才确认。列表重排不影响结果。
         const found=rows.filter(matches)

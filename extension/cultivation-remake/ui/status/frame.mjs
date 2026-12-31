@@ -49,12 +49,18 @@ function expandAtlas(frame,space){
     const height=viewport?.height??window.innerHeight
     const left=viewport?.offsetLeft??0
     const top=viewport?.offsetTop??0
-    const w=Math.min(bounds.width||width,width)
+    // 窄屏酒馆的头像、楼层边距会把正文压至约 200px。全图可借用两侧空白，
+    // 至少留出 304px 给搜索和两行工具栏，始终以实际可见宽度为上限。
+    const w=Math.min(Math.max(304,bounds.width||width),width)
+    const x=bounds.width<w?left+(width-w)/2:bounds.left
+    // 视口先于 resize 回调收窄时，CSS 仍保留原左右余量，防止首帧工具栏出界。
+    const gap=Math.max(0,window.innerWidth-w)
     Object.assign(frame.style,{width:w+'px',height:height+'px',top:top+'px',
-      left:Math.max(left,Math.min(bounds.left,left+width-w))+'px'})
+      maxWidth:'min(100dvw, max(304px, 100dvw - '+gap+'px))',
+      left:Math.max(left,Math.min(x,left+width-w))+'px'})
   }
   Object.assign(frame.style,{position:'fixed',inset:'auto',zIndex:'2147483647',
-    margin:'0',padding:'0',maxWidth:'none',maxHeight:'none'})
+    margin:'0',padding:'0',maxHeight:'100dvh'})
   if(frame.showPopover){
     frame.popover='manual'
     frame.showPopover()
