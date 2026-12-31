@@ -32,23 +32,28 @@ const lifeLimit=/(?:寿元|寿命)(?:上限)?(?:从|由)?(?:(\d+|[一二两三�
 const question=/尝试|试图|准备|冲击|能否|似乎|^若|难以|希望|不代表|并非/
 const final=/最终|最后|到头来|终究|至今|如今|现在|本轮结束/
 const following=/再度|再次|又一次|又|随后|接着|第二回|后来|此后/
-const negated=/(?:未|没|未能|没能|没有|并未|不曾|无法)(?:获得|成功)?(?:增寿|延寿|损寿|折寿)/
+const negation=/(?:未|没|未能|没能|没有|并未|不曾|无法)(?:获得|成功)?$/
+const denial=/(?:未|没|未曾|没有|并未|不曾|并非)(?:突破|冲关|破境|晋升|进阶|强冲)(?:失败|受挫)/
 
-// 见证、旁观者不自动成为冲关主体。按结果动词前最近的明确指称定位；
-// 逗号和句号不重置同一段的延续主语。多人并列且分属不明时不猜。
-function subject(line,actors,player,fallback){
-  const i=line.search(/突破|冲关|晋升|晋入|强冲|破境|踏入|迈入|进阶|寿命|寿元|增寿|延寿|折寿|损寿|反噬|仍在|停留在/)
-  const prefix=i<0?line:line.slice(0,i)
+// 见证者与行动者分开。只有明确并列且共用同一结果的主体才逐人校验。
+export function actorsBefore(prefix,actors,player,fallback){
   const names=actors.map(name=>({name,at:prefix.lastIndexOf(name)})).filter(x=>x.at>=0)
   const pronoun=/^(?:你|我|主角)(?!们)|(?:见证|目睹|看见|看到|旁观)(?:你|我|主角)/.exec(prefix)
   if(pronoun)names.push({name:player,at:pronoun.index+pronoun[0].length-1})
   names.sort((a,b)=>b.at-a.at)
-  if(names.length>1&&/(?:和|及|与|、)$/.test(prefix.slice(0,names[0].at))&&/一起|一同|双双|二人|两人|均|都/.test(prefix))return
-  return names[0]?.name??fallback
+  if(!names.length)return fallback
+  const selected=[names[0].name]
+  if(/一起|一同|双双|二人|两人|均|都|各自/.test(prefix.slice(names[0].at))){
+    for(let i=1;i<names.length;i++){
+      const item=names[i],left=prefix.slice(item.at,names[i-1].at)
+      if(!/^(?:和|及|与|、|跟|同)$/.test(left.slice(left.startsWith(item.name)?item.name.length:1)))break
+      selected.push(item.name)
+    }
+  }
+  return selected
 }
 
 function spanIssue(actor,line,events,current){
-  if(negated.test(line))return
   const limit=lifeLimit.exec(line)
   const total=/累计|总共|合计|一共|共计|本轮共/.test(line)
   const whole=total||final.test(line)
@@ -59,11 +64,13 @@ function spanIssue(actor,line,events,current){
        (last.lifeAfter!=null&&number(limit[2])!==last.lifeAfter))
       return actor+'冲关前后寿命上限与回执不符。'
   }
-  const delta=lifeChange.exec(line)
+  const delta=lifeChange.exec(line)??/增寿|延寿|损寿|折寿/.exec(line)
   if(!delta)return
-  const kind=/损寿|折寿|减少|损失|缩短/.test(delta[1])?'loss':'gain'
+  const kind=/损寿|折寿|减少|损失|缩短/.test(delta[0])?'loss':'gain'
   const actual=total?events.reduce((sum,x)=>sum+(x[kind]??0),0):current[kind]
-  if(actual!=null&&number(delta[2])!==actual)
+  const denies=negation.test(line.slice(0,delta.index))
+  const matches=delta[2]?number(delta[2])===actual:actual>0
+  if(actual!=null&&(denies?matches:delta[2]&&!matches))
     return actor+'冲关'+(kind==='loss'?'损寿':'增寿')+'应为'+actual+'年。'
 }
 
@@ -72,13 +79,20 @@ export function breakthroughIssue({player,rows,others=[]},lines){
   if(!gates.length)return
   const actors=[...new Set([player,...others,...gates.map(g=>g.actor)])].filter(Boolean)
   const positions=new Map()
-  let actor=player
+  let selected=[player]
   for(const line of lines){
-    actor=subject(line,actors,player,actor)
-    if(!actor||question.test(line))continue
+    const at=line.search(/突破|冲关|晋升|晋入|强冲|破境|踏入|迈入|进阶|寿命|寿元|增寿|延寿|折寿|损寿|反噬|仍在|停留在/)
+    selected=actorsBefore(at<0?line:line.slice(0,at),actors,player,selected)
+    if(question.test(line))continue
+    for(const actor of selected){
+      const issue=inspect(actor,line)
+      if(issue)return issue
+    }
+  }
+  function inspect(actor,line){
     const events=gates.filter(g=>g.actor===actor)
-    if(!events.length)continue
-    const didFail=failed.test(line),didWin=!didFail&&success.test(line)
+    if(!events.length)return
+    const didFail=!denial.test(line)&&failed.test(line),didWin=!didFail&&success.test(line)
     const level=stage.exec(line)?.[2]
     const last=positions.get(actor)
     const nth=/第(\d+|[一二两三四五六七八九十百]+)(?:次|回)/.exec(line)
@@ -95,13 +109,12 @@ export function breakthroughIssue({player,rows,others=[]},lines){
     const event=events[index]
     if(!event){
       if(didWin||didFail)return actor+'的冲关次数与回执不符。'
-      continue
+      return
     }
     if(didWin||didFail)positions.set(actor,index)
     if(didFail&&event.success)return actor+'已有成功冲关回执，不能记为失败。'
     if(didWin&&!event.success)return actor+'冲关未成功，不能记为破境或晋升。'
     if(level&&!didFail&&!event.to?.startsWith(level))return actor+'该次冲关后的实际境界为'+event.to+'。'
-    const issue=spanIssue(actor,line,events,event)
-    if(issue)return issue
+    return spanIssue(actor,line,events,event)
   }
 }

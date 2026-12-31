@@ -4,6 +4,8 @@ import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
 import { designatedMark } from './quest-delivery.mjs'
 import {questOrder,authorizeQuest,checkQuestObject,verifyReward,pickupLimit,checkPickup,verifyPickup} from './quest-receipts.mjs'
+import { guClaims } from './gu-receipts.mjs'
+import { handovers, sharedMark } from './item-handover.mjs'
 import { tradeRule } from './trade-receipts.mjs'
 import { bindingRule } from './fact-bindings.mjs'
 import { gameplayRule } from './gameplay-receipts.mjs'
@@ -28,12 +30,7 @@ const accounted=(s,player,client,ids)=>digest([player,client].filter(Boolean).ma
 const questState=(s,titles,expired=[])=>digest(titles.map(title=>expired.includes(title)?
   [null,'逾期']:[s.历练?.[title],s.委托结案?.[title]]))
 const wallets=s=>digest(Object.entries(s.人物).map(([n,p])=>[n,p.持有?.灵石,p.持有?.物品]).sort(([a],[b])=>a.localeCompare(b)))
-const payment=text=>{
-  const amounts=[...text.matchAll(/(?:付我|给我|酬金|报酬|赏金|支付)(?:为|我|是)?(\d+|[零一二两三四五六七八九十百千万亿]+)[枚颗块]?灵石/g)]
-  if(amounts.length!==1)return
-  const n=amounts[0][1]
-  return /^\d/.test(n)?Number(n):chineseNumber(n)
-}
+const payment=({amount})=>amount==null?undefined:/^\d/.test(amount)?Number(amount):chineseNumber(amount)
 const pickup=/(?:拾起|捡起|拿起|收下|拾取|捡到|拿走|获得|取走|收好|收入囊中)/
 const accept=/(?:我|主角|你|当场|正式|决定|^|，)(?:已经|正式|就|当场|已)?(?:接下|接取|接受|接了)(?:了|这|那|份|个|项|笔|桩|一|此){0,5}(?:委托|任务|悬赏|差事)|我(?:正式)?接单|(?:委托|任务|差事)我(?:正式)?接了/
 const paid=/(?:委托|任务|悬赏|差事)(?:已(?:经)?|到此|正式|就此|至此|圆满)?(?:结束|结清|结案|交付)/
@@ -93,7 +90,7 @@ const pairedItems={
     return rows.map(x=>x.物品ID).filter(Boolean)
   },
   plan({input,intent,summary,player,initial,save,interrupted},rows){
-    const {untouched}=pickupLimit(input,player,Object.keys(initial.人物))??{}
+    const {untouched,only}=pickupLimit(input,player,Object.keys(initial.人物))??{}
     if(untouched){
       const balance=ownedNamed(initial,player,untouched)
       if(ownedNamed(save,player,untouched)!==balance)throw Error('已指定不取，该物品的持有记录不应改变。')
@@ -101,6 +98,20 @@ const pairedItems={
     }
     if(interrupted||/(?:未能|无法|不能)(?:拾取|找到|取得|捡起)/.test(summary))return
     const request=pairRequest(intent)
+    if(only&&!request){
+      const ids=[...new Set(rows.flat())].filter(id=>only.endsWith(save.物品库[id]?.名称)&&held(save,player,id)>held(initial,player,id))
+      if(ids.length>1)throw Error('只拿指定的一件物品，不能重复入包。')
+      if(ids.length){
+        const name=save.物品库[ids[0]].名称
+        const proof={selected:only,name,ids,player,balance:accounted(save,player,null,ids)}
+        verifyPickup(proof,summary)
+        return proof
+      }
+      // 没有对应入袋回执时可以如实交代未取得，但交接、正文和事件均不能补写成到手。
+      const proof={untouched:only,player,balance:ownedNamed(initial,player,only)}
+      verifyPickup(proof,summary)
+      return proof
+    }
     if(!request)return
     const {name,marks}=request
     const ids=goods(save,player).filter(id=>save.物品库[id]?.名称===name && held(save,player,id)>held(initial,player,id))
@@ -114,8 +125,8 @@ const pairedItems={
   },
   story(proof,{text}){
     verifyPickup(proof,text)
-    const {marks,untouched}=proof
-    if(untouched)return
+    const {marks,untouched,selected}=proof
+    if(untouched||selected)return
     if(/(?:两件|两块|都|并|仍)(?:没有|未|没)(?:拿走|拾取|收下|取走|捡起)/.test(text))
       throw Error('正文与两件已入袋的物品冲突。')
     if(marks.length && marks.every(mark=>!text.includes(mark)) && !pickup.test(text))
@@ -133,14 +144,6 @@ const pairedItems={
 }
 
 // 不靠同名猜物品。委托目标或玩家指定的交付部分与描述须能唯一对应。
-function sharedMark(desc,other,text){
-  for(let size=Math.min(desc.length,8);size>=2;size--){
-    for(let i=0;i+size<=desc.length;i++){
-      const mark=desc.slice(i,i+size)
-      if(!other.includes(mark)&&text.includes(mark))return mark
-    }
-  }
-}
 function exchangeFor({initial,save,player,intent},q){
   if(!q.人物ID)return
   const client=q.委托方
@@ -208,7 +211,7 @@ function priorExchange({input,initial,previousPanels}){
 const quests={
   id:'quests',
   authorize:authorizeQuest,
-  capture({name,args,before,after,player,receipt,intent,initial}){
+  capture({name,args,before,after,player,receipt,intent,initial,input}){
     if(name==='manage_inventory' && paid.test(intent) && args.actions?.length){
       const moves=args.actions.filter(a=>a.op==='交给' && a.kind==='物品')
       for(const q of Object.values(initial.历练??{})){
@@ -222,7 +225,7 @@ const quests={
     if(op==='交付')exchangeFor({initial,save:after,player,intent},q)
     if(op==='接取' && accept.test(intent)){
       checkQuestObject(intent,q)
-      const amount=payment(intent)
+      const amount=payment(questOrder(input,player,Object.keys(before.人物)))
       if(amount!=null && amount!==q.灵石)throw Error('接取报酬与原约定不同，请核对 terms.currency。')
     }
     return {op,title,panelId,q,
@@ -255,7 +258,7 @@ const quests={
         throw Error('原委托缺少变更回执，不能跳过或遗失。')
     }
     const ledger=questState(save,titles,expired)
-    const amount=payment(intent)
+    const amount=payment(order)
     const rows=steps.map(({op,title,panelId,q,income,cost})=>{
       const client=q.人物ID?q.委托方:null
       if(client && save.人物[client]?.人物ID!==q.人物ID)throw Error('私人委托须对应原出资人的人物 ID。')
@@ -278,8 +281,9 @@ const quests={
       if(exchange && deliveries.length===1 && !/另外|另付|另收|买|卖|打赏/.test(intent) &&
           (money(save,player)-money(initial,player)!==income || money(initial,client)-money(save,client)!==income))
         throw Error('交付与本轮收款不符，请检查是否重复发奖。')
-      return {title,panelId,op,client,ids,exchange,reward:final?income:q.灵石??0,balance:accounted(save,player,client,ids)}
+      return {title,panelId,op,client,ids,exchange,...(op==='接取'&&{goal:q.目标}),reward:final?income:q.灵石??0,balance:accounted(save,player,client,ids)}
     })
+    verifyReward(rows,summary)
     return {rows,player,titles,ledger}
   },
   story({rows},{text}){
@@ -382,4 +386,4 @@ const claims={
   }
 }
 
-export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims,tradeRule,gameplayRule,bindingRule]
+export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims,tradeRule,handovers,gameplayRule,bindingRule,guClaims]

@@ -1,4 +1,5 @@
 import {characterTargets} from './action-intent.mjs'
+import {handoverIntent} from './item-handover.mjs'
 import {tradeIntent,tradeClaims,quantity,product} from './trade-intent.mjs'
 
 const balance=(s,n)=>s.人物[n]?.持有?.灵石??0
@@ -12,8 +13,9 @@ function remaining(intent,rows){
   const rest=intent.orders.slice()
   for(const row of rows){
     if(!row.delta)continue
-    const i=rest.findIndex(o=>o.id===row.id&&o.amount===-row.delta)
-    if(i<0)reject('请逐笔核对收款人、方向和金额，已完成的付款不能重复提交。')
+    const i=rest.findIndex(o=>o.id===row.id&&o.amount===-row.delta&&(!o.goods||row.items.some(
+      item=>item.name===o.goods.name&&item.units===o.goods.units&&(!o.goods.mark||item.description?.includes(o.goods.mark)))))
+    if(i<0)reject('请逐笔核对收款人、方向、金额和物品交割，已完成的付款不能重复提交。')
     rest.splice(i,1)
   }
   return rest
@@ -31,8 +33,8 @@ function authorize({name,initial,player,input,before,args},prior){
   if(!plan.orders.length||args.currency==null)return
   const id=identity(before,args.npcName)
   const order=remaining(plan,prior).find(o=>o.id===id&&o.amount===-args.currency)
-  if(!order)reject('请核对本次 change_assets 的 npcName、灵石方向和金额，不能改付他人或重复扣款。')
-  if(args.items?.length&&!plan.shopping&&order.kind!=='pay')reject('纯灵石行动不得附带转移物品。')
+  if(!order)reject('请核对本次 change_assets 的 npcName、灵石方向和金额，已撤回的付款不授权交割，不能改付他人或重复扣款。')
+  if(args.items?.length&&!plan.shopping&&order.kind!=='pay'&&!handoverIntent(input,initial,player)?.orders.length)reject('纯灵石行动不得附带转移物品。')
 }
 
 function count(s,n,item){
@@ -53,7 +55,7 @@ function assets(before,after,player,lines){
   }
   return result
 }
-function capture({name,args,before,after,player,receipt,initial,input}){
+function capture({name,args,before,after,player,receipt,initial,input},prior){
   if(name!=='change_assets')return
   const to=args.npcName??null,id=identity(before,to)
   const delta=balance(after,player)-balance(before,player)
@@ -67,7 +69,13 @@ function capture({name,args,before,after,player,receipt,initial,input}){
     if(!inbound.some(r=>r.name===request.name&&r.units===request.units))
       reject('付款需要对应的实物交割。请核对展示引用、货名与数量。')
   }
-  return {step:args.step,panelId:receipt.panelId,id,to,delta,items}
+  for(const item of items){
+    const description=after.物品库[item.id]?.描述
+    if(description&&intent?.requested?.some(x=>x.mark&&x.name===item.name))item.description=description
+  }
+  const row={step:args.step,panelId:receipt.panelId,id,to,delta,items}
+  if(intent?.orders.some(o=>o.goods))remaining(intent,[...prior,row])
+  return row
 }
 function soldUnits(text,item){
   if(!item.name)return
@@ -81,10 +89,16 @@ function inspect(proof,text,save){
   const index=characterTargets(save,player)
   const names=[...index.keys()].filter(n=>text.includes(n))
   const paid=rows.filter(r=>r.delta<0),items=rows.flatMap(r=>r.items).filter(x=>x.units>0)
-  const claims=tradeClaims(text,names)
+  const claims=tradeClaims(text,names,Object.values(save.物品库??{}).map(x=>x.名称).filter(n=>n&&text.includes(n)))
   // 每次核对独立分配回执。付款与收款可复述同一笔，明确“又”发生的动作必须另有交易。
   const described=new Set(),delivered=new Set()
-  let discarded=false
+  // 两笔同价或同名允许换序叙述，但不能跨笔移用金额和实物。
+  let discarded=false,linked
+  for(const {mark,name} of intent?.requested??[]){
+    if(!mark)continue
+    if(proof.variants?.some(v=>v.name===name&&!v.description.includes(mark)&&text.includes(v.description))&&
+      !text.includes(mark))throw Error('叙述的商品特征与实际展示引用不一致。')
+  }
   for(const c of claims){
     const target=c.income?rows.filter(r=>r.delta>0):c.who?paid.filter(r=>r.to===index.get(c.who)):paid
     if(c.denied){
@@ -96,13 +110,15 @@ function inspect(proof,text,save){
       if(!items.length)throw Error('正文成交缺少交割回执。')
       const claim=product(c.text)
       if(claim){
-        const received=items.find(item=>item.name===claim.name&&item.units===claim.units&&(!c.additional||!delivered.has(item)))
+        const pool=linked?linked.flatMap(r=>r.items):items
+        const received=pool.find(item=>item.name===claim.name&&item.units===claim.units&&(!c.additional||!delivered.has(item)))
         if(!received)throw Error('叙述的商品、数量或交割次数与实际收货不符。')
         delivered.add(received)
       }
+      linked=undefined
       for(const item of items){
         const units=soldUnits(c.text,item)
-        if(units&&units!==item.units)throw Error('交割的物品数量和叙述不一致。')
+        if(units&&!items.some(x=>x.name===item.name&&x.units===units))throw Error('交割的物品数量和叙述不一致。')
       }
     }
     if(!c.paid)continue
@@ -120,6 +136,7 @@ function inspect(proof,text,save){
       (!c.discard||!r.id&&!r.items.length)&&(!c.additional||!described.has(r)))
     if(!matched.length||(c.total?target.reduce((s,r)=>s+Math.abs(r.delta),0)!==c.amount:matched.length<c.times))
       throw Error('叙述的收款人、笔数或灵石数与实际回执不符。')
+    linked=!c.total&&!c.delivered&&!/分别/.test(c.text)&&matched.some(r=>r.items.length)?matched:undefined
     for(const row of c.total?matched:matched.slice(0,c.times))described.add(row)
   }
   return discarded
@@ -128,7 +145,7 @@ function inspect(proof,text,save){
 export const tradeRule={
   id:'trade',
   authorize,capture,
-  plan({initial,input,save,player,summary,answer,interrupted},rows){
+  plan({initial,input,save,player,summary,answer,interrupted,panels},rows){
     // 核对旧账时金额取自历史面板，answers 已检查本轮不再收付。
     if(answer?.payments&&!rows.length)return
     const intent=tradeIntent(input,initial,player)
@@ -142,6 +159,11 @@ export const tradeRule={
     const balances=[player,...names].map(n=>[n,identity(save,n),balance(save,n)])
     const holdings=rows.flatMap(r=>r.items.map(item=>[item,count(save,player,item)]))
     const proof={player,intent,rows,balances,holdings}
+    if(intent?.requested?.some(x=>x.mark)){
+      proof.variants=Object.values(panels??{}).flatMap(p=>p?.data?.条目??[]).filter(row=>
+        row?.定义?.描述?.length>=2&&intent.requested.some(o=>o.mark&&o.name===row.定义.名称))
+        .map(row=>({name:row.定义.名称,description:row.定义.描述}))
+    }
     inspect(proof,summary,save)
     return proof
   },
