@@ -157,6 +157,8 @@ try{
       await f.locator('.folioAtlas .faWait').waitFor({state:'hidden'})
       const canvas=f.locator('.folioAtlas canvas')
       const full=await canvas.evaluate(el=>el.ownerDocument.defaultView.frameElement.folioPort.fullMap)
+      if(process.argv.includes('--full-map'))assert.equal(full,true,'完整包应加载青潮瓦片')
+      if(process.argv.includes('--standard-map'))assert.equal(full,false,'常规包应使用远海底图')
       await f.locator('.folioAtlas canvas[data-fog=ok]'+(full?'[data-tiles=ok]':'[data-sea=ok]')).waitFor()
       assert.equal(await canvas.getAttribute('data-wash-error'),null)
       await f.locator('[data-ma=plus]').click()

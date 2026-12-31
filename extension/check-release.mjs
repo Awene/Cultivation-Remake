@@ -32,6 +32,40 @@ try {
     if(offline && url.pathname.includes('/data/'))return route.abort()
     return route.fulfill({path,...(path.endsWith('.mjs')?{contentType:'text/javascript'}:{})})
   })
+  async function checkReader(cold){
+    const field=page.locator('#send_textarea'),draft='留在原处。'
+    await field.fill(draft)
+    await page.locator('#remake_d_quick').click()
+    const first=page.locator('#cr-quick .cr-fill').first()
+    await first.click()
+    const filled=await field.inputValue()
+    assert.ok(filled.startsWith(draft)&&filled.includes(await first.getAttribute('title'))&&filled.length>draft.length)
+    await page.locator('#remake_d_quick').click()
+    if(!cold){
+      await page.locator('#remake_d_reading').click()
+      await page.locator('#cr-font').selectOption('kai')
+      await page.locator('#cr-larger').click()
+      await page.locator('#remake_d_reading').click()
+    }
+    assert.deepEqual(await page.locator('#chat').evaluate(n=>[n.dataset.remakeReader,n.style.getPropertyValue('--cr-size')]),['kai','18px'])
+    const before=await page.evaluate(()=>RemakeTheme.value)
+    await page.locator('#remake_d_theme').click()
+    assert.notEqual(await page.evaluate(()=>RemakeTheme.value),before)
+    await page.evaluate(()=>{
+      window.opens=0
+      document.addEventListener('remake:open-tutorial',()=>window.opens++)
+    })
+    await page.locator('#remake_d_tutorial').click()
+    const book=page.locator('#remake-tutorial')
+    await book.locator('dialog[open]').waitFor()
+    assert.equal(await page.evaluate(()=>window.opens),1)
+    await book.getByRole('button',{name:'查公式'}).click()
+    assert.equal(await book.getByLabel('限定分卷').locator('option').count(),11)
+    await book.getByRole('button',{name:'合卷关闭'}).click()
+    await book.locator('dialog[open]').waitFor({state:'hidden'})
+    assert.equal(await field.inputValue(),filled)
+    assert.deepEqual(await page.evaluate(async()=>(await import('/script.js')).chat),[{mes:'独立初始消息'}])
+  }
   for (const cold of [false,true]) {
     offline=cold
     await page.goto('http://localhost/')
@@ -47,6 +81,7 @@ try {
     assert.ok(info[1]>1000)
     assert.equal(info[2],1)
     assert.equal(info[3],'')
+    await checkReader(cold)
     await page.locator('.remake-session > summary').click()
     await page.locator('.remake-session dd').first().waitFor()
     assert.match(await page.locator('.remake-session').innerText(),/版本与新局设置/)
@@ -59,5 +94,5 @@ try {
     await page.locator('#remake-opening').waitFor({state:'detached'})
   }
   assert.deepEqual(errors,[])
-  console.log('通过：实际插件入口、开局公开资料、管理页、IndexedDB 冷读和断开五份 JSON 后再开局。')
+  console.log('通过：实际插件入口、回复草稿、阅读与日夜、教程十卷联动、开局公开资料、管理页、IndexedDB 冷读和断开五份 JSON 后再开局。')
 } finally {await browser.close()}
