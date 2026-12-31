@@ -46,7 +46,7 @@ if(battle){
     scripts.push(read(map+file).replace(/<\/script/gi,'<\\/script'))
   }
   // 全图卷底与雪谷近景随文件携带。其他地点继续按需从正式工程读高清瓦片和风物。
-  const assets=['合卷/卷底.webp','州界/舒体.webp','04_辰州/风物/loc_fj_04_001.webp']
+  const assets=['合卷/卷底.webp','云水/远海.webp','云水/纸雾.webp','州界/舒体.webp','04_辰州/风物/loc_fj_04_001.webp']
   for(const x of [11,12,13])for(const y of [2,3])assets.push('合卷/01-04_西陆/凡界瓦片/20-'+x+'-'+y+'.webp')
   scripts.push('globalThis.folioMapRoot='+JSON.stringify(pathToFileURL(join(root,'map')+sep).href),
     'globalThis.folioMapAssets={'+assets.map(path=>JSON.stringify(path)+':loadPicture("'+read(map+path,'base64')+'","image/webp")').join(',')+'}')

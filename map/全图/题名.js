@@ -1,7 +1,43 @@
 // 浏览器和原幅共用题名的排版与避让。输入和输出位置皆为 G 坐标。
 globalThis.titlePlan = function (items, px, selected = -1, verbose = false, compact = false) {
-  const boxes = [],
-    list = []
+  const boxes = [], list = []
+  // 全图避让顺序不变。只索引实际相交的格子，跨格同一框只计一次。
+  const grid = new Map(), stride = 256, hits = [], seen = new Uint32Array(items.length * 3 + 8)
+  let stamp = 0
+  function insert(q) {
+    const id = boxes.length
+    boxes.push(q)
+    const a=Math.floor(q[0]/24),b=Math.floor(q[1]/24),c=Math.floor(q[2]/24),d=Math.floor(q[3]/24)
+    for(let y=b;y<=d;y++) for(let x=a;x<=c;x++){
+      const i = y*stride+x
+      const cell = grid.get(i)
+      if(cell)cell.push(id)
+      else grid.set(i,[id])
+    }
+  }
+  const asc=(a,b)=>a-b
+  function costOf(r) {
+    const a=Math.floor(r[0]/24),b=Math.floor(r[1]/24),c=Math.floor(r[2]/24),d=Math.floor(r[3]/24)
+    hits.length=0
+    stamp++
+    for(let y=b;y<=d;y++) for(let x=a;x<=c;x++){
+      const cell = grid.get(y*stride+x)
+      if(!cell)continue
+      for(let k=0;k<cell.length;k++){
+        const id=cell[k]
+        if(seen[id]===stamp)continue
+        seen[id]=stamp
+        const q=boxes[id]
+        if(q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1])hits.push(id)
+      }
+    }
+    if(hits.length===0)return 0
+    if(hits.length===1)return overlap(boxes[hits[0]],r)
+    if(a!==c||b!==d)hits.sort(asc)
+    let covered=0
+    for(let j=0;j<hits.length;j++)covered+=overlap(boxes[hits[j]],r)
+    return covered
+  }
   const frames = {
     赤州: [273, 127, 746, 490],
     辰州: [799, 83, 1185, 394],
@@ -31,8 +67,8 @@ globalThis.titlePlan = function (items, px, selected = -1, verbose = false, comp
     Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]))
   for (const o of items)
     if (o.kind !== 'area' && o.kind !== 'tale' && o.kind !== 'retired' && !o.transit && !(o.kind === 'line' && !o.w))
-      boxes.push(rect(o.x, o.y, o.w ? o.w * 0.82 : 1.25, o.h ? o.h * 0.78 : 1.25))
-  for (const o of items) if (o.extraHit) boxes.push(rect(...o.extraHit))
+      insert(rect(o.x, o.y, o.w ? o.w * 0.82 : 1.25, o.h ? o.h * 0.78 : 1.25))
+  for (const o of items) if (o.extraHit) insert(rect(...o.extraHit))
   const order = items.filter(o => o.kind !== 'retired' && !o.buried).sort((a, b) => (b.i === selected) - (a.i === selected) || a.rank - b.rank)
   for (const o of order) {
     if (o.kind === 'tale') continue
@@ -100,10 +136,10 @@ globalThis.titlePlan = function (items, px, selected = -1, verbose = false, comp
           ty = y + (i === 16 ? 2.0 : 0) + dy * ((dx && dy ? 0.32 : 0.5) * h + B * 0.5 + 0.15 + shoalGap)
         const r = rect(tx, ty, A + 0.53, B + 0.56)
         if (!inside(r, o.region)) continue
-        let covered = 0
-        for (const q of boxes) {
-          if (q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1]) covered += overlap(q, r)
-        }
+        // 重叠面积非负，固定代价已不占优的位置可以提前跳过。维持同分时的原先顺序。
+        if (best && best.cost <= j * 0.3 + (vert !== vertical ? 3 : 0) + (j >= 4 ? 2 : 0)
+            + (east && dx !== 1 ? 1.8 : 0) + (top && dy !== -1 ? 2.4 : 0)) continue
+        const covered = costOf(r)
         const cover = covered / (A * B)
         const cost =
           cover * 200 +
@@ -117,7 +153,7 @@ globalThis.titlePlan = function (items, px, selected = -1, verbose = false, comp
     }
     if (!best) continue
     if (!verbose && !sel && best.cover > (px < 4 && !major ? 0.055 : 0.26)) continue
-    boxes.push(best.r)
+    insert(best.r)
     list.push(best)
   }
   return list

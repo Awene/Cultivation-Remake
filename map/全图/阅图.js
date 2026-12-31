@@ -46,11 +46,11 @@ function drawShore(before) {
     let im = shoreArt.get(part.id)
     if (!im) {
       im = new Image()
-      im.onload = renderSoon
-      im.onerror = () => ($('#warning').hidden = false)
+      water.watch(im)
       im.src = '潮海/' + part.id + '.webp'
       shoreArt.set(part.id, im)
     }
+    water.track(im)
     if (im.complete && im.naturalWidth) ctx.drawImage(im, x, y, dx, dy)
   }
 }
@@ -322,6 +322,7 @@ const phones = matchMedia('(max-width:950px)'),
 const clamp = (a, b, c) => Math.max(b, Math.min(a, c))
 const view = { x: l + w / 2, y: t + h / 2, s: 1, width: 1, height: 1 }
 let active = -1,
+  planCompact = false,
   over = -1,
   hoveredPart = null,
   activePart = null,
@@ -349,6 +350,12 @@ const xy = (e) => {
 function renderSoon() {
   if (!raf) raf = requestAnimationFrame(paint)
 }
+const water = FanjieWater.create({
+  redraw:renderSoon, asset:path=>path, warn:()=>{ $('#warning').hidden=false }
+})
+const wheelZoom = FanjieWater.wheel({
+  scale:()=>view.s, min:homeScale, max:detail.z*1.6, zoom, rate:0.00195, limit:300
+})
 const zhou = window.ZHOU_ATLAS && window.createZhouLayer?.(
   window.ZHOU_ATLAS, $('#borders'), renderSoon, () => { $('#warning').hidden = false }
 )
@@ -356,12 +363,12 @@ function getTile(key) {
   let im = cache.get(key)
   if (!im) {
     im = new Image()
-    im.onload = renderSoon
-    im.onerror = () => ($('#warning').hidden = false)
+    water.watch(im)
     const dir = tileDirs.get(key[0])
     im.src = dir ? dir + '/凡界瓦片/' + key.slice(1) + '.webp' : tileDirs.get('') + '/凡界瓦片/' + key + '.webp'
   } else cache.delete(key)
   cache.set(key, im)
+  water.track(im)
   frameTiles.add(key)
   return im
 }
@@ -395,17 +402,8 @@ function paintLevel({ l, t, w, h }, z, prefix = '') {
 
   ctx.restore()
 }
-function paint() {
-  raf = 0
-  frameTiles.clear()
-  const { s, width, height } = view
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, width, height)
-  const [x0, y0] = pixel([l, t])
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(x0, y0, w * s, h * s)
-  ctx.clip()
+function paintTerrain(x0, y0, s) {
+  const { width, height } = view
   if (base.naturalWidth) ctx.drawImage(base, x0, y0, w * s, h * s)
   const z = scales.find((v) => v >= s * dpr * 0.94) || scales.at(-1)
   // 高倍时在新卷腹地直接使用当代卷底作占位，防止旧城在解码期间闪现。
@@ -443,8 +441,21 @@ function paint() {
     drawShore(false)
   }
   // 先保留本帧仍可见的瓦片。高分屏合卷可能一次超过 96 片，逐片淘汰会反复解码。
-  const budget = Math.max(96, frameTiles.size)
+  const budget = Math.max(56, frameTiles.size + 4)
   while (cache.size > budget) cache.delete(cache.keys().next().value)
+}
+function paint() {
+  raf = 0
+  frameTiles.clear()
+  const { s, width, height } = view
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, width, height)
+  const [x0, y0] = pixel([l, t])
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(x0, y0, w * s, h * s)
+  ctx.clip()
+  water.draw(ctx,FANJIE,x0,y0,s,dpr,homeScale(),width,height,base,()=>paintTerrain(x0,y0,s))
   ctx.translate(x0, y0)
   ctx.scale(s, s)
   ctx.translate(-l, -t)
@@ -490,7 +501,8 @@ function paint() {
   const compact = compactTitles()
   const overview = zhou && s <= homeScale() + 1e-6
   const labelScale = labels && !overview && (s >= 1.65 || compact) ? s : 0
-  if (planScale !== labelScale || planSelection !== active) {
+  if (planScale !== labelScale || planSelection !== active || compact !== planCompact) {
+    planCompact = compact
     planScale = labelScale
     planSelection = active
     plan = labelScale ? titlePlan(items, s, active, false, compact) : []
@@ -525,7 +537,8 @@ function paint() {
   const visibleNames = plan.filter(({r}) => r[0] <= right && r[1] <= bottom && r[2] >= left && r[3] >= top)
   writeNames(ctx, items, visibleNames, 'STKaiti,KaiTi,serif', 'STXingkai,KaiTi,serif', active)
   ctx.restore()
-  $('#percent').textContent = Math.round((s / homeScale()) * 100) + '%'
+  const percent = Math.round((s / homeScale()) * 100) + '%'
+  if ($('#percent').textContent !== percent) $('#percent').textContent = percent
 }
 function clampView() {
   const a = clamp((view.width * 0.38) / view.s, 0, w / 2),
@@ -878,10 +891,11 @@ function release(e) {
 }
 canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release
 canvas.onpointerleave = hideTip
-canvas.onwheel = (e) => {
-  e.preventDefault()
-  zoom(Math.exp(-clamp(e.deltaY, -300, 300) * 0.00195), xy(e))
-}
+canvas.onwheel = e => wheelZoom.spin(e, xy(e))
+window.addEventListener('pointerdown', wheelZoom.stop, true)
+window.addEventListener('keydown', wheelZoom.stop, true)
+window.addEventListener('resize', wheelZoom.stop)
+window.addEventListener('hashchange', wheelZoom.stop)
 canvas.ondblclick = (e) => {
   if (hitTest(xy(e)) < 0) zoom(1.8, xy(e))
 }
