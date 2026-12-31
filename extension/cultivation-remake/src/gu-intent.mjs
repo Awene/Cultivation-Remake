@@ -32,7 +32,7 @@ export function declaredTarget(input,save,player){
     const mentions=/问心蛊|施蛊|下蛊/.test(line)
     if(mode==='cancel'||mode==='negative'){
       if(!mentions&&undo&&!/问心蛊|施蛊|下蛊/.test(undo))continue
-      if(!mentions&&!(mode==='cancel'&&retract.test(line)&&!/指令|命令/.test(line)))continue
+      if(!mentions&&!(mode==='cancel'&&(undo||retract.test(line))&&!/指令|命令/.test(line)))continue
       if(!people.length)selected.clear()
       for(const {name} of people)selected.delete(name)
       continue
@@ -83,8 +83,8 @@ export function commandFor(input,save,who,player=save.玩家名??'沈青舟'){
   for(const {text,mode,line,people,actor,undo} of declarations(input,save,player)){
     if(mode==='cancel'){
       if(undo&&!orderVerb.test(undo)&&!undo.includes('指令'))continue
-      if(!retract.test(line)&&!/命令|指令|要求|下令/.test(line))continue
-      if(people.length?people.some(p=>p.name===who):/全部|所有/.test(line)||retract.test(line)&&last?.includes(who))order=undefined
+      if(!undo&&!retract.test(line)&&!/命令|指令|要求|下令/.test(line))continue
+      if(people.length?people.some(p=>p.name===who):/全部|所有/.test(line)||(undo||retract.test(line))&&last?.includes(who))order=undefined
       continue
     }
     if(!orderVerb.test(line)&&!line.includes('指令'))continue

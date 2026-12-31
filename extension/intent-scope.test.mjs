@@ -5,6 +5,8 @@ import {actionFrames} from './cultivation-remake/src/action-intent.mjs'
 import {allowMeditation} from './cultivation-remake/src/meditation-intent.mjs'
 import {tradeIntent} from './cultivation-remake/src/trade-intent.mjs'
 import {tradeRule} from './cultivation-remake/src/trade-receipts.mjs'
+import {authorizeQuest,pickupLimit,checkPickup} from './cultivation-remake/src/quest-receipts.mjs'
+import {declaredTarget} from './cultivation-remake/src/gu-intent.mjs'
 import {authorizeBattle} from './cultivation-remake/src/battle-receipts.mjs'
 import {authorizeProduction} from './cultivation-remake/src/production-receipts.mjs'
 import {createPlanDTurnSession} from './cultivation-remake/src/slice-session.mjs'
@@ -101,4 +103,24 @@ test('提问与旁观不能安排本人切磋，明确加入或只安排 NPC 时
   assert.throws(()=>join('如果我和何明切磋会怎样？',['player','h']),/切磋/)
   join('听说他们曾经切磋。现在我与何明切磋一轮。',['player','h'])
   join('我旁观何明和叶平切磋。',['h','y'])
+})
+
+test('短句撤回只指向上一动作，保留明确反悔后的重申、他人动作与否定撤回',()=>{
+  const take=input=>authorizeQuest({input,name:'manage_quest',initial:saved,player,args:{op:'接取'}})
+  const reject={code:'ACTION_DENIED'}
+  for(const undo of ['撤回','现在取消','撤销上一条','我撤回上一步']){
+    assert.throws(()=>take('我接下委托，'+undo),reject)
+    assert.throws(()=>sit('我接下委托，自己打坐，'+undo),/打坐/)
+    take('我接下委托，自己打坐，'+undo)
+    assert.deepEqual(payments('我给叶平八枚灵石，'+undo),[])
+    const item=pickupLimit('我只取走梨花铜符，'+undo,player)
+    assert.throws(()=>checkPickup(item,{名称:'铜符',描述:'刻有梨花'},1),reject)
+    checkPickup(item,{名称:'铜符',描述:'刻有杏花'},1)
+    assert.ok(!declaredTarget('我对何明使用问心蛊，'+undo,saved,player))
+  }
+  take('我接下委托，撤回。不过我现在决定接单。')
+  take('我接下委托。我不撤回刚才的话。')
+  take('我接下委托，何明取消。')
+  sit('我先打坐一刻，叶平打坐，撤回。')
+  assert.equal(declaredTarget('我对何明使用问心蛊，我不撤回。',saved,player),'何明')
 })

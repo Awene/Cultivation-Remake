@@ -98,6 +98,11 @@ export function pickupLimit(input,player,people=[]){
   for(const frame of actionFrames(input,player,people)){
     const s=frame.direct
     if(!s||frame.delegate||frame.actor==='other')continue
+    if(frame.undo){
+      const previous=/(?:捡起|拾起|取走|拿走|拾取)(?:了)?(?:[一两二\d][块枚件把张柄颗本只个份])?([\p{L}\d]{2,20})$/u.exec(frame.undo)?.[1]
+      if(previous)limit={untouched:previous}
+      continue
+    }
     const noun=/(?:两|二|2|一)[块枚件把张柄颗本只个份]([\p{L}\d]{2,18}?)(?=都|留在|放在|$)/u.exec(s)?.[1]
     if(noun&&!/^(?:也|都|不|没|留)/.test(noun))target=noun
     if(inactive(frame))continue
@@ -116,7 +121,10 @@ export function pickupLimit(input,player,people=[]){
 
 export function checkPickup(limit,item,delta){
   if(!item||!limit||delta<=0)return
-  if(limit.untouched===item.名称)deny('已明确不拾取，不能把该物品加入背包。')
+  if(limit.untouched?.endsWith(item.名称)){
+    const mark=limit.untouched.slice(0,-item.名称.length).replace(/的$/,'')
+    if(!mark||item.描述?.includes(mark))deny('已明确不拾取，不能把该物品加入背包。')
+  }
   if(!limit.only?.endsWith(item.名称))return
   const mark=limit.only.slice(0,-item.名称.length).replace(/的$/,'')
   if(mark&&(!item.描述?.includes(mark)||delta>1))deny('本次只拿指定特征的物品，请核对完整特征与数量。')
