@@ -1,0 +1,453 @@
+:host { all: initial; }
+*, *::before, *::after { box-sizing: border-box }
+dialog {
+  --paper: #fbfbf8;
+  --ink: #293842;
+  --body: #374448;
+  --soft: #515e63;
+  --gold: #7d603b;
+  --seal: #914235;
+  --jade: #23635e;
+  --mark: #457a749c;
+  --wash: #51878319;
+  --line: #98764956;
+  --channel: #4638283b;
+  --glint: #ffffffaf;
+  --patina: #a78d610d;
+  /* 同一张无缝纸纹供纸面与翻页纸带使用，细粒间带一点顺纹纤维。 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22280%22 height%3D%22280%22%3E%3Cfilter id%3D%22p%22 x%3D%220%22 y%3D%220%22 width%3D%22100%25%22 height%3D%22100%25%22 color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%22.56%22 numOctaves%3D%223%22 seed%3D%2213%22 stitchTiles%3D%22stitch%22 result%3D%22a%22%2F%3E%3CfeTurbulence type%3D%22fractalNoise%22 baseFrequency%3D%22.063 .42%22 numOctaves%3D%223%22 seed%3D%224%22 stitchTiles%3D%22stitch%22%2F%3E%3CfeComposite in2%3D%22a%22 operator%3D%22arithmetic%22 k2%3D%22.35%22 k3%3D%22.65%22 result%3D%22mix%22%2F%3E%3CfeColorMatrix in%3D%22mix%22 values%3D%220 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .19 .16 .06 0 0 -.09%22 result%3D%22fiber%22%2F%3E%3CfeColorMatrix in%3D%22mix%22 values%3D%220 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.22 0 -.12 0 .13%22%2F%3E%3CfeMerge%3E%3CfeMergeNode in%3D%22fiber%22%2F%3E%3CfeMergeNode%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3Cpath fill%3D%22white%22 filter%3D%22url(%23p)%22 d%3D%22M0 0h280v280H0z%22%2F%3E%3C%2Fsvg%3E");
+  --reading: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --numbers: Cambria, "Times New Roman", var(--reading);
+  --cloth: #263951;
+  --kai: KaiTi, "楷体", "Kaiti SC", STKaiti, FangSong, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  --brush: STXingkai, "华文行楷", var(--kai);
+  --edge: clamp(20px, 3.1vw, 48px);
+  color-scheme: light;
+  width: min(1170px, 95vw);
+  height: min(930px, 97vh);
+  height: min(930px, 97dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-shadow: none;
+  font: 18px/1.5 var(--kai);
+  text-align: left;
+  letter-spacing: normal;
+  overflow: visible;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: #b88a4a30;
+  /* 纸面上的文字和词解不产生选区。检索输入框单独保留原生选字。 */
+  -webkit-user-select: none;
+  user-select: none;
+}
+dialog[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #202d38; --ink: #e7e3d9; --body: #d2d9d8; --soft: #b8c6c9;
+  --seal: #e4a491; --gold: #d3b689; --line: #dbc09358;
+  --jade: #96d2c6; --mark: #98d8c08c; --wash: #8cd1c51a;
+  --channel: #071320c9; --glint: #ffffff0f; --cloth: #121d30; --patina: #809dba0b;
+}
+dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+dialog::backdrop {
+  background: radial-gradient(ellipse at 50% 36%,#182c41b8,#071222ec);
+  backdrop-filter: blur(5px);
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled { opacity: .42; cursor: default }
+:focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
+header, footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  color: #fff9ea;
+}
+header h1 { margin: 0 auto 0 4px; font: 32px/1.2 var(--brush); letter-spacing: .11em }
+header button, footer button { min-width: 43px; border-radius: 4px }
+header button:hover, footer button:enabled:hover { background: #f1e6cd1c; color: #ffe3ab }
+footer { justify-content: center; gap: clamp(8px, 4vw, 72px); padding-block: 9px 3px }
+output { font-size: 17px; text-align: center; display: flex; gap: 18px; align-items: baseline }
+output small { font: 16px/1.25 Georgia, serif; font-variant-numeric: tabular-nums; color: #e8d1a9 }
+[data-action=next] svg { transform: rotate(180deg) }
+.binding {
+  display: grid;
+  grid-template-rows: minmax(0,1fr);
+  padding: 7px 12px 13px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(43deg,#ffffff08 0 1px,transparent 1px 3px), var(--cloth);
+  box-shadow: inset 0 0 0 1px #c1a87d8c, inset 0 0 0 4px var(--cloth),
+    inset 0 0 0 5px #bd9c6255, 0 17px 30px #0005;
+}
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0,1fr);
+  perspective: 1900px;
+  box-shadow: 0 1px #6d6a61, 0 2px #b7b6b1, 0 3px #7e7e7b, 0 5px #cdcbc5, 0 6px #646461, 0 9px 8px #080b1477;
+}
+.leaf {
+  --axis: to left;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: linear-gradient(var(--axis),var(--channel), transparent 7%, transparent 96%,#8765310a),
+    linear-gradient(var(--axis),transparent 4%,var(--glint) 10%,transparent 22%),
+    var(--grain), radial-gradient(ellipse at 46% 46%,transparent 40%,var(--patina)), var(--paper);
+  padding: clamp(13px,2.6vh,28px) var(--edge) clamp(18px,3.6vh,39px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  touch-action: pan-y pinch-zoom;
+  font-size: clamp(17px, min(1.65vw, 2.34vh), 20px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.leaf.right { --axis: to right; background-position: 0 0, 0 0, 109px 73px, 0 0 }
+.leaf:focus-visible { outline-color: var(--line); outline-offset: -6px }
+.leaf > * { flex-shrink: 0 }
+.running { display: flex; gap: 13px; color: var(--gold); align-items: center; font-size: .85em }
+.running span:last-child { font: 15px Georgia, serif; font-variant-numeric: tabular-nums }
+.running i, nav i { flex: 1; border-bottom: 1px solid var(--line); position: relative }
+.running i::before {
+  content: ""; width: 5px; height: 5px; position: absolute; top: -2px;
+  transform: rotate(45deg); background: var(--gold);
+}
+h2 { font: normal clamp(30px, min(3.5vw,5vh),44px)/1.22 var(--brush); margin: .38em 0 .32em }
+.front, .painting {
+  position: relative;
+  margin: 0 calc(var(--edge) * -.65);
+  height: clamp(94px, 16vh, 166px);
+  mask-image: linear-gradient(to right, transparent,#000 5%,#000 95%,transparent);
+  background: linear-gradient(155deg,#98b2bc18,#7198aa26 55%,#a8bdc717);
+}
+.front { height: clamp(104px,17vh,190px); margin-block: 12px 8px }
+img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent,black 12%,black 88%,transparent);
+}
+[data-theme=dark] img { filter: brightness(.77) }
+img[data-scene=fox] { object-position: 50% 34% }
+img[data-scene=vista] { object-position: 50% 26% }
+img[data-scene=craft-pill] { object-position: 50% 37% }
+.flow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(5px, 1.2vw, 20px);
+  font-size: 1.06em;
+  font-weight: bold;
+  color: #fffaf0;
+  text-shadow: 0 1px 3px #18202f;
+  background: linear-gradient(transparent,#112030b8 36%,#112030b8 64%,transparent);
+}
+.flow i { font-style: normal; color: #f4d9a7 }
+[data-theme=light] [data-scene=cloud] + .flow { background: none; text-shadow: none; color: var(--ink) }
+[data-theme=light] [data-scene=cloud] + .flow i { color: var(--seal) }
+.front img { object-position: 62% 54%; mask-image: linear-gradient(to right, transparent 1%, #000 45%) }
+.front h2 { position: absolute; inset: 18% auto auto 9%; margin: 0; font-size: 2.85em }
+.seal {
+  position: absolute;
+  left: 10%;
+  bottom: 10%;
+  color: #fff;
+  background: #ad3528;
+  border: 1px solid #ffede0;
+  outline: 1px solid #ad3528;
+  border-radius: 3px;
+  padding: 2px 3px;
+  font: 14px/1 var(--kai);
+  transform: rotate(-6deg);
+}
+nav { flex: 1 0 auto; display: grid; grid-template-rows: repeat(10,minmax(37px,1fr)) }
+nav button { padding: 0 7px; gap: 16px; min-height: 37px; text-align: left; font-size: 1.07em }
+nav button:hover { background: #ba955215; color: var(--seal) }
+nav b { font-weight: normal; font-size: .89em; color: var(--seal) }
+nav i { border-bottom-style: dotted; opacity: .8 }
+nav small { font: 16px Georgia,serif; color: var(--soft); font-variant-numeric: tabular-nums }
+.steps { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; padding-block: .6em; gap: .58em }
+.steps p {
+  margin: 0;
+  font: 400 clamp(16px, min(1.48vw, 2.12vh), 18px)/1.82 var(--reading);
+  color: var(--body);
+  letter-spacing: .015em;
+}
+.steps strong {
+  font: bold 1.11em/1.25 var(--kai);
+  color: var(--seal);
+  margin-right: .56em;
+  letter-spacing: .035em;
+}
+blockquote {
+  margin: 0;
+  color: var(--soft);
+  font: 400 clamp(15.5px, min(1.4vw, 2.03vh), 17.5px)/1.78 var(--reading);
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--line);
+  padding-top: .72em;
+}
+blockquote b {
+  display: inline-block;
+  vertical-align: .05em;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  font: bold 1em/1.3 var(--kai);
+  margin-right: .56em;
+  padding: .02em .25em;
+  border-radius: 2px;
+}
+
+.spread > .leaf { cursor: grab }
+.spread.manual { perspective: clamp(3900px, 570vw, 7000px) }
+.spread.dragging, .spread.dragging * { cursor: grabbing }
+
+/* 书脊位置固定。纸背与纸面共用一套排版和滚动位置。 */
+.staying, .fold, .bone, .face, .shade { position: absolute; top: 0; bottom: 0; pointer-events: none }
+.staying, .fold { width: 50%; z-index: 1 }
+.staying.east, .fold { left: 50% }
+.fold { z-index: 2; --strip: calc(100% / var(--strips)) }
+.fold, .bone { transform-style: preserve-3d }
+.bone { width: 100%; transform-origin: 0 50% }
+.bone .bone { left: var(--strip) }
+.face { --overlap: 1px; width: calc(var(--strip) + var(--overlap)); overflow: hidden; backface-visibility: hidden; background: var(--paper) }
+.backside { transform-origin: 0 50%; transform: translateX(calc(100% - var(--overlap))) rotateY(180deg) }
+.face .leaf { position: absolute; width: calc((100% - var(--overlap)) * var(--strips)); height: 100% }
+.face::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg,#54390d08,#00000006);
+}
+.shade { width:100%; background: linear-gradient(90deg,transparent,#1915225c 50%,transparent); transform: translateZ(-1px) }
+@media (prefers-reduced-motion: no-preference) {
+  .binding { animation: unfold .48s cubic-bezier(.2,.69,.21,1) both }
+  @keyframes unfold { from { transform: perspective(1100px) rotateX(11deg) scale(.92); opacity: .3 } }
+  @media (min-width:840px) {
+    .opening > .leaf { transform-origin: 100% 50%; animation: open-left .6s cubic-bezier(.2,.69,.21,1) }
+    .opening > .leaf.right { transform-origin: 0 50%; animation-name: open-right }
+    @keyframes open-left { from { transform: rotateY(68deg) } }
+    @keyframes open-right { from { transform: rotateY(-68deg) } }
+  }
+}
+@media (max-height:790px) {
+  .painting { height: 12vh }
+  .front { height: 14vh }
+  .leaf { padding-block: 12px 16px }
+  .front h2 { font-size: 2.35em; top: 10% }
+  .steps p { line-height: 1.72 }
+  header, footer { padding-block: 2px }
+}
+@media (max-width:839px) {
+  dialog { width: min(630px, 97vw); overflow: hidden }
+  .spread { grid-template-columns: 1fr }
+  .staying,.fold { width: 100%; left: 0 }
+  .leaf { --axis: to right; font-size: 18px }
+  .binding { padding: 6px 8px 12px }
+  .front img { object-position: 80% center }
+  .front h2 { font-size: 2.45em }
+  header h1 { font-size: 28px }
+  h2 { font-size: 32px }
+  footer { justify-content: space-between; gap: 0 }
+  output { flex-direction: column; gap: 0; align-items: center; font-size: 15px }
+  output small { font-size: 14px }
+  header button, footer button { gap: 2px; padding: 0 7px }
+  [data-action=close] span { display: none }
+}
+@media (max-width:410px) {
+  header h1 { font-size: 25px }
+  .leaf { font-size: 17px; --edge: 17px }
+  .steps p { line-height: 1.8 }
+  nav button { font-size: 17px }
+  .flow { font-size: 15px }
+}
+@media (max-height:610px) {
+  .front { height: 100px }
+  .painting { height: 78px }
+  .leaf { padding-block: 12px }
+  header h1 { font-size: 24px }
+  header button,footer button { min-height: 36px }
+  .running { font-size: 15px }
+  h2 { font-size: 28px }
+}
+
+/* 卷目、算式页与索引共用纸张和字阶，不改变书脊及翻页层。 */
+nav > div { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: stretch }
+nav button[data-formulas] { gap: 7px; margin-left: 8px; font-size: .86em; color: var(--seal) }
+nav button[data-formulas] small { min-width: 2ch; color: inherit }
+.running button { min-height: 30px; padding: 0 5px; color: var(--seal); font-size: inherit }
+.running button:hover, .filters button:hover { text-decoration: underline; text-underline-offset: .25em }
+.calculation { font-size: clamp(17px,min(1.57vw,2.22vh),20px) }
+.calculation h2 { font-size: clamp(26px,min(3.05vw,4.4vh),39px); text-wrap: balance }
+.calculation .steps { justify-content: center; gap: .82em; padding-block: .95em }
+.formula {
+  padding: .64em .4em;
+  font-family: var(--numbers);
+  font-weight: 600;
+  font-size: 1.02em;
+  color: var(--ink);
+  background: linear-gradient(90deg,transparent,var(--wash) 20% 80%,transparent);
+  border-block: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.56;
+  text-wrap: balance;
+}
+.formula span { white-space: nowrap }
+.lookup:not([hidden]) {
+  position: absolute;
+  inset: 53px 6px 55px;
+  background: var(--grain), var(--paper);
+  padding: clamp(12px, 2.5vw, 32px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr);
+  z-index: 5;
+  box-shadow: 0 4px 18px #1115, inset 0 0 0 1px var(--line);
+}
+.filters { display: flex; gap: 10px; align-items: stretch }
+.filters button { color: var(--seal); white-space: nowrap; padding: 0 4px }
+.filters input, .filters select {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  background: var(--paper);
+  padding: 5px 10px;
+  border-radius: 0;
+  min-width: 0;
+}
+.filters input { flex: 1; -webkit-user-select: text; user-select: text }
+.filters input::placeholder { color: var(--soft) }
+.summary { font-size: 16px; margin: .6em 0; color: var(--soft) }
+.matches {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: 0 3%;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.matches button {
+  display: flex;
+  min-height: max-content;
+  justify-content: start;
+  align-items: start;
+  text-align: left;
+  flex-direction: column;
+  padding: .65em .4em;
+  border-top: 1px solid var(--line);
+  gap: 1px;
+  overflow-wrap: anywhere;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 115px;
+}
+.matches button:hover { background: #ba955215 }
+.matches small { color: var(--gold); font-size: .83em }
+.matches strong { color: var(--seal); font-size: 1.08em }
+.matches span { color: var(--soft); font: 16px/1.66 var(--reading) }
+.matches small { font-family: var(--numbers); font-size: 15px }
+.filters input, .filters select, .summary { font: 16px/1.5 var(--reading) }
+@media (max-width:839px) {
+  .matches { grid-template-columns: 1fr }
+  .filters { flex-wrap:wrap; gap: 5px }
+  .filters input { flex: 1 0 100%; min-height: 42px }
+  .filters select { flex: 1 }
+  .lookup:not([hidden]) { inset: 50px 6px 55px }
+  .calculation { font-size: 17px }
+  .running { gap: 6px; font-size: 14px }
+}
+@media (max-width:450px) {
+  header { gap: 0 }
+  header h1 { font-size: 23px; letter-spacing: .02em }
+  header button { padding: 0 5px; min-width: 36px; font-size: 16px }
+  nav button { gap: 7px; padding: 0 2px }
+  nav button[data-formulas] { margin-left: 5px; gap: 4px }
+  .front h2 { font-size: 2em }
+  .formula { font-size: 1em }
+  .calculation h2 { font-size: 26px }
+}
+@media (max-height:640px) {
+  .lookup:not([hidden]) { inset: 43px 5px 43px }
+  .summary { margin-block: 4px }
+}
+
+/* 首见词与页边小注。保留书页原有行高，点按、键盘和鼠标使用同一释义。 */
+button.term {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  color: var(--jade);
+  text-decoration: underline dashed var(--mark) 1px;
+  text-underline-offset: .23em;
+  text-decoration-skip-ink: none;
+  cursor: help;
+}
+.term[aria-describedby], .term:focus-visible {
+  background: var(--wash);
+  text-decoration-style: solid;
+  text-decoration-color: var(--jade);
+  outline-offset: 2px;
+}
+#gloss {
+  position: absolute;
+  z-index: 6;
+  width: min(330px, 100% - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: var(--body);
+  background: var(--grain), var(--paper);
+  box-shadow: 0 7px 26px #0c192d36, 0 2px 4px #24181015, inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--line);
+  padding: 15px 18px 16px;
+  font: 16px/1.72 var(--reading);
+}
+#gloss div { display: flex; align-items: center; gap: 9px }
+#gloss b {
+  border: 1px solid var(--seal);
+  border-radius: 2px;
+  padding: 2px;
+  color: var(--seal);
+  font: bold 15px/1 var(--kai);
+}
+#gloss strong { font: bold 22px/1.3 var(--kai); color: var(--ink) }
+#gloss small { display:flex; flex:1; align-items:center; gap:10px; font: 15px/1.5 var(--kai); color:var(--gold) }
+#gloss small::before { content:""; flex:1; height:1px; background:var(--line) }
+#gloss p { margin: .52em 0 0; text-wrap: pretty }
+@media (max-width:410px) {
+  #gloss { font-size: 15px; padding: 12px 15px 14px }
+}

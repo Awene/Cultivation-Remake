@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>教程宝典 · 本格修仙离线试阅</title>
+<script data-remake-preview src="../../cultivation-remake/ui/theme.js"></script>
+<script src="../../cultivation-remake/ui/tutorial/fundamentals.js"></script>
+<script src="../../cultivation-remake/ui/tutorial/cultivation.js"></script>
+<script src="../../cultivation-remake/ui/tutorial/combat.js"></script>
+<script src="../../cultivation-remake/ui/tutorial/crafting.js"></script>
+<script src="../../cultivation-remake/ui/tutorial/terms.js"></script>
+<script src="../../cultivation-remake/ui/tutorial/book.js"></script>
+<style>
+  :root { color-scheme: light; --paper: #f8f9fc; --ink: #242d40; --red: #a12c28 }
+  [data-remake-theme=dark] { color-scheme: dark; --paper: #1d283a; --ink: #f0ede8; --red: #ffad9c }
+  body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center; color:var(--ink); background:var(--paper); font:20px/2 KaiTi,"楷体",serif }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:center bottom / cover url("../朱砂开局/画稿/云山.webp"); opacity:.42 }
+  [data-remake-theme=dark] body::before { opacity:.13 }
+  main { max-width:660px; padding:24px }
+  header { display:flex; flex-wrap:wrap; gap:15px; justify-content:space-between; align-items:center; border-bottom:1px solid #94703e88; padding-bottom:13px }
+  button { cursor:pointer; color:var(--red); background:transparent; border:1px solid; padding:2px 16px; font:inherit; touch-action:manipulation }
+  button:hover { background:#94703e18 }
+  small { font-size:16px }
+</style>
+</head>
+<body>
+<main>
+  <header><span>本格修仙 · 正文试阅</span><button type="button" id="tutorial">教程宝典</button></header>
+  <p>晨雾散到半山，石阶上还沾着薄露。守阁的老人抽出一本蓝布封皮的旧书，递到你手里。</p>
+  <p>「刚入门，先看看这几页。倘若明日要下山，再翻翻后头的行路篇。」</p>
+  <small>离线试阅。点卷目选章，拖动书页或按左右方向键翻页。悬停或点按下划线词语看释义，按 Esc 返回。</small>
+</main>
+<script>
+  // 双击 file: 无法导入 ES 模块。只在试阅时以源画稿代替正式包的同名插图。
+  const sources = {
+    "scroll": "雪谷三式/画稿/松雪.png",
+    "cloud": "朱砂开局/画稿/云山.webp",
+    "root": "散功重修/画稿/换根.png",
+    "chapter-disc": "月下问道/画稿/开局故事/问道之始.webp",
+    "studio": "生产加工/画稿/丹房.webp",
+    "ascent": "月下问道/画稿/问道路.webp",
+    "lotus": "体质变更/画稿/金脉玉莲.png",
+    "sky": "月下问道/画稿/观星台.webp",
+    "forge": "生产加工/画稿/铸坊.webp",
+    "battle": "交锋战报/画稿/雪谷.png",
+    "snow": "月下问道/画稿/雪谷巡山.webp",
+    "inn": "月下问道/画稿/萍水仙缘.webp",
+    "book": "典籍参悟/画稿/开卷.png",
+    "craft-seal": "生产加工/画稿/书符.webp",
+    "chapter-errand": "月下问道/画稿/开局故事/尘世一隅.webp",
+    "craft-pill": "生产加工/画稿/金炉.webp",
+    "fox": "遭遇妖兽/画稿/青丘狐.webp",
+    "craft-forge": "生产加工/画稿/锻台.webp",
+    "vista": "月下问道/画稿/镜湖问月.webp",
+    "contract": "历练委托/画稿/云纹契卷.png"
+  }
+  RemakeTutorial.mount({
+    sheet: '../../cultivation-remake/ui/tutorial/book.css',
+    picture: key => '../' + sources[key]
+  })
+  const entry = document.getElementById('tutorial')
+  entry.addEventListener('click', () => document.dispatchEvent(new CustomEvent('remake:open-tutorial')))
+  entry.focus()
+  entry.click()
+</script>
+</body>
+</html>

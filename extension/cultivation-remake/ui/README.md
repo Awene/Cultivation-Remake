@@ -30,6 +30,31 @@ node extension/check-history-ui.mjs
 
 后三项用本机 Edge 和仓库已有的 Playwright，网络请求仅从本机文件应答。`check-prose-ui.mjs` 和 `check-prose-two.mjs` 均可追加 `<已打包的扩展目录> [截图目录]` 检查安装文件和画稿。
 
+## 教程宝典
+
+正文工具栏在绑定卡上点击「教程宝典」时调用 `document.dispatchEvent(new CustomEvent('remake:open-tutorial'))`。事件无需载荷。[模块入口](tutorial/index.mjs)只注册监听，开卷时才创建独立弹窗。重复点击只保留一本。合卷释放弹窗内的监听并回到入口。日夜沿用 RemakeTheme，翻页和示例不读写回合、输入框或存档。
+
+[书稿与翻页](tutorial/book.js)的 `volumes` 每卷先放两页指引，首卷左页自动生成卷目。其后成对拼入公式页。页码、卷目、索引由书稿生成，宽屏翻一对，窄屏翻一页。点「本卷公式」只查本卷，点「查公式」查全书。可搜标题、常用叫法、算式、步骤和算例。按回车跳到首个匹配项。按 Esc 先退出索引，再合卷。
+
+[术语释义](tutorial/terms.js)与两种入口共用。日读用轻纹白纸，夜读用深色纸面，纸纹随翻页共用同一 CSS 底图。青色虚线标明可查词，每页最多五处，相同词只标一次。鼠标悬停或键盘聚焦可读注，点击、轻触或按回车可固定，再次激活、点空白或按 Esc 可收起。翻页与进入检索会清除浮注。
+
+添加术语时写短释义，多义词用默认解释和对应书页标题区分（如装备、傀儡、典籍的完整度）。改标题时同步检查这些释义。标注只处理书稿的公式、步骤正文和算例。自动检查会核对书页原文、术语覆盖与两种入口的一致性。
+
+| 章节 | 计算书稿 | 核对位置 |
+| --- | --- | --- |
+| 一、七、九、十 | [基础、战外、随行、远行和离场](tutorial/fundamentals.js) | `lib/growth`、`noncombat`、`companions`、`npc`、`quests` 和 `src/companion-actions.mjs` |
+| 二至四 | [修炼、丹药和破境](tutorial/cultivation.js) | `lib/growth` 和 `lib/consumables` |
+| 五、六 | [战斗与托管](tutorial/combat.js) | `lib/combat`，同时核对实际结算和托管预估 |
+| 八 | [买卖与制造](tutorial/crafting.js) | `lib/economy`、`lib/crafting` 和 `lib/equipment` |
+
+每篇写明 `title`、`formula`、`steps`、`example`，可用 `keywords` 补充常用检索词。示例为独立固定场景。规则变化时核对取整、上限、平分、失败或中断的结果，在[算例测试](../../tutorial-math.test.mjs)里直接用正式函数验证关键数字。勿在界面复制一套结算逻辑。新增公式书稿文件要同时注册到模块入口与[离线试阅](../../art/游戏教程宝典/index.html)，并更新两个检查脚本的导入。
+
+改行动说明时核对 `src/planner-groups.mjs`、对应规则和 `extension/folio/` 的实际按钮，区分保存配置和填写草稿。插画复用正文与开局画稿，换图须同步离线试阅的源图对应表。
+
+双击试阅页，点卷目跳转。可从页边、插画、正文、公式、算例或关键词起拖翻页，向左翻到下一页，向右翻回上一页。松手前可拖回或按 Esc 取消。书页文字禁用框选，关键词仍可悬停、点击和键盘查看，检索输入框仍可选字。触屏纵向滚动读长页。减弱动效模式只在松手后换页。下方按钮和左右键仍可翻页。
+
+从仓库根目录运行 `node --test extension/tutorial-math.test.mjs` 核对书稿结构和代表性算例，再运行 `node extension/check-tutorial-ui.mjs` 用本地 Edge 逐页比对试阅版与正式监听模块，使用下文人物志相同的 Playwright 依赖。此检查用模拟入口发出事件，不启动酒馆。
+
 ## 日夜显示
 
 开局、楼层状态栏、行动栏和正文面板共用 [theme.js](theme.js)。这是界面偏好，不写进聊天或 MVU，也不改变游戏中的时辰、天气和剧情。日夜图标表示下一次切换的目标。
