@@ -2164,6 +2164,70 @@ test('S4 空聊天改变、写入失败和重开读回不符不能报成功，�
   assert.equal(JSON.stringify(original),before)
 })
 
+test('S4 已由旧版恢复的异常末楼在选组前停止，不覆盖旧档或发出模型请求',async t=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {sample}=await volumeFixture()
+  const {grantRelic,useGu}=await import('./cultivation-remake/lib/character/relics.mjs')
+  const {gzipSync}=await import('node:zlib')
+  const {st,controller,requests,selections,briefs}=hostFixture(t)
+  let writes=0
+  st.saveChatConditional=async()=>{writes++}
+  const {chat}=sample(2,1,false)
+  let prior
+  for(const i of [2,4]){
+    const slot=chat[i].variables[0],m=slot.remake_meta
+    const state=slot.stat_data=structuredClone(slot.stat_data)
+    grantRelic(state,'沈青舟','gu')
+    if(i===2)useGu(state,'沈青舟',han)
+    m.statHash=stateHash(slot)
+    bindSnapshot(m,{parentRevision:prior?.bindingHash??null},m.operationId)
+    prior=m
+  }
+  st.chat=chat
+  for(const i of [0,2,4]){
+    if(i){
+      const slot=chat[i].variables[0]
+      slot.remake_gzip=gzipSync(JSON.stringify(slot.stat_data)).toString('base64')
+      delete slot.stat_data
+    }
+    const before=JSON.stringify(chat)
+    await assert.rejects(controller.runFullTurn('我对韩映雪使用问心蛊。'),{code:'RELIC_TRANSITION'})
+    assert.equal(JSON.stringify(st.chat),before)
+    assert.equal(writes+requests.length+selections.length+briefs.length,0)
+  }
+})
+
+test('S4 正常提交及断线补存都不能从无灵宝的父楼获得灵宝',async t=>{
+  const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
+  const {grantRelic}=await import('./cultivation-remake/lib/character/relics.mjs')
+  const manifest=await describeRelease(data)
+  let inject=false
+  const engine={...planD,createPlanDTurnSession(...args){
+    const s=planD.createPlanDTurnSession(...args)
+    return {...s,getCommitCandidate(){
+      const candidate=structuredClone(s.getCommitCandidate())
+      if(inject)grantRelic(candidate.finalSave,'沈青舟','field')
+      return candidate
+    }}
+  }}
+  const releases=createReleases({currentGeneration:1,initial:manifest.releaseId,entries:[{manifest,engine,load:async()=>data}]})
+  const {turn,controller,st,requests}=hostFixture(t,releases)
+  let disk
+  st.saveChatConditional=async()=>{disk=JSON.stringify(st.chat)}
+  assert.ok((await turn('山谷无声。',planArgs(),{verdict:'OK'})).ok)
+  const previous=JSON.stringify(st.chat[2])
+  inject=true
+  const mismatch={code:'RELIC_TRANSITION'}
+  await assert.rejects(turn('山风吹过。',planArgs(),{verdict:'OK'}),mismatch)
+  const count=requests.length
+  await assert.rejects(controller.retrySettlementOnly(),mismatch)
+  assert.equal(requests.length,count)
+  assert.equal(JSON.stringify(st.chat[2]),previous)
+  assert.equal(st.chat[4].variables[0].remake_meta,undefined)
+  assert.equal(st.chat[4].variables[0].stat_data,undefined)
+  assert.ok(!disk.includes('天地灵宝'))
+})
+
 test('S4 迁移只在指定副本尾楼生效，下一轮换版，旧回执与库存不改，重复导入不发奖',async t=>{
   const {api,change,original,st,turn,a,b}=await backupFixture(t)
   const file=JSON.stringify((await api.exportChat()).file)

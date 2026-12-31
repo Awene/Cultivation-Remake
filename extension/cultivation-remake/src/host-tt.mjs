@@ -9,6 +9,7 @@
 import { validateProfileRoute, TransportError } from './transport.mjs'
 import '../ui/item-icons.mjs'
 import '../ui/private-profile.js'
+import { assertRelicTransition } from './relic-transition.mjs'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
 import { recentPayments,asksPayment } from './turn-answers.mjs'
 import { 最近展示, 展示卡, 绑定展示 } from '../lib/inventory/panels.mjs'
@@ -428,13 +429,25 @@ async function saveChat(st) {
     throw new TransportError('SAVE_FAILED','聊天未保存成功，已保留草稿，请仅重试结算。')
 }
 
+function checkTurnRelic(before,after){
+  try{assertRelicTransition(before?.天地灵宝,after?.天地灵宝)}
+  catch(e){throw new TransportError('RELIC_TRANSITION',e.message)}
+}
+
 // 单轮持有父状态，翻阅其他楼导致缓存淘汰时不影响正在结算的回合。
 async function parentState(chat,i){
   const msg=chat[i], slot=msg?.variables?.[msg.swipe_id??0]
   if(slot?.remake_expired)throw new TransportError('HISTORY_EXPIRED','本楼已超出可回退范围。请返回仍有存档的候选或原分支。')
-  if(!slot?.remake_gzip)return null
-  const source=slot.remake_gzip
-  return {slot,source,stat:await readStat(slot)}
+  const source=slot?.remake_gzip
+  const held=source?{slot,source,stat:await readStat(slot)}:null
+  // 旧版本可能已恢复了异常末楼。在任何模型请求前检查所选父子，不能比较兄弟候选。
+  const current=slot?.stat_data??held?.stat
+  if(current && slot.remake_meta?.parentCandidateId){
+    const row=chat[i-2],prev=row?.variables?.[row.swipe_id??0]
+    if(prev?.remake_meta?.candidateId===slot.remake_meta.parentCandidateId && !prev.remake_expired)
+      checkTurnRelic(await readStat(prev),current)
+  }
+  return held
 }
 function resolveParent(slot,parent){
   return slot?.stat_data ?? (parent && parent.source===slot?.remake_gzip ? parent.stat : peekStat(slot))
@@ -459,6 +472,10 @@ function assertTarget(st,lock,draft,msg,creating=false) {
       readMemoryBranch(st.chat,i-1,{index:false}).key!==memoryParent)
     throw new TransportError('TARGET_CHANGED','本轮输入、目标回复或历史候选已改变，已停止提交。')
   checkLineage(st.chat,i-1,RULES_VERSION,draft.binding)
+  // 正常提交、断线补存和已有回执都经这里。首轮没有父档时也不能直接发放开局能力。
+  const previous=baseCommitVersion?resolveParent(prev,lock.parent):null
+  if(draft.candidate?.finalSave)checkTurnRelic(previous,draft.candidate.finalSave)
+  if(committed&&slot.stat_data)checkTurnRelic(previous,slot.stat_data)
 }
 
 /**
