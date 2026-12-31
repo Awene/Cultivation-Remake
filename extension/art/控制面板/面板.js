@@ -57,7 +57,7 @@
     if(state.archives)delete state.archives.round
     state.selectedRound=24
   }
-  let current='home',releaseTheme,timeout
+  let current='home',timeout
   function toast(s){
     const el=$('notice')
     clearTimeout(timeout)
@@ -96,7 +96,6 @@
     else render(true)
   }
   function render(focus=false){
-    releaseTheme?.()
     current=pages.has(location.hash.slice(1))?location.hash.slice(1):'home'
     document.title=names[current]+' · 本格修仙控制面板试阅'
     menu.enter(current)
@@ -106,8 +105,7 @@
     const root=$('content')
     root.replaceChildren()
     root.dataset.page=current
-    pages.get(current)(root,{state,go,section:menu.section,render:()=>render(),toast,icon,esc,confirm,apply,
-      onTheme(fn){releaseTheme=RemakeTheme.onChange(fn)}})
+    pages.get(current)(root,{state,go,section:menu.section,render:()=>render(),toast,icon,esc,confirm,apply})
     const request=requested
     requested=null
     if(request?.id===current)menu.activate(request.key)
@@ -182,7 +180,7 @@
         <section class="prefs">
           <div class="section-head"><h2 class="section-title">当前配置</h2><button class="link" data-target="game">游戏设置 ${icon('right',15)}</button></div>
           <div class="quick">${[
-            ['models','规划与结算',state.planner||'未选连接','models'],['book','正文生成',state.writer,'models'],
+            ['models','规划与结算',Panel.connectionLabel(state.planner),'models'],['book','正文生成','酒馆当前连接','models'],
             ['memory','自动总结',state.autoChapters?'已开启':'已关闭','game'],['versions','本局版本',state.release,'versions']
           ].map(([glyph,k,v,dest])=>`<button data-target="${dest}">${icon(glyph,17)}<span>${k}</span><strong>${esc(v)}</strong>${icon('right',15)}</button>`).join('')}</div>
         </section>

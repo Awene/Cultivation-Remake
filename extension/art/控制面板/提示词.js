@@ -64,7 +64,7 @@
       <p role="status" class="pp-status" aria-live="polite"></p>
       <section class="pp-output">
         <div class="pp-steps" role="group" aria-label="提示词阶段">
-          ${[['plan','一','规划',state.planner],['write','二','正文',state.writer],['settle','三','结算',state.planner]].map(([id,n,title,model])=>
+          ${[['plan','一','规划',Panel.connectionLabel(state.planner)],['write','二','正文','酒馆当前连接'],['settle','三','结算',Panel.connectionLabel(state.planner)]].map(([id,n,title,model])=>
             `<button type="button" data-pp="${id}"><span>${n}</span>${title}<small>${esc(model||'未选择连接')}</small></button>`).join('')}
         </div>
         <div class="pp-result"></div>
