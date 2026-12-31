@@ -18,15 +18,18 @@ function toggle(env,id,title,hint){
   const line=add(env.root,'div',null,'pref-line')
   const desc=add(line,'div')
   add(desc,'strong',title)
-  add(desc,'small',hint,'pref-note')
+  const note=add(desc,'small',hint,'pref-note')
+  note.id='pref-note-'+id
   const box=field(line,'',source?.checked,'checkbox')
   box.setAttribute('aria-label',title)
+  box.setAttribute('aria-describedby',note.id)
   box.disabled=!source||source.disabled||env.controller.isRunning()
   box.onchange=async()=>{
     try{
       mirror(env,id,box.checked)
+      box.checked=source.checked
       if(id==='bind_char')await env.go('game')
-    }catch(e){box.checked=source.checked;env.notice(e.message,true)}
+    }catch(e){box.checked=!!source?.checked;env.notice(e.message,true)}
   }
 }
 export function game(env){
@@ -49,6 +52,8 @@ export function game(env){
   add(root,'h2','游戏偏好')
   toggle(env,'bind_char','绑定当前角色卡','在这张单人卡的聊天输入框上方显示「本格行动」。')
   toggle(env,'auto_chapters','自动章节总结与封卷','回合保存后按需整理记忆，可能额外调用一次规划连接。')
+  const source=env.settingsBox?.querySelector('#remake_d_allow_nsfw')
+  if(source)toggle(env,'allow_nsfw',source.labels[0].textContent.trim(),env.settingsBox.querySelector('#remake_d_nsfw_note').textContent)
 }
 export function models(env){
   const {root,cfg,ctx}=env

@@ -58,7 +58,7 @@ export function planAppearances(registry, save, plan, mvu, lores, startPanel, ou
       气色:mvu.npcs[id]?.气色 || (draft ? (draft.previous ? '沿用上轮' : '初见') : mood(save,name).mood),
       好感度:info.好感度, 道侣:info.道侣, 关系:info.关系
     }
-    if (ref.fields?.includes('nsfw') && p.私密档案 && p.寿元?.年龄>=18) {
+    if (ref.fields?.includes('nsfw') && p.私密档案 && Number.isFinite(p.寿元?.年龄) && p.寿元.年龄>=18) {
       Object.assign(mvu.npcs[id],{私密档案:p.私密档案, 元阴:p.体质?.元阴, 元阳:p.体质?.元阳})
     }
     ref.fields = [...new Set([...(ref.fields || []),'appearance','manner'])]

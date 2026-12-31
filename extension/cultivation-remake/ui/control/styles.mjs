@@ -16,6 +16,7 @@ export const controls=`
 .control-field{display:grid;gap:.3em;margin:.65em 0;min-width:0;max-width:100%;font:.93em/1.55 var(--sans)}
 .line .control-field{flex:auto}
 .control-field.tick{display:flex;align-items:center;gap:.52em;cursor:pointer}
+.pref-line>.control-field.tick{flex:none}
 .tick input{width:1.25em;height:1.25em;flex:none}
 input,textarea{accent-color:var(--jade)}
 input[type=range]{width:100%;margin:0}

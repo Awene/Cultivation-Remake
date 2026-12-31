@@ -24,6 +24,15 @@ try{
     await link.click()
     await wait()
   }
+  const permission=label('发送私密档案（NSFW）')
+  const base=$('#remake_d_allow_nsfw')
+  const allowed=()=>p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.allowNsfw)
+  assert.equal(await base.isChecked(),false)
+  await p.evaluate(()=>{
+    const ctx=SillyTavern.getContext()
+    window.testPrefs=[]
+    ctx.saveSettingsDebounced=()=>testPrefs.push(ctx.extensionSettings.cultivationRemakePlanD.allowNsfw)
+  })
   await p.fill('#send_textarea','停一下。')
   await p.click('#remake_d_run_btn')
   await p.waitForFunction(()=>report().calls.length===3&&report().saves>=2)
@@ -36,6 +45,14 @@ try{
     await p.evaluate(width=>RemakeTheme.set(width===320?'dark':'light'),width)
     for(const key of ['game','models','memory','trace','prompts','diagnostics','lore','feedback','versions','saves','home']){
       await page(key)
+      if(key==='game'&&width===320){
+        assert.equal(await permission.isChecked(),false)
+        await permission.press('Space')
+        assert.ok(await base.isChecked()&&await allowed())
+        await permission.press('Space')
+        assert.equal(await allowed(),false)
+        assert.deepEqual(await p.evaluate(()=>testPrefs.slice(-2)),[true,false])
+      }
       if(process.env.REMAKE_CONTROL_SHOTS&&['game','home','lore'].includes(key)&&width!==360)
         await p.screenshot({path:process.env.REMAKE_CONTROL_SHOTS+'-'+key+width+'.png'})
       const overflow=await panel.locator('.sheet').evaluate(n=>n.scrollWidth-n.clientWidth)
@@ -119,13 +136,28 @@ try{
   }
   await p.keyboard.press('Escape')
   await panel.waitFor({state:'detached'})
+  await base.check()
+  assert.equal(await allowed(),true)
   await p.click('#remake_d_control_settings')
   await wait()
+  assert.ok(await permission.isChecked())
+  await permission.uncheck()
+  assert.equal(await base.isChecked(),false)
+  assert.equal(await allowed(),false)
+  await p.evaluate(()=>{
+    const running=testControl.isRunning
+    try{
+      testControl.isRunning=()=>true
+      document.querySelector('#remake_d_allow_nsfw').click()
+    }finally{testControl.isRunning=running}
+  })
+  assert.equal(await allowed(),false)
+  assert.equal(await base.isDisabled(),true)
   await p.evaluate(()=>{SillyTavern.getContext().getCurrentChatId=()=>'其他对话'})
   await panel.waitFor({state:'detached'})
   assert.deepEqual(await p.evaluate(()=>report().calls),['load_tool_groups','submit_plan_handoff','submit_settlement'])
   assert.deepEqual(errors,[])
-  console.log('通过 11 页、两入口、320/360/1120 宽、预演、修订与回退、反馈同文导出、跨聊天关闭，显式分析仅一次模拟请求，无真实模型调用。')
+  console.log('通过 11 页、两入口、320/360/1120 宽、私密档案双向设定与键盘切换、预演、修订与回退、反馈同文导出、跨聊天关闭，显式分析仅一次模拟请求，无真实模型调用。')
 }catch(e){
   if(p)console.log(await p.locator('#remake-control .sheet').innerText({timeout:800}).then(t=>t.slice(-280)).catch(()=>'-'),await p.evaluate(()=>[report(),window.missing?.slice(-350)]))
   throw e

@@ -137,6 +137,12 @@ test('正文仅按授权、场景和点名字段读取本档，元阴空值不�
   ask({allow:'true'})
   assert.doesNotMatch(ask({active:false}),/本档标记/)
   assert.doesNotMatch(ask({fields:['appearance']}),/本档标记/)
+  const age=p.寿元.年龄
+  for(const invalid of [17,null,'20']){
+    p.寿元.年龄=invalid
+    assert.doesNotMatch(ask(),/本档标记/)
+  }
+  p.寿元.年龄=age
   p.私密档案.gate.nsfwOnly=false
   assert.doesNotMatch(ask(),/本档标记/)
   p.私密档案=null

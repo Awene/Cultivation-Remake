@@ -157,6 +157,10 @@ export function mountPlanDUI({ st, controller }) {
         <label><input id="remake_d_disable_think" type="checkbox" checked /> DeepSeek 自动关闭思考（TT 原生 include_reasoning=false）</label>
         <label><input id="remake_d_auto_chapters" type="checkbox" checked /> 自动章节总结与封卷（达到条件后额外调用一次规划连接）</label>
       </div>
+      <div class="remake-d-row">
+        <label><input id="remake_d_allow_nsfw" type="checkbox" aria-describedby="remake_d_nsfw_note" /> 发送私密档案（NSFW）</label>
+        <small id="remake_d_nsfw_note">默认关闭，所有绑定卡共用。开启后，仅在亲密场景向正文模型发送本轮指定成年人物的私密档案。关闭后保留存档和聊天记录。</small>
+      </div>
     `
     settingsHost.appendChild(settingsBox)
   }
@@ -394,6 +398,11 @@ export function mountPlanDUI({ st, controller }) {
       const thinkCb = settingsBox.querySelector('#remake_d_disable_think')
       const chapterCb = settingsBox.querySelector('#remake_d_auto_chapters')
       if (chapterCb) chapterCb.checked = cfg.autoChapters !== false
+      const privateCb = settingsBox.querySelector('#remake_d_allow_nsfw')
+      if (privateCb) {
+        privateCb.checked = cfg.allowNsfw === true
+        privateCb.disabled = controller.isRunning()
+      }
 
       if (sel) {
         const currentVal = cfg.profileId || ''
@@ -517,6 +526,14 @@ export function mountPlanDUI({ st, controller }) {
       ensureExtensionSettings(ctx).autoChapters = Boolean(e.target.checked)
       if (!e.target.checked) controller.cancelChapters()
       ctx.saveSettingsDebounced?.()
+      refreshUI()
+    })
+    settingsBox.querySelector('#remake_d_allow_nsfw')?.addEventListener('change', e => {
+      const ctx = getCtx()
+      if (!controller.isRunning()) {
+        ensureExtensionSettings(ctx).allowNsfw = e.target.checked === true
+        ctx.saveSettingsDebounced?.()
+      }
       refreshUI()
     })
     settingsBox.querySelector('#remake_d_disable_think')?.addEventListener('change', (e) => {

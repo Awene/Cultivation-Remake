@@ -2852,3 +2852,34 @@ for(const field of ['物品','面板','记忆'])test('保存读回与核验包�
   assert.deepEqual(draft.candidate.memoryDelta.newEvents,[])
   assert.equal(Object.values(draft.candidate.finalSave.物品库).filter(p=>p.名称==='木简' && /青鸟|白鹿/.test(p.描述)).length,2)
 })
+
+test('预演以当前许可为准，规划后或正文注入前撤回都不会发送私档',async t=>{
+  const {st,controller,ctx,turn,briefs}=hostFixture(t)
+  const cfg=ctx.extensionSettings.cultivationRemakePlanD
+  assert.ok((await turn('韩映雪停步。',planArgs(),{verdict:'OK'})).ok)
+  const plan=planArgs()
+  plan.scene.nsfwActive=true
+  plan.refs.characters[0].fields=['nsfw']
+  cfg.allowNsfw=true
+  const snap=await controller.controlSnapshot()
+  const preview=()=>snap.preview('停步。').execPlannerTool('submit_plan_handoff',plan).accepted
+  assert.equal(preview(),true)
+  cfg.allowNsfw=false
+  assert.equal(preview(),false)
+  cfg.allowNsfw=true
+  await assert.rejects(turn('未到正文阶段。',()=>{cfg.allowNsfw=false;return plan},{verdict:'OK'}),/许可已关闭/)
+  assert.equal(briefs.length,1)
+  assert.equal(st.chat.length,3)
+})
+test('正文请求构造过程中撤回许可，注入前再次检查',async t=>{
+  const {st,ctx,turn,briefs}=hostFixture(t)
+  const cfg=ctx.extensionSettings.cultivationRemakePlanD
+  cfg.allowNsfw=true
+  const plan=planArgs()
+  plan.scene.nsfwActive=true
+  plan.refs.characters[0].fields=['nsfw']
+  const generate=st.Generate
+  st.Generate=()=>{cfg.allowNsfw=false;return generate()}
+  await assert.rejects(turn('应被拦截。',plan,{verdict:'OK'}),/许可已关闭/)
+  assert.deepEqual(briefs,['我停下来。'])
+})

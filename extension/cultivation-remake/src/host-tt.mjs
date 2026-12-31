@@ -867,14 +867,14 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const name=save.玩家名??'沈青舟'
     const options={memoryArchive:branch.archive,memoryParent:branch.key,readFloor:branch.readFloor,previousStat:raw,previousSchema:meta.saveSchema,
       previousPanels:meta.panels,paymentHistory:()=>payments,
-      previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,allowNsfw:ensureExtensionSettings(ctx).allowNsfw===true,recentPanels:最近展示(chat),floor:floor+2}
+      previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,recentPanels:最近展示(chat),floor:floor+2}
     const status=recoveryStatus()
     return {...base,save,name,controls:save.人物[name].本局管理??{},archive:branch.archive,hash,
       readOnly:!!(status.readOnly||status.canExport||opening||coordinator.isRunning()||st.isGenerating?.()),
       preview:input=>{
         if(!current())throw Error('请先刷新候选')
         if(paymentError&&asksPayment(input))throw paymentError
-        return engineFor(data).createPlanDTurnSession(data,{...options,playerInput:input})
+        return engineFor(data).createPlanDTurnSession(data,{...options,playerInput:input,allowNsfw:ensureExtensionSettings(getCtx()).allowNsfw===true})
       }}
   }
   async function changeControl({chatId,slot,hash,operation}){
@@ -1049,10 +1049,12 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       checkLineage(st.chat,firstIndex,RULES_VERSION,ref)
       if (!prev?.remake_meta) releases?.rememberFirst(ref)
       const binding=makeBinding(ref,prev?.remake_meta)
+      const allowNsfw=cfg.allowNsfw===true
+      const revoked=()=>allowNsfw&&ensureExtensionSettings(getCtx()).allowNsfw!==true
       const session = engineFor(staticData).createPlanDTurnSession(staticData, {
         binding,previousSchema:prev?.remake_meta?.saveSchema,
         basis,operationId:operationId(),
-        allowNsfw: cfg.allowNsfw === true,
+        allowNsfw,
         memoryArchive:branch.archive, memoryParent:branch.key, readFloor:branch.readFloor,
         floor: firstIndex + 1,
         swipe: native?.swipe??0,
@@ -1101,6 +1103,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         throw new TransportError('CHAT_MUTATED_DURING_PLAN', '规划期间聊天楼层发生意外变化，已中止正文生成。')
       }
 
+      if(revoked())throw new TransportError('PERMISSION_CHANGED','私密档案许可已关闭，请重新规划。')
       const compiledBrief = session.getGeminiBriefText()
 
       // === Stage 2：TT 普通聊天流式正文（零工具声明 + 单次简报注入校验 + <story_end/> 完整性） ===
@@ -1125,6 +1128,11 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         injectCount++
         if (injectCount > 1) {
           payloadViolation = `检测到异常重复正文请求（第 ${injectCount} 次注入），已拦截！`
+          lock.revokeAndAbort(payloadViolation)
+          return
+        }
+        if(revoked()){
+          payloadViolation='私密档案许可已关闭，已中止本轮简报注入。'
           lock.revokeAndAbort(payloadViolation)
           return
         }
