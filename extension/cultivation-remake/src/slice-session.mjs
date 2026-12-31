@@ -665,7 +665,7 @@ export function createPlanDTurnSession(staticData, {
   const answer=factsFor(openingAudience)
   const consistency=createTurnConsistency([...requirements,relicRule],restoredDraft?.turnEvidence)
   const cart=标价清单(turnInput,initialSave,recentPanels)
-  const baseTools=withRelicTools(sessionPlannerTools(allowNsfw),initialSave)
+  const baseTools=withRelicTools(sessionPlannerTools(allowNsfw),initialSave,玩家名)
   const plannerTools=cart?baseTools.map(t=>t.function.name==='change_assets'?清单交割工具(cart):t):baseTools
   const plannerSchemas=new Map(plannerTools.map(t=>[t.function.name,t.function.parameters]))
   const pendingQuote=议价未定(turnInput)?'玩家仍在询价或议价。对方可应价或还价，尚未交割钱物，等玩家确认。':''
@@ -989,7 +989,7 @@ export function createPlanDTurnSession(staticData, {
         const result=registry.execute(name,args,stagedSave)
         if (name==='prepare_character' && !presentNpcIds.includes(result.id)) {
           const rowsNow=叙述约束(stagedSave,Object.keys(stagedSave.人物).filter(n=>stagedSave.人物[n].人物ID===result.id))
-          if(stagedSave.天地灵宝?.gu?.受蛊人===result.id) rowsNow.push(...relicHints(stagedSave,玩家名,[result.id]))
+          if(stagedSave.天地灵宝?.受蛊人===result.id) rowsNow.push(...relicHints(stagedSave,玩家名,[result.id]))
           if(rowsNow.length) result.叙述约束=rowsNow
           const [person]=milestonePeople(stagedSave,[result.id])
           const rows=milestonesFor(mem,result.id,person.grade)
@@ -1094,8 +1094,7 @@ export function createPlanDTurnSession(staticData, {
         if (name==='generate_physique' && actions.some(a=>a.result.体质变更?.人物===(args.npcName??玩家名)))
           throw Error('此人本轮已有体质变更回执，请沿用结果')
         const productionRecord={}
-        const relic=name==='use_relic'||name==='use_item_or_art'&&args.itemId==='天地灵器/gu'
-        const out = relic ? executeRelic(stagedSave,玩家名,args,presentNpcIds,turnInput,actions)
+        const out = name==='use_relic' ? executeRelic(stagedSave,玩家名,args,presentNpcIds,turnInput)
           : 资产行动.includes(name) ? 执行资产(stagedSave,玩家名,name,args,{
           panels:展示快照(),玩家输入:playerInput,cart,在场:排除已故人物(presentNpcIds,stagedSave),前缀:'展'+hashText(JSON.stringify([floor,swipe,baseCommitVersion,sig]))
         }) : 背包行动.includes(name) ? 执行背包(stagedSave,玩家名,name,args,排除已故人物(presentNpcIds,stagedSave))
@@ -1219,10 +1218,6 @@ export function createPlanDTurnSession(staticData, {
         if (out.register) {
           out.register()
           presence.contacts.push(out.生产.id)
-        }
-        if(out.战外使用?.灵宝?.op==='隐身'&&!battleReceipt){
-          pendingBattle=undefined
-          battlePause=undefined
         }
         stagedSave=out.save
         panelsById[panelId]=panel

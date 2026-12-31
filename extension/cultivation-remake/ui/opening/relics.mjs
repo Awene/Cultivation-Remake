@@ -1,8 +1,10 @@
-import { grantRelic, officialRelics } from '../../lib/inventory/relics.mjs';
+import { grantRelic, officialRelics } from '../../lib/character/relics.mjs';
 import { icon } from './icons.mjs';
 import '../item-icons.js';
 
 export const relics=officialRelics;
+// 仅借用共享图鉴的纹样，不给主角生成物品或装备。
+const motifs={gu:'蛊虫',furnace:'器具',ring:'戒指',field:'神识'};
 
 export function chosenRelic(s){
   if(s.relic==='')return null;
@@ -10,7 +12,7 @@ export function chosenRelic(s){
   if(!item)throw Error('请选择图录内的天地灵器，或不携带。');
   return item;
 }
-export const relicLabel=s=>chosenRelic(s)?.def.名称??'不携带';
+export const relicLabel=s=>chosenRelic(s)?.名称??'不携带';
 
 export function applyRelic(s,save){
   const item=chosenRelic(s);
@@ -22,13 +24,13 @@ export function renderRelics(s){
   const option=item=>{
     const active=item===selected;
     return '<button type="button" class="relicChoice" data-a="relic" data-v="'+(item?.id??'')+'" aria-pressed="'+active+'">'+
-      '<i aria-hidden="true">'+(item?RemakeIcons.icon(item.def):icon('飞羽'))+'</i><span><b>'+(item?.def.名称??'不携带')+'</b>'+
+      '<i aria-hidden="true">'+(item?RemakeIcons.icon({kind:'天地灵宝',name:item.名称,type:motifs[item.id]}):icon('飞羽'))+'</i><span><b>'+(item?.名称??'不携带')+'</b>'+
       (item?'<em>'+item.idea+'</em>':'')+'<small>'+(item?.intro??'只携所学与行囊，凭自身入道。')+'</small></span>'+
       '<i class="relicTick" aria-hidden="true">'+(active?icon('check'):'')+'</i></button>';
   };
-  return '<section class="relicPage" aria-label="选择天地灵器"><p>可携一件入世，不耗开局点数。</p>'+
+  return '<section class="relicPage" aria-label="选择天地灵器"><p>可选一件与你相伴，不耗开局点数。</p>'+
     [null,...relics].map(option).join('')+
-    '<p class="relicNote">选定后收入行囊。魔戒需自行佩戴。</p></section>';
+    '<p class="relicNote">灵宝与你相连，不可穿脱、丢弃或关闭。</p></section>';
 }
 
 // 云山前的器物图以同一圈金线刻度作衬，换器时只替换中心纹样。
@@ -47,7 +49,7 @@ export function relicArt(s){
   const none='<g fill="url(#stone)" stroke="url(#metal)" stroke-width="4" stroke-linejoin="round">'+
     '<path d="M-73 71Q-98 -69 105 -116L89 -49L42 -30L81 -34Q67 3 42 23L-1 29L31 35Q0 62 -73 71Z"/>'+
     '<path d="M-112 119Q-50 45 55 -57M-45 42L-56 -6M-20 17L-19 -48M8 -11L44 -13" fill="none" stroke-linecap="round"/></g>';
-  // 左幅器物画沿用卷中金线与石色。右幅选择及背包图标仍统一走 RemakeIcons。
+  // 左幅器物画沿用卷中金线与石色。右幅的纹样统一走 RemakeIcons。
   const gu=[1,-1].map(sign=>'<g transform="scale('+sign+' 1)" fill="url(#stone)" stroke="url(#metal)" stroke-width="3">'+
     '<path d="M-6 -10Q-48 -102 -139 -75Q-125 -20 -18 8Q-99 19 -87 67Q-44 73 -6 10Z"/>'+
     '<path d="M-20 -8L-117 -62M-62 -30L-81 -68M-64 -30L-97 -29M-24 18L-71 55" opacity=".8"/></g>').join('')+

@@ -451,7 +451,7 @@ function scene(){
   }
   const hero=[3,last].includes(step)?portrait(s.race,s.sex):null, story=stories[s.story];
   const src=[coverName(),'sky','ascent',hero?.id,null,storyArt(s),null,null,'cloud','meeting',hero?.id][step];
-  const title=['本格修仙','观星台',degree[s.level][0],s.name,'',story.name,s.name,'',chosenRelic(s)?.def.名称??'天地灵器','山门相逢',s.name][step];
+  const title=['本格修仙','观星台',degree[s.level][0],s.name,'',story.name,s.name,'',chosenRelic(s)?.名称??'天地灵器','山门相逢',s.name][step];
   const detail=['','',degree[s.level][4],'','',locationText(),s.race+' · '+realm(),'',chosenRelic(s)?.idea??'万物有灵，静候有缘人','山海长路，故人同行',[sexLabel(s),s.race,realm()].join(' · ')][step];
   const legend=step===3?identityPanel():step===last?btn('step','<strong>'+esc(s.name)+'</strong><span>'+icon(s.race)+esc(detail)+icon('edit')+'</span>',3,'identity caption','修改身份与根基'):step<2?'':'<div class="identity caption"><strong>'+esc(title)+'</strong><span>'+esc(detail)+'</span></div>';
   const photo=hero?s.portrait:null;

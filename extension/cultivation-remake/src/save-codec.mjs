@@ -1,4 +1,4 @@
-import { assertRelics } from '../lib/inventory/relics.mjs'
+import { assertRelics } from '../lib/character/relics.mjs'
 // stat_data 的共用读写。宿主先核对候选、阶段、版本依赖和整包校验，再交给这里。
 // 不运行 openPresence、剧情、人物查档或任何结算。所有返回值均与原档脱离。
 import { 雪谷样本 } from '../lib/character/valley.mjs'
@@ -101,7 +101,9 @@ function restoreValley(stat,staticData) {
 export function decodeStat(stat,staticData,saveSchema,{deferReferences=false}={}) {
   const kind=classifyStat(stat,saveSchema)
   const save=kind==='legacy-valley'?restoreValley(stat,staticData):structuredClone(stat)
-  if (!deferReferences) checkReferences(save)
+  // 旧雪谷开发档可延后补齐物品引用。主角能力与装备无关，先校验以免误用旧版规则。
+  if (deferReferences) assertRelics(save)
+  else checkReferences(save)
   return save
 }
 
@@ -226,7 +228,6 @@ function buildCompactStatData(fullSave) {
     人物[name] = Object.fromEntries(人物存档字段.filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))
   }
   const 保留物品=new Set(Object.values(fullSave.配方库??{}).flatMap(r=>[r.产物ID,...r.材料]))
-  for(const record of Object.values(fullSave.天地灵宝??{}))保留物品.add(record.实例)
   for(const q of Object.values(fullSave.历练??{})){
     for(const x of [...(q.交物??[]),...(q.奖品??[])]) 保留物品.add(x.物品ID)
   }
