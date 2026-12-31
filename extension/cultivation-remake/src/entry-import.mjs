@@ -33,9 +33,13 @@ export function importIssue(){
 
 // TT 2.5.1 在每次导入后重建精简列表。只对本次新增候选的每轮精简状态补读一次。
 // 宿主的异步方法会更新列表，返回值本身不作回执，不切卡、不写聊天。
-async function readDetail(ctx,avatar,index){
+async function readDetail(ctx,avatar){
   if(typeof ctx.getOneCharacter==='function')await ctx.getOneCharacter(avatar)
-  else if(typeof ctx.unshallowCharacter==='function')await ctx.unshallowCharacter(index)
+  else if(typeof ctx.unshallowCharacter==='function'){
+    // 上一次补读可能已重排列表。旧宿主只接受索引，仅在调用这一刻按头像换算。
+    const index=ctx.characters?.findIndex(c=>c?.avatar===avatar)
+    if(index>=0)await ctx.unshallowCharacter(index)
+  }
 }
 
 // change 或详情方法的返回值都不是回执。缺关联号时保持未确认，不按名称或发行降级。
@@ -70,17 +74,17 @@ export async function deliverEntry(getCtx,file,id){
     input.dispatchEvent(new Event('change',{bubbles:true}))
     const until=Date.now()+10000
     do{
-      const ctx=getCtx()
-      for(const [index,c] of (ctx.characters??[]).entries()){
+      for(const c of getCtx().characters??[]){
         if(!candidate(c)||!incomplete(c)||awaiting.has(c.avatar)||loading.has(c.avatar))continue
         const {avatar}=c
         awaiting.add(avatar)
         loading.add(avatar)
         // 一次补读可能重排整个列表。等待写回，但不让挂起的请求延长总时限。
-        void readDetail(ctx,avatar,index).then(()=>{
-          // 两次轮询之间也可能先补全再被精简。不使用方法返回值或缓存关联号。
-          const row=ctx.characters?.[index]
-          if(row?.avatar===avatar&&!incomplete(row))awaiting.delete(avatar)
+        void readDetail(getCtx(),avatar).then(()=>{
+          // 详情写回时上下文、列表和位置都可能已换。记录本轮补全，允许下次精简时再读。
+          // 这里只解除补读去重，最终确认仍要求当前角色库中的唯一匹配。
+          const row=getCtx().characters?.find(c=>c?.avatar===avatar)
+          if(row&&!incomplete(row))awaiting.delete(avatar)
         }).catch(()=>{}).finally(()=>loading.delete(avatar))
       }
       // 不能仅在已读完的子集里判唯一。补读中暂时消失的头像也须等到重新可核对。
