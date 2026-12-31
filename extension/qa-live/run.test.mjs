@@ -218,10 +218,25 @@ for(const [label,text] of [
   assert.doesNotMatch(JSON.stringify(result),/石桥听雨|两人相视|韩映雪|厉无常/)
 })
 
-test('选组直接 stop 时不伪造规划，也不继续请求正文',async()=>{
+test('选组连续两次 stop 后暂停，不伪造规划或请求正文',async()=>{
   const run=await runCase({id:'storyC',models,fromTurn:2,seed:fixedPrefix('storyC',models),
     send:async()=>({choices:[{finish_reason:'stop',message:{role:'assistant',content:'停在本轮。'}}]})})
-  assert.deepEqual(run.calls,{deepseek:1,gemini:0})
+  assert.deepEqual(run.calls,{deepseek:2,gemini:0})
   assert.equal(run.rows[0].failure,'PAUSED_NO_TERMINAL_TOOL')
   assert.equal(run.rows[0].committed,false)
+})
+
+test('选组首个空 stop 重发一次，不把自由文本带入规划，不增加实际行动',async()=>{
+  const direct=fixedPrefix('storyC',models)
+  const send=scripted([select(),hand([han,li]),story('我还没决定。'),settle()],models)
+  let n=0
+  const run=await runCase({id:'storyC',models,fromTurn:2,throughTurn:2,seed:direct,send:async info=>{
+    if(++n===1)return {choices:[{finish_reason:'stop',message:{role:'assistant',content:'未执行的缴款想象'}}]}
+    assert.doesNotMatch(JSON.stringify(info.body.messages),/未执行的缴款想象/)
+    if(n===2)assert.equal(info.body.tool_choice.function.name,'load_tool_groups')
+    return send(info)
+  }})
+  assert.ok(run.ok,JSON.stringify(run.rows))
+  assert.deepEqual(run.calls,{deepseek:4,gemini:1})
+  assert.equal(run.rows[0].metrics.balance,0)
 })

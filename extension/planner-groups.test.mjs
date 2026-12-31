@@ -160,10 +160,11 @@ test('末次只交接，前一轮仍能执行行动；无交接时末次的伪�
     assert.doesNotMatch(req.messages.at(-1).content??'',/无战斗回执/)
   }
   assert.match(a.sent.at(-1).messages.at(-1).content,/仅.*交接/)
-  assert.ok(a.sent.slice(0,-1).every(req=>req.choice==='auto'))
+  assert.deepEqual(a.sent[0].choice,{type:'function',function:{name:select}})
+  assert.ok(a.sent.slice(1,-1).every(req=>req.choice==='auto'))
   assert.deepEqual(a.sent.at(-1).choice,{type:'function',function:{name:submit}})
   const other=await exercise([...start,pay,done],undefined,undefined,{source:'custom',model:'other'})
-  assert.equal(other.sent.at(-1).choice,'auto')
+  assert.ok(other.sent.every(req=>req.choice==='auto'))
   assert.deepEqual(a.executed.slice(-2),['change_assets',submit])
   const b=await exercise([...start,q,pay])
   assert.equal(b.result.status,'LOOP_LIMIT')

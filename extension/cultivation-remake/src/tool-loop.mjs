@@ -102,7 +102,7 @@ export async function runPlanDToolLoop({
   const elastic=adaptive&&stage==='plan'&&!!menu
   const seen=new Set()
   let limit=elastic?Math.min(9,maxTurns):maxTurns,lastProgress=0,closing=false
-  let outputLimit=maxTokens
+  let outputLimit=maxTokens,selectionRetried=false
 
   const assertAlive = () => {
     if (signal?.aborted) throw new TransportError('ABORTED', '本轮已取消')
@@ -140,8 +140,9 @@ export async function runPlanDToolLoop({
       const tools=planning?view.tools.filter(t=>handoffOnly?t.function.name===terminalTool:!needsFollowup(t.function.name))
         :view?.tools??fixedTools
       // 仅缩减工具列表时，模型仍可能重复历史调用。未知网关保留 auto。
-      const forceHandoff=handoffOnly&&disableThinking&&
+      const canForce=disableThinking&&
         (route.source==='deepseek'||(route.source==='custom'&&/deepseek/i.test(route.model)))
+      const forced=canForce && (choosing?menu.name:handoffOnly?terminalTool:null)
       const schemas=new Map((tools??[]).map(t=>[t.function.name,t.function.parameters]))
       const budget=handoffOnly?'本次仅能提交交接，按已有回执写明实际停点。':
         planning&&left<=3?'剩余 '+left+' 次请求（含本次），最后一次仅能交接。':''
@@ -161,7 +162,7 @@ export async function runPlanDToolLoop({
           ...(reminder?[{role:'user',content:reminder}]:[])
         ],
         tools,
-        toolChoice:forceHandoff?{type:'function',function:{name:terminalTool}}:'auto',
+        toolChoice:forced?{type:'function',function:{name:forced}}:'auto',
         maxTokens: choosing && disableThinking ? Math.min(outputLimit,384) : outputLimit,
         timeoutMs: reqTimeout,
         signal,
@@ -195,7 +196,13 @@ export async function runPlanDToolLoop({
 
       // 协议边界：未调用任何工具就 stop，绝不能当成成功！
       if (!calls.length) {
-        trace.push({ reqCount, finishReason: turn.finishReason, note: 'no_tool_calls' })
+        // 仅无行动的初选可重发一次。仍占原预算，至少留一轮正式规划，不传回闲聊内容。
+        const retry=choosing && turn.finishReason==='stop' && !selectionRetried && left>=3
+        trace.push({ reqCount, finishReason: turn.finishReason, note: 'no_tool_calls',...(retry&&{retry:'selection'}) })
+        if(retry){
+          selectionRetried=true
+          continue
+        }
         return {
           status: 'PAUSED_NO_TERMINAL_TOOL',
           stage,
