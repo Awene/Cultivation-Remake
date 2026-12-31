@@ -1,0 +1,219 @@
+/* 人物名册沿用朱笔选中态。少量人物看画像，长名单按页排小像。 */
+.personNav{gap:0;grid-template-columns:1.12fr repeat(3,1fr) 1.24fr;padding-inline:2.2cqi}
+.personNav button{gap:5px;letter-spacing:.02em}
+.personNav button .ic{width:19px;height:19px;color:var(--gold);opacity:1}
+.personNav small{font:15px var(--number);color:var(--soft);font-variant-numeric:tabular-nums}
+.personNav button[aria-pressed=true] :is(.ic,small){color:inherit}
+.personNav button[aria-pressed=true] svg:not(.ic){width:100%;max-width:146px}
+.rosterStage{height:calc(var(--leaf-size) + var(--tab-size) + 8px)}
+.stage>.directory{
+  display:grid;grid-template-columns:auto 1fr auto auto;grid-template-rows:48px minmax(0,1fr) auto;
+  column-gap:14px;padding:0 var(--pad) 8px;align-items:center;
+  background:linear-gradient(transparent,var(--wash))
+}
+.rosterBar,#results{display:contents}
+.rosterBar h3{font:24px var(--flow);color:var(--gold)}
+.rosterBar .search{grid-column:2;justify-self:end}
+.rosterBar .search input{width:clamp(112px,28cqi,260px);font-size:15px}
+.rosterBar>.small{grid-area:1/4}
+.rosterMeta{grid-area:1/3;display:flex;align-items:center;gap:4px;font:15px var(--number);color:var(--soft);white-space:nowrap}
+.rosterMeta>span:first-child{color:var(--gold);margin-right:5px}
+.rosterMeta .small{width:28px;color:var(--gold)}
+.rosterMeta .ic{width:16px;height:16px}
+#rosterJump{width:3.2em;text-align:center;background:var(--wash);border:1px solid var(--thin);border-radius:3px;appearance:textfield}
+#rosterJump::-webkit-inner-spin-button{appearance:none}
+.rosterGrid,#results>.empty{grid-area:2/1/3/-1}
+.rosterGrid{
+  height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3cqi;
+  grid-auto-rows:minmax(72px,25%);align-content:start;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain
+}
+.personEntry{display:flex;text-align:left;justify-content:start;border-top:1px solid var(--rule);gap:14px;padding:4px 6px}
+.personEntry:is(:hover,[aria-pressed=true]){background:linear-gradient(95deg,var(--tint),transparent);color:var(--red)}
+.personEntry[aria-pressed=true] .avatar{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--red)}
+.rosterFace{flex:none;display:grid;place-items:center}
+.personText{flex:1;display:grid;gap:2px}
+.personName,.personRank,.favor,.watchMark,.enterProfile,.bond,.whereabouts,.importance{display:flex;align-items:center}
+.personName{gap:6px}
+.personName b,.personTitle,.personRank>span,.personNav .activeNpc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.personName b{font:22px/1.22 var(--flow)}
+.personTitle{font:15px/1.35 var(--kai);color:var(--soft)}
+.personRank{gap:7px;color:var(--gold);font:14px/1.28 var(--kai)}
+.personRank i{font-style:normal;color:var(--jade);flex:none}
+.personRank>*+*{border-left:1px solid var(--thin);padding-left:7px}
+.watchMark{color:var(--gold);flex:none}
+.watchMark .ic,.watch[aria-pressed=true] .ic{fill:var(--earth);stroke:var(--gold)}
+.watchMark .ic{width:15px;height:15px}
+.favor{flex:none;gap:4px;font:16px var(--number);color:var(--red);font-variant-numeric:lining-nums tabular-nums}
+.personName .favor{margin-left:auto}
+.favor .ic{width:16px;height:16px}
+#results>.recent{grid-column:1/-1;flex-wrap:nowrap;justify-content:center;line-height:1;padding:0;gap:0 15px;border-top:1px solid var(--thin)}
+.recent>span{flex:none;font-size:14px}
+.recent button{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px}
+.personStory,.enterProfile{display:none}
+.rosterArt{width:55px;height:55px;object-fit:cover;object-position:50% 12%;border-radius:50%}
+.rosterArt.shade{background:var(--wash)}
+@container(min-width:541px){
+  .paintings{grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:1fr;grid-auto-flow:column;column-gap:2.4cqi;overflow:hidden}
+  .paintings .personEntry{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:1fr;gap:0;padding:0 0 12px;position:relative}
+  .paintings .rosterFace{width:100%;height:100%;min-height:0;position:relative;overflow:hidden}
+  .paintings .rosterArt{position:absolute;inset:0;width:100%;height:100%;object-position:50% 15%;border-radius:0;
+    mask-image:linear-gradient(transparent,#000 9% 72%,transparent),linear-gradient(90deg,transparent,#000 10% 90%,transparent);mask-composite:intersect}
+  .paintings .rosterArt.shade{object-fit:contain}
+  .paintings .personText{padding:0 4%;gap:5px}
+  .paintings .personName b{font-size:25px}
+  .paintings .personTitle{font-size:clamp(13px,2.1cqi,15px)}
+  .paintings .avatar{width:min(20cqi,148px);height:auto;aspect-ratio:1}
+  .paintings[data-count="1"] .personEntry{grid-template-columns:44% 1fr;grid-template-rows:1fr}
+  .paintings[data-count="1"] .personText{align-content:center;gap:10px}
+  .paintings[data-count="1"] .personName b{font-size:31px}
+  .paintings[data-count="1"] .personStory{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font:17px/1.65 var(--fang);border-top:1px solid var(--thin);padding-top:10px;color:var(--ink)}
+  .paintings .enterProfile{display:flex;gap:4px;font-size:16px;color:var(--red)}
+}
+[data-theme=night] .rosterArt{filter:brightness(.85)}
+/* 详情与主角共用画幅、资源环和状态栏。人物管理只在背景页出现。 */
+.sheetNav:has(button:nth-child(7)){grid-template-columns:repeat(7,minmax(0,1fr))}
+.npcSheet.biography{grid-template-rows:65px minmax(0,1fr)}
+.npcSheet .origins:not(:has(.graph)){grid-template-columns:minmax(0,1fr)}
+.npcSheet .origins:not(:has(.graph)) .lines:has(.bodyCard){align-self:center;width:100%;height:min(100%,184px)}
+.npcSheet .unknownRing,.unknownRing .ringName small,.unknownRoots,.unknownStatus{color:var(--soft)}
+.unknownRoots,.unknownStatus{font:16px/1.6 var(--fang);text-align:center}
+.unknownStatus{width:100%}
+.npcSheet .originLink{flex-wrap:wrap}
+.npcSheet .longLabel{flex-wrap:wrap;gap:2px}
+.npcSheet .longLabel b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:clamp(17px,3cqi,23px);white-space:normal;line-height:1.3;overflow-wrap:anywhere;text-wrap:balance}
+.npcSheet .rank:empty{display:none}
+.npcNotes>.empty{display:grid;place-content:center;height:100%;padding:0}
+.bond{gap:13px;font-size:17px;border-bottom:1px solid var(--thin);height:100%}
+.bond .whereabouts,.bond .favor,.gradeTools{flex:none}
+.gradeTools{display:flex;align-items:center;gap:3px;position:relative}
+.gradeTools small{position:absolute;left:0;right:0;top:100%;text-align:center;white-space:nowrap;color:var(--gold);font:12px/1.2 var(--kai)}
+.importance{color:var(--gold);font:16px/1.3 var(--kai);gap:4px;padding:2px 5px;border:1px solid currentColor;background:var(--tint);white-space:nowrap}
+.importance[data-level=核心人物]{color:var(--red)}
+.importance[data-level=普通人物]{color:var(--soft);background:var(--wash)}
+.importance .ic{width:14px;height:14px}
+label.importance{position:relative;padding:0}
+label.importance:hover{color:var(--red);background:var(--wash)}
+label.importance .ic{position:absolute;right:5px;pointer-events:none}
+.importance select{appearance:none;width:calc(4em + 30px);height:29px;padding:0 0 0 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.importance select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.importance option{color:var(--ink);background:var(--paper)}
+.importance.pending{border-style:dashed}
+.gradeLock{color:var(--soft);width:32px;min-height:32px}
+.gradeLock .ic{width:23px;height:23px;stroke-width:1.9}
+.gradeLock[aria-pressed=true]{color:var(--gold)}
+.gradeLock[aria-pressed=true] .ic{fill:var(--tint)}
+.gradeLock.pending{position:relative}
+.gradeLock.pending:after{content:"";position:absolute;inset:auto 15% 0;border-bottom:1px dashed currentColor}
+.whereabouts{gap:3px;color:var(--soft);margin-left:auto;font-size:15px}
+.whereabouts.here{color:var(--jade)}
+.bond .favor{font-size:18px}
+.essenceButton{flex:none;gap:2px;color:var(--soft);font:16px/1.3 var(--kai);white-space:nowrap}
+.essenceButton>.ic{width:13px;height:13px}
+.portraitCard .backText>.essenceButton{width:100%;border-top:1px solid var(--thin);margin-top:10px;padding-block:6px;justify-content:space-between}
+.essenceStack{display:grid;gap:3px}
+.essenceStack>span,.essencePair>div{display:flex;align-items:center;gap:5px}
+[data-essence=元阴]{color:var(--blue)}
+[data-essence=元阳]{color:var(--gold)}
+.essenceMark{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.essenceButton:is(:hover,:focus-visible) .essenceStack{ text-decoration:underline;text-underline-offset:4px }
+#inspect[data-mode=性征]{width:min(440px,94vw)}
+.essencePanel:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.essencePair{display:grid;grid-template-columns:1fr 1fr;padding:2px 0 18px;border-bottom:1px solid var(--thin)}
+.essencePair>div{justify-content:center;gap:12px}
+.essencePair>div+div{border-left:1px solid var(--rule)}
+.essencePair .absent{color:var(--soft)}
+.essencePair .absent svg{opacity:.55}
+.essencePair .essenceMark{width:38px;height:38px;stroke-width:1.45}
+.essencePair span{font:20px/1.4 var(--kai)}
+.essencePair b{display:block;font-size:15px}
+.essencePanel h3{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font:22px/1.3 var(--flow)}
+.essencePanel h3 small{font-size:13px;color:var(--soft);padding-inline:5px;border:1px solid var(--rule)}
+.essencePanel dl{display:grid;gap:10px}
+.essencePanel dl div{display:grid;grid-template-columns:3em 1fr;align-items:baseline}
+.essencePanel dt{color:var(--gold);font:16px var(--kai)}
+.essencePanel dd{font:17px/1.65 var(--fang);white-space:pre-line;overflow-wrap:anywhere}
+.essencePanel p{color:var(--soft)}
+.npcNotes{min-height:0;overflow:auto;scrollbar-width:thin;padding:16px 6px 12px 0;overscroll-behavior:contain;user-select:text}
+.npcNotes:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.npcNotes dl{display:grid;gap:11px}
+.npcNotes dl+dl{border-top:1px solid var(--rule);margin-top:14px;padding-top:14px}
+.npcNotes dl div{display:grid;grid-template-columns:4.5em 1fr;gap:10px;align-items:baseline}
+.npcNotes dt{color:var(--gold);font:16px/1.55 var(--kai);letter-spacing:.04em}
+.npcNotes dd{font:17px/1.58 var(--fang);white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
+.portraitCard .backText>p+h4{border-top:1px solid var(--thin);padding-top:10px;margin:10px 0 4px;color:var(--gold);font:18px/1.35 var(--kai)}
+.portraitCard .identities:first-child{margin-top:0;padding-top:0;border:0}
+.personNav .activeNpc{padding-inline:8%;gap:3px}
+.personNav .activeNpc .ic:last-child{width:14px;height:14px}
+.bond .watch{width:30px;min-height:32px;flex:none;color:var(--gold)}
+.bond .watch .ic{width:21px;height:21px}
+.artLink .artCategory{font:14px var(--kai);color:var(--soft);margin-left:9px}
+.artKinds .artPlan[aria-pressed=true]{color:var(--red);background:linear-gradient(transparent,var(--tint));box-shadow:inset 0 -2px var(--red)}
+.artKinds .artPlan[aria-pressed=true] span{background:#a33127;box-shadow:inset 0 0 0 2px #a33127,inset 0 0 0 3px #f6d5a1}
+@container(max-width:750px){
+  .personNav button{font-size:16px;gap:4px}
+  .personNav small{font-size:13px}
+  .personNav button .ic{width:17px;height:17px}
+  .personEntry{gap:11px}
+  .rosterFace .avatar{width:48px;height:48px}
+  .personName b{font-size:20px}
+  .personTitle,.personRank{font-size:14px}
+  .bond{gap:9px;font-size:16px}
+  .essenceButton{font-size:15px}
+  .essenceMark{width:19px;height:19px}
+  .npcNotes dl div{grid-template-columns:62px 1fr;gap:6px}
+  .npcNotes dt{font-size:14px}
+  .npcNotes dd{font-size:16px;line-height:1.5}
+}
+@container(min-width:611px) and (max-width:750px){
+  .bond:has(.essenceButton){gap:5px}
+  .bond:has(.essenceButton) .importance{font-size:14px;gap:2px}
+  .bond:has(.essenceButton) .importance select{width:calc(4em + 22px);padding-left:3px}
+  .bond:has(.essenceButton) label.importance .ic{right:2px}
+  .bond:has(.essenceButton) .gradeTools{gap:0}
+  .bond:has(.essenceButton) .gradeLock{width:26px}
+  .bond:has(.essenceButton) .favor{font-size:16px;gap:2px}
+  .bond:has(.essenceButton) .whereabouts .ic,.essenceButton>.ic{display:none}
+  .bond:has(.essenceButton) .whereabouts{font-size:14px}
+}
+@container(max-width:610px){
+  .npcSheet.biography{grid-template-rows:178px minmax(0,1fr)}
+  .npcIntro{margin-right:var(--pad);align-self:center}
+  .npcIntro .bond{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start;border:0;gap:12px 2px}
+  .npcIntro .gradeTools{grid-column:1/-1}
+  .npcIntro .gradeTools:has(small:not([hidden])){margin-bottom:11px}
+  .npcIntro .whereabouts{margin:0;grid-row:3}
+  .npcIntro .watch{grid-area:3/2;justify-self:end}
+  .npcIntro .bond:has(.essenceButton){row-gap:6px}
+  .npcIntro .essenceButton{grid-column:1/-1;min-height:31px}
+  .npcIntro .essenceButton~.whereabouts{grid-row:4}
+  .npcIntro .essenceButton~.watch{grid-row:4}
+  .portraitCard .backText:has(.identities)>p{font-size:15px}
+  .npcNotes{grid-column:1/-1;margin-inline:var(--sides);border-top:1px solid var(--thin)}
+  .npcNotes dl+dl{margin-top:10px;padding-top:10px}
+  .rosterBar h3{font-size:20px}
+  .stage>.directory{column-gap:6px}
+}
+@container(max-width:500px){
+  .npcSheet.biography{grid-template-rows:190px minmax(0,1fr)}
+}
+@container(max-width:540px){
+  .stage>.directory{grid-template-columns:1fr auto auto;grid-template-rows:39px minmax(0,1fr) auto;padding:0 4cqi 5px}
+  .rosterBar h3{display:none}
+  .rosterBar .search{grid-column:1;justify-self:start}
+  .rosterBar .search input{width:100%;font-size:14px}
+  .rosterBar>.small{grid-column:3;width:30px}
+  .rosterMeta{grid-column:2;gap:0;font-size:14px}
+  .rosterMeta .small{width:25px}
+  .rosterGrid{grid-template-columns:1fr;grid-auto-rows:76px}
+  .personNav button .ic{display:none}
+  .personNav button{font-size:15px;gap:2px}
+  #results>.recent{gap:6px;font-size:14px}
+}
+@container(max-width:400px){
+  .personNav small,.rosterMeta>span:first-child:not(:only-child){display:none}
+  .personNav button{font-size:14px}
+  .npcSheet .longLabel .rank{max-width:100%;font-size:13px;margin:0}
+  .npcNotes dl div{grid-template-columns:1fr;gap:1px}
+  .npcNotes dl{gap:8px}
+  .npcNotes dt{line-height:1.25}
+}

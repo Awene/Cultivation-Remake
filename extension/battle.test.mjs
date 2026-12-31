@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import {生成装备成品} from './cultivation-remake/lib/equipment/generate.mjs'
+import {取样} from './cultivation-remake/lib/crafting/names.mjs'
 import {createPlanDTurnSession,PLAN_D_PLANNER_TOOLS} from './cultivation-remake/src/slice-session.mjs'
 
 const read=n=>JSON.parse(fs.readFileSync(new URL('./cultivation-remake/data/'+n+'.json',import.meta.url),'utf8'))
@@ -86,7 +88,9 @@ test('以伤换伤仅接受本楼玩家的肯定声明，模型伪造、否定�
   const exchange={类型:'以伤换伤',目标:han,方式:'近身'}
   const args={orders:[{...skip('player'),主要:exchange},skip(han)]}
   for(const playerInput of ['正常交手。','我不要以伤换伤','我不会放弃防御，以伤换伤','什么是以伤换伤？',
-      '以伤换伤？','如果他出手，我就以伤换伤','韩映雪说：“以伤换伤！”','我与厉无常以伤换伤']){
+      '以伤换伤？','如果他出手，我就以伤换伤','韩映雪说：“以伤换伤！”','我与厉无常以伤换伤',
+      '我放弃以伤换伤，改用普攻。','我与「韩映雪」以伤换伤可以吗？','我用「以伤换伤」这本书换灵石。',
+      '本轮我与「厉无常」以伤换伤，施展咒术功法「听雨法印」，额外动作对「韩映雪」用药。']){
     const s=make({playerInput}),before=state(s)
     assert.ok(open(s,['player',han]).accepted)
     assert.match(play(s,args).error,/明确声明/)
@@ -94,7 +98,8 @@ test('以伤换伤仅接受本楼玩家的肯定声明，模型伪造、否定�
     assert.equal(play(s,{...args,玩家输入:'以伤换伤'}).accepted,false)
     assert.deepEqual(state(s),before)
   }
-  for(const playerInput of ['以伤换伤！','我放弃防御，以伤换伤。','我本轮放弃防御与韩映雪以伤换伤。']){
+  for(const playerInput of ['以伤换伤！','我放弃防御，以伤换伤。','我本轮放弃防御与韩映雪以伤换伤。',
+      '我要对韩映雪以伤换伤的使用某个功法。','本轮我与「韩映雪」以伤换伤，徒手近身攻击，额外动作跳过。']){
     const s=make({playerInput})
     assert.ok(open(s,['player',han]).accepted)
     assert.equal(play(s,{orders:[{id:han,主要:{...exchange,目标:'player'}}]}).accepted,false)
@@ -106,6 +111,47 @@ test('以伤换伤仅接受本楼玩家的肯定声明，模型伪造、否定�
     const next=make({previousStat:copy(state(s)),playerInput:'继续。'})
     assert.match(play(next,args).error,/明确声明/)
   }
+})
+
+test('指定足部高跟鞋出招按装备实例结算，同名备用鞋和手持武器不串用',()=>{
+  const previousStat=state(make()),hero=previousStat.人物.沈青舟
+  previousStat.presentNpcIds=[han]
+  const shoes=生成装备成品({L:2,Q:2,名称:'踏雪穿云',位置:'足部',子类:'刀剑',倾向:'进攻',攻击动作:{近身:'以鞋跟踢刺'}},
+    {随机:取样(['鞋跟试招'])})
+  previousStat.物品库.鞋样=shoes
+  const id='装备/鞋/二',sword=hero.战斗配装.装备栏.武器一
+  for(const key of ['装备/鞋/一',id])hero.持有.装备[key]={物品ID:'鞋样',完整度:100}
+  hero.战斗配装.装备栏.足部={装备ID:id,进攻设置:'指定使用'}
+  const playerInput='本轮我用足部装备「踏雪穿云」（以鞋跟踢刺），近身攻击「韩映雪」，额外动作跳过。'
+  const s=make({previousStat,playerInput})
+  const start=open(s,['player',han])
+  assert.ok(start.accepted,start.error)
+  const choices=inspect(s).玩家.进攻装备.filter(g=>g.名称==='踏雪穿云')
+  assert.deepEqual(choices,[{id,槽位:'足部',名称:shoes.名称,攻击动作:shoes.攻击动作,进攻设置:'指定使用'}])
+  const r=play(s,{orders:[{...skip('player'),主要:{类型:'攻击',目标:han,方式:'近身',装备:choices[0].id}},skip(han)]})
+  assert.equal(r.roundsSettled,1,r.error)
+  assert.match(r.roundReports[0],/踏雪穿云/)
+  assert.doesNotMatch(r.roundReports[0],/指定装备不可用|徒手|赤霞玉折扇/)
+  assert.equal(state(s).人物.沈青舟.战斗配装.装备栏.武器一,sword)
+  hero.战斗配装.装备栏.足部.进攻设置='禁止使用'
+  const blocked=make({previousStat})
+  assert.ok(open(blocked,['player',han]).accepted)
+  assert.equal(inspect(blocked).玩家.进攻装备.some(g=>g.id===id),false)
+})
+
+test('换伤和御物功法、武器、用药在同一条玩家草稿中结算',()=>{
+  const playerInput='我先退开半步。\n本轮我与「韩映雪」以伤换伤，御使「赤霞玉折扇」施展御物功法「霁月御灵法」，额外动作对自己使用一份「金露护体丹」。'
+  const s=make({playerInput})
+  assert.ok(open(s,['player',han]).accepted)
+  const p=inspect(s).玩家
+  const r=play(s,{orders:[{id:'player',
+    主要:{类型:'以伤换伤',目标:han,方式:'御物',装备:p.战斗配装.装备栏.武器一,功法:p.功法.find(a=>a.名称==='霁月御灵法').id},
+    额外:{类型:'使用',目标:'player',物品:p.物品.find(a=>a.名称==='金露护体丹').id}
+  },skip(han)]})
+  assert.equal(r.elapsedSeconds,1,r.error)
+  assert.match(r.roundReports[0],/沈青舟本轮放弃闪避和格挡/)
+  assert.match(r.roundReports[0],/赤霞玉折扇.*霁月御灵法 → 韩映雪/)
+  assert.match(r.roundReports[0],/额外.*金露护体丹.*剩余 0/)
 })
 
 test('规划只开放通用战斗参数。不能省略对手、越权改骰、将离场人物或未准备的角色拉入战局',()=>{

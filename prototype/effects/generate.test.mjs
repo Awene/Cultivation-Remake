@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { 创建装备效果工具 } from './generate.mjs';
-import { 模板, 查询效果 } from './catalog.mjs';
+import { 创建装备效果工具, 原装词条, 重算原装效果 } from './generate.mjs';
+import { 模板, 查询效果, 附条件 } from './catalog.mjs';
 import { 读取联动, 抽取权重 } from './profile.mjs';
 import { 大境界 } from '../balance/prices.mjs';
 import { 试招场景 } from '../balance/lineups.mjs';
@@ -233,4 +233,20 @@ test('不同命中词条使用本件层数，不改公共状态，能接引爆',
   assert.equal(战况.状态库.灼烧.层数, 1);
   const r = 试打(['灼烧', '引爆灼烧'], { 境界: '筑基' });
   assert.ok(r.战报.some(x => x.事件 === '追加伤害' && x.名称 === '爆炎'));
+});
+
+test('定制低血、灵根条件在模拟、读档和重算时按内容识别，不能伪造阈值',()=>{
+  for(const k of ['低血','金灵根']){
+    const t=附条件(模板.find(t=>t.名称==='增伤'),k);
+    const x={大境界:'金丹',品质:'地',类型:'足部',攻击动作:{近身:'踢刺'}};
+    t.写入(x,16.25);
+    const copy=JSON.parse(JSON.stringify(x));
+    const list=原装词条(copy);
+    assert.equal(list[0].名称,k+'增伤');
+    重算原装效果(copy,list);
+    assert.deepEqual(copy.触发效果[0].条件,x.触发效果[0].条件);
+    const wrong=structuredClone(copy);
+    wrong.触发效果[0].条件={自身气血低于:99};
+    assert.throws(()=>原装词条(wrong),/特殊词条/);
+  }
 });

@@ -1,5 +1,25 @@
 # 本格修仙界面
 
+## 正文事件
+
+[第二批范围](../../../doc/变量/正文面板与MVU取数索引.md#tt-正文第二批接入)的时地、历练、修行、伙伴与钱物回执见 [receipts.mjs](prose/receipts.mjs)。[selection.mjs](prose/selection.mjs)按展示引用和遗留原序号维护临时清单，只在确认时填写输入栏。当前分支只参与可用性判断，回看内容取自原楼。末尾连续的明确交割由合卷列账。
+
+[第一批范围](../../../doc/变量/正文面板与MVU取数索引.md#tt-正文第一批接入)按当楼候选绘制。[present.mjs](prose/present.mjs)按类型和同类回执的明确标题分流。[volume.mjs](prose/volume.mjs)把落点、近况、传闻和轮回排入楼末合卷。原始标记、结算记录、候选和 MVU 不随翻页或折叠而修改。旧格式无法解析时仍可读取原卡。
+
+共享画稿由 [media.mjs](prose/media.mjs)列出，随 `extension/pack-tt.mjs` 复制。每张面板使用独立的开放 Shadow DOM，同类组件共用样式表。日夜跟随 RemakeTheme，补图由 RemakeIcons 刷新。虚拟滚动回收前记住当前候选的开合和阅读位置，换候选后重置。
+
+修改独立试阅的共用绘制组件、模板或样式后，从仓库根目录运行 `node extension/build-prose.mjs`，更新生成文件 `ui/prose/library.mjs`。该文件不含试阅数据。离线验收命令如下。
+
+```sh
+node extension/build-prose.mjs --check
+node --test extension/prose.test.mjs extension/item-icons.test.mjs
+node extension/check-prose-ui.mjs
+node extension/check-prose-two.mjs
+node extension/check-history-ui.mjs
+```
+
+后三项用本机 Edge 和仓库已有的 Playwright，网络请求仅从本机文件应答。`check-prose-ui.mjs` 和 `check-prose-two.mjs` 均可追加 `<已打包的扩展目录> [截图目录]` 检查安装文件和画稿。
+
 ## 日夜显示
 
 开局、楼层状态栏、行动栏和正文面板共用 [theme.js](theme.js)。这是界面偏好，不写进聊天或 MVU，也不改变游戏中的时辰、天气和剧情。日夜图标表示下一次切换的目标。
@@ -13,7 +33,7 @@
 [data-remake-theme=dark] .remake-example img { filter:brightness(.86) }
 ```
 
-独立试阅页在 `doc/美术/面板名/index.html` 的业务脚本前加载共享脚本。
+独立试阅页在 `extension/art/面板名/index.html` 的业务脚本前加载共享脚本。
 
 ```html
 <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
@@ -37,7 +57,7 @@ button.onclick = RemakeTheme.toggle
 
 ## 五行彩绘
 
-[五行图鉴](../../../doc/美术/五行图鉴/index.html)可直接双击查看。开局、楼层状态栏和面板试阅只维护一份 [item-icons.js](item-icons.js)。相邻模块用 `import '../item-icons.js'` 引入。独立页面在首次绘制前按 theme.js 的方式载入同一路径下的 item-icons.js。
+[五行图鉴](../../../extension/art/五行图鉴/index.html)可直接双击查看。开局、楼层状态栏和面板试阅只维护一份 [item-icons.js](item-icons.js)。相邻模块用 `import '../item-icons.js'` 引入。独立页面在首次绘制前按 theme.js 的方式载入同一路径下的 item-icons.js。
 
 ```js
 // def 是本次已经公开的物品定义，skill 是功法定义。返回的 img 是装饰图，文字和按钮名称由所在行提供。
@@ -60,7 +80,7 @@ RemakeIcons.bindImage(imageNode, art)
 
 ### 给新面板接图标
 
-[十二门技艺纹章](../../../doc/美术/五行图鉴/index.html#skills)按「技艺 + 名称」统一登记。用 `RemakeIcons.entries().filter(x=>x.kind==='技艺')` 列出十二门，按战斗类和生产类排列。同名功法仍传 `kind:'功法'`。研习回执没有五行和品阶时直接用默认墨青色，不把熟练度换算成物品品质。
+[十二门技艺纹章](../../../extension/art/五行图鉴/index.html#skills)按「技艺 + 名称」统一登记。用 `RemakeIcons.entries().filter(x=>x.kind==='技艺')` 列出十二门，按战斗类和生产类排列。同名功法仍传 `kind:'功法'`。研习回执没有五行和品阶时直接用默认墨青色，不把熟练度换算成物品品质。
 
 列表或详情可以直接调用 `RemakeIcons.icon(def, {kind:'功法', size:36})`。需要先投影数据、稍后渲染时，用 `ref` 保留查图用的公开字段。面板无需维护名称对照表。
 
@@ -105,7 +125,7 @@ define('灵兽','月照貂',(body,edge,gold,dark,hi)=>
 - 关注、校录、战外穿卸、功法配置和伙伴出战由 [host-tt.mjs](../src/host-tt.mjs) 提交至末楼所选的已结算候选。保存前核对聊天、候选、修订、正文和状态，写盘失败恢复原候选。战斗中只读配装和资料。旧档缺少「停用功法」时默认均可选，停用只影响托管，手动指令保留。
 - 加点、调级与锁定、用物、读书、制造、喂养、授技、维修、联络及战斗指令只填入酒馆输入框。发送后由正常回合结算。编辑取消或撤销只丢弃未保存的表单内容。
 
-画面源为 [山河人物志](../../../doc/美术/山河人物志/index.html)。适配在 [build-folio.mjs](../../build-folio.mjs) 和 [folio](../../folio) 中完成。调整画面后在库根执行以下命令，生成的 status/book/volume.js 和 volume.css 随扩展交付。
+正式楼层交互由 [folio](../../folio/) 维护，复用 [山河人物志试阅](../../art/山河人物志/index.html) 中的共用样式、纹印和状态组件。独立试阅和正式楼层的校录、战况、配置与调级接口各自演进。改共用部分须同时回归两端。用 [build-folio.mjs](../../build-folio.mjs) 生成交付副本 status/book/volume.js 和 volume.css，禁止手改生成物。
 
 ~~~powershell
 node extension/build-folio.mjs

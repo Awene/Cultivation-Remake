@@ -1,0 +1,447 @@
+/* 战况与人物志共用环面，阵法随所属队伍列出。 */
+.battleRegion{height:auto;min-height:0;padding-block:6px 14px}
+.battlePage{display:grid;gap:13px}
+[data-battle-preview] .mast{flex-wrap:wrap;gap:0 10px}
+.battleExamples{
+  display:flex;align-items:center;gap:9px;font:16px var(--kai);color:var(--gold)
+}
+.battleExamples label{flex:none}
+.battleExamples .orderSelect{width:12em}
+@media(min-width:630px) and (max-width:830px){
+  [data-battle-preview] .mast h1{font-size:23px}
+  [data-battle-preview] .mast nav{font-size:15px;gap:2px}
+  [data-battle-preview] .mast button{padding-inline:6px}
+  .battleExamples{font-size:14px;gap:6px}
+  .battleExamples .orderSelect{width:11.5em}
+}
+@media(max-width:629px){
+  .battleExamples{width:100%;justify-content:center;margin-bottom:6px}
+  [data-battle-preview] .mast h1{font-size:24px}
+}
+@media(max-width:410px){
+  [data-battle-preview] .mast h1{font-size:19px}
+  .battleExamples{font-size:15px}
+}
+.fieldTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px 4cqi}
+.fieldTeams section{--side:var(--red)}
+.fieldTeams [data-side=own]{--side:var(--blue)}
+.fieldTeams [data-side=opponent-2]{--side:var(--jade)}
+.fieldTeams [data-side=opponent-0]{--side:var(--gold)}
+.fieldTeams h3{
+  display:flex;align-items:center;gap:8px;min-height:26px;
+  color:var(--side);font:19px/1.2 var(--flow)
+}
+.fieldTeams h3:before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);margin:0 1px 0 2px}
+.fieldTeams h3:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,currentColor,transparent);opacity:.46}
+.fieldTeams h3 small{color:var(--side);font:14px var(--number)}
+.fieldUnit{
+  --diameter:35px;display:flex;justify-content:start;gap:10px;width:100%;min-height:53px;text-align:left;
+  padding:5px;border-bottom:1px solid var(--rule)
+}
+.fieldUnit:last-child{border-bottom-color:transparent}
+.fieldUnit{position:relative}
+.fieldUnit:is(:hover,:focus-visible){background:linear-gradient(90deg,var(--wash),transparent)}
+.unitMarks{position:absolute;left:2px;bottom:1px;display:flex;gap:1px;pointer-events:none}
+.unitMarks i{
+  background:var(--blue);color:var(--paper);font:13px/16px var(--kai);min-width:16px;text-align:center;
+  border-radius:3px;box-shadow:0 0 0 1px var(--paper)
+}
+.unitMarks i[data-mark=recipient]{background:var(--jade)}
+.fieldTeams[data-aim=target],.battlePage:has([data-aim=target]) .aimPrompt{--aim:var(--blue)}
+.fieldTeams[data-aim=recipient],.battlePage:has([data-aim=recipient]) .aimPrompt{--aim:var(--jade)}
+.fieldUnit[aria-pressed]{
+  cursor:crosshair;background:linear-gradient(90deg,color-mix(in srgb,var(--aim) 14%,transparent),transparent);
+  box-shadow:inset 2px 0 var(--aim)
+}
+.fieldUnit[aria-pressed]:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:color-mix(in srgb,var(--aim) 15%,var(--paper));box-shadow:inset 0 0 0 1px var(--aim)
+}
+.fieldUnit[aria-pressed=false] .unitMarks{display:none}
+.fieldUnit[data-left=true]{color:var(--soft);text-decoration:line-through}
+.fieldUnit[data-left=true] :is(.avatar,.rm-item-art){opacity:.55;filter:grayscale(1)}
+.fieldUnit .avatar,.fieldUnit :is(.rm-item-art,.allyThumb),#battleDialog :is(.avatar,.rm-item-art,.allyThumb){
+  width:var(--diameter);height:var(--diameter);flex:none
+}
+.fieldIdentity{display:grid;flex:1;gap:1px}
+.fieldIdentity b,.fieldIdentity small,.orderPick span:not(.allyThumb){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-wrap:nowrap}
+.fieldIdentity b{font:18px/1.25 var(--kai)}
+.fieldIdentity small{font:14px/1.2 var(--kai);color:var(--soft)}
+.fieldIdentity .aidHint,.battleOption .aidEffect{color:var(--jade)}
+.fieldIdentity .aidHint.blocked{color:var(--red)}
+.fieldFormation{color:var(--gold)}
+.fieldDials{display:flex;gap:5px;flex:none}
+.fieldDials .dial,.fieldPools .dial{--hue:var(--red);width:32px;flex:none}
+:is(.fieldDials,.fieldPools) [data-pool=灵气]{--hue:var(--blue)}
+:is(.fieldDials,.fieldPools) [data-pool=结构]{--hue:var(--gold)}
+:is(.fieldDials,.fieldPools) circle[stroke-dasharray]:first-child{stroke:var(--soft);opacity:.65}
+/* 雪谷停手时右侧只有一人，留出山道，避免把交涉栏垫成大片空白。 */
+.fieldTruce section:last-child{position:relative;isolation:isolate;align-self:stretch}
+.fieldTruce section:last-child:after{
+  content:"";position:absolute;z-index:-1;inset:32% 0 0 -10%;opacity:.52;
+  background:var(--snow) center 44%/cover no-repeat;
+  mask-image:linear-gradient(transparent,#000 38% 72%,transparent),linear-gradient(90deg,transparent,#000 23% 81%,transparent);
+  mask-composite:intersect
+}
+[data-theme=night] .fieldTeams section:after{filter:brightness(.58) saturate(.75)}
+.fieldSolos{gap:3px 2cqi}
+.fieldSolos section{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-bottom:1px solid var(--rule)}
+.fieldSolos h3{font:14px var(--kai);white-space:nowrap}
+.fieldSolos h3:before,.fieldSolos h3:after{display:none}
+.fieldSolos .fieldUnit{gap:7px;--diameter:30px}
+@container(min-width:635px){
+  .fieldTeams[data-teams="3"]{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2cqi}
+  .fieldTeams[data-teams="3"] .fieldUnit{--diameter:30px;gap:6px}
+  .fieldTeams[data-teams="3"] .fieldDials{gap:2px}
+  .fieldTeams[data-teams="3"] .dial{width:26px}
+}
+
+@container(min-width:511px){
+  .fieldTeams[data-teams="4"]{row-gap:6px}
+  .fieldTeams[data-teams="4"] .fieldUnit{--diameter:31px;min-height:44px;padding-block:3px;gap:7px}
+  .fieldTeams[data-teams="4"] .fieldIdentity b{font-size:16px}
+  .fieldTeams[data-teams="4"] .fieldIdentity small{font-size:13px}
+  .fieldTeams[data-teams="4"] .dial{width:29px}
+}
+
+/* 战场只留战令摘要与一个行动入口。 */
+.battleOrders,.orderFooter,.aimPrompt{min-width:0}
+.orderFooter,.aimPrompt{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--thin);padding-top:10px}
+.aimPrompt{color:var(--aim,var(--blue));font:16px var(--kai)}
+.aimPrompt button{margin-left:auto;border:1px solid currentColor;border-radius:3px;padding-inline:12px;min-height:34px}
+#roundDraft{min-width:0;flex:1}
+#roundDraft p,.fieldInactive{color:var(--soft);font:16px/1.45 var(--kai);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orderSelect{display:flex;position:relative;align-items:center;min-width:0}
+.orderSelect select{width:100%;min-height:38px;appearance:none;border:0;padding:3px 25px 3px 9px;font:inherit;color:var(--ink);background:transparent;cursor:pointer;text-overflow:ellipsis}
+.orderSelect option{color:var(--ink);background:var(--paper)}
+.orderSelect>.ic{position:absolute;right:6px;width:15px;height:15px;color:var(--gold);pointer-events:none}
+.orderSelect select:hover{color:var(--red)}
+.orderSelect select:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.battleExamples .orderSelect{border-bottom:1px solid var(--thin)}
+.battleExamples select{padding-left:6px}
+
+/* 战令与功法选择分层，打开名册时保留下层的滚动与焦点。 */
+html:has(#battleAction[open]){overflow:hidden}
+#battleAction{
+  --pad:clamp(14px,3vw,27px);--diameter:34px;
+  width:min(740px,95vw);max-width:none;max-height:94dvh;border-radius:10px;
+  padding:0;border:1px solid var(--thin);overflow:hidden;color:var(--ink);background:var(--paper);
+  box-shadow:0 16px 65px var(--shadow);font:16px/1.45 var(--kai)
+}
+#battleAction[open]{display:flex;flex-direction:column}
+#battleAction::backdrop{background:#0b1b344e;backdrop-filter:blur(4px)}
+#battleAction>header,#battleAction>footer{display:flex;align-items:center;gap:12px;flex:none;padding:10px var(--pad)}
+#battleAction>header{position:relative;isolation:isolate;border-bottom:1px solid var(--thin)}
+#battleAction>header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,var(--paper),transparent 60%,var(--paper)),var(--snow) center 49%/cover;opacity:.48}
+[data-theme=night] #battleAction>header:before{opacity:.16}
+#actionHeading{font:28px/1.25 var(--flow);margin-right:auto}
+#battleAction>header span{color:var(--soft);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#battleAction>header small{display:flex;align-items:center;gap:4px;color:var(--blue);font:14px var(--number)}
+#battleAction>header .ic{width:19px}
+.actionBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:15px var(--pad) 10px}
+.actionPlan{display:grid;gap:16px}
+.actionPlan[inert]{opacity:.61;filter:grayscale(.6)}
+.orderSlot{--tone:var(--blue);--flag:#234d6a;min-width:0;border:0;margin:0;padding:0;position:relative}
+.orderSlot[data-action=extra]{--tone:var(--jade);--flag:#245856}
+.orderSlot legend{display:flex;align-items:center;width:100%;gap:7px;padding:0;margin:0 0 9px;color:var(--tone);font:21px/1.3 var(--kai);letter-spacing:.06em}
+.orderSlot legend:after{content:"";flex:1;height:1px;margin-left:6px;background:linear-gradient(90deg,var(--tone),transparent);opacity:.36}
+.orderSlot legend .ic{width:21px;height:21px}
+.orderChoices,.orderFields,.orderStrategy>div{display:grid;gap:6px}
+.orderChoices{grid-template-columns:repeat(6,minmax(0,1fr))}
+.extraChoices{grid-template-columns:repeat(5,minmax(0,1fr))}
+.orderChoice{height:38px;position:relative;padding:0 3px;border:1px solid var(--rule);border-radius:3px;white-space:nowrap;font:17px var(--kai);background:var(--surface)}
+.orderChoice[aria-disabled=true]{color:var(--soft);opacity:.64;cursor:help;background:transparent;border-style:dashed}
+.orderChoice:hover,.orderTile:is(button):hover{border-color:var(--tone);background:var(--wash);color:var(--tone)}
+.orderChoice[aria-pressed=true]{color:#fff8e7;background:linear-gradient(110deg,#00152d19,transparent,#ffe1a112),var(--flag);border-color:var(--flag);box-shadow:inset 0 0 0 2px var(--flag),inset 0 0 0 3px #fbe1af69}
+.orderChoice[aria-pressed=true]:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.modeChoices{margin-top:10px;gap:0;border-block:1px solid var(--rule);background:linear-gradient(90deg,var(--wash),transparent)}
+.modeChoices .orderChoice{height:37px;border:0;border-radius:0;font-size:16px;background:none;box-shadow:none}
+.modeChoices .orderChoice[aria-pressed=true]{color:var(--tone);font-weight:bold;background:color-mix(in srgb,var(--tone) 8%,transparent);box-shadow:inset 0 -2px var(--tone)}
+.modeChoices button+button:before{content:"";position:absolute;top:30%;bottom:30%;left:0;border-left:1px solid var(--rule)}
+.orderFields,.orderStrategy>div{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:9px;gap:7px 12px}
+.orderFields>:only-child,.orderStrategy>div>:last-child:nth-child(odd){grid-column:1/-1}
+.orderTile,.orderParam{border:1px solid var(--thin);background:linear-gradient(104deg,var(--wash),transparent);border-radius:4px;display:flex;align-items:center;min-width:0;gap:9px;min-height:47px;padding:4px 10px;text-align:left;justify-content:start}
+.orderTile:focus-visible{outline-offset:-2px}
+.orderTile>span,.orderTile b,.orderTile small{min-width:0;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.orderTile .orderAvatar{display:flex;flex-shrink:0;overflow:visible}
+.orderTile b{font:17px/1.25 var(--kai)}
+.orderTile small{color:var(--soft);font:14px/1.3 var(--kai)}
+.orderTile>.ic:last-child{margin-left:auto;flex:none;color:var(--gold);width:18px}
+.orderParam{padding:0 6px 0 11px;min-height:38px;gap:5px}
+.orderParam>span:first-child{color:var(--gold);flex:none;font-size:15px}
+.orderParam .orderSelect{flex:1}
+.orderNote{margin-top:6px;min-height:1.4em;color:var(--soft);font:15px/1.4 var(--kai)}
+.orderNote.unavailable{color:var(--red)}
+.orderStrategy{border-top:1px solid var(--rule);--tone:var(--gold)}
+.orderStrategy summary{display:flex;gap:6px;align-items:center;justify-content:space-between;cursor:pointer;padding-top:9px;color:var(--gold)}
+.orderStrategy summary .ic{width:16px}
+.orderStrategy[open] summary .ic{transform:rotate(180deg)}
+.orderStrategy>small{display:block;margin-top:8px;color:var(--soft);font:14px var(--kai)}
+#battleAction>footer{border-top:1px solid var(--thin);background:linear-gradient(115deg,var(--wash),transparent)}
+#battleAction>footer>div{flex:1;min-width:0;max-height:20dvh;overflow:auto;scrollbar-width:thin}
+#battleAction>footer p{font:16px/1.55 var(--kai);overflow-wrap:anywhere}
+#battleAction .fieldReply{margin-bottom:4px}
+#battleAction .battleFill{font-size:17px;white-space:nowrap;letter-spacing:.06em}
+.orderTile :is(.avatar,.rm-item-art,.allyThumb){width:var(--diameter);height:var(--diameter);flex:none}
+.orderFields>:nth-child(3):last-child{grid-column:1/-1}
+.fieldTeams[data-aim=goal],.battlePage:has([data-aim=goal]) .aimPrompt{--aim:var(--gold)}
+.fieldReply,.fieldReply>div{display:flex;align-items:center;gap:8px}
+.fieldReply{flex-wrap:wrap;gap:4px 16px;color:var(--red);font:17px var(--kai)}
+.fieldReply>span{display:flex;align-items:center;gap:8px}
+.fieldReply>span:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor;margin-left:2px}
+.fieldReply button{--pick:var(--jade);border:1px solid var(--pick);border-radius:3px;padding:0 14px;color:var(--pick);font:16px var(--kai);min-height:34px}
+.fieldReply button+button{--pick:var(--red)}
+.fieldReply button:hover:not(:disabled){color:var(--pick);background:var(--tint)}
+.fieldReply button[aria-pressed=true]:not(:disabled){background:var(--pick);color:var(--paper);box-shadow:inset 0 0 0 2px var(--thin)}
+.fieldReply button[aria-pressed=true]:focus-visible{outline-color:var(--paper);outline-offset:-4px}
+.battleFill{
+  flex:none;min-height:38px;padding:0 19px;border-radius:4px;color:#fffaf0;
+  background:linear-gradient(115deg,#9d2d24,#bf4031);font:18px var(--kai);letter-spacing:.15em;
+  box-shadow:inset 0 0 0 1px #9d3025,inset 0 0 0 3px #fbe6b074
+}
+.battleFill:hover:not(:disabled){color:white;filter:brightness(1.12)}
+.battleFill:focus-visible{outline-color:white;outline-offset:-4px}
+.battleIdle .subhead{justify-content:start}
+.battleIdle .subhead>.small{margin-left:auto}
+
+/* 详情与选招共用一扇窗，筛选栏固定在滚动区外。 */
+html:has(#battleDialog[open]){overflow:hidden}
+#battleDialog{
+  --diameter:38px;--margin:clamp(14px,4vw,24px);
+  width:min(520px,95vw);max-width:none;max-height:90dvh;padding:0;
+  border:1px solid var(--thin);border-radius:10px;background:var(--paper);color:var(--ink);
+  box-shadow:0 12px 60px var(--shadow);overscroll-behavior:contain
+}
+#battleDialog[open]{display:flex;flex-direction:column}
+#battleDialog::backdrop{background:#101f3966;backdrop-filter:blur(4px)}
+#battleDialog>header,#battleDialog footer,.battleFind,.battleFilters{
+  display:flex;align-items:center;gap:12px;flex:none;padding:10px var(--margin)
+}
+#battleDialog>header{position:relative;isolation:isolate;border-bottom:1px solid var(--thin);flex-wrap:wrap;gap:6px 12px;padding-right:53px;min-height:61px}
+#battleDialog>header:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--shore) center 80%/cover;opacity:.24}
+[data-theme=night] #battleDialog>header:before{opacity:.09}
+#battleDialog h2{display:flex;align-items:center;gap:10px;font:26px/1.22 var(--flow)}
+#battleDialog>header .small{position:absolute;right:10px;top:calc(50% - 19px)}
+#battleDialog footer{border-top:1px solid var(--thin);justify-content:flex-end;flex-wrap:wrap;gap:6px}
+#battleDialog footer button{padding:0 10px;color:var(--gold);font-size:16px}
+#battleDialog footer .apply{background:#a5332a;border-radius:4px;color:#fff9ea}
+#battleDialog footer button:hover{text-decoration:underline;text-underline-offset:4px}
+#battleDialog footer .apply:focus-visible{outline-color:white;outline-offset:-4px}
+.fieldReading,.battleResults{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:14px var(--margin)}
+#battleDialog[data-panel=profile]{width:min(662px,95vw)}
+#battleDialog[data-panel=profile]>header h2{font-size:23px}
+#battleDialog[data-panel=profile]>header{min-height:50px;padding-block:7px}
+.fieldReading{font:17px/1.5 var(--kai);container-type:inline-size}
+.battleProfile{display:grid;grid-template-columns:36% minmax(0,1fr);gap:4%;min-height:249px}
+.battleProfile .portraitCard,.battleProfile .allyPortrait{grid-row:auto;min-height:235px}
+.battleProfile .inscription{padding:34px 3% 7px 4%}
+.battleProfile .nameRow{flex-wrap:wrap;gap:2px 6px}
+.battleProfile .nameRow b{font-size:25px;white-space:normal;overflow-wrap:anywhere}
+.battleProfile .rank{font-size:14px}
+.battleProfile .byline{font-size:15px}
+.battleProfile .byline:empty{display:none}
+.battleProfile .faceBack{padding:6px 10px;gap:4px}
+.battleProfile .faceBack h3{font-size:20px}
+.battleProfile .backText p{font:16px/1.5 var(--fang)}
+.battleProfile .allyArt{width:min(90%,162px)}
+.battleFacts{display:grid;align-content:center;gap:12px;padding:6px 0}
+.battleFacts p{color:var(--gold)}
+.fieldPools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr));gap:10px}
+.fieldPools>div{display:flex;align-items:center;gap:8px;color:var(--soft);font:16px var(--kai)}
+.fieldPools .dial{width:38px}
+.fieldPools b,.arrayStats b{display:block;color:var(--ink);font:17px/1.4 var(--number);white-space:nowrap}
+.fieldBase{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;border-top:1px solid var(--thin);padding-top:6px}
+.fieldBase p{margin:5px 0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.fieldBase p:first-child{color:var(--red)}
+.fieldBase .radar{max-height:142px}
+.fieldSkills,.fieldSkills span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fieldSkills{border-top:1px solid var(--rule);padding-top:9px;color:var(--jade);font-size:16px}
+#battleDialog .fieldSkills .rm-item-art{--diameter:30px}
+.fieldStates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;border-top:1px solid var(--thin);margin-top:12px;padding:14px 0 3px}
+.fieldStates dt{display:flex;align-items:center;gap:9px;color:var(--state);font:16px var(--kai)}
+.fieldStates dd{font:15px/1.52 var(--fang);margin-top:6px;color:var(--soft)}
+.fieldStates .effectIcon{width:30px}
+.allyProfile{min-height:214px;grid-template-columns:37% minmax(0,1fr)}
+.allyProfile .allyPortrait{min-height:214px}
+.fieldOwner{display:flex;flex-wrap:wrap;gap:4px 10px}
+.fieldOwner span+span{color:var(--jade)}
+.fieldOwner[data-left] span+span{color:var(--red)}
+.fieldOwner span+span:before{content:"◆";font-size:.6em;vertical-align:middle;margin-right:7px}
+.fieldReading .allyOverview{height:165px;margin-top:12px;padding-top:6px}
+.fieldReading .allyChart:only-child{max-width:270px;margin:auto;height:100%}
+.fieldReading .allyCharts{justify-content:center}
+@container(min-width:521px){
+  .fieldReading .allyChart .radar{overflow:visible}
+  .fieldReading .allyChart .radar text:first-of-type{transform:translateY(-3px)}
+}
+@container(max-width:520px){
+  .battleProfile,.allyProfile{grid-template-columns:45% minmax(0,1fr);gap:10px;min-height:216px}
+  .battleProfile .portraitCard,.battleProfile .allyPortrait{min-height:202px}
+  .battleProfile .nameRow b,.battleProfile .allyTitle b{font-size:21px}
+  .battleProfile :is(.allyRealm,.allyTitle){gap:3px;flex-wrap:wrap}
+  .battleProfile .allyRealm{font-size:13px}
+  .battleProfile .allyArt{width:min(95%,136px)}
+  .battleFacts{gap:8px;font-size:15px}
+  .fieldPools .dial{width:30px}
+  .fieldPools b,.arrayStats b{font-size:15px}
+  .fieldBase{grid-template-columns:1fr}
+  .fieldBase .radar{max-height:117px}
+  .fieldStates{grid-template-columns:1fr}
+  .fieldReading .allyOverview{height:auto}
+  .fieldReading .allyCharts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fieldReading .allyChart{height:133px}
+  .fieldReading .allyChart:first-child{grid-column:1/-1;height:148px;width:100%}
+  .fieldReading .allyChart:nth-child(2){border-left:0}
+}
+@container(max-width:332px){
+  .fieldPools>div{gap:4px}
+  .battleProfile .fieldPools b{font-size:13px}
+  .battleProfile .fieldPools .dial{width:26px}
+  .battleProfile .allyTitle b{font-size:18px}
+  .battleProfile .faceBack{padding-inline:4px}
+}
+
+/* 月下问道宝物详情的品阶底色和星轨，阵法补上阵眼、阵力与维持者。 */
+#battleDialog[data-panel=array]{border-color:#b39868}
+#battleDialog[data-panel=array]>header{position:absolute;right:0;top:0;z-index:1;padding:0;min-height:56px;border:0}
+#battleDialog[data-panel=array]>header:before,#battleDialog[data-panel=array]>header small{display:none}
+#battleDialog[data-panel=array]>header h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#battleDialog[data-panel=array] .small{background:#15253ad9;color:#ffedc7;border:1px solid #ffdf975e;border-radius:50%}
+#battleDialog[data-panel=array] .small:hover{background:#8b352a}
+#battleDialog[data-panel=array] .fieldReading{padding:0}
+.arraySky{
+  --foil:#f1cf8c;--sea:#294e60;position:relative;isolation:isolate;color:#fff9e9;
+  display:flex;align-items:center;gap:7cqi;padding:6cqi 43px 6cqi 7cqi;
+  background:radial-gradient(ellipse at 30% 90%,var(--sea),#122235 94%);border-bottom:2px solid var(--foil)
+}
+.arraySky[data-grade=玄]{--foil:#aee8f9;--sea:#175876}
+.arraySky:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--snow) 60% 40%/cover;mix-blend-mode:luminosity;opacity:.28}
+.arraySeal{flex:none;width:36cqi;aspect-ratio:1;display:grid;place-items:center;color:var(--foil);position:relative}
+.arraySeal svg{width:100%;position:absolute;fill:none;stroke:currentColor;stroke-width:.85;opacity:.85}
+#battleDialog .arraySeal .rm-item-art{--diameter:51%;z-index:1;filter:drop-shadow(0 2px 14px var(--sea))}
+.arrayTitle{font:clamp(14px,3.6cqi,18px)/1.4 var(--kai);text-shadow:0 1px 3px #101525}
+.arrayTitle>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--foil)}
+.arrayTitle b{border:1px solid currentColor;padding:1px 5px;border-radius:3px}
+#battleDialog .arrayTitle .element{color:var(--foil)}
+.arrayTitle h3{font:clamp(24px,8cqi,44px)/1.3 var(--flow);margin:8px 0}
+.arrayBody{padding:18px var(--margin)}
+.arrayStats,.arrayOwners{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.arrayStats{justify-content:space-between;color:var(--soft);font-size:16px}
+.arrayStats>div+div{border-left:1px solid var(--thin);padding-left:5cqi}
+.arrayOwners{margin-top:16px;padding-top:18px;border-top:1px solid var(--thin);color:var(--gold)}
+#battleDialog .arrayOwners .avatar{--diameter:34px}
+.arrayOwners .avatar+.avatar{margin-left:-12px}
+.arrayBody p{margin-top:16px;font:17px/1.55 var(--fang)}
+.battleFind .search{flex:1}
+.battleGear{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--gold);margin:6px var(--margin) 0}
+.battleGear .orderSelect{flex:1;border-bottom:1px solid var(--thin)}
+#battleDialog .battlePages{justify-content:center;gap:16px;padding-block:6px}
+#battleDialog .battlePages label{font:15px var(--kai);color:var(--soft)}
+.battlePages input{width:4em;min-height:32px;border:1px solid var(--thin);border-radius:4px;text-align:center;color:var(--ink);background:transparent;font:16px var(--number)}
+.battlePages input::-webkit-inner-spin-button{appearance:none}
+#battleDialog .battlePages button{width:36px;min-height:34px;padding:0}
+.battlePages button:disabled{opacity:.35}
+.battleFind input{width:100%;max-width:none;min-height:38px}
+.battleFind [role=status]{font:15px var(--kai);color:var(--soft);flex:none}
+.battleFilters{flex-wrap:wrap;gap:4px 7px;padding-block:0 8px}
+.battleFilters button{font-size:16px;min-height:34px;padding-inline:8px;color:var(--soft)}
+.battleFilters button[aria-pressed=true]{color:var(--red);background:var(--tint);box-shadow:inset 0 -2px var(--red)}
+.battleResults{padding-block:0 10px}
+#battleDialog:has(.longList){height:min(640px,90dvh)}
+.battleOption{
+  width:100%;gap:12px;justify-content:start;min-height:62px;text-align:left;padding:8px 4px;
+  border-top:1px solid var(--rule);content-visibility:auto;contain-intrinsic-block-size:auto 62px
+}
+.battleOption:is([aria-pressed=true],:hover:not(:disabled)){background:var(--wash)}
+.battleOption small{display:block;overflow-wrap:anywhere;font:15px/1.4 var(--kai)}
+.battleOption .aidEffect{display:inline-block;margin-inline-start:1em;font:15px/1.4 var(--kai)}
+@media(max-width:500px){
+  .battleGear{font-size:14px;gap:6px}
+  .battleOption small{font-size:14px;text-wrap:pretty}
+  .battleOption{gap:8px}
+  .battleGear select{padding-inline-start:3px}
+  .battleOption .aidEffect{display:block;margin:0}
+  .battleOption .aidEffect+small{font-size:13px}
+}
+.battleOption em{margin-left:auto;color:var(--red);font:14px var(--kai);white-space:nowrap}
+.battleOption:disabled{opacity:.72}
+@media(max-width:600px){
+  #battleAction{--diameter:27px;--pad:12px}
+  #battleAction .orderTile .pickTip{display:none}
+  #battleAction>header,#battleAction>footer{gap:7px;padding-block:7px}
+  #actionHeading{font-size:23px}
+  .orderSlot legend{font-size:18px;margin-bottom:6px}
+  .actionPlan{gap:12px}
+  .actionBody{padding-block:10px}
+  .orderChoices,.orderFields{gap:5px}
+  .mainChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .modeChoices{gap:0}
+  .orderChoice,.modeChoices .orderChoice{font-size:15px;padding:0 1px}
+  .orderTile{gap:5px;padding:4px 6px}
+  .orderTile b{font-size:15px}
+  .orderTile small{font-size:12px}
+  .orderTile>.ic:last-child{width:14px}
+  .orderParam{padding-left:5px}
+  .orderParam select{font-size:15px}
+  .orderParam>span:first-child{font-size:14px}
+  .orderStrategy>div,.orderFields:has([name=slot]){grid-template-columns:1fr}
+  .orderNote,#battleAction>footer p{font-size:14px}
+  #battleAction .fieldReply{font-size:14px;gap:5px}
+  #battleAction .fieldReply button{padding-inline:8px;font-size:14px}
+  #battleAction .battleFill{font-size:15px;padding-inline:10px}
+}
+@media(max-width:365px){
+  #battleAction{--pad:8px}
+  .orderChoice,.modeChoices .orderChoice{font-size:14px}
+  .orderTile>.ic:last-child{display:none}
+  #battleAction>header span{display:none}
+}
+@container(max-width:600px){
+  .fieldUnit{--diameter:31px;gap:7px;padding-inline:3px}
+  .fieldIdentity b{font-size:16px}
+  .fieldIdentity small{font-size:13px}
+  .fieldDials{gap:2px}
+  .fieldDials .dial{width:25px}
+  .fieldSolos section{display:block}
+  .fieldSolos h3{min-height:20px}
+
+}
+@container(max-width:510px){
+  .battleRegion{padding-inline:3.8cqi}
+  .battlePage{gap:9px}
+  .fieldTeams{column-gap:3cqi}
+  .fieldTeams h3{font-size:16px;min-height:22px}
+  .fieldUnit,.fieldSolos .fieldUnit{--diameter:29px;gap:6px}
+  .fieldFormation small{letter-spacing:-.05em}
+  .fieldDials{flex-direction:column;gap:0}
+  .fieldDials .dial{width:23px}
+  .fieldReply{font-size:14px;gap:6px}
+  .fieldReply>span,.fieldReply>div{gap:5px}
+  .fieldReply button{padding-inline:7px;font-size:14px}
+  .battleFill{padding-inline:13px}
+  .unitMarks i{font-size:11px;line-height:14px;min-width:14px}
+  .aimPrompt{font-size:14px;gap:4px}
+}
+@container(max-width:360px){
+  .fieldUnit,.fieldSolos .fieldUnit{--diameter:26px;gap:5px}
+  .fieldIdentity b{font-size:15px}
+  .fieldIdentity small{font-size:12px}
+  .fieldDials .dial{width:21px}
+
+}
+@media(min-width:630px) and (max-height:740px){
+  [data-battle-preview] .mast{min-height:42px}
+  main:has(>.battleRegion>.battlePage) .landscape{padding-block:10px 4px}
+  main:has(>.battleRegion>.battlePage) .location{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding-right:144px}
+  main:has(>.battleRegion>.battlePage) .location h2{font-size:24px;order:-1}
+  main:has(>.battleRegion>.battlePage) .time{width:100%}
+  main:has(>.battleRegion>.battlePage) .world button{min-height:36px}
+  .battlePage{gap:6px}
+  .fieldUnit{min-height:44px;padding-block:3px}
+  .fieldTeams[data-teams="4"] .fieldUnit{min-height:38px;padding-block:1px;--diameter:28px}
+  .fieldTeams[data-teams="4"]{row-gap:2px}
+  .orderFooter{padding-top:5px}
+}
+@media(max-height:440px){
+  #battleDialog[open]{display:block;overflow:auto}
+  .battleResults,.fieldReading{overflow:visible}
+}

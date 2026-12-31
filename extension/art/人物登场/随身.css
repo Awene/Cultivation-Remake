@@ -1,0 +1,84 @@
+/* 楼内只放随身摘要。完整资料使用人物志的画幅、页签与各页原有样式。 */
+.arrival .bio{display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;min-height:30px;font:16px/1.25 var(--kai);color:var(--gold)}
+.arrival .bio .ic{width:17px;height:17px}
+.arrival .brief .bio{font-size:15px}
+.arrival .inset .excerpt>header{flex-wrap:wrap}
+.arrival .inset .intro{row-gap:2px}
+.arrival .profileLinks{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
+.arrival .inset .profileLinks{flex-basis:100%}
+.arrival .essenceButton{min-height:32px;font-size:16px}
+.arrival .essenceStack{display:flex;flex-wrap:wrap;gap:4px 9px}
+.arrival .essenceMark{height:19px;width:19px}
+.arrival .essenceButton>.ic{color:var(--soft)}
+html:has(#inspect[open]){overflow:hidden}
+.possessions{display:flex;align-items:center;flex-wrap:wrap;gap:0 4cqi;margin-inline:1.8cqi;padding:1px 3px 2px;border-top:1px solid var(--thin)}
+.possessions .collection{gap:6px;font:16px/1.35 var(--kai);color:var(--soft);white-space:nowrap}
+.collection>.ic{width:20px;height:20px}
+.collection small{color:inherit;font:16px var(--number)}
+#journal{position:fixed;overflow:auto;padding:0;width:min(886px,calc(100vw - 28px));max-width:none;max-height:94dvh;background:var(--paper);color:var(--ink);border:1px solid var(--surface);border-radius:13px;box-shadow:0 16px 65px #070e2538;overscroll-behavior:contain}
+#journal::backdrop{background:#121e385e;backdrop-filter:blur(3px)}
+html:has(#journal[open]){overflow:hidden}
+#scroll{position:relative;isolation:isolate;--pad:5.2cqi;container-type:inline-size}
+#scroll:before{content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;background:var(--shore) center bottom/cover;opacity:.21;mask-image:linear-gradient(transparent 63%,#000)}
+#scroll:after{content:"";position:absolute;inset:5px;pointer-events:none;border:1px solid var(--thin);border-radius:9px;mask-image:linear-gradient(#000,#0001 45%,#0001 60%,#000)}
+#portraitHead{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--thin);min-height:82px;padding:14px 2.8cqi 12px var(--pad);position:relative;isolation:isolate}
+#portraitHead:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--snow) 40% 46%/cover;opacity:.79;mask-image:linear-gradient(90deg,transparent 12%,#0002 30%,#000 66%,#0008 88%,transparent)}
+[data-theme=night] #portraitHead:before{opacity:.43}
+[data-theme=night] #scroll:before{opacity:.09}
+#portraitHead .avatar{height:48px;width:48px}
+#portraitHead>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;text-shadow:0 1px 4px var(--paper)}
+#portraitHead h2{font:32px/1.1 var(--flow)}
+#portraitHead>div span{font-size:17px;color:var(--soft)}
+#portraitHead button{margin-left:auto;flex:none;border-radius:50%;background:var(--glow)}
+#journal .sheetNav{grid-template-columns:repeat(var(--tabs),minmax(0,1fr));padding-inline:4%}
+#journal .stage{--sides:clamp(20px,4cqi,38px)}
+#journal .sheetNav button{gap:.32em}
+#journal .npcSheet .artTools{right:5%}
+@container(max-width:705px){
+  #portraitHead{padding-left:20px;min-height:72px}
+  #portraitHead h2{font-size:27px}
+}
+@container(max-width:535px){
+  .arrival .bio,.arrival .brief .bio{font-size:14px;min-height:25px;gap:2px}
+  .arrival .bio .ic{width:14px}
+  .arrival .profileLinks{gap:0 8px}
+  .arrival :is(.brief,.update)>header:has(.profileLinks){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 9px}
+  .arrival :is(.brief,.update) .intro:has(.profileLinks){display:contents}
+  .arrival :is(.brief,.update) .medallion{grid-area:1/1/3/2}
+  .arrival :is(.brief,.update) .personLabel{grid-area:1/2}
+  .arrival :is(.brief,.update) .identity{grid-column:2/-1;grid-row:2}
+  .arrival :is(.brief,.update) .importance{grid-area:1/3}
+  .arrival :is(.brief,.update) .profileLinks{grid-column:1/-1;grid-row:3;justify-content:space-between}
+  .arrival .column .profileLinks{order:4;flex-basis:100%}
+  .arrival .essenceButton{font-size:14px;min-height:29px}
+  .arrival .essenceMark{height:17px;width:17px}
+  .arrival .inset .vignette{align-self:center}
+  .possessions{justify-content:space-around;gap:0 5px;margin-inline:8px;padding-inline:0}
+  .possessions .collection{gap:4px;font-size:15px}
+  #portraitHead{gap:12px}
+  #portraitHead .avatar{height:41px;width:41px}
+  #portraitHead>div{display:grid;gap:0}
+  #portraitHead>div span{font-size:15px}
+  #journal .stage{--sides:14px}
+  #journal .sheetNav button{font-size:16px;gap:4px}
+  #journal .sheetNav .ic{width:17px}
+}
+@container(max-width:370px){
+  .possessions{gap:0 2px}
+  .possessions .collection{font-size:14px;gap:3px}
+  .collection>.ic{width:16px;height:16px}
+  .collection small{font-size:15px}
+  #journal .sheetNav .ic{display:none}
+}
+@container(max-width:405px){
+  .possessions:has(>:nth-child(5)){gap:0 2px}
+  .possessions:has(>:nth-child(5)) .collection{font-size:14px;gap:2px}
+  .possessions:has(>:nth-child(5)) .ic{width:15px;height:15px}
+  .possessions:has(>:nth-child(5)) small{font-size:14px}
+}
+@container(max-width:322px){
+  .possessions:has(>:nth-child(5)){margin-inline:3px}
+  .possessions:has(>:nth-child(5)) .collection{gap:1px}
+  .possessions:has(>:nth-child(5)) .ic{width:14px;height:14px}
+}
+@media(max-width:560px){#journal{width:calc(100vw - 12px)}}

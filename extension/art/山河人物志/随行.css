@@ -1,0 +1,405 @@
+/* 随行名册。朱印表示已指定出战，当前查阅项用朱线标出。 */
+.allyBook{flex:1;min-height:0;display:grid;grid-template-columns:25% minmax(0,1fr);gap:6%;margin:9px var(--sides) 7px;position:relative}
+.allyBook:before{content:"";position:absolute;left:28%;inset-block:0;width:1px;background:linear-gradient(transparent,var(--thin) 16% 88%,transparent)}
+.entourage{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thin) transparent;padding:3px}
+.entourage .studyRule{flex:none;height:30px;margin:0}
+.entourage .studyRule small{color:var(--soft);font:15px var(--kai)}
+.allyEntry{flex:1 0 0;min-height:52px;max-height:74px;position:relative;justify-content:start;text-align:left;gap:10px;padding:4px 6px;--diameter:40px}
+.allyQty{flex:none;color:var(--gold);font:14px var(--number)}
+.allyPager,.allyPager>div,.allyBrowse{display:flex;align-items:center;justify-content:space-between;gap:0}
+.allyPager{flex:none;color:var(--gold);height:38px;border-bottom:1px solid var(--rule)}
+.allyBrowse{font-size:15px;gap:4px;min-height:32px;white-space:nowrap}
+.allyPager .ic{width:16px;height:16px}
+.allyPager .small{width:25px;min-height:32px}
+.allyPager>div span{font:14px var(--number);white-space:nowrap}
+.allyPager .small:disabled{opacity:.35}
+.allyName,.allySkill span{display:flex;flex-direction:column;gap:2px;flex:1}
+.allyName small{overflow:hidden;text-overflow:ellipsis}
+.allyThumb{position:relative;display:inline-block;width:var(--diameter,36px);aspect-ratio:1;flex:none;overflow:hidden;
+  border-radius:9%;background:radial-gradient(ellipse at top,#fff7e6,#bdcfe0)}
+.allyThumb img[data-portrait-frame],.allyPicker .avatar img[data-portrait-frame]{
+  position:absolute;inset:0;width:100%;height:100%;transform:none;border-radius:0;pointer-events:none}
+.allyPicker .avatar{border-radius:9%}
+.allyEntry[aria-pressed=true] .allyThumb{outline:1px solid var(--red);outline-offset:2px}
+.allyEntry b,.allySkill b,.allyTitle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-wrap:nowrap}
+.allyEntry b,.allySkill b{font:18px/1.22 var(--kai)}
+.allyEntry small,.allySkill small{color:var(--soft);font:15px/1.2 var(--kai);white-space:nowrap}
+.allyEntry i{color:var(--red);font:14px/1 var(--kai);padding:4px 2px;writing-mode:vertical-rl;letter-spacing:.08em;border:1px solid currentColor;border-radius:3px;transform:rotate(-4deg);margin-right:3px}
+.allyEntry[aria-pressed=true]{color:var(--red);background:linear-gradient(100deg,transparent,var(--tint) 20% 79%,transparent)}
+.allyEntry[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent)}
+.allyPage{display:grid;grid-template-rows:minmax(0,1fr) 36% 15%;min-height:0;container-type:size}
+.allyScene{position:relative;z-index:1;display:grid;grid-template-columns:57% 41%;gap:2%}
+.allyPortrait{position:relative;perspective:1050px;container-type:size}
+.allyFace{position:absolute;inset:0;display:block;width:100%;height:100%}
+.allyFace:focus-visible{outline-offset:-3px}
+.allyArt{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100cqw,90cqh);aspect-ratio:1;display:grid;place-items:center}
+.allyCaption{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:28px 0 6px;
+  text-shadow:0 0 5px var(--paper),0 1px 2px var(--paper);background:linear-gradient(transparent,var(--glow) 57%,var(--paper))}
+.allyTitle,.allyRealm{display:flex;align-items:center;justify-content:center;gap:7px}
+.allyTitle b{font:28px/1.1 var(--flow);letter-spacing:.03em}
+.allyTitle .element,.allyTitle em{flex:none}
+.allyTitle em{font:14px var(--kai);border:1px solid var(--thin);padding:1px 3px}
+.allyRealm{font:15px/1.3 var(--kai);color:var(--gold)}
+.allyRealm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.allyRealm span+span{border-left:1px solid var(--thin);padding-left:7px}
+.allyPortrait .artTools{top:5px;right:3px;gap:5px}
+.allyPortrait .faceBack{margin:2px 0 5px;padding:4px 10px;gap:2px}
+.allyPortrait .faceBack h3{font:20px/1.2 var(--flow);overflow-wrap:anywhere}
+.allyPortrait .faceBack header button{display:block;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.allyPortrait .backText>p{font:16px/1.56 var(--fang)}
+.allyPortrait .backText .allyEffect{font:14px/1.45 var(--kai);color:var(--jade);margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
+/* 宽屏在正面写全词条作用，窄屏将说明收入背面。 */
+@container(min-width:197px){
+  .allyPortrait .allyEffect{display:none}
+}
+.dispatch,.allyLocked{position:absolute;top:5px;left:2px}
+.dispatch{min-height:30px;gap:4px;padding:0 8px;font:16px var(--kai);color:#fff9eb;background:#a43329;
+  border:1px solid #a43329;border-radius:4px;box-shadow:inset 0 0 0 2px #fbe6b074;white-space:nowrap}
+.dispatch .ic{width:16px;height:16px}
+.dispatch.recall{background:var(--glow);color:var(--red);border-color:currentColor;box-shadow:none}
+.dispatch:hover:not(:disabled){background:#87251e;color:white}
+.allyLocked{background:var(--glow);padding:3px;font:14px/1.2 var(--kai)}
+.galleryPlate{display:grid;place-items:center;flex:none;background:var(--paper);pointer-events:none}
+.galleryPlate .allyHills{transform:scaleX(-1)}
+/* 头像与立绘缺图时共用剪影，名册图标仍按原型查图。 */
+.allyMoon{width:88%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;position:relative;
+  border:1px solid var(--thin);outline:1px solid var(--thin);outline-offset:5px;isolation:isolate}
+.allyHills{position:absolute;inset:3px;border-radius:inherit;overflow:hidden;z-index:-1;background:var(--wash)}
+.allyHills:before{content:"";position:absolute;inset:0;background-position:100% 100%;background-size:200% 200%}
+.allyHills:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 14px var(--glow);border-radius:50%;
+  background:radial-gradient(circle at 60% 36%,#fff9e9 0 30%,#dec795a1 30.3%,transparent 31%),linear-gradient(#ffffff91,#f5f8ff42)}
+[data-theme=night] .allyHills:before{background:var(--shore) center/cover}
+[data-theme=night] .allyHills:after{background:radial-gradient(circle at 60% 36%,#fff3d9 0 30%,#c6af7d 30.3%,transparent 31%),linear-gradient(#395783ac,#566e918c)}
+.allyMoon:before,.allyMoon:after{content:"";width:7px;aspect-ratio:1;position:absolute;transform:rotate(45deg);background:var(--earth);outline:1px solid var(--paper)}
+.allyMoon:before{left:-7px}
+.allyMoon:after{right:-7px}
+.allyShadow{display:block;position:absolute;inset:0;background:url("./随行剪影.png") 100% 0/200% 200% no-repeat}
+.allyShadow[data-shape=飞禽]{background-position:0 0}
+.allyShadow[data-shape=鹿马]{background-position:0 100%}
+.allyShadow[data-kind=傀儡]{background-position:100% 100%}
+.allyShadow:is([data-shape=飞行机关],[data-shape=机关兽],[data-shape=剑匣],[data-shape=蛟龙],[data-shape=蛇蟒]){
+  background-image:url("./机关与蛟龙剪影.png");background-position:100% 100%}
+.allyShadow[data-shape=飞行机关]{background-position:0 0}
+.allyShadow[data-shape=机关兽]{background-position:100% 0}
+.allyShadow[data-shape=剑匣]{background-position:0 100%}
+.allyHills .allyShadow{z-index:1;inset:4% 3% 0;mask-image:linear-gradient(transparent 1%,#000 3% 78%,transparent);opacity:.94}
+.allyScene .allyHills{transform:scaleX(-1)}
+.allyScene .allyMoon{width:min(88%,calc(100% - 18px))}
+.allyThumb .allyShadow{transform:scale(1.15);transform-origin:66% 25%}
+.allyPrint{width:100%;height:100%;position:absolute;inset:0;overflow:hidden;border-radius:5px;
+  mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent),linear-gradient(transparent,#000 6% 94%,transparent);mask-composite:intersect}
+.artSample{display:block;width:100%;height:100%;background:url("./随行四景.png") 0 0/200% 200% no-repeat;pointer-events:none;
+  transform-origin:var(--fx) var(--fy);transform:scale(var(--fz))}
+.artSample[data-print="1"]{background-position:100% 0}
+.artSample[data-print="2"]{background-position:0 100%}
+.artSample[data-print="3"]{background-position:100% 100%}
+.allyPrint:has(.artSample){mask-image:radial-gradient(ellipse 65% 62%,#000 50%,transparent 94%);mix-blend-mode:multiply}
+[data-theme=night] .allyPrint:has(.artSample){mix-blend-mode:normal;filter:brightness(.88) saturate(.9);mask-image:radial-gradient(ellipse 57% 56%,#000 32%,#000c 62%,transparent 94%)}
+.allyEntry[aria-pressed=true]:hover{color:var(--red)}
+.allySkill .allyCost{display:inline}
+.allyVitals{display:flex;flex-direction:column;justify-content:space-evenly;gap:5px;padding:4px 0 6px;z-index:1}
+.allyRings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 5%}
+.allyRings .ring{align-items:start;min-height:40px;gap:6px}
+.allyRings .dial{width:34px;flex:none}
+.allyRings .ring[data-ink=结构]{--hue:var(--gold)}
+.allyRings .ringName{font-size:16px}
+.allyRings .ringName small{display:inline;margin-left:6px;font-size:14px}
+.allyRings .ringValue{display:block;color:var(--soft);font:14px/1.45 var(--number)}
+.allyRings [data-ink=修为] .ringValue{font-family:var(--kai)}
+.allyRings .ring .ringTip{left:0;right:auto;transform:none;max-width:min(218px,62cqi);padding:6px 8px}
+.allyGrowth,.allyMove{display:flex;align-items:center}
+.allyGrowth{gap:2px}
+.allyPage :is(.allyGrowth,.allyMove,.allyUnits) .small{flex:none;color:var(--gold);width:32px;min-height:34px;border-radius:50%}
+.allyPage :is(.allyGrowth,.allyMove,.allyUnits) .small:hover:not(:disabled){background:var(--tint);color:var(--red)}
+.allyPage :is(.allyGrowth,.allyMove,.allyUnits) .ic{width:19px;height:19px}
+.allyFacts{display:grid;gap:4px;font:16px/1.25 var(--kai);border-top:1px solid var(--rule);padding-top:6px}
+.allyFacts div{display:flex;align-items:baseline;gap:14px}
+.allyFacts dt{color:var(--soft);flex:none}
+.allyFacts dd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;gap:4px}
+.allyFacts dd>span:only-child{grid-column:1/-1}
+.allyFacts dd>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.allyFacts b{font:16px Georgia,var(--kai);color:var(--jade);text-wrap:nowrap}
+.allyFacts .effectText{font:14px var(--kai)}
+.allyFacts .shortScore{display:none}
+.allyOverview,.allySkills{border-top:1px solid var(--rule);display:grid;align-items:center}
+.allyOverview{grid-template-rows:minmax(0,1fr)}
+.allyOverview:has(.allyUnits){grid-template-columns:1fr 2fr}
+.allyCharts{text-align:center;display:flex;align-items:stretch;gap:0;height:100%;padding:5px 0}
+.allyChart{--tone:var(--blue);flex:1;display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:1px}
+.allyChart[data-part=攻]{--tone:var(--red)}
+.allyChart:is([data-part=防],[data-part=机体五行]){--tone:var(--jade)}
+.allyChart+.allyChart,.allyUnits,.allyMove+.allyMove{border-left:1px solid var(--thin)}
+.allyChart b{color:var(--tone);font:17px/1.2 var(--kai);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allyChart .radar{height:100%;max-height:none;overflow:hidden}
+.allyChart .radar .actual{fill:color-mix(in srgb,var(--tone) 20%,transparent);stroke:var(--tone)}
+.allyChart .radar .dots,.allyChart .radar tspan{fill:var(--tone)}
+.allyChart .radar text{font:16px var(--kai);stroke:none}
+.allyChart .radar tspan{font:15px var(--number)}
+.allyUnits{padding-left:4%;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.allyUnits table{border-collapse:collapse;width:100%;font:16px var(--number);white-space:nowrap;text-align:center}
+.allyUnits th,.allyUnits td:nth-child(4){font:16px var(--kai)}
+.allyUnits thead{color:var(--gold)}
+.allyUnits thead button{font:inherit;vertical-align:middle;min-height:32px;gap:1px}
+.allyUnits th:first-child{text-align:left}
+.allyUnits tbody tr{border-top:1px solid var(--rule);height:7.4cqh}
+.allyUnits td:nth-child(4){color:var(--jade)}
+.allyUnits td.cracked{color:var(--red)}
+.allyUnits th,.allyUnits td{padding:0}
+.allyUnits .allyRepair{width:30px}
+.allyPage .allyUnits .allyRepair .small{width:100%;min-height:24px;height:7.4cqh;vertical-align:middle}
+.allyPage .allyUnits .allyRepair .ic{width:16px;height:16px}
+.allyPage .allyUnits thead .allyRepair .ic{width:19px;height:19px;stroke-width:2}
+.unitTools,.unitTools>div,.unitFilter{display:flex;align-items:center;gap:0}
+.unitTools{justify-content:space-between;border-top:1px solid var(--rule);font:15px var(--kai)}
+.unitTools button,.unitTools select{min-height:31px}
+.unitFilter{gap:6px;white-space:nowrap;color:var(--soft)}
+.unitFilter:before{content:"";width:13px;height:13px;box-sizing:border-box;border:1px solid var(--gold);border-radius:2px}
+.unitFilter[aria-pressed=true]{color:var(--red)}
+.unitFilter[aria-pressed=true]:before{background:currentColor;border-color:currentColor;box-shadow:inset 0 0 0 2px var(--paper)}
+.unitTools>div{color:var(--gold)}
+.unitTools .small{width:29px}
+.unitTools .small .ic{width:15px;height:15px}
+#unitJump{font:15px var(--number);color:var(--gold);background:var(--paper);border:0;cursor:pointer;text-align:center}
+#unitJump:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+@container(max-width:404px){
+  .unitTools,#unitJump{font-size:13px}
+  .unitTools .small{width:24px}
+  .unitFilter{gap:3px}
+  .unitFilter:before{width:11px;height:11px}
+  #unitJump{appearance:none;width:38px}
+  .allyVitals:has(.unitTools) .allyFacts dd{gap:3px}
+}
+@container(max-width:325px){
+  .allyFacts .unitTotal{display:none}
+}
+@container(max-width:279px){
+  .unitTools,#unitJump{font-size:12px}
+  #unitJump{width:33px}
+  .allyVitals:has(.unitTools) .allyFacts b{font-size:12px;word-spacing:-1px}
+}
+.allySkills{grid-template-columns:auto repeat(2,minmax(0,1fr));gap:12px}
+.allySkills>span{color:var(--gold);font-size:17px;letter-spacing:.06em}
+.allyMove+.allyMove{padding-left:12px}
+.allySkill{flex:1;gap:9px;text-align:left;--diameter:36px;justify-content:start;padding:3px}
+.allySkill small{overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:no-preference){
+  .allyScene .allyArt{transition:scale .22s}
+  .allyScene .allyArt:hover{scale:1.025}
+}
+@container(max-width:810px){
+  .allyBook{grid-template-columns:24% minmax(0,1fr);gap:5%}
+  .allyBook:before{left:26.5%}
+  .allyEntry{--diameter:34px;gap:7px;padding-inline:3px}
+  .allyEntry b,.allySkill b{font-size:16px}
+  .allyEntry small,.allySkill small{font-size:14px}
+}
+@container(max-width:715px){
+  .allyEntry{gap:5px;--diameter:31px}
+  .allyEntry i{font-size:12px;margin:0}
+  .allyEntry b{font-size:15px}
+  .allyPager .small{width:22px}
+  .allyBrowse{font-size:14px;gap:2px}
+}
+@container(max-width:610px){
+  .allyBook{grid-template-columns:minmax(0,1fr);grid-template-rows:78px minmax(0,1fr);gap:0;margin:4px var(--sides) 5px}
+  .allyBook:before{display:none}
+  .entourage{flex-direction:row;align-items:center;gap:0;border-bottom:1px solid var(--rule);padding:0;scrollbar-width:none}
+  .entourage .studyRule{font-size:14px;align-self:center;margin:0;width:22px;height:auto;justify-content:center;align-items:center;writing-mode:vertical-rl;letter-spacing:.13em}
+  .entourage .allyEntry+.studyRule{border-left:1px solid var(--thin)}
+  .entourage .studyRule small,.entourage .studyRule i,.allyEntry small{display:none}
+  .entourage .allyEntry{flex-direction:column;justify-content:center;align-items:center;min-height:72px;max-height:72px;--diameter:35px;padding-inline:2px;gap:4px}
+  .entourage .allyName{flex:none;text-align:center;max-width:100%}
+  .entourage .allyEntry b{font-size:14px}
+  .entourage .allyEntry i,.entourage .allyQty{writing-mode:horizontal-tb;position:absolute;top:1px;right:max(0px,50% - 36px);padding:2px;letter-spacing:0;font-size:11px;background:var(--paper);white-space:nowrap}
+  .entourage .allyQty{top:31px;border-radius:3px;font-size:12px;padding:1px 3px;box-shadow:0 1px 3px var(--shadow)}
+  .allyPager{order:1;flex-direction:column;height:auto;width:74px;border:0;border-left:1px solid var(--thin)}
+  .allyPager>div{width:100%;justify-content:center}
+  .allyPager>div span{font-size:13px}
+  .allyPager .small{width:24px}
+}
+@container(max-width:432px){
+  .entourage .allyEntry{--diameter:32px}
+}
+@container(max-width:360px){
+  .entourage .studyRule{font-size:13px}
+  .entourage .allyEntry{--diameter:30px}
+  .entourage .allyEntry b{font-size:13px}
+}
+@container(max-width:532px){
+  .allyRings{gap:4px 2%}
+  .allyRings .ring{gap:4px}
+  .allyRings .dial{width:30px}
+  .allyRings .ringName,.allyFacts,.allyFacts b{font-size:14px}
+  .allyRings .ringName small,.allyRings .ringValue{font-size:13px}
+  .allyFacts div{gap:9px}
+  .allyFacts .effectText{font-size:13px}
+}
+@container(max-width:512px){
+  .allySkill{gap:6px;--diameter:32px}
+  .allySkills{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .allySkills>span{display:none}
+  .allyMove+.allyMove{padding-left:7px}
+  .allyChart .radar text{font-size:17px}
+  .allyChart .radar tspan{font-size:16px}
+  .allyUnits table,.allyUnits th,.allyUnits td:nth-child(4){font-size:14px}
+}
+@container(max-width:480px){
+  .allySkill .allyCost{display:none}
+  .allyRings .ringValue{display:none}
+  .allyRings .ringName small{display:block;margin:0}
+  .allyRings{grid-template-columns:1.1fr 1fr;gap:2px 3px}
+  .allyRings .ring{gap:4px;min-height:36px}
+  .allyFacts .fullScore{display:none}
+  .allyFacts .shortScore{display:inline}
+  .allyFacts dt,.allyFacts .effectText{display:none}
+  .allyFacts dd{grid-template-columns:auto 1fr;column-gap:9px}
+  .allyFacts dd>span:nth-child(2){justify-self:end}
+}
+@container(max-width:404px){
+  .allyRings .dial{width:26px}
+  .allyRings .ringName small{font-size:12px;word-spacing:-2px}
+  .allyRings .ring{gap:2px}
+  .allyFacts,.allyFacts b{font-size:14px}
+  .allyPage :is(.allyGrowth,.allyMove) .small{width:28px;min-height:32px}
+  .allyPage :is(.allyGrowth,.allyMove,.allyUnits) .ic{width:17px;height:17px}
+  .allySkill{gap:4px;--diameter:28px;padding-inline:0}
+  .allySkill b,.allyChart b{font-size:15px}
+  .allySkill small{font-size:13px}
+  .allyChart .radar{overflow:visible}
+  .allyChart .radar text{font-size:20px}
+  .allyChart .radar tspan{font:19px var(--kai)}
+  .allyChart .radar text:nth-of-type(3),.allyChart .radar text:nth-of-type(4){transform:translateY(5px)}
+  .allyUnits table,.allyUnits th,.allyUnits td:nth-child(4){font-size:13px}
+  .allyUnits{padding-left:2%}
+  .allyUnits .allyRepair{width:24px}
+}
+@container(max-width:316px){
+  .allyRings .dial{width:23px}
+  .allyRings .ringName small{font-size:11px;word-spacing:-3px}
+  .allyRings .ring{min-height:34px}
+  .allyFacts,.allyFacts b,.allyRings .ringName{font-size:13px}
+  .allySkill b{font-size:14px}
+  .allySkill small{font-size:12px}
+  .allySkill{--diameter:25px}
+  .allyChart .radar text{font-size:22px}
+  .allyChart .radar tspan{font-size:21px}
+  .allyChart .radar text:first-of-type{transform:translateY(-9px)}
+  .allyChart .radar text:nth-of-type(3),.allyChart .radar text:nth-of-type(4){transform:translateY(9px)}
+  .allyUnits table,.allyUnits th,.allyUnits td:nth-child(4){font-size:12px}
+  .allySkills{gap:2px}
+  .allyMove+.allyMove{padding-left:3px}
+}
+@container(max-width:279px){
+  .allySkill{gap:2px;--diameter:23px}
+  .allySkill b{font-size:13px}
+  .allyPage :is(.allyMove,.allyGrowth,.allyUnits) .small{width:25px}
+  .allyScene{grid-template-columns:59% 40%;gap:1%}
+  .allyRings .dial{width:21px}
+  .allyGrowth{gap:0}
+  .allyChart b{font-size:14px;letter-spacing:0}
+}
+@container(max-height:335px){
+  .allyVitals{padding:1px 0 3px;gap:3px}
+  .allyRings{row-gap:1px}
+  .allyRings .ring{min-height:35px}
+  .allyFacts{row-gap:2px;padding-top:4px}
+}
+@container(min-width:481px) and (max-height:320px){
+  .allyRings .ring{min-height:33px}
+  .allyRings .ringValue{line-height:1.25}
+  .allyFacts,.allyFacts b{font-size:14px}
+}
+@container(max-width:195px){
+  .allyTitle b{font-size:24px}
+  .allyRealm{font-size:14px}
+  .allyTitle,.allyRealm{gap:4px}
+  .allyRealm span+span{padding-left:4px}
+  .dispatch .ic{display:none}
+  .dispatch{font-size:14px;min-height:28px;padding:0 7px}
+  .allyPortrait .artTools .small{width:29px;min-height:29px}
+  .allyPortrait .artTools .ic{width:15px;height:15px}
+  .allyPortrait .backText>p{font-size:14px}
+}
+@container(max-width:156px){
+  .allyTitle b{font-size:21px;letter-spacing:0}
+  .allyTitle em,.allyRealm{font-size:12px}
+  .allyTitle em{padding:1px 2px}
+  .allyTitle .element{width:16px;height:16px;font-size:12px}
+  .allyArt{top:6%;width:min(100cqw,78cqh)}
+  .allyCaption{padding:20px 0 5px}
+  .allyPortrait .faceBack{padding:3px 6px}
+  .allyPortrait .artTools{right:0}
+  .allyLocked{font-size:12px}
+}
+@container(max-width:136px){
+  .allyTitle b{font-size:min(15.5cqw,20px)}
+  .allyTitle em{font-size:11px;padding-inline:1px}
+  .allyTitle,.allyRealm{gap:3px}
+  .allyRealm{flex-wrap:wrap}
+  .allyRealm span:nth-child(2){order:1;flex-basis:100%;padding:0;border:0}
+  .allyArt{top:11%}
+  .allyPortrait .faceBack h3{font-size:16px}
+  .allyPortrait .backText>p{font-size:13px}
+}
+/* 名册中的搜索只改变候选项，点中伙伴才切换主画面。 */
+#inspect[data-mode=随行名册]{width:min(736px,96vw)}
+.allyFinder{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin:12px var(--margin) 0}
+.allyFilters{display:flex;flex:auto;align-items:center;justify-content:space-between}
+.allyFilters button{font:17px var(--kai);padding-inline:8px;border-bottom:2px solid transparent}
+.allyFilters button[aria-pressed=true]{border-color:currentColor;color:var(--red)}
+.allyFinder label{flex:1 0 195px;display:flex;align-items:center;gap:6px;padding:0 5px;border-bottom:1px solid var(--thin);color:var(--gold)}
+.allyFinder label:focus-within{border-color:var(--blue)}
+.allyFinder .ic{width:18px;height:18px}
+.allyFinder input{width:100%;min-height:36px;color:var(--ink);font:16px var(--kai)}
+.allyFinder input::placeholder{color:var(--soft)}
+.allyCount{font:14px var(--kai);margin:10px var(--margin) 0;color:var(--soft)}
+.allyResults{height:min(52dvh,400px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(202px,100%),1fr));align-content:start;gap:4px 12px;padding-top:4px}
+.allyResults .studyRule{grid-column:1/-1;margin:5px 0;font:18px var(--kai)}
+.allyResults .allyEntry{height:64px;content-visibility:auto;gap:7px;--diameter:35px}
+.allyResults .allyEntry small{font-size:14px}
+.allyResults [data-key=allyReset]{color:var(--gold);grid-column:1/-1}
+/* 取景与照料 */
+#inspect[data-mode=随行]{width:min(570px,96vw)}
+#inspect[data-mode=随行] .allyThumb{vertical-align:middle;line-height:0;margin-right:12px}
+#inspect[data-mode^=随行] header h2{overflow:hidden;text-overflow:ellipsis}
+#inspect[data-mode^=随行] header>span{flex:none;max-width:26%}
+#inspect[data-mode=随行] footer small{margin-right:auto;font:15px/1.4 var(--kai);color:var(--soft)}
+.allySetup{display:flex;flex-direction:column;gap:15px}
+.allySetup>*{flex:none}
+.allyPicker .artActions{flex-wrap:wrap;gap:0 14px}
+.allyBlankArt{display:grid;grid-template-columns:46% 1fr;align-items:center;gap:24px}
+.allyBlankArt .allyMoon{margin:10px auto;width:min(90%,28dvh);transform:scaleX(-1)}
+.allyBlankArt>div{display:grid;justify-items:center;gap:8px;--diameter:56px}
+.allyBlankArt p{color:var(--soft);font:16px/1.5 var(--kai)}
+.allyPreview small{text-wrap:pretty}
+.allyPreview small span{white-space:nowrap}
+.allySetup label,.ration,.allyPreview{display:flex;gap:16px;align-items:center;font:17px var(--kai)}
+.allySetup select,.ration input{font:16px var(--kai);color:var(--ink);background:var(--paper);border-radius:4px;border:1px solid var(--thin);min-height:39px;padding:0 9px}
+.allySetup select{flex:1;text-overflow:ellipsis}
+.allySetup select:focus-visible,.ration input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.allySetup .ration{gap:9px}
+.ration .small{border-radius:50%;border:1px solid var(--thin);color:var(--gold)}
+.ration .small:first-child{margin-left:auto}
+.ration input{width:95px;text-align:center;font:17px var(--number)}
+.allyPreview{color:var(--jade);border-top:1px solid var(--thin);padding-top:15px;--diameter:42px}
+.allyPreview small{display:block;margin-top:6px;font-size:15px;color:var(--soft)}
+.allyPreview:empty{display:none}
+@media(max-width:570px){
+  .allyBlankArt{gap:12px}
+  .allyBlankArt>div{--diameter:40px;font-size:16px}
+  .allyBlankArt p{font-size:14px}
+}
+@media(max-width:510px){
+  .allySetup{gap:12px}
+  .allySetup .studyRule{font-size:15px;gap:6px}
+  .allySetup .studyRule small{font-size:13px}
+  .allySetup label,.allySetup .ration,.allyPreview{font-size:15px;gap:8px}
+  .allySetup select{font-size:15px;padding-inline:4px}
+  .allyPreview small{font-size:14px}
+  #inspect[data-mode=随行] footer small{font-size:14px}
+  #inspect[data-mode=随行] footer .apply{flex:none}
+}
+@media(max-width:355px){
+  .allySetup .studyRule small{font-size:12px}
+  .allySetup .studyRule i{min-width:5px}
+}

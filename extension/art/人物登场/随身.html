@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>人物登场 · 随身试阅</title>
+<script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+<link rel="stylesheet" href="../山河人物志/画境.css">
+<link rel="stylesheet" href="../山河人物志/卷内.css">
+<link rel="stylesheet" href="../山河人物志/根基.css">
+<link rel="stylesheet" href="../山河人物志/人物志.css">
+<link rel="stylesheet" href="../山河人物志/翻页.css">
+<link rel="stylesheet" href="../山河人物志/研习.css">
+<link rel="stylesheet" href="../山河人物志/衣装.css">
+<link rel="stylesheet" href="../山河人物志/行囊.css">
+<link rel="stylesheet" href="../山河人物志/状态.css">
+<link rel="stylesheet" href="../山河人物志/随行.css">
+<link rel="stylesheet" href="登场.css">
+<link rel="stylesheet" href="随身.css">
+<script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+<script defer src="../../../extension/cultivation-remake/ui/private-profile.js"></script>
+<script defer src="样例.js"></script>
+<script defer src="../山河人物志/笔墨.js"></script>
+<script defer src="随身样例.js"></script>
+<script defer src="../山河人物志/装备试样.js"></script>
+<script defer src="../山河人物志/功法试样.js"></script>
+<script defer src="../山河人物志/观画.js"></script>
+<script defer src="../山河人物志/人物.js"></script>
+<script defer src="../山河人物志/研习.js"></script>
+<script defer src="../山河人物志/校录.js"></script>
+<script defer src="../山河人物志/状态.js"></script>
+<script defer src="../山河人物志/根基.js"></script>
+<script defer src="../山河人物志/衣装.js"></script>
+<script defer src="../山河人物志/行囊.js"></script>
+<script defer src="../山河人物志/随行.js"></script>
+<script defer src="人物卡.js"></script>
+<script defer src="随身.js"></script>
+<script defer src="登场.js"></script>
+</head>
+<body data-shelf>
+<a href="#story" class="skip">跳到正文</a>
+<header class="mast">
+  <h1>人物登场<span class="seal">试阅</span></h1>
+  <nav aria-label="登场时机" id="events"></nav>
+  <button type="button" class="small" id="light" aria-label="切换日夜"></button>
+</header>
+<main>
+  <nav aria-label="试阅情境" id="cases"></nav>
+  <div id="story" tabindex="-1"></div>
+</main>
+<div id="status" class="assist" role="status"></div>
+<dialog id="artwork" aria-label="查看画像">
+  <form method="dialog"><button class="small" aria-label="关闭画像" autofocus></button></form>
+  <img alt="">
+</dialog>
+<dialog id="journal" aria-labelledby="who">
+  <div id="scroll">
+    <header id="portraitHead"></header>
+    <div class="stage"></div>
+    <nav class="sheetNav" aria-label="人物资料"></nav>
+  </div>
+</dialog>
+<dialog id="gallery" aria-label="立绘鉴赏"></dialog>
+<dialog id="inspect" aria-labelledby="panelTitle"></dialog>
+<p class="assist" id="notice" role="status"></p>
+</body>
+</html>

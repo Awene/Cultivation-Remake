@@ -23,7 +23,7 @@ export function 展示卡(panel,renderIcon){
     const x=row.定义;
     const lines=['五行精华','效果','触发效果','代价','副作用','消耗','攻击动作','生产特长','生产词条']
       .filter(k=>x[k]!=null).map(k=>'<div>'+k+'　'+转义(文本(x[k]))+'</div>').join('');
-    const 说明=[x.大境界,x.品质&&x.品质+'品',x.子类??x.形式??x.类型,row.完整度!=null?'完整度 '+row.完整度:'',row.持有者,row.保留?'已保留':''].filter(Boolean);
+    const 说明=[x.大境界,x.品质&&x.品质+'品',x.器型名,x.子类??x.形式??x.类型,row.完整度!=null?'完整度 '+row.完整度:'',row.持有者,row.保留?'已保留':''].filter(Boolean);
     const 价=[row.报价!=null?'报价 '+row.报价.toLocaleString('zh-CN')+' 灵石':'',
       row.参考价!=null?'参考价 '+row.参考价.toLocaleString('zh-CN')+' 灵石':''].filter(Boolean);
     return '<article><details><summary>'+(renderIcon?.(x)??'')+转义(x.名称)+' ×'+row.剩余+'　'+转义(说明.join(' · '))+'</summary>'+

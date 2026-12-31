@@ -240,7 +240,6 @@ main:after{inset:5px;border:1px solid var(--thin);border-radius:9px;mask-image:l
   .personNav .longName[aria-pressed=true]{font-size:12px}
   .personNav button[aria-pressed=true] .ic{width:9px}
 }
-
 /* 各卷条目和人物选择 */
 .interior{padding:10px var(--pad) 21px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px;padding:14px 0}
@@ -332,7 +331,6 @@ h3{font:24px/1.4 var(--kai)}
 @container(max-width:350px){
   .entry{flex-wrap:wrap}
 }
-
 /* 翻页时只替换人物区域，卷首、卷尾与页签都保持原位。 */
 .stage,.region{--leaf-size:382px;--tab-size:52px;--people-size:52px;--sides:max(var(--pad),40px)}
 @media(min-width:940px) and (max-height:820px){
@@ -505,7 +503,6 @@ html:has(#gallery[open]){overflow:hidden}
 @container (790px < width < 840px){.artLink>.rm-item-art+span small{gap:4px}}
 @container(max-width:790px){.artLink>.rm-item-art{--diameter:28px}}
 @container(max-width:360px){.artLink>.rm-item-art{--diameter:25px}}
-
 /* 修行占用同一页幅。列表与卷文各自承载长内容，切换时不挤动下方页签。 */
 .studySpread{
   display:grid;grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);
@@ -1091,7 +1088,6 @@ html:has(#gallery[open]){overflow:hidden}
 }
 @keyframes trackReveal{from{opacity:0;transform:rotate(-21deg)}}
 @keyframes sealReveal{from{opacity:0;transform:scale(.81)}}
-
 /* 沿用战报的队伍色与资源条，将指令紧接在战场读数下方。 */
 .battleRegion{height:auto;min-height:0;padding-block:4px 12px}
 .battlePage{display:grid;gap:8px}
@@ -1236,7 +1232,6 @@ html:has(#gallery[open]){overflow:hidden}
   .fieldReply{padding-left:6px}
 }
 .fieldSolos .fieldHp{display:none}
-
 /* 近景沿用山河卷的纸色，只在实画上压一道细金边。 */
 .nearAtlas,.folioAtlas{--map-paper:#ece3ce;--map-title:#3b2a1e;--map-halo:#fff6de;--map-seal:#a53326}
 [data-theme=night] :is(.nearAtlas,.folioAtlas){--map-paper:#243040;--map-title:#fff7e8;--map-halo:#1d2537;--map-seal:#a43026}
@@ -1347,7 +1342,6 @@ dialog.folioAtlas{position:fixed;inset:0;width:100%;height:100%;height:100dvh;ma
 @media(prefers-reduced-motion:no-preference){
   .folioAtlas[open],.faLore:not([hidden]){animation:unfold .16s ease-out}
 }
-
 /* 左侧点阅当楼传来的消息，右页沿用卷末的鹤与坊间传闻原画。 */
 .region:has(>.newsDesk){display:grid;grid-template-rows:minmax(0,1fr) auto;padding-block:4px 8px}
 .region:has(>.newsDesk)>.back{margin-top:5px}
@@ -1506,7 +1500,6 @@ dialog.folioAtlas{position:fixed;inset:0;width:100%;height:100%;height:100dvh;ma
   #newsSheet footer>small{font-size:13px}
   #newsSheet footer{gap:3px 7px;font-size:15px}
 }
-
 .rootMarks{display:inline-flex;align-items:center;gap:3px;flex-shrink:0}
 .element{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:23px;height:23px;font:15px/1 var(--kai);color:var(--gold);background:color-mix(in srgb,currentColor 6%,transparent)}
 .element[data-kind="木"]{color:var(--jade)}
@@ -1944,7 +1937,6 @@ html:has(#inspect[open]){overflow:hidden}
   #inspect[open]{display:block}
   #editForm{height:auto;display:block}
 }
-
 /* 编辑时的取景框、实际人物卡和名册使用同一组定位参数。 */
 .likeness .paintingWindow .painting,.avatar.custom img,.framing img,.miniCrop img,.allyPrint img,.allyThumb img{
   position:static;display:block;width:100%;height:100%;max-width:none;object-fit:cover;
@@ -1998,7 +1990,6 @@ html:has(#inspect[open]){overflow:hidden}
   .cropSwitch button{display:flex;justify-content:center;font-size:15px}
   .miniCrop,.miniCrop.avatar{height:34px}
 }
-
 /* 只用原有一行。角标为层数，左上角的箭头区分增减。 */
 .conditionBar{--per:4;display:flex;align-items:center;position:relative;width:100%;height:100%;min-height:0}
 .effectButton,.effectText{--state:var(--soft);--tone:var(--gold)}
@@ -2059,7 +2050,6 @@ html:has(#inspect[open]){overflow:hidden}
 @media(max-width:480px){
   .fixedConditions{flex-wrap:wrap}
 }
-
 /* 左绘人物与十一处穿戴，右记所选器物。两栏与人物册共用翻页高度。 */
 .gearLayout{
   flex:1;min-height:0;display:grid;grid-template-columns:51% 1fr;gap:2.8%;
@@ -2375,7 +2365,6 @@ html:has(#inspect[open]){overflow:hidden}
   .gearSlot:hover .slotMark{transform:translateY(-1px)}
   .gearSlot .slotMark{transition:transform .18s}
 }
-
 /* 分类、搜索、排序、页码与灵石共用一行，手机将分类单列在上。 */
 .packPage{
   display:grid;position:relative;flex:1;min-height:0;grid-template-columns:54% minmax(0,1fr);
@@ -2667,7 +2656,6 @@ html:has(#inspect[open]){overflow:hidden}
   .packEffect,.packLore{font-size:14px}
   .packScroll .gearEssence b{letter-spacing:-.06em}
 }
-
 /* 随行名册。朱印表示已指定出战，当前查阅项用朱线标出。 */
 .allyBook{flex:1;min-height:0;display:grid;grid-template-columns:25% minmax(0,1fr);gap:6%;margin:9px var(--sides) 7px;position:relative}
 .allyBook:before{content:"";position:absolute;left:28%;inset-block:0;width:1px;background:linear-gradient(transparent,var(--thin) 16% 88%,transparent)}
@@ -3071,7 +3059,6 @@ html:has(#inspect[open]){overflow:hidden}
   .allySetup .studyRule small{font-size:12px}
   .allySetup .studyRule i{min-width:5px}
 }
-
 /* 人物名册沿用朱笔选中态。少量人物看画像，长名单按页排小像。 */
 .personNav{gap:0;grid-template-columns:1.12fr repeat(3,1fr) 1.24fr;padding-inline:2.2cqi}
 .personNav button{gap:5px;letter-spacing:.02em}

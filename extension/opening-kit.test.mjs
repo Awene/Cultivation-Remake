@@ -276,7 +276,7 @@ test('天地灵器只从作者图录发放一件，也可空选，不占预算�
 })
 
 test('头像圆框约束在图内，立绘随封存与首楼保存，不写入角色变量',()=>{
-  const image='data:image/webp;base64,'+readFileSync(new URL('../doc/美术/月下问道/画稿/九族主角/人族_女.webp',import.meta.url)).toString('base64')
+  const image='data:image/webp;base64,'+readFileSync(new URL('./art/月下问道/画稿/九族主角/人族_女.webp',import.meta.url)).toString('base64')
   const p={image,w:1122,h:1402}
   moveCircle(p,-10,2000,250)
   assert.deepEqual([p.x,p.y,p.r],[250,1152,250])

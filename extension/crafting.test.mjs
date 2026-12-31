@@ -135,7 +135,8 @@ test('生产配方可指定双修内衣和袜装，排毒词条只允许饰品',
     assert.equal(item.类型,slot)
     assert.ok(parseFloat(item.效果.双修速度)>0)
     assert.throws(()=>make('法衣',slot,'排毒效率'))
-    assert.throws(()=>make('刀剑',slot,'双修速度'))
+    assert.equal(make('刀剑',slot,'双修速度').类型,slot)
+    assert.throws(()=>make('刀剑',slot,'穿透'),/攻击动作/)
   }
   assert.ok(parseFloat(make('佩饰',undefined,'排毒效率').效果.排毒效率)>0)
 })
@@ -762,4 +763,111 @@ test('炼器术法兼顾材料加工和改铸，按主材境界折减，过低�
   save.物品库[key].大境界='化神'
   assert.throws(()=>执行生产(save,who,'process_material',{step:1,materialId:key,name:'银晶',formationId:'阵'}),/炼器/)
   assert.equal(p.持有.物品[key],100)
+})
+
+import {试招场景} from '../prototype/balance/lineups.mjs'
+import {resolveRound} from './cultivation-remake/lib/combat/round.mjs'
+
+const 鞋样={step:1,form:'装备',subtype:'刀剑',slot:'足部',shape:'高跟鞋',name:'踏雪穿云',
+  description:'一双玄铁细跟鞋。',bias:'进攻',attacks:{近身:'以鞋跟踢刺'},keywords:['穿透','暴击倍率']}
+test('足部定制从正式工具、配方、读档和改形一直保留到指定出招',()=>{
+  const {save,ids}=fixture('炼气')
+  for(const id of ids)save.物品库[id].品质='地'
+  const s=session(save)
+  const made=send(s,'craft_item',{...鞋样,materialIds:ids})
+  const 结果=made.result.生产
+  const old=commit(s,made.panelId)
+  const t=session(old)
+  const spec=send(t,'inspect_crafting',{}).配方.find(x=>x.配方ID===结果.配方ID)
+  assert.equal(spec.定制.shape,'高跟鞋')
+  assert.deepEqual(spec.定制.attacks,鞋样.attacks)
+  const again=send(t,'craft_batch',{step:1,recipeId:结果.配方ID})
+  assert.deepEqual(again.result.生产.产物,结果.产物)
+  const held=state(session(commit(t,again.panelId)))
+  const instances=Object.entries(bag(held).装备).filter(([,x])=>x.物品ID===结果.产物ID)
+  assert.equal(instances.length,2)
+  const equipmentId=instances[0][0]
+  const evolve=patch=>执行生产(held,who,'evolve_equipment',{step:1,equipmentId,materialIds:ids,operations:['改形'],...patch})
+  const altered=evolve({shape:'刃跟鞋'}).生产.产物
+  assert.deepEqual(altered.攻击动作,鞋样.attacks)
+  assert.deepEqual(altered.效果,结果.产物.效果)
+  assert.deepEqual(evolve({attacks:{御物:'御鞋飞击'}}).生产.产物.攻击动作,{御物:'御鞋飞击'})
+  assert.throws(()=>evolve({attacks:{}}),/无法使用原词条/)
+  assert.equal(evolve({attacks:{},operations:['改形','重铸'],keywords:['气血']}).生产.产物.攻击动作,undefined)
+  const x=held.物品库[结果.产物ID]
+  assert.deepEqual([x.名称,x.描述,x.类型,x.子类,x.攻击动作],[鞋样.name,鞋样.description,'足部','刀剑',鞋样.attacks])
+  assert.ok(+x.效果.穿透>0&&parseFloat(x.效果.暴击倍率)>0)
+  const {战况,指令}=试招场景({},{})
+  战况.物品库={ [结果.产物ID]:x }
+  战况.人物.试招者.持有.装备[equipmentId]=instances[0][1]
+  战况.参战.试招者.装备栏.足部=equipmentId
+  function hit(id){
+    const plan=指令(战况)
+    plan.试招者.主要.装备=id
+    plan.对手={主要:{类型:'跳过'}}
+    const {战报}=resolveRound(战况,plan,{骰序:[14,6]})
+    return type=>战报.find(x=>x.事件===type)
+  }
+  const 踢=hit(equipmentId)
+  assert.equal(踢('命中').攻击动作,鞋样.attacks.近身)
+  assert.equal(踢('伤害').穿透,x.五行精华.火+Number(x.效果.穿透))
+  assert.equal(hit('剑')('伤害').穿透,0)
+})
+test('外观变体按玩家点名分别存方，复刻不串款且不重复发首创',()=>{
+  const {save,ids}=fixture()
+  const make=(s,patch)=>执行生产(s,who,'craft_item',{step:1,materialIds:ids,form:'装备',subtype:'刀剑',shape:'高跟鞋',...patch})
+  let s=save
+  const recipes=new Map()
+  for(const [i,patch] of [{},{shape:'刃跟鞋'},{name:'落雪'},{name:'落雪',description:'银缎细跟。'}].entries()){
+    const r=make(s,patch)
+    s=r.save
+    assert.equal(r.生产.首次研发,i===0)
+    assert.equal(r.生产.首次登记,true)
+    assert.equal(make(s,patch).生产.配方ID,r.生产.配方ID)
+    assert.equal(r.生产.产物.类型,'足部')
+    assert.equal(r.生产.产物.攻击动作,undefined)
+    recipes.set(r.生产.配方ID,r.生产.产物)
+  }
+  assert.equal(recipes.size,4)
+  for(const [recipeId,x] of recipes)assert.deepEqual(执行生产(s,who,'craft_batch',{step:1,recipeId}).生产.产物,x)
+})
+test('装备限制与动作参数校验早于投料，非装备不得夹带装备字段',()=>{
+  const {save,ids}=fixture()
+  const unchanged=structuredClone(save)
+  for(const patch of [{slot:'头部'},{slot:'饰品',shape:'玉佩'},
+    {attacks:{近身:' '}},{attacks:{近身:'刺',强度:4}},{attacks:[]},{attacks:{御物:1}},{attacks:null},
+    {attacks:{},keywords:['穿透']},{bias:'致命'},{形制:'腰带'}]){
+    assert.throws(()=>执行生产(save,who,'craft_item',{...鞋样,materialIds:ids,...patch}))
+  }
+  assert.throws(()=>执行生产(save,who,'craft_item',{step:1,form:'丹药',name:'自造药',materialIds:ids}),/只有装备/)
+  assert.deepEqual(save,unchanged)
+})
+
+test('自定器型独立存入装备与配方，沿用模板，改称呼不重抽装备',()=>{
+  const {save,ids}=fixture()
+  const craft=(s,subtypeName)=>执行生产(s,who,'craft_item',{
+    ...鞋样,materialIds:ids,keywords:['穿透'],...(subtypeName&&{subtypeName})
+  })
+  const original=craft(save)
+  const first=craft(original.save,'踏刃')
+  const second=craft(first.save,'玄铁跟刃')
+  const {器型名,...rest}=first.生产.产物
+  assert.equal(器型名,'踏刃')
+  assert.deepEqual(rest,original.生产.产物)
+  assert.equal(first.生产.定制.subtypeName,'踏刃')
+  assert.notEqual(first.生产.配方ID,second.生产.配方ID)
+  assert.equal(first.生产.首次研发,false)
+  assert.equal(craft(second.save,'踏刃').生产.配方ID,first.生产.配方ID)
+  const s=JSON.parse(JSON.stringify(second.save))
+  const again=执行生产(s,who,'craft_batch',{step:1,recipeId:first.生产.配方ID})
+  assert.deepEqual(again.生产.产物,first.生产.产物)
+  const equipmentId=Object.keys(bag(s).装备).find(k=>bag(s).装备[k].物品ID===first.生产.产物ID)
+  const evolve=patch=>执行生产(s,who,'evolve_equipment',{step:1,equipmentId,operations:['改形'],materialIds:ids,...patch}).生产.产物
+  assert.deepEqual(evolve({subtypeName:'步月刃'}),{...first.生产.产物,器型名:'步月刃'})
+  assert.deepEqual(evolve({description:'青缎暗纹。'}),{...first.生产.产物,描述:'青缎暗纹。'})
+  assert.deepEqual(evolve({subtype:'刀剑'}),rest)
+  assert.throws(()=>craft(s,'<无效>'),/器型名/)
+  assert.throws(()=>craft(s,'   '),/subtypeName/)
+  assert.throws(()=>craft(s,{穿透:999}),/subtypeName/)
+  assert.throws(()=>执行生产(s,who,'craft_item',{step:1,form:'装备',subtype:'臆造模板',materialIds:ids}),/子类/)
 })

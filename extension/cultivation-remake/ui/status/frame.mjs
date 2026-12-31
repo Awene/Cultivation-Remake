@@ -6,7 +6,7 @@ import {images,fullMap} from './media.mjs'
 import {selected} from './read.mjs'
 
 const url=path=>new URL(path,import.meta.url).href
-const resource=name=>url(bundled?'book/media/'+name:'../../../../doc/美术/'+images[name])
+const resource=name=>url(bundled?'book/media/'+name:'../../../art/'+images[name])
 const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="theme-color">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<link rel="stylesheet" href="'+url('book/volume.css')+'"></head><body>'+

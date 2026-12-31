@@ -1,0 +1,174 @@
+/* 目录与原约分开翻阅，长卷不挤走卷尾的返回入口。 */
+.region:has(>.questBook){display:grid;grid-template-rows:minmax(0,1fr) auto;padding:14px 2.4cqi 5px;overflow:hidden}
+.questBook+.back{margin-top:4px}
+.questBook+.back button{min-height:32px}
+.questBook{
+  --charter:#fcf7ed;--edge:#bc904e;--scroll-art:url("../历练委托/画稿/云纹契卷.png");
+  display:grid;grid-template-columns:28% minmax(0,1fr);gap:2cqi;min-height:0
+}
+[data-theme=night] .questBook{--charter:#212c3c;--edge:#bf9960}
+.questBook nav{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.qTabs{display:flex;border-bottom:1px solid var(--thin)}
+.qTabs button{flex:1;min-height:42px;gap:6px;color:var(--soft);font-size:17px}
+.qTabs button span{font:16px var(--number)}
+.qTabs button[aria-pressed=true]{color:var(--red);box-shadow:0 2px var(--mark)}
+.qEntries,.qContract,.qArchive,.qLedger>div{
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thin) transparent
+}
+.qEntries{padding-top:4px}
+.qEntry{
+  position:relative;display:flex;width:100%;min-height:min(10cqi,85px);
+  justify-content:start;text-align:left;gap:11px;padding:9px 4px 9px 12px;font:20px/1.4 var(--kai)
+}
+.qEntry+.qEntry{border-top:1px solid var(--rule)}
+.qEntry[aria-pressed=true]{color:var(--red);background:linear-gradient(95deg,#b9843d26,transparent)}
+.qEntry[aria-pressed=true]:before{content:"";position:absolute;left:0;width:3px;height:65%;background:var(--mark)}
+.qEntry:hover{background-color:var(--wash)}
+.qEntry small{display:block;margin-top:3px;font-size:14px}
+.qEntry small span,.qLedger h3 small{display:inline-block}
+.qEntry.qReady small{color:var(--red)}
+.qChoose{display:none}
+.qScene{
+  flex:none;width:clamp(42px,6.6cqi,60px);aspect-ratio:1;border:2px solid var(--paper);border-radius:50%;
+  outline:1px solid var(--thin);background:url("../历练委托/画稿/行迹四景.png") 0 0/200% 200%
+}
+.qScene-bridge{background:center/cover url("../历练委托/画稿/雪谷断桥.png")}
+.qScene-many{background-position:100% 0}
+.qScene-long{background-position:0 100%}
+.qScene-favor{background-position:100% 100%}
+[data-theme=night] :is(.qScene,.qCover:before,.qContract header:before){filter:brightness(.78) saturate(.88)}
+.qContract,.qArchive{
+  min-height:0;border:1px solid var(--thin);background:linear-gradient(95deg,var(--tint),transparent 13%,transparent 87%,var(--tint)),var(--charter);
+  box-shadow:inset 0 0 0 4px var(--charter),inset 0 0 0 5px var(--thin),0 2px 6px #6341180e
+}
+.questBook :is([tabindex],select):focus-visible,.qLedger :focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.qContract{display:flex;flex-direction:column;font:17px/1.5 var(--kai);padding:5px}
+.qContract header{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;
+  padding:7px 5% 7px 28%;gap:10px;background:linear-gradient(to right,var(--tint),transparent);border-bottom:1px solid var(--thin)
+}
+.qContract header:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:29%;z-index:-1;
+  background:var(--scroll-art) 50% 55%/cover;mask-image:linear-gradient(90deg,black 48%,transparent)
+}
+.qContract header p{display:flex;align-items:center;gap:.38em;color:var(--gold);font:16px/1.4 var(--kai)}
+.qContract h2{font:32px/1.3 var(--flow);letter-spacing:.06em}
+.qSeal{
+  flex:none;transform:rotate(-9deg);color:var(--jade);border:2px solid;border-radius:3px;outline:1px solid;outline-offset:2px;
+  font:20px/1.45 var(--flow);padding:2px 6px;letter-spacing:.05em;white-space:nowrap
+}
+.qSeal.qReady,.qSeal[data-result="失败"]{color:var(--red)}
+.qSeal[data-result="逾期"]{color:var(--gold)}
+.qContract dl{flex:auto;display:grid;align-content:space-evenly;gap:4px;padding:9px 4% 4px}
+.qContract dl>div{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline}
+.qContract dt{display:flex;align-items:center;gap:.35em;letter-spacing:.2em;color:var(--gold)}
+.qContract dt .ic{width:1.08em;height:1.08em}
+.qContract dd{white-space:pre-line}
+.qProgress dd{color:var(--jade)}
+.qDeadline dd{color:var(--red)}
+.qPin{font-size:15px;min-height:28px;color:var(--blue);gap:2px;vertical-align:baseline}
+.qPin .ic{width:1em;height:1em;align-self:center}
+.qPin:hover{text-decoration:underline;text-underline-offset:3px}
+.qContract footer{padding:1px 4% 10px}
+.qContract footer h3{
+  display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:.16em;color:var(--gold);font:18px/1.6 var(--kai)
+}
+.qContract footer h3:before,.qContract footer h3:after{
+  content:"◆";flex:1;font-size:9px;text-align:right;letter-spacing:0;color:var(--edge);
+  background:linear-gradient(90deg,transparent,var(--edge)) left center/calc(100% - 7px) 1px no-repeat
+}
+.qContract footer h3:after{transform:scaleX(-1)}
+.qContract footer>div,.qItems,.qItem{display:flex;align-items:center;justify-content:center;gap:8px}
+.qContract footer>div{flex-wrap:wrap;gap:5px 5cqi;padding-top:6px}
+.qContract footer .qItems{column-gap:3cqi}
+.qItems{max-width:100%;width:fit-content;display:inline-flex;min-height:30px;vertical-align:middle;flex-wrap:wrap;text-align:left}
+.qItems>.ic{width:.85em;color:var(--gold);margin-left:-.25em}
+.qItem small{display:block;font:14px/1.4 var(--kai);color:var(--soft)}
+.qContract dl .qItem,.qMany{--diameter:27px}
+.qLedger article{--diameter:44px}
+.qQty{font:15px var(--number);color:var(--soft)}
+.qFunds small{color:var(--gold);font:16px/1.25 var(--number)}
+.qLedger{
+  width:min(530px,94vw);max-width:none;max-height:80dvh;padding:0 19px;color:var(--ink);
+  background:var(--paper);box-shadow:0 10px 45px #1015244d;border:1px solid var(--thin);border-radius:9px
+}
+.qLedger[open]{display:flex;flex-direction:column}
+.qLedger::backdrop{background:#11192680}
+.qLedger header,.qLedger article{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--thin)}
+.qLedger header{justify-content:space-between;color:var(--gold)}
+.qLedger form{flex:none}
+.qLedger header button{width:40px}
+.qLedger h2{font:25px/1.35 var(--flow)}
+.qLedger article{padding:14px 7px}
+.qLedger article:last-child{border:none}
+.qLedger h3{font:18px/1.6 var(--kai)}
+.qLedger p{color:var(--soft);font:16px/1.6 var(--kai)}
+.qCover{position:relative;isolation:isolate;margin-top:12px;display:grid;place-items:center}
+.qCover:before{content:"";position:absolute;inset:0;background:var(--scroll-art) center/cover;z-index:-1}
+.qCover h2{writing-mode:vertical-rl;font:30px var(--flow);letter-spacing:.25em;padding:.65em .25em .35em;color:var(--red);background:var(--charter);border:3px double var(--edge)}
+.qArchive{padding:8px 5%}
+.qArchive>div{display:flex;align-items:center;gap:14px;padding:23px 5px;border-bottom:1px solid var(--thin)}
+.qArchive h3{flex:auto;font:23px var(--kai)}
+.qArchive .ic{color:var(--gold)}
+.qEmpty{align-self:center;text-align:center;color:var(--soft)}
+@container(max-width:800px){
+  .qEntry{padding-inline:7px 2px;gap:7px;font-size:18px;min-height:76px}
+  .qEntry small{font-size:13px;word-spacing:-.18em}
+  .qContract{font-size:16px;line-height:1.45}
+  .qContract dd{font:inherit}
+  .qContract h2{font-size:29px}
+  .qContract dl{padding-block:7px 2px}
+  .qContract dl>div{grid-template-columns:4.6em 1fr}
+  .qContract footer>div{column-gap:2cqi}
+  .qContract footer .qItems{column-gap:1.8cqi}
+  .qSeal{font-size:18px}
+}
+@container(max-width:680px){
+  .region:has(>.questBook){padding:6px 10px 5px}
+  .questBook{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:7px}
+  .questBook nav{display:flex;align-items:center;gap:3cqi}
+  .qTabs{flex:1}
+  .qTabs button{font-size:16px;gap:3px}
+  .qTabs button span{font-size:14px}
+  .qEntries,.qCover{display:none}
+  .qChoose{position:relative;display:flex;align-items:center;width:40%;color:var(--gold)}
+  .qChoose select{appearance:none;border:none;width:100%;min-height:42px;background:transparent;font:16px var(--kai);color:inherit;text-align:center;text-overflow:ellipsis;padding-right:18px}
+  .qChoose option{color:var(--ink);background:var(--paper)}
+  .qChoose .ic{position:absolute;right:0;width:17px;pointer-events:none}
+  .qContract header{padding:7px 5% 7px 26%}
+  .qContract h2{font-size:26px}
+  .qContract header p{font-size:14px}
+  .qContract dl{padding:8px 3% 3px}
+  .qContract dt{letter-spacing:.08em;gap:.25em}
+  .qContract dl>div{grid-template-columns:4.1em 1fr}
+  .qContract footer{padding:1px 2% 10px}
+  .qContract footer h3{font-size:16px}
+  .qContract footer>div{font-size:15px}
+  .qItem{gap:4px}
+  .qItem small{font-size:13px}
+  .qSeal{font-size:16px;letter-spacing:0;padding:1px 3px}
+  .qArchive h3{font-size:19px}
+}
+@container(max-width:470px){
+  .qContract footer>div{gap:5cqi}
+  .qContract footer .qItems:not(.qMany){column-gap:4cqi}
+  .qContract footer .qItem{flex-direction:column;text-align:center;gap:3px;--diameter:30px}
+  .qContract footer .qMany .qItem{--diameter:26px}
+  .qContract footer .qItems>.ic{display:none}
+  .qContract footer .qItems{border-bottom:1px dotted var(--thin)}
+}
+@container(max-width:390px){
+  .qContract header{padding-left:20%}
+  .qContract header:before{width:22%}
+  .qContract h2{font-size:23px}
+  .qContract dt .ic{display:none}
+  .qContract dl>div{grid-template-columns:3em 1fr}
+  .qTabs button{font-size:15px}
+  .qChoose select{font-size:15px}
+}
+@container(max-width:330px){
+  .qContract{font-size:15px;line-height:1.38}
+  .qContract dl>div{grid-template-columns:2.65em 1fr}
+  .qContract footer>div{padding-top:2px}
+  .qContract footer{padding-bottom:6px}
+}

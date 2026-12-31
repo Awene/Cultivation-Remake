@@ -1,6 +1,7 @@
 import { 工具, 检查 } from '../inventory/tools.mjs'
 import { 文字, 选项 } from '../inventory/generate.mjs'
 import { 穿戴部位 } from './items.mjs'
+import { 读取配装 } from './equipment.mjs'
 import { 附器中 } from '../character/spirits.mjs'
 import { 连续战斗 } from './session.mjs'
 import { 编入战况 } from './companions.mjs'
@@ -24,7 +25,8 @@ const 指令=对象({
     类型:选项(['攻击','精准','留手','破甲','以伤换伤','干扰','俘获','保护','辅助','挣脱','跳过']),
     目标:{...编号,description:'参战 ID。攻阵或破阵可填 inspect_battle 返回的阵法 ID 或维持者 ID。'},
     目标类型:{...选项(['阵法']),description:'普通攻击指定敌阵时填写，攻击人物省略。'},
-    方式:选项(['近身','御物','咒术','神识','幻术','破阵']),功法:文字,装备:文字,
+    方式:选项(['近身','御物','咒术','神识','幻术','破阵']),功法:文字,
+    装备:{...文字,description:'点名出招填进攻装备的实例ID，包括足部等穿戴件。不可填槽位、品名或物品ID。徒手填「徒手」。'},
     部位:选项(['头部','上身','下身','足部']),目标位置:文字,破甲目的:选项(['损坏','挑落']),状态:文字
   },['类型']),
   额外:对象({
@@ -34,9 +36,9 @@ const 指令=对象({
 },['id'])
 
 export const 战斗工具集=[
-  工具('inspect_battle','查当前战斗或开战草稿的队伍、战斗ID、阵法ID及维持者、玩家装备、功法和物品ID。只读。',{},[]),
+  工具('inspect_battle','查当前战斗或开战草稿的队伍、战斗ID、阵法ID及维持者、玩家进攻装备的槽位、动作及实例ID、功法和物品ID。只读。',{},[]),
   工具('create_battle','开战先登记参战者，不耗时，随后调用 advance_battle。玩家参战用 player、队伍1。观战者不填。NPC 须在场或先 prepare_character。本地野生灵兽用 inspect_crafting 返回的 unit:名称。同队友好，异队敌对。',{battleType:类型,participants:列表(队员,2)},['battleType','participants']),
-  工具('advance_battle','推进当前战斗。默认1轮，玩家明确授权托管才连续推进。orders 每人一条，仅首轮执行，未指定动作托管。战斗目标持续到修改，自主可清除。装备栏、运转功法填ID或卸下、停运。玩家用物需明示。破阵用攻击、方式破阵。以伤换伤仅限本轮玩家明确声明，目标须为敌方单位。返回战报和面板，战后技艺已结算。',{
+  工具('advance_battle','推进当前战斗。默认1轮，玩家明确授权托管才连续推进。orders 每人一条，仅首轮执行，未指定动作托管。战斗目标持续到修改，自主可清除。装备栏、运转功法填ID或卸下、停运。玩家用物需明示。破阵用攻击、方式破阵。玩家本轮明确以伤换伤时，主要类型填以伤换伤，指定敌方单位，可同时选招、指定额外动作。返回战报和面板，战后技艺已结算。',{
     rounds:{type:'integer',minimum:1,maximum:20},orders:列表(指令,0),
     event:{...选项(['停战','接受求饶','拒绝求饶']),description:'各方明确同意才能停战或接受求饶，此时不填动作和轮数。拒绝求饶则同时续战。'}
   },[])
@@ -103,8 +105,13 @@ export function 查询战斗(save,state,玩家名,args={}) {
   if (state.待回应) result.待回应=structuredClone(state.待回应)
   if (!participants.some(p=>p.id==='player'&&!p.离场)) return result
   const p=save.人物[玩家名], bag=p.持有
+  // 开战草案沿用人物配装。续战以战场实际槽位为准，候选与本轮点名共用同一套规则。
+  const slot=state.参战[玩家名]
+  const 战斗配装=slot.装备栏?{...p.战斗配装,装备栏:slot.装备栏}:p.战斗配装
+  const {进攻}=读取配装(bag.装备??{},战斗配装??{},bag.物品,save.物品库,p.修炼进度?.大境界)
   result.玩家={
-    战斗配装:p.战斗配装,运转功法:p.运转功法,
+    战斗配装,运转功法:p.运转功法,
+    进攻装备:进攻.map(({名称:id,槽:槽位,装备,进攻设置})=>({id,槽位,名称:装备.名称,进攻设置,攻击动作:装备.攻击动作})),
     装备:Object.entries(bag.装备??{}).map(([id,x])=>({id,名称:save.物品库[x.物品ID]?.名称,完整度:x.完整度})),
     功法:(bag.功法??[]).map(id=>({id,名称:save.功法库[id]?.名称,类型:save.功法库[id]?.类型})),
     物品:Object.entries(bag.物品??{}).filter(([,n])=>n>0).map(([id,数量])=>({id,名称:save.物品库[id]?.名称,数量}))
@@ -112,15 +119,30 @@ export function 查询战斗(save,state,玩家名,args={}) {
   return structuredClone(result)
 }
 
-// 只读当楼玩家直接声明。完整匹配，避免把转述、否定、条件或询问当作授权。
+// 规划器负责理解招式和整轮安排。只核对当楼玩家原话中的换伤意图，
+// 不要求整条输入等于一条固定口令，也不从功法名、转述或上轮战报取声明。
 function 明示换伤(input,target) {
-  if (typeof input!=='string') return false
-  const action=input.trim().replace(/[ \t　]/g,'').replace(/[。！!.]+$/u,'')
-    .replace(/^(?:我?(?:本轮|这轮|本回合|这回合|这一次|这次)[，,]?)?我?(?:选择|决定|要|直接)?(?:放弃(?:防御|闪避和格挡)[，,]?)?(?:使用|使出)?/u,'')
-  if (action==='以伤换伤') return true
-  return [target,'对手','敌人','他','她','它'].some(n=>
-    ['与','和','跟','对'].some(k=>action===k+n+'以伤换伤') ||
-    ['攻击','攻向','打向'].some(k=>action==='以伤换伤'+k+n))
+  if (typeof input!=='string' || !input.includes('以伤换伤')) return false
+  const text=input.replace(/[ \t　]/g,'')
+    .replace(/(?:“([^”]*)”|"([^"]*)"|『([^』]*)』)/gu,(_,a,b,c)=>'「'+(a??b??c)+'」')
+    .replace(/「[^」]*以伤换伤[^」]*」/gu,'')
+  const names=[target.replace(/[ \t　]/g,''),'对手','敌人','他','她','它']
+  return text.split(/[。！!；;\r\n]|(?<=[？?])/u).some(sentence=>{
+    const i=sentence.indexOf('以伤换伤')
+    if (i<0 || /[？?]$/.test(sentence)) return false
+    const before=sentence.slice(0,i), after=sentence.slice(i+'以伤换伤'.length)
+    const context=before.replace(/「[^」]+」/gu,'').replace(/放弃(?:防御|闪避和格挡)/gu,'')
+    if (/不|没有|别|禁止|取消|放弃|如果|若|假如|是否|什么是|能否|想知道|说|问/u.test(context) ||
+        /^(?:吗|么|呢|是指|是什么|怎么|的意思|的话)/u.test(after)) return false
+    // 同一行可以有武器、功法和其他对象，只核对换伤指向的对手。
+    const direct=before.replace(/放弃(?:防御|闪避和格挡)/gu,'')
+      .match(/(?:与|和|跟|对|向)(?:「([^」]+)」|([^，,「」]+?))(?:使用|使出|选择|采取|进行)?[，,]?$/u)
+    const attack=after.match(/^(?:攻击|攻向|打向)(?:「([^」]+)」|([^，,「」]+))/u)
+    for (const named of [direct,attack]) {
+      if (named && !names.includes(named[1]||named[2])) return false
+    }
+    return !before || /^(?:我|本轮|这轮|本回合|这回合|这一次|这次|选择|决定|直接|放弃防御|放弃闪避和格挡|使用|使出|与|和|跟|对|向)/u.test(before)
+  })
 }
 
 function 解析指令(save,state,玩家名,orders) {
@@ -190,7 +212,7 @@ export function 推进战斗(working,state,玩家名,args,{玩家输入,轮末�
   const main=plans[玩家名]?.主要
   const 玩家声明以伤换伤=main?.类型==='以伤换伤' && 明示换伤(玩家输入,main.目标)
   if (main?.类型==='以伤换伤' && !玩家声明以伤换伤)
-    throw Error('以伤换伤须由玩家本轮明确声明，例如“我放弃防御，以伤换伤”。')
+    throw Error('以伤换伤须由玩家本轮明确声明，可和招式及额外动作一起写。')
   const rounds=args.rounds??1
   const res=连续战斗(working,({轮次})=>({指令:轮次===1?plans:{}}),{
     轮数:rounds,开战:working.战况?undefined:state,玩家名,自动战斗:true,

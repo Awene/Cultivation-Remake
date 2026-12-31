@@ -1,0 +1,184 @@
+/* 卷首检索、卷尾保存固定。目录、正文和长文各自滚动。 */
+#inspect[data-mode=编辑]{
+  --side:clamp(175px,21vw,250px);--gap:clamp(18px,3.4vw,64px);
+  position:fixed;inset:0;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border:0;border-radius:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+  background:var(--paper);color:var(--ink)
+}
+#inspect #editForm{display:grid;grid-template-rows:auto minmax(0,1fr) auto;flex:1;height:100%;min-height:0}
+#editForm [hidden]{display:none}
+#inspect #editForm .edMast{padding:12px 2.4vw;gap:14px}
+#inspect #editForm .edMast:before{background:linear-gradient(90deg,var(--paper) 12%,transparent 58%,var(--paper)),var(--snow) 55% 49%/cover;opacity:.3}
+#inspect #editForm h2{display:flex;align-items:center;gap:12px;font-size:30px}
+#editForm h2 .ic{color:var(--red);font-size:21px}
+#inspect .edMast>span,#inspect .edTrial{font:15px/1.5 var(--kai);letter-spacing:.05em;padding:0 5px;border:1px solid var(--mark);color:var(--red);transform:rotate(-4deg)}
+#inspect .edTrial{text-decoration:none;white-space:nowrap;padding:2px 6px;transform:none;border-color:var(--thin);background:var(--glow)}
+#inspect .edTrial:hover{border-color:var(--mark)}
+#inspect .edMast .small{margin-left:0}
+.edSearch{display:flex;align-items:center;gap:9px;padding:0 12px;min-height:40px;width:min(38vw,415px);margin-left:auto;
+  background:var(--glow);border:1px solid var(--thin);border-radius:4px;color:var(--gold)}
+.edSearch:focus-within{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.edSearch input{width:100%;font-size:17px;color:var(--ink);outline:none}
+.edSearch input::placeholder{color:var(--soft)}
+.edBody{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:0}
+.edMain{display:flex;flex-direction:column;min-height:0}
+.edNav,.edScroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--thin) transparent}
+.edNav{position:relative;isolation:isolate;padding:12px 0 18px;border-right:1px solid var(--thin);background:var(--wash)}
+.edNav:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--shore) center bottom/auto 55% no-repeat;mask-image:linear-gradient(transparent 53%,#000);opacity:.32;pointer-events:none}
+.edNav button:not(.edWho){position:relative;display:flex;width:100%;justify-content:flex-start;gap:14px;min-height:clamp(36px,4.95dvh,49px);padding:2px 12%;letter-spacing:.08em}
+.edNav button .ic{font-size:16px;color:var(--gold)}
+.edNav button[aria-pressed=true]{color:var(--red);background:linear-gradient(90deg,#b879332b,transparent)}
+.edNav button[aria-pressed=true] .ic{color:inherit}
+.edNav button[aria-pressed=true]:before{content:"";position:absolute;inset:6px auto 6px 0;width:3px;background:var(--mark)}
+.edNav button[aria-pressed=true]:after{content:"";position:absolute;right:12%;width:6px;height:6px;transform:rotate(45deg);background:currentColor}
+.edWho,.edCompact{position:relative;display:flex;align-items:center;gap:9px;margin:10px 7%;padding:11px 0;border-block:1px solid var(--thin)}
+.edNav .edWho{width:86%;text-align:left;font-size:17px;padding-right:16px;justify-content:start}
+.edWho>span:nth-child(2){display:grid}
+.edWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edWho small{font:14px/1.4 var(--kai);color:var(--soft)}
+.edWho>.avatar{width:36px;height:36px;border-radius:50%;flex:none;overflow:hidden;outline:1px solid var(--thin)}
+.edWho .ic,.edCompact .ic{position:absolute;right:0;width:16px;color:var(--gold);pointer-events:none}
+.edNav select{appearance:none;background:none;border:none;color:inherit;cursor:pointer;font:16px/1.5 var(--kai);outline-offset:-2px}
+.edNav select{width:100%;text-overflow:ellipsis;padding-right:17px;min-height:36px}
+#editForm option{background:var(--paper);color:var(--ink)}
+.edCompact{display:none}
+.edHeading{display:flex;position:relative;isolation:isolate;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px var(--gap);border-bottom:1px solid var(--thin);background:linear-gradient(100deg,var(--tint),transparent)}
+.edHeading:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--snow) 68% 46%/cover;mask-image:linear-gradient(95deg,transparent 22%,#000 67%,transparent 94%);opacity:.56}
+[data-theme=night] .edHeading:before{opacity:.28}
+.edHeading small{display:block;color:var(--gold);font:16px/1.4 var(--kai);letter-spacing:.08em}
+.edHeading h3{font:32px/1.35 var(--flow);letter-spacing:.05em}
+.edPick{font:inherit;letter-spacing:inherit;min-height:0;display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%}
+.edPick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edPick .ic{width:21px;color:var(--gold)}
+.edTurns{flex:none;display:flex;align-items:center;font:16px var(--number);background:var(--glow);border:1px solid var(--thin);border-radius:3px}
+.edTurns button{color:var(--gold)}
+.edTurns span{min-width:56px;text-align:center}
+.edHeading>button{color:var(--red);flex:none}
+.edScroll{flex:1;min-height:0;scrollbar-gutter:stable;padding:16px var(--gap) 30px}
+.edContent,.edScroll>[data-section=立绘]{max-width:1120px;margin:auto}
+.edGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:15px 24px}
+#editForm .edGrid .field{display:flex;flex-direction:column;gap:5px;font-size:17px;color:var(--ink)}
+.edGrid .field:is(.textarea,.elements),.edGrid .field:only-child,.edGrid .fixedEffect{grid-column:1/-1}
+.edLabel{display:flex;gap:8px;align-items:center;min-height:30px;color:var(--gold)}
+.edLabel label{flex:1}
+.edTrait label{display:flex;align-items:center;gap:6px}
+.edAnatomy,.edNoDetails{grid-column:1/-1}
+.edAnatomy{border-block:1px solid var(--thin);background:linear-gradient(100deg,var(--tint),transparent)}
+.edAnatomy summary{display:flex;align-items:center;gap:12px;min-height:46px;padding:5px 12px;cursor:pointer;color:var(--gold);font-size:18px}
+.edAnatomy summary::-webkit-details-marker{display:none}
+.edAnatomy summary small{margin-left:auto;font:15px var(--kai)}
+.edAnatomy summary .ic{width:17px}
+.edAnatomy[open] summary .ic{transform:rotate(180deg)}
+:is(.edPrivateTabs,.edAllyTabs){display:flex;border-bottom:1px solid var(--thin)}
+.edPrivateTabs{margin:0 12px 6px}
+.edAllyTabs{max-width:1120px;margin:0 auto 18px}
+:is(.edPrivateTabs,.edAllyTabs) button{flex:1;min-height:38px;font:17px var(--kai);color:var(--soft);border-bottom:2px solid transparent}
+:is(.edPrivateTabs,.edAllyTabs) button:is(:hover,[aria-pressed=true]){color:var(--red);border-bottom-color:var(--red)}
+:is(.edPrivateTabs,.edAllyTabs) button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.edAnatomy .edGrid{padding:3px 12px 16px;gap:9px 18px}
+.edAnatomy .edGrid[hidden]{display:none}
+.edAnatomy .edGrid .field.textarea{grid-column:auto;min-width:0}
+.edCurrent .edLabel label:after{content:"当前";margin-left:9px;color:var(--jade);font:14px var(--kai)}
+.edAnatomy summary:hover{color:var(--red)}
+.edAnatomy summary:focus-visible{outline:2px solid var(--blue)}
+.edLabel .small{min-height:30px;width:32px;color:var(--soft)}
+.edLabel .ic{width:17px;height:17px}
+.edUndo{min-height:30px;color:var(--red);font-size:15px}
+#editForm .edGrid .field :is(input:not([type=checkbox]),textarea,select){
+  background:linear-gradient(var(--wash),transparent 40%),var(--surface);
+  border:1px solid var(--rule);border-radius:3px;padding:9px 13px;font:18px/1.56 var(--kai);color:var(--ink)
+}
+#editForm .edGrid .field input[type=number]{font-family:var(--number)}
+#editForm .edGrid .field textarea{font-family:var(--fang);min-height:86px}
+#editForm .edAnatomy .field textarea{field-sizing:content;min-height:5.9em;max-height:14em;width:100%;overflow:auto}
+#editForm .edGrid .field.changed :is(input,textarea,select){border-color:var(--earth)}
+#editForm .edGrid .field.changed .edLabel label:before{content:"";display:inline-block;width:6px;height:6px;background:var(--mark);transform:rotate(45deg);margin:0 8px 3px 1px}
+#editForm .edGrid .field [aria-invalid]{outline:2px solid var(--red)}
+.edRestore{margin-top:22px;color:var(--soft);font-size:16px}
+.edZoom :is(.edContent,.edGrid,.field){height:100%}
+.edZoom .edGrid{grid-template-rows:minmax(0,1fr)}
+#editForm.edZoom .edGrid .field textarea{resize:none;flex:1;min-height:130px;font:19px/1.9 var(--fang)}
+.edZoom .edLabel{display:none}
+.edResults>div{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--thin)}
+.edResults>div>.small{color:var(--gold)}
+.edMatch{flex:1;display:grid;text-align:left;justify-content:stretch;gap:4px;padding:12px 2px;font:17px/1.55 var(--kai)}
+.edMatch small{color:var(--gold)}
+.edMatch b{font-size:19px}
+.edMatch :is(span,ins,del){font:16px/1.6 var(--fang);white-space:pre-wrap}
+.edMatch del{color:var(--soft)}
+.edMatch ins{color:var(--jade);text-decoration:none}
+#inspect #editForm footer{padding:11px 2.5vw;background:var(--wash);gap:12px}
+#inspect #editForm footer button{min-height:41px;white-space:nowrap}
+#inspect #editForm .apply{background:#a5332a;color:#fff9ed;border-color:#872922;box-shadow:inset 0 0 0 2px #a5332a,inset 0 0 0 3px #ffda963f}
+#inspect #editForm .apply:hover{background:#882721}
+#editForm .edMessage{margin-right:auto;display:flex;align-items:center;gap:5px}
+#editForm .edMessage .edTrial{display:none}
+#editForm #editHelp{padding:0;font-size:15px}
+#editForm:has([aria-invalid]) #editHelp{color:var(--red)}
+@media(max-width:760px){
+  #inspect[data-mode=编辑]{--side:156px;--gap:18px}
+  .edNav button{font-size:16px}
+  .edWho{gap:5px}
+  .edWho>.avatar{width:29px;height:29px}
+  .edNav .edWho{font-size:15px}
+  #inspect #editForm .edMast{gap:8px}
+  #inspect #editForm h2{font-size:24px;gap:6px}
+  .edGrid{gap:12px}
+  .edHeading{padding-block:9px}
+  .edHeading h3{font-size:26px}
+  #inspect #editForm footer{gap:8px}
+  #inspect #editForm footer button{padding-inline:10px}
+}
+@media(max-width:620px){
+  #inspect[data-mode=编辑]{--gap:15px}
+  #inspect #editForm .edMast{padding:7px 8px 7px 14px;gap:5px}
+  #inspect #editForm h2{font-size:21px}
+  #inspect #editForm .edMast>span,#editForm h2 .ic,.edNav:before,.edWorld,.edPersonal{display:none}
+  #inspect .edTrial{font-size:14px;padding:2px}
+  .edWho small{display:none}
+  .edNav .edWho{width:100%;font-size:16px;padding-right:16px}
+  .edSearch{width:auto;flex:1;min-height:36px;gap:5px;padding:0 7px}
+  .edSearch .ic{width:17px}
+  .edSearch input{font-size:16px}
+  .edBody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .edNav{display:grid;grid-template-columns:1.25fr 1fr;gap:5%;padding:5px 15px;border:0;border-bottom:1px solid var(--thin)}
+  .edCompact,.edWho{display:flex;margin:0;padding:0;border:0}
+  .edCompact{border-left:1px solid var(--thin);padding-left:15px;color:var(--red)}
+  .edNav select{font-size:16px}
+  .edTurns span{min-width:40px;font-size:14px}
+  .edTurns .small{width:30px;min-height:36px}
+  .edPick{gap:4px}
+  .edHeading small{font-size:14px}
+  .edHeading h3{font-size:23px}
+  .edScroll{padding-block:9px 16px}
+  .edGrid{gap:9px 12px}
+  .edGrid .field:is(.text,.optional,.choice):not(.edTrait){grid-column:1/-1}
+  .edTrait .edLabel{gap:3px}
+  .edAnatomy summary{gap:6px;padding-inline:7px}
+  .edAnatomy .edGrid{padding-inline:7px}
+  .edAnatomy .edGrid .field.textarea{grid-column:1/-1}
+  .edPrivateTabs{margin-inline:7px}
+  .edAllyTabs{margin-bottom:10px}
+  .edPrivateTabs button{font-size:15px;padding-inline:0}
+  #editForm .edGrid .field :is(input:not([type=checkbox]),textarea,select){padding:7px 10px;font-size:16px}
+  #inspect #editForm footer{display:grid;grid-template-columns:auto auto 1fr;padding:6px 12px 10px;gap:4px 8px}
+  #inspect #editForm footer button{font-size:16px;min-width:0;min-height:38px;padding-inline:8px}
+  #editForm .edMessage{grid-column:1/-1;grid-row:1;width:100%;justify-content:space-between}
+  #editForm #editHelp{font-size:14px}
+  #editForm .selectRoot{gap:4px;justify-content:space-between}
+}
+@media(max-width:465px){
+  #editForm .edMast .edTrial{display:none}
+  #editForm .edMessage .edTrial{display:block;padding:2px 4px}
+}
+@media(max-height:490px){
+  #inspect #editForm .edMast,#inspect #editForm footer,.edHeading{padding-block:4px}
+  .edHeading small{display:none}
+  .edHeading h3{font-size:22px}
+  #inspect #editForm.edZoom{grid-template-rows:minmax(0,1fr) auto}
+  #editForm.edZoom .edNav,#editForm.edZoom .edMast{display:none}
+  #editForm.edZoom .edBody{display:flex}
+  #editForm.edZoom .edMain{flex:1}
+}

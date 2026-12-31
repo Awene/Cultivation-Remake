@@ -59,6 +59,10 @@ function motif(kind,type,form,name,prototypeName) {
     return from(types,type)||'book'
   }
   if(type==='下装'&&name.includes('裤'))return 'trousers'
+  // 穿戴件可借用兵器模板，足部刀剑仍画鞋履。专属图已由 lookup 优先处理。
+  if(type==='足部'&&/跟鞋|高跟靴/.test(name))return 'heel'
+  if(type==='足部'&&/履|鞋$/.test(name))return 'shoe'
+  if(['头部','上装','下装','足部','外套','内衣','袜装'].includes(type))return types[type]
   if(from(types,form))return types[form]
   if(from(types,type))return types[type]
   if(from(types,kind))return types[kind]
@@ -361,6 +365,15 @@ make('robe',()=>[path(ice,'M39 11L17 21 2 60 22 71 31 47 23 87Q49 97 78 87L69 47
  path(gold,'M30 13L39 10 52 36 48 44ZM62 10L71 15 47 54 40 46Z M31 46H69V54H31ZM4 52L25 64 22 71 2 60ZM75 64L95 52 98 60 78 71Z'),line('M25 81Q51 90 74 81M40 53L33 83M60 53L66 83M30 22L41 45',pale,2),jewel(50,50,6,jade),ray(21,26)].join(''))
 make('fan',()=>[group('rotate(-14 49 49)',path(lilac,'M50 84L-2 40Q40-21 102 40Z',pale,1.6),path('var(--edge)','M50 84L2 42Q18 45 28 31L42 35 66 20 67 32 80 30 98 42Z'),line('M3 44Q50 0 97 44M33 69Q51 56 67 69',pale,2),...[...Array(9)].map((_,i)=>group('rotate('+(i-4)*12+' 50 84)',line('M50 84V15',gold,1.7))),line('M-1 39L52 86 101 39',gold,4),jewel(50,83,5,rose)),ray(51,24,1)].join(''))
 make('crown',()=>[dual(path(gold,'M50 84L20 77Q21 57 6 33L28 47 24 20 41 42 50 7Z',pale),path('#692b38','M26 72L16 49 39 61 31 37 47 51 50 79Z'),line('M17 56L34 69 35 56M19 72L48 66',gold,2.4),jewel(24,54,4,jade)),path(gold,'M50 18L66 58 50 80 34 58Z',pale),path(rose,'M50 28L59 54 50 67 41 54Z',pale),ray(49,42,1.08),ray(20,21)].join(''))
+// 鞋尖、弓底、刃跟在 30px 下仍留出独立轮廓。
+make('heel',()=>[
+  path(gold,'M71 30L90 31Q84 46 84 84H79Q78 48 68 43Z',pale,1.2),
+  path(ink,'M8 67L29 60C49 72 56 28 78 14L89 13Q96 30 87 45Q72 36 60 57L49 76Q42 86 22 81Q10 79 8 67Z',pale,2),
+  path(ice,'M10 67L31 55L40 64Q54 64 68 33L79 13L90 12L86 36Q71 32 55 61Q44 78 10 67Z'),
+  path(gold,'M8 66Q29 79 48 70Q41 83 20 78Q11 75 8 66ZM72 20L90 8L85 27L80 22L69 31Z'),
+  line('M31 55L42 64Q51 67 64 40M57 43L73 51M80 82H84',pale,2),
+  jewel(66,45,5,rose),ray(69,41,.62),ray(22,69,.44)
+].join(''))
 make('boots',()=>[group('rotate(-12 50 50)',path('var(--edge)','M50 10L88 17Q67 42 68 80L53 85Q49 74 34 80Q4 86 5 58Q20 71 43 53Q53 42 50 10',pale,1.4),path(ice,'M58 21Q62 53 27 69Q48 69 59 54L62 65Q60 36 79 25Z'),path(gold,'M45 6L92 13 86 26 47 18ZM6 60Q16 77 42 71L68 67V80L52 84Q50 74 35 79Q3 87 6 60Z'),line('M55 28L70 34 50 40 65 48 44 55',pale,2),jewel(53,54,6,jade)),ray(35,64)].join(''))
 make('bow',()=>[path('var(--edge)','M6 26L72 96 67 33Z'),line('M12 21L78 92','#f3fddd',1.6),path(gold,'M5 16Q18 6 30 15Q43 22 57 21L80 44Q76 64 88 74L78 95Q83 77 72 70Q64 63 67 47L53 33Q34 36 23 24Z',pale),line('M16 16L57 27 73 46 82 80',jade,3),path(ice,'M5 95L15 76 23 76 74 24 73 17 97 3 85 26 78 26 24 80 25 88Z',white),jewel(66,34,6,jade),ray(79,20,.9)].join(''))
 make('pendant',()=>[line('M39-1Q60 19 46 31M61-1Q40 19 54 31',gold,3),path(rose,'M42 65H58L63 99 52 94 47 102 39 95Z','#ffad56'),circle(50,47,32,ice,gold,3),circle(50,47,27,'none',pale,1.1),use('formation','translate(50 47) scale(.51)','#fce6aa'),jewel(50,46,11,jade),jewel(50,15,5,rose),jewel(50,78,6,gold),ray(33,34,.95)].join(''))
@@ -689,6 +702,7 @@ function entries(){
 }
 
 define('装备','照心璧','pendant')
+define('装备','踏雪穿云','heel')
 define('物品','息壤珠','seed')
 define('物品','溯光晷','dial')
 define('物品','尸体','corpse')

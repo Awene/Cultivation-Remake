@@ -1,0 +1,288 @@
+[hidden]{display:none!important}
+button{min-height:42px}
+.mast button{padding-inline:.55em}
+.mast button#theme{font-size:16px;gap:5px}
+#cases button:after{display:none}
+#cases button[aria-pressed=true]{background:linear-gradient(currentColor,currentColor) center bottom 2px/72% 1px no-repeat}
+.rm-item-art{display:block;flex:none;border-radius:5px}
+.story{padding:20px var(--pad);font:clamp(17px,2.4cqi,20px)/1.65 var(--kai);text-wrap:pretty}
+article{border-block:1px solid var(--thin);background:linear-gradient(var(--paper),transparent)}
+.arrival{min-height:clamp(176px,25cqi,230px);position:relative;isolation:isolate;display:flex;align-items:center;background:linear-gradient(111deg,var(--paper),var(--wash))}
+.arrival:before{content:"";position:absolute;inset:0;background:var(--shore) left 87%/100% auto no-repeat;opacity:.18;z-index:-1}
+[data-theme=night] .arrival:before{mix-blend-mode:luminosity;opacity:.11}
+#zoom{position:absolute;inset:0 0 0 auto;width:63%;cursor:zoom-in;color:var(--ink);overflow:hidden}
+.painting{display:block;background:center/cover no-repeat}
+#zoom .painting{position:absolute;inset:0;mask-image:linear-gradient(90deg,transparent,#0004 12%,black 38%)}
+.painting[data-animal=fox]{background-image:url("../遭遇妖兽/画稿/青丘狐.webp");background-position:72% 35%}
+.painting[data-animal=crow]{background-image:url("../遭遇妖兽/画稿/火鸦.webp");background-position:66% 31%}
+.painting[data-animal=tiger]{background-image:url("../遭遇妖兽/画稿/白额虎.webp");background-position:65% 27%}
+[data-theme=night] #zoom .painting{filter:brightness(.8) saturate(.88)}
+#zoom .ic,.close{position:absolute;top:12px;right:14px;padding:6px;background:var(--glow);box-shadow:0 1px 7px var(--shadow);border-radius:50%;width:33px;height:33px}
+#zoom:hover .ic{color:var(--red);background:var(--paper)}
+.painting[data-animal=shadow]{background:linear-gradient(90deg,var(--paper),transparent),var(--snow) center/cover}
+[data-theme=night] .painting[data-animal=shadow]{background:linear-gradient(#1d283e96,#1d283e96),var(--snow) center/cover}
+.moon{position:absolute;left:63%;top:50%;transform:translate(-50%,-50%);border-radius:50%;height:82%;aspect-ratio:1;
+  background:radial-gradient(circle at 55% 38%,#fff9e9 0 36%,#dec79599 36.5%,transparent 37%),linear-gradient(#ffffffc9,#f5f8ff77);
+  box-shadow:0 0 0 1px #b3935d,0 0 0 6px #f6f7fb64,0 0 0 7px #ae8a5399}
+.moon i{position:absolute;inset:0;border-radius:50%;background:url("../山河人物志/随行剪影.png") 100% 0/200% 200% no-repeat;mask-image:linear-gradient(transparent,#000 5% 78%,transparent)}
+.caption{padding:16px 0 12px var(--pad);position:relative;width:52%;text-shadow:0 1px 5px var(--paper),0 0 12px var(--paper);pointer-events:none}
+h2,.facts,.status,.talents,footer,.moves,#composer>div{display:flex;align-items:center}
+h2{gap:10px;font:30px/1.25 var(--kai);flex-wrap:wrap}
+#name{font:clamp(40px,5.8cqi,54px)/1.2 var(--flow);gap:12px}
+#name .seal{background:#a33428;color:#fff6df;border-color:#963123;outline:1px solid #e7c889;outline-offset:-3px;text-shadow:none;font-size:15px;padding:6px 5px 4px}
+.element{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border:1px solid;border-radius:50%;font:17px/1 var(--kai);color:var(--gold)}
+.element[data-element=木]{color:var(--jade)}
+.element[data-element=火]{color:var(--red)}
+.element[data-element=水]{color:var(--blue)}
+[data-quality]{font:16px/1.35 var(--kai);border:1px solid var(--thin);padding:0 4px;color:var(--soft);background:var(--surface)}
+[data-quality=黄]{color:var(--gold)}
+[data-quality=玄]{color:var(--blue)}
+[data-quality=地]{color:var(--red)}
+.facts{color:var(--gold);font-size:clamp(17px,2.4cqi,21px);margin:9px 0 6px;flex-wrap:wrap}
+.facts span+span:before{display:inline-block;content:"";height:.78em;border-left:1px solid var(--thin);margin:0 .65em}
+.talents{gap:1.2em;font-size:clamp(16px,2.2cqi,19px);flex-wrap:wrap}
+.talents b,dd b{color:var(--jade);font-family:var(--number)}
+.status{color:var(--soft);font-size:17px;margin-top:3px}
+.arrival.brief{min-height:0}
+.brief .caption{width:100%;padding-block:16px;display:flex;align-items:center;gap:1.4em;flex-wrap:wrap}
+.brief .status{margin:0}
+.observation{padding:10px 0;font:17px/1.65 var(--fang);border-top:1px solid var(--rule)}
+#book,footer{margin-inline:var(--pad)}
+.rings,.graphs{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0;border-top:1px solid var(--rule)}
+.meterRing{display:flex;align-items:center;gap:9px;justify-content:center;--tone:var(--red);line-height:1.35}
+[data-ink=灵气]{--tone:var(--blue)}
+[data-ink=修为]{--tone:var(--gold)}
+[data-ink=寿元]{--tone:var(--jade)}
+.dial{position:relative;width:39px;flex:none;color:var(--tone)}
+.dial svg:first-child{display:block;width:100%;stroke:var(--rule);stroke-width:4;fill:none}
+.dial circle+circle{stroke:currentColor;stroke-linecap:round}
+.dial .ic{position:absolute;inset:24%;width:52%;height:52%}
+.meterRing small{color:var(--tone);margin-left:.5em;font:15px var(--kai)}
+.value{display:block;color:var(--soft);font:15px/1.35 var(--number)}
+[data-ink=修为] .value{font-family:var(--kai)}
+.graphs{grid-template-columns:repeat(3,1fr);padding:10px 0}
+[data-chart="0"]{--tone:var(--blue)}
+[data-chart="1"]{--tone:var(--red)}
+[data-chart="2"]{--tone:var(--jade)}
+.graph{flex-direction:column;gap:1px}
+.graph+.graph,.moves button+button{border-left:1px solid var(--thin)}
+.graph b{color:var(--tone);letter-spacing:.07em}
+.graph:hover,.moves button:hover{background:linear-gradient(90deg,transparent,var(--tint),transparent)}
+.radar{width:min(100%,198px);fill:var(--tone);overflow:visible}
+.mesh{fill:none;stroke:var(--thin)}
+.actual{stroke:var(--tone);fill:color-mix(in srgb,var(--tone) 20%,transparent);stroke-width:1.8}
+.radar text{font:15px var(--kai);fill:var(--ink)}
+.radar tspan{font:15px var(--number);fill:var(--tone)}
+.moves,footer{border-top:1px solid var(--rule);padding:9px 0}
+.moves>b{color:var(--gold);margin-right:1.4em}
+.moves button{flex:1;justify-content:flex-start;text-align:left;padding:0 1em;gap:.6em}
+.moves small{display:block}
+.hit{margin-left:auto}
+.hit b{color:var(--red)}
+.moves:has(button+button) .hit{font-size:14px}
+.moves:has(button+button) .hit b{display:block}
+.moves .ic{width:.9em;color:var(--gold)}
+footer{gap:1.2em;padding-block:12px;justify-content:center}
+footer button{width:min(34%,160px);letter-spacing:.15em;text-indent:.15em}
+.tame{color:var(--jade);background:var(--paper);border:1px solid currentColor;outline-offset:-4px;border-radius:3px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px var(--rule)}
+.tame:hover:not(:disabled){background:var(--wash);color:var(--blue)}
+.primary{padding:0 1.6em;background:linear-gradient(170deg,#b34332,#932b26);color:#fff7e7;border:1px solid #932b26;border-radius:3px;box-shadow:inset 0 0 0 2px #b44935,inset 0 0 0 3px #ffd89494}
+.primary:is(:hover,:active):not(:disabled){color:white;filter:brightness(1.1)}
+.primary:focus-visible{outline-offset:2px}
+
+#trial,#composer{margin:14px 6px 0;padding:4px 14px;font-size:16px;color:var(--soft);background:color-mix(in srgb,var(--paper) 86%,transparent);border-radius:8px}
+#trial a{float:right;color:var(--soft);line-height:42px;text-underline-offset:4px}
+#trial a:hover{color:var(--red)}
+#receipt,#snapshot{white-space:pre-wrap;overflow-wrap:anywhere}
+#snapshot{font:15px/1.5 var(--fang);padding:10px;max-height:45vh;overflow:auto;overscroll-behavior:contain;background:var(--wash)}
+#trial summary{list-style-position:inside;cursor:pointer;line-height:42px;color:var(--gold);width:max-content}
+#trial summary:hover{color:var(--red)}
+#trial p{padding:5px 0;text-wrap:pretty}
+#composer>div{gap:8px}
+#composer label{color:var(--ink)}
+#undo{margin-left:auto;color:var(--red)}
+#draft{color:var(--ink);background:none;width:100%;resize:vertical;border:none;border-top:1px solid var(--rule);font:17px/1.5 var(--kai);padding:7px 0}
+summary:focus-visible,textarea:focus-visible{outline:2px solid var(--blue)}
+html:has(dialog[open]){overflow:hidden}
+dialog{width:min(470px,calc(100% - 24px));max-width:none;max-height:90dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--paper);
+  border:1px solid var(--surface);border-radius:13px;box-shadow:0 23px 70px var(--shadow);outline:1px solid var(--thin);outline-offset:-6px;padding:0}
+dialog::backdrop{background:#10182885;backdrop-filter:blur(4px)}
+#content{padding:28px}
+.close{z-index:2;min-height:36px;width:36px}
+dialog h2{font-size:26px;padding-right:24px;gap:9px}
+dialog h2 .ic{color:var(--gold)}
+dialog p{font:18px/1.7 var(--kai);text-wrap:pretty;margin-top:14px}
+dialog small{display:block;line-height:1.6}
+dialog dl{padding-block:10px;border-block:1px solid var(--thin);margin:12px 0}
+dl div{display:flex;gap:1em;justify-content:space-between;align-items:baseline;padding:3px 0}
+dt{color:var(--soft)}
+dd{text-align:right}
+.magnified dd{flex:1;display:flex;align-items:center;justify-content:space-between}
+.magnified i{background:linear-gradient(to right,var(--tone) var(--amount),var(--rule) var(--amount));width:74%;height:4px}
+.magnified b{color:var(--tone)}
+.artView{width:min(880px,calc(100% - 24px))}
+.artView #content{padding:0 0 20px}
+.artView .painting{width:100%;aspect-ratio:3/2;background-size:contain;position:relative}
+.artView .painting[data-animal=shadow]{background-size:cover}
+.artView .moon{left:50%}
+.artView h2,.artView p{margin:14px 6% 0}
+@media(prefers-reduced-motion:no-preference){
+  #zoom .painting{animation:arrive .68s ease-out}
+  #book,dialog[open]{animation:openBook .18s ease-out}
+  @keyframes arrive{from{opacity:.25;transform:translateX(12px)}}
+  @keyframes openBook{from{opacity:.4;transform:translateY(-4px)}}
+}
+@media(max-width:540px){
+  #trial,#composer{margin:10px 0 0;padding:4px 9px;font-size:15px}
+  #content{padding:22px 18px}
+  dialog h2{font-size:22px}
+}
+@container(max-width:700px){
+  .moves:has(button+button) .hit{display:none}
+  .story{padding-block:14px;line-height:1.55}
+  .caption{padding-block:12px 9px}
+  .rings{padding-block:9px}
+  .meterRing{gap:5px;font-size:16px}
+  .meterRing small,.value{font-size:14px}
+  .dial{width:32px}
+  .graphs{padding-block:7px}
+  .moves button{padding:0 .45em}
+  .moves>b{margin-right:.5em}
+  .moves,footer{font-size:17px}
+}
+@container(max-width:540px){
+  .story{padding-block:13px;font-size:16px}
+  .arrival{min-height:165px}
+  .caption{width:59%}
+  #zoom{width:60%}
+  #zoom .painting{mask-image:linear-gradient(90deg,transparent,#0002 13%,black 42%);background-position-x:71%}
+  #zoom .ic{width:28px;height:28px;top:8px;right:8px}
+  #zoom .moon{height:auto;width:69%;left:60%}
+  #name{font-size:34px;gap:6px}
+  #name .seal{font-size:12px;padding:4px 3px 2px}
+  .element{font-size:14px}
+  [data-quality]{font-size:14px;padding-inline:2px}
+  .facts{margin-block:8px 5px;font-size:16px}
+  .facts span+span:before{margin-inline:.4em}
+  .talents{font-size:15px;gap:.7em}
+  .status{font-size:15px}
+  .brief .caption{gap:4px 1.2em}
+  .rings{grid-template-columns:repeat(2,1fr);gap:5px 0}
+  .meterRing{justify-content:flex-start;gap:7px;padding-left:5%}
+  .graphs{margin-inline:-2cqi}
+  .graph{gap:5px;font-size:16px}
+  .graph b{letter-spacing:0;word-spacing:-.28em}
+  .radar text{font-size:19px}
+  .radar tspan{font:18px var(--kai)}
+  .radar text:first-of-type{transform:translateY(-4px)}
+  .radar text:nth-of-type(3),.radar text:nth-of-type(4){transform:translateY(4px)}
+  .moves{font-size:16px;padding-block:7px}
+  .moves button{gap:5px;padding-inline:6px}
+  .moves small{font-size:13px}
+  .hit b{display:block}
+  .moves .rm-item-art{width:32px;height:32px}
+  .moves:has(button+button)>b,.moves:has(button+button) .ic{display:none}
+  footer{gap:.7em;padding-block:8px;font-size:16px}
+  .primary{padding:0 1.22em}
+}
+@container(max-width:360px){
+  #name{font-size:29px;gap:5px}
+  .caption .facts,.talents,.status{font-size:14px}
+  .talents{gap:.4em}
+  .graph{font-size:14px}
+  .meterRing{padding:0;font-size:14px;gap:4px}
+  .meterRing small,.value{font-size:13px}
+  .dial{width:26px}
+  .radar text{font-size:21px}
+  .radar tspan{font-size:20px}
+  .radar text:first-of-type{transform:translateY(-7px)}
+  .radar text:nth-of-type(3),.radar text:nth-of-type(4){transform:translateY(8px)}
+  .moves button{font-size:15px;padding-inline:3px}
+  .moves small{font-size:12px}
+  .moves:has(button+button) .type{display:none}
+}
+@media(max-width:364px){
+  #cases button{font-size:14px;gap:3px}
+  #cases .rm-item-art{width:20px;height:20px}
+  #trial{font-size:14px}
+  dialog h2{font-size:20px;gap:6px}
+  dialog h2 .rm-item-art{width:36px;height:36px}
+}
+@media(max-height:680px) and (min-width:560px){
+  body{padding-top:max(3px,env(safe-area-inset-top))}
+  .mast{min-height:47px}
+  .story{font-size:16px;padding-block:12px;line-height:1.45}
+  .arrival{min-height:160px}
+  .caption{padding-block:10px 3px}
+  .rings{padding-block:7px}
+  .graphs{padding-block:6px}
+  .radar{max-width:164px}
+  .moves,footer{padding-block:7px}
+}
+
+/* 群兽共用一景。头像按物种取景，进入名册后读取选中个体。 */
+#scene:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.flock{position:relative;isolation:isolate;padding:17px var(--pad) 24px;background:linear-gradient(var(--wash),transparent)}
+.flock:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--snow) center 41%/cover;opacity:.16;mask-image:linear-gradient(120deg,#0001,#000 66%,#0004)}
+[data-theme=night] .flock:before{mix-blend-mode:luminosity;opacity:.19}
+.flock #name{font-size:clamp(29px,4.6cqi,40px);text-shadow:0 1px 4px var(--paper)}
+.flock h2 small{font:17px var(--kai);color:var(--soft);margin-left:.35em}
+.portraits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,50%),1fr));row-gap:17px;margin-top:20px}
+.species{position:relative;flex-direction:column;gap:12px;padding:3px 8px 6px;text-shadow:0 0 8px var(--paper)}
+.species:hover .face,.species:focus-visible .face{outline-color:var(--red);box-shadow:0 3px 21px var(--shadow)}
+.face{display:grid;position:relative;width:clamp(84px,14cqi,126px);aspect-ratio:1;border-radius:50%;border:3px solid var(--paper);outline:1px solid var(--gold);box-shadow:0 3px 10px var(--shadow)}
+.face .painting{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--thin)}
+.face [data-animal=fox]{background-size:320%;background-position:83% 21%}
+.face [data-animal=crow]{background-size:290%;background-position:60% 5%}
+.face [data-animal=tiger]{background-size:275%;background-position:73% 19%}
+.face .moon{left:50%;height:100%;background:linear-gradient(140deg,#fff9ec,#e7f1fc)}
+[data-theme=night] .face .moon{background:linear-gradient(140deg,#f5e2bf,#acbedb)}
+.face b{position:absolute;bottom:0;right:-8px;min-width:2.15em;padding:2px 7px 3px;background:#993329;color:#fff7e4;font:18px/1.05 var(--number);text-shadow:none;border-radius:12px 4px 10px 3px;border:1px solid #f9deb3;box-shadow:0 1px 4px var(--shadow)}
+.speciesInfo{display:grid;gap:3px}
+.speciesInfo strong{font:clamp(21px,3cqi,26px)/1.18 var(--kai);letter-spacing:.08em}
+.speciesInfo small{font:16px/1.45 var(--kai);text-wrap:balance}
+.one{padding-block:16px}
+.one:before{opacity:.32;mask-image:linear-gradient(90deg,#0001,#0003 50%,#000)}
+.one .species{width:100%;flex-direction:row;text-align:left;justify-content:flex-start;gap:5cqi;padding:5px 0;margin-top:6px}
+.one .face{flex:none;width:clamp(75px,13cqi,109px)}
+.one .speciesInfo{display:flex;gap:4px 1.25em;flex-wrap:wrap;font-size:clamp(16px,2.2cqi,20px)}
+.one .speciesInfo span{white-space:nowrap}
+.one .ic{display:block;margin-left:auto;color:var(--red)}
+.switcher{display:flex;align-items:center;gap:4px;padding:4px var(--pad);background:var(--wash);border-bottom:1px solid var(--thin);font-size:16px}
+.switcher button{min-width:38px}
+.switcher .ic{width:1em;height:1em}
+#back{margin-right:auto;gap:4px;color:var(--red);white-space:nowrap}
+#back:hover{text-decoration:underline;text-underline-offset:4px}
+#back .ic,[data-step="-1"] .ic{transform:rotate(180deg)}
+.switcher label{position:relative}
+#member{appearance:none;color:var(--ink);background:var(--paper);padding:6px 30px 6px 12px;width:100%;min-height:38px;border:1px solid var(--thin);border-radius:4px;font:inherit;text-align:center;cursor:pointer}
+#member:hover{border-color:var(--gold)}
+#member:focus-visible{outline:2px solid var(--blue)}
+.switcher label .ic{position:absolute;right:8px;top:calc(50% - .5em);pointer-events:none}
+@media(max-width:820px){
+  .mast{flex-wrap:wrap;gap:0;padding-block:4px}
+  .mast nav{order:3;flex-basis:100%;justify-content:space-between;gap:0}
+  #cases button:before{display:none}
+}
+@media(max-width:540px){
+  #cases button{font-size:15px;padding-inline:.16em}
+  #cases .rm-item-art{display:none}
+}
+@container(max-width:540px){
+  .flock{padding-block:13px 17px}
+  .portraits{margin-top:12px;row-gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .face b{font-size:16px}
+  .speciesInfo small{font-size:14px}
+  .one .speciesInfo{display:grid}
+  .switcher{font-size:15px;flex-wrap:wrap;gap:0;padding:3px 1cqi}
+  .switcher button{min-width:33px}
+  #back{gap:0}
+  .switcher label{flex:1}
+  #member{padding-inline:3px 20px}
+  .switcher label .ic{right:4px}
+}
+@container(max-width:420px){
+  .switcher:has(select){display:grid;grid-template-columns:auto 1fr auto}
+  .switcher:has(select) #back{grid-column:1/-1;min-height:33px;padding-inline:8px}
+  .species{gap:8px}
+}

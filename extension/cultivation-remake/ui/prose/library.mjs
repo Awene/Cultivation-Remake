@@ -914,6 +914,8 @@ const grade=item=>[item.大境界,item.品质&&item.品质+'品'].filter(Boolean
 const types={process_material:'加工',craft_item:'试制',craft_batch:'复刻',evolve_equipment:'改铸'}
 const labelOf=e=>e.名称||e.状态||''
 function effects(item,full=false){
+  if(!full&&item.效果简述)return [item.效果简述]
+  if(Array.isArray(item.效果说明)&&item.效果说明.length)return item.效果说明
   const lines=[]
   for(const t of item.触发效果||[]){
     if(t.吸血)lines.push((full?t.触发+'，':'')+'吸血 '+t.吸血)
@@ -962,10 +964,15 @@ function details(entries,start,origin){
     for(const [i,b] of [...switches.children].entries())b.setAttribute('aria-pressed',String(entries[i]===entry))
     content.replaceChildren()
     content.dataset.rank=item.品质
+    if(entry.renderDetail){
+      content.scrollTop=dialog.scrollTop=0
+      entry.renderDetail(content,entry)
+      return
+    }
     const top=make(content,'header','pr-sheet-head')
     icon(top,item,96)
     const title=make(top,'div','pr-sheet-title')
-    make(title,'div','pr-kind',[label,item.形式||item.子类||item.类型,grade(item)].filter(Boolean).join('　'))
+    make(title,'div','pr-kind',[label,item.器型名,item.形式||item.子类||item.类型,grade(item)].filter(Boolean).join('　'))
     const name=make(title,'h2','',item.名称)
     if(quantity!=null)make(name,'small','',' × '+fmt(quantity))
     integrity(title,item.完整度)
@@ -1156,6 +1163,8 @@ function draw(host,d,options={}){
   const original=d.asset&&{item:d.asset,label:'原装备'}
   const target=d.result&&{item:d.result,label:d.asset?'改铸后':'产物',quantity:d.asset?null:d.count}
   const list=[original,...mats,target].filter(Boolean)
+  // 嵌入页可提供自己的只读内容，切换、关闭和焦点仍由同一个弹窗管理。
+  if(options.renderDetail)for(const entry of list)entry.renderDetail=options.renderDetail
   if(options.replay){
     const items={mats,original,target,inspect:entry=>details(list,entry,host),effects,essence}
     const player=options.replay.mount(host,d,options.trace,options,items)
@@ -6815,10 +6824,10 @@ export const sightHTML=String.raw`<article id="scene" aria-labelledby="name"></a
     <div id="content"></div>
   </dialog>`
 
+// 正文只使用本楼已披露的回执。独立群体试阅入口另见初遇.js。
 export function drawSighting(root,entry,key,intend){
 const $=id=>root.querySelector('#'+id)
 let open=true
-
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   const num=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format
   const signed=n=>n>0?'+'+num(n):num(n)
@@ -6839,7 +6848,6 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
   const badge=k=>`<i class="element" data-element="${esc(k)}">${esc(k)}</i>`
   const grade=k=>`<span data-quality="${esc(k)}">${esc(k)}品</span>`
   const arrow=icon('右')
-
 const portrait=(item,size)=>RemakeIcons.icon(item.ref,{size})
   const skillIcon=(skill,size)=>RemakeIcons.icon(skill,{kind:'功法',size})
   const cost=a=>esc(a.消耗).replace(/: (\d+)/,(_,n)=>' '+num(+n))
@@ -6955,10 +6963,8 @@ const portrait=(item,size)=>RemakeIcons.icon(item.ref,{size})
       <p>${difference}。持平即可收服。</p>
       <small>按当时的情况估算。实际尝试时重新判定，收服后可在随行里安排出战。</small>`)
   }
-
 $('scene').dataset.source=entry.record?'known':'seen'
 $('scene').innerHTML=encounter(entry,entry.record?'辨识':'初遇')
-
 $('scene').onclick=e=>{
     const el=e.target.closest('button')
     if(!el)return
@@ -6981,7 +6987,6 @@ $('scene').onclick=e=>{
   $('details').onclose=()=>{
     if(!$('details').open)$('content').replaceChildren()
   }
-
 }
 
 export const FightCSS=String.raw`/* 以纸页承接正文，断桥、对阵与结算属于同一幅横卷。 */

@@ -27,7 +27,7 @@ test('九族男女主角各有独立画稿和头像取景，横竖屏保留原�
     ids.add(id)
     const file='月下问道/画稿/九族主角/'+race+'_'+(sex?'女':'男')+'.webp'
     assert.equal(painting[id],file)
-    assert.ok(existsSync(new URL('../doc/美术/'+file,import.meta.url)),file)
+    assert.ok(existsSync(new URL('./art/'+file,import.meta.url)),file)
     // 画稿约为 4:5，眼线在头像框的 45% 处。裁切不得露出画外空白。
     assert.ok(Math.min(x,100-x)*zoom>=50&&y*zoom*1.25>=45&&(100-y)*zoom*1.25>=55,id)
   }

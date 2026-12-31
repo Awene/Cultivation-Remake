@@ -58,7 +58,6 @@ function quests(){
     esc(typeof q==='object'?Object.values(q).filter(v=>typeof v==='string').join(' · '):q))).join('')
   return heading('历练')+(open||'<p class="empty">暂无在办委托。</p>')+heading('已结案')+(done||'<p class="empty">暂无结案记录。</p>')
 }
-
 ;
 // 复用开局页的朱笔、日月与物件图标。其余纹样按 32 格描绘。
 const marks = {
@@ -146,7 +145,6 @@ function meter(label, n, max) {
     <i aria-hidden="true"><em style="width:${Math.min(100,Math.max(0,n/max*100))}%"></em></i>
   </div>`
 }
-
 ;
 // 取自自定义开局 ui/opening/insignia.mjs，离线页面仅携带用到的纹印。
 const rimArt="<svg class=\"sealRim\" aria-hidden=\"true\" viewBox=\"0 0 100 100\"><path d=\"M9 36A43 43 0 0 1 42 8M58 8A43 43 0 0 1 91 36M91 64A43 43 0 0 1 58 92M42 92A43 43 0 0 1 9 64M5 40A46 46 0 0 1 31 8M69 92A46 46 0 0 0 95 60\"/><path fill=\"currentColor\" d=\"m50 2 4 5-4 5-4-5ZM50 88l4 5-4 5-4-5ZM7 44l3 6-3 6-3-6Zm86 0 3 6-3 6-3-6Z\"/></svg>"
@@ -171,7 +169,6 @@ const stamps={
   "scroll": "<svg aria-hidden=\"true\" class=\"ic sealStroke\" viewBox=\"0 0 32 32\"><path d=\"M7 4h18a3 3 0 0 1 0 6h-3m0 12V7c0-4 6-4 6 0M8 22V7c0-2-3-2-4 0v3h4M4 23h15c0 7 7 6 7 0h-4M4 23q0 5 5 5h14M12 11h6m-6 5h5\"/></svg>",
   "gold": "<svg aria-hidden=\"true\" class=\"ic sealStroke\" viewBox=\"0 0 32 32\"><path d=\"M16 2 5 12l6 14 5 4 5-4 6-14ZM5 12h22M16 2l-5 10 5 18 5-18Z\"/></svg>"
 }
-
 ;
 // 原图等比浮在人物页上，保留图片自带的背景，透明区域只用于返回。
 const gallery=(()=>{
@@ -366,9 +363,7 @@ const gallery=(()=>{
     show(valley.cast(view.scene,view.local).find(p=>p.id===view.person))
   }}
 })()
-
 ;
-
 const collections = {
   主角:p=>p.id==='su', 在场:p=>!!p.present, 道侣:p=>p.partner,
   关注:p=>!!p.star, 众生录:p=>p.id!=='su'
@@ -619,9 +614,7 @@ function character(list) {
     pageArrow('prev')+pageArrow('next')
   return nav+'<div class="stage">'+body+arrows+'</div>'+sheetNav()
 }
-
 ;
-
 // 与 prototype/combat/rules.mjs 的层级及 growth/scales.mjs 的无加成技艺换算一致。
 const study=(()=>{
   const realms=['凡人','炼气','筑基','金丹','元婴','化神','炼虚','合体','大乘']
@@ -967,9 +960,7 @@ const study=(()=>{
   }
   return {teaching,page,crafts,recipe,batch,recipeCommand,slots,detail,change,plan,mount,readBook,bookState,rankLock,fee}
 })()
-
 ;
-
 const battleView=(()=>{
 
   const parts=['头部','上身','下身','足部']
@@ -1212,7 +1203,6 @@ const battleView=(()=>{
   }
   return {page,activate,change,reset(){choice={...defaults}}}
 })()
-
 ;
 // 按凡界舆图.html 的顺序读实画图籍，不启动正式阅图页，也不改地图和存档。
 const worldAtlas=(()=>{
@@ -1727,7 +1717,6 @@ const worldAtlas=(()=>{
   }
   return {page,mount,open}
 })()
-
 ;
 // 传闻沿用坊间传闻图册，来讯只读同一候选已经送达的主线。消息页不写入存档。
 const newsView=(()=>{
@@ -1927,9 +1916,7 @@ const newsView=(()=>{
   }
   return {rows,restore,page,activate,search}
 })()
-
 ;
-
 function workshop([p]){
   const all=p.recipes||[]
   if(!all.length)return heading('制造')+'<p class="empty">尚未习得配方。</p>'
@@ -1952,9 +1939,7 @@ function region(list){
   return `<section class="interior region" aria-label="${view.world}">${worldPages[view.world](list)}
     <div class="back">${button('back',icon('up')+'收起'+view.world+'，返回人物')}</div></section>`
 }
-
 ;
-
 const elements=['金','木','水','火','土']
 const rootLabel=s=>s?('零单双三四五'[s.length]+'灵根'):'未检测'
 const register=(()=>{
@@ -2104,7 +2089,6 @@ async function saveChanges(form,id,reset){
   if(!Object.keys(changes).length)return '资料未变。'
   return persist(id,{type:'edit',fields:changes})
 }
-
 ;
 // 相对取景位置按可拖动的余量保存，原图和大图都不裁切。
 function cropStyle(pos){
@@ -2335,7 +2319,6 @@ const illustrations=(()=>{
   }
   return {ready,form,choose,reset,save,pending:()=>draft?.pending,reading:()=>draft?.reading,release,changed:()=>draft?.changed}
 })()
-
 ;
 // 叙述状态与只读效果一起展示。角标表示层数，不能统一换算成剩余轮数。
 function conditions(p){
@@ -2485,7 +2468,6 @@ function fixedConditions(p){
   return '<div class="fixedEffect fixedConditions">'+icon('lock')+'<span>'+
     p.conditions.map(x=>x.name+' ×'+num(x.layers)).join('　')+'</span><small>程序状态 · 只读</small></div>'
 }
-
 ;
 // 人物简介中的环读剩余比例，缺口是损失量。标签直接标出损失。
 marks.pencil='M5 22 22 5l5 5-17 17-7 2zM19 8l5 5M5 22l5 5M22 5l2-2q2-2 5 1t0 4l-2 2M15 28h14'
@@ -2821,9 +2803,7 @@ const inspector=(()=>{
   })
   return {open,active:()=>dialog.open}
 })()
-
 ;
-
 const outfit=(()=>{
   const elements=[...'金木水火土']
   const slotType=slot=>slot.replace(/[一二]$/,'')
@@ -3027,7 +3007,6 @@ const outfit=(()=>{
   }
   return {page,mount,intent,panel,change,options,locked,limit,percent,traits,essence}
 })()
-
 ;
 // 行囊和装备页共用同一人物快照。只把未穿戴的装备实例放入物品格。
 const pack=(()=>{
@@ -3247,7 +3226,6 @@ const pack=(()=>{
   }).observe(root)
   return {page,update,use,size,afterEquip}
 })()
-
 ;
 // 灵兽与傀儡共用一个战外出战位。维修直接追加草稿，喂养和授技需先选定素材或功法。
 const escort=(()=>{
@@ -3625,9 +3603,7 @@ const escort=(()=>{
   }
   return {page,mount,dispatch,panel,refresh,zoom,search,repair,select,hasDamagedPuppets,group,thumbnail}
 })()
-
 ;
-
 const base={
   unitPage:1,damaged:false,bodyBack:false,books:false,crowd:false,design:0,within:'',battle:'',archive:'',
   scene:'walk', demo:false, trial:'', local:false, fold:false, night:false, person:'su', group:'主角', roster:'',
@@ -4039,6 +4015,7 @@ window.addEventListener('pointerup',e=>{
 book.addEventListener('click',e=>{
   if(blockClick&&e.detail){blockClick=false;e.preventDefault();e.stopPropagation()}
 },true)
+;
 window.syncTheme=dark=>{
   view.night=dark
   draw(document.activeElement?.dataset.key==='night'?'night':'')

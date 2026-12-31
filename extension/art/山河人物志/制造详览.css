@@ -1,0 +1,121 @@
+/* 百工试算的只读详览。明细单独滚动，切换物件时仍能看到选中项。 */
+.pr-dialog.craftInspect{width:min(94vw,612px);max-width:94vw;overflow:hidden;max-height:92dvh;--pad:clamp(14px,4vw,26px)}
+.craftInspect .pr-sheet{display:grid;grid-template-rows:minmax(0,1fr) auto;max-height:calc(92dvh - 2px)}
+.craftInspect .pr-close{z-index:2;color:var(--ink);background:var(--paper);border-radius:50%;width:34px;min-height:34px;top:8px;right:8px}
+.craftInspect .pr-content{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;container:inspect / inline-size}
+.craftInspect .pr-content:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.craftInspect .pr-sheet-head{padding:17px 48px 16px var(--pad);--diameter:76px;gap:19px;border-radius:0;border-right:0}
+.craftInspect .pr-sheet-title h2{line-height:1.38;font-size:29px;overflow-wrap:anywhere}
+.craftInspect .pr-sheet-title small{white-space:nowrap;font-size:17px}
+.forgePrice{display:grid;gap:3px;justify-items:end;color:var(--soft);font:15px/1.35 var(--kai);margin-right:9px}
+.forgePrice b{font:18px var(--number);color:var(--gold)}
+.forgeIdentity{display:flex;gap:9px;align-items:center;font-size:16px;color:var(--soft)}
+.forgeFacts{display:grid;gap:14px;padding:16px var(--pad) 19px}
+.forgeFacts .packLore{font:16px/1.6 var(--fang)}
+.forgeFacts .packLore:not(:first-child){border-top:1px solid var(--rule);padding-top:10px}
+.forgeFacts .packEffect .ic,.forgeFacts .element{flex:none}
+.forgeFacts .gearTraits:empty,.forgeFacts .artStats:empty{display:none}
+.forgeFacts .gearProfile{grid-template-columns:43% 1fr;gap:12px}
+.forgeFacts .gearIntegrity{display:flex}
+.forgeFacts .gearTraits p{font:17px/1.52 var(--kai)}
+.forgeFacts .gearEssence>div{margin-top:8px}
+.forgeMetrics{display:flex;align-items:baseline;gap:6px 25px;flex-wrap:wrap;font:16px/1.4 var(--kai);color:var(--soft)}
+.forgeMetrics b,.forgeTrait b{color:var(--jade);font:18px var(--number);font-variant-numeric:tabular-nums}
+.forgeTrait{display:flex;align-items:baseline;gap:15px}
+.forgeTrait strong{color:var(--red);flex:none}
+.forgeTrait b{margin-left:auto;white-space:nowrap}
+.forgeSource p{font-size:15px;color:var(--soft);margin-top:4px}
+.forgeAlly{display:grid;grid-template-columns:35% minmax(0,1fr);align-items:center;gap:18px}
+.forgeAlly .allyOverview{border-top:0}
+.forgeAlly .allyCharts{padding:0}
+.forgeAlly .allyChart{grid-template-rows:auto auto}
+.forgeAlly .allyChart .radar{height:auto}
+.forgeTotal{text-align:center;color:var(--soft);font-size:14px}
+.forgeReadings{display:grid;gap:10px}
+.forgeReadings .forgeMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.forgeReadings .forgeMetrics b{display:block;font-size:23px;line-height:1.35}
+.forgeReadings .allyFacts{gap:10px;padding-top:11px}
+.forgeReadings .allyFacts dd>span{white-space:normal;overflow:visible}
+.forgeAlly .allyFacts dt,.forgeAlly .allyFacts .effectText{display:inline}
+.forgeAlly .allyChart .radar text:nth-of-type(n){transform:none;font-size:16px}
+.forgeAlly .allyChart .radar tspan{font:15px var(--number)}
+.forgeAlly .allyChart{gap:4px}
+.forgeReadings .allyFacts .shortScore{display:none}
+.forgeReadings .allyFacts .fullScore{display:inline}
+.forgeBeast{grid-template-columns:1fr}
+.forgeBeast .forgeMetrics{grid-template-columns:repeat(4,1fr)}
+.forgeBeast .forgeMetrics b{font-size:17px}
+.forgeSkill{border-top:1px solid var(--thin);padding-top:12px}
+.forgeSkillHead{display:flex;align-items:center;gap:9px;--diameter:36px;margin-bottom:10px}
+.forgeSkillHead h4{font:23px/1.3 var(--flow)}
+.forgeSkillHead small{margin-left:auto;font-family:var(--kai)}
+.forgeSkill .artStats{background:var(--wash);padding:9px 0 8px;border:0;margin:0 0 10px}
+.forgeSkill .artStats dd{font-size:21px;margin-top:3px}
+.forgeSkill .artEffects{margin:4px 0 0}
+.forgeSkill .artEffects li{font-size:17px;line-height:1.4}
+.forgeFacts .forgeSkill .packLore{border:0;padding:0;margin-top:6px}
+.craftInspect .pr-switches{gap:4px 6px;padding:9px 3%;overflow:auto;max-height:26dvh;overscroll-behavior:contain;scrollbar-width:thin}
+.craftInspect .pr-switch{padding:3px 6px;line-height:1.3;max-width:100%;text-align:left;--diameter:24px;min-height:36px}
+@container inspect (max-width:480px){
+  .craftInspect .pr-sheet-head{--diameter:58px;padding:12px 38px 12px var(--pad);display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+  .craftInspect .pr-sheet-head img{width:var(--diameter)}
+  .craftInspect .pr-sheet-title h2{font-size:24px}
+  .craftInspect .pr-sheet-head img{grid-row:span 2}
+  .forgePrice{display:flex;align-items:baseline;gap:4px;font-size:14px;flex-wrap:wrap;margin:0}
+  .forgePrice span{white-space:nowrap}
+  .forgePrice b{font-size:15px}
+  .forgeAlly{grid-template-columns:38% 1fr;gap:10px}
+  .forgeBeast{grid-template-columns:1fr}
+  .forgeBeast .allyCharts{display:grid;grid-template-columns:1fr 1fr}
+  .forgeBeast .allyChart:first-child{grid-column:1/-1;width:50%;margin:auto}
+  .forgeReadings .forgeMetrics{font-size:15px;gap:4px}
+  .forgeReadings .forgeMetrics b{font-size:19px}
+  .forgeReadings .allyFacts{font-size:15px;gap:7px}
+  .forgeReadings .allyFacts div{gap:6px}
+  .forgeReadings .allyFacts b{font-size:14px}
+  .forgeSkillHead{gap:6px;flex-wrap:wrap;--diameter:31px}
+  .forgeSkillHead h4{font-size:21px}
+  .forgeSkillHead small{font-size:14px}
+  .forgeSkill .artStats{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));row-gap:7px}
+  .forgeSkill .artStats dd{font-size:18px}
+  .forgeSkill .artStats dt{font-size:14px}
+  .forgeFacts .gearProfile{grid-template-columns:minmax(0,1fr) 42%}
+  .forgeFacts .gearTraits p,.forgeSkill .artEffects li{font-size:16px}
+}
+@container inspect (max-width:390px){
+  .forgeAlly,.forgeFacts .gearProfile{grid-template-columns:1fr}
+  .craftInspect .pr-content .forgeFacts .gearProfile>:is(.gearRadar,.gearTraits,.gearEffects){grid-area:auto / 1 / auto / -1}
+  .forgeFacts .gearRadar{height:120px}
+  .forgeReadings .allyFacts dd>span{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+  .forgeReadings .allyFacts dd{gap:6px 9px}
+  .forgeAlly:not(.forgeBeast) .allyOverview{max-width:168px;margin:auto}
+  .forgeReadings .forgeMetrics{grid-template-columns:1fr 1fr}
+  .forgeReadings .forgeMetrics b{display:inline;font-size:17px}
+  .forgeFacts .gearEffects .gearMoves{display:flex;flex-wrap:wrap;gap:5px 12px}
+  .forgeIdentity{font-size:14px}
+  .forgeSkillHead small{width:100%;padding-left:37px}
+}
+@container inspect (max-width:330px){
+  .craftInspect .pr-sheet-head{--diameter:48px;padding-right:34px;gap:5px 9px}
+  .craftInspect .pr-kind{font-size:14px;word-spacing:-.28em;text-wrap:balance}
+  .forgeFacts{gap:11px}
+  .forgePrice{grid-column:1/-1;justify-self:center}
+  .craftInspect .pr-sheet-head img{grid-row:auto}
+  .forgeReadings .allyFacts dd{grid-template-columns:1fr 1fr}
+}
+@media(max-height:810px) and (min-width:620px){
+  .craftInspect .pr-sheet-head{padding-block:10px;--diameter:70px}
+  .forgeFacts{padding-block:10px;gap:9px}
+  .forgeSkill{padding-top:8px}
+  .forgeSkillHead{margin-bottom:7px}
+  .forgeSkill .artStats{padding-block:6px;margin-bottom:6px}
+  .forgeFacts .packLore:not(:first-child){padding-top:6px}
+  .forgeFacts .packLore{line-height:1.48}
+  .craftInspect .pr-switches{padding-block:6px}
+}
+@media(max-width:540px){
+  .craftInspect .pr-switch{font-size:14px;padding:2px;--diameter:21px}
+  .craftInspect .pr-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 2%;gap:2px}
+  .craftInspect .pr-switch{justify-content:start;font-size:clamp(14px,3.75vw,15px);gap:4px;word-spacing:-.26em;text-wrap:balance}
+  .craftInspect .pr-switches[hidden]{display:none}
+}

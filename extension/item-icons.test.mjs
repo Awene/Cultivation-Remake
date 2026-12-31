@@ -237,3 +237,11 @@ test('器灵 SVG 绑定共享引用，补图原位更新且不改动动画坐标
   assert.equal(attrs.x,16)
   assert.equal(attrs.y,16)
 })
+
+test('带兵器模板的穿戴件按实际部位绘图，已有专属名称优先',()=>{
+  for(const [类型,id] of [['足部','boots'],['下装','skirt'],['袜装','hose'],['武器','jian']]){
+    assert.equal(describe({类型,子类:'刀剑',名称:'无名定制'}).id,id)
+  }
+  assert.equal(describe({类型:'足部',子类:'刀剑',名称:'踏雪穿云'}).id,'heel')
+  assert.equal(describe({类型:'足部',子类:'常服',名称:'星纹高跟鞋'}).id,'heel')
+})

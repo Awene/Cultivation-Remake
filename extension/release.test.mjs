@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {describeRelease,createReleases,planD,verifyBundle} from './cultivation-remake/src/release-context.mjs'
 import {contentReference} from './cultivation-remake/src/snapshot.mjs'
-import {checkBuildInputs} from './build-release.mjs'
+import {checkBuildInputs,engineSources} from './build-release.mjs'
 
 const data={rawGraph:{nodes:[{id:'n'}]},loreDomains:[{}],npcCatalog:[{name:'甲'}],hanPreset:{},hanLore:{}}
 const alt={...data,npcCatalog:[{name:'乙'}]}
@@ -58,6 +58,15 @@ test('S3 隔离构建会拦下旧图谱和旧规则，不把它们签成新发�
     writeFileSync(join(tmp,'data',name+'.json'),readFileSync(new URL('./cultivation-remake/data/'+name+'.json',import.meta.url)))
   writeFileSync(join(tmp,'lib','npc','registry.mjs'),'// 旧版')
   assert.throws(()=>checkBuildInputs('.',tmp),/规则镜像/)
+})
+
+test('S3 面板行动、规划循环和结算依赖必须改变发行身份，绘制和网络适配仍属外层',()=>{
+  const source=new URL('./cultivation-remake/src/',import.meta.url)
+  const inputs=changed=>engineSources(file=>readFileSync(new URL(file,source),'utf8')+(file===changed?'\n// 新实现':''))
+  const initial=inputs()
+  for(const name of ['plan-input','tool-loop','story-facts','settlement-description','production-panel','world-rules','folio-edit'])
+    assert.notEqual(inputs(name+'.mjs')[name],initial[name],name)
+  for(const name of ['transport','asset-ui'])assert.deepEqual(inputs(name+'.mjs'),initial)
 })
 
 test('S3 同一实现从旧版资料库冷启动，拒绝把不同内核当历史版恢复',async()=>{

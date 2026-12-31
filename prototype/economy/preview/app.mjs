@@ -3,6 +3,7 @@ import { 大境界 } from '../../balance/prices.mjs';
 import { 筑基丹 } from '../../consumables/foundation.mjs';
 
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN');
+const 消耗品类别=['丹药','符箓','灵酒','毒物','蛊虫'];
 const 丹效={'普通':'','修为丹':'增加修为','降谴丹':'降低天谴','突破加成丹':'突破强度','突破辅助丹':'突破辅助'};
 for(const [id,表] of Object.entries({category:Object.keys(价格系数),realm:大境界,quality:品质表,purpose:Object.keys(丹效)}))
   $(id).replaceChildren(...表.map(x=>new Option(x,x)));
@@ -10,7 +11,7 @@ for(const [id,表] of Object.entries({category:Object.keys(价格系数),realm:�
 function 单件(k,q,加成=0,完整度=100,用途='',价值){
   const x={大境界:$('realm').value,品质:q,类型:k,制造加成:加成};
   if(价值!==undefined) x.价值=价值;
-  if(['丹药','符箓','灵酒','毒物'].includes(k)) Object.assign(x,{类型:'消耗品',形式:k,效果:用途?{[用途]:1}:{}});
+  if(消耗品类别.includes(k)) Object.assign(x,{类型:'消耗品',形式:k,效果:用途?{[用途]:1}:{}});
   if(k==='防具') x.类型='上装';
   if(k==='配方典籍') Object.assign(x,{类型:'典籍',内容:{配方ID:'试算'}});
   if(k==='火焰'||k==='生产工具') Object.assign(x,{类型:'工具',子类:k==='火焰'?k:'器具'});
@@ -22,7 +23,7 @@ function render(){
   const n=+$('count').value,w=+$('wear').value,p=+$('parts').value,b=+$('bonus').value;
   $('cost').hidden=['配方典籍','灵兽','功法','素材'].includes(k);
   $('purposeField').hidden=k!=='丹药';
-  $('bonusField').hidden=!['武器','防具','饰品','丹药','毒物','符箓','灵酒','傀儡'].includes(k)||用途.startsWith('突破');
+  $('bonusField').hidden=!['武器','防具','饰品',...消耗品类别,'傀儡'].includes(k)||用途.startsWith('突破');
   $('wearField').hidden=!['武器','防具','饰品'].includes(k);
   $('percent').textContent=b+'%';$('integrity').textContent=w+'%';$('slots').textContent=p+' 种';
   $('head').textContent=$('realm').value+' · 基础价格表';

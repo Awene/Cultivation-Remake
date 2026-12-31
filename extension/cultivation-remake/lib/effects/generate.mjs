@@ -260,10 +260,11 @@ export function 创建装备效果工具(环境) {
 
 // 旧存档只有已写入的效果。两次样本中随强度变化的值才是可重算字段，条件和触发必须完全一致。
 function 同模板(x,a,b) {
-  if (a===b) return x===a;
+  // 附条件的两份样本会共用同一个条件对象。读档后的对象必须逐字段比较。
+  if (a===b && (a===null || typeof a!=='object')) return x===a;
   if (typeof a==='number') return Number.isFinite(x);
   if (typeof a==='string') return typeof x==='string' && x.replace(/\d+(?:\.\d+)?/g,'#')===a.replace(/\d+/g,'#');
-  return x && typeof x==='object' && Object.keys(x).length===Object.keys(a).length
+  return x && typeof x==='object' && Array.isArray(x)===Array.isArray(a) && Object.keys(x).length===Object.keys(a).length
     && Object.keys(a).every(k=>同模板(x[k],a[k],b[k]));
 }
 const 样本=模板.flatMap(t=>t.可附条件?[t,...['低血',...灵根词].map(k=>附条件(t,k))]:[t]).map(t=>{

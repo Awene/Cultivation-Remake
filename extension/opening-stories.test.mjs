@@ -51,7 +51,7 @@ test('每篇标准开局都有独立画稿，目录与开篇同图，不能用�
     const key=storyArt({story}),file=painting[key]
     assert.ok(file?.endsWith('/'+a.name+'.webp'),a.name+'缺少同名画稿')
     assert.ok(page.results.innerHTML.includes('src="'+key+'.webp"'),a.name+'未进入选集')
-    const bytes=readFileSync(new URL('../doc/美术/'+file,import.meta.url))
+    const bytes=readFileSync(new URL('./art/'+file,import.meta.url))
     const hash=createHash('sha256').update(bytes).digest('hex')
     assert.ok(!seen.has(hash),a.name+'与'+seen.get(hash)+'共用画稿')
     seen.set(hash,a.name)

@@ -11,7 +11,7 @@ export const 改铸工序=['升阶','升品','重塑','重铸','精炼','改形'
 
 export function 改铸方案(原件,实例,a,分析){
   const 有=k=>a.operations.includes(k);
-  for(const [k,v] of [['升阶',a.realm],['升品',a.quality],['重铸',a.keywords],['改形',a.shape||a.subtype||a.name||a.description]]){
+  for(const [k,v] of [['升阶',a.realm],['升品',a.quality],['重铸',a.keywords],['改形',a.shape||a.subtype||a.subtypeName||a.name||a.description||a.attacks]]){
     if(v&&!有(k)) throw Error('请勾选'+k);
     if(!v&&有(k)&&['重铸','改形'].includes(k)) throw Error(k+'需指定目标效果或外观');
   }
@@ -37,19 +37,19 @@ export function 改铸方案(原件,实例,a,分析){
     if(!有('重塑')&&!比例.some(Boolean)) throw Error('原件缺少五行，请同时重塑');
     物.五行精华=成品精华(有('重塑')?分析.材料:[{比例,权重:1}],精华总量(L,Q));
   }
-  const 改型=a.shape||a.subtype;
+  const 改型=a.shape||(a.subtype&&a.subtype!==原件.子类);
+  const 改动作=a.attacks!==undefined;
+  const 动作=a.attacks??原件.攻击动作??{};
+  if(改动作&&物.类型==='饰品'&&Object.keys(动作).length) throw Error('饰品没有攻击动作');
   const 重算=晋升||有('精炼');
-  const 旧条=重算||有('重铸')||改型?原装词条(原件):[];
+  const 旧条=重算||有('重铸')||改型||改动作?原装词条(原件):[];
   if(有('重铸')||改型){
     const 关键词=a.keywords?.map(k=>k==='冰冻'?'冻结':k).sort();
     const 随机=取样([a.materialIds,L,Q,物.类型,a.subtype??物.子类,关键词]);
     const 装备=生成装备成品({L,Q,位置:物.类型,子类:a.subtype??物.子类,关键词,
-      ...(!改型&&{攻击动作:原件.攻击动作??{}})},
+      攻击动作:动作},
       {随机,制造精华:物.五行精华,额外百分比:物.制造加成??0,描述分类:a.shape});
-    if(改型){
-      delete 物.攻击动作;
-      for(const k of ['子类','攻击动作','名称','描述']) if(装备[k]) 物[k]=装备[k];
-    }
+    if(改型) for(const k of ['子类','名称','描述']) 物[k]=装备[k];
     if(有('重铸')){
       for(const k of ['效果','触发效果','代价']){
         delete 物[k];
@@ -57,11 +57,18 @@ export function 改铸方案(原件,实例,a,分析){
       }
     }
   }
+  if(改动作){
+    if(Object.keys(动作).length) 物.攻击动作={...动作};
+    else delete 物.攻击动作;
+  }
   if(!有('重铸')){
     if(旧条.some(t=>!适用装备(t,物.类型,!!物.攻击动作))) throw Error('新器型无法使用原词条，请同时重铸');
     if(重算&&旧条.length) 重算原装效果(物,旧条);
     if(有('精炼')&&!旧条.length) throw Error('没有可精炼的词条');
   }
+  // 名称不改变器型模板。显式改回标准模板时移除自定称呼，未改器型则保留。
+  if(a.subtypeName) 物.器型名=a.subtypeName;
+  else if(a.subtype) delete 物.器型名;
   if(a.name) 物.名称=a.name;
   if(a.description) 物.描述=a.description;
   const 完整度=有('修复')?100:实例.完整度;

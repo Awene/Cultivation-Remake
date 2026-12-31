@@ -1,6 +1,6 @@
 # 本格修仙控制面板
 
-双击离线单文件即可试阅十一页。源码入口 [index.html](index.html) 需要先生成一次本地底稿。日夜偏好、世界书副本和雪谷样例的记忆修订保存在当前浏览器，其他操作刷新后还原。无需启动 TT。页面不访问玩家聊天、密钥或存档，不调用模型。
+双击离线单文件即可试阅十一页。源码入口 [index.html](../../../extension/art/控制面板/index.html) 需要先生成一次本地底稿。日夜偏好、世界书副本和雪谷样例的记忆修订保存在当前浏览器，其他操作刷新后还原。无需启动 TT。页面不访问玩家聊天、密钥或存档，不调用模型。
 
 ## 第五版异常反馈
 
@@ -63,9 +63,9 @@
 $buildDir = Join-Path $env:TEMP 'remake-desk-preview'
 npm install --prefix $buildDir esbuild@0.28.2 --no-audit --no-fund
 $env:REMAKE_ESBUILD = Join-Path $buildDir 'node_modules/esbuild'
-node doc/美术/控制面板/生成底稿.mjs
-node --test doc/美术/控制面板/试阅.test.mjs
-node doc/美术/控制面板/导出试阅.mjs (Join-Path $buildDir '本格修仙·控制面板-五版授权试阅.html')
+node extension/art/控制面板/生成底稿.mjs
+node --test extension/art/控制面板/试阅.test.mjs
+node extension/art/控制面板/导出试阅.mjs (Join-Path $buildDir '本格修仙·控制面板-五版授权试阅.html')
 ```
 
 生成的本地底稿不进 Git。导出脚本把原画、主题、官方资料和组装器嵌入一个离线 HTML。请为每次导出指定新的路径，脚本拒绝覆盖已有文件。

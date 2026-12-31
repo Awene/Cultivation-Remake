@@ -1,0 +1,157 @@
+// node extension/art/山河人物志/检查历练.mjs [导出预览.mjs 的输出目录]
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {chromium} from '../../../map/node_modules/playwright-core/index.mjs'
+
+const file=process.argv[2]?pathToFileURL(join(process.argv[2],'本格修仙·山河人物志.html')):new URL('./index.html',import.meta.url)
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+  const page=await browser.newPage({viewport:{width:977,height:781},reducedMotion:'reduce',locale:'zh-CN'})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(6000)
+  const find=s=>page.locator(s)
+  const key=k=>find('[data-key="'+k+'"]')
+  const escape=()=>page.keyboard.press('Escape')
+  const read=()=>find('.qContract').innerText()
+  await page.goto(file.href+'#demo=1&archive=opening&person=han&group=在场&tab=背景&world=舆图')
+  const home=find('.nearAtlas .faHere span'),open=page.getByRole('button',{name:'展开全图'})
+  assert.equal(await home.innerText(),'天玄剑宗')
+  const checkMark=async (label,color)=>assert.deepEqual(await label.evaluate(el=>{
+    const css=getComputedStyle(el)
+    return [css.color,css.backgroundColor,css.borderWidth,css.webkitTextStrokeColor,parseFloat(css.webkitTextStrokeWidth)>0]
+  }),[color,'rgba(0, 0, 0, 0)','0px','rgb(255, 255, 255)',true])
+  await checkMark(home,'rgb(177, 31, 23)')
+  assert.equal(await open.innerText(),'')
+  const rect=await find('.nearAtlas').boundingBox()
+  assert.ok(rect.width>=855 && rect.height>=400)
+  // 局部地志和全图分别记录所选地点，共用同一份图籍，均不触碰行动草稿。
+  const road=find('.nearAtlas .faMark').filter({hasText:'千灯古道'})
+  const local=find('.nearAtlas .nearLore'),full=find('.folioAtlas .faLore')
+  const draft='我想去青鸟信驿领取许青蘅寄来的信。'
+  await page.evaluate(text=>fillActionDraft(text),draft)
+  await road.locator('span').click()
+  assert.equal(await local.locator('h3').innerText(),'千灯古道')
+  assert.equal(await find('.folioAtlas').count(),0)
+  const story=await local.locator('p').innerText()
+  assert.match(story,/青石穿山甬道/)
+  await find('.nearAtlas .faChosen').waitFor()
+  await checkMark(find('.nearAtlas .faChosen span'),'rgb(18, 99, 66)')
+  assert.equal(await road.getAttribute('aria-expanded'),'true')
+  await home.click()
+  assert.equal(await local.locator('h3').innerText(),'天玄剑宗')
+  await local.getByRole('button',{name:'收起地志'}).click()
+  await find('.nearAtlas .faHere:focus').waitFor()
+  assert.equal(await local.isVisible(),false)
+  await road.press('Enter')
+  await find('.nearAtlas .faChosen').waitFor()
+  await open.press('Enter')
+  await find('.folioAtlas .faHere').click()
+  assert.equal(await full.locator('h3').innerText(),'天玄剑宗')
+  await find('.folioAtlas .faMark span').filter({hasText:'千灯古道'}).click()
+  assert.equal(await full.locator('p').innerText(),story)
+  await checkMark(find('.folioAtlas .faChosen span'),'rgb(18, 99, 66)')
+  await escape()
+  await find('.folioAtlas').waitFor({state:'detached'})
+  assert.equal(await local.locator('h3').innerText(),'千灯古道')
+  await key('night').first().click()
+  await page.setViewportSize({width:320,height:781})
+  await local.waitFor()
+  assert.ok(await local.evaluate(el=>el.scrollWidth<=el.clientWidth))
+  assert.equal(await local.locator('p').innerText(),story)
+  await find('.nearAtlas .faChosen').waitFor()
+  await escape()
+  await find('.nearAtlas .faMark:focus').waitFor()
+  assert.ok(await road.evaluate(el=>el===document.activeElement))
+  assert.equal(await local.isVisible(),false)
+  assert.equal(await find('#trialInput').inputValue(),draft)
+  await page.setViewportSize({width:977,height:781})
+  await key('night').first().click()
+  // 减少动效时直接切换。五页展开与收起反向播放同一曲线，旧内容不再响应输入。
+  await key('back').click()
+  assert.equal(await find('.worldRoll').count(),0)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  let baseline
+  for(const name of ['舆图','历练','消息','制造','战况']){
+    const tab=key('world:'+name)
+    const opening=await tab.evaluate(button=>{
+      button.click()
+      const panel=document.querySelector('.region.worldOpening')
+      const {duration,easing,direction}=panel.getAnimations()[0].effect.getTiming()
+      const under=document.querySelector('.worldUnder[inert] .personNav')
+      return {duration,easing,direction,keepsPerson:!!under}
+    })
+    await find('.worldUnder').waitFor({state:'detached'})
+    if(name==='舆图')await home.waitFor()
+    const motion=await key('back').evaluate(button=>{
+      button.click()
+      const layer=document.querySelector('.worldRoll>[inert]')
+      const {duration,easing}=layer.getAnimations()[0].effect.getTiming()
+      return {duration,easing,height:layer.parentElement.offsetHeight}
+    })
+    assert.equal(motion.duration,280,name)
+    assert.deepEqual(opening,{duration:motion.duration,easing:motion.easing,direction:'reverse',keepsPerson:true},name)
+    baseline??=motion
+    assert.deepEqual(motion,baseline,name)
+    await find('.personNav').waitFor()
+    await find('.worldRoll').waitFor({state:'detached'})
+    assert.ok(await tab.evaluate(el=>el===document.activeElement))
+  }
+  assert.equal(await find('#trialInput').inputValue(),draft)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await key('world:历练').click()
+  assert.equal(await find('.worldUnder').count(),0)
+  assert.equal(await find('.qEntry').count(),4)
+  assert.match(await read(),/待交差/)
+  assert.equal(await find('.qContract footer img').count(),3)
+  await key('quest:map').press('Enter')
+  await find('.folioAtlas .faHere').waitFor()
+  await escape()
+  assert.equal(await key('quest:map').evaluate(el=>el===document.activeElement),true)
+  await key('quest:many').press('Enter')
+  assert.match(await read(),/12,800/)
+  for(const role of ['submit','reward']){
+    const opener=key('quest:'+role)
+    await opener.press('Enter')
+    const rows=find('.qLedger[open] article')
+    assert.equal(await rows.count(),12)
+    await rows.last().scrollIntoViewIfNeeded()
+    await escape()
+    await find('.qLedger').waitFor({state:'detached'})
+    assert.ok(await opener.evaluate(b=>b===document.activeElement))
+  }
+  await key('quest:closed').click()
+  assert.deepEqual(await find('.qArchive .qSeal').allInnerTexts(),['已结清','失败','逾期'])
+  assert.equal(await find('.qContract').count(),0)
+  await key('quest:active').click()
+  assert.match(await read(),/十二峰开炉/)
+  await key('night').first().click()
+  for(const width of [977,736,682,390,320]){
+    await page.setViewportSize({width,height:781})
+    const select=find('#questSelect')
+    for(const id of ['bridge','private','many','favor']){
+      if(await select.isVisible())await select.selectOption(id)
+      else await key('quest:'+id).click()
+      const content=await read()
+      if(id==='private')assert.match(content,/韩映雪/)
+      if(id==='favor'){
+        assert.match(content,/守阁人/)
+        assert.doesNotMatch(content,/灵石|查看交付地/)
+      }
+      const fits=await find('.qContract').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight+1)
+      assert.ok(fits,width+'px '+id+' 的原约未完整显示')
+    }
+  }
+  await page.goto(file.href+'#scene=old&local=1&world=历练')
+  await find('.qSeal').filter({hasText:'进行中'}).waitFor()
+  assert.doesNotMatch(await read(),/谷底的冰层崩裂/)
+  await key('live').click()
+  assert.match(await read(),/谷底的冰层崩裂/)
+  await page.goto(file.href+'#demo=1&crowd=1&world=历练&quest=long')
+  await find('.qContract h2').filter({hasText:'长夜岭'}).waitFor()
+  await find('.qContract footer').scrollIntoViewIfNeeded()
+  assert.ok(await find('.qContract').evaluate(el=>el.scrollTop>0&&el.scrollWidth===el.clientWidth))
+  assert.deepEqual(errors,[])
+  console.log('历练与舆图通过日夜、宽窄屏、键盘、交付地、物资、结案和旧楼检查')
+}finally{await browser.close()}

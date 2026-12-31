@@ -25,9 +25,22 @@ export function checkBuildInputs(root,dir) {
     if (text!==read(join(root,'prototype',path))) throw Error('规则镜像不一致 '+path)
     files['lib/'+path.replaceAll('\\','/')]=hash(text)
   }
-  for(const path of ['slice-session','folio-context','folio-edit','settlement-inventory','settlement-fallback','save-codec','opening-state','planner-groups','physique-action','reincarnation'])
-    files[path]=hash(read(join(dir,'src',path+'.mjs')))
-  return hash(JSON.stringify(files))
+  return hash(JSON.stringify({lib:files,engine:engineSources(path=>read(join(dir,'src',path)))}))
+}
+
+export function engineSources(readSource) {
+  const files={}
+  // 追踪实际回合入口的相对依赖，包含面板行动、工具循环与补录。
+  // 宿主网络、恢复仓及 UI 资源属于外层。lib 已由上面的全量镜像检查覆盖。
+  const pending=new Set(['slice-session','plan-input','folio-edit','opening-state'])
+  for(const path of pending) {
+    const text=readSource(path+'.mjs')
+    files[path]=hash(text)
+    for(const [,name] of text.matchAll(/\bfrom\s*['"]\.\/([\w-]+)\.mjs['"]/g)) {
+      if(!['transport','recovery'].includes(name))pending.add(name)
+    }
+  }
+  return files
 }
 
 export async function writeRelease(dir,implementation,art) {

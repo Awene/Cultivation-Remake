@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" id="color" content="#edf0f6">
+  <title>灵兽初遇 · 本格修仙</title>
+  <script data-remake-preview src="../../../extension/cultivation-remake/ui/theme.js"></script>
+  <link rel="stylesheet" href="../山河人物志/画境.css">
+  <link rel="stylesheet" href="初遇.css">
+  <script defer src="../../../extension/cultivation-remake/ui/item-icons.js"></script>
+  <script defer src="样例.js"></script>
+  <script defer src="名册.js"></script>
+  <script defer src="初遇.js"></script>
+</head>
+<body>
+  <a class="skip" href="#reading">跳到正文</a>
+  <header class="mast">
+    <h1>灵兽初遇<span class="seal">试阅</span></h1>
+    <nav id="cases" aria-label="遭遇情境"></nav>
+    <button id="theme"></button>
+  </header>
+  <main id="reading" tabindex="-1">
+    <p class="story" id="before"></p>
+    <article id="scene" aria-labelledby="name" tabindex="-1"></article>
+    <p class="story" id="after"></p>
+  </main>
+  <aside id="composer" hidden>
+    <div><label for="draft">玩家输入栏</label><small>仅拟稿，由你发送</small><button id="undo">撤回</button></div>
+    <textarea id="draft" name="draft" rows="2" autocomplete="off"></textarea>
+  </aside>
+  <aside id="trial">
+    <a id="legacy" href="#case=legacy">旧档示例</a>
+    <details id="records">
+      <summary>本次记录</summary>
+      <p id="note"></p>
+      <p id="receipt"></p>
+      <pre id="snapshot" tabindex="0" aria-label="初遇时的妖兽档案和招式原值"></pre>
+    </details>
+  </aside>
+  <dialog id="details" aria-labelledby="title">
+    <button class="close" aria-label="关闭" autofocus>
+      <svg viewBox="0 0 32 32" class="ic" aria-hidden="true"><path d="M7 7l18 18M25 7 7 25"/></svg>
+    </button>
+    <div id="content"></div>
+  </dialog>
+</body>
+</html>

@@ -23,7 +23,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <button id="clear" type="button">重置</button><span id="result" role="status"></span>
 </div>
 <div class="layout"><nav aria-label="目录"></nav><article>
-<div id="summary">按编号查阅效果设计与接入进度。点击词条里的 <a class="ref" href="#E12">E12</a> 等编号可跳到对应条目。<br>T01～T16、T18～T40 可展开查看本地原型参数，数值仅供测试。P33 已并入 P32。P40 需传入底价。<a href="效果预算试算.html">试算战斗效果预算 ↗</a></div>
+<div id="summary">按编号查阅效果设计与接入进度。点击词条里的 <a class="ref" href="#E12">E12</a> 等编号可跳到对应条目。<br>T01～T16、T18～T40 可展开查看本地原型参数，数值仅供测试。P33 已并入 P32。傀儡减伤沿用 P19，P39 已撤销。P40 需传入底价，整件估值尚未调用。<a href="效果预算试算.html">试算战斗效果预算 ↗</a></div>
 <div id="none" hidden>未找到匹配项。试试“灵气”“蓄力”或“格挡”，也可以切回全部进度。</div>
 <section id="section-1" class="t-group"><h2>词条示例</h2>
 <p>先看玩家实际能读到的词条。T 表示模板，P 表示可调参数，E 表示触发时机，A 表示操作。各模板仅在支持的时机和来源中生效。</p>
@@ -529,7 +529,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <tr id="T34">
 <td>T34</td>
 <td>金玉剑 · 本物品售价提高 25%</td>
-<td>E36 → A01 修正 P40，计入本物品估价<details><summary>查看参数</summary><pre>{
+<td>E36 → A01 修正 P40，需调用方传入底价<details><summary>查看参数</summary><pre>{
   "效果": {
     "本物品售价": "+25%"
   }
@@ -938,13 +938,6 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>区分普通攻阵与专门破阵</td>
 <td>现有</td>
 </tr>
-<tr id="P39">
-<td>P39</td>
-<td>结构损失</td>
-<td>调整傀儡本次结构损耗</td>
-<td>结构损耗、气血损失、装备损耗各自独立</td>
-<td>现有</td>
-</tr>
 <tr id="P40">
 <td>P40</td>
 <td>本物品售价</td>
@@ -1027,6 +1020,27 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <td>场景判定</td>
 <td>指定一个固定非战斗场景，增加 1 或 2 分</td>
 <td>运转心法、有效装备、常规状态分开取值。状态可减分</td>
+<td>现有</td>
+</tr>
+<tr id="P52">
+<td>P52</td>
+<td>研习效率</td>
+<td>增加自练与受教的有效研习量</td>
+<td>学员运转心法、饰品、体质取最高</td>
+<td>现有</td>
+</tr>
+<tr id="P53">
+<td>P53</td>
+<td>喂养效率</td>
+<td>增加每份素材提供的成长量</td>
+<td>主人运转心法、饰品、驯兽器具取最高</td>
+<td>现有</td>
+</tr>
+<tr id="P54">
+<td>P54</td>
+<td>生产辅助</td>
+<td>炼丹、炼器、制符或医术的辅助强度</td>
+<td>运转心法与指定阵法各折算至多 0.75 分</td>
 <td>现有</td>
 </tr>
 </tbody>
@@ -1255,7 +1269,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <tr id="E24">
 <td>E24</td>
 <td>周期结算时</td>
-<td>战斗状态每轮、常规状态每秒。气血和灵气按固定量、上限比例、当前值比例结算，战外推进待接</td>
+<td>战斗状态每轮、常规状态每秒。气血和灵气按固定量、上限比例、当前值比例结算，战外常规状态由<a href="../../prototype/growth/clock.mjs">时钟</a>推进</td>
 <td>现有</td>
 </tr>
 <tr id="E25">
@@ -1349,7 +1363,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <tr id="A01">
 <td>A01</td>
 <td>修正数值</td>
-<td>参数、作用对象、固定值或比例、增减方向。已接入 P01～P32、P34～P51</td>
+<td>参数、作用对象、固定值或比例、增减方向。已接入 P01～P32、P34～P38、P41～P54</td>
 <td>现有</td>
 </tr>
 <tr id="A02">
@@ -1568,7 +1582,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 <tr>
 <td>后续群体扩展</td>
 <td>指定友军、在场友方、在场敌方、随机合格单位</td>
-<td>群体光环另议。现有范围攻击仍只锁定一个单位</td>
+<td>群体光环另议。范围攻击有主目标，实际覆盖的集群成员逐人结算</td>
 </tr>
 </tbody>
 </table>
@@ -1813,7 +1827,7 @@ td details{margin-top:6px}td details summary{cursor:pointer;font-size:13px;font-
 </tr>
 <tr>
 <td>未装备金玉剑，查看背包与商店</td>
-<td>两处都能读本件售价加成，重复查询不会改变价格，其他货物不受影响</td>
+<td>设计目标为背包和商店读取本件加成。当前只验证传入底价的独立函数，整件估值未接此项</td>
 </tr>
 </tbody>
 </table>

@@ -32,19 +32,18 @@ for(const [name,path] of Object.entries(views)){
     }))
 }
 // 百工直接提取定稿试阅的绘制函数。详情弹窗留在该回执的 ShadowRoot 内。
-const preview='../../doc/美术/'
-parts.push(read(preview+'共用/生产加工.js')
+parts.push(read('共用/生产加工.js')
   .replace(';(() => {','export const Production=(() => {')
   .replace('globalThis.RemakeProduction=','return '))
-parts.push(read(preview+'共用/百工流光.js').replace(';(() => {','const RemakeCraftFX=(() => {')
+parts.push(read('共用/百工流光.js').replace(';(() => {','const RemakeCraftFX=(() => {')
   .replace('globalThis.RemakeCraftFX=','return '))
-parts.push(read(preview+'共用/百工回放.js').replace(';(()=>{','export const CraftReplay=(()=>{')
+parts.push(read('共用/百工回放.js').replace(';(()=>{','export const CraftReplay=(()=>{')
   .replace('globalThis.RemakeCraftReplay=','return '))
 const cssMedia={'云山':'cloud','卷末图笺':'atlas','闻录小景':'news','鹤信':'crane','云纹契卷':'contract','丹房':'studio','铸坊':'forge'}
 for(const [name,path] of Object.entries({...views,Transform:'灵兽化形/化形',Progress:'共用/修为变化',
     Banner:'楼首时地/时地',Quest:'历练委托/契书',Spirit:'器灵/器灵',Pack:'共用/行囊回执',Bill:'资产变动/交割',Changes:'物品变动/变动',
     Treasure:'../../extension/cultivation-remake/ui/opening/treasures',Goods:'共用/物品图鉴',
-    Production:preview+'共用/生产加工',Replay:preview+'共用/百工回放',
+    Production:'共用/生产加工',Replay:'共用/百工回放',
     Result:'修为变化/试阅',Ending:'楼末落点/落点',News:'坊间传闻/闻录',Book:'楼末合卷/合卷'})){
   // 样式在各面板的独立 ShadowRoot 内按需加载，以面板实际宽度适配窄栏。
   const css=read(path+'.css').replaceAll(':root','.paper').replace(/@media\s*\(max-width:/g,'@container (max-width:')
@@ -71,13 +70,13 @@ const sheet=s=>s.replaceAll(':root','.paper').replace(/^html\{/gm,'.paper{')
   })
 Object.assign(cssMedia,{'雪谷':'battle','藏雪与双剑':'crossing','男修剪影':'silhouette','女修剪影':'woman',
   '青丘狐':'fox','火鸦':'crow','白额虎':'tiger','随行剪影':'companion','雪谷巡山':'battle'})
-const rise=read(preview+'伙伴进化/index.html')
+const rise=read('伙伴进化/index.html')
 literal('riseHTML',section(rise,'<div id="card">','<div id="changes">'))
 literal('riseChanges',section(rise,'<div id="changes">','</section>'))
 literal('riseArt',rise.match(/<svg width="0"[^]+?<\/svg>/g).join('\n'))
-literal('RiseCSS',sheet(read(preview+'伙伴进化/进化.css')))
-const drawRise=read(preview+'伙伴进化/试阅.js')
-const pair=read(preview+'共用/技能对照.js')
+literal('RiseCSS',sheet(read('伙伴进化/进化.css')))
+const drawRise=read('伙伴进化/试阅.js')
+const pair=read('共用/技能对照.js')
 parts.push('export function skillCards(root){',
   section(pair,'const $=id=>','function drawKnown').replace('document.getElementById(id)',"root.querySelector('#'+id)")
     .replace('document.body.insertAdjacentHTML','root.insertAdjacentHTML'),
@@ -87,28 +86,24 @@ parts.push('export function skillCards(root){',
   section(drawRise,'const fmt =','let index, night'),
   section(drawRise,'function add(','// 试调只改').replace('document.querySelectorAll','root.querySelectorAll').replace('  save()',''),
   'const {进化前:a,进化后:b}=record\npaintLimits(a.数值,b.数值)\npaintSkills(a.技能,b.技能)\npaintRadars(a,b)\n}')
-const sight=read(preview+'灵兽初遇/初遇.js')
-const palette=read(preview+'山河人物志/画境.css')
+const sight=read('灵兽初遇/辨识回执.js')
+const palette=read('山河人物志/画境.css')
 literal('SightingCSS',sheet([section(palette,':root {','body {'),section(palette,'button,input{','button>*'),
-  take(palette,/^\.ic\{.+$/m),read(preview+'灵兽初遇/初遇.css')].join('\n')))
+  take(palette,/^\.ic\{.+$/m),read('灵兽初遇/辨识回执.css')].join('\n')))
 literal('sightHTML','<article id="scene" aria-labelledby="name"></article>'+
-  take(read(preview+'灵兽初遇/index.html'),/<dialog id="details"[^]+?<\/dialog>/))
-parts.push("export function drawSighting(root,entry,key,intend){\nconst $=id=>root.querySelector('#'+id)\nlet open=true",
-  section(sight,'const esc=','const samples='),
-  section(sight,'const portrait=','// 每个情境保留'),
-  "$('scene').dataset.source=entry.record?'known':'seen'\n$('scene').innerHTML=encounter(entry,entry.record?'辨识':'初遇')",
-  section(sight,"$('scene').onclick=",'function sync()').replace('      sync()',''),'}')
+  take(read('灵兽初遇/index.html'),/<dialog id="details"[^]+?<\/dialog>/))
+parts.push(sight)
 
 // 战场、战后判定、剑气画布共用试阅维护源。独立战利品清单继续由 selection 处理。
-const fight=read(preview+'交锋战报/交锋.js')
-const war=read(preview+'交锋战报/index.html')
-literal('FightCSS',sheet(read(preview+'交锋战报/战报.css')+'\n'+read(preview+'交锋战报/战后.css')))
+const fight=read('交锋战报/交锋.js')
+const war=read('交锋战报/index.html')
+literal('FightCSS',sheet(read('交锋战报/战报.css')+'\n'+read('交锋战报/战后.css')))
 literal('fightHTML',take(war,/<svg xmlns=[^]+?<\/svg>/)+'\n'+section(war,'<section id="scroll"','<section id="loot"'))
-parts.push(read(preview+'交锋战报/拆招.js'),read(preview+'交锋战报/剑气.js'),
+parts.push(read('交锋战报/拆招.js'),read('交锋战报/剑气.js'),
   "export function drawFight(root,report,writeDraft,scrollToLoot,previews){\nconst $=id=>root.querySelector('#'+id)",
   section(fight,'const el=','function save()').replace("createSwordFX($('fx'))","createSwordFX($('fx'),true)"),
   "function save(){}\nfunction clearEffects(){"+section(fight,'fx.clear()','// 人物只用圆头像'),
-  section(read(preview+'交锋战报/战后.js'),'function verdict()','// file:').replace('  syncDraft()',''),
+  section(read('交锋战报/战后.js'),'function verdict()','// file:').replace('  syncDraft()',''),
   section(fight,'function portrait(','function loadCase(').replace('document.activeElement','root.getRootNode().activeElement'),
   'function loadCase(sample,target="result",at=-1,step=-1){',section(fight,'  c=sample',"  for(const button of $('cases')"),
   section(fight,"  $('place').textContent=book.title",'  prepareDraft()'),

@@ -1,16 +1,18 @@
 # 本格修仙 Remake · 换机交接
 
-**2026 年 12 月 31 日，上海时间。** 拉取 `origin/main` 后先读[三个会话的换机交接](doc/进度/Awene/当前开发进度.md)和[新设备核对步骤](#新设备怎么核对)。功能快照为 `81bfce5`。山河人物志与本轮正文面板已接入插件，隔离 TT 已完成模拟和真实双模型抽测。人物生成工具暂缓修复。
+**继续开发先看 [文档入口与写作规则](doc/README.md)。** 下文带日期的交接反映当时的工作快照。查询具体功能按主题核对维护源与验证范围。例如正文面板按[编号及接入批次](doc/变量/正文面板与MVU取数索引.md)分别查证，独立试阅、扩展接入和真实酒馆实测分开记录。
 
-**正文试阅**　双击 [美术总览](doc/美术/index.html)，按名称或编号检索。点击画面进入单页，连续选两篇「对照」可并排操作。在百工、战报、灵兽初遇、喂养、传授和伙伴进化单页点「对照插件」，可直接比较试阅稿与插件离线实样。[插件实样](doc/美术/总览/插件实样.html)还可单独查看群狼初遇与交锋、辨识对照、傀儡进化和求饶。试阅输入栏仅留在本页，不读取聊天或发送消息。
+**2026 年 12 月 31 日，上海时间。** 拉取 `origin/main` 后先读[三个会话的换机交接](doc/进度/Awene/当前开发进度.md)和[新设备核对步骤](#新设备怎么核对)。另一端功能快照为 `81bfce5`。合并后画稿与独立试阅由 extension/art 维护，插件人物志由 extension/folio 与共享画稿构建。山河人物志与本轮正文面板已接入插件，隔离 TT 已完成模拟和真实双模型抽测。人物生成工具暂缓修复。
 
-**换机或更新绘制代码后**　改了试阅组件时先执行 `node extension/build-prose.mjs`。在仓库根运行 `node doc/美术/总览/生成试阅.mjs`，生成两份开局旧稿和插件实样。三份生成物不随 Git 保存。原始试阅页仍可直接打开。接入范围和缺失字段见[正文取数索引](doc/变量/正文面板与MVU取数索引.md#本轮正文接入)。
+**正文试阅**　双击 [美术总览](extension/art/index.html)，按名称或编号检索。点击画面进入单页，连续选两篇「对照」可并排操作。在百工、战报、灵兽初遇、喂养、传授和伙伴进化单页点「对照插件」，可直接比较试阅稿与插件离线实样。[插件实样](extension/art/总览/插件实样.html)还可单独查看群狼初遇与交锋、辨识对照、傀儡进化和求饶。试阅输入栏仅留在本页，不读取聊天或发送消息。
+
+**换机或更新绘制代码后**　改了正文共用绘制组件时先执行 `node extension/build-prose.mjs`。在仓库根运行 `node extension/art/总览/生成试阅.mjs`，生成两份开局旧稿和插件实样。三份生成物不随 Git 保存。原始试阅页仍可直接打开。接入范围和缺失字段见[正文取数索引](doc/变量/正文面板与MVU取数索引.md#本轮正文接入)。
 
 **控制面板**　[第五版试阅与构建说明](doc/美术/控制面板/README.md)包括分级目录、提示词预演和异常反馈授权。当前仅供离线试阅，未接真实 TT 数据或收件服务。[预设兼容、单轮分析与插件冲突](doc/变量/预设兼容与单轮分析待办.md)尚在设计阶段。
 
 在新设备用 Codex 打开 `Cultivation-Remake` 根目录，可以直接发这句话。
 
-> 请先读根目录 README.md、AGENTS.md 和 doc/进度/Awene/当前开发进度.md，检查当前分支、工作区及我指定任务的源码。按最新交接区分已实现功能、离线验证与真实酒馆实测。保留我的手动修改。先向我简述当前进度，再继续我指定的工作。
+> 请先读根目录 AGENTS.md、README.md，按 doc/README.md 查指定任务的维护源和 doc/进度/Awene/当前开发进度.md 中的相关交接。核对当前分支、工作区和实际代码，区分已实现功能、离线验证与真实酒馆实测。保留我的手动修改。先向我简述当前进度，再继续我指定的工作。
 
 ## 先找到要做的事
 
@@ -20,15 +22,15 @@
 | 调整地点、范围、线路 | [地图编辑器](map/凡界舆图编辑器.html) · [操作说明](map/编图/使用说明.md) | 先导出当前完整工程，再改标点和设计线 |
 | 修改地志、配图 | [地志说明](map/地志/说明.md) · [十七州索引](map/README.md) | [地点世界书](lore/fanjie/) · [凡界图谱](map/编图/凡界图谱.json) |
 | 改地图画面 | [制图技能](.agents/skills/cultivation-region-map/SKILL.md) · [同尺对照](map/合卷/同尺对照.jpg) | [查图与验收](.agents/skills/cultivation-region-map/references/查图与验收.md) |
-| 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [本库前端技能](.agents/skills/README.md) · [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](doc/美术/) · [离线导出脚本](doc/美术/月下问道/导出预览.mjs) |
+| 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [本库前端技能](.agents/skills/README.md) · [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](extension/art/) · [离线导出脚本](extension/art/月下问道/导出预览.mjs) |
 | 继续游戏与插件 | [回执与正文面板](doc/变量/工具回执与正文面板草案.md) · [时间地点](doc/变量/时间推进与地点切换工具草案.md) | [游戏原型](prototype/) · [插件源码](extension/cultivation-remake/src/) · [离线构建](extension/build.mjs) |
-| 继续新版 MVU 与正文 | [山河人物志 · 随行](doc/美术/山河人物志/index.html#demo=1&tab=随行) · [历练委托](doc/美术/历练委托/index.html) · [生产加工](doc/美术/生产加工/index.html) | [正文取数索引](doc/变量/正文面板与MVU取数索引.md) · [图标与日夜](extension/cultivation-remake/ui/README.md) |
-| 楼层状态与重生成 | [显示规划](doc/变量/MVU显示与排版规划.md) · [状态栏试看](doc/美术/人物卷/index.html) · [正文诸卷](doc/美术/正文诸卷/index.html) | [状态栏](extension/cultivation-remake/ui/status/) · [原生操作](extension/cultivation-remake/src/native-turn.mjs) · [候选与记忆测试](extension/memory.test.mjs) |
+| 继续新版 MVU 与正文 | [山河人物志 · 随行](extension/art/山河人物志/index.html#demo=1&tab=随行) · [历练委托](extension/art/历练委托/index.html) · [生产加工](extension/art/生产加工/index.html) | [正文取数索引](doc/变量/正文面板与MVU取数索引.md) · [图标与日夜](extension/cultivation-remake/ui/README.md) |
+| 楼层状态与重生成 | [显示规划](doc/变量/MVU显示与排版规划.md) · [状态栏试看](extension/art/人物卷/index.html) · [正文诸卷](extension/art/正文诸卷/index.html) | [状态栏](extension/cultivation-remake/ui/status/) · [原生操作](extension/cultivation-remake/src/native-turn.mjs) · [候选与记忆测试](extension/memory.test.mjs) |
 
 「月下问道」已接入 TT 2.5.1。打开专用卡「本格修仙-Remake」，点击雨景进入「自定义开局」。选用预设或读取封存可直接到确认页。点「确认开篇」并选「发送开局设定」，扩展在当前聊天保存初始状态，以玩家身份发送开局信息并触发 AI 写下第一幕。已有进度的聊天只可试选与封存。换机按[打包与安装说明](extension/cultivation-remake/ui/opening/README.md#tt-建档)重建插件与入口卡。下方命令只导出离线试选页，支持封存 JSON 和打开本机完整地图。
 
 ```powershell
-node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下问道预览"
+node "extension/art/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下问道预览"
 ```
 
 **换机前留意两样本地资料。**  编辑器的浏览器草稿不会随 Git 迁移。若删改过标点，另带最新的完整工程 JSON，在新机导入并核对批注、范围和锁定。完整制图工程、上游大图、历史脚本和目录迁移对照在原电脑仓库旁的 `凡界舆图归档/20261227-2248/`。日常看图、换配图、微调和验收用本库即可，大范围重绘还需另拷相应上游资料。模型密钥、酒馆配置和个人聊天留在本地。
@@ -62,13 +64,13 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 | 方向 | 已完成或已约定 | 接下来 |
 | --- | --- | --- |
 | 第二步正文 | [正文与蓝灯](doc/变量/第二步正文与蓝灯.md)沿用玩家预设，按实际行动时刻展开公开场景、指定观察者与剧情事实。临时符信阅后自焚，替死、免死、锁血和复活效果已取消。 | [正文离线测试](extension/writer.test.mjs)。已在隔离 TT 用喵喵之神 P0 适配版抽测 14 次正文，长期连续游玩仍需验证。 |
-| 第一步工具选择 | 每轮先由同一个 DeepSeek 读取本轮输入、上轮正文与当前状态，调用 `load_tool_groups`。9 个常驻工具加所选专业组，允许补选。 | [选组与提示词](doc/变量/第一步工具分组.md) · [分组测试](extension/planner-groups.test.mjs)。 |
+| 第一步工具选择 | 一般回合由 DeepSeek 选组，最多 9 个常驻工具加所选专业组。按有效进展从 9 次请求延展到最多 16 次。仅有完整搜刮指令时先由原工具在本轮暂存处理，再要求交接。 | [选组与提示词](doc/变量/第一步工具分组.md) · [分组测试](extension/planner-groups.test.mjs)。 |
 | 地点与原文查询 | 第一步按需调用 `get_location` 查公开详情，`query_travel` 按当前地点、境界估时，`get_floor_excerpt` 回查当前分支已提交的主线正文。查询不移动、不耗时。 | [查询与分支测试](extension/queries.test.mjs)。默认包有全图和辰州、梵洲两份地志，其他州按已打包的资料返回。 |
 | 词条和题名 | [词条来源、未覆盖的玩法与命名抽样](doc/变量/词条覆盖与命名检查.md)列出 61 个工具的核对结果。研习效率、喂养效率、四门生产辅助已接入。傀儡沿用普通减伤。 | [逐项生成验证](prototype/effects/coverage.test.mjs) · [命名回归](prototype/consumables/names.test.mjs)。 |
 | 体质 | [新人物建档与机缘改变体质](doc/变量/人物成长曲线.md#体质生成与变更)共用 13 项常驻词条。新人物自动生成，机缘替换用 `generate_physique`。单条原预算提高 50%，随大境界自动重算，同类取强。 | [生成与结算](prototype/character/physique.test.mjs) · [工具与跨楼测试](extension/physique.test.mjs)。品阶容量和每条预算待实玩验证。 |
 | 伙伴与器灵 | [化形、进化、绑定](doc/变量/人物种族与器灵草案.md)复用原有门槛、品质和人物生成器。化形后永久使用新人物 ID，器灵离体保管本体，归器返还原件。玩家放生灵兽或拆除傀儡时用 `remove_companion`。 | [正式入口与跨楼测试](extension/companion-actions.test.mjs)。 |
 | 剧情事实 | [第三步核验](doc/变量/人物登场与三段交接.md#正文确认的新事实)按主线引文确认首次灵根、身份职务与新生器灵。[第三步补录](doc/变量/第三步结算与补录.md)可依据原话与主线补齐遗漏数值、局部更新人物档案，处理物品和装备的丢弃、改名与描述。程序锁定已结算字段。 | [剧情事实](extension/cultivation-remake/src/story-facts.mjs)和[补录测试](extension/settlement-fallback.test.mjs)。 |
-| 人物管理 | [登场与三段交接](doc/变量/人物登场与三段交接.md)已在方案 D 雪谷样例接入初见、补档、重逢、世界书初始定级和升级核验。临时路人到下轮实际互动时才补档。「人物志」可手动调级和锁定。 | [初见测试](extension/npc.test.mjs)和[分级测试](extension/importance.test.mjs)。真实酒馆中的流式显示、重试和候选切换仍待验证。 |
+| 人物管理 | [登场与三段交接](doc/变量/人物登场与三段交接.md)已在方案 D 雪谷样例接入初见、补档、重逢、世界书初始定级和升级核验。临时路人到下轮实际互动时才补档。行动栏「人物志」可查看已知档案。星标直接保存在当前已结算候选，调级和锁定仍填入草稿。 | [初见测试](extension/npc.test.mjs)和[分级测试](extension/importance.test.mjs)。隔离 TT 的重试与切候选记录见[联调结果](doc/进度/Awene/当前开发进度.md#联调结果与复现)，逐项点击和跨设备恢复仍需验证。 |
 | 人物记忆 | [方案 D 事件账本](doc/进度/Awene/架构设计.md#方案-d-当前实现)按分支和知情范围保留旧事。[人物里程碑](doc/进度/Awene/架构设计.md#人物里程碑)随结算精选共同经历，重逢时自动提供给 Gemini。 | [分支、检索和知情测试](extension/memory.test.mjs)、[合并与分级测试](extension/milestones.test.mjs) |
 | 人物离场 | 雪谷样例已接入[在场核对与个人时间](doc/变量/人物登场与三段交接.md#已接入的离场与个人时间)、[自主成长与收益](doc/变量/人物登场与三段交接.md#自主成长与收益)、[随机遭遇和损寿](doc/变量/人物登场与三段交接.md#遇险损寿与坐化)、[交友、收徒和新仇敌](doc/变量/人物登场与三段交接.md#离场结识与正式登场)。 | [跨楼、收益与交付测试](extension/absence.test.mjs)和[遭遇、坐化与结识测试](extension/encounters.test.mjs)。 |
 | 人物切镜 | [别处近况与读者视角](doc/变量/人物登场与三段交接.md#别处近况与读者视角)按特别关注、道侣、好感度绝对值排序，Gemini 可在楼末写多人私下近况。 | [切镜与知情隔离测试](extension/cutaways.test.mjs)。 |
@@ -93,7 +95,11 @@ node "doc/美术/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月下
 
 **长聊天保留范围**　见[自定义开局说明](extension/cultivation-remake/ui/opening/README.md)。按已结算 AI 回复计数，正常保留最近 300 条，超过预算时缩短。升级前备份重要旧档，删楼前先确认目标楼有可读取的「本楼」状态。
 
-**重生成与回退**　在已绑定的单人聊天里用「本格行动」发送新行动。TT 2.5.1 的「重新生成」和右滑到新候选都会沿用玩家原话，从这次行动之前的存档重新规划。左右切回已有候选只读取对应的存档与正文面板。要保留本次结果并补做失败的结算，请点「仅重试结算」。
+**重生成与回退**　在已绑定的单人聊天里用「本格行动」发送新行动。TT 2.5.1 的「重新生成」和右滑到新候选都会沿用玩家原话，从这次行动之前的存档重新规划。左右切回已有候选只读取对应的存档与正文面板。保留本次结果时，展开「当前局与恢复」查看当前候选、最近快照和恢复状态。
+
+- 「仅重试结算」沿用本轮行动和正文。已核验时按钮改为「核对并补存」，不会再次请求模型。若显示保存结果待确认，先重开原聊天核对回执。
+- 显示仅在本页时，请在刷新前「导出草稿」，恢复浏览器存储后再试。文件含私人剧情和人物资料，只保留本轮证据，尚不能作为完整存档导入。核验中断且找不回结果时，先检查原聊天和备份，再决定是否重新核验。
+- 父楼校录或关注已变更、操作来源不足或草稿版本不符时，保留原件并切回已确认的进度。支持 Web Locks 的浏览器中，同一聊天的其他标签页只读。请避免多设备同时编辑。
 
 只删除最后一条角色回复时，可用酒馆的「重新生成」，也可留空点击「本格行动」。要改选行动，可从玩家消息开始删除到末尾，再从上一条已结算回复续写。删掉的候选和草稿不会保留。升级插件时要一起更新 `manifest.json` 并重新加载酒馆。
 
@@ -108,24 +114,24 @@ git status -sb
 node extension/build.mjs --check
 node extension/build-folio.mjs --check
 node extension/build-prose.mjs --check
-node doc/美术/总览/生成试阅.mjs
+node extension/art/总览/生成试阅.mjs
 node prototype/character/validate_lore.mjs
 ```
 
-**全量离线测试**　新检出不含控制面板底稿，直接运行测试会跳过 8 项。以下 PowerShell 命令把构建依赖放在系统临时目录，然后生成底稿并跑全库。若已能从项目导入 esbuild，可省去前三行。生成后可打开[控制面板试阅](doc/美术/控制面板/index.html)。
+**全量离线测试**　新检出不含控制面板底稿，直接运行测试会跳过 8 项。以下 PowerShell 命令把构建依赖放在系统临时目录，然后生成底稿并跑全库。若已能从项目导入 esbuild，可省去前三行。生成后可打开[控制面板试阅](extension/art/控制面板/index.html)。
 
 ```powershell
 $buildDir = Join-Path $env:TEMP 'remake-desk-preview'
 npm.cmd install --prefix $buildDir esbuild@0.28.2 --no-audit --no-fund
 $env:REMAKE_ESBUILD = Join-Path $buildDir 'node_modules/esbuild'
-node doc/美术/控制面板/生成底稿.mjs
-node --test --test-concurrency=4 "doc/美术/**/*.test.mjs" "extension/*.test.mjs" "prototype/**/*.test.mjs"
+node extension/art/控制面板/生成底稿.mjs
+node --test --test-concurrency=4 "extension/art/**/*.test.mjs" "extension/*.test.mjs" "prototype/**/*.test.mjs"
 ```
 
 只复测删楼、重生成、恢复草稿与面板时可运行下列第一条命令。第二条命令用于在库外的新目录生成 TT 扩展及入口卡。首次安装或更新按[TT 建档](extension/cultivation-remake/ui/opening/README.md#tt-建档)操作，保留已有的个人设置与聊天。
 
 ```powershell
-node --test extension/memory.test.mjs extension/inline-check.test.mjs extension/status.test.mjs
+node --test extension/memory.test.mjs extension/recovery.test.mjs extension/chat-owner.test.mjs extension/inline-check.test.mjs extension/status.test.mjs
 node extension/pack-tt.mjs "$env:USERPROFILE\Desktop\月下问道安装包-$(Get-Date -Format yyyyMMdd-HHmmss)"
 ```
 
@@ -140,6 +146,10 @@ npm.cmd test
 2026 年 12 月 31 日独立检出验证。Node.js 24.13.1 下 **1,561 项离线测试全部通过，零跳过**，114 份人物世界书、扩展依赖与相对引用、人物志及正文绘制副本检查通过。TT 打包生成入口卡和包含 17 州、408 处故乡的扩展。[验收记录](doc/进度/Awene/当前开发进度.md#本次换机验证)区分了本次换机验证和先前的真实模型联调。
 
 ## Git 与归档
+
+换机先执行 `git status -sb --untracked-files=all`。干净分支才能直接快进。有未提交改动时先核对双方改动与来源，保留本机材料。交付前从拟推送提交单独检出，在检出目录生成控制面板底稿、试阅和安装包，运行上面的检查并对照本机结果。推送后核对远端提交与本机一致。不要用本机能打开的试阅证明远端已有全部源文件。
+
+两端合并后的交付边界见[架构评审与复验](doc/架构/底层架构实施方案.md#双端合并评审)。
 
 本次将旧目录 `新本格修仙世界地图/` 的历代画稿移出主线历史，`map/` 从十七州验收版开始保留。游戏和其他开发记录沿用原有演进。换机优先全新克隆 `main`。旧克隆里若有个人改动，先另存再逐项迁移。直接合并旧分支会把大文件历史带回来。
 

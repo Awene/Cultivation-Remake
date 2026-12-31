@@ -7,7 +7,7 @@ import {samples} from './prose-fixture.mjs'
 import {prosePaintings,proseFile} from './cultivation-remake/ui/prose/media.mjs'
 const {chromium}=await import(process.env.REMAKE_PLAYWRIGHT || '../map/node_modules/playwright-core/index.mjs')
 const browser=await chromium.launch({channel:'msedge',headless:true})
-const preview=new URL('../doc/美术/index.html',import.meta.url)
+const preview=new URL('./art/index.html',import.meta.url)
 const here=fileURLToPath(new URL('./',import.meta.url))
 const root=join(here,'cultivation-remake')
 const assets=new Map(Object.entries(prosePaintings).map(([k,v])=>['/ui/prose/media/'+proseFile(k),join(here,'art',v)]))

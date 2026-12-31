@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium} from '../map/node_modules/playwright-core/index.mjs'
 import {fileURLToPath} from 'node:url'
 import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
+import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
 const browser=await chromium.launch({channel:'msedge',headless:true})
 try{
   const page=await browser.newPage({viewport:{width:900,height:840},colorScheme:'light'})
@@ -16,8 +17,9 @@ try{
       <link rel="stylesheet" href="style.css">
       <style>body{margin:0}#chat{height:100vh;overflow:auto}.mes{padding:12px 15px;line-height:1.6}</style>
       <div id="chat"></div></html>`})
-    const art=painting[path.split('/').pop().replace('.webp','')]
-    const file=art?'../doc/美术/'+art:'cultivation-remake/'+path
+    const art=path.startsWith('ui/prose/media/')?prosePaintings[path.split('/').pop().replace(/\.(?:png|webp)$/,'')]:
+      painting[path.split('/').pop().replace('.webp','')]
+    const file=art?'./art/'+art:'cultivation-remake/'+path
     await route.fulfill({path:fileURLToPath(new URL(file,import.meta.url)),...(path.endsWith('.mjs')?{contentType:'text/javascript'}:{})})
   })
   await page.goto('http://localhost/')
@@ -74,7 +76,7 @@ try{
   const counts=()=>page.evaluate(()=>({
     expanded:document.querySelectorAll('div.remake-floor-status').length,
     folded:document.querySelectorAll('button.remake-floor-status').length,
-    cards:document.querySelectorAll('[data-cr-check]').length,
+    cards:document.querySelectorAll('.remake-event[data-event="check"],[data-cr-check]').length,
     spacers:document.querySelectorAll('.remake-panel-spacer').length,
     width:fixture.area.scrollWidth-fixture.area.clientWidth
   }))
@@ -148,8 +150,43 @@ try{
     await frame()
   })
   await wait()
-  assert.match(await top.innerText(),/辨认药草/)
-  assert.doesNotMatch(await top.innerText(),/破解阵法/)
+  const judgment=top.locator('[data-cr-check]')
+  assert.equal(await judgment.count(),1)
+  assert.match(await judgment.innerText(),/辨认药草/)
+  assert.doesNotMatch(await judgment.innerText(),/破解阵法/)
+  assert.equal(await judgment.getAttribute('open'),null)
+  // 通过宿主事件装配最新楼的可选上限，切候选后旧报价和勾选不能跟过去。
+  await page.evaluate(()=>{
+    const {st,bus}=fixture
+    const msg=st.chat.at(-1),base=msg.variables[0]
+    const box=document.createElement('textarea')
+    box.id='send_textarea'
+    box.value='已有文字'
+    document.body.append(box)
+    for(const swipe of [1,2]){
+      const v=structuredClone(base)
+      v.remake_meta.swipe=swipe
+      v.remake_meta.commitVersion='market-'+swipe
+      const row={ref:'展当楼-'+swipe,定义:{名称:'青芝叶',类型:'素材'},数量:5,剩余:5,意图:'购买',报价:10*swipe}
+      v.remake_meta.panels[1]={type:'items',data:{标题:'药庐',条目:[row]}}
+      v.stat_data.展示已取={[row.ref]:swipe}
+      msg.variables[swipe]=v
+    }
+    msg.swipe_id=1
+    bus.emit('MESSAGE_SWIPED',st.chat.length-1)
+  })
+  await wait()
+  const market=page.locator('.remake-event[data-event=market]')
+  assert.equal(await market.locator('input[type=number]').getAttribute('max'),'4')
+  await page.evaluate(()=>{
+    const {st,bus}=fixture
+    st.chat.at(-1).swipe_id=2
+    bus.emit('MESSAGE_SWIPED',st.chat.length-1)
+  })
+  await wait()
+  assert.equal(await market.locator('input[type=number]').getAttribute('max'),'3')
+  await market.getByText('填写购买意向').click()
+  assert.equal(await page.locator('#send_textarea').inputValue(),'已有文字\n我想购买「青芝叶」1 份【展示 展当楼-2】。')
   await page.evaluate(()=>{fixture.area.replaceChildren();fixture.bus.emit('MORE_MESSAGES_LOADED')})
   await wait()
   assert.equal((await counts()).expanded,0)

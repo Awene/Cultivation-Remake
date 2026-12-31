@@ -1,0 +1,506 @@
+/* 百工三景按卷内宽度排列。日间沿用人物志的纸色。 */
+.region:has(>.workshop){display:grid;grid-template-rows:minmax(0,1fr) auto;padding:0 0 5px}
+.workshop+.back{margin:0}
+.workshop+.back button{min-height:34px}
+@media(max-height:700px){
+  @container(min-width:501px){
+    .region:has(>.workshop){height:clamp(390px,100svh - 246px,calc(var(--leaf-size) + var(--tab-size) + var(--people-size) + 8px))}
+  }
+}
+.workshop{
+  --pillRoom:url("../生产加工/画稿/丹房.webp");--smithy:url("../生产加工/画稿/铸坊.webp");
+  --sealDesk:url("../生产加工/画稿/书符.webp");
+  display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain
+}
+.craftHome{display:flex;flex:1;flex-direction:column;padding:20px 4.5cqi 12px}
+.craftHome nav{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6cqi;flex:1}
+.craftPath{
+  flex-direction:column;position:relative;isolation:isolate;overflow:hidden;gap:0;padding:0 0 12px;
+  border-block:2px solid var(--thin);background:linear-gradient(180deg,var(--surface),var(--glow));box-shadow:0 4px 13px #3144670d
+}
+.craftPath:before{content:"";position:absolute;inset:5px;border:1px solid var(--thin);z-index:2;pointer-events:none}
+.craftPath:after{content:"";position:absolute;inset:0;border-inline:1px solid var(--thin)}
+.craftArt{display:block;position:relative;isolation:isolate;overflow:hidden;container-type:size}
+.craftPath .craftArt{flex:1;width:100%;min-height:110px;mask-image:linear-gradient(#000 70%,transparent)}
+.craftArt:before,.craftArt:after{content:"";position:absolute;inset:0;background:no-repeat center/cover}
+.craftArt[data-art=pill]:before{background-image:var(--pillRoom);background-position:94% 66%}
+.craftArt[data-art=forge]:before{background-image:var(--smithy);background-position:98% 50%}
+/* 单文件版的两幅 PNG 超过浏览器自定义属性的大小限制，直接用于背景。 */
+.craftArt[data-art=material]:before{background-image:url("../楼首时地/四时山水.png");background-size:max(204cqw,244cqh) auto;background-position:right 14%;opacity:.66}
+.craftArt[data-art=material]:after{
+  background:url("../坊间传闻/闻录小景.png") left 33.333%/300% 400% no-repeat;mask-image:radial-gradient(ellipse closest-side,#000 22%,#000e 60%,transparent 118%);aspect-ratio:2;width:min(98%,195cqh);top:auto;bottom:16%;margin-inline:auto
+}
+.craftArt[data-art=seal]:before{background-image:var(--sealDesk);background-position:center;opacity:.66;filter:sepia(.3) brightness(1.2)}
+[data-theme=night] .craftArt{filter:brightness(.75) saturate(.85)}
+.craftCaption{margin:-5px 0 9px;display:grid;place-items:center;gap:6px;position:relative}
+.craftCaption strong{font:clamp(26px,3.8cqi,36px)/1.35 var(--flow);letter-spacing:.09em}
+.craftCaption small{font:clamp(15px,2.1cqi,17px)/1.4 var(--kai);color:var(--soft)}
+.craftPath>.ic{width:23px;height:23px;padding:3px;border-radius:50%;border:1px solid var(--thin);color:var(--gold)}
+.craftPath:is(:hover,:focus-visible){border-color:var(--mark);color:var(--red)}
+.craftPath:is(:hover,:focus-visible)>.ic{background:#a9302b;color:white;border-color:#a9302b}
+.craftDemo{margin-top:6px;align-self:center;color:var(--gold);font-size:16px}
+.craftDemo .ic{width:14px}
+.workshop header:where(:not(.pr-heading)),.craftOrder,.craftRule,.craftStep,.craftStep label,.craftBy,.craftElements>div,.craftSearch,.craftSearch label,.forgeCurrent,.craftInfo h3,.craftField,.forgeSettings{
+  display:flex;align-items:center
+}
+.workshop header:where(:not(.pr-heading)){margin:0 4cqi;gap:2.8cqi;min-height:54px;border-bottom:1px solid var(--thin)}
+.workshop header h3{font:26px/1.25 var(--flow);margin-right:auto}
+.workshop header button{font-size:16px;gap:5px;min-height:40px}
+.workshop header .forgeBack{color:var(--soft);gap:2px}
+.workshop header .forgeBack .ic{width:14px}
+.workshop header .craftBook{color:var(--red)}
+.workshop header .craftReset{color:var(--gold)}
+.workshop header button:hover{color:var(--mark);text-decoration:underline;text-underline-offset:5px}
+.craftBody{display:grid;flex:1;min-height:0;grid-template-rows:1fr minmax(max-content,.86fr)}
+.craftIntent{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between}
+.craftScene{position:absolute;right:0;inset-block:0;width:58%;z-index:-1}
+.craftScene .craftArt{position:absolute;inset:0;mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(0deg,transparent,#000 24%);mask-composite:intersect}
+.craftScene .craftArt[data-art=material]:before{background-position:right 23%}
+.craftScene .craftArt[data-art=material]:after{width:min(62%,178cqh);bottom:6%;right:4%;left:auto}
+.craftFields{display:grid;align-content:center;margin-left:5cqi;width:46%;gap:2px}
+.forgeLink,.craftField,.craftBy{min-height:46px;gap:11px;font-size:18px;border-bottom:1px solid var(--rule);text-align:left}
+.forgeLink{justify-content:start;--diameter:33px}
+.forgeLink .ic,.craftBy .ic{width:15px;color:var(--gold)}
+.forgeLink span,.craftField input,.craftBy span{flex:1}
+.forgeLink span,.craftBy span,.craftSlot strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.forgeLink small,.craftField small,.craftRule h4,.craftElements h4{font:17px var(--kai);color:var(--gold);flex:none}
+.craftBy{font-size:16px;justify-content:space-between}
+.craftBy button{font-size:16px;color:var(--red);gap:1px;flex:none}
+.craftField input,.craftSearch input[type=search]{min-height:38px;width:100%;font-size:16px}
+.workshop input::placeholder{color:var(--soft)}
+.craftLoad{display:flex;flex-direction:column;justify-content:center;padding:0 4.8cqi 6px}
+.craftRule{gap:12px}
+.craftRule:before{content:"";width:6px;height:6px;background:var(--earth);transform:rotate(45deg)}
+.craftRule:after{content:"";height:1px;background:linear-gradient(90deg,var(--thin),transparent);flex:1;order:1}
+.craftRule small{order:2}
+.craftRow{display:grid;grid-template-columns:repeat(5,1fr);margin-top:6px}
+.craftSlot{display:flex;flex-direction:column;gap:3px;font-size:17px;line-height:1.25;--diameter:clamp(38px,6cqi,49px);padding:4px 0}
+.craftSlot strong{max-width:100%;color:var(--soft)}
+.craftSlot.filled strong{color:inherit}
+.craftSlot small{display:flex;justify-content:center;gap:.4em;flex-wrap:wrap;font-size:14px;min-height:19px;color:var(--jade);font-variant-numeric:tabular-nums}
+.craftSlot small span{white-space:nowrap}
+.craftSlot.short :is(strong,small){color:var(--red)}
+.craftSlot:not(.filled) small{display:none}
+.craftSocket{position:relative;display:grid;place-items:center;padding:3px;border:1px solid var(--thin);border-radius:6px;background:var(--wash);color:var(--gold)}
+.craftSlot:first-child .craftSocket{border-color:var(--earth);background:var(--tint);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--thin)}
+.craftSocket i{position:absolute;inset:0;display:grid;place-items:center}
+.craftSocket i .ic{width:18px;height:18px}
+.craftSlot:not(.filled) img{opacity:.14}
+.craftSlot:hover .craftSocket,.craftSlot:focus-visible .craftSocket{color:var(--red);border-color:var(--mark);background:var(--tint)}
+.craftSlot:first-child:not(.short) strong{color:var(--gold)}
+.craftRow:has(.filled) .craftSlot{justify-content:start}
+.craftElements{display:grid;place-items:center;align-content:center;gap:11px}
+.craftElements>div{justify-content:center;gap:4cqi}
+.craftElements button{color:var(--tone);border:1px solid currentColor;border-radius:50%;width:42px;height:42px;font:24px var(--flow);background:var(--paper)}
+.craftElements [data-ink=金]{--tone:var(--gold)}
+.craftElements [data-ink=木]{--tone:var(--jade)}
+.craftElements [data-ink=水]{--tone:var(--blue)}
+.craftElements [data-ink=火]{--tone:var(--red)}
+.craftElements [data-ink=土]{--tone:var(--soft)}
+.craftElements button[aria-pressed=true]{background:var(--tone);color:var(--paper);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--tone)}
+.craftElements button[aria-pressed=true]:hover:not(:disabled){color:var(--paper)}
+.craftOrder{min-height:63px;padding:7px 4cqi;gap:2.4cqi;border-block:1px solid var(--thin);background:var(--wash)}
+.craftOrder #stockNote,.craftOrder #craftSelection{flex:1;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 14px;font-size:17px;color:var(--jade)}
+.craftOrder #stockNote.short{color:var(--soft)}
+.craftOrder #stockNote strong{display:flex;flex-wrap:wrap;gap:0 9px;font-size:inherit;line-height:1.3}
+#stockNote strong span{white-space:nowrap}
+#stockNote .clash{color:var(--red)}
+#stockNote .same{color:var(--gold)}
+#stockNote .boost{color:var(--jade)}
+.craftOrder #stockNote small{font-family:var(--kai)}
+.craftOrder #stockNote:has(+.craftStep) small{color:var(--soft)}
+.craftStep{gap:6px}
+.craftStep .small{color:var(--gold);min-height:34px;width:34px;border:1px solid var(--thin);border-radius:50%;background:var(--surface)}
+.craftStep .ic{width:16px;height:16px}
+.craftStep label{gap:2px;color:var(--soft);font-size:16px}
+.craftStep input{width:4.3ch;font:20px var(--number);color:var(--ink);text-align:center;min-height:36px;border-bottom:1px solid var(--thin)}
+.craftStep input[aria-invalid=true]{color:var(--red);border-color:var(--red)}
+.craftMax{font-size:16px;color:var(--gold);margin-left:6px;white-space:nowrap;flex:none}
+.craftOrder .craftApply{
+  font:18px var(--kai);letter-spacing:.07em;min-width:126px;min-height:41px;background:linear-gradient(#b93b2d,#9d2922);color:#fff6e3;
+  border-radius:4px 2px;box-shadow:inset 0 0 0 1px #9b3922,inset 0 0 0 3px #ffe0a575
+}
+.craftOrder .craftApply:hover:not(:disabled){color:#fff;background:#89291b}
+.craftApply:focus-visible{outline-color:white;outline-offset:-5px}
+
+.craftOrder,.workshop header:where(:not(.pr-heading)){flex:none}
+.craftLeaf{display:flex;flex-direction:column;min-height:0;flex:1}
+.craftScroll,.craftInfo{padding:6px 4cqi 10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1}
+.forgeCurrent{gap:2.5cqi;padding:5px 4cqi;flex:none;border-bottom:1px solid var(--rule);font-size:16px}
+.forgeCurrent span{flex:1}
+.forgeCurrent small{display:block}
+.forgeCurrent button{color:var(--red);flex:none}
+.craftSearch label{gap:5px;cursor:pointer}
+.craftSearch input[type=checkbox]{accent-color:var(--red);width:17px;height:17px}
+.workshop header.craftSearch{gap:clamp(8px,1.8cqi,20px);font-size:16px;padding:4px 0;border-color:var(--thin)}
+.craftSearch .forgeBack,.craftSearch small,.craftSearch .craftClear,.craftSearch .craftCount,.craftFilters,.craftPager{flex:none}
+.craftSearch .forgeBack{padding-right:1.6cqi;border-right:1px solid var(--rule);height:24px;min-height:24px}
+.craftSearch label,.craftPager,.craftFilters{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.craftLookup{flex:1}
+.craftSearch .craftLookup .ic{color:var(--gold)}
+.craftSearch .craftClear{color:var(--red)}
+.craftCount b{font:17px var(--number);font-variant-numeric:tabular-nums;color:var(--gold)}
+.craftPager{gap:1px;font:16px var(--number);color:var(--soft)}
+.craftPager[hidden]{display:none}
+.craftPager button{width:32px;color:var(--gold)}
+.craftPager .ic{width:16px}
+.craftSearch small{white-space:nowrap}
+.craftOrder.craftGlossary #craftSelection{display:block;max-height:144px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.craftDefinition{display:flex;align-items:baseline;gap:10px;line-height:1.6;text-align:left}
+.craftDefinition strong{color:var(--red);font:18px/1.55 var(--kai);min-width:2em;flex:none}
+.craftDefinition span{color:var(--soft);font:16px/1.5 var(--kai);padding-left:11px;border-left:1px solid var(--thin)}
+.craftWordHint{color:var(--soft);font:16px/1.5 var(--kai)}
+.craftDefinition+.craftWordHint{font-size:15px;color:var(--gold)}
+.craftGlossary #craftSelection:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.craftIndex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:0 2.4cqi;padding-block:4px;grid-template-rows:repeat(var(--rows,1),minmax(0,1fr));min-height:0}
+.craftIndex button{gap:8px;padding:3px 5px;text-align:left;border-bottom:1px solid var(--rule)}
+.craftIndex button strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.craftIndex button span{flex:1}
+.craftIndex button b{color:var(--jade);font-size:15px;flex:none}
+.craftIndex button .ic{width:13px;color:var(--gold)}
+.craftIndex button small{display:block;font-size:14px}
+.craftIndex button[aria-pressed=true],.craftChoose button[aria-pressed=true],.forgeOps button[aria-pressed=true],.forgeWords button[aria-pressed=true]{color:var(--red);background:var(--tint);box-shadow:inset 0 -2px var(--red)}
+.craftChoose,.forgeOps,.forgeWords{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));align-content:start;gap:5px 2cqi}
+.craftChoose,.forgeOps{padding:4px 0 10px}
+.craftChoose button,.forgeOps button,.forgeWords button{font-size:17px;min-height:48px;border-bottom:1px solid var(--rule);padding:5px;--diameter:30px}
+.forgeOps button{flex-direction:column;gap:2px}
+.forgeOps button small{font-size:14px}
+.forgeWords button{font-size:16px;min-height:40px;content-visibility:auto;contain-intrinsic-size:auto 40px}
+.forgeWords{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.forgeSettings{gap:0 4cqi;flex-wrap:wrap}
+.forgeSettings label{flex:1 0 200px}
+.workshop select{font:16px var(--kai);color:var(--ink);background-color:var(--paper);border:1px solid var(--thin);min-height:34px;border-radius:3px;padding-inline:6px}
+.workshop select:focus-visible{outline:2px solid var(--blue)}
+.craftField select{flex:1}
+.craftLeaf p{font:17px/1.65 var(--fang);padding-block:10px}
+.craftInfo{padding:24px 6cqi;background:linear-gradient(90deg,var(--paper),var(--glow) 64%,transparent),var(--pillRoom) right center/cover}
+.craftInfo h3{font:28px var(--flow);gap:12px;margin-bottom:12px;--diameter:50px}
+.craftInfo>*{max-width:66%}
+.craftNone{grid-column:1/-1;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+  .craftPath .craftArt:before{transition:transform .4s}
+  .craftPath:is(:hover,:focus-visible) .craftArt:before{transform:scale(1.045)}
+}
+@container(max-width:730px){
+  .craftHome{padding:14px 3cqi 9px}
+  .craftHome nav{gap:2cqi}
+  .workshop header:where(:not(.pr-heading)){min-height:46px}
+  .workshop header h3{font-size:23px}
+  .craftOrder{min-height:54px;padding:6px 3.5cqi;gap:2cqi}
+  .craftOrder .craftApply{font-size:17px;min-width:106px}
+  .craftStep{gap:3px}
+  .craftMax{margin-left:4px}
+  .craftSlot{font-size:16px}
+  .craftSlot small{font-size:13px}
+  .craftFields{width:49%}
+  .forgeLink,.craftField,.craftBy{min-height:43px;font-size:17px;gap:8px}
+  .craftIndex button{font-size:16px;--diameter:32px}
+  .craftIndex button b{font-size:14px}
+}
+@container(max-width:570px){
+  .craftHome{padding:10px 4cqi 6px}
+  .craftHome nav{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);gap:10px}
+  .craftPath{flex-direction:row;justify-content:start;padding:0 0 0 6cqi;border-block-width:1px}
+  .craftPath .craftArt{position:absolute;inset:0 0 0 36%;width:auto;mask-image:linear-gradient(90deg,transparent,#000 45%);min-height:0}
+  .craftPath .craftArt[data-art=material]:after{width:min(72%,176cqh);right:0;left:auto;bottom:16%}
+  .craftCaption{justify-items:start;margin:0;gap:5px;text-shadow:0 0 8px var(--paper),0 0 3px var(--paper)}
+  .craftCaption strong{font-size:27px}
+  .craftCaption small{font-size:15px;color:var(--ink)}
+  .craftPath>.ic{position:absolute;right:4cqi;bottom:14px;background:var(--paper);width:21px;height:21px}
+  .craftOrder .craftApply{min-width:92px;font-size:16px}
+  .craftFields{width:58%}
+  .craftScene{width:49%}
+  .craftSlot .craftSocket{--diameter:34px}
+  .craftSlot strong{font-size:15px}
+  .craftSlot small{font-size:12px}
+  .craftBy button{font-size:14px}
+  .craftLoad{padding-inline:3cqi}
+  .craftCaption{z-index:1}
+}
+@media(max-height:700px){
+  @container(min-width:501px){
+    .workshop header:where(:not(.pr-heading)){min-height:43px}
+    .workshop header button{min-height:39px}
+    .craftOrder{min-height:50px;padding-block:4px}
+    .craftOrder .craftApply{min-height:38px}
+    .craftSlot{padding-block:2px;gap:2px;--diameter:38px}
+    .craftSlot small{font-size:13px}
+    .craftLoad{padding-bottom:4px}
+    .craftRow{margin-top:3px}
+    .forgeLink,.craftField,.craftBy{min-height:40px}
+    .craftBody{grid-template-rows:1fr auto}
+    .craftElements{padding-block:7px 12px}
+  }
+}
+@container(max-width:500px){
+  .workshop header:where(:not(.pr-heading)){margin-inline:3.5cqi;gap:3cqi}
+  .workshop header h3{font-size:21px}
+  .workshop header button{font-size:15px;gap:3px}
+  .craftBody{grid-template-rows:1fr minmax(max-content,.8fr)}
+  .craftScene{width:100%}
+  .craftScene .craftArt{left:35%;mask-image:linear-gradient(90deg,transparent,#0004 40%,#000 68%),linear-gradient(0deg,transparent,#000 24%);mask-composite:intersect}
+  .craftFields{width:63%;margin-left:4cqi}
+  .forgeLink,.craftField,.craftBy{min-height:46px;gap:6px;font-size:16px;text-shadow:0 0 4px var(--paper);background:linear-gradient(90deg,transparent 30%,var(--glow) 80%,transparent)}
+  .forgeLink small,.craftField small{font-size:15px}
+  .craftOrder #stockNote{font-size:15px;line-height:1.4}
+  .craftOrder .craftApply{min-height:38px}
+  .craftStep input{font-size:18px}
+  .craftStep label,.craftMax{font-size:15px}
+  .craftRule small,.craftElements small{font-size:14px}
+  .craftSlot small{width:100%;gap:0 .35em;line-height:1.35}
+  .craftSlot small i{display:none}
+  .craftSlot strong{font-size:14px}
+  .craftOrder #stockNote strong{gap:0 6px}
+  .craftElements button{width:36px;height:36px;font-size:21px}
+  .craftElements{padding-inline:4cqi}
+  .craftChoose,.forgeOps,.forgeWords{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .craftChoose button,.forgeOps button,.forgeWords button{font-size:15px;padding:4px;--diameter:25px}
+  .craftIndex button{gap:6px}
+  .craftInfo>*{max-width:90%}
+  .forgeCurrent{font-size:15px}
+  .forgeCurrent small{font-size:14px}
+}
+@container(max-width:365px){
+  .craftPath .craftArt{left:31%}
+  .workshop header h3{font-size:19px}
+  .workshop header button{font-size:14px}
+  .workshop header .craftReset .ic{display:none}
+  .craftCaption strong{font-size:24px}
+  .craftFields{width:66%}
+  .craftStep .small{min-height:30px;width:30px}
+  .craftStep{gap:2px}
+  .craftSlot .craftSocket{--diameter:31px}
+  .craftSlot strong{font-size:13px}
+  .craftChoose button{flex-direction:column;gap:2px}
+  .craftOrder .craftApply{min-width:84px}
+  .craftSearch{font-size:14px}
+}
+@container(max-width:730px){
+  .craftSearch small{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  .craftPager button{width:28px}
+  .workshop .craftSearch select{font-size:15px;padding-inline:3px}
+  .craftDefinition strong{font-size:17px}
+  .craftDefinition span,.craftWordHint{font-size:15px}
+}
+@container(max-width:570px){
+  .craftSearch:has(.craftFilters){flex-wrap:wrap;row-gap:0}
+  .craftFilters{order:2;width:100%;padding-bottom:4px}
+  .craftFilters select{flex:1}
+  .craftSearch .craftCount,.craftSearch .craftCount b,.craftPager{font-size:15px}
+  .craftSearch[data-list=words] .forgeBack{font-size:0;gap:0;width:24px}
+  .craftSearch[data-list=words] .forgeBack .ic{width:16px;height:16px}
+  .workshop header.craftSearch{gap:0 6px}
+  .craftSearch .craftLookup{gap:2px}
+  .craftSearch .craftLookup input{font-size:15px}
+  .craftDefinition{display:block;line-height:1.4}
+  .craftDefinition+.craftDefinition{margin-top:6px}
+  .craftDefinition strong{margin-right:8px;font-size:16px}
+  .craftDefinition span{padding-left:8px}
+  .craftGlossary{gap:2cqi}
+  .craftOrder.craftGlossary #craftSelection{max-height:150px}
+  .craftOrder.craftGlossary .craftApply{min-width:66px}
+  .craftIndex button{padding-inline:0}
+}
+@container(max-width:365px){
+  .craftSearch[data-list=book] .craftLookup .ic{display:none}
+  .craftSearch[data-list=words]:has(select) .craftLookup .ic{display:none}
+  .craftCount{padding-right:4px}
+  .craftSearch[data-list=book] .forgeBack{font-size:0;width:22px}
+  .workshop header.craftSearch{gap:0 4px}
+  .workshop .craftSearch select{font-size:14px}
+  .craftPager button{width:24px}
+}
+
+/* 预览与写入草稿始终并排；窄卷先为数量与两枚按钮留足位置。 */
+.craftActions{display:flex;align-items:stretch;gap:clamp(6px,1.45cqi,14px);flex:none}
+.craftActions .craftSim,.craftActions .craftApply{min-width:clamp(72px,11cqi,95px);font-size:18px;white-space:nowrap}
+.craftActions .craftSim{
+  min-width:clamp(95px,13cqi,119px);color:var(--gold);background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--gold) 68%,transparent);border-radius:4px 2px
+}
+.craftActions .craftSim:hover:not(:disabled){color:var(--gold);background:var(--tint);border-color:var(--gold)}
+.craftReport,.pr-dialog{--seal:var(--red);--line:var(--thin);--hover:var(--tint);--edge:var(--rule)}
+.craftReport{padding:0;scrollbar-gutter:stable both-edges}
+.craftReport:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.craftReport .pr-panel,body .pr-dialog{
+  --pr-bg:var(--paper);--pr-mist:var(--bg);--pr-leaf:var(--jade);--pr-blue:var(--blue)
+}
+.craftReport .pr-panel{border:0;background:none}
+.craftReport .pr-heading{padding-block:10px;min-height:60px}
+.craftReport .pr-heading::before{mask-image:linear-gradient(to right,transparent,#000a 55%,#000)}
+.craftReport .pr-heading h2{font-size:26px}
+.craftReport .pr-name{overflow-wrap:anywhere}
+.craftReport .pr-effect{line-height:1.45}
+.craftBasis{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;
+  padding:10px 0;margin:0 4%;color:var(--soft);border-top:1px solid var(--rule);font-size:16px}
+.craftBasis span:first-child:not(:only-child){color:var(--gold)}
+.craftBlocked{padding:4cqi;text-align:center}
+.craftBlocked h4{font:25px/1.4 var(--flow);color:var(--red)}
+@container(max-width:730px){
+  .craftActions .craftSim,.craftActions .craftApply{font-size:16px}
+  .craftActions .craftApply{min-width:65px}
+  .craftActions .craftSim{min-width:84px}
+}
+@container(max-width:570px){
+  .craftOrder:has(.craftStep){display:grid;grid-template-columns:1fr auto;gap:3px 2cqi}
+  .craftOrder:has(.craftStep) #stockNote{grid-column:1/-1;justify-content:space-between}
+  .craftActions .craftApply{min-width:58px}
+  .craftActions .craftSim{min-width:78px}
+  .craftBasis{font-size:15px;gap:3px 10px}
+  .craftReport .pr-heading h2{font-size:22px}
+  .craftReport .pr-effect{font-size:15px}
+}
+@container(max-width:365px){
+  .craftActions .craftSim,.craftActions .craftApply{font-size:15px}
+  .craftActions .craftApply{min-width:48px}
+  .craftActions .craftSim{min-width:72px}
+  .craftOrder:has(.craftStep) .craftMax{margin-left:0}
+  .craftStep input{width:4ch;font-size:16px}
+  .craftOrder:has(.craftStep){padding-inline:2.5cqi}
+}
+@container production (min-width:486px) and (max-width:670px){
+  .craftReport .pr-heading{padding-right:3%;min-height:50px}
+  .craftReport .pr-heading::before{width:27%}
+  .craftReport .pr-time{flex-basis:auto}
+  .craftReport .pr-flow .pr-item{flex-direction:row;text-align:left;padding:8px;gap:10px}
+  .craftReport .pr-flow .pr-item img{width:9cqi}
+  .craftReport .pr-item .pr-info{align-items:flex-start;flex:1}
+  .craftReport .pr-name{justify-content:flex-start;padding-right:10px;font-size:20px}
+  .craftReport .pr-integrity{flex-direction:row;justify-content:start;gap:6px}
+  .craftReport .pr-meter{flex:1}
+  .craftReport .pr-mats:not(.pr-many){flex-direction:row}
+  .craftReport .pr-mats:not(.pr-many) .pr-material{flex-direction:column;justify-content:center;padding:5px 2px;gap:1px}
+  .craftReport .pr-mat-qty{margin-inline-start:0}
+}
+@media(max-height:700px){
+  @container production (min-width:486px){
+    .craftReport .pr-heading{padding-block:6px;min-height:44px}
+    .craftReport .pr-heading h2{font-size:23px}
+    .craftReport .pr-body{padding-block:10px 7px}
+    .craftReport .pr-recipe,.craftReport .pr-growth,.craftReport .pr-steps{margin-top:6px}
+    .craftReport .pr-growth{padding-top:4px;gap:2px 9px}
+    .craftReport .pr-breakdown{font-size:14px;gap:6px}
+    .craftReport .pr-inline{min-height:32px}
+  }
+  .craftBasis{font-size:15px;padding-block:6px}
+}
+.craftReport .pr-heading:has(.craftArt)::before{display:none}
+.craftReport .pr-heading .craftArt{position:absolute;inset:0 0 0 auto;width:33%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 65%)}
+.craftReport .pr-heading .craftArt[data-art=material]::after{inset:auto 0 -12% auto;width:min(96%,256cqh)}
+.craftReport .pr-recipe,.craftReport .pr-inline{--diameter:24px}
+.craftReport .pr-mats{--diameter:46px}
+.pr-dialog .pr-sheet-head{--diameter:clamp(60px,17vw,85px)}
+.pr-dialog .pr-switch{--diameter:25px}
+
+/* 制器沿用卷内的界栏和朱批。款式目录、细节和投料单不叠层。 */
+.tailor .craftScroll{padding-top:8px}
+.tailor .craftChoose{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 2cqi;padding:2px 0 6px}
+.tailor .craftChoose button{gap:9px;min-height:46px;justify-content:start;padding-inline:1cqi;line-height:1.3}
+.tailor .craftChoose button span small{display:block;font-size:14px}
+.tailor .craftSearch h3{margin:0;font-size:22px}
+.tailor .craftSearch .craftField{border:0}
+.tailorLine,.tailorRule,.tailorMark,.tailorModes,.tailorPattern{display:flex;align-items:center;gap:10px}
+.tailorRule{flex:1;line-height:34px;font:18px/34px var(--kai);color:var(--gold)}
+.tailorRule:before{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.tailorRule i{height:1px;flex:1;background:linear-gradient(90deg,var(--thin),transparent)}
+.tailorOwn,.tailorHeel,.forgeSettings .craftBook{font-size:16px;min-height:40px;color:var(--gold);gap:5px;overflow-wrap:anywhere}
+.tailorMark{--diameter:34px;color:var(--jade);font-size:17px}
+.tailorFields,.tailorMoves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 4cqi}
+.tailorFields .craftField,.tailorMoves .craftField{min-height:45px;gap:12px}
+.tailorFields .craftField input,.tailorMoves .craftField input{font:16px var(--kai)}
+.tailor .craftField small,.tailorModes small{color:var(--gold);font:17px var(--kai)}
+.tailorFields .craftField:focus-within,.tailorMoves .craftField:focus-within{border-color:var(--gold)}
+.tailorPattern span{flex:1;text-align:left}
+.tailorPattern .ic,.tailorHeel .ic{color:var(--gold);width:15px}
+.tailorModes{flex-wrap:wrap;gap:3px 1.4cqi;padding-top:6px}
+.tailorModes button[aria-pressed]{min-height:36px;color:var(--soft);font-size:17px;padding:3px 1.6cqi;border-bottom:1px solid var(--rule)}
+.tailorModes button[aria-pressed=true]{color:var(--red);background:var(--tint);box-shadow:inset 0 -2px var(--red)}
+.tailorHeel{margin-left:auto}
+.tailorMoves>.craftField:only-child{grid-column:1/-1}
+.tailor p.tailorHelp,.craftScope{color:var(--soft);font:16px/1.6 var(--kai);padding-block:7px 0}
+.tailor .craftOrder .craftField{margin-right:auto;border:none}
+.tailor .craftOrder #craftSelection{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.tailor .craftOrder #craftSelection.short{color:var(--red)}
+@container(max-width:730px){
+  .tailor .craftChoose{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tailor .craftChoose button{gap:6px;font-size:16px}
+  .tailorFields .craftField,.tailorMoves .craftField{gap:9px;min-height:45px}
+}
+@container(max-width:540px){
+  .tailor .craftChoose{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tailor .craftChoose button{min-height:43px;--diameter:26px;font-size:15px}
+  .tailorFields,.tailorMoves{gap:0 3cqi}
+  .tailorFields .craftField,.tailorMoves .craftField{min-height:43px;font-size:15px;gap:5px}
+  .tailor .craftField small,.tailorModes small,.tailorModes button[aria-pressed],.tailorHeel{font-size:15px}
+  .tailor .craftField select{padding-inline:3px;font-size:15px;max-width:100%}
+  .tailorFields label:has(input),.tailorMoves label{grid-column:1/-1}
+  .tailor .craftOrder #craftSelection{font-size:15px}
+  .tailor .craftSearch h3{font-size:18px;white-space:nowrap}
+  .tailorModes{gap:2px 4px}
+  .tailorMark{--diameter:27px;gap:4px;font-size:15px}
+  .tailor p.tailorHelp{font-size:15px}
+}
+@container(max-width:375px){
+  .tailor .craftChoose button{flex-direction:column;gap:2px}
+  .tailorFields .craftField small{font-size:14px}
+  .tailorFields .craftField select{width:0}
+  .tailor .craftSearch .forgeBack{font-size:0;gap:0;width:25px}
+  .tailor .craftSearch .forgeBack .ic{width:16px;height:16px}
+}
+
+.craftExtras,.craftUnlock{display:flex;align-items:center;gap:2cqi;color:var(--soft);font:15px var(--kai)}
+.craftExtras{padding:0 4cqi;border-bottom:1px solid var(--thin);flex:none;flex-wrap:wrap}
+.craftExtras .craftField{border:0;min-height:42px}
+.craftExtras .craftField,.craftExtras select{font-size:15px}
+.craftUnlock{grid-column:1/-1;justify-content:center;flex-wrap:wrap}
+.craftExtra,.craftUnlock button{color:var(--gold)}
+.craftExtra[aria-pressed=true],.craftOrder .craftClear{color:var(--red)}
+@container(max-width:570px){
+  .craftSearch:has(.craftExtra){gap:4px}
+  .craftSearch .craftExtra{font-size:0;gap:0}
+  .craftSearch .craftExtra::after{content:"进阶";font-size:15px}
+  .craftSearch:has(.craftExtra) .craftLookup{min-width:0}
+  .craftSearch:has(.craftExtra) .craftLookup .ic{display:none}
+  .craftSearch:has(.craftExtra) .craftCount{font-size:0}
+  .craftSearch:has(.craftExtra) .craftCount b{font-size:15px}
+  .craftExtras>span{display:none}
+  .tailor .craftLookup{min-width:0}
+  .tailor .craftSearch .craftField{max-width:38%;gap:4px}
+}
+
+/* 器型的规则模板与玩家起的名字分别保留。外观编辑只占用当前卷页底栏。 */
+.tailorPattern span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tailorPattern em{font:15px var(--kai);color:var(--soft);white-space:nowrap}
+.typeTabs{display:flex;align-items:center;gap:1.5cqi;margin:0 4cqi;border-bottom:1px solid var(--rule)}
+.typeTabs button{font-size:17px;min-height:38px;padding-inline:1.6cqi}
+.typeTabs button[aria-pressed=true]{color:var(--red);box-shadow:inset 0 -2px var(--red)}
+.typeTabs small{margin-left:auto;color:var(--gold);font-size:16px}
+.typeSheet .typeTiles{padding:0;gap:2px 2cqi;grid-template-columns:repeat(6,minmax(0,1fr))}
+.typeSheet .typeTiles button{min-height:44px;font-size:16px;gap:7px;white-space:nowrap;padding:3px;--diameter:28px}
+.typeTiles button>.ic{width:22px;color:var(--gold)}
+.tailorWrite .typeChoice{flex:1;min-width:0}
+.tailor .tailorWrite .craftField{min-height:36px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.tailorWrite input{min-width:0}
+.tailorWrite .typeChoice>small{display:block;font:15px/1.4 var(--kai);color:var(--jade)}
+.tailorWrite .typeChoice>.short{color:var(--red)}
+.tailorCancel{font-size:16px;color:var(--soft);min-height:38px}
+.tailor .craftScroll[inert]{opacity:.58}
+@container(max-width:760px){
+  .typeSheet .typeTiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@container(max-width:600px){
+  .typeSheet .typeTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tailorPattern em{display:none}
+  .typeTabs button{font-size:16px}
+  .tailorWrite{display:grid;grid-template-columns:1fr auto auto;column-gap:12px}
+  .tailorWrite .typeChoice{display:contents}
+  .tailorWrite .typeChoice .craftField{width:100%;grid-column:1/-1}
+  .tailorWrite .typeChoice>small{font-size:14px}
+  .tailorWrite .craftApply{grid-column:3}
+  .tailor .tailorWrite .craftApply{min-width:72px}
+}
+@container(max-width:440px){
+  .typeSheet .typeTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .typeSheet .typeTiles button{font-size:15px;--diameter:24px;gap:5px}
+  .typeTabs button{padding-inline:1cqi;font-size:15px}
+}

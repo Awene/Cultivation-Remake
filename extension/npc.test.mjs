@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { buildNpcCatalog } from './build-npcs.mjs'
+import { parseYaml } from '../prototype/world/yaml-lite.mjs'
+import { buildOpening, openingMessage } from './cultivation-remake/src/opening-state.mjs'
+import { presetChoices } from './cultivation-remake/ui/opening/choices.mjs'
 import { createNpcRegistry } from '../prototype/npc/registry.mjs'
 import { 体质词条 } from '../prototype/character/physique.mjs'
 import { dailyPlan } from '../prototype/npc/activity.mjs'
@@ -28,6 +31,117 @@ function plan(s,ids,{here=ids,panelId='',profilesToGenerate=[]}={}) {
 }
 const review = (s,appearanceReviews=[],extra={}) => s.execSettlementTool('submit_settlement',{verdict:'OK',appearanceReviews,...extra})
 const block = (id,body) => '<character_profile id="'+id+'">'+body+'</character_profile>'
+
+test('逐本核对私密档案，人物书、打包目录、登场副本各自独立，公开查询不带档案',()=>{
+  const dir=new URL('../lore/characters/',import.meta.url)
+  const books=fs.readdirSync(dir).filter(f=>f.endsWith('.yaml')).map(f=>parseYaml(fs.readFileSync(new URL(f,dir),'utf8')))
+  const save={人物:{}}
+  const registry=createNpcRegistry({catalog:data.npcCatalog,save,seed:'test',outfit:()=>'',dead:()=>false})
+  for (const book of books) {
+    const {id}=book, source=book.layers.nsfw, entry=registry.entries.get(id)
+    assert.deepEqual(entry.layers.nsfw,source,id)
+    const preview=registry.execute('prepare_character',{id},save)
+    const profile=registry.drafts.get(id).人物.私密档案
+    assert.deepEqual(profile,source,id)
+    if (!source) continue
+    assert.ok(!JSON.stringify(preview).includes(source.oral))
+    profile.virginityNote.intact='独立副本'
+    assert.deepEqual(entry.layers.nsfw,source,id)
+  }
+  assert.deepEqual(save.人物,{})
+})
+
+test('自定义开局只初始化已登场者，开篇提示和面板不带私密档案，旧档缺键下楼补齐',()=>{
+  const opening=buildOpening(data,presetChoices(0))
+  const slot=copy(openingMessage(opening,'雪谷')).variables[0]
+  const source=data.hanLore.layers.nsfw
+  assert.deepEqual(slot.stat_data.人物.韩映雪.私密档案,source)
+  assert.ok(!JSON.stringify([opening.prompt,slot.remake_meta]).includes(source.oral))
+  assert.ok(!Object.values(buildOpening(data,presetChoices(1)).save.人物).some(p=>p.私密档案))
+  delete slot.stat_data.人物.韩映雪.私密档案
+  const s=make({previousStat:slot.stat_data})
+  assert.ok(plan(s,[han]).accepted)
+  s.buildSettlementUserMessage('韩映雪停步。')
+  assert.ok(review(s).accepted)
+  assert.deepEqual(s.getCommitCandidate().finalSave.人物.韩映雪.私密档案,source)
+  assert.ok(!Object.hasOwn(slot.stat_data.人物.韩映雪,'私密档案'))
+})
+
+test('私密档案随实际登场入档，取消、恢复旧草稿、重逢、局部补缺和跨楼改写互不污染',()=>{
+  const id='npc_fj_04_003', source=data.npcCatalog.find(c=>c.id===id).layers.nsfw
+  const s=make()
+  prepare(s,{id})
+  assert.ok(plan(s,[han,id]).accepted)
+  const draft=copy(s.exportRecoveryDraft())
+  assert.equal(draft.stagedSave.人物.墨诗行,undefined)
+  s.buildSettlementUserMessage('只听说墨诗行在闭关。')
+  assert.ok(review(s,[{id,quote:''}]).accepted)
+  assert.equal(s.getCommitCandidate().finalSave.人物.墨诗行,undefined)
+
+  delete draft.debuts[0].人物.私密档案
+  delete draft.stagedSave.人物.韩映雪.私密档案
+  const retry=make({restoredDraft:draft})
+  const quote='墨诗行推门而入'
+  const message=retry.buildSettlementUserMessage(quote+'。')
+  assert.ok(review(retry,[{id,quote}]).accepted)
+  const pkg=retry.getCommitCandidate(), old=copy(pkg.finalSave)
+  assert.deepEqual(old.人物.墨诗行.私密档案,source)
+  assert.deepEqual(old.人物.韩映雪.私密档案,data.hanLore.layers.nsfw)
+  assert.ok(!JSON.stringify([message,pkg.panels,pkg.memoryDelta]).includes(source.oral))
+  old.人物.韩映雪.私密档案={oral:'',responseStyle:null,virginityNote:{intact:'玩家修改'}}
+  old.人物.韩映雪.体质.元阴=false
+  old.人物.墨诗行.私密档案.oral='另一处修改'
+  const next=make({previousStat:old})
+  assert.equal(prepare(next,{id}).已登场,true)
+  assert.ok(plan(next,[han,id]).accepted)
+  const inputs=[next.buildPlanningUserMessage(),next.getGeminiBriefText(),next.buildSettlementUserMessage('两人见礼。')]
+  assert.doesNotMatch(JSON.stringify(inputs),/玩家修改|另一处修改/)
+  assert.ok(review(next).accepted)
+  const saved=copy(next.getCommitCandidate().finalSave)
+  const original=data.hanLore.layers.nsfw
+  assert.deepEqual(saved.人物.韩映雪.私密档案,{...original,oral:'',responseStyle:null,
+    virginityNote:{...original.virginityNote,intact:'玩家修改'}})
+  assert.equal(saved.人物.韩映雪.体质.元阴,false)
+  assert.equal(saved.人物.墨诗行.私密档案.oral,'另一处修改')
+  assert.equal(old.人物.韩映雪.私密档案.virginityNote.lost,undefined)
+  assert.deepEqual(pkg.finalSave.人物.韩映雪.私密档案,original)
+  assert.deepEqual(pkg.finalSave.人物.墨诗行.私密档案,source)
+  assert.deepEqual(make().exportRecoveryDraft().stagedSave.人物.韩映雪.私密档案,original)
+})
+
+test('正文仅按授权、场景和点名字段读取本档，元阴空值不套用已失分支',()=>{
+  const save=make().exportRecoveryDraft().stagedSave
+  const p=save.人物.韩映雪
+  Object.assign(p.私密档案,{oral:'本档标记',virginityNote:{intact:'保有标记',lost:'已失标记'}})
+  function ask({active=true,fields=['nsfw'],allow=true}={}) {
+    const s=make({previousStat:copy(save),allowNsfw:allow})
+    const out=s.execPlannerTool('submit_plan_handoff',{scene:{presentNpcIds:[han],nsfwActive:active},elapsedSeconds:0,
+      refs:{characters:[{id:han,fields}]},beats:[{order:1,summary:'会面。'}],stopAt:'停步'})
+    if (allow!==true) { assert.equal(out.accepted,false); return }
+    assert.ok(out.accepted,out.error)
+    const brief=s.getGeminiBriefText()
+    assert.ok(!brief.includes(data.hanLore.layers.nsfw.oral))
+    return brief
+  }
+  assert.match(ask(),/本档标记[\s\S]*保有标记/)
+  assert.doesNotMatch(ask(),/已失标记/)
+  p.体质.元阴=false
+  const lost=ask()
+  assert.match(lost,/本档标记[\s\S]*已失标记/)
+  assert.doesNotMatch(lost,/保有标记/)
+  for (const v of [null,undefined]) {
+    p.体质.元阴=v
+    assert.doesNotMatch(ask(),/保有标记|已失标记|当前元阴状态/)
+  }
+  ask({allow:false})
+  ask({allow:'true'})
+  assert.doesNotMatch(ask({active:false}),/本档标记/)
+  assert.doesNotMatch(ask({fields:['appearance']}),/本档标记/)
+  p.私密档案.gate.nsfwOnly=false
+  assert.doesNotMatch(ask(),/本档标记/)
+  p.私密档案=null
+  assert.doesNotMatch(ask(),/亲密体态档案/)
+})
 
 test('离线包逐一核对名单、蓝图、预设与定稿签名，韩映雪不再携带二次生成入参',()=>{
   const catalog=buildNpcCatalog()

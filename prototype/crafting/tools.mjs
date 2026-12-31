@@ -13,6 +13,7 @@ import { 主五行, 层级, 傀儡参数 } from '../combat/rules.mjs';
 import { 重算技能 } from '../companions/skills.mjs';
 import { 生成伙伴 } from '../companions/generate.mjs';
 import { 生成装备成品 } from '../equipment/generate.mjs';
+import { 方向 } from '../effects/catalog.mjs';
 import { 子类模板 } from '../equipment/types.mjs';
 import { 精华总量 } from '../equipment/essence.mjs';
 import { 筑基丹关键词, 筑基物品, 筑基丹方, 筑基丹方ID, 筑基丹书ID } from '../consumables/foundation.mjs';
@@ -30,11 +31,20 @@ const 文本={type:'string',minLength:1,maxLength:96};
 const 选项=列表=>({type:'string',enum:列表});
 const 列表=(上限,items=文本)=>({type:'array',items,minItems:1,maxItems:上限,uniqueItems:true});
 const 工序={step:{type:'integer',minimum:1}};
+const 装备文案={
+  subtypeName:{...文本,description:'自定器型名，如「袖中折刃」。规则仍用 subtype 的正式模板。改形时只填此项可沿用原模板。'},
+  name:{...文本,description:'装备自定名称，省略自动拟名。'},
+  description:{...文本,description:'自写装备外观或材质，不含结算数值。'},
+  attacks:{type:'object',additionalProperties:false,properties:{近身:文本,御物:文本},
+    description:'装备出招动作，仅启用填写的方式，如 {"近身":"以鞋跟踢刺"}。空对象禁用。省略时新武器按器型默认，新穿戴件无动作，改形保留原动作。饰品不能出招。'},
+};
 const 目标={
+  ...装备文案,
+  bias:{...选项(方向),description:'仅限装备，按倾向补足余位，效果强度由生产结算。'},
   ...叙述字段,
   form:选项([...Object.keys(形式表),'装备','器具','火焰','傀儡']),
   shape:{...文本,description:'指定装备外形如长剑、弯刀、阵旗，必须与子类相符。'},
-  slot:{...选项(['内衣','袜装']),description:'制作常服、法衣等穿戴件时可指定内衣或袜装部位。'},
+  slot:{...选项(装备类型),description:'成品部位，独立于器型。如足部可配刀剑。与已有款式一致，省略按款式或子类默认。'},
   subtype:{...文本,description:'装备子类如刀剑、法衣、阵器，或傀儡原型。'},
   keywords:{...列表(5),description:'只填效果偏好，如回血、吸血。装备可选一项固定场景判定，如隐匿判定。丹药可单选修为丹、降谴丹、突破加成丹、突破辅助丹，筑基起可填根骨洗髓丹等五维洗髓丹，维度在炼成时固定。饰品可选修炼速度、排毒效率、传功效率、夺灵效率、参悟减难、参悟所得、研习效率、喂养效率。饰品、内衣和袜装还可选双修速度、双修分配比例。器具和火焰只填生产词条。'},
   specialty:{...选项(工具技艺),description:'成品器具、火焰或傀儡的生产特长。'},
@@ -63,7 +73,7 @@ export const 生产工具集=[
   工具('craft_batch','战外按已掌握的固定配方批量生产，不重算成品。工具可省略自动选用，伙伴按持有名指定。',{...工序,...批次,recipeId:文本},['step','recipeId']),
   工具('evolve_equipment','战外按装备实例ID改铸，多道工序一次投料。升阶默认至主材境界，升品默认至主材品质，重塑按材料改五行，重铸用 keywords 替换整组效果与代价，精炼提高预算，改形可填外观、名称或描述，修复回满完整度。',{
     ...工序,formationId,...品阶,equipmentId:文本,operations:列表(7,选项(改铸工序)),materialIds:材料,
-    keywords:目标.keywords,shape:目标.shape,subtype:目标.subtype,name:文本,description:文本,
+    keywords:目标.keywords,shape:目标.shape,subtype:目标.subtype,...装备文案,
     toolId:文本,fireId:文本,beast:文本,puppet:文本},['step','equipmentId','operations','materialIds']),
 ];
 export const 生产行动=生产工具集.slice(1).map(t=>t.function.name);
@@ -73,6 +83,7 @@ function 检查(name,a){
   for(const k of p.required) if(!Object.hasOwn(a,k)) throw Error('缺少 '+k);
   const valid=(v,d)=>d.type==='integer'?Number.isSafeInteger(v)&&v>=d.minimum&&v<=(d.maximum??Number.MAX_SAFE_INTEGER)
     :d.type==='array'?Array.isArray(v)&&v.length>=1&&v.length<=d.maxItems&&new Set(v).size===v.length&&Array.from(v).every(x=>valid(x,d.items))
+    :d.type==='object'?!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,x])=>Object.hasOwn(d.properties,k)&&valid(x,d.properties[k]))
     :d.enum?d.enum.includes(v):typeof v==='string'&&!!v.trim()&&v.trim()===v&&v.length<=96;
   for(const [k,v] of Object.entries(a)) if(!Object.hasOwn(p.properties,k)||!valid(v,p.properties[k])) throw Error('不接受生产参数 '+k);
 }
@@ -94,7 +105,7 @@ function 登记(save,def){
 }
 function 技艺名(a){
   if(a.shape && a.form!=='装备') throw Error('只有装备可指定外形');
-  if(a.slot && (a.form!=='装备'||子类模板[a.subtype]?.默认!=='上装')) throw Error('内衣与袜装须使用穿戴件子类');
+  if(a.form!=='装备'&&['slot','bias',...Object.keys(装备文案)].some(k=>Object.hasOwn(a,k))) throw Error('只有装备可定制部位、名称、描述、倾向或攻击动作');
   if(a.subtype && !['装备','傀儡'].includes(a.form)) throw Error('只有装备和傀儡可填子类');
   if(a.trait && (a.form!=='傀儡'||!a.specialty)) throw Error('傀儡生产词条需要生产特长');
   if(a.specialty&&!['火焰','器具','傀儡'].includes(a.form)) throw Error('该产物不接受生产特长');
@@ -112,7 +123,8 @@ function 成品(save,a,分析,品质,加成,种子){
   const 基本={L,Q,五行,关键词};
   const 已用=Object.values(save.物品库).map(x=>x.名称);
   if(a.form==='装备'){
-    const 装备=生成装备成品({...基本,子类:a.subtype,...(a.slot&&{位置:a.slot})},{...环境,描述分类:a.shape});
+    const 装备=生成装备成品({...基本,子类:a.subtype,位置:a.slot,名称:a.name,描述:a.description,
+      倾向:a.bias,攻击动作:a.attacks},{...环境,描述分类:a.shape,器型名:a.subtypeName});
     return {物品:装备};
   }
   if(a.form==='傀儡'){
@@ -166,9 +178,14 @@ function 记录配方(save,a,分析,品质,加成,来源,预制){
   const 定义=预制??成品(save,a,分析,品质,加成,种子);
   const 物=定义.物品??定义.傀儡.单位;
   const {名称,描述,...数值}=物;
+  // 数值相同的显式外观也要能分别复刻。自动拟名不参与去重，首创仍由已知用料判断。
+  const 外观=({shape,name,description}={})=>标准({shape,name,description});
+  const 定制=a.form==='装备'?structuredClone(Object.fromEntries(
+    ['slot','subtype','subtypeName','shape','name','description','attacks','bias','keywords'].filter(k=>a[k]!==undefined).map(k=>[k,a[k]]))):null;
   const 配方库=save.配方库??={};
   for(const [id,x] of Object.entries(配方库)){
     if(x.来源!==来源||x.形式!==a.form||标准(x.材料)!==标准(材料)) continue;
+    if(定制&&外观(x.定制)!==外观(定制)) continue;
     const 已有=x.傀儡?.单位??save.物品库[x.产物ID];
     if(!已有) continue;
     const {名称:名,描述:文,...旧}=已有;
@@ -179,7 +196,7 @@ function 记录配方(save,a,分析,品质,加成,来源,预制){
   const 尾=书名[a.form]??'制法';
   const 名=物名+(物名.endsWith(尾[0])?尾.slice(1):尾);
   const 同名=Object.values(配方库).filter(x=>x.名称===名||x.名称.startsWith(名+'·')).length;
-  配方库[id]={名称:同名?名+'·第'+(同名+1)+'式':名,来源,技艺,材料,形式:a.form,
+  配方库[id]={名称:同名?名+'·第'+(同名+1)+'式':名,来源,技艺,材料,形式:a.form,...(定制&&{定制}),
     ...(定义.傀儡?定义:{产物ID:登记(save,物)})};
   return id;
 }

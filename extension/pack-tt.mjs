@@ -1,6 +1,7 @@
 // node extension/pack-tt.mjs <库外空目录>，输出子目录 cultivation-remake 可直接装入 TT。
 import {readFileSync,writeFileSync,copyFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs'
 import {join,resolve,sep,dirname} from 'node:path'
+import {execFileSync} from 'node:child_process'
 import {checkBuildInputs,writeRelease} from './build-release.mjs'
 import {buildArtPacks} from './build-art-packs.mjs'
 import {fileURLToPath} from 'node:url'
@@ -20,6 +21,9 @@ const target=resolve(process.argv[2],'cultivation-remake')
 if ((target+sep).toLowerCase().startsWith(root.toLowerCase()) || existsSync(target))
   throw Error('请指定库外的新目录，避免覆盖现有扩展')
 const source=join(root,'extension/cultivation-remake')
+// 源码和生成物须来自同一工作树。只检查，不在打包时重写交付副本。
+for(const script of ['build-folio.mjs','build-prose.mjs'])
+  execFileSync(process.execPath,[join(root,'extension',script),'--check'],{cwd:root,stdio:'inherit'})
 const implementation=checkBuildInputs(root,source)
 const media=join(target,'ui/opening/media')
 const read=f=>readFileSync(f,'utf8')
@@ -59,7 +63,7 @@ writeFileSync(join(target,'data/characters.json'),JSON.stringify(npcCatalog))
 
 const book=join(target,'ui/status/book')
 mkdirSync(join(book,'media'),{recursive:true})
-for(const [name,file] of Object.entries(images))copyFileSync(join(root,'doc/美术',file),join(book,'media',name))
+for(const [name,file] of Object.entries(images))copyFileSync(join(root,'extension/art',file),join(book,'media',name))
 const indexes=atlasIndexFiles(read(join(root,'map/凡界舆图.html'))).filter(x=>!x.includes('旧索引'))
 for(const path of [...indexes,'潮海/海图.js']){
   const dest=join(book,'map',path)

@@ -1,0 +1,178 @@
+/* 翻页时只替换人物区域，卷首、卷尾与页签都保持原位。 */
+.stage,.region{--leaf-size:382px;--tab-size:52px;--people-size:52px;--sides:max(var(--pad),40px)}
+@media(min-width:940px) and (max-height:820px){
+  .stage,.region{--leaf-size:348px;--tab-size:44px;--people-size:48px}
+}
+@container(max-width:730px){
+  .stage,.region{--leaf-size:362px;--tab-size:44px;--people-size:50px}
+}
+@container(max-width:610px){
+  .stage,.region{--leaf-size:400px}
+}
+@container(max-width:500px){
+  .stage,.region{--leaf-size:422px;--tab-size:55px;--people-size:45px;--sides:29px}
+}
+.stage{position:relative;isolation:isolate;height:var(--leaf-size);overflow:hidden}
+.stage>.directory,.leaf,.region{
+  overflow:auto;scrollbar-width:thin;scrollbar-color:var(--thin) transparent;
+  height:100%;overscroll-behavior:contain
+}
+.region{height:calc(var(--leaf-size) + var(--tab-size) + var(--people-size) + 8px)}
+.worldUnder,.worldRoll{position:absolute;inset-inline:0}
+.worldUnder{isolation:isolate;overflow:clip}
+.worldUnder :is(.sheet,.directory,.fullArt,.reading){animation:none}
+.worldOpening{position:relative;z-index:1}
+.worldRoll{z-index:1}
+.worldOpening,.worldRoll>.region{background:var(--paper)}
+.sheetNav{margin-bottom:8px}
+.leaf{display:flex;flex-direction:column;touch-action:pan-y pinch-zoom;user-select:none}
+.leaf .itemInfo,.leaf .packScroll{touch-action:pan-y pinch-zoom}
+.leaf>*{flex-shrink:0}
+.stage>.small{
+  position:absolute;top:50%;transform:translateY(-50%);width:min(4.8cqi,40px);height:84px;min-width:29px;
+  color:var(--gold);isolation:isolate;left:0;z-index:1
+}
+.stage>.small:last-child{left:auto;right:0}
+.stage>.small:before{content:"";position:absolute;inset:7% 1px;border-radius:3px 100% 100% 3px;
+  background:linear-gradient(90deg,var(--surface),transparent);z-index:-1;border-right:1px solid var(--thin)}
+.stage>.small:last-child:before{transform:scaleX(-1)}
+.stage>.small .ic{width:23px;height:32px;stroke-width:1.9;filter:drop-shadow(0 0 3px var(--paper)) drop-shadow(0 0 2px var(--paper))}
+.stage>.small:hover:before,.stage>.small:focus-visible:before{background:var(--glow);border-color:currentColor}
+.noKit{margin:auto var(--sides);padding-block:12px 20px}
+.noKit p,.itemInfo p{font:18px/1.7 var(--fang);text-wrap:pretty}
+.noKit{text-align:center;color:var(--soft)}
+.noKit .ic{width:78px;height:78px;stroke-width:.85;opacity:.5}
+/* 采自开局行囊的金边、品色和朱印。 */
+.token{
+  --tone:var(--gold);position:relative;flex:none;isolation:isolate;display:grid;place-items:center;
+  width:var(--diameter,52px);aspect-ratio:1;border-radius:50%;color:var(--tone);
+  background:radial-gradient(ellipse at 40% 20%,var(--paper),color-mix(in srgb,var(--tone) 16%,var(--paper)));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 49%,transparent),inset 0 0 0 4px var(--paper)
+}
+.token[data-grade="玄"]{--tone:var(--blue)}
+.token[data-grade="地"]{--tone:#895089}
+[data-theme=night] .token[data-grade="地"]{--tone:#e1a6e5}
+.token .sealRim{position:absolute;inset:-7%;width:114%;stroke:currentColor;fill:none;stroke-width:1.3}
+.token .sealStroke,.token>.ic{width:66%;height:66%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.washInk{stroke:none;fill:currentColor;opacity:.19}
+.gilt{stroke:var(--earth);stroke-width:1.65}
+button[aria-pressed=true] .token,.worn .token{
+  background:radial-gradient(ellipse at 35% 12%,#cd6249,#ae302b 68%,#8c2326);color:#ffe4af;
+  box-shadow:0 0 0 1px #9d3328,inset 0 0 0 2px #ab392d,inset 0 0 0 3px #ffd9a499,0 3px 7px #681e2221
+}
+button[aria-pressed=true] .gilt,.worn .gilt{stroke:currentColor}
+button[aria-pressed=true] .sealRim,.worn .sealRim{color:var(--tone)}
+button:hover .token{outline:1px solid var(--red);outline-offset:3px}
+.kitTitle,.choices,.itemTitle{display:flex;align-items:center}
+.kitTitle{margin:0 var(--pad);gap:13px;min-height:52px;border-bottom:1px solid var(--rule)}
+.kitTitle h2{font:27px var(--flow)}
+.kitTitle>span{color:var(--gold);font-size:17px}
+.kitTitle>span:first-of-type{border-left:1px solid var(--thin);padding-left:13px;line-height:1}
+.kitTitle .choices{margin-left:auto}
+.choices{gap:7px;justify-content:space-between}
+.leaf>.choices{margin:3px var(--sides)}
+.choices button{padding:0 .7em;font:17px var(--kai);color:var(--soft)}
+.choices button[aria-pressed=true]{color:var(--red);background:linear-gradient(transparent,var(--tint));box-shadow:inset 0 -1px currentColor}
+.spread{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(0,1fr);margin:0 var(--sides);flex:1;min-height:0;gap:5%;align-items:stretch;position:relative}
+.spread:before{content:"";position:absolute;left:58.6%;top:6%;bottom:6%;width:1px;background:linear-gradient(transparent,var(--thin) 22% 78%,transparent)}
+.itemInfo{overflow-y:auto;scrollbar-width:thin;min-height:0;align-content:center;align-content:safe center}
+.itemInfo{padding:12px 6px}
+.itemInfo h3{font:27px/1.3 var(--kai)}
+.itemInfo small{color:var(--gold);font:16px/1.5 var(--kai)}
+.itemTitle{gap:15px;--diameter:60px;margin-bottom:18px}
+.itemInfo p{font-size:17px}
+/* 立绘两侧分别放六个、五个装备位。 */
+.rm-item-art{display:block;flex:none;width:var(--diameter,36px);height:var(--diameter,36px);border-radius:9%;pointer-events:none}
+button:is(:focus-visible,:hover,[aria-pressed=true])>.rm-item-art{outline:1px solid var(--red);outline-offset:1px}
+
+.stage>.directory{height:100%}
+@container(max-width:790px){
+  .itemTitle{gap:10px;--diameter:46px}
+  .itemInfo h3{font-size:23px}
+  .itemInfo p{font-size:16px}
+}
+@container(max-width:690px){
+  .stage>.small{min-width:28px}
+  .stage>.small .ic{width:19px}
+  .spread{margin-inline:34px}
+  .itemTitle{flex-direction:column;text-align:center;gap:8px;margin-bottom:6px}
+  .itemInfo{padding-inline:2px}
+  .itemInfo small{font-size:14px}
+}
+@container(max-width:610px){
+  .kitTitle{min-height:43px}
+  .kitTitle h2{font-size:24px}
+  .choices{gap:2px}
+  .choices button{padding-inline:6px;font-size:16px}
+  .itemTitle{--diameter:36px}
+  .itemInfo p{font-size:16px;line-height:1.55}
+  .itemInfo h3{font-size:20px}
+}
+@container(max-width:500px){
+  .stage>.small{width:26px;min-width:26px;height:63px;top:42%}
+  .stage>.small .ic{width:17px}
+  .stage>.small:before{inset:3% 1px}
+  .kitTitle{gap:7px}
+  .kitTitle h2{font-size:21px}
+  .kitTitle>span{font-size:15px}
+  .kitTitle>span:first-of-type{padding-left:7px}
+  .choices button{font-size:15px;padding-inline:5px}
+  .leaf>.choices{margin:0 var(--pad)}
+  .spread{margin:0 29px}
+  .spread{display:flex;flex-direction:column;gap:0}
+  .spread:before{display:none}
+  .itemInfo{border-top:1px solid var(--thin);padding:8px 0;align-content:start}
+  .itemTitle{display:inline-flex;flex-direction:row;text-align:left;margin:0 0 5px;--diameter:31px;gap:8px;padding-left:3px}
+  .itemTitle>div{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+  .itemTitle h3{font-size:18px}
+  .itemTitle small{font-size:14px}
+  .itemInfo p{font-size:15px;line-height:1.6}
+}
+@container(max-width:365px){
+  .stage>.small{min-width:25px}
+  .choices button{padding-inline:3px;font-size:14px}
+  .kitTitle{gap:5px}
+  .kitTitle h2{font-size:19px}
+  .itemInfo p{font-size:14px}
+}
+/* 画外沿用原页面。弹层和原生遮罩均透明，只有工具栏单独衬底。 */
+html:has(#gallery[open]){overflow:hidden}
+#gallery{
+  --aspect:.8;
+  --max-w:calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --max-h:calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  position:fixed;inset:0;width:max-content;height:max-content;max-width:100vw;max-height:100dvh;
+  padding:0;border:0;margin:auto;overflow:visible;overscroll-behavior:contain;
+  background:transparent;color:var(--ink);box-shadow:none
+}
+#gallery::backdrop{background:transparent}
+#gallery[open]{display:grid;justify-items:center;gap:9px}
+#gallery .canvas{
+  transform-origin:0 0;width:min(var(--max-w),calc(var(--max-h) * var(--aspect)));
+  height:min(var(--max-h),calc(var(--max-w) / var(--aspect)));
+  display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;overflow:hidden;
+  box-shadow:0 4px 24px var(--shadow)
+}
+#gallery .canvas img{pointer-events:none;flex:none;max-width:none;max-height:none}
+#gallery .zoomed{cursor:grab}
+#gallery .zoomed:active{cursor:grabbing}
+#gallery footer{display:flex;align-items:center;justify-content:center;max-width:var(--max-w);gap:4px;
+  background:var(--paper);border:1px solid var(--thin);border-radius:5px;padding:0 5px;
+  box-shadow:0 2px 11px var(--shadow)}
+#gallery h2{font:22px/1.3 var(--flow);max-width:8em;margin-inline:9px;padding-right:12px;border-right:1px solid var(--thin);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#gallery output{font:16px var(--number);width:3.5em;text-align:center}
+#gallery button{flex:none;min-width:42px;min-height:42px}
+#gallery .ic{width:19px;height:19px}
+#gallery [data-tool=return]{color:var(--red)}
+@media(max-width:470px),(max-height:470px){
+  #gallery footer{gap:0}
+  #gallery h2{font-size:18px;padding-right:7px;margin-inline:5px}
+  #gallery button{min-width:38px}
+  #gallery output{font-size:15px}
+}
+
+/* 随功法与典籍的标题缩放，不挤占原来的分栏和长卷阅读宽度。 */
+.frontispiece h3{display:flex;align-items:center;gap:.34em;--diameter:1.12em}
+@container (790px < width < 840px){.artLink>.rm-item-art+span small{gap:4px}}
+@container(max-width:790px){.artLink>.rm-item-art{--diameter:28px}}
+@container(max-width:360px){.artLink>.rm-item-art{--diameter:25px}}
