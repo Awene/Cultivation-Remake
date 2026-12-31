@@ -3,8 +3,8 @@ html{scrollbar-gutter:stable}
 @supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
 
 #book{
-  --pad:clamp(15px,3.5cqw,35px);--sheet-bg:#fcfaf4;--sizing:#ede4cd;--gilt:#b88a48;
-  --brocade:#e9d9b985;--fiber:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="148" height="148"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".47 .78" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" opacity=".065" d="M0 0h148v148H0z"/%3E%3C/svg%3E');
+  --pad:clamp(15px,3.5cqw,35px);--sheet-bg:var(--day-sheet);--sizing:#ede4cd;--gilt:#b88a48;
+  --brocade:#e9d9b985;--margin-wash:var(--day-wash,var(--brocade));--fiber:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="148" height="148"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".47 .78" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" opacity=".065" d="M0 0h148v148H0z"/%3E%3C/svg%3E');
   --atlas:url("卷末图笺.png");overflow-wrap:anywhere
 }
 [data-theme=night] #book{--sheet-bg:#202f43;--sizing:#283d52;--brocade:#b9cbe512;--gilt:#d8b982}
@@ -15,7 +15,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 #rail,#entries,#entries button,.person,.perspective,#span{display:flex;align-items:center}
 #rail{
   position:relative;isolation:isolate;flex-wrap:wrap;gap:0 clamp(10px,1.8cqw,18px);padding-inline:var(--pad);
-  background:var(--fiber),linear-gradient(100deg,var(--sizing),transparent 24%,transparent 76%,var(--sizing)),var(--sheet-bg);
+  background:var(--fiber),linear-gradient(100deg,var(--day-mist,var(--sizing)),transparent 24%,transparent 76%,var(--day-mist,var(--sizing))),var(--sheet-bg);
   border-block:1px solid var(--line);box-shadow:inset 0 3px var(--sheet-bg),inset 0 4px var(--brocade),inset 0 -3px var(--sheet-bg),inset 0 -4px var(--brocade)
 }
 #entries{flex:1;justify-content:flex-end;min-width:0;gap:clamp(6px,1.4cqw,16px)}
@@ -81,7 +81,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 [data-theme=night] #passage::before{filter:invert(1) hue-rotate(180deg) saturate(.7);mix-blend-mode:screen;opacity:.84}
 #people{
   position:relative;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;
-  padding:14px 0 16px;background:linear-gradient(90deg,var(--brocade),transparent)
+  padding:14px 0 16px;background:linear-gradient(90deg,var(--margin-wash),transparent)
 }
 #people::after{
   content:"";position:absolute;right:9px;top:5%;height:90%;width:1px;
@@ -124,7 +124,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 .perspective span::before{content:"";display:inline-block;vertical-align:middle;width:4px;height:4px;transform:rotate(45deg);margin:0 .75em;background:var(--gilt)}
 /* 账页沿用合卷的宣纸与朱印。右上翻页，汇总和原始明细占同一个位置。 */
 #report{
-  background:var(--fiber),linear-gradient(102deg,var(--brocade),transparent 21%,transparent 85%,var(--brocade)),var(--sheet-bg);
+  background:var(--fiber),linear-gradient(102deg,var(--margin-wash),transparent 21%,transparent 85%,var(--margin-wash)),var(--sheet-bg);
   padding:0 var(--pad) 14px;font:17px/1.55 var(--kai);font-variant-numeric:tabular-nums
 }
 .ledgerHead{display:flex;align-items:center;gap:14px;min-height:67px;border-bottom:3px double var(--line)}
@@ -146,7 +146,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 #receipts{max-height:clamp(220px,42vh,326px)}
 .stones{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;
-  background:linear-gradient(90deg,transparent,var(--brocade),transparent);padding-block:15px
+  background:linear-gradient(90deg,transparent,var(--margin-wash),transparent);padding-block:15px
 }
 .stones>div{position:relative;display:grid;align-content:center;gap:2px;text-align:center;padding-inline:5px}
 .stones>div+div::before{
@@ -177,7 +177,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 #ledgerRows th,#ledgerRows td{padding:5px 12px;vertical-align:top}
 #ledgerRows th{font-weight:400;color:var(--gold);background:var(--sheet-bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
 #ledgerRows tr+tr td{border-top:1px dashed var(--line)}
-#ledgerRows tr:nth-child(even) td{background:var(--hover)}
+#ledgerRows tr:nth-child(even) td{background:var(--day-wash,var(--hover))}
 #ledgerRows :is(td,th):first-child{text-align:center;width:62px;color:var(--soft)}
 #ledgerRows :is(td,th):nth-child(2):is(:last-child,:nth-last-child(3)){text-align:left;width:52%}
 .ledgerText strong{font:20px/1.4 var(--flow);color:var(--gold)}
@@ -358,7 +358,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
   justify-content:flex-start;max-height:254px;padding-block:6px;scroll-padding-block:6px;
   background:none
 }
-.many .roster{display:grid;grid-template-rows:1fr auto;min-width:0;background:linear-gradient(90deg,var(--brocade),transparent)}
+.many .roster{display:grid;grid-template-rows:1fr auto;min-width:0;background:linear-gradient(90deg,var(--margin-wash),transparent)}
 .many #people::after{display:none}
 #turn{display:flex;gap:10px;justify-content:center;align-items:center;border-top:1px solid var(--line);margin-inline:12px}
 #turn button{display:grid;place-items:center;min-width:44px;color:var(--gold)}

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 import {existsSync} from 'node:fs'
 import {resolve,join,sep} from 'node:path'
-import {samples} from './prose-fixture.mjs'
+import {samples,session} from './prose-fixture.mjs'
+import {projectFolio} from './cultivation-remake/src/folio.mjs'
 import {prosePaintings,proseFile} from './cultivation-remake/ui/prose/media.mjs'
 const {chromium}=await import(process.env.REMAKE_PLAYWRIGHT || '../map/node_modules/playwright-core/index.mjs')
 const browser=await chromium.launch({channel:'msedge',headless:true})
@@ -40,6 +41,58 @@ try{
     return route.fulfill({path,...(/\.m?js$/.test(path)?{contentType:'text/javascript'}:{})})
   })
   await page.goto('http://localhost/')
+  // 临时浏览器上下文中的合成图册。只给指定的伙伴和玩家换图，其他角色保留原画。
+  const stat=session().exportRecoveryDraft().stagedSave
+  const hero=projectFolio(stat).people[0]
+  const proof=await page.evaluate(async({stat,ally,feed,puppet})=>{
+    const {renderProseWithBattlePanels:render}=await import('/src/host-tt.mjs')
+    const {paintGrowthPortraits:paint}=await import('/ui/prose/growth-portraits.mjs')
+    const host=document.querySelector('main')
+    const dual={type:'dual',data:{标题:'单次双修',变化:['韩映雪 · 修为 +2 个百分点 · 元婴中期 3%','沈青舟 · 修为 +1 个百分点 · 元婴前期 2%']}}
+    const change={type:'scene',data:{标题:'灵兽化形',变化:['灵兽「乘风」已永久化形为云微，此后以独立人物行动。']}}
+    const panels={1:dual,2:feed,3:puppet,4:change}
+    const slot={stat_data:stat}
+    stat.人物.云微={原身:'火鸦',生平:['灵兽化形']}
+    const before=JSON.stringify({slot,panels})
+    const mount=()=>render(host,'<panel id="1"/><panel id="2"/><panel id="3"/><panel id="4"/>','测试',1,panels)
+    const dualImages=()=>[...host.querySelector('[data-event=dual]').shadowRoot.querySelectorAll('.cv-avatar img')]
+    mount()
+    paint(host,{...slot,remake_expired:true})
+    if(dualImages().length)throw Error('过期楼层借用了人物资料')
+    const blob=await (await fetch('/ui/prose/media/fox.webp')).blob()
+    const scope='offline-illustration-test'
+    await new Promise((resolve,reject)=>{
+      const open=indexedDB.open('山河人物志·立绘/'+scope,1)
+      open.onupgradeneeded=()=>open.result.createObjectStore('portraits')
+      open.onerror=()=>reject(open.error)
+      open.onsuccess=()=>{
+        const db=open.result,tx=db.transaction('portraits','readwrite')
+        for(const key of [ally,'su'])tx.objectStore('portraits').put({blob,crop:{avatar:{x:70,y:34,z:2}}},key)
+        tx.oncomplete=()=>{db.close();resolve()}
+        tx.onabort=()=>reject(tx.error)
+      }
+    })
+    paint(host,slot,null,scope)
+    return before===JSON.stringify({slot,panels})
+  },{stat,ally:hero.entourage[0].id,feed:fixtures.feed,puppet:fixtures.puppet})
+  assert.ok(proof)
+  await page.locator('[data-event="dual"] .cv-avatar img[src^="blob:"]').waitFor()
+  assert.match(await page.locator('[data-event="dual"] .cv-avatar img').first().getAttribute('src'),/han\.png$/)
+  await page.locator('[data-event="feed"] button.face img[src^="blob:"]').waitFor()
+  assert.match(await page.locator('[data-event="transform"] button.face img').first().getAttribute('src'),/crow\.webp$/)
+  const portrait=page.locator('[data-event="evolution"] button.face')
+  await portrait.focus()
+  await page.keyboard.press('Enter')
+  const full=page.locator('dialog[open] figure.half')
+  await full.waitFor()
+  assert.ok(await full.evaluate(async f=>{
+    const image=f.firstChild
+    await image.decode()
+    return Math.abs(f.getBoundingClientRect().x-image.getBoundingClientRect().x)<1&&image.width===2*f.clientWidth
+  }))
+  await page.keyboard.press('Escape')
+  await full.waitFor({state:'detached'})
+
   await page.evaluate(async({panels,encounter,evolution,battle,place,known,parley,herd,wild})=>{
     const {renderProseWithBattlePanels}=await import('/src/host-tt.mjs')
     const {refreshOffers,eventState,restoreEvents}=await import('/ui/prose/present.mjs')
@@ -292,6 +345,11 @@ try{
     await built.locator('nav select').selectOption(name)
     await built.locator('.skill-open').first().waitFor()
     assert.equal(await built.locator('figure.radar').count(),graphs)
+    const face=built.getByRole('button',{name:name==='傀儡进化'?'查看藏雪立绘':'查看乘风立绘'})
+    await face.click()
+    await built.locator('.companion-portrait dialog[open] img').evaluate(img=>img.decode())
+    await built.keyboard.press('Escape')
+    await built.locator('.companion-portrait dialog[open]').waitFor({state:'detached'})
     if(graphs){
       await built.locator('[data-scale=raw]').click()
       assert.equal(await built.locator('#graphs .delta').count(),0)
@@ -317,8 +375,24 @@ try{
   await built.setViewportSize({width:320,height:780})
   await built.locator('#views [data-view=replay]').click()
   assert.ok(await built.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  // 旧格式缺少增强快照时按回执阅读。原始清单仍可查阅，不能提交购买或搜刮。
+  await built.goto(new URL('总览/插件实样.html#history=',preview).href)
+  await built.locator('.fight.legacy').first().waitFor()
+  assert.equal(await built.locator('section[aria-label="已接入正文"] > article').count(),8)
+  assert.equal(await built.locator('.fight.live,.pr-panel[data-mode=replay],.skill-open,figure.radar').count(),0)
+  for(const kind of ['market','spoils']){
+    const list=built.locator('[data-event='+kind+']')
+    assert.match(await list.locator('.paper').innerText(),/仅供回看/)
+    assert.equal(await list.locator('[data-choice]:enabled').count(),0)
+  }
+  for(const kind of ['production','encounter','feed','teach','evolution']){
+    assert.ok((await built.locator('[data-event='+kind+'] .paper').first().innerText()).trim())
+  }
+  await built.locator('nav select').selectOption('进化品阶')
+  await built.locator('.fight.legacy').first().waitFor({state:'detached'})
+  assert.equal(await built.locator('[data-event=evolution]').count(),2)
   assert.deepEqual(errors,[])
-  console.log('本机双击总览、筛选、单页、并排、日夜同步与键盘返回通过')
+  console.log('本机双击总览、筛选、单页、并排、日夜同步、键盘返回与历史回看通过')
 }finally{
   if(errors.length)console.error(errors)
   await browser.close()

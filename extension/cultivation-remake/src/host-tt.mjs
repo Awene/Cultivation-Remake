@@ -7,7 +7,7 @@
 //   5. 支持重载恢复与「仅重试结算」（直接读取本地持久化草稿复用 stagedSave 与 battleReceipt，绝不重演战斗）。
 
 import { validateProfileRoute, TransportError } from './transport.mjs'
-import '../ui/item-icons.js'
+import '../ui/item-icons.mjs'
 import '../ui/private-profile.js'
 import { initPrivateProfile } from '../lib/npc/registry.mjs'
 import { recentPayments,asksPayment } from './turn-answers.mjs'
@@ -35,6 +35,7 @@ import { inlineCheck, formatChecks } from './inline-check.mjs'
 import { panelViewport } from './panel-viewport.mjs'
 import { eventSlots, presentation, silent, pointNotice, offerSelector, refreshOffers } from '../ui/prose/present.mjs'
 import { closingBills } from '../ui/prose/volume.mjs'
+import { paintGrowthPortraits } from '../ui/prose/growth-portraits.mjs'
 import { recentReplies, clearHistoryCache, peekStat, readStat, prepareHistory, BUDGET, MAX_BYTES, HISTORY_LIMIT } from './history.mjs'
 import { createChatOwner } from './chat-owner.mjs'
 import { operationId, parentBasis, checkBasis, draftHash, checkDraft, sameReceipt } from './turn-target.mjs'
@@ -597,6 +598,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const last=renderedPanels.get(mesEl)
     if (!mesEl || (last?.panels===panels && last.first===mesEl.firstChild)) return
     renderProseWithBattlePanels(mesEl, msg.mes, msg.name || '', mesId, panels, st.messageFormatting, st.chat[0]?.extra?.remakePortrait)
+    paintGrowthPortraits(mesEl,msg.variables[msg.swipe_id??0],st.chat[0]?.extra?.remakePortrait,identity(getCtx()))
     if (mesEl?.querySelector?.(interactiveCards)) 更新战场(st.chat,mesEl)
   }
   const changed=viewport?.schedule ?? (i=>renderFloor(i))
@@ -1675,6 +1677,7 @@ function finishCommit({st,draft,recoveryStore,commit,notify,notice='',settleRes=
     const mesEl = document.querySelector(`.mes[mesid="${targetIndex}"] .mes_text`)
     panelRendered=renderProseWithBattlePanels(mesEl,cleanProse,msg.name || DEFAULT_SLICE_SCENE.characterName,
       targetIndex,msg.variables[targetSwipe].remake_meta.panels,st.messageFormatting,st.chat[0]?.extra?.remakePortrait)
+    paintGrowthPortraits(mesEl,msg.variables[targetSwipe],st.chat[0]?.extra?.remakePortrait,draft.basis?.identity)
     更新战场(st.chat)
   } catch { notice+=' · 面板显示失败，重新打开聊天可重绘' }
   notify(`已落盘 (${commit.verdict} · #${commit.commitVersion.slice(0, 6)})`+notice)

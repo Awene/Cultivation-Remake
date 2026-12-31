@@ -1,4 +1,5 @@
 export const selectionCSS=`
+[data-theme=day] .selection{--sheet:var(--day-sheet);--wash:var(--day-mist);--hover:var(--day-wash)}
 .selection{
   --gap:18px;--paper:var(--sheet);--blue:var(--jade);--ruby:var(--seal);--number:var(--kai);--snow:var(--art-cloud);
   padding:12px clamp(8px,2.3cqw,24px);border-block:1px solid var(--line);background:linear-gradient(128deg,var(--sheet),transparent 68%);

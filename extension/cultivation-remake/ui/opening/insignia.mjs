@@ -1,4 +1,4 @@
-import '../item-icons.js';
+import '../item-icons.mjs';
 
 // 候选册只存图案描述，展开下拉时才绘制本次可见的图标。
 export function insignia(spec){

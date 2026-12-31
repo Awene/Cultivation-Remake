@@ -65,7 +65,8 @@ const book=join(target,'ui/status/book')
 mkdirSync(join(book,'media'),{recursive:true})
 for(const [name,file] of Object.entries(images))copyFileSync(join(root,'extension/art',file),join(book,'media',name))
 const indexes=atlasIndexFiles(read(join(root,'map/凡界舆图.html'))).filter(x=>!x.includes('旧索引'))
-for(const path of [...indexes,'潮海/海图.js']){
+// 常规包只带远海与纸雾。行卷和青潮沿用完整包的凡界瓦片目录。
+for(const path of [...indexes,'潮海/海图.js','云水/远海.webp','云水/纸雾.webp']){
   const dest=join(book,'map',path)
   mkdirSync(dirname(dest),{recursive:true})
   copyFileSync(join(root,'map',path),dest)

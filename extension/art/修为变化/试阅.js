@@ -39,8 +39,23 @@ function save(){
   if(!motion)p.set('still','1')
   history.replaceState(null,'','#'+p.toString())
 }
+// 只用于离线试阅。用回执中的姓名取景，传功和双修的排列顺序不同。
+const demoFaces=new Map([
+  ['沈青舟',['../月下问道/画稿/九族主角/人族_男.webp',57,15.8,3.7]],
+  ['韩映雪',['../雪谷三式/画稿/韩映雪.png',60,31,1.35]],
+  ['厉无常',['../楼末合卷/厉无常.png']]
+])
+function illustrate(host){
+  for(const frame of host.querySelectorAll('.cv-avatar')){
+    const face=demoFaces.get(frame.dataset.person)
+    if(face)RemakeCultivation.paint(frame,...face)
+  }
+}
 function rows(sample){
-  return sample.entries.map(({extra,...fromReceipt})=>$('raw').checked?fromReceipt:{...fromReceipt,...extra})
+  return sample.entries.map(({extra,...entry})=>{
+    if(sample.kind!=='灵兽')entry.actor=entry.name??sample.major?.人物??'沈青舟'
+    return $('raw').checked?entry:{...entry,...extra}
+  })
 }
 function play(){
   const ok=motion&&!reduced.matches
@@ -59,6 +74,7 @@ function play(){
     playable||=entries.some(e=>Number.isFinite(e.previous?.progress)&&
       (e.previous.progress!==e.current.progress||e.previous.realm!==e.current.realm))
     RemakeCultivation.draw(host,entries,{motion:ok})
+    illustrate(host)
   }
   $('replay').disabled=!ok||!playable
   $('replay').title=!playable?'当前只有最终读数，或没有数值变化':!ok?'动效已关闭':'重新播放当前示例'
@@ -82,7 +98,9 @@ function card(host,id){
   const icon=el(top,'span','art')
   if(data.kind==='灵兽'){
     const unit=$('raw').checked?null:data.unit
-    icon.innerHTML=RemakeIcons.icon(unit,{kind:data.kind,name:data.title,size:56})
+    const ref=RemakeIcons.ref(unit??($('raw').checked?null:{原型:'青丘狐'}),{kind:data.kind,name:data.title})
+    icon.innerHTML=RemakeIcons.icon(ref,{size:56})
+    RemakeCompanionArt.mount(icon,ref)
   }else icon.innerHTML='<svg viewBox="0 0 180 150" aria-hidden="true"><use href="#'+data.art+'"/></svg>'
   const title=el(top,'h2','')
   if(data.stamp)el(title,'span','red-stamp',data.stamp)

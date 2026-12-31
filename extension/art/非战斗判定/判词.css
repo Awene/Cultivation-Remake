@@ -7,13 +7,13 @@ footer{display:flex;justify-content:space-between;color:var(--soft);margin-top:1
 #raw{margin-left:auto;color:var(--gold)}
 #receipt{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 var(--kai);background:var(--veil);padding:1em}
 .judgment{
-  --mark:var(--seal);--jade:#16675e;--sheet:#fcf8ee;--wash:#d9bc801f;
+  --mark:var(--seal);--jade:#16675e;--sheet:var(--day-sheet);--wash:var(--day-wash);
   color:var(--ink);margin:24px 0;overflow-wrap:anywhere;line-height:1.5;
-  background:linear-gradient(110deg,var(--wash),transparent 33% 78%,var(--wash)),var(--sheet);
+  background:var(--day-clouds,linear-gradient(110deg,var(--wash),transparent 33% 78%,var(--wash)),var(--sheet));
   border-block:1px solid var(--line);position:relative;
   box-shadow:0 7px 16px #6345260b,inset 0 3px var(--sheet),inset 0 4px var(--line),inset 0 -3px var(--sheet),inset 0 -4px var(--line)
 }
-.judgment[data-grade=大成功]{--mark:#925c0b;--wash:#eeb43f26}
+.judgment[data-grade=大成功]{--mark:#925c0b}
 .judgment[data-grade=失败],.judgment[data-grade=判定]{--mark:#506579}
 .judgment[data-grade=大失败]{--mark:#684062;--wash:#7a57741a}
 [data-theme=night] .judgment{--sheet:#1c2b40;--jade:#8cdeca;--wash:#dfb37e10}

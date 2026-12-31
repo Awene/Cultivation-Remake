@@ -5,6 +5,8 @@ nav{gap:0 12px}
   background:linear-gradient(105deg,#b28b4021,transparent 35%,#ad793912),var(--sheet);
   border-block:1px solid var(--line);box-shadow:0 8px 22px #151b2817
 }
+/* 26 抄录拓印沿用原书签纸色。 */
+[data-theme=day] .study:not(.scribe){--sheet:var(--day-sheet);background:var(--day-clouds)}
 [data-theme=night] .study{--sheet:#1b2a3d;--jade:#8fe6d1}
 .study .vision{background:radial-gradient(ellipse at 60% 65%,#223445,#080f1c 78%);min-height:clamp(244px,34cqw,355px)}
 .study .painting{width:59%;mask-image:linear-gradient(90deg,black 0 65%,transparent 100%)}

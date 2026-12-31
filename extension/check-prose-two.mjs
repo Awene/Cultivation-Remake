@@ -1,9 +1,12 @@
 // 离线验收正文第二批。可传入已打包的扩展目录和截图目录，不打开酒馆或读取聊天。
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
 import {fileURLToPath} from 'node:url'
 import {resolve,sep,join} from 'node:path'
 import {chromium} from '../map/node_modules/playwright-core/index.mjs'
+import {session,samples} from './prose-fixture.mjs'
+import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
 import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
@@ -15,7 +18,10 @@ const sample=(n,i=0)=>{
   return JSON.parse([...section.matchAll(/\x60{3}json\s*([^]*?)\x60{3}/g)][i][1])
 }
 const panels={start:sample(1),end:sample(3),rumor:sample(4),cutaways:sample(5)}
-for(const k of [2,12,15,16,19,20,28,29,30,32,41,42,46])panels[k]=sample(k)
+for(const k of [2,12,15,16,19,20,28,29,30,32,46])panels[k]=sample(k)
+const {feed,teaching}=samples()
+panels[41]=feed
+panels[42]=teaching
 panels[11]={type:'battle',title:'雪谷交锋',summary:'已结束',rounds:['一回合'],loot:sample(11)}
 panels[50]=sample(28)
 panels[50].data.条目=[1,2].map(i=>({...panels[28].data.条目[0],ref:'展同名-'+i,报价:i*15,意图:'购买'}))
@@ -41,13 +47,15 @@ try{
     if(!file.startsWith(base+sep))return route.abort()
     if(!process.argv[2]){
       const match=path.match(/^ui\/prose\/media\/([a-z0-9-]+)\.(?:png|webp)$/)
-      const asset=match?prosePaintings[match[1]]:path==='ui/opening/media/cloud.webp'?'朱砂开局/画稿/云山.webp':''
+      const opening=path.match(/^ui\/opening\/media\/(hero-[a-z-]+|cloud)\.webp$/)
+      const asset=match?prosePaintings[match[1]]:opening&&painting[opening[1]]
       if(asset)file=join(here,'./art',asset)
     }
     return route.fulfill({path:file,...(path.endsWith('.mjs')?{contentType:'text/javascript'}:{})})
   })
   await page.goto('http://localhost/')
-  await page.evaluate(async data=>{
+  await page.evaluate(async({data,slot})=>{
+    const {paintGrowthPortraits}=await import('/ui/prose/growth-portraits.mjs')
     const {renderProseWithBattlePanels:render}=await import('/src/host-tt.mjs')
     const {eventState,restoreEvents,refreshOffers}=await import('/ui/prose/present.mjs')
     const el=document.querySelector('.mes_text'),loot=data[11].loot
@@ -57,11 +65,11 @@ try{
     const recent=[loot,data[28],data[50]]
     const update=(refs=recent,state=save)=>refreshOffers(el,refs,state)
     const prose='雪中。'+Object.keys(data).filter(k=>/^\d+$/.test(k)).map(k=>'<panel id="'+k+'"/>').join('')
-    const mount=()=>{render(el,prose,'测试',0,data);update()}
+    const mount=()=>{render(el,prose,'测试',0,data);paintGrowthPortraits(el,slot);update()}
     window.fixture={el,mount,update,save,recent,original,data,eventState,restoreEvents,render}
     RemakeTheme.set('light')
     mount()
-  },panels)
+  },{data:panels,slot:{stat_data:session().exportRecoveryDraft().stagedSave}})
   page.setDefaultTimeout(4000)
   const evt=k=>page.locator('.remake-event[data-event="'+k+'"]')
   const kinds=await page.locator('.remake-event').evaluateAll(all=>all.map(h=>h.dataset.event))
@@ -76,6 +84,13 @@ try{
   assert.equal(await page.locator('.remake-battle-panel').count(),0)
   assert.equal(await page.locator('.remake-time-panel,[data-remake-placement]').count(),0)
   assert.equal(await evt('dual').locator('.cv-row').count(),2)
+  for(const kind of ['breakthrough','cultivation','medicine'])assert.match(await evt(kind).locator('.cv-avatar img').getAttribute('src'),/hero-human-m.webp$/)
+  assert.deepEqual(await evt('dual').locator('.cv-avatar img').evaluateAll(imgs=>imgs.map(i=>i.src.split('/').pop())),['hero-human-m.webp','han.png'])
+  assert.equal(await evt('feed').locator('.cv-avatar').count(),0)
+  for(const kind of ['feed','teach']){
+    const face=evt(kind).getByRole('button',{name:'查看乘风立绘'})
+    assert.match(await face.locator('img').first().getAttribute('src'),/crow\.webp$/)
+  }
   assert.equal(await evt('repair').locator('.repairRow').count(),3)
   assert.match(await evt('breakthrough').locator('.paper').innerText(),/五维点数待分配/)
   assert.doesNotMatch(await evt('spirit').locator('.paper').innerText(),/武器一/)
@@ -132,6 +147,14 @@ try{
       await document.fonts.ready
       await Promise.all([...document.querySelectorAll('.remake-event')].flatMap(h=>[...h.shadowRoot.querySelectorAll('img')].map(img=>img.decode())))
     },dark)
+    if(!dark){
+      const surfaces=await page.locator('.selection').evaluateAll(cards=>cards.map(card=>{
+        const style=getComputedStyle(card)
+        return style.getPropertyValue('--sheet').trim()
+      }))
+      assert.deepEqual(surfaces,['#fbfbfc','#fbfbfc','#fbfbfc'])
+      assert.equal(await evt('quest').locator('.scrollPaper').evaluate(el=>getComputedStyle(el).getPropertyValue('--silk').trim()),'#fcf7eb')
+    }
     if(shots)await page.screenshot({path:join(shots,'第二批-'+width+'.png'),fullPage:true})
     const overflow=await page.locator('.remake-event').evaluateAll(hosts=>hosts.flatMap(h=>{
       const p=h.shadowRoot.querySelector('.paper')
@@ -166,6 +189,33 @@ try{
   await loot.getByText('全选匹配').click()
   await loot.locator('.actions .confirm').click()
   assert.match(await input.inputValue(),/ 1x1,31x1,35x4,42x4,49x4,56x4,63x4】$/)
+  // 与独立试阅共用五份回执，在正文的 ShadowRoot 内检查图案、动效和旧楼降级。
+  const samplesWindow={}
+  runInNewContext(readFileSync(join(here,'art/洗髓丹/样例.js'),'utf8'),{window:samplesWindow})
+  const effects={bone:'marrowRise',mind:'marrowPages',breath:'marrowGather',speed:'marrowWing',soul:'marrowFlower'}
+  const receipts=[...Object.keys(effects),'old'].map(k=>samplesWindow.MarrowSamples[k].panel)
+  await page.evaluate(rows=>{
+    const {el,render}=fixture
+    const text=rows.map((_,i)=>'<panel id="'+(i+1)+'"/>').join('')
+    render(el,text,'测试',0,Object.fromEntries(rows.map((row,i)=>[i+1,{...row,id:String(i+1)}])))
+  },receipts)
+  const cards=evt('marrow').locator('.marrow')
+  assert.equal(await cards.count(),6)
+  assert.equal(await cards.evaluateAll(all=>all.flatMap(c=>c.getAnimations({subtree:true})).length),0)
+  assert.equal(await cards.last().locator('.medallion').count(),0)
+  assert.ok((await cards.last().innerText()).includes(receipts.at(-1).data.变化[0]))
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await cards.evaluateAll(all=>all.forEach(c=>c.getAnimations({subtree:true}).forEach(a=>a.pause())))
+  for(const [i,[aspect,effect]] of Object.entries(effects).entries()){
+    const card=cards.nth(i)
+    const [,dim,after,gain]=/^(\S+) \d+ → (\d+)（\+(\d+)）/.exec(receipts[i].data.变化[1])
+    assert.equal(await card.getAttribute('data-aspect'),aspect)
+    assert.equal(await card.locator('.medallion').getAttribute('aria-label'),dim)
+    assert.equal(await card.locator('.current').textContent(),after)
+    assert.equal(await card.locator('.beads i.lit').count(),Number(gain))
+    assert.ok(await card.locator('.marrow-scene').evaluate((svg,name)=>
+      svg.getAnimations({subtree:true}).some(a=>a.animationName===name),effect),dim+'正文缺少动效')
+  }
   assert.deepEqual(issues,[])
-  console.log('PASS 第二批 15 项、输入草稿、分支时效、回收还原、跨页筛选及日夜窄屏')
+  console.log('PASS 第二批 15 项、输入草稿、分支时效、回收还原、跨页筛选、日夜窄屏及洗髓五维动效')
 }finally{await browser.close()}

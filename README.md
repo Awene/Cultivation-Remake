@@ -6,7 +6,7 @@
 
 **正文试阅**　双击 [美术总览](extension/art/index.html)，按名称或编号检索。点击画面进入单页，连续选两篇「对照」可并排操作。在百工、战报、灵兽初遇、喂养、传授和伙伴进化单页点「对照插件」，可直接比较试阅稿与插件离线实样。[插件实样](extension/art/总览/插件实样.html)还可单独查看群狼初遇与交锋、辨识对照、傀儡进化和求饶。试阅输入栏仅留在本页，不读取聊天或发送消息。
 
-**换机或更新绘制代码后**　改了正文共用绘制组件时先执行 `node extension/build-prose.mjs`。在仓库根运行 `node extension/art/总览/生成试阅.mjs`，生成两份开局旧稿和插件实样。三份生成物不随 Git 保存。原始试阅页仍可直接打开。接入范围和缺失字段见[正文取数索引](doc/变量/正文面板与MVU取数索引.md#本轮正文接入)。
+**换机或更新绘制代码后**　改了正文共用绘制组件时先执行 `node extension/build-prose.mjs`。在仓库根运行 `node extension/art/总览/生成试阅.mjs`，生成[插件实样与历史回看](doc/美术/README.md#历史回看)。生成的 HTML 留在本机。原始试阅页仍可直接打开。接入范围和缺失字段见[正文取数索引](doc/变量/正文面板与MVU取数索引.md#本轮正文接入)。
 
 **控制面板**　安装或更新后，从扩展设置进入控制面板。未选卡时先选择已安装的游玩版本，再[查看逐项检测、配置两路连接](doc/变量/预设兼容与单轮分析待办.md#导入前检测)。阅读提示并确认，即可把所选版本的入口卡直接导入酒馆。已有卡可在「运行概览」复查。正式接入范围、离线试阅与构建见[控制面板说明](doc/美术/控制面板/README.md)。
 
@@ -25,7 +25,7 @@
 | 继续「月下问道」开局前端 | [界面与导出说明](extension/cultivation-remake/ui/opening/README.md) · [页面入口](extension/cultivation-remake/ui/opening/index.html) | [本库前端技能](.agents/skills/README.md) · [前端源码](extension/cultivation-remake/ui/opening/) · [画稿与试作](extension/art/) · [离线导出脚本](extension/art/月下问道/导出预览.mjs) |
 | 继续游戏与插件 | [回执与正文面板](doc/变量/工具回执与正文面板草案.md) · [时间地点](doc/变量/时间推进与地点切换工具草案.md) | [游戏原型](prototype/) · [插件源码](extension/cultivation-remake/src/) · [离线构建](extension/build.mjs) |
 | 继续新版 MVU 与正文 | [山河人物志 · 随行](extension/art/山河人物志/index.html#demo=1&tab=随行) · [历练委托](extension/art/历练委托/index.html) · [生产加工](extension/art/生产加工/index.html) | [正文取数索引](doc/变量/正文面板与MVU取数索引.md) · [图标与日夜](extension/cultivation-remake/ui/README.md) |
-| 楼层状态与重生成 | [显示规划](doc/变量/MVU显示与排版规划.md) · [状态栏试看](extension/art/人物卷/index.html) · [正文诸卷](extension/art/正文诸卷/index.html) | [状态栏](extension/cultivation-remake/ui/status/) · [原生操作](extension/cultivation-remake/src/native-turn.mjs) · [候选与记忆测试](extension/memory.test.mjs) |
+| 楼层状态与重生成 | [显示规划](doc/变量/MVU显示与排版规划.md) · [山河人物志](extension/art/山河人物志/index.html) · [历史回看](doc/美术/README.md#历史回看) | [状态栏](extension/cultivation-remake/ui/status/) · [原生操作](extension/cultivation-remake/src/native-turn.mjs) · [候选与记忆测试](extension/memory.test.mjs) |
 
 「月下问道」已接入 TT 2.5.1。打开专用卡「本格修仙-Remake」，点击雨景进入「自定义开局」。选用预设或读取封存可直接到确认页。点「确认开篇」并选「发送开局设定」，扩展在当前聊天保存初始状态，以玩家身份发送开局信息并触发 AI 写下第一幕。已有进度的聊天只可试选与封存。换机按[打包与安装说明](extension/cultivation-remake/ui/opening/README.md#tt-建档)重建插件与入口卡。下方命令只导出离线试选页，支持封存 JSON 和打开本机完整地图。
 

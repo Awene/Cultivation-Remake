@@ -43,25 +43,36 @@ select:hover,input[type=search]:hover{border-color:var(--jade)}
 .desk{display:grid;grid-template-columns:var(--nav) minmax(0,1fr);min-height:100dvh}
 .spine{
   position:sticky;top:0;align-self:start;height:100dvh;display:flex;flex-direction:column;
-  overflow:hidden;background:#142e35;color:#e8ecdf;isolation:isolate;scrollbar-width:thin;
-  --gold:#edcb90;border-right:1px solid #725e38
+  overflow:hidden;isolation:isolate;scrollbar-width:thin;
+  --spine-paper:#f4f1e7;--spine-title:#203d40;--spine-accent:#805829;--spine-edge:#b299677d;
+  --spine-shadow:0 1px 3px #fffdf4;
+  background:var(--spine-paper);border-right:1px solid var(--spine-edge)
+}
+:root[data-remake-theme=dark] .spine{
+  --spine-paper:#142e35;--spine-title:#fff2cf;--spine-accent:#d9bd82;--spine-edge:#725e38;
+  --spine-shadow:0 1px 3px #08232b;--gold:#edcb90;color:#e8ecdf
 }
 .spine::before,.spine::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
 .spine::before{
   top:auto;height:calc(var(--nav) * 1.5);
+  background:linear-gradient(180deg,var(--spine-paper),#f4f1e7dc 20%,#f4f1e7a8 53%,#f4f1e752 73%,#f4f1e7b0),
+    url("../月下问道/画稿/雪谷巡山.webp") center bottom / cover no-repeat;
+}
+:root[data-remake-theme=dark] .spine::before{
   background:linear-gradient(180deg,#142e35 0%,#142e35cc 19%,#133238a1 52%,#13323863 68%,#102932c2),
     url("../月下问道/画稿/问道路.webp") center bottom / cover no-repeat;
   background-blend-mode:normal,luminosity;background-color:#143b43;
 }
 .spine::after{left:auto;right:6px;border-left:1px solid #c6b28363}
 .brand{flex:none;display:flex;flex-direction:column;align-items:center;gap:.42rem;margin:clamp(15px,3.7vh,46px) 0 0}
-.brand span{font:600 clamp(33px,2.78vw,42px)/1.22 var(--kai);letter-spacing:.035em;color:#fff2cf;text-shadow:0 2px 8px #0003;transform:rotate(-2deg)}
-.brand small{display:flex;align-items:center;gap:10px;color:#d9bd82;font:normal .84rem/1.6 var(--serif);letter-spacing:.24em;padding-left:.24em}
+.brand span{font:600 clamp(33px,2.78vw,42px)/1.22 var(--kai);letter-spacing:.035em;color:var(--spine-title);transform:rotate(-2deg)}
+:root[data-remake-theme=dark] .brand span{text-shadow:0 2px 8px #0003}
+.brand small{display:flex;align-items:center;gap:10px;color:var(--spine-accent);font:normal .84rem/1.6 var(--serif);letter-spacing:.24em;padding-left:.24em}
 .brand small::before,.brand small::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,#cdb886)}
 .brand small::after{transform:scaleX(-1)}
 .footnote{margin-top:auto;display:flex;justify-content:center;padding:10px 0 max(env(safe-area-inset-bottom),12px)}
-#preview{display:flex;align-items:center;gap:.55em;padding:.45em .8em;font:.86rem var(--sans);color:#f5ecd8;text-shadow:0 1px 4px #0c242b}
-#preview:hover{color:#ffda96}
+#preview{display:flex;align-items:center;gap:.55em;padding:.45em .8em;font:.86rem var(--sans);color:var(--nav-text);text-shadow:var(--spine-shadow)}
+#preview:hover{color:var(--nav-gold)}
 main{min-width:0}
 .wrap{padding:0 var(--page) max(env(safe-area-inset-bottom),36px);max-width:1280px;margin:auto}
 .mast,.tools,.chooser,.section-head,.section-title,.dialog-head,.warning,.scene-more{display:flex;align-items:center}

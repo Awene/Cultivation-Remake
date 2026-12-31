@@ -20,6 +20,8 @@ window.RepairUI=(()=>{
     const title=add(r,'div','toolName',name)
     if(meta?.slot||unit)add(title,'small','',unit?unit[2]:meta.slot)
     if(unit){
+      const ref=RemakeIcons.ref(meta?.def,{kind:'傀儡',name})
+      RemakeCompanionArt.mount(icon,ref,'100%')
       add(r,'span','mended','结构已修复')
       return
     }

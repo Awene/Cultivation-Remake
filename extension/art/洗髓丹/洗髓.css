@@ -2,13 +2,39 @@ main,.mast{max-width:840px}
 nav{justify-content:space-evenly;gap:0}
 #panel{margin:20px auto}
 .marrow{
-  --silk:#eef6ef;--pine:#115d55;--ochre:#8b5017;--faint:#3f6460;--edge:#678b795c;
-  display:grid;grid-template-columns:32% 1fr auto;align-items:center;position:relative;
-  background:linear-gradient(110deg,#70ac992e,transparent 58%,#ddbf7d1a),var(--silk);
-  border-block:1px solid #ac905c;box-shadow:0 6px 22px #10281c20;
+  --silk:#edf6f1;--pine:#135c56;--ochre:#925115;--faint:#3d615c;--edge:#42696145;
+  --wash-rgb:62 155 137;--depth:#145c5f;--shade:#092e37;--glow:#37a296;--tile:#21796d;--gleam:#b1e9d3;
+  --paper-wash:.15;--thread:#b58f50;--ink-gold:#e9c880;
+  display:grid;grid-template-columns:33% minmax(0,1fr) auto;align-items:center;position:relative;
+  background:linear-gradient(120deg,rgb(var(--wash-rgb) / var(--paper-wash)) 24%,transparent 67%,#d3ad6221),var(--silk);
+  border-block:1px solid var(--thread);box-shadow:0 6px 22px #10281c20;
   font:17px/1.5 var(--kai);color:var(--pine);overflow-wrap:anywhere;font-variant-numeric:tabular-nums
 }
-[data-theme=night] .marrow{--pine:#b4f2d9;--ochre:#ffda93;--silk:#14292f;--faint:#bfd3ce;--edge:#95c8bb55}
+.marrow[data-aspect=bone]{
+  --silk:#fbf3e4;--pine:#7b341e;--faint:#705038;--edge:#82572e50;
+  --wash-rgb:200 119 47;--depth:#8f412b;--shade:#50212a;--glow:#cd7641;--tile:#954427;--gleam:#eab277
+}
+[data-theme=day] .marrow[data-aspect=bone]{--silk:var(--day-sheet);background:linear-gradient(115deg,var(--silk) 65%,var(--day-mist))}
+.marrow[data-aspect=mind]{
+  --silk:#f0f3fc;--pine:#344e84;--faint:#455674;--edge:#35548047;
+  --wash-rgb:80 119 185;--depth:#263d74;--shade:#101c3f;--glow:#557bb0;--tile:#344f84;--gleam:#accdf0
+}
+.marrow[data-aspect=speed]{
+  --silk:#f1f6e6;--pine:#315c39;--faint:#496145;--edge:#375f3447;
+  --wash-rgb:126 161 73;--depth:#356449;--shade:#112e2e;--glow:#90ad59;--tile:#386745;--gleam:#bed783
+}
+.marrow[data-aspect=soul]{
+  --silk:#faf0f6;--pine:#783d64;--faint:#6c4c63;--edge:#803c6745;
+  --wash-rgb:165 82 140;--depth:#5b335e;--shade:#231f46;--glow:#b26984;--tile:#793c69;--gleam:#dda6c9
+}
+[data-theme=night] .marrow{
+  --pine:#b4f2d9;--ochre:#ffda93;--silk:#14292f;--faint:#bfd3ce;--edge:#95c8bb55;
+  --paper-wash:.12;--tile:#59a899;--thread:#a58650
+}
+[data-theme=night] .marrow[data-aspect=bone]{--pine:#ffd098;--faint:#eed4ba;--edge:#e6b48655;--silk:#312426;--tile:#c57750}
+[data-theme=night] .marrow[data-aspect=mind]{--pine:#c6ddff;--faint:#c4d0eb;--edge:#b4c9ef55;--silk:#17243f;--tile:#668adb}
+[data-theme=night] .marrow[data-aspect=speed]{--pine:#d8edab;--faint:#ccdac2;--edge:#bace9155;--silk:#1b3027;--tile:#74ab68}
+[data-theme=night] .marrow[data-aspect=soul]{--pine:#ffcade;--faint:#e2c7dd;--edge:#e0abcf55;--silk:#2e2038;--tile:#c27fac}
 .dose,.values,.spent,.potency{display:flex;align-items:center}
 .dose,.efficacy{grid-column:2/4;margin-inline:clamp(18px,4cqi,38px)}
 .dose{gap:10px;padding:13px 0 10px;border-bottom:1px solid var(--edge)}
@@ -17,26 +43,55 @@ nav{justify-content:space-evenly;gap:0}
 .bottle img{display:block;width:100%;height:auto}
 .stock{margin-left:auto;color:var(--faint);font-size:16px;flex:none}
 .medallion{
-  grid-column:1;grid-row:1/4;position:relative;isolation:isolate;display:grid;place-items:center;align-self:stretch;
-  background:radial-gradient(ellipse,#32776a 0%,#0b4846 54%,#092d33 100%);overflow:hidden;border-right:2px solid #bd9959
+  grid-column:1;grid-row:1/4;position:relative;isolation:isolate;align-self:stretch;
+  min-height:clamp(220px,30cqi,272px);overflow:hidden;border-right:2px solid var(--thread);
+  background:radial-gradient(ellipse at 55% 46%,var(--glow),var(--depth) 57%,var(--shade))
 }
-.medallion::before,.medallion::after{content:"";position:absolute;pointer-events:none;z-index:-1}
-.medallion::before{inset:0;background:url("../朱砂开局/画稿/云山.webp") center bottom/cover;mix-blend-mode:luminosity;opacity:.26}
-.medallion::after{inset:6px;border:1px solid #ebcf8669;background:radial-gradient(ellipse,#13363477 18%,transparent 64%),linear-gradient(132deg,transparent 28%,#b1efc61c 42%,transparent 55%)}
-.jadeDisk{width:min(100%,245px);position:relative;display:grid;place-items:center;color:#f5d994;filter:drop-shadow(0 2px 3px #06191785)}
-.jadeDisk svg{width:100%;display:block}
-.dimension{position:absolute;color:#fff4c9;font:normal clamp(20px,3.7cqi,31px)/1.1 var(--flow);text-shadow:0 0 10px #ffd77377}
+.medallion::before,.medallion::after{content:"";position:absolute;pointer-events:none}
+.medallion::before{inset:0;background:url("../朱砂开局/画稿/云山.webp") center bottom/cover;mix-blend-mode:luminosity;opacity:.24}
+.medallion::after{
+  inset:6px;border:1px solid #ffe19d70;
+  background:linear-gradient(var(--ink-gold) 0 0) top left/15px 1px,linear-gradient(var(--ink-gold) 0 0) top left/1px 15px,
+    linear-gradient(var(--ink-gold) 0 0) bottom right/15px 1px,linear-gradient(var(--ink-gold) 0 0) bottom right/1px 15px;
+  background-repeat:no-repeat
+}
+.marrow-scene{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dimension{fill:#fff7d4;font:normal 34px/1 var(--flow);stroke:#21132c55;stroke-width:1.7;paint-order:stroke;text-shadow:0 2px 5px #1e162a,0 0 12px #42162c99}
+.marrow[data-aspect=mind] .medallion::before{opacity:.13}
+.marrow[data-aspect=soul] .medallion::before{opacity:.18}
+.marrow[data-aspect=soul] .dimension{fill:#fff8df;stroke:#6e3047}
+.mindStar,.vein,.pearl{filter:drop-shadow(0 0 4px #ffe39d88)}
 .efficacy{padding:10px 0 12px}
 .values{gap:clamp(12px,3cqi,24px);font:normal 34px/1.15 Georgia,serif}
 .prior{color:var(--faint)}
 .direction{font:24px var(--kai);color:var(--ochre)}
 .current{font-size:46px;font-weight:400}
 .gain{color:var(--ochre);font-size:28px;margin-left:auto}
-.beads{display:flex;align-items:center;justify-content:space-between;position:relative;margin:14px 6px 11px;isolation:isolate}
-.beads::before{content:"";position:absolute;width:100%;height:1px;background:var(--edge);z-index:-1}
-.beads i{width:clamp(6px,1.36cqi,11px);aspect-ratio:1;transform:rotate(45deg);background:var(--silk);border:1px solid var(--faint)}
-.beads .filled{background:linear-gradient(140deg,#8fc9b6,#236b63 68%);border-color:#437970}
-.beads .lit{background:linear-gradient(140deg,#fffabb,#dc912d);border-color:#aa6a1a;box-shadow:0 0 6px 1px #efa52c8c;transform:rotate(45deg) scale(1.28)}
+.beads{
+  --shape:polygon(15% 0,85% 0,100% 18%,100% 82%,85% 100%,15% 100%,0 82%,0 18%);
+  display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;
+  margin:13px 0 10px;min-height:20px
+}
+.beads::before{content:"";position:absolute;inset-inline:1px;height:1px;background:var(--edge);z-index:-1}
+.beads i{
+  display:block;position:relative;width:min(calc(83% / var(--cap)),clamp(8px,1.8cqi,16px));
+  aspect-ratio:1;clip-path:var(--shape);background:var(--faint)
+}
+.beads i::before{content:"";position:absolute;inset:1px;clip-path:inherit;border-radius:inherit;background:var(--silk)}
+.beads .filled{background:var(--tile)}
+.beads .filled::before{background:linear-gradient(145deg,var(--gleam),var(--tile) 64%)}
+.beads .lit{background:#b47721;transform:scale(1.12)}
+.beads .lit::before{background:linear-gradient(135deg,#fffece 8%,#ffca5b 48%,#c3731c 85%)}
+.marrow[data-aspect=bone] .beads{--shape:polygon(50% 0,100% 30%,100% 75%,50% 100%,0 75%,0 30%)}
+.marrow[data-aspect=bone] .beads i{aspect-ratio:.83}
+.marrow[data-aspect=mind] .beads::before{box-shadow:0 7px var(--edge);transform:translateY(-3px)}
+.marrow[data-aspect=mind] .beads i{aspect-ratio:.55;max-width:12px}
+.marrow[data-aspect=breath] .beads i{clip-path:none;border-radius:50%}
+.marrow[data-aspect=breath] .beads .filled::before{background:radial-gradient(circle at 32% 25%,#f3fff0,var(--gleam) 13%,var(--tile) 70%)}
+.marrow[data-aspect=speed] .beads i{clip-path:none;border-radius:100% 0 100% 0;aspect-ratio:1.12}
+.marrow[data-aspect=soul] .beads{--shape:polygon(50% 0,67% 33%,100% 50%,67% 67%,50% 100%,33% 67%,0 50%,33% 33%)}
+.marrow[data-aspect=soul] .beads i{aspect-ratio:.84}
+.marrow[data-aspect=soul] .beads i::before{inset:2px}
 .potency{justify-content:space-between;color:var(--faint);font-size:16px}
 .reason{font-size:16px;color:var(--ochre);margin-top:5px}
 .spent{grid-column:2;gap:6px 14px;flex-wrap:wrap;margin-left:clamp(18px,4cqi,38px);padding-block:11px;align-self:stretch;border-top:1px solid var(--edge)}
@@ -52,10 +107,10 @@ nav{justify-content:space-evenly;gap:0}
   .marrow{grid-template-columns:32% 1fr auto}
   .dose{grid-column:1/-1;margin:0 14px;padding:10px 0}
   .dose h2{font-size:19px}
-  .medallion{grid-row:2;border:0;background:transparent;overflow:visible}
-  .medallion::before,.medallion::after{display:none}
-  .jadeDisk{width:min(92%,144px);border-radius:50%;background:#18504b;box-shadow:inset 0 0 0 2px #cba769;transform:translateX(6px)}
-  .dimension{font-size:min(4.4cqi,21px)}
+  .medallion{grid-row:2;min-height:clamp(112px,33cqi,156px);margin-block:9px;border:1px solid var(--thread)}
+  .medallion::after{inset:3px}
+  .dimension{font-size:39px;stroke-width:2.5px}
+  .marrow[data-aspect=breath] .dimension{font-size:37px}
   .efficacy{margin:0 14px 0 20px}
   .values{font-size:26px;gap:10px}
   .current{font-size:36px}
@@ -72,18 +127,53 @@ nav{justify-content:space-evenly;gap:0}
   .values{font-size:22px;gap:7px}
   .current{font-size:30px}
   .direction,.gain{font-size:19px}
-  .dimension{font-size:max(14px,4.4cqi)}
   .spent{display:block;font-size:16px}
   .spent small{display:block;font-size:14px}
   .context{font-size:15px}
   .beads{margin:11px 3px}
-  .beads i{width:5px}
+  .beads i{max-width:8px}
 }
+/* 同一组动效在独立页和正文 ShadowRoot 内生效。图形本身是完成态。 */
 @media(prefers-reduced-motion:no-preference){
-  body:not(.quiet) .jadeDisk svg{animation:marrowBloom 1.1s ease-out}
-  body:not(.quiet) .beads .lit{animation:pulseBead .6s var(--delay) both}
-  body:not(.quiet) .gain{animation:gainPoint .6s .38s both}
+  .marrow .marrow-spark{animation:marrowGlint 1.35s .35s backwards}
+  .marrow .farPeak{animation:marrowRise 1s ease-out backwards}
+  .marrow .highPeak{animation:marrowRise 1.25s .12s cubic-bezier(.2,.72,.2,1) backwards}
+  .marrow .vein{stroke-dasharray:1;animation:marrowTrace 1s .55s ease-out backwards}
+  .marrow .stoneCloud{animation:marrowCloud 2.1s ease-out backwards}
+  .marrow .leafPage{transform-origin:130px 201px;animation:marrowPages 1s calc(.09s * var(--n)) cubic-bezier(.2,.7,.26,1) backwards}
+  .marrow .mindRays{transform-origin:130px 189px;animation:marrowGlow 1.15s .32s backwards}
+  .marrow .mindStar{transform-origin:130px 108px;animation:marrowInsight 1.25s .52s backwards}
+  .marrow .currents,.marrow .vortex,.marrow .pearl{transform-origin:130px 130px;animation:marrowGather 2.35s cubic-bezier(.28,.09,.14,1) backwards}
+  .marrow .vortex{animation-name:marrowInhale}
+  .marrow .pearl{animation-name:marrowBreath}
+  .marrow .swallow{transform-origin:135px 116px;animation:marrowWing 1.38s cubic-bezier(.12,.72,.21,1) backwards}
+  .marrow .wind path{stroke-dasharray:1;animation:marrowTrace .72s ease-out backwards}
+  .marrow .drift{animation:marrowLeaf 1.38s calc(var(--n)*.12s) ease-out backwards}
+  .marrow .petal{transform-origin:0 0;animation:marrowFlower 1.45s calc(.09s * var(--n)) cubic-bezier(.2,.65,.29,1) backwards}
+  .marrow .ripple{transform-origin:130px 192px;animation:marrowRipple 1.44s calc(.21s * var(--n) + .22s) ease-out backwards}
+  .marrow .moonSoul{animation:marrowMoon 1.8s ease-out backwards}
+  .marrow .beads .lit{animation:marrowLight .65s var(--delay) backwards}
+  .marrow[data-aspect=speed] .beads .lit{animation-name:marrowSweep}
+  .marrow[data-aspect=mind] .beads .lit{animation-name:marrowSlip}
+  .marrow .gain{animation:marrowGain .6s .4s backwards}
 }
-@keyframes marrowBloom{from{transform:rotate(-18deg) scale(.87);opacity:.38}}
-@keyframes pulseBead{0%{transform:rotate(45deg) scale(.5);opacity:.3}55%{transform:rotate(45deg) scale(1.75)}}
-@keyframes gainPoint{from{opacity:0;transform:translateY(6px)}}
+.quiet .marrow *{animation:none!important}
+@keyframes marrowGlint{0%{opacity:0}55%{opacity:1;transform:scale(1.5)}}
+@keyframes marrowRise{from{transform:translateY(75px);opacity:.2}}
+@keyframes marrowCloud{from{transform:translateX(-54px);opacity:0}}
+@keyframes marrowTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes marrowPages{from{transform:rotate(55deg) scaleX(.14);opacity:.12}74%{transform:rotate(-4deg)}}
+@keyframes marrowGlow{from{opacity:0;transform:scaleY(.05)}70%{opacity:1;transform:scaleY(1.08)}}
+@keyframes marrowInsight{from{opacity:0;transform:translateY(74px) scale(.16)}68%{transform:translateY(-5px) scale(1.08)}}
+@keyframes marrowGather{from{transform:rotate(-168deg) scale(1.42);opacity:0}68%{transform:rotate(-12deg) scale(.92)}}
+@keyframes marrowInhale{from{transform:rotate(142deg) scale(1.47);opacity:.25}62%{transform:rotate(12deg) scale(.8)}}
+@keyframes marrowBreath{from{opacity:.1;transform:scale(.42)}60%{transform:scale(1.1)}}
+@keyframes marrowWing{from{transform:translate(-182px,127px) scale(.52) rotate(24deg)}52%{transform:translate(-22px,6px) scale(.94) rotate(-8deg)}79%{transform:translate(3px,-2px) rotate(3deg)}}
+@keyframes marrowLeaf{from{transform:translate(-96px,-41px) rotate(-70deg);opacity:0}70%{transform:translate(-13px,-3px) rotate(14deg)}}
+@keyframes marrowFlower{from{transform:rotate(0) scale(.43,.18);opacity:.05}to{transform:rotate(var(--turn))}}
+@keyframes marrowRipple{from{transform:scale(.1);opacity:0}40%{opacity:1}to{transform:scale(1)}}
+@keyframes marrowMoon{from{transform:translateY(32px);opacity:.15}}
+@keyframes marrowLight{0%{transform:scale(.45);opacity:.32}55%{transform:scale(1.44)}}
+@keyframes marrowSlip{0%{transform:translateY(-7px) scaleX(.3);opacity:.2}66%{transform:translateY(2px)}}
+@keyframes marrowSweep{0%{transform:translate(-16px,5px) scale(.4) rotate(-32deg);opacity:0}}
+@keyframes marrowGain{from{opacity:0;transform:translateY(6px)}}

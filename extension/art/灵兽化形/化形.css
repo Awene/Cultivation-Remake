@@ -1,4 +1,4 @@
-:root{--mist:#f9f6ee;--mount:#edf1f3;--thread:#be8e4f;--rock:#5b7181;--blush:#a53527;--red:#9d3629}
+:root{--mist:var(--day-sheet);--mount:var(--day-mist);--thread:#be8e4f;--rock:#5b7181;--blush:#a53527;--red:#9d3629}
 :root[data-theme=night]{--mist:#242c39;--mount:#19283b;--thread:#d8ad6d;--rock:#93a4b3;--blush:#f4ae89}
 .mast{max-width:1120px}
 .mast small{font:17px var(--kai);color:var(--soft);border-left:1px solid var(--line);padding-left:16px;margin-left:20px}

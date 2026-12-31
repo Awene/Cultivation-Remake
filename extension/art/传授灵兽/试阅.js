@@ -87,7 +87,10 @@ function render() {
   $('moves').replaceChildren()
   for(const b of examples)b.setAttribute('aria-pressed',String(b.dataset.example===current))
   if(pair){
-    $('lesson').querySelector('.companion-art').innerHTML=RemakeIcons.icon({kind:'灵兽',name:pair.name},{size:64})
+    const host=$('lesson').querySelector('.companion-art')
+    const ref={kind:'灵兽',name:pair.name,prototypeName:$('summary').checked?'':({fox:'青丘狐',book:'火鸦'})[current]}
+    host.innerHTML=RemakeIcons.icon(ref,{size:64})
+    RemakeCompanionArt.mount(host,ref)
     $('beast').textContent=pair.name
     $('slot').textContent='第'+(pair.slot===1?'一':'二')+'槽'
     $('duration').textContent=pair.hours+' 时辰'

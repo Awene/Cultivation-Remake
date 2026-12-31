@@ -8,7 +8,8 @@ const map=new URL('../../../map/',import.meta.url)
 const read=path=>readFileSync(new URL(path,map),'utf8')
 const files=atlasIndexFiles(read('凡界舆图.html'))
 const data=parseAtlasData(files.map(read))
-const content=readFileSync(new URL('./舆图.js',import.meta.url),'utf8')
+const content=[read('云水/绘制.js'),...['绘图.js','舆图.js'].map(file=>
+  readFileSync(new URL(file,import.meta.url),'utf8'))].join('\n;\n')
 
 function sample({packed=false,width=798}={}){
   const paths=[],scripts=[],calls=[]

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import './cultivation-remake/ui/item-icons.js'
+import './cultivation-remake/ui/item-icons.mjs'
 import {主五行} from './cultivation-remake/lib/combat/rules.mjs'
 import {generate,acquire,slots,slotType,options} from './cultivation-remake/ui/opening/loadout.mjs'
 import {presetChoices,availablePoints} from './cultivation-remake/ui/opening/choices.mjs'
@@ -12,6 +12,62 @@ import {buildOpening} from './cultivation-remake/src/opening-state.mjs'
 const {src,describe,icon}=globalThis.RemakeIcons
 const graphic=(def,opts)=>decodeURIComponent(src(def,opts).split(',')[1])
 const elements=['金','木','水','火','土','混沌']
+
+// 画心允许可信的本地 WebP，仍禁止远程图、任意 data URI 及脚本。
+function verifyGraphic(svg){
+  const stripped=svg.replace(/<image x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" href="data:image\/webp;base64,([a-zA-Z0-9+/=]+)"\/>/g,(_,b64)=>{
+    const data=Buffer.from(b64,'base64')
+    assert.equal(data.toString('ascii',0,4),'RIFF')
+    assert.equal(data.toString('ascii',8,12),'WEBP')
+    assert.equal(data.readUInt32LE(4)+8,data.length)
+    return ''
+  })
+  assert.doesNotMatch(stripped,/NaN|undefined|<script|<foreignObject|<image|href="(?!#)/)
+}
+test('按原型、形制和技艺覆盖全部过审画稿，共图使用同一画心，缺属性和固定色分开',()=>{
+  const rows=[...RemakePaintBase.rows,...RemakePaintCollection]
+  const sources=new Set(),names=new Set()
+  for(const {group:kind,family,names:labels,art,no} of rows)for(const name of labels){
+    names.add([kind,family,name].join('/'))
+    const obj=['傀儡','灵兽'].includes(kind)?{kind,name:'自定称呼',成长:{原型:name}}:
+      kind==='装备'?{类型:family,子类:name}:kind==='功法'?{类型:name}:
+      family==='典籍'?{类型:family,内容:name==='配方'?{配方ID:'x'}:name==='技艺典籍'?{技艺:'医术'}:{功法ID:'x'}}:
+      ['器具','火焰'].includes(family)?{类型:'工具',子类:family,生产特长:name}:
+      family==='素材'?{类型:family,名称:name==='遗骸'?'苍狼的尸体':name}:{类型:family,形式:name}
+    const ref=JSON.parse(JSON.stringify(RemakeIcons.ref(obj)))
+    assert.match(icon(ref),new RegExp('data-paint="'+no+'"'),no+' '+name)
+    for(const element of [...elements,'无']){
+      const svg=graphic(ref,{element,rank:'天'})
+      verifyGraphic(svg)
+      assert.ok(svg.includes(art.原色||art[element]),no+' '+element)
+      assert.ok(svg.includes(RemakePaintBase.frames.天))
+      sources.add(svg)
+    }
+  }
+  assert.equal(names.size,146)
+  assert.equal(rows.length,145)
+  assert.equal(sources.size,949)
+  assert.equal(src({kind:'灵兽',prototypeName:'万魂幡'}),src({kind:'灵兽',prototypeName:'百鬼幡'}))
+  assert.notEqual(src({kind:'灵兽',prototypeName:'万魂幡魂群'}),src({kind:'灵兽',prototypeName:'万魂幡'}))
+  assert.doesNotMatch(icon(null,{empty:true,type:'武器'}),/data-paint/)
+})
+
+test('自定义开局生成的品类在入包后仍选同图，不传原型昵称代替正式原型',()=>{
+  for(const {group:kind,family,names,no} of [...RemakePaintBase.rows,...RemakePaintCollection])for(const name of names){
+    const form=kind==='装备'?{position:family,form:name}:
+      kind==='灵兽'||kind==='傀儡'?{prototypeName:name}:
+      family==='素材'&&name!=='遗骸'?{form:'素材',material:name}:
+      family==='消耗品'?{form:name}:
+      ['器具','火焰'].includes(family)?{form:family,craft:name}:null
+    if(!form)continue
+    const row=generate({kind,realm:'炼气',quality:'玄',element:'木',...form},1729,4)
+    for(const item of [row,row.def,RemakeIcons.ref(row.def,{kind,name:row.name})]){
+      assert.match(icon(item),new RegExp('data-paint="'+no+'"'),no+' '+name+' '+row.name)
+      assert.ok(src(row)===src(item),no+' '+name)
+    }
+  }
+})
+
 test('随行头像方框复用品阶和五行，框心透明，不影响普通图标、补图和空槽',()=>{
   const frames=new Set()
   for(const rank of ['凡','黄','玄','地','天'])for(const element of elements){
@@ -64,7 +120,7 @@ test('所有空槽和器型有图，成品按五行、品阶分绘，空槽不�
         for(const rank of quality)for(const element of elements){
           const spec=describe(art,{kind,rank,element})
           const svg=graphic(spec)
-          assert.doesNotMatch(svg,/NaN|undefined|<script|<foreignObject|<image/)
+          verifyGraphic(svg)
           for(const [,id] of svg.matchAll(/(?:url\(#|href="#)([\w-]+)/g))assert.ok(svg.includes('id="'+id+'"'),id)
           images.add(svg)
         }
@@ -159,12 +215,12 @@ test('键、原型、题名、同类和通用图依次查找，缺少专属图�
   }
 })
 
-test('九尾天狐专属画、通用白狐和提线木偶在每种五行与品阶都有完整图案',()=>{
+test('九尾天狐专属画、通用白狐和回春木偶在每种五行与品阶都有完整图案',()=>{
   const forms=[{kind:'灵兽',prototypeName:'九尾天狐'},{kind:'灵兽'},{kind:'傀儡'}]
   const images=new Set()
   for(const obj of forms)for(const element of elements)for(const rank of ['凡','黄','玄','地','天']){
     const svg=graphic(obj,{element,rank})
-    assert.doesNotMatch(svg,/NaN|undefined|<script|<foreignObject|<image/)
+    verifyGraphic(svg)
     for(const [,id] of svg.matchAll(/(?:url\(#|href="#)([\w-]+)/g))assert.ok(svg.includes('id="'+id+'"'),id)
     images.add(svg)
   }

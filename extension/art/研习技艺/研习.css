@@ -8,14 +8,14 @@ nav{margin-bottom:8px}
 footer{flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:2px 16px}
 footer a{color:var(--soft);text-underline-offset:4px}
 .practice{
-  --jade:#12685f;--sheet:#fcf7ea;--metal:#ad7d38;
+  --jade:#12685f;--sheet:var(--day-sheet);--metal:#ad7d38;
   margin:18px 0;position:relative;overflow-wrap:anywhere;background:var(--sheet);
   border-block:1px solid var(--line);box-shadow:0 6px 18px #3a270c12
 }
 [data-theme=night] .practice{--jade:#94e3d1;--sheet:#1c2a40;--metal:#dcb577}
 .instruction,.solitary{
   position:relative;isolation:isolate;display:grid;align-items:center;
-  padding:18px 6%;border-bottom:1px solid var(--line);background:linear-gradient(100deg,#97621e13,transparent,#97621e13)
+  padding:18px 6%;border-bottom:1px solid var(--line);background:linear-gradient(100deg,var(--day-wash,#97621e13),transparent,var(--day-wash,#97621e13))
 }
 .instruction::before,.solitary::before{content:"";position:absolute;inset:0;background:center 61%/cover url("../朱砂开局/画稿/云山.webp");opacity:.29;z-index:-1}
 [data-theme=night] :is(.instruction,.solitary)::before{opacity:.13;filter:grayscale(.6)}

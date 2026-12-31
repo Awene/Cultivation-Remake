@@ -1,6 +1,6 @@
 :root{
   --thread:#b38a4b;--faint:#a4793e66;--jade-ink:#15655c;
-  --silk:#fbf6e9;--wash:#ebf1f2;--inlay:#c19b5c;--stamp:#a33629;
+  --silk:var(--day-sheet);--wash:var(--day-mist);--inlay:#c19b5c;--stamp:#a33629;
 }
 :root[data-theme=night]{
   --thread:#e0b977;--faint:#c1a46c70;--jade-ink:#91d5c4;
@@ -45,6 +45,7 @@ nav{margin-bottom:8px;gap:clamp(10px,3vw,32px)}
 }
 .line:after,.tally:after{transform:rotate(180deg)}
 .line .inscription{min-width:0;min-height:42px;gap:15px}
+.line .portrait{width:40px}
 .line .kind{color:var(--soft)}
 .line .name{font-size:23px}
 .line.back .name{font:19px/1.5 var(--kai)}

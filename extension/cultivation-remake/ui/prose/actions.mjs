@@ -46,7 +46,10 @@ function evolve({data,evolution}){
   find('#name').textContent=name
   find('#kind').textContent=kind
   find('#owner').textContent='主人　'+owner
-  find('.companion-art').innerHTML=RemakeIcons.icon(full?evolution.进化后:null,{kind,name,rank:after,size:104})
+  const face=find('.companion-art')
+  const ref=RemakeIcons.ref(full?evolution.进化后:null,{kind,name,rank:after})
+  face.innerHTML=RemakeIcons.icon(ref,{size:104})
+  if(full)RemakeCompanionArt.mount(face,{...ref,owner})
   for(const [key,q] of [['.old',before],['.new',after]]){
     const value=find(key)
     value.dataset.q=q
@@ -308,7 +311,7 @@ function battle({title,summary,rounds,rawText}){
   return card
 }
 const fightCSS=`
-.legacy{background:var(--sheet);border-block:1px solid var(--line)}
+.legacy{background:var(--day-sheet,var(--sheet));border-block:1px solid var(--line)}
 .legacy header,.controls,.views,.combatant{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .legacy header,.controls{padding:5px 4%;justify-content:space-between;border-bottom:1px solid var(--line)}
 .legacy h2{font:clamp(22px,3.5cqi,30px)/1.3 var(--flow);flex:1 1 250px}

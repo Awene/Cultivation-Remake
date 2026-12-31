@@ -329,9 +329,11 @@ function render() {
   $('owner').textContent='主人　'+主人
   // 摘要只含名字和品阶。完整试阅可用本次进化后的原型，不从最新楼补值。
   const unit=brief?null:进化后
-  const prototypeName=unit?.原型||(类别==='灵兽'?unit?.概况?.[0]:undefined)
-  root.querySelector('.companion-art').innerHTML=RemakeIcons.icon(unit,
-    {kind:类别,name:名称,prototypeName,rank:进化后.品质,size:104})
+  const prototypeName=unit?.原型||(类别==='灵兽'?unit?.概况?.[0]:unit&&名称==='藏雪'?'藏锋匣':'')
+  const ref=RemakeIcons.ref(unit,{kind:类别,name:名称,prototypeName,rank:进化后.品质})
+  const holder=root.querySelector('.companion-art')
+  holder.innerHTML=RemakeIcons.icon(ref,{size:104})
+  RemakeCompanionArt.mount(holder,{...ref,owner:主人})
   $('first').textContent=prose[index][0]
   $('last').textContent=prose[index][1]
   for (const [sel,grade] of [['.old',进化前.品质],['.new',进化后.品质]]) {

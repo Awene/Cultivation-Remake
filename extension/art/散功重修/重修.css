@@ -6,10 +6,10 @@ footer{display:flex;justify-content:space-between;margin-top:10px;color:var(--so
 #raw{margin-left:auto;color:var(--gold)}
 #receipt{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 var(--kai);background:var(--veil);padding:1em}
 .retrain{
-  --foil:#eac78a;--fire:#ffb05f;--sheet:#faf4e7;--red:#a13426;--jade:#186559;
+  --foil:#eac78a;--fire:#ffb05f;--sheet:var(--day-sheet);--red:#a13426;--jade:#186559;
   --metal:#81581f;--wood:#39713a;--water:#285a96;--earth:#805438;
   margin:22px 0;position:relative;overflow-wrap:anywhere;
-  background:linear-gradient(105deg,#be8e3a14,transparent 40%,#9562210d),var(--sheet);
+  background:var(--day-clouds,linear-gradient(105deg,#be8e3a14,transparent 40%,#9562210d),var(--sheet));
   box-shadow:0 10px 26px #14150f1c;border-block:1px solid var(--gold)
 }
 [data-theme=night] .retrain{

@@ -1,4 +1,4 @@
-import '../item-icons.js'
+import '../item-icons.mjs'
 import { brush,icon,coin } from '../opening/icons.mjs'
 const icons=Object.fromEntries('day night 人族 book 囊 飞羽 珮 scroll hill stars 沙漏 next gold'.split(' ').map(k=>[k, icon(k)]))
 const fmt=new Intl.NumberFormat('zh-CN').format

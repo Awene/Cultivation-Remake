@@ -139,8 +139,29 @@ try{
     if(tab==='消息')assert.match(await content(1),/韩映雪/)
     if(tab==='舆图'){
       const f=frame(1)
+      // 记录实际落到全图画布上的图层，避免仅靠加载成功判定接入。
+      await f.locator('[data-map-open]').evaluate(btn=>{
+        const win=btn.ownerDocument.defaultView,proto=win.CanvasRenderingContext2D.prototype
+        const draw=proto.drawImage
+        proto.drawImage=function(im,...args){
+          const src=decodeURI(im.src||'')
+          if(this.canvas.closest('.folioAtlas')&&src.includes('/云水/')){
+            if(src.endsWith('/纸雾.webp'))this.canvas.dataset.fog='ok'
+            if(src.endsWith('/远海.webp'))this.canvas.dataset.sea='ok'
+            if(src.includes('/青潮/'))this.canvas.dataset.tiles='ok'
+          }
+          return draw.call(this,im,...args)
+        }
+      })
       await f.locator('[data-map-open]').click()
       await f.locator('.folioAtlas .faWait').waitFor({state:'hidden'})
+      const canvas=f.locator('.folioAtlas canvas')
+      const full=await canvas.evaluate(el=>el.ownerDocument.defaultView.frameElement.folioPort.fullMap)
+      await f.locator('.folioAtlas canvas[data-fog=ok]'+(full?'[data-tiles=ok]':'[data-sea=ok]')).waitFor()
+      assert.equal(await canvas.getAttribute('data-wash-error'),null)
+      await f.locator('[data-ma=plus]').click()
+      await f.getByText('150%',{exact:true}).waitFor()
+      await f.locator('[data-ma=fit]').click()
       await f.locator('[name=map-location]').fill('松津城')
       await f.locator('#faResults [data-to="loc_fj_04_005"]').click()
       await f.locator('.faLore').waitFor()

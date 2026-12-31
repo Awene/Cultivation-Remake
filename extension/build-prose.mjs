@@ -52,6 +52,8 @@ for(const [name,path] of Object.entries({...views,Transform:'灵兽化形/化形
       if(!key)throw Error(p)
       return 'var(--art-'+key+')'
     })
+  // 时地.css 是独立试阅的公共样式。正文只共享纸面变量，不带入页面布局。
+  if(name==='Banner')literal('DayPaperCSS',take(css,/^\.paper\[data-theme=day\]\{[^}]+\}/m))
   literal(name+'CSS',css)
 }
 const figure=read('灵兽化形/index.html')

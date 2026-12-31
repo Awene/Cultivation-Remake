@@ -19,7 +19,17 @@ async function required(page){
         for(let j=0;j*tile<h*z;j++)for(let i=0;i*tile<w*z;i++)
           tiles.add(folder+'/凡界瓦片/'+[z,i,j].join('-')+'.webp')
       }
-      for(const z of [...scales,12,24]){view.s=z/dpr;paint()}
+      // 直接枚举精绘层，避免连续改倍率时只看到缩放缓存。
+      for(const z of [...scales,12,24]){
+        view.s=z/dpr
+        const [x,y]=pixel([l,t])
+        paintTerrain(x,y,view.s)
+      }
+      for(const z of scales)for(let j=0;j*tile<h*z;j++)for(let i=0;i*tile<w*z;i++){
+        const key=[z,i,j].join('-')+'.webp'
+        tiles.add('云水/青潮/凡界瓦片/'+key)
+        if(z>2)tiles.add('云水/行卷/凡界瓦片/'+key)
+      }
     } finally {paintLevel=saved;view.s=scale;paint()}
     return {tiles:[...tiles],art,shore:tides.patches.map(k=>'潮海/'+k.id+'.webp'),
       domains:domains.length,points:interactive.filter(x=>x.kind==='point').length,entries:interactive.length}
@@ -32,7 +42,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message))
   page.on('requestfailed',r=>{if(!r.failure().errorText.includes('ABORTED'))errors.push(decodeURI(r.url()))})
   const data=await required(page)
-  const extras=[...data.shore,'合卷/卷底.webp','全图/地志封面.webp','州界/晕染.webp','州界/舒体.webp',
+  const extras=[...data.shore,'云水/远海.webp','云水/纸雾.webp','合卷/卷底.webp','全图/地志封面.webp','州界/晕染.webp','州界/舒体.webp',
     await page.getAttribute('#original','href')]
   const files=[...data.tiles,...data.art,...extras]
   assert.deepEqual(files.filter(f=>!fs.existsSync(f)),[],'正式图缺件')

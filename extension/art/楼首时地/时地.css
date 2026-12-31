@@ -6,6 +6,12 @@
   --song:"Songti SC",SimSun,"宋体",serif;
   color-scheme:light
 }
+/* 正文日间纸面由 build-prose 提取，独立试阅与楼层共用。插画、印章和各自的夜色另定。 */
+:root[data-theme=day]{
+  --day-sheet:#fbfbfc;--day-mist:#eff2f7;--day-wash:#8097b417;
+  --day-clouds:linear-gradient(105deg,#fbfaf8e6,#fdfdfd 34%,#fafbfdea 57%,#f9fbffa8),
+    url("../朱砂开局/画稿/云山.webp") center 94%/100% auto no-repeat,var(--day-sheet)
+}
 :root[data-theme=night] {
   --paper:#151f32;--veil:#1b293ef5;--ink:#f0ede8;--soft:#bdc9dc;--seal:#ffab92;--gold:#e4c697;
   --line:#ceae785c;--edge:#a7badc44;--hover:#ead39916;--field:#24334bd9;color-scheme:dark

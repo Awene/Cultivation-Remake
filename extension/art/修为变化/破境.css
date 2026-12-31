@@ -55,6 +55,7 @@ nav button{padding-inline:10px}
 .mj-score span+span{border-left:1px solid var(--line);padding-left:16px}
 .mj-good{color:var(--leaf)}
 .mj-ledger{padding:15px 4.5% 16px;background:linear-gradient(120deg,transparent 30%,color-mix(in srgb,var(--mj-wash) 45%,transparent))}
+[data-theme=day] .mj-ledger{background:linear-gradient(115deg,var(--day-sheet) 35%,#f5f7fa)}
 .mj-trial-head{color:var(--soft);font-size:16px;gap:15px;margin-bottom:10px}
 .mj-trial-head h3{font:25px/1.2 var(--flow);letter-spacing:.08em;color:var(--mj-ink)}
 .mj-steps{display:grid;grid-template-columns:repeat(3,1fr);padding:3px 0 15px}
@@ -167,6 +168,9 @@ nav button{padding-inline:10px}
   .mj-title .red-stamp{text-shadow:none}
   .mj-overline{display:none}
   .mj-score,.mj-ink .cv-route{justify-content:center}
+  .mj-ink .cv-row:has(>.cv-avatar){padding-left:0;flex-direction:row;align-items:center;gap:12px}
+  .mj-ink .cv-row>.cv-avatar{position:relative;top:auto;transform:none;--cv-size:36px}
+  .mj-ink .cv-line{min-width:0}
   .mj-score{margin-top:2px;gap:0 12px}
   .mj-score span+span{padding-left:12px}
   .mj-rounds .mj-step{flex-direction:column;text-align:center;justify-content:start}

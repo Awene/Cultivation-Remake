@@ -2,10 +2,13 @@
 ;(() => {
   const defaults = {planner:'DeepSeek V3.2',disableThinking:true}
   const profiles = [
-    [defaults.planner,'DeepSeek 直连'],
-    ['DeepSeek Flash','DeepSeek 直连'],
-    ['DeepSeek 备用','自定义连接，使用 DeepSeek Flash']
+    [defaults.planner,'默认连接','使用酒馆中配置的默认连接。'],
+    ['DeepSeek Flash','快速连接','使用酒馆中配置的快速连接。'],
+    ['DeepSeek 备用','备用连接','使用自定义连接。']
   ]
+
+  // 试阅中的模型名只作为样例键使用。界面统一展示连接的用途。
+  Panel.connectionLabel = key=>profiles.find(([id])=>id===key)?.[1]||'未选择连接'
 
   function toggle(key,label,hint,checked){
     return `<label class="pref-line pref-toggle">
@@ -19,12 +22,12 @@
   }
 
   Panel.page('models',(root,{state,icon,esc,toast,confirm})=>{
-    const stages = [['规划','book'],['正文','star'],['结算','check']]
+    const stages = [['规划','book','推演行动'],['正文','star','撰写故事'],['结算','check','核对变化']]
     root.innerHTML = `<div class="pref-page">
       <ol class="pref-route" aria-label="本轮模型分工">
-        ${stages.map(([label,name],i)=>`<li>
+        ${stages.map(([label,name,role])=>`<li>
           <span class="pref-phase-icon">${icon(name,21)}</span><strong>${label}</strong>
-          <span translate="no" ${i===1?'':'data-planner'}>${i===1?esc(state.writer):''}</span>
+          <span class="pref-role">${role}</span>
         </li>`).join('')}
       </ol>
       <h2 class="section-title">连接配置</h2>
@@ -33,9 +36,9 @@
           <span class="pref-note">共用同一连接，负责行动判定与结果核验。</span>
         </label>
         <div class="pref-input">
-          <select id="pref-profile" name="planner" autocomplete="off" aria-describedby="pref-source" translate="no">
+          <select id="pref-profile" name="planner" autocomplete="off" aria-describedby="pref-source">
             <option value="">未选择连接</option>
-            ${profiles.map(([name])=>`<option>${esc(name)}</option>`).join('')}
+            ${profiles.map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('')}
           </select>
           <span id="pref-source" role="status"></span>
         </div>
@@ -48,12 +51,12 @@
       </label>
       <div class="pref-line pref-field">
         <div><strong>正文生成</strong><span class="pref-note">沿用酒馆当前的聊天连接、预设与生成参数。</span></div>
-        <div class="pref-readonly">${icon('lock',17)}<span translate="no">${esc(state.writer)}</span>只读</div>
+        <div class="pref-readonly">${icon('lock',17)}<span>酒馆当前连接</span>只读</div>
       </div>
       <details class="pref-help">
         <summary>如何在酒馆更换连接？</summary>
-        <p>在 TT 的连接管理中配置 DeepSeek 或自定义连接。使用自定义连接时，需指定服务地址并绑定密钥。回到插件后，在「规划与结算」中选择已配好的连接。</p>
-        <p>更换正文模型或调整思考强度，请前往 TT 的聊天连接与预设设置。试阅页只演示选择过程，不会发送请求。</p>
+        <p>在酒馆的连接管理中配置支持工具调用的模型，再回到「规划与结算」选择该连接。</p>
+        <p>更换正文模型或调整思考强度，请前往酒馆的聊天连接与预设设置。试阅页只演示选择过程，不会发送请求。</p>
       </details>
       ${resetButton()}
     </div>`
@@ -62,20 +65,19 @@
     const source = root.querySelector('#pref-source')
     function update(){
       const profile = profiles.find(([name])=>name===state.planner)
-      root.querySelectorAll('[data-planner]').forEach(el=>el.textContent=profile?.[0]??'待选择')
       select.value = profile?.[0]??''
       source.classList.toggle('pref-alert',!profile)
-      source.textContent = profile?.[1]??'请先选择连接，再开始行动。'
+      source.textContent = profile?.[2]??'请先选择连接，再开始行动。'
       thinking.checked = state.disableThinking
       thinking.disabled = !profile
       root.querySelector('[data-thinking]').textContent = state.disableThinking
-        ? '规划与结算时关闭 DeepSeek 的思考模式。'
+        ? '连接支持时，规划与结算会自动关闭思考模式。'
         : '规划与结算时沿用连接自身的思考设置。'
     }
     select.onchange = ()=>{state.planner=select.value;update()}
     thinking.onchange = ()=>{state.disableThinking=thinking.checked;update()}
     root.querySelector('[data-reset]').onclick = ()=>confirm('还原模型设置',
-      '恢复为 DeepSeek V3.2，并自动关闭思考。正文连接保持不变。',()=>{
+      '恢复默认连接，并自动关闭思考。正文连接保持不变。',()=>{
         Object.assign(state,defaults)
         update()
         toast('已还原模型设置')
@@ -83,14 +85,8 @@
     update()
   })
 
-  Panel.page('game',(root,{state,icon,toast,confirm,apply,onTheme})=>{
+  Panel.page('game',(root,{state,toast,confirm,apply})=>{
     root.innerHTML = `<div class="pref-page">
-      <div class="pref-themes" role="group" aria-label="日夜显示">
-        ${[['light','日间','sun'],['dark','夜间','moon']].map(([key,title,glyph])=>
-          `<button type="button" class="pref-theme pref-${key}" data-theme-choice="${key}">
-            ${icon(glyph,23)}${title}<span>${icon('check',16)}</span>
-          </button>`).join('')}
-      </div>
       <div class="pref-line pref-field">
         <label for="pref-scale"><strong>面板字号</strong>
           <span class="pref-note">拖动滑块预览文字大小。</span>
@@ -106,12 +102,6 @@
       ${toggle('autoChapters','自动章节总结与封卷','在回合保存后按需整理记忆，每次最多额外调用一次规划连接。',state.autoChapters)}
       ${resetButton()}
     </div>`
-    const themes = root.querySelectorAll('[data-theme-choice]')
-    const setActive = dark=>themes.forEach(btn=>btn.setAttribute('aria-pressed',
-      String(btn.dataset.themeChoice===(dark?'dark':'light'))))
-    setActive(RemakeTheme.dark)
-    onTheme(setActive)
-    for(const btn of themes)btn.onclick=()=>RemakeTheme.set(btn.dataset.themeChoice)
     const scale = root.querySelector('#pref-scale')
     const size = root.querySelector('output')
     const switches = root.querySelectorAll('[role="switch"]')
@@ -128,9 +118,8 @@
       if(sw.name==='bound')toast(sw.checked?'已绑定样例角色卡':'样例角色卡已解绑，保留原有存档')
     }
     root.querySelector('[data-reset]').onclick = ()=>confirm('还原游戏设置',
-      '切回日间与标准字号，开启界面动效、角色卡绑定和自动章节总结。',()=>{
+      '恢复标准字号，开启界面动效、角色卡绑定和自动章节总结。',()=>{
         Object.assign(state,{scale:100,motion:true,bound:true,autoChapters:true})
-        RemakeTheme.set('light')
         update()
         apply()
         toast('已还原游戏设置')

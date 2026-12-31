@@ -1,6 +1,10 @@
+import '../companion-art.js'
+import {原型库} from '../../lib/companions/catalog.mjs'
+RemakeCompanionArt.setMedia(art,new Map(原型库.flatMap(p=>p.名.map(name=>[p.类别+'/'+name,p.形]))))
+
 // 随扩展单独打包。共享云山底图已由开局收录。
 export const prosePaintings={
-  li:'楼末合卷/厉无常.png',
+  li:'楼末合卷/厉无常.png',han:'雪谷三式/画稿/韩映雪.png',
   crossing:'交锋战报/画稿/藏雪与双剑.png',woman:'山河人物志/女修剪影.png',
   fox:'遭遇妖兽/画稿/青丘狐.webp',crow:'遭遇妖兽/画稿/火鸦.webp',
   tiger:'遭遇妖兽/画稿/白额虎.webp',companion:'山河人物志/随行剪影.png',
@@ -24,6 +28,11 @@ export function openingArt(id){
   return resolver?.url(path,fallback)??fallback
 }
 export function art(key){
+  if(key==='mechanism'){
+    const path='ui/status/book/media/机关与蛟龙剪影.png'
+    const fallback=new URL('../../'+path,import.meta.url).href
+    return resolver?.url(path,fallback)??fallback
+  }
   const relative=key==='cloud'?'opening/media/cloud.webp':'prose/media/'+proseFile(key)
   const fallback=new URL('../'+relative,import.meta.url).href
   return resolver?.url('ui/'+relative,fallback)??fallback

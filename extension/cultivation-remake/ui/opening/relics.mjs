@@ -1,6 +1,6 @@
 import { grantRelic, officialRelics } from '../../lib/character/relics.mjs';
 import { icon } from './icons.mjs';
-import '../item-icons.js';
+import '../item-icons.mjs';
 
 export const relics=officialRelics;
 // 仅借用共享图鉴的纹样，不给主角生成物品或装备。

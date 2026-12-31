@@ -1,6 +1,6 @@
 // 只读所选候选的 panels。这里不引用 stat_data，也不拿后续楼层的持有补历史。
 import '../theme.js'
-import '../item-icons.js'
+import '../item-icons.mjs'
 import {arrivalLayout} from './arrival.mjs'
 import * as view from './library.mjs'
 import {art} from './media.mjs'
@@ -90,7 +90,9 @@ function transform(d){
   const box=node('div')
   template(box,view.transformHTML)
   const scroll=box.querySelector('.scroll')
-  box.querySelector('.origin').innerHTML=RemakeIcons.icon({kind:'灵兽',name:pair[1]},{size:108})
+  const origin=box.querySelector('.origin')
+  origin.innerHTML=RemakeIcons.icon({kind:'灵兽',name:pair[1]},{size:108})
+  RemakeCompanionArt.mount(origin,{kind:'灵兽',name:pair[1],origin:pair[2]})
   for(const [side,name] of [['.left',pair[1]],['.right',pair[2]]]){
     const part=scroll.querySelector(side)
     part.querySelector('h2').textContent=name
@@ -160,7 +162,7 @@ button:hover{background:var(--hover);color:var(--seal)}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 #effects .gain{color:var(--gain)}#effects .loss{color:var(--seal)}
-.receipt{padding:14px 5%;border-block:1px solid var(--line);background:linear-gradient(110deg,var(--sheet),var(--veil))}
+.receipt{padding:14px 5%;border-block:1px solid var(--line);background:var(--day-clouds,linear-gradient(110deg,var(--sheet),var(--veil)))}
 .receipt header,.picked{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .receipt h2{font:28px/1.4 var(--flow);letter-spacing:.06em}
 .receipt header{justify-content:space-between;margin-bottom:9px}
@@ -202,7 +204,7 @@ const adjustments=`
 `
 const sheets=new Map()
 function styles(root,kind,css){
-  const text=()=>[baseCSS,...css,adjustments].join('\n')
+  const text=()=>[baseCSS,view.DayPaperCSS,...css,adjustments].join('\n')
   if('adoptedStyleSheets' in root&&globalThis.CSSStyleSheet?.prototype.replaceSync){
     if(!sheets.has(kind)){
       const sheet=new CSSStyleSheet()

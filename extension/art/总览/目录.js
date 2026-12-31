@@ -45,13 +45,11 @@ const album=[
   ['人物与开局','','月下问道',null,'',0,'先天根基'],
   ['人物与开局','','五行图鉴',null,'',130,'图标'],
   ['插件实样','','插件实样','总览/插件实样.html','',102,'回执 接入'],
-  ['旧稿','','正文诸卷',null,'',187],
-  ['旧稿','','人物卷',null,'',65],
-  ['旧稿','40','遭遇妖兽',null,'',181,'第一版'],
-  ['旧稿','','雪谷三式',null,'',154],
-  ['旧稿','','朱砂开局','总览/旧稿/朱砂开局.html','',0],
-  ['旧稿','','玉阙开局','总览/旧稿/玉阙开局.html','',0]
+  ['历史回看','','插件旧回执（8 组）','总览/插件实样.html','history=',106,'旧楼 战报 遗留 物品 百工 初遇 喂养 传授 进化'],
+  ['历史回看','','旧楼人物志','山河人物志','scene=old&local=1',150,'本楼快照 回看旧楼'],
+  ['历史回看','','旧单与保留项','物品展示','case=old',96,'旧楼 物品展示 旧报价'],
+  ['历史回看','','旧档进化摘要','伙伴进化','behavior=summary',267,'旧楼 伙伴进化 品阶']
 ].map(([group,no,name,path,hash,top,keywords=''])=>{
   const file=path?.endsWith('.html')?path:(path||name)+'/index.html'
-  return {group,no,name,file,hash,top,label:[no,name].filter(Boolean).join('　'),keywords:[no,name,path||'',keywords].join(' ')}
+  return {group,no,name,file,hash,top,label:[no,name].filter(Boolean).join('　'),keywords:[group,no,name,path||'',keywords].join(' ')}
 })

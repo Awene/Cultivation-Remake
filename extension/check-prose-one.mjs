@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve,sep,join} from 'node:path'
 import {chromium} from '../map/node_modules/playwright-core/index.mjs'
+import {session} from './prose-fixture.mjs'
+import {painting} from './cultivation-remake/ui/opening/paintings.mjs'
 import {prosePaintings} from './cultivation-remake/ui/prose/media.mjs'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
@@ -38,13 +40,15 @@ try{
     if(!file.startsWith(base+sep))return route.abort()
     if(!process.argv[2]){
       const match=path.match(/^ui\/prose\/media\/([a-z0-9-]+)\.(?:png|webp)$/)
-      const asset=match?prosePaintings[match[1]]:path==='ui/opening/media/cloud.webp'?'朱砂开局/画稿/云山.webp':''
+      const opening=path.match(/^ui\/opening\/media\/(hero-[a-z-]+|cloud)\.webp$/)
+      const asset=match?prosePaintings[match[1]]:opening&&painting[opening[1]]
       if(asset)file=join(here,'./art',asset)
     }
     return route.fulfill({path:file,...(path.endsWith('.mjs')?{contentType:'text/javascript'}:{})})
   })
   await page.goto('http://localhost/')
-  await page.evaluate(async data=>{
+  await page.evaluate(async({data,slot})=>{
+    const {paintGrowthPortraits}=await import('/ui/prose/growth-portraits.mjs')
     const {renderProseWithBattlePanels:render}=await import('/src/host-tt.mjs')
     const {eventState,restoreEvents}=await import('/ui/prose/present.mjs')
     const el=document.querySelector('.mes_text')
@@ -52,14 +56,17 @@ try{
     const prose=Object.keys(data).filter(k=>/^\d+$/.test(k)).map(k=>'<panel id="'+k+'"/>').join('')
     const mount=()=>{
       render(el,prose+'<panel id="13"/>','测试',0,data,text=>text.trim().replace(/\n+/g,''))
+      paintGrowthPortraits(el,slot)
       if(JSON.stringify(data)!==original)throw Error('修改了候选数据')
     }
     window.fixture={el,mount,eventState,restoreEvents,render}
     RemakeTheme.set('light')
     mount()
-  },panels)
+  },{data:panels,slot:{stat_data:session().exportRecoveryDraft().stagedSave}})
   const evt=k=>page.locator('.remake-event[data-event="'+k+'"]')
   const book=evt('book')
+  const portraits=await evt('transfer').locator('.cv-avatar img').evaluateAll(imgs=>imgs.map(i=>i.src.split('/').pop()))
+  assert.deepEqual(portraits,['han.png','hero-human-m.webp','li.png','hero-human-m.webp'])
   const cardKinds=await page.locator('.remake-event').evaluateAll(hosts=>hosts.map(h=>h.dataset.event))
   console.log(cardKinds.join(' '))
   if(issues.length)console.log(issues)
@@ -97,6 +104,19 @@ try{
       await document.fonts.ready
       await Promise.all([...document.querySelectorAll('.remake-event')].flatMap(h=>[...h.shadowRoot.querySelectorAll('img')].map(img=>img.decode())))
     },dark)
+    // 日间的判词、短笺和参悟共用淡墨云山，抄录与传闻各保留原纸。
+    const paper=await page.locator('.remake-event').evaluateAll(hosts=>hosts.map(h=>{
+      const root=h.shadowRoot,face=root.querySelector('.judgment,.slip,.study,.retrain,.physique,.receipt')
+      return [h.dataset.event,face&&getComputedStyle(face).backgroundImage.includes('cloud.webp')]
+    }))
+    for(const [kind,clouds] of paper){
+      if(['check','field','retrain','physique','study','loot'].includes(kind))assert.equal(clouds,!dark,kind+' 正文纸面')
+    }
+    if(!dark){
+      const sheet=el=>getComputedStyle(el).getPropertyValue('--sheet').trim()
+      assert.equal(await evt('scribe').locator('.scribe').evaluate(sheet),'#fffaf0')
+      assert.equal(await book.locator('#rumor').evaluate(sheet),'#fcf9f0')
+    }
     await book.locator('[data-page=news]').click()
     if(shots)await page.screenshot({path:join(shots,'正文-'+width+'.png'),fullPage:true})
     if(shots)await book.screenshot({path:join(shots,'传闻-'+width+'.png')})

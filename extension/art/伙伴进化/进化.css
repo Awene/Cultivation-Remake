@@ -53,6 +53,11 @@ h2{display:flex;align-items:center;gap:14px;letter-spacing:.045em;font-size:clam
 }
 #evolution{background:var(--detail)}
 #changes{padding:0 3.8% 12px;background:linear-gradient(132deg,transparent,var(--hover));border-bottom:1px solid var(--line)}
+/* 42 的独立试阅用 #lesson，正文用 .result。保留 44 画头和妖兽档案的原色。 */
+[data-theme=day] :is(#evolution #changes,#lesson,.result #moves){
+  --ivory:var(--day-sheet);--detail:var(--day-sheet);--card:#fff;--oldcard:var(--day-mist)
+}
+[data-theme=day] #evolution #changes{background:linear-gradient(132deg,transparent,var(--day-wash)),var(--detail)}
 #limits{display:flex;align-items:center;padding:18px 0 6px}
 .limit{flex:1;text-align:center;min-width:0}
 .limit+.limit{border-left:1px solid var(--line)}
