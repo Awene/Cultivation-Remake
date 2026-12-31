@@ -245,3 +245,17 @@ test('后台返回时遇到前台回合，允许继续生成，等前台释放�
   assert.equal(st.chat.at(-1).variables[0].remake_meta.chronicle,undefined)
   assert.equal(st.chat.at(-3).variables[0].remake_meta.chronicle.chapter.title,chapter.title)
 })
+
+test('跨 64 卷重载后仍可检索卷外原章，压缩结果只属于原分支',()=>{
+  const chat=[]
+  for(let n=1;n<=64;n++){
+    const meta=add(chat,'过界'+n,'金丹',n%2?'灵界':'凡界')
+    if(n===1)meta.chapterOrigin={world:'凡界'}
+    complete(chat,pending(chat),{chapter:{...chapter,title:'记'+n},volume:{...volume,title:'卷'+n},past:'旧卷累计'+n})
+  }
+  const load=rows=>new MemoryEngine(readMemoryBranch(JSON.parse(JSON.stringify(rows))).archive)
+  const mem=load(chat)
+  assert.match(mem.buildStablePyramidText().text,/旧卷累计64/)
+  assert.equal(mem.searchChapters({volumeIndex:1}).totalMatched,1)
+  assert.doesNotMatch(load(chat.slice(0,-2)).buildStablePyramidText().text,/旧卷累计64/)
+})

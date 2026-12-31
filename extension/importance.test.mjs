@@ -244,7 +244,7 @@ test('玩家直升、锁定、解锁和离场重逢，只读已选候选，点�
   assert.equal(plan(make({previousStat:lockedSave}),[id],[grade(id)]).accepted,false)
   const t=make({previousStat:lockedSave,playerInput:input.value+'\n（解锁林小满人物重要性）'})
   assert.ok(plan(t,[],[grade(id,'重要人物')]).accepted)
-  const pkg=finish(t,'你独自出门。',{presenceReviews:[{id,status:'离场',quote:'你独自出门'}]})
+  const pkg=finish(t,'林小满告辞。你独自出门。',{presenceReviews:[{id,status:'离场',quote:'林小满告辞'}]})
   assert.equal(npc(pkg).重要性,'核心人物')
   assert.equal(npc(pkg).重要性锁定,false)
   assert.equal(npc(pkg).关系,'初见')

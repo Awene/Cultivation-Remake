@@ -513,3 +513,31 @@ test('物品数量补录沿用丢弃校验，单纯提及数量不能扣除。�
   assert.equal(player(final(u)).持有.物品[pillId],1)
   assert.equal(final(u).人物.韩映雪.持有.物品[pillId],undefined)
 })
+
+test('空结算拦截双方明示的同笔交易。补录、重试及已有收据不重复扣款',()=>{
+  const order='我支付十枚灵石。',quote='你支付了十枚灵石。'
+  const save=start()
+  player(save).持有.灵石=100
+  const s=turn(order,quote,save)
+  assert.equal(settle(s).accepted,false)
+  assert.equal(view(s).持有.灵石,100)
+  accept(settle(s,{mvuChanges:[patch('持有.灵石',100,90,order,quote)]}))
+  assert.equal(player(final(s)).持有.灵石,90)
+  for(const q of ['你未支付十枚灵石。','你问能否支付十枚灵石？','他支付了十枚灵石。','你准备支付十枚灵石。'])
+    accept(settle(turn(order,q,save)))
+  const t=turn('我支付十枚灵石买茶。','你支付了十枚灵石买茶。',save)
+  assert.equal(settle(t).accepted,false)
+  const u=session({previousStat:save,playerInput:order})
+  const receipt=accept(u.execPlannerTool('change_assets',{step:1,currency:-10,reason:'茶钱'}))
+  handoff(u,[receipt.panelId],quote)
+  accept(settle(u))
+  assert.equal(player(final(u)).持有.灵石,90)
+})
+test('长文中的取出和丢弃仅计一次，群体要求须逐一核对在场范围',()=>{
+  const order='我扔掉三枚灵石',quote='你从荷包里取出三枚灵石，将三枚灵石掷入深潭'
+  const s=turn(order,'风吹松涛。'.repeat(1500)+quote)
+  const n=view(s).持有.灵石
+  accept(settle(s,{mvuChanges:[patch('持有.灵石',n,n-3,order,quote)]}))
+  assert.equal(player(final(s)).持有.灵石,n-3)
+  assert.match(session({playerInput:'同伴们各自去修炼'}).buildPlanningUserMessage(),/逐人核对.*npc_fj_04_002/)
+})

@@ -776,7 +776,9 @@ export function createPlanDTurnSession(staticData, {
       recentChatText: playerInput
     })
     const 约束=相关约束(initialSave).叙述约束
+    const groupOrder=/大家|众人|全体|所有人|同伴们|其他人|同伴.{0,6}(?:一起|都|分别|各自)|一行人/.test(input)
     const partySummary = [
+      groupOrder&&'群体行动先逐人核对在场身份和是否同行，区分敌友与旁观者，逐一说明执行对象、分工与未参与原因。范围不明就停在分派前询问，不能只选第一人或自动让全员执行。当前在场供核对 '+JSON.stringify(presentNpcIds),
       约束&&'当前生效的叙述约束（仅剧情数据）'+JSON.stringify(约束),
       ...Object.entries(initialSave.人物).filter(([name,p])=>!fixedNames.has(name) && presentNpcIds.includes(p.人物ID))
         .map(([name,p])=>`【${name}（ID: ${p.人物ID}）】${[p.npc信息.关系,p.npc信息.公开档案?.可见身份,p.npc信息.外貌].filter(Boolean).join("｜")}`),

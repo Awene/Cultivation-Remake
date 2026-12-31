@@ -443,3 +443,33 @@ test('离场研习只读本人效率，累计时间拆分与整段一致，委�
   assert.equal(r.收益.工钱,record(plain).收益.工钱)
   assert.deepEqual(person(split),person(whole))
 })
+
+test('主线离场证据区分主语、动作、别名和唯一指代，失败后可重试',()=>{
+  const x=base([han,li])
+  x.人物.厉无常.npc信息.称呼='厉长老'
+  const bad=['拐角处的雪地里站着个打更的老人','厉无常没有离开','厉无常目送韩映雪离去','厉无常仍在，韩映雪告辞','厉无常与韩映雪说话。他走了','你独自出门','厉无常打算离去']
+  const prepare=()=>{
+    const s=session({previousStat:x})
+    plan(s)
+    s.buildSettlementUserMessage([...bad,'厉长老收起机关。他转身就走。'].join('。'))
+    return s
+  }
+  for(const quote of bad){
+    const s=prepare()
+    const result=review(s,[{id:li,status:'离场',quote}])
+    assert.equal(result.accepted,false,quote)
+    assert.match(JSON.stringify(result.errors),/本人/)
+    assert.throws(()=>s.getCommitCandidate(),/尚未通过/)
+  }
+  const s=prepare()
+  assert.equal(review(s,[{id:li,status:'离场',quote:bad[0]}]).accepted,false)
+  const ok=review(s,[{id:li,status:'离场',quote:'他转身就走'}])
+  assert.ok(ok.accepted,JSON.stringify(ok.errors))
+  assert.deepEqual(s.getCommitCandidate().finalSave.presentNpcIds,[han])
+})
+test('首楼未实际出现的备选不需要编造离场地或引文',()=>{
+  const s=session()
+  plan(s)
+  const save=finish(s,'拐角处的雪地里站着个打更的老人。')
+  assert.equal(save.人物.厉无常.npc信息.离场.最后确认地点,null)
+})

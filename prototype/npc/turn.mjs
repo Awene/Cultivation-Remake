@@ -217,6 +217,19 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
   }
   const extractedProfiles = profiles.filter(p=>!omitted.has(p.id) && Object.keys(p).length>1)
   const check = validateAndStageSettlement(proposal,{...context,stagedSave,extractedProfiles,visibleProse:prose})
+  if (check.ok && context.interactions && check.memoryDelta) {
+    const {present,contacted}=context.interactions
+    const met=new Set(['player',...present,...drafts.filter(d=>!omitted.has(d.id)).map(d=>d.id),
+      ...grades.returns.filter(r=>panels[r.panelId]?.kind==='return').map(r=>r.id),
+      ...(Array.isArray(proposal.presenceReviews)?proposal.presenceReviews.filter(r=>r&&!r.atStart).map(r=>r.id):[])])
+    for(const r of proposal.presenceReviews??[]) if(r?.atStart)met.delete(r.id)
+    const {newEvents=[],updatedEvents=[]}=check.memoryDelta
+    for (const e of [...newEvents.filter(e=>e.type==='秘密'),...updatedEvents]){
+      const people=e.addKnownBy??e.knownBy??[]
+      for(const id of people) if(!met.has(id)&&!(contacted.has(id)&&e.quote))
+        return {ok:false,errors:[{path:'memoryOps.knownBy',reason:'未在场且无已送达通信引文，不得让异地人物知情 '+id}]}
+    }
+  }
   if (check.ok) Object.assign(check,{characterPanels:panels,extractedProfiles})
   return check
 }

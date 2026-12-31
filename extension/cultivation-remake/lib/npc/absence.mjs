@@ -72,7 +72,7 @@ export function presenceInstructions(start,plan,save) {
   if (!leaving.length && !returning.length && !start.present.length && !refs.size) return []
   return [
     '## 主线在场核对。'+(start.provisional?'初始备选 ':'上轮末在场 ')+JSON.stringify(start.present)+'，拟离开 '+JSON.stringify(leaving)+'，拟重逢 '+JSON.stringify(returning)+'。',
-    '按实际正文填 presenceReviews。上一楼在场者或本轮实际登场者有明确分别依据才填离场，漏写或没说话默认仍在场。前往别处须确认未同行。已离场者确实重逢填在场，临时相见后又分别填离场。只用主线连续原句，传讯、旁白与切镜不算见面。',
+    '按实际正文填 presenceReviews。须引用含本人姓名或已知称呼和实际进出动作的完整分句，代词须紧接能唯一指认的原文。首楼未实际出现的备选直接省略，勿引他人补证。上一楼在场者或本轮实际登场者有明确分别依据才填离场，漏写或没说话默认仍在场。前往别处须确认未同行。已离场者确实重逢填在场，临时相见后又分别填离场。只用主线连续原句，传讯、旁白与切镜不算见面。',
     '明确在本轮开始就分别且没参与后续行动可填 atStart。只有正文明确安排了随后几天做何事，才附 task 及原句。不得自行指定地点、时间戳、收益或损失。',
     '分别时明确约定了可用的传讯渠道或限时来访才附 contact 和连续原句。异地 nodeId 须有地名，同节点用符或玉简须明示 localLi。仅约好几日后发信或来访才填 days。猜想、拒绝、未配对或尚未取得的道具无效。'
   ]
@@ -86,6 +86,46 @@ function readTask(task,p,evidence) {
     throw Error('优先事务须有本轮原句、有效活动及明确的正整数天数')
   if (task.activity==='修炼' && p.修炼进度.大境界==='凡人') throw Error('凡人尚不能按修士安排打坐')
   return {活动:task.activity,时长秒:task.days*86400,依据:task.quote.trim()}
+}
+
+// 只认同一人和同一动作。截去否定词或更换代词的先行人均不能成为证据。
+function presenceEvidence(save,catalog,visible,{id,status,quote}) {
+  const names=new Map()
+  for(const [name,p] of Object.entries(save.人物)){
+    if(!p.npc信息) continue
+    const key=p.人物ID,entry=catalog.get(key)
+    for(const a of [name,p.npc信息.称呼,...(entry?.aliases??[])]){
+      if(!a||a==='初见之人'||typeof a!=='string') continue
+      if(!names.has(a)) names.set(a,new Set())
+      names.get(a).add(key)
+    }
+  }
+  function actors(text){
+    const people=new Set()
+    for(const [name,ids] of names) if(text.includes(name)) for(const actor of ids) people.add(actor)
+    return people
+  }
+  const departure=/告辞|告别|辞别|离去|离开|离场|道别|分别|走了(?!进|过|来)|走远|远去|转身就走|退到|退出|返回|飞走|遁去|消失在|先行一步|走出|拂袖而去|没入|不再同行/
+  const arrival=/来到|走来|入场|走到|赶到|走近|进来|走进|而入|现身|露面|迎上|迎来|站在|站着|重逢|相见|在场|同行|身旁|出现在/
+  const action=status==='离场'?departure:arrival
+  const q=quote.trim(),index=visible.indexOf(q)
+  const before=visible.slice(0,index)
+  let last=before.trim().split(/[。！？；\n]/).filter(Boolean).at(-1)??''
+  const prefix=before.split(/[。！？；，,\n]/).at(-1)
+  if(/(?:没有|未曾|不曾|并未|若是|如果|假如|听说|传闻|想起|以为|梦见|回忆|并非|目送|看着|送走)[^。！？；，,]*$/.test(prefix))return false
+  for(const part of q.split(/[。！？；，,\n]/).filter(Boolean)){
+    const explicit=actors(part)
+    const verb=action.exec(part)
+    if(verb && !/未|没|不(?:再)?(?:走|离|告|辞|在|去|来)|不肯|不曾|并非|不会|不愿|尚未|不打算|假如|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传闻|梦见|以为|劝|要求|阻止|催促|[？?]/.test(part)){
+      const subject=part.slice(0,verb.index)
+      const who=explicit.size?actors(subject):actors(last)
+      if(who.has(id)&&who.size===1 && explicit.size<=1 &&
+         (explicit.size||(!/[他她它]们|别人|你|我/.test(subject)&&visible.lastIndexOf(q)===index)) &&
+         !/[叫让请喊向对问]|[他她]们|告知|看见|听闻|与\S+|和\S+/.test(subject)) return true
+    }
+    last=part
+  }
+  return false
 }
 
 // 只修改结算副本。以实际出场 ID 为边界，重试从原草稿重新计算。
@@ -110,6 +150,8 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
         (r.status==='在场' && (r.atStart || r.task || r.contact!==undefined)) ||
         (r.atStart && !replay))
       throw Error('只有上轮末在场且本轮未参与行动的人可从起点离场，不能指定额外变更')
+    if(!presenceEvidence(save,catalog,visible,r))
+      throw Error('在场引文须明确指向本人及实际'+r.status+'动作，勿用旁人、意向或含混代词 '+id)
     checked.set(id,r)
   }
 

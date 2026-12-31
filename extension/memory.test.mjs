@@ -997,8 +997,8 @@ test('里程碑随三段请求提交，重逢自动交给 Gemini，不必逐条 
   assert.deepEqual(archive.npcMilestones[han].map(m=>m.text),[text])
   assert.equal(requests.length,5)
   assert.equal(briefs.length,2)
-  assert.ok((await turn('你独自在山中行走。',planArgs([],[]),{verdict:'OK',
-    presenceReviews:[{id:han,status:'离场',quote:'你独自在山中行走'}]})).ok)
+  assert.ok((await turn('韩映雪告辞。你独自在山中行走。',planArgs([],[]),{verdict:'OK',
+    presenceReviews:[{id:han,status:'离场',quote:'韩映雪告辞'}]})).ok)
   assert.doesNotMatch(briefs.at(-1),/互相留茶|桂花茶/)
   const returning=session([],{floor:ms.floor+6,previousStat:st.chat.at(-1).variables[0].stat_data,memoryArchive:archive})
   assert.deepEqual(returning.execPlannerTool('prepare_character',{id:han}).result.与主角的共同经历,[text])
@@ -2220,4 +2220,20 @@ test('山河人物志校录只写当前候选，拒绝过期表单，写盘失�
   await controller.setFolio(args({favor:23},han))
   assert.equal(slot().stat_data.人物.韩映雪.npc信息.好感度,23)
   assert.equal(requests.length,count)
+})
+
+test('异地未送达的传闻不扩散秘密，拒绝新增和追加知情者',()=>{
+  const previousStat=session().exportRecoveryDraft().stagedSave
+  previousStat.presentNpcIds=[han]
+  const s=session([ev()],{previousStat,maxSettlementAttempts:5})
+  prepare(s)
+  const quote='韩映雪把密信的位置告诉了你。'
+  s.buildSettlementUserMessage(quote)
+  for(const memoryOps of [{addEvents:[{type:'秘密',knownBy:[enemy],participants:[han],summary:secret,keywords:['密信'],quote}]},
+    {updateEvents:[{id:'e',addKnownBy:[enemy],quote}]}]){
+    const result=settle(s,memoryOps)
+    assert.equal(result.accepted,false)
+    assert.match(JSON.stringify(result.errors),/异地/)
+  }
+  assert.ok(settle(s,{updateEvents:[{id:'e',addKnownBy:['player'],quote}]}).accepted)
 })

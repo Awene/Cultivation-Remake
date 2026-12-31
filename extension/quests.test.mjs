@@ -311,3 +311,19 @@ test('仅允许组织在接取时按正常生成字段定制，失败不留下�
   assert.equal(s.execPlannerTool('generate_item',{...sword,step:1,制造加成:10}).accepted,false)
   run(s,accept)
 })
+
+test('同名交差只消耗约定实例，另一柄不能抵账',()=>{
+  const s=session()
+  const ids=[1,2].map(step=>run(s,{step,form:'装备',realm:'筑基',quality:'玄',subtype:'刀剑',name:'青雪剑',origin:'探索'},'generate_item').result.背包.明细[0].装备ID)
+  assert.notEqual(ids[0],ids[1])
+  run(s,{...accept,step:3,terms:{...terms,goal:'带回青雪剑',submit:[{kind:'装备',id:ids[1]}]}})
+  run(s,{...done,step:4})
+  handoff(s)
+  const base=commit(s).finalSave, missing=copy(base)
+  delete missing.人物.沈青舟.持有.装备[ids[1]]
+  reject(session(missing),{...pay,step:1},/不足|变动/)
+  const t=session(base)
+  run(t,{...pay,step:1})
+  assert.ok(bag(t).装备[ids[0]])
+  assert.equal(bag(t).装备[ids[1]],undefined)
+})

@@ -1347,8 +1347,8 @@ test('真实节点转场和面板按候选恢复，首段不重复时空栏，�
   assert.deepEqual(state(s),before)
   const r=s.execPlannerTool('advance_scene',travel)
   assert.equal(plan(s,0,r.panelId).elapsedSeconds,122053)
-  const pkg=commit(s,'你独自离开雪谷。',{presenceReviews:['npc_fj_04_002','npc_enemy_li'].map(id=>
-    ({id,status:'离场',atStart:true,quote:'你独自离开雪谷'}))})
+  const pkg=commit(s,'韩映雪告辞。厉无常离去。你独自离开雪谷。',{presenceReviews:['npc_fj_04_002','npc_enemy_li'].map((id,i)=>
+    ({id,status:'离场',atStart:true,quote:i?'厉无常离去':'韩映雪告辞'}))})
   const resume=session({previousStat:pkg.finalSave})
   assert.match(resume.buildPlanningUserMessage(),/剑麓迎仙镇/)
   assert.doesNotMatch(resume.buildPlanningUserMessage(),/【敌方·厉无常/)
