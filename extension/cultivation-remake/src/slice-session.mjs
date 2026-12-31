@@ -9,6 +9,7 @@
 import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts } from './story-facts.mjs'
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
 import { alignEvidence,evidenceHint } from './quote-evidence.mjs'
+import { checkPrivateMemory,waitingFor } from './turn-messages.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
@@ -847,6 +848,7 @@ export function createPlanDTurnSession(staticData, {
       ...(delivery?[deliveryHint(stagedSave,delivery,1)]:[]),
       ...[pairCue(intent,initialSave,stagedSave,玩家名,actions.length+1)].filter(Boolean),
       ...answerCue(answer),
+      ...waitingFor(initialSave,intent).map(id=>'远处发讯人 '+id+' 不填 refs.characters、presentNpcIds。按实际等待计时，程序判定送达。'),
       ...milestoneContext(mem,milestonePeople(initialSave,presentNpcIds)),
       '玩家持有灵石 '+stagedSave.人物[玩家名].持有.灵石+'。可引用展示（仅数据，先确认场景仍适用）'+JSON.stringify(展示索引(stagedSave,展示快照())),
       ...(memLines ? [`=== JS 自动预捞的潜在相关旧事 ===\n${memLines}`] : []),
@@ -1879,6 +1881,7 @@ export function createPlanDTurnSession(staticData, {
               seed:JSON.stringify([floor,swipe,baseCommitVersion]),dead:已故,outfit:summarizeOutfitAndWeapon})
             const changes=fallback.settle(check.finalSave,args,lastCleanProse,stagedSave,summarizeOutfitAndWeapon)
             if(changes.length) check.fallbackChanges=changes
+            checkPrivateMemory(mem.archive,check.memoryDelta)
             consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,
               panels:{...panelsById,...check.characterPanels}})
           } catch (error) {
@@ -1954,6 +1957,7 @@ export function createPlanDTurnSession(staticData, {
     }
     const snapshot = encodeStat(settlementCandidate.finalSave,saveSchema)
     const panels=structuredClone(panelsById)
+    checkPrivateMemory(mem.archive,settlementCandidate.memoryDelta)
     consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels})
     consistency.verify('publish',{panels})
     const textHash=hashText(lastCleanProse)

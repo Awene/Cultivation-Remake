@@ -308,3 +308,13 @@ test('无前楼的初见误填路人接续、原地交谈误填到场，原工�
   assert.ok(t.execSettlementTool('submit_settlement',{verdict:'OK',presenceReviews:[]}).accepted)
   assert.ok(t.getCommitCandidate().finalSave.presentNpcIds.includes(han))
 })
+
+test('后续回合不能用新记忆摘要扩大旧秘密的知情范围，保留原事件的合法追加通道',async()=>{
+  const {checkPrivateMemory}=await import('./cultivation-remake/src/turn-messages.mjs')
+  const archive={events:[{id:'a',type:'秘密',knownBy:['player',han],status:'active',summary:'口令是雁过南山。'}]}
+  const delta={newEvents:[{summary:'有人记下雁过南山。',knownBy:['player','npc_enemy_li']}]}
+  assert.throws(()=>checkPrivateMemory(archive,delta),/新旁听者/)
+  checkPrivateMemory(archive,{...delta,updatedEvents:[{id:'a',addKnownBy:['npc_enemy_li'],quote:'我向厉无常转述了原来的口令。'}]})
+  archive.events[0].status='corrected'
+  checkPrivateMemory(archive,delta)
+})

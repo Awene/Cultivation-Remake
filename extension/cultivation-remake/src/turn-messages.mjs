@@ -42,6 +42,30 @@ function separateAnswers(input,people,mem){
   return rows
 }
 
+// 用事件来源核对本轮新增的知情者。允许按原接口用本轮原句明确传达，不能借另建摘要绕过。
+export function checkPrivateMemory(archive,memory){
+  const created=memory.newEvents??[],updates=memory.updatedEvents??[]
+  if(!created.length&&!updates.length)return
+  for(const old of archive.events){
+    if(old.type!=='秘密'||old.status!=='active'||old.knownBy?.length!==2||!old.knownBy.includes('player'))continue
+    const word=phraseIn(old)
+    if(!word)continue
+    const added=updates.find(e=>e.id===old.id)?.addKnownBy??[]
+    const valid=new Set([...old.knownBy,...added])
+    if(created.some(e=>e.knownBy.some(id=>!valid.has(id)) &&
+        [e.summary,e.quote,...(e.keywords??[])].some(x=>x?.includes(word))))
+      throw Error('新增事件不能把私密口令记给新旁听者。若确已传达，须先提交原事件的 addKnownBy 与本轮原话。')
+  }
+}
+
+export function waitingFor(initial,intent){
+  if(!/等|静候/.test(intent)||!intent.includes('神识传音')||!/之外|远处|仍在异地/.test(intent)||assumed.test(intent))return []
+  return Object.entries(initial.人物).flatMap(([name,p])=>{
+    const r=p.npc信息?.离场
+    return r?.状态==='离场' && r.联络?.渠道==='神识传音' && !r.联络.已履约 && r.联络.约期日 && intent.includes(name)?[p.人物ID]:[]
+  })
+}
+
 export const messages={
   id:'messages',
   plan({initial,input,intent,plan,summary,mem,interrupted}){
@@ -53,18 +77,9 @@ export const messages={
     const recall=separateAnswers(input,people,mem)
     const refs=new Set((plan.refs.characters??[]).map(r=>r.id))
     const here=plan.scene.presentNpcIds??[]
-    const waiting=[]
-    if(/等|静候/.test(intent)&&/传音/.test(intent)&&/之外|远处|仍在异地/.test(intent)){
-      for(const [name,p] of people){
-        const r=p.npc信息?.离场
-        if(r?.状态==='离场' && r.联络?.渠道==='神识传音' && !r.联络.已履约 && r.联络.约期日 &&
-          intent.includes(name)){
-          if(refs.has(p.人物ID)||here.includes(p.人物ID))
-            throw Error(name+'仍在远处，等候已约定的传音请从 refs.characters 和 presentNpcIds 移除发讯人，程序核对送达。')
-          waiting.push(p.人物ID)
-        }
-      }
-    }
+    const waiting=waitingFor(initial,intent)
+    for(const id of waiting)if(refs.has(id)||here.includes(id))
+      throw Error(id+' 仍在远处，等候已约定的传音请从 refs.characters 和 presentNpcIds 移除发讯人，程序核对送达。')
     if(!secret&&!link&&!recall.length&&!waiting.length)return
     for(const p of [secret,link,...recall])if(p&&!refs.has(p.id))throw Error('本轮当面交谈须在 refs.characters 引用 '+p.id)
     if(link&&here.includes(link.id))throw Error('已经明确分别，请从楼末 presentNpcIds 移除 '+link.id+'，保留当面约定。')
