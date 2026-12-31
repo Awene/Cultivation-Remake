@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { EventEmitter } from 'node:events'
 import { prepareMeow, checkMeow, presetName } from '../../prototype/p0/meow.mjs'
 import { prelude, summarize } from './chronicle.mjs'
+import { privateProbe } from './private.mjs'
 import { diagnostics } from './diagnostics.mjs'
 import { createPlanDController, recoveryIdentity } from '../cultivation-remake/src/host-tt.mjs'
 import { createLocalRecoveryStore, RULES_VERSION } from '../cultivation-remake/src/slice-session.mjs'
@@ -72,6 +73,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   const {checks,metrics}=row
   const first=chat.length
   const before=chat.at(-1).variables?.[0]?.stat_data??initial
+  const probe=id==='private'?privateProbe(variant,initial,metrics,checks):null
   let persisted,brief,handoff,failure
   const input={},output={}
   const bus=new EventEmitter(),events=new Proxy({},{get:(_,key)=>String(key)})
@@ -93,7 +95,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   const profile={id:'qa',api:'deepseek',mode:'cc',model:models.deepseek}
   const ctx={characterId:0,characters:[{name:'校验场景'}],getCurrentChatId:()=>'synthetic',
     extensionSettings:{connectionManager:{profiles:[profile]},
-      cultivationRemakePlanD:{profileId:'qa',boundCharacters:{校验场景:true},allowNsfw:false,autoChapters:false}},
+      cultivationRemakePlanD:{profileId:'qa',boundCharacters:{校验场景:true},allowNsfw:probe?.allow??false,autoChapters:false}},
     ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools,tool_choice,include_reasoning}){
       diag.previous(messages)
       const names=tools.map(t=>t.function.name)
@@ -104,6 +106,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       }
       const body={model:models.deepseek,messages,max_tokens:maxTokens,stream:false,tools,tool_choice,
         ...(include_reasoning===false?{thinking:{type:'disabled'}}:{})}
+      probe?.planner(body)
       const reply=await transmit('deepseek',body)
       diag.record(reply.choices[0].message,names)
       handoff=toolArgs(reply.choices[0].message,names,row)??handoff
@@ -125,6 +128,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
     checks.meow=rules.every(r=>payload.messages.some(m=>m.role===r.role&&m.content===r.content))
     checks.brief=brief.startsWith(order+'\n\n')&&brief.includes('<story_end/>')
     if(!checks.meow||!checks.brief)throw Error('Invalid brief')
+    probe?.writer(handoff,brief)
     row.stage='write'
     let mes
     if(mode==='deepseek') mes=mockText(id,variant,brief)
@@ -189,6 +193,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       if(follow)trace('visible',last.mes.replace(/<[^>]+>/g,''))
       if(row.committed)next=restored
       row.stage='verify'
+      probe?.reload(slot.stat_data)
       verify({id,variant,n,control,initial,before,after:slot.stat_data,meta,prose:last.mes,brief,handoff,
         events:branch.archive.events,checks,metrics})
       if(id==='storyB'&&n===6)checks.chapterReload=branch.archive.chapters.length>0&&
@@ -204,13 +209,14 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   return {row,next}
 }
 
-async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1,throughTurn,seed}={}){
+async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1,throughTurn,seed,maxReplays=0}={}){
   const turns=listCases().find(c=>c.id===id)?.turns
   throughTurn??=turns
   if(!turns || !Number.isInteger(fromTurn) || !Number.isInteger(throughTurn) ||
       fromTurn<1 || throughTurn<fromTurn || throughTurn>turns || fromTurn>1 && typeof seed!=='function')
     throw Error('无效用例或回合范围，跳过的前置回合须提供固定回包')
   if(fromTurn>1 && repeat!==1)throw Error('固定前置含本局 ID。每次复测请重新创建独立的前置回包队列。')
+  if(!Number.isInteger(maxReplays)||maxReplays<0||maxReplays>2)throw Error('仅允许 0–2 次从同一前档重开未提交回合')
   if(!Number.isSafeInteger(repeat)||repeat<1||repeat>1000)throw Error('repeat 应为 1 至 1000')
   if(!['deepseek','both'].includes(mode)||typeof send!=='function'||
     !(mode==='both'?['deepseek','gemini']:['deepseek']).every(k=>typeof models?.[k]==='string'&&models[k].trim()))throw Error('请指定模型、模式和注入的发送函数')
@@ -231,21 +237,31 @@ async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1
       const preparing=i+1<fromTurn
       const target=preparing?setup:rows
       const opts={...base,initial:f.initial,n:i+1,iteration,chat,...(preparing && {send:seed})}
+      // 仅测试端可选。每次从同一父楼重新建立独立宿主，绝不覆盖已提交结果。
+      async function play(order,control){
+        for(let attempt=1;;attempt++){
+          const result=await turn({...opts,order,control})
+          const {row,next}=result
+          if(maxReplays)row.attempt=attempt
+          target.push(row)
+          if(preparing||next||row.committed||attempt>maxReplays||
+             !['PAUSED_VALIDATION_FAILED','PAUSED_HARD_CONFLICT','PAUSED_NO_TERMINAL_TOOL','LOOP_LIMIT'].includes(row.failure))return result
+          row.replayed=true
+        }
+      }
       let side
       if(i===3&&f.control){
-        side=await turn({...opts,order:f.control,control:true})
-        target.push(side.row)
+        side=await play(f.control,true)
         if(preparing && !side.row.ok)throw Error('固定前置对照回合未通过')
         if(!side.next&&!side.row.failure?.startsWith('PAUSED_')) break
       }
-      const {row,next}=await turn({...opts,order,control:false})
+      const {row,next}=await play(order,false)
       if(side?.next&&next){
         const meta=history=>history.at(-1).variables[0].remake_meta
         const a=meta(side.next),b=meta(next)
         row.checks.separateBranches=a.memoryParent===b.memoryParent&&a.commitVersion!==b.commitVersion
         if(!row.checks.separateBranches)Object.assign(row,{ok:false,stage:'verify',failure:'ASSERTION'})
       }
-      target.push(row)
       if(preparing && !row.ok)throw Error('固定前置主线回合未通过')
       if(!next)break
       chat=next
@@ -255,7 +271,9 @@ async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1
   const calls=Object.fromEntries(['deepseek','gemini'].map(k=>[k,rows.reduce((a,x)=>a+x.calls[k],0)]))
   const expected=(throughTurn-fromTurn+1)*repeat
   const completed=rows.filter(r=>!r.control&&r.committed).length
-  return {id,variant,mode,repeat,preset:presetName,fromTurn,throughTurn,setupTurns:setup.length,ok:completed===expected&&rows.every(r=>r.ok),completed,expected,calls,rows}
+  return {id,variant,mode,repeat,preset:presetName,fromTurn,throughTurn,setupTurns:setup.length,
+    ...(maxReplays&&{maxReplays,afterReplay:completed===expected&&rows.every(r=>r.ok||r.replayed)}),
+    ok:completed===expected&&rows.every(r=>r.ok),completed,expected,calls,rows}
 }
 
 // One synthetic global host at a time. Use separate processes for network concurrency.

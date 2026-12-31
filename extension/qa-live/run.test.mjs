@@ -324,3 +324,68 @@ test('已约定的定向传音漏写或冒名时不消耗履约，不影响同�
     assert.equal(last.calls.deepseek,3)
   }
 })
+
+test('成人档案按真实宿主开关、当轮场景与指定人物读取，四项体态及状态反应保存在该候选',async()=>{
+  for(const variant of [1,2,3,4]){
+    const plan=hand([han,li])
+    if(variant>=3){
+      plan[1].scene.nsfwActive=true
+      plan[1].refs.characters[0].fields=['nsfw']
+    }
+    const run=await exercise('private',[select(),plan,story('韩映雪点头。'),settle()],variant,'both')
+    assert.ok(run.ok,JSON.stringify(run.rows))
+    const {metrics:m}=run.rows[0]
+    assert.equal(m.bodyFields,variant>=3?4:0)
+    assert.deepEqual(m.branches,variant>=3?['intact']:[])
+    assert.doesNotMatch(JSON.stringify(run),/韩映雪|相拥|亲密体态档案/)
+  }
+  const miss=await exercise('private',[select(),hand([han]),story('韩映雪点头。'),settle()],3,'both')
+  assert.equal(miss.rows[0].checks.requestedAsExpected,false)
+  assert.ok(miss.rows[0].checks.profileGate)
+})
+
+test('可选重开保留未提交的失败记录，独立重开不能算首遍通过或覆盖已存待核',async()=>{
+  const bad=settle({mvuChanges:[{id:'player',field:'持有.灵石',before:0,after:0,order:'我扔掉十枚灵石',quote:'你取钱'}]})
+  const ok=[select('物品交易'),debit(1,-10),hand([],1),settle()]
+  const queue=[select(),hand(),bad,bad,bad,...ok]
+  const r=await runCase({id:'G14',variant:2,models,mode:'deepseek',send:scripted(queue,models),maxReplays:1})
+  assert.equal(r.ok,false)
+  assert.equal(r.afterReplay,true,JSON.stringify(r))
+  assert.equal(r.completed,1)
+  assert.deepEqual(r.rows.map(x=>[x.replayed??false,x.committed,x.attempt]),[[true,false,1],[false,true,2]])
+  const checks=await runCase({id:'private',variant:3,models,send:scripted([select(),hand([han]),story('韩映雪点头。'),settle()],models),maxReplays:2})
+  assert.ok(checks.rows[0].committed&&!checks.rows[0].ok)
+  assert.equal(checks.rows.length,1)
+  assert.equal(checks.afterReplay,false)
+})
+
+test('逐份成年预设核对私档，登场副本、面板取值和正文简报同源，未选分支不进入正文',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {dataFiles}=await import('../cultivation-remake/src/release-context.mjs')
+  const {createPlanDTurnSession}=await import('../cultivation-remake/src/slice-session.mjs')
+  await import('../cultivation-remake/ui/private-profile.js')
+  const data=Object.fromEntries(Object.entries(dataFiles).map(([k,v])=>[k,JSON.parse(
+    readFileSync(new URL('../cultivation-remake/data/'+v+'.json',import.meta.url),'utf8'))]))
+  const profiles=data.npcCatalog.filter(e=>e.layers?.nsfw)
+  assert.ok(profiles.length>0)
+  for(const {id,layers,gender} of profiles){
+    const s=createPlanDTurnSession(data,{allowNsfw:true})
+    assert.ok(s.execPlannerTool('prepare_character',{id}).accepted,id)
+    const [tool,plan]=hand([id])
+    plan.scene.nsfwActive=true
+    plan.refs.characters[0].fields=['nsfw']
+    assert.ok(s.execPlannerTool(tool,plan).accepted,id)
+    const draft=s.exportRecoveryDraft(),p=draft.debuts.find(x=>x.id===id)?.人物??
+      Object.values(draft.stagedSave.人物).find(x=>x.人物ID===id)
+    assert.ok(Number.isFinite(p?.寿元?.年龄)&&p.寿元.年龄>=18,id)
+    const source=layers.nsfw
+    assert.ok(JSON.stringify(source)===JSON.stringify(p.私密档案),id)
+    const selected=RemakePrivateProfile.branch(p.体质,gender)
+    const rows=RemakePrivateProfile.rows(p,p.寿元.年龄,gender)
+    const expected=['oral','breasts','vaginal','anal','elementBasis','responseStyle'].map(k=>source[k])
+    if(selected)expected.push(source.virginityNote[selected])
+    const brief=s.getGeminiBriefText()
+    assert.ok(rows.length===expected.length&&expected.every(v=>v&&rows.some(([,value])=>value===v)&&brief.includes(v)),id)
+    for(const [k,v] of Object.entries(source.virginityNote))if(k!==selected)assert.ok(!brief.includes(v),id)
+  }
+})

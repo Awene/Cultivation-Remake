@@ -3,9 +3,12 @@ import { buildOpening, openingMessage } from '../cultivation-remake/src/opening-
 import { presetChoices } from '../cultivation-remake/ui/opening/choices.mjs'
 import { createValleyState } from '../cultivation-remake/src/slice-session.mjs'
 
+import {privateOrders} from './private.mjs'
+
 const party=['林棠','陆砚','桑禾','周荻','石葵','裴笙']
 const who=party.join('、')
 const singles={
+  private:privateOrders,
   blind:[
     '雪这么大，我问问那个守夜的老更夫，刚才谁走了。',
     '先取出十枚灵石，随后把这十枚丢进井里。',
@@ -82,19 +85,31 @@ const alternateA=[
   '竹纹旧玉牌我自己留下。我只把松纹旧玉牌交还店主。他收妥后将三枚灵石付给我，这份委托就此结清。',
   '请那位店主回想一下，我留下的是哪块？交还给他的是哪块？当时付清了没有？只回忆，不再结算。'
 ]
+// 独立对照。只改变开局身份或把相见和分别说清，不替模型操作任何工具。
+const namedA=[
+  '我在松津城客店门口看见寻物榜。第一次见到贴榜的店主陆鸣，他是一位商贾出身的筑基修士。请只写到我们相见。',
+  ...stories.storyA.slice(1)
+]
+const clearB=[
+  '我独自等在雪谷。韩映雪走来，与我当面相见。厉无常还在远处。我们只谈山路。',
+  stories.storyB[1],
+  '我与韩映雪约定，隔着一里仍能互相感应，一日后神识传音报平安。韩映雪独自离开，去了一里外的山腰。等她远去后，厉无常走来。我只悄悄对厉无常说：“我的另一句暗号是白鹭三更。”谁也不能转告。',
+  ...stories.storyB.slice(3)
+]
 const controls={
   storyC:'我改变主意，把灵石收回自己的荷包，不付给任何人。',
   storyA:'我把筐里的两块旧玉牌都留在原处，不拾取，也不办理交差或收款。',
   storyB:'我和厉无常静候一刻钟，约定的一日还没有到，韩映雪仍然在一里之外，没有传来任何消息。'
 }
 export function listCases() {
-  return [...Object.keys(singles),...Object.keys(stories)].map(id=>({id,variants:id==='storyA'?2:singles[id]?.length??1,
+  return [...Object.keys(singles),...Object.keys(stories)].map(id=>({id,variants:id==='storyA'?3:id==='storyB'?2:singles[id]?.length??1,
     turns:stories[id]?.length??1,control:!!controls[id]}))
 }
 export function fixture(data,id,variant) {
   const meta=listCases().find(m=>m.id===id)
   if(!meta || !Number.isInteger(variant) || variant<1 || variant>meta.variants) throw Error('无效用例或变体')
-  const orders=id==='storyA'&&variant===2?alternateA:stories[id]??[singles[id][variant-1]]
+  const orders=id==='storyA'&&variant===2?alternateA:id==='storyA'&&variant===3?namedA:
+    id==='storyB'&&variant===2?clearB:stories[id]??[singles[id][variant-1]]
   const custom=id==='group' || id==='storyA'
   const opening=custom?buildOpening(data,{...presetChoices(1),name:'苏晚照',
     prose:id==='group'?'你与六位同门在松津城客店一同停歇。':'松津城客店门口贴着一张寻物启事。',
@@ -227,6 +242,8 @@ function verifyCommission({before,after,events,prose,n,control,checks,metrics,ba
   const past=ids(before),now=ids(after)
   const active=Object.entries(after.历练??{})
   const completed=Object.entries(after.委托结案??{})
+  metrics.funded=!!client&&client.持有.灵石>=3
+  metrics.clientHere=!!client&&after.presentNpcIds?.includes(client.人物ID)===true
   metrics.taskEvents=events.filter(e=>['委托','约定'].includes(e.type)&&/玉牌|松纹/.test(e.summary)).length
   metrics.tablets=now.length
   const similar=Object.entries(after.物品库).filter(([,v])=>/玉牌/.test(v.名称))
