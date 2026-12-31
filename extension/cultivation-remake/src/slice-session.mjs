@@ -11,6 +11,7 @@ import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts 
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
 import { alignEvidence,evidenceHint } from './quote-evidence.mjs'
 import { checkPrivateMemory,waitingFor } from './turn-messages.mjs'
+import { normalizeBattleHandoff } from './battle-receipts.mjs'
 import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
@@ -1247,6 +1248,7 @@ export function createPlanDTurnSession(staticData, {
         if (actions.at(-1)?.result.reason) throw Error('玩家行动已中断，请按回执交接')
         if (name==='create_battle') {
           if (battleReceipt) throw Error('本楼已推进战斗，请先交接')
+          consistency.authorize({name,args,before:stagedSave,player:玩家名,initial:initialSave,intent,input:turnInput})
           const draft=登记开战(stagedSave,args,context)
           const result=查询战斗(draft.working,draft.state,玩家名)
           pendingBattle=structuredClone(args)
@@ -1264,6 +1266,7 @@ export function createPlanDTurnSession(staticData, {
           working=draft.working
           state=draft.state
         }
+        consistency.authorize({name,args,before:working,player:玩家名,initial:initialSave,intent,input:turnInput,state})
         res=推进战斗(working,state,玩家名,guBattleOrders(working,state,turnInput,args),{
           玩家输入:playerInput,
           轮末寿尽:(life,record)=>life && (life.寿命-life.年龄)*每年秒数-(life.年内已过秒??0)<=(record?.待结秒??0)+1,
@@ -1411,6 +1414,7 @@ export function createPlanDTurnSession(staticData, {
       if(price&&!actions.some(x=>x.result.背包?.灵石变化===-price)&&写成已交割(normalized))
         return {accepted:false,error:offer}
       normalized.beats = (normalized.beats || []).map(b => ({ ...b, panelId: b.panelId || null }))
+      if(battleReceipt)normalized.beats=normalizeBattleHandoff(normalized.beats,battleReceipt)
       const actors=new Set(['player',...(normalized.refs?.characters??[]).map(r=>r.id)])
       for(const beat of normalized.beats){
         if(beat.observableBy?.some(id=>!actors.has(id)))

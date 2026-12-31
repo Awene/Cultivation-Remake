@@ -1,3 +1,4 @@
+import { priorLabels } from './evidence.mjs'
 import { 体质读数, 重算体质 } from '../character/physique.mjs'
 import { 形象参数, 初见线索 } from '../character/presentation.mjs'
 import { 生成人物, 人物工具定义 } from '../character/generate.mjs'
@@ -152,7 +153,7 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
     if (seen.has(id)) throw Error('存档人物 ID 重复，无法唯一识别 ' + id)
     seen.add(id)
     const entry=entries.get(id)
-    const aliases=new Set(entry?.aliases??[])
+    const aliases=new Set([...(entry?.aliases??[]),...priorLabels(p.npc信息)])
     if (entry && entry.name!==name) aliases.add(entry.name)
     const label=p.npc信息.称呼
     if (label && label!==name && label!=='初见之人') aliases.add(label)
