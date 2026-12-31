@@ -2,6 +2,7 @@ import { 到期委托 } from '../lib/quests/tools.mjs'
 import { 标准 } from '../lib/inventory/generate.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
+import { messages } from './turn-messages.mjs'
 import { answers } from './turn-answers.mjs'
 import { acquaintance,combat } from './turn-encounters.mjs'
 
@@ -348,4 +349,4 @@ const claims={
   }
 }
 
-export const requirements=[answers,acquaintance,combat,pairedItems,quests,recall,payouts,claims]
+export const requirements=[answers,messages,acquaintance,combat,pairedItems,quests,recall,payouts,claims]

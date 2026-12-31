@@ -3,6 +3,8 @@ import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
 
 // Only report local rule names. Never include the model's arguments, tool response or offending prose.
 const categories=[
+  ['appointment',/已到期的约定来讯|分别与联络|等候已约定|联络约定|约定天数|同地间距|已经明确分别/],
+  ['privatePhrase',/私下告知的秘密|私密口令|单独复述的口令/],
   ['milestone',/精选|旧事|newEvent/],
   ['eventState',/更新旧事件|事件状态|旧事件只|事件 ID/],
   ['previousNpc',/上轮已选正文|上轮正文无此称呼|本轮玩家与此人的交互/],

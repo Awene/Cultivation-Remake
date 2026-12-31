@@ -37,6 +37,7 @@ export function createTurnConsistency(rules, restored) {
 
   return {
     record,plan,verify,
+    settle:()=> (evidence?.rows??[]).flatMap(({id,value})=>domains.get(id).settle?.(value)??[]),
     writer:()=> (evidence?.rows??[]).flatMap(({id,value})=>domains.get(id).writer?.(value)??[]),
     export:()=>structuredClone(evidence)
   }

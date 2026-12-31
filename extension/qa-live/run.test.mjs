@@ -278,3 +278,46 @@ test('初见同楼可再有一次档案补录，不能用补录替初见或重�
   for(const x of [['promotion'],[undefined,undefined],[undefined,'return'],[undefined,'promotion','promotion']])
     assert.equal(validate(x),false)
 })
+
+test('私下口令先后漏记和错传给旁人，均退回核验。只让当事人知情后可提交',async()=>{
+  const queue=winterQueue()
+  const at=queue.findIndex(x=>x[1]?.memoryOps?.addEvents?.[0]?.type==='秘密')
+  const other=structuredClone(queue[at])
+  other[1].memoryOps.addEvents[0].knownBy.push(li)
+  queue.splice(at,0,settle(),other)
+  const result=await runCase({id:'storyB',models,send:scripted(queue,models),throughTurn:2})
+  assert.ok(result.ok,JSON.stringify(result.rows))
+  assert.equal(result.rows[1].metrics.settlementAttempts,3)
+  assert.ok(result.rows[1].checks.secretAPrivate)
+})
+test('口令、分别和联络条件同时存在时，漏报联络须在同一轮补齐',async()=>{
+  const queue=winterQueue()
+  const at=queue.findIndex(x=>x[1]?.presenceReviews?.[0].contact)
+  const bad=structuredClone(queue[at])
+  delete bad[1].presenceReviews[0].contact
+  queue.splice(at,0,bad)
+  const result=await runCase({id:'storyB',models,send:scripted(queue,models),throughTurn:4})
+  assert.ok(result.ok,JSON.stringify(result.rows))
+  assert.equal(result.rows[2].metrics.settlementAttempts,2)
+  assert.ok(result.rows[3].checks.delivered&&result.rows[4].checks.delivered)
+})
+test('两段单独回忆不接受只复述其中一句的正文',async()=>{
+  const queue=winterQueue()
+  queue[queue.length-2]=story('韩映雪走来。她记得青瓦七声。')
+  const result=await exercise('storyB',queue,1,'both')
+  assert.equal(result.rows.at(-1).committed,false)
+  assert.equal(result.rows.at(-1).localConflict,'privatePhrase')
+})
+
+test('已约定的定向传音漏写或冒名时不消耗履约，不影响同档未到期对照',async()=>{
+  for(const text of ['仍在等待。','<contact id="'+li+'">冒名。</contact>']){
+    const queue=winterQueue()
+    queue.find(x=>x[0]==='prose'&&x[1].includes('<contact'))[1]=story('你等了一天。<panel id="1"/>'+text)[1]
+    const run=await runCase({id:'storyB',models,send:scripted(queue,models),throughTurn:4})
+    assert.equal(run.rows[3].ok,true)
+    const last=run.rows.at(-1)
+    assert.equal(last.localConflict,'appointment')
+    assert.equal(last.committed,false)
+    assert.equal(last.calls.deepseek,3)
+  }
+})

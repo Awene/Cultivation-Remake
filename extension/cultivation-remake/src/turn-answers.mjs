@@ -21,7 +21,7 @@ const question=/问|考考|核账|对账|核一下账|复述|说出|说说|多�
 const paidQuestion=/(?:收下|收了|收到|实收|收取|付给|支付|给了).{0,12}(?:多少|几枚|灵石数|数目|金额)|各自.{0,8}(?:金额|灵石数)/
 const digits=/\d+|[零一二两三四五六七八九十百千万亿]+/g
 const label=(s,id)=>Object.entries(s.人物).find(([,p])=>p.人物ID===id)
-function phraseIn(event){
+export function phraseIn(event){
   for(const source of [event.quote,event.summary]){
     const match=/(?:接头暗号|暗号|口令|密语|接头语)(?:定为|改为|就是|是|为|叫|[:：]|约定为|(?=[「“『"]))[\s「“『"]*([\p{Script=Han}A-Za-z0-9]{2,18})(?=[。”」』"，！？、\s；]|$)/u.exec(source??'')
     if(match && !/不知|未知|未定|不能|不可|保密|秘密|不得|不明|告诉|只有|忘了|记下|保留/.test(match[1]))return match[1]
