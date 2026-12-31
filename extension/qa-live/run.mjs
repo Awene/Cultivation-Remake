@@ -1,0 +1,230 @@
+// Node-only synthetic chat. No implicit HTTP transport, filesystem output, env files or real TT host.
+import { readFileSync } from 'node:fs'
+import { EventEmitter } from 'node:events'
+import { prepareMeow, checkMeow, presetName } from '../../prototype/p0/meow.mjs'
+import { prelude, summarize } from './chronicle.mjs'
+import { diagnostics } from './diagnostics.mjs'
+import { createPlanDController, recoveryIdentity } from '../cultivation-remake/src/host-tt.mjs'
+import { createLocalRecoveryStore, RULES_VERSION } from '../cultivation-remake/src/slice-session.mjs'
+import { dataFiles } from '../cultivation-remake/src/release-context.mjs'
+import { checkLineage, contentReference, stateHash } from '../cultivation-remake/src/snapshot.mjs'
+import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
+import { fixture, listCases, verify, mockText } from './cases.mjs'
+export { listCases }
+
+const copy=structuredClone
+function loadData(){
+  return Object.fromEntries(Object.entries(dataFiles).map(([key,file])=>[key,
+    JSON.parse(readFileSync(new URL('../cultivation-remake/data/'+file+'.json',import.meta.url),'utf8'))]))
+}
+function meow() {
+  const preset=prepareMeow()
+  const prompts=preset.prompt_order.find(g=>g.character_id===100001).order
+    .filter(i=>i.enabled).map(i=>preset.prompts.find(p=>p.identifier===i.identifier))
+  // The main prompt is a TT author comment. There is no character card, persona or external worldbook here.
+  const messages=history=>prompts.flatMap(p=>{
+    if(p.identifier==='chatHistory')return history
+    if(p.marker)return []
+    const content=p.content.replace(/\{\{\/\/[\s\S]*?\}\}/g,'').trim()
+    return content?[{role:p.role,content}]:[]
+  })
+  const rules=messages([])
+  if(presetName!=='Meowssiah-2.1.9-3-P0'||rules.length!==4) throw Error('小猫之神适配条目改变')
+  checkMeow(rules)
+  return {preset,messages,rules}
+}
+const validCode=s=>typeof s==='string'&&/^[A-Z][A-Z0-9_]{1,48}$/.test(s)?s:'UNCLASSIFIED'
+const transportCode=e=>['TIMEOUT','BUDGET','BUDGET_EXHAUSTED','ABORTED','RATE_LIMIT','AUTH','HTTP_429',
+  'HTTP_401','HTTP_403','HTTP_500','HTTP_502','HTTP_503','HTTP_504'].includes(e?.code)?e.code:'SEND_FAILED'
+function toolArgs(message,available,report) {
+  const calls=message?.tool_calls
+  if(!Array.isArray(calls))return
+  for(const call of calls){
+    const name=call?.function?.name
+    report.tools.push(available.includes(name)?name:'unknown')
+    if(name==='submit_plan_handoff'){
+      try{return JSON.parse(call.function.arguments)}catch{}
+    }
+  }
+}
+function localStore(){
+  const storage=new Map()
+  return createLocalRecoveryStore({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})
+}
+async function withHost(ctx,doc,fn) {
+  if('document' in globalThis||'SillyTavern' in globalThis) throw Error('须在独立 Node 进程运行')
+  globalThis.document=doc
+  globalThis.SillyTavern={getContext:()=>ctx}
+  try { return await fn() }
+  finally { delete globalThis.SillyTavern; delete globalThis.document }
+}
+async function turn({chat,data,initial,id,mode,variant,n,control,order,send,models,presetConfig,iteration}) {
+  const started=Date.now()
+  const row={iteration,n,control,ok:false,committed:false,stage:'setup',calls:{deepseek:0,gemini:0},
+    tools:[],checks:{},metrics:{}}
+  const diag=diagnostics(row),recoveryStore=localStore()
+  const {checks,metrics}=row
+  const first=chat.length
+  const before=chat.at(-1).variables?.[0]?.stat_data??initial
+  let persisted,brief,handoff,failure
+  const input={},output={}
+  const bus=new EventEmitter(),events=new Proxy({},{get:(_,key)=>String(key)})
+  const st={chat:copy(chat),event_types:events,eventSource:bus,async saveChatConditional(){persisted=JSON.stringify(this.chat)}}
+  async function transmit(provider,body) {
+    if(failure)throw Error('Transport halted')
+    row.calls[provider]++
+    let reply
+    try{reply=await send({provider,body:copy(body)})}
+    catch(e){ failure=transportCode(e); throw Error('External transport failed') }
+    const choice=reply?.choices?.[0]
+    if(!choice?.message){
+      failure='INVALID_RESPONSE'
+      throw Error('Malformed completion')
+    }
+    if(choice.finish_reason==='length') metrics.truncations=(metrics.truncations||0)+1
+    return reply
+  }
+  const profile={id:'qa',api:'deepseek',mode:'cc',model:models.deepseek}
+  const ctx={characterId:0,characters:[{name:'校验场景'}],getCurrentChatId:()=>'synthetic',
+    extensionSettings:{connectionManager:{profiles:[profile]},
+      cultivationRemakePlanD:{profileId:'qa',boundCharacters:{校验场景:true},allowNsfw:false,autoChapters:false}},
+    ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools,tool_choice,include_reasoning}){
+      diag.previous(messages)
+      const names=tools.map(t=>t.function.name)
+      row.stage=names.includes('submit_chronicle')?'chronicle':names.includes('submit_settlement')?'settle':names[0]==='load_tool_groups'&&names.length===1?'choose':'plan'
+      const body={model:models.deepseek,messages,max_tokens:maxTokens,stream:false,tools,tool_choice,
+        ...(include_reasoning===false?{thinking:{type:'disabled'}}:{})}
+      const reply=await transmit('deepseek',body)
+      diag.record(reply.choices[0].message,names)
+      handoff=toolArgs(reply.choices[0].message,names,row)??handoff
+      return reply
+    }}}
+  st.Generate=async()=>{
+    row.stage='preset'
+    const {preset,messages,rules}=presetConfig
+    const payload={messages:messages([...st.chat.map(m=>({role:m.is_user?'user':'assistant',content:m.mes})),
+      {role:'user',content:input.value}])}
+    bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,payload)
+    brief=payload.messages.findLast(m=>m.role==='user')?.content
+    try{checkMeow(payload.messages)}catch{failure='PRESET_VALIDATION';throw Error('Invalid preset')}
+    checks.meow=rules.every(r=>payload.messages.some(m=>m.role===r.role&&m.content===r.content))
+    checks.brief=brief.startsWith(order+'\n\n')&&brief.includes('<story_end/>')
+    if(!checks.meow||!checks.brief)throw Error('Invalid brief')
+    row.stage='write'
+    let mes
+    if(mode==='deepseek') mes=mockText(id,variant,brief)
+    else {
+      const completion=await transmit('gemini',{model:models.gemini,messages:payload.messages,stream:false,
+        max_tokens:id==='G14'?14000:preset.openai_max_tokens,reasoning_effort:preset.reasoning_effort,
+        temperature:preset.temperature,top_p:preset.top_p})
+      const choice=completion.choices[0]
+      mes=choice.message.content
+      if(typeof mes!=='string'||!mes.trim())failure='EMPTY_STORY'
+      if(choice.finish_reason==='length')failure='STORY_TRUNCATED'
+      if(failure)throw Error('Story unusable')
+    }
+    checks.endMarker=mes.match(/<story_end\/>/g)?.length===1&&mes.trimEnd().endsWith('<story_end/>')
+    st.chat.push({is_user:true,mes:input.value},{mes,swipe_id:0,swipes:[mes]})
+    bus.emit(events.MESSAGE_RECEIVED,st.chat.length-1,'normal')
+    return mes
+  }
+  let next
+  try {
+    const doc={querySelector:key=>key==='#send_textarea'?input:output}
+    const result=await withHost(ctx,doc,async()=>{
+      const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore})
+      await controller.syncOwner()
+      const result=await controller.runFullTurn(order)
+      if(result.ok&&id==='storyB'&&n===5){
+        row.stage='chronicle'
+        await summarize({controller,ctx,st,profile,checks})
+      }
+      return result
+    })
+    const plan=result.planRes??result.result
+    metrics.rejected=plan?.trace?.filter(x=>x.accepted===false).length??0
+    metrics.settlementAttempts=result.settleOutcome?.terminalAttempts??0
+    if(!result.ok){
+      diag.final({result,store:recoveryStore.forScope(recoveryIdentity(ctx)),chat,data})
+      const failed=result.settleOutcome??result.result
+      row.failure=failure??validCode(failed?.code??failed?.status??result.status)
+    }else{
+      row.stage='reload'
+      const restored=JSON.parse(persisted)
+      const last=restored.at(-1),slot=last.variables[last.swipe_id??0],meta=slot.remake_meta
+      const branch=readMemoryBranch(restored)
+      checkLineage(restored,restored.length,RULES_VERSION,contentReference(data,RULES_VERSION))
+      const prior=readMemoryBranch(chat)
+      checks.history=restored.length===first+2&&restored[first].mes===order&&meta.floor===first+1
+      checks.reloaded=!!meta.commitVersion&&!slot.remake_pending&&meta.statHash===stateHash(slot)
+      checks.branch=meta.memoryParent===prior.key&&!!branch.key&&branch.key!==prior.key
+      metrics.proseChars=result.proseChars
+      metrics.events=branch.archive.events.length
+      row.committed=checks.history&&checks.reloaded&&checks.branch
+      if(row.committed)next=restored
+      row.stage='verify'
+      verify({id,variant,n,control,before,after:slot.stat_data,meta,prose:last.mes,brief,handoff,
+        events:branch.archive.events,checks,metrics})
+      if(id==='storyB'&&n===6)checks.chapterReload=branch.archive.chapters.length>0&&
+        Object.values(slot.stat_data.人物.沈青舟.本局管理?.memory??{}).some(c=>c.value?.summary?.startsWith('雪谷纪事。'))
+      row.ok=Object.values(checks).every(x=>x===true)
+      if(!row.ok)row.failure=failure??'ASSERTION'
+      else row.stage='complete'
+    }
+  }catch(e){
+    row.failure=failure??(checks.endMarker===false?'STORY_MARKER':validCode(e?.code))
+  }
+  row.elapsedMs=Date.now()-started
+  return {row,next}
+}
+
+async function execute({id,variant=1,repeat=1,mode='both',models,send}={}){
+  if(!Number.isSafeInteger(repeat)||repeat<1||repeat>1000)throw Error('repeat 应为 1 至 1000')
+  if(!['deepseek','both'].includes(mode)||typeof send!=='function'||
+    !(mode==='both'?['deepseek','gemini']:['deepseek']).every(k=>typeof models?.[k]==='string'&&models[k].trim()))throw Error('请指定模型、模式和注入的发送函数')
+  if(mode==='deepseek'&&['storyA','storyB'].includes(id))throw Error('连续故事需要双模型模式')
+  const data=loadData(),presetConfig=meow()
+  const rows=[]
+  const base={id,variant,mode,data,presetConfig,send,models}
+  for(let iteration=1;iteration<=repeat;iteration++){
+    const f=fixture(data,id,variant)
+    let chat=f.chat
+    if(id==='storyB'){
+      const seed=await turn({...base,id:'prelude',send:prelude,initial:f.initial,n:0,iteration,chat,order:'我独自进入雪谷。'})
+      if(!seed.row.ok)throw Error('建立分章边界前的离线回合失败')
+      chat=seed.next
+    }
+    for(const [i,order] of f.orders.entries()){
+      const opts={...base,initial:f.initial,n:i+1,iteration,chat}
+      let side
+      if(i===3&&f.control){
+        side=await turn({...opts,order:f.control,control:true})
+        rows.push(side.row)
+        if(!side.next&&!side.row.failure?.startsWith('PAUSED_')) break
+      }
+      const {row,next}=await turn({...opts,order,control:false})
+      if(side?.next&&next){
+        const meta=history=>history.at(-1).variables[0].remake_meta
+        const a=meta(side.next),b=meta(next)
+        row.checks.separateBranches=a.memoryParent===b.memoryParent&&a.commitVersion!==b.commitVersion
+        if(!row.checks.separateBranches)Object.assign(row,{ok:false,stage:'verify',failure:'ASSERTION'})
+      }
+      rows.push(row)
+      if(!next)break
+      chat=next
+    }
+    if(!rows.at(-1).committed) break
+  }
+  const calls=Object.fromEntries(['deepseek','gemini'].map(k=>[k,rows.reduce((a,x)=>a+x.calls[k],0)]))
+  const expected=listCases().find(c=>c.id===id).turns*repeat
+  const completed=rows.filter(r=>!r.control&&r.committed).length
+  return {id,variant,mode,repeat,preset:presetName,ok:completed===expected&&rows.every(r=>r.ok),completed,expected,calls,rows}
+}
+
+// One synthetic global host at a time. Use separate processes for network concurrency.
+let queue=Promise.resolve()
+export function runCase(options){
+  const task=queue.then(()=>execute(options))
+  queue=task.catch(()=>{})
+  return task
+}

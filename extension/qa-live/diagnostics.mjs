@@ -1,0 +1,83 @@
+import { createPlanDTurnSession } from '../cultivation-remake/src/slice-session.mjs'
+import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
+
+// Only report local rule names. Never include the model's arguments, tool response or offending prose.
+const categories=[
+  ['stoneEvidence',/灵石.*(?:方向|本次收支|估算)/],
+  ['missingPayment',/明确收付灵石|成交缺少交割/],
+  ['duplicateWrite',/禁止覆盖|重复处理|已有.*特征|已经结算|由工具结算|已由本轮|同一字段|专门流程已处理/],
+  ['counterparty',/npcName|收款人|转账|对方余额/],
+  ['bargaining',/议价|未成交/],
+  ['wrongSubject',/当事人|主体|谁|无法归属/],
+  ['priorValue',/原值不符|结果不变/],
+  ['range',/不在可补录|超出允许|允许范围/],
+  ['wrongCompanion',/随行类别|随行.*是/],
+  ['notPresent',/未在场|异地|缺席|离场|在场/],
+  ['age',/年貌|外观年龄|外貌.*冲突/],
+  ['proof',/肯定的本轮|连续原文|引文|原句|原话|主线|摘录|举证/],
+  ['appearance',/初见|登场|appearanceReviews/],
+  ['handoffPanel',/面板|panelId|拍次/],
+  ['schema',/格式|必填|缺少|不支持|枚举|参数|类型|字段|JSON/],
+  ['location',/地点|移动|节点/],
+  ['memory',/知情|事件|记忆/],
+  ['inventory',/物品|装备|背包/],
+  ['battle',/战斗|参战|战报/]
+]
+const paths=['presenceReviews','appearanceReviews','memoryOps','mvuChanges','inventoryChanges','npcUpdates',
+  'promotionReviews','location','rumorReviews','submit_settlement','submit_plan_handoff','持有','verdict']
+function classify(res) {
+  const errors=res?.errors?.length?res.errors:[res?.error??'']
+  return errors.slice(0,8).map(x=>({
+    field:paths.find(k=>String(x?.path??'').startsWith(k))??'tool',
+    rule:categories.find(([,re])=>re.test(x?.reason??x))?.[0]??'other'
+  }))
+}
+export function diagnostics(row) {
+  const ids=new Map(),seen=new Set()
+  let finalArgs
+  row.rejections=[]
+  return {
+    previous(messages) {
+      for(const m of messages) {
+        if(m.role!=='tool'||seen.has(m.tool_call_id))continue
+        seen.add(m.tool_call_id)
+        try {
+          const res=JSON.parse(m.content)
+          if(res.accepted===false)row.rejections.push({tool:ids.get(m.tool_call_id)??'unknown',rules:classify(res)})
+        }catch{}
+      }
+    },
+    record(message,names){
+      if(!Array.isArray(message.tool_calls))return
+      for(const call of message.tool_calls) {
+        const name=call?.function?.name
+        ids.set(call?.id,names.includes(name)?name:'unknown')
+        if(name==='submit_settlement'){
+          try {finalArgs=JSON.parse(call.function.arguments)}catch{finalArgs=undefined}
+        }
+      }
+    },
+    // On the last rejected settlement the host stops before sending another message with the tool error.
+    // Repeat only that validation against a private copy of the failed draft, without network calls or writes.
+    final({result,store,chat,data}) {
+      if(result.result?.errors)row.terminalRules=classify(result.result)
+      if(result.settleOutcome?.status!=='PAUSED_VALIDATION_FAILED'||!finalArgs)return
+      try{
+        const draft=store.loadDraft('synthetic',chat.length+1,0)
+        const branch=readMemoryBranch(chat)
+        const prior=chat.at(-1)?.variables?.[0]
+        const session=createPlanDTurnSession(data,{
+          binding:draft.binding,previousSchema:prior?.remake_meta?.saveSchema,
+          memoryArchive:branch.archive,memoryParent:branch.key,
+          floor:draft.storyFloor,swipe:draft.storySwipe,playerInput:draft.playerInput,
+          previousStat:draft.baseCommitVersion?prior.stat_data:null,
+          baseCommitVersion:draft.baseCommitVersion,restoredDraft:draft
+        })
+        session.buildSettlementUserMessage(draft.rawProse)
+        const reply=session.execSettlementTool('submit_settlement',finalArgs)
+        row.replay=reply.accepted?'different':'rejected'
+        if(!reply.accepted)row.terminalRules=classify(reply)
+      }catch{row.replay='unavailable'}
+    }
+  }
+}
