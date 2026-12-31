@@ -111,7 +111,8 @@
 | 修炼词条与丹药 | 维护 | [修炼词条与丹药设计](变量/修炼词条与丹药设计.md) | 查[丹药](../prototype/consumables/pills.mjs)和[修炼](../prototype/growth/cultivation.mjs) |
 | 时间推进、地点切换与移动 | 分节 | [时间推进与地点切换工具草案](变量/时间推进与地点切换工具草案.md) | 核对[时钟](../prototype/growth/clock.mjs)、[转场](../prototype/growth/scene.mjs)与[场景测试](../extension/scene.test.mjs)。离场人物进度另查人物登场 |
 | 技艺成长与熟练度 | 维护 | [技艺成长数学模型](变量/技艺成长数学模型.md) | 公式和单位归这里。实际共用函数查[熟练度](../prototype/growth/proficiency.mjs) |
-| 非战斗判定、战外用物与功法 | 维护 | [非战斗判定与技艺实践](变量/非战斗判定与技艺实践.md) | [判定](../prototype/noncombat/check.mjs)与[使用](../prototype/noncombat/use.mjs)。灵宝特殊能力是后续设计 |
+| 非战斗判定、战外用物与功法 | 维护 | [非战斗判定与技艺实践](变量/非战斗判定与技艺实践.md) | [判定](../prototype/noncombat/check.mjs)与[使用](../prototype/noncombat/use.mjs) |
+| 天地灵宝、开局灵器、蛊契与隐身 | 维护 | [天地灵宝](变量/天地灵宝.md) | [官方图录](../prototype/inventory/relics.mjs)、[声明与回合](../extension/cultivation-remake/src/relic-actions.mjs)、持久状态、制造改判及离线验收 |
 | 典籍、研习、拓印与抄录 | 维护 | [典籍参悟](变量/典籍参悟.md) | 查[研读](../prototype/growth/study.mjs)和[抄录](../prototype/growth/scribe.mjs) |
 | 历练、委托与交付 | 维护 | [历练与委托](变量/历练与委托.md) | 查[委托](../prototype/quests/tools.mjs)和[交付测试](../extension/quests.test.mjs)。多线剧情设计另查架构蓝图 |
 | 伙伴生成与进化 | 分节 | [灵兽与傀儡生成草案](变量/灵兽与傀儡生成草案.md) | 查[生成](../prototype/companions/generate.mjs)和[伙伴操作测试](../extension/companion-actions.test.mjs) |
