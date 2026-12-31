@@ -114,6 +114,7 @@ test('漏选不能绕过工具白名单。补选隔次生效，保留原组、�
   assert.deepEqual(executed,['search_nodes','change_assets',submit])
   assert.equal(result.trace.filter(x=>x.reason==='UNKNOWN_TOOL').length,1)
   assert.ok(!sent[3].names.includes('change_assets'))
+  assert.match(JSON.parse(sent[3].messages.at(-1).content).error,/load_tool_groups.*物品交易/)
   for(const key of ['get_floor_excerpt','change_assets','set_artifact_spirit']) assert.ok(sent[4].names.includes(key))
   assert.match(JSON.stringify(sent[4].messages),/保留前一步的回执/)
   assert.equal(result.terminalAttempts,1)
@@ -205,4 +206,17 @@ test('换词但检索未新增记录才收起该工具，同批算一次，有�
   assert.ok(sent[7].names.includes('search_chapters'))
   assert.equal(executed.filter(x=>x==='search_memory').length,7)
   assert.equal(result.trace.at(-2).accepted,false)
+})
+
+test('只在退回时提示参数路径、允许值和所缺参数。错误请求不得消费行动',async()=>{
+  const bad={step:1,op:'领奖',title:'试炼'}
+  const {result,executed,sent}=await exercise([load('历练委托'),['manage_quest',{}],['manage_quest',bad],
+    ['manage_quest',{...bad,op:'达成',money:3}],done])
+  assert.deepEqual(executed,[submit])
+  assert.equal(result.status,'TERMINAL_ACCEPTED')
+  const err=i=>JSON.parse(sent[i].messages.at(-1).content).error
+  assert.match(err(2),/缺少 step、op、title/)
+  assert.match(err(3),/manage_quest.op.*可选.*交付/)
+  assert.match(err(4),/money.*仅可填.*progress/)
+  assert.equal(sent[1].messages.length,2)
 })

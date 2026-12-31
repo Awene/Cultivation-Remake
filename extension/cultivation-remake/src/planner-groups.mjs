@@ -212,6 +212,10 @@ export function createPlannerMenu(tools,selectionContext,archive,hints=[],custom
     if(battleDone&&['advance_battle','create_battle'].includes(name))return '本楼已推进战斗，请沿用已取得的战报。'
     const index=history.get(name)
     if(index&&(index.empty||index.misses>=2))return '本轮没有新的检索结果，请沿用已有资料。'
+    if(!choosing){
+      const group=keys.find(k=>!enabled.has(k)&&groups[k].names.includes(name))
+      if(group)return '尚未选择该组。先单独调用 '+selector.function.name+' '+JSON.stringify({groups:[group]})+'，再重试。'
+    }
   }
   return {name:selector.function.name,current,select,observe,unavailable}
 }

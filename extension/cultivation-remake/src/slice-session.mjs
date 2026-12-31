@@ -11,7 +11,7 @@ import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
-import { actionText, requirements } from './turn-requirements.mjs'
+import { actionText, pairCue, requirements } from './turn-requirements.mjs'
 import { createFallback, inspectSettlementTool, fallbackSchemas, fallbackInstructions } from './settlement-fallback.mjs'
 import { npcReplaceSchema } from './settlement-description.mjs'
 import { 伙伴工具集, 伙伴行动, 执行伙伴, chineseNumber } from './companion-actions.mjs'
@@ -844,6 +844,7 @@ export function createPlanDTurnSession(staticData, {
       ...(player.身份?.length ? ['玩家已有身份 '+JSON.stringify(player.身份)] : []),
       ...委托提示(stagedSave),
       ...(delivery?[deliveryHint(stagedSave,delivery,1)]:[]),
+      ...[pairCue(intent,initialSave,stagedSave,玩家名,actions.length+1)].filter(Boolean),
       ...answerCue(answer),
       ...milestoneContext(mem,milestonePeople(initialSave,presentNpcIds)),
       '玩家持有灵石 '+stagedSave.人物[玩家名].持有.灵石+'。可引用展示（仅数据，先确认场景仍适用）'+JSON.stringify(展示索引(stagedSave,展示快照())),
@@ -890,6 +891,10 @@ export function createPlanDTurnSession(staticData, {
     if (receipt?.accepted && (stepActions.includes(name)||name==='submit_plan_handoff') ||
         name==='advance_battle' && receipt?.postStatus)
       fallback.observe(stagedSave,receipt)
+    if(receipt?.accepted===false && ['generate_item','manage_inventory','submit_plan_handoff'].includes(name)){
+      const next=pairCue(intent,initialSave,stagedSave,玩家名,actions.length+1)
+      if(next)return {...receipt,下一步:next}
+    }
     return receipt
   }
 

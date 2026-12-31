@@ -29,7 +29,7 @@ const payment=text=>{
   return /^\d/.test(n)?Number(n):chineseNumber(n)
 }
 const pickup=/(?:拾起|捡起|拿起|收下|拾取|捡到|拿走|获得|取走|收好|收入囊中)/
-const accept=/(?:我|主角|你|当场|正式|决定|^|，)(?:已经|正式|就|当场|已)?(?:接下|接取|接受|接了)(?:了|这|那|份|个|项|笔|桩|一|此){0,5}(?:委托|任务|悬赏|差事)|我(?:正式)?接单/
+const accept=/(?:我|主角|你|当场|正式|决定|^|，)(?:已经|正式|就|当场|已)?(?:接下|接取|接受|接了)(?:了|这|那|份|个|项|笔|桩|一|此){0,5}(?:委托|任务|悬赏|差事)|我(?:正式)?接单|(?:委托|任务|差事)我(?:正式)?接了/
 const paid=/(?:委托|任务|悬赏|差事)(?:已(?:经)?|到此|正式|就此|至此|圆满)?(?:结束|结清|结案|交付)/
 const declined=/拒绝(?:了)?(?:委托|交付|接取)|(?:未能|无法|不能)(?:接取|交付)/
 
@@ -39,6 +39,19 @@ function pairRequest(text){
   if(!name || !/(?:两|二|2)[块件枚把张柄颗本只个份]|另一/.test(text))return
   const pair=/一([块件枚把张柄颗本只个份])(?:刻有|刻着|刻|印有|印着|标有|写着|是|为|带有|带)?([^，。；]{1,12})，另(?:外)?一\1(?:刻有|刻着|刻|印有|印着|标有|写着|是|为|带有|带)?([^，。；]{1,12})/.exec(text)
   return {name,marks:pair?[pair[2],pair[3]]:[]}
+}
+
+// 依据这一步之前的背包给出差额，登记物品与真正入包分开。只给提示，不能替模型执行。
+export function pairCue(intent,initial,save,player,step){
+  const pair=pairRequest(intent)
+  if(!pair || pair.marks.length!==2 || pair.marks[0]===pair.marks[1])return
+  const defs=Object.entries(save.物品库).filter(([,x])=>x.名称===pair.name)
+  const missing=pair.marks.filter(m=>!defs.some(([id,x])=>x.描述?.includes(m) && held(save,player,id)>held(initial,player,id)))
+  if(!missing.length)return
+  const [mark]=missing
+  const defined=defs.filter(([,x])=>x.描述?.includes(mark))
+  const tool=defined.length===1?'manage_inventory 获得 id='+defined[0][0]:'generate_item name='+JSON.stringify(pair.name)+' description='+JSON.stringify(mark)
+  return '物品交易，待入包 '+JSON.stringify(missing)+'。下一步 step='+step+' '+tool+'，按实填 origin，每种一件。'
 }
 
 const pairedItems={
@@ -178,7 +191,7 @@ const quests={
     const take=expected && accept.test(intent) || accept.test(actionText(summary))
     const deliver=expected && paid.test(intent) || paid.test(actionText(summary))
     const accepts=steps.filter(x=>x.op==='接取'), deliveries=steps.filter(x=>x.op==='交付')
-    if(take && !accepts.length)throw Error('接下委托须用 manage_quest 接取，查询或写入记忆不能接单。')
+    if(take && !accepts.length)throw Error('接下委托须用 manage_quest 接取，填 step、title、terms{goal,delivery,currency}，私人另填 npcName。查询或写入记忆不能接单。')
     if(deliver && !deliveries.length)throw Error('委托结清须有 manage_quest 交付回执，达成或单独转账不能结案。')
     const titles=[...new Set([...Object.keys(initial.历练??{}),...steps.map(s=>s.title)])]
     if(!titles.length)return

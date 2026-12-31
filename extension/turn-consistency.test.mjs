@@ -89,7 +89,10 @@ test('交接前识别给同名物添前缀、漏一枚、重复登记、只建�
   assert.match(s.execPlannerTool('generate_item',item(1,'银龙纹','银龙纹铜符')).error,/description/)
   const first=run(s,'generate_item',item(1,'银龙纹'))
   assert.deepEqual(first,run(s,'generate_item',item(1,'银龙纹')))
-  assert.match(handoff(s).error,/物品 ID/)
+  const retry=handoff(s)
+  assert.match(retry.error,/物品 ID/)
+  assert.match(retry.下一步,/step=2 generate_item.*赤凤纹.*origin/)
+  assert.doesNotMatch(retry.下一步,/银龙纹/)
   assert.equal(s.execPlannerTool('generate_item',item(2,'银龙纹')).accepted,false)
   run(s,'generate_item',item(2,'赤凤纹'))
   const c=finish(s,'你捡起两枚铜符。')
@@ -101,6 +104,8 @@ test('交接前识别给同名物添前缀、漏一枚、重复登记、只建�
     run(t,'generate_item',args)
   }
   assert.match(handoff(t).error,/物品 ID/)
+  assert.match(handoff(t).下一步,/manage_inventory.*id=/)
+  assert.doesNotMatch(make('如果'+collect).buildPlanningUserMessage(),/待入包/)
 })
 
 test('同名异物按委托目标和前后持有人校验。交错及收件人不符均可在原步纠正',()=>{

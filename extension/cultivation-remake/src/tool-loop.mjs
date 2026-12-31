@@ -32,29 +32,38 @@ function progressKeys(name,res) {
 
 // 入口只核对模型公开参数的形状和取值范围，行动条件和跨字段约束仍由各工具负责。
 export function checkArguments(value,schema,path) {
-  const invalid=()=>{ throw Error(path+' 不符合工具参数声明') }
+  const invalid=detail=>{ throw Error(path+' 不符合工具参数声明'+(detail?'，'+detail:'')) }
   const kind=Array.isArray(value)?'array':value===null?'null':typeof value
-  if (schema.enum && !schema.enum.includes(value)) invalid()
+  if (schema.enum && !schema.enum.includes(value))
+    invalid(schema.enum.length<=10 && schema.enum.join('、').length<90?'可选 '+schema.enum.join('、'):'请按枚举原名填写')
   if (schema.type==='integer') {
-    if (!Number.isSafeInteger(value)) invalid()
-  } else if (schema.type && ![schema.type].flat().includes(kind)) invalid()
+    if (!Number.isSafeInteger(value)) invalid('应填整数')
+  } else if (schema.type && ![schema.type].flat().includes(kind)) invalid('应填 '+[schema.type].flat().join(' 或 '))
   if (kind==='object') {
     if (Object.keys(value).length<schema.minProperties) invalid()
-    for (const key of schema.required??[]) if (!Object.hasOwn(value,key)) throw Error(path+' 缺少 '+key)
+    const missing=(schema.required??[]).filter(key=>!Object.hasOwn(value,key))
+    if(missing.length)throw Error(path+' 缺少 '+missing.join('、'))
     for (const [key,x] of Object.entries(value)) {
       if (Object.hasOwn(schema.properties??{},key)) checkArguments(x,schema.properties[key],path+'.'+key)
-      else if (schema.additionalProperties===false) throw Error(path+' 不接受参数 '+key)
+      else if (schema.additionalProperties===false){
+        const names=Object.keys(schema.properties??{}).join('、')
+        throw Error(path+' 不接受参数 '+key+(names&&names.length<=80?'，仅可填 '+names:''))
+      }
     }
   } else if (kind==='array') {
     if (value.length>schema.maxItems) throw Error(path+' 最多允许 '+schema.maxItems+' 项，请择取后重新提交')
-    if (value.length<schema.minItems ||
-        (schema.uniqueItems && new Set(value).size!==value.length)) invalid()
+    if(value.length<schema.minItems)invalid('至少 '+schema.minItems+' 项')
+    if(schema.uniqueItems && new Set(value).size!==value.length)invalid('请去掉重复项')
     if (schema.items) value.forEach((x,i)=>checkArguments(x,schema.items,path+'['+i+']'))
   } else if (kind==='number') {
-    if (!Number.isFinite(value) || value<schema.minimum || value>schema.maximum || value<=schema.exclusiveMinimum) invalid()
+    if(!Number.isFinite(value))invalid()
+    if(value<schema.minimum)invalid('不能小于 '+schema.minimum)
+    if(value>schema.maximum)invalid('不能大于 '+schema.maximum)
+    if(value<=schema.exclusiveMinimum)invalid('须大于 '+schema.exclusiveMinimum)
   } else if (kind==='string') {
     const size=[...value].length
-    if (size<schema.minLength || size>schema.maxLength) invalid()
+    if(size<schema.minLength)invalid('至少 '+schema.minLength+' 字')
+    if(size>schema.maxLength)invalid('最多 '+schema.maxLength+' 字')
   }
 }
 
