@@ -13,7 +13,7 @@ export const prosePaintings={
   root:'散功重修/画稿/换根.png', retrain:'散功重修/画稿/散功.png',
   lotus:'体质变更/画稿/金脉玉莲.png', book:'典籍参悟/画稿/开卷.png',
   news:'坊间传闻/闻录小景.png', atlas:'楼末合卷/卷末图笺.png',
-  crane:'雪谷三式/画稿/鹤信.png', silhouette:'山河人物志/男修剪影.png'
+  scroll:'雪谷三式/画稿/松雪.png',crane:'雪谷三式/画稿/鹤信.png', silhouette:'山河人物志/男修剪影.png'
 }
 let resolver
 export const proseFile=id=>id+(prosePaintings[id].endsWith('.webp')?'.webp':'.png')

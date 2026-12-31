@@ -2244,14 +2244,14 @@ test('控制台世界书锁版本和候选，预演与真实回合沿用个人�
   const first=await controller.controlSnapshot()
   assert.ok(!first.readOnly)
   const book=personalBook(first.ref,'雪中记')
-  book.entries=[{id:'world-rules',kind:'global',name:'常驻设定',fields:{常驻正文:'梅林地处东岸，风雪不息。'}}]
+  book.entries=[{id:'base-rule-0',kind:'global',name:'凡界与三陆',fields:{常驻正文:'梅林地处东岸，风雪不息。'}}]
   const old=slot()
   await controller.changeControl({...first,operation:{type:'book',book}})
   assert.notEqual(old,slot())
   assert.equal(old.stat_data.人物.沈青舟.本局管理,undefined)
   await assert.rejects(controller.changeControl({...first,operation:{type:'book',book:null}}))
   const current=await controller.controlSnapshot()
-  assert.equal(current.preview('沿溪而上。').worldRules,book.entries[0].fields.常驻正文)
+  assert.ok(current.preview('沿溪而上。').worldRules.startsWith(book.entries[0].fields.常驻正文))
   await assert.rejects(controller.changeControl({...current,operation:{type:'book',book:{...book,version:'错版'}}}))
   assert.ok((await turn('你沿溪而上。',planArgs(),{verdict:'OK'})).ok)
   assert.ok(JSON.stringify(requests.at(-2)).includes('梅林地处东岸'))

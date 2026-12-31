@@ -1,4 +1,5 @@
 // 只核验副本。不读宿主、不创建角色、不重放战斗或结算。
+import {validateControls} from './control-data.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chapterPosition } from '../lib/memory/chapters.mjs'
 import { 时间戳 } from '../lib/growth/clock.mjs'
@@ -176,7 +177,7 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}
     const data=await load(meta)
     guard()
     const ref=contentReference(data,meta.rulesVersion)
-    const version={ref,places:new Set(data.rawGraph.nodes.map(n=>n.id))}
+    const version={ref,data,places:new Set(data.rawGraph.nodes.map(n=>n.id))}
     versions.set(meta.releaseId,version)
     return version
   }
@@ -213,7 +214,7 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}
       if(floor ? m.source!=='turn' || m.inputHash!==inputHash : m.source!=='opening' || m.inputHash!=null)
         fail('开局来源或玩家原话与回复不匹配。')
       checkSnapshot(m)
-      const {ref,places}=versions.get(m.releaseId)??await resolve(m)
+      const {ref,places,data}=versions.get(m.releaseId)??await resolve(m)
       assertBinding(m,ref.rulesVersion,ref)
       if(m.nextRelease) {
         const next=m.nextRelease
@@ -245,6 +246,8 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false}={}
         guard()
         if(stateHash({stat_data:stat,remake_meta:m})!==m.statHash)fail('候选状态或回执校验失败。')
         Object.assign(node,verifyState(stat,m,places,parent,operations))
+        try{validateControls(stat.人物[node.hero].本局管理,data,ref)}
+        catch{fail('本局世界书副本或记忆修订不符合当前格式。')}
         stats.snapshots++
       }
       current.set(m.candidateId,node)

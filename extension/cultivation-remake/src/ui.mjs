@@ -1,5 +1,6 @@
 // 方案 D 最小可观测 UI（绝不修改 TT 全局 Agent 开关、绝不劫持非目标卡发送键）
 import '../ui/theme.js'
+import { compatibility,approved } from './compatibility.mjs'
 import { mountBackup } from './backup-ui.mjs'
 import { mountReleases } from './release-ui.mjs'
 import '../ui/npc-draft.js'
@@ -140,6 +141,7 @@ export function mountPlanDUI({ st, controller }) {
     settingsBox.className = 'remake-d-settings'
     settingsBox.innerHTML = `
       <div class="remake-d-title">本格修仙 · 重构引擎（方案 D）</div>
+      <button id="remake_d_control_settings" type="button" class="remake-d-btn" aria-haspopup="dialog">控制面板</button>
       <div class="remake-d-row">
         <label for="remake_d_profile_sel">规划/结算连接</label>
         <select id="remake_d_profile_sel" class="text_pole" style="flex:1;min-width:160px;"></select>
@@ -171,6 +173,8 @@ export function mountPlanDUI({ st, controller }) {
     <button id="remake_d_stop_btn" type="button" class="remake-d-btn danger" disabled>停止</button>
     <button id="remake_d_retry_settle_btn" type="button" class="remake-d-btn" disabled>仅重试结算</button>
     <button id="remake_d_export_btn" type="button" class="remake-d-btn" hidden>导出草稿</button>
+    <button id="remake_d_control" type="button" class="remake-d-btn" aria-haspopup="dialog">控制面板</button>
+    <button id="remake_d_compat" type="button" class="remake-d-btn danger" hidden></button>
     <button id="remake_d_theme" type="button" class="remake-d-btn"></button>
     <details class="remake-roster">
       <summary>人物志<span class="remake-follow-count"></span></summary>
@@ -415,6 +419,7 @@ export function mountPlanDUI({ st, controller }) {
     }
 
     const bound = isBoundSingleChat(ctx)
+    warnings()
     updateBackup()
     controller.syncOwner?.()
     syncEntrance()
@@ -463,6 +468,25 @@ export function mountPlanDUI({ st, controller }) {
       : '暂无记录'
   }
 
+  async function control(start) {
+    try{
+      const {openControl}=await import('../ui/control/index.mjs')
+      await openControl({st,getCtx,cfg:ensureExtensionSettings(getCtx()),settingsBox,actionBar,controller,save:downloadFile,
+        refresh:()=>refreshUI(),start})
+    }catch(e){refreshUI({stageText:'控制面板未能打开，'+e.message})}
+  }
+  const badge=actionBar.querySelector('#remake_d_compat')
+  function warnings(){
+    if(!badge||!approved.presets.length&&!approved.plugins.length)return
+    const ctx=getCtx()
+    const count=isBoundSingleChat(ctx)?compatibility(ctx,controller.currentRelease()).warnings.length:0
+    badge.hidden=!count
+    badge.textContent=count?'冲突 '+count+' 项 · 查看原因':''
+  }
+  if(approved.presets.length||approved.plugins.length)setInterval(warnings,2500)
+  badge?.addEventListener('click',()=>control('models'))
+  actionBar.querySelector('#remake_d_control')?.addEventListener('click',()=>control('home'))
+  settingsBox?.querySelector('#remake_d_control_settings')?.addEventListener('click',()=>control('game'))
   // 事件绑定
   if (settingsBox) {
     settingsBox.querySelector('#remake_d_profile_sel')?.addEventListener('change', (e) => {

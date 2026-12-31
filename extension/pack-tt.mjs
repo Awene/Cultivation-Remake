@@ -22,7 +22,7 @@ if ((target+sep).toLowerCase().startsWith(root.toLowerCase()) || existsSync(targ
   throw Error('请指定库外的新目录，避免覆盖现有扩展')
 const source=join(root,'extension/cultivation-remake')
 // 源码和生成物须来自同一工作树。只检查，不在打包时重写交付副本。
-for(const script of ['build-folio.mjs','build-prose.mjs'])
+for(const script of ['build-folio.mjs','build-prose.mjs','build-control.mjs'])
   execFileSync(process.execPath,[join(root,'extension',script),'--check'],{cwd:root,stdio:'inherit'})
 const implementation=checkBuildInputs(root,source)
 const media=join(target,'ui/opening/media')

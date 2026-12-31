@@ -835,20 +835,33 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const current=()=>st.chat===chat && chat.length===floor+1 && chat[floor]===msg &&
       identity(getCtx())===ownerKey && getCtx().getCurrentChatId?.()===chatId && isBoundSingleChat(getCtx())===bound &&
       (msg?.swipe_id??0)===swipe && msg?.variables?.[swipe]===slot && slot?.remake_meta?.statHash===hash
-    const data=await getStaticData(effectiveRef(meta))
+    const base={current,bound,chatId,slot,swipe,floor,readOnly:true,load:meta=>getStaticData(effectiveRef(meta))}
+    let data,ref
+    try {
+      data=await getStaticData(bound?effectiveRef(meta):undefined)
+      ref=contentReference(data,RULES_VERSION)
+    }catch{
+      if(!current())throw Error('目标已变化，请重新打开')
+      return {...base,error:'当前版本资料不可用，请检查版本管理或导出备份。'}
+    }
     if(!current()) throw Error('目标已变化，请重新打开')
-    const ref=contentReference(data,RULES_VERSION)
-    const base={data,ref,current,bound,chatId,slot,swipe,floor,readOnly:true}
-    if(!bound||!meta?.commitVersion||slot.remake_pending||slot.remake_expired)return base
-    const parent=await parentState(chat,floor)
-    if(!current())throw Error('候选已变化')
-    const raw=checkTurnStart(chatId,chat.length,parent)
-    checkLineage(chat,chat.length,RULES_VERSION,ref)
-    const branch=readMemoryBranch(chat)
-    const save=decodeStat(raw,data,meta.saveSchema)
+    Object.assign(base,{data,ref})
+    if(!bound || !meta?.commitVersion||slot.remake_pending||slot.remake_expired)return base
+    let raw,branch,save
+    try{
+      const parent=await parentState(chat,floor)
+      if(!current())throw Error('候选已变化')
+      raw=checkTurnStart(chatId,chat.length,parent)
+      checkLineage(chat,chat.length,RULES_VERSION,ref)
+      branch=readMemoryBranch(chat)
+      save=decodeStat(raw,data,meta.saveSchema)
+    }catch(e){
+      if(!current())throw e
+      return {...base,error:'当前候选无法核对，已停用预演和修订。'+e.message}
+    }
     const name=save.玩家名??'沈青舟'
-    const options={memoryArchive:branch.archive,memoryParent:branch.key,previousStat:raw,previousSchema:meta.saveSchema,
-      previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,recentPanels:最近展示(chat),floor:floor+2}
+    const options={memoryArchive:branch.archive,memoryParent:branch.key,readFloor:branch.readFloor,previousStat:raw,previousSchema:meta.saveSchema,
+      previousProse:previousCommittedProse(msg),baseCommitVersion:meta.commitVersion,allowNsfw:ensureExtensionSettings(ctx).allowNsfw===true,recentPanels:最近展示(chat),floor:floor+2}
     const status=recoveryStatus()
     return {...base,save,name,controls:save.人物[name].本局管理??{},archive:branch.archive,hash,
       readOnly:!!(status.readOnly||status.canExport||opening||coordinator.isRunning()||st.isGenerating?.()),
@@ -1058,7 +1071,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const groupSummary=selections.length?'选组 '+selections.join(' → '):'尚未完成选组'
       if (planRes.status !== 'TERMINAL_ACCEPTED') {
         recoveryStore.appendDiagnostic(chatId, {
-          stage: 'plan',
+          stage: 'plan',ref,
           status: planRes.status,
           elapsedMs: planRes.elapsedMs,
           reqCount: planRes.reqCount,
@@ -1223,7 +1236,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const charges=[planRes,settleOutcome].map(x=>flashEstimate(route,x.usage))
       const estimate=charges.every(x=>x!=null)?'｜DS 高峰估算 ¥'+(charges[0]+charges[1]).toFixed(4):''
       recoveryStore.appendDiagnostic(chatId, {
-        stage: 'full_turn',floor:targetIndex,swipe:targetSwipe,elapsed,counts,
+        stage: 'full_turn',ref,candidateKey:hashText(draftBeforeSettle.operationId),floor:targetIndex,swipe:targetSwipe,elapsed,counts,
         status: settleOutcome.status,
         elapsedMs: Date.now() - tTotal,
         reqCount: planRes.reqCount + (settleOutcome.reqCount || 0),
@@ -1308,7 +1321,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       viewport?.schedule()
       if (outcome.ok && route && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
       recoveryStore.appendDiagnostic(chatId, {
-        stage: 'retry_settlement',
+        stage: 'retry_settlement',ref:draft.binding,floor:draft.targetFloor,swipe:draft.targetSwipe,
+        candidateKey:hashText(draft.operationId),elapsed:{settle:outcome.elapsedMs},counts:{settle:outcome.reqCount},
         status: outcome.status,
         elapsedMs: outcome.elapsedMs || 0,
         reqCount: outcome.reqCount || 0,
