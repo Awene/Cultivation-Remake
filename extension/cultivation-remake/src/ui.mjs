@@ -6,6 +6,7 @@ import { mountReleases } from './release-ui.mjs'
 import '../ui/npc-draft.js'
 import { openProfileEditor } from '../ui/profile-editor.mjs'
 import { icon } from '../ui/opening/icons.mjs'
+import { actionTools, mountReader } from '../ui/reader/index.mjs'
 import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat, escapeHtml } from './host-tt.mjs'
 import { inspectProfileBadge } from './transport.mjs'
 import { frameAvatar, validatePortrait } from '../ui/opening/portrait.mjs'
@@ -95,9 +96,9 @@ export function fillManagementCommand(input,command,actions=[]) {
 }
 
 // 只读最后一楼已选候选的 MVU。旧楼面板没有修改当前人物的权限。
-export function currentRoster(chat) {
+function selectedRosterSlot(chat) {
   const msg=chat?.at(-1)
-  if (!msg || msg.is_user || msg.is_system) return []
+  if (!msg || msg.is_user || msg.is_system) return
   const swipe=msg.swipe_id ?? 0
   const vars=msg.variables?.[swipe]
   const meta=vars?.remake_meta, input=chat.at(-2)
@@ -105,8 +106,12 @@ export function currentRoster(chat) {
       (meta.floor!=null && meta.floor!==chat.length-1) ||
       (meta.textHash && (typeof msg.mes!=='string' || meta.textHash!==hashText(msg.mes))) ||
       (meta.inputHash && (!input?.is_user || input.is_system || typeof input.mes!=='string' ||
-        meta.inputHash!==hashText(input.mes)))) return []
-  const save=peekStat(vars)
+        meta.inputHash!==hashText(input.mes)))) return
+  return vars
+}
+
+export function currentRoster(chat) {
+  const save=peekStat(selectedRosterSlot(chat))
   if (!save) return []
   const list=managementOptions(save)
   // 自定义雪谷开局只看见绿衫修士。与楼层状态栏同口径，不用内部姓名拼指令。
@@ -130,7 +135,7 @@ export function rosterBackground(info) {
 
 export function mountPlanDUI({ st, controller }) {
   const getCtx = () => SillyTavern.getContext()
-  let lastStageText = '就绪（方案 D · 插件自控循环）'
+  let lastStageText = ''
 
   // 1. 扩展设置面板（选择规划/结算 Connection Profile + 显示 secret-id 安全徽标 + 绑定当前角色卡）
   const settingsHost = document.querySelector('#extensions_settings2') || document.querySelector('#extensions_settings')
@@ -171,15 +176,7 @@ export function mountPlanDUI({ st, controller }) {
   actionBar.id = 'remake_plan_d_bar'
   actionBar.className = 'remake-d-bar hidden'
   actionBar.innerHTML = `
-    <span class="remake-hero-avatar" hidden><img alt="主角头像"></span>
-    <button id="remake_d_opening" type="button" class="remake-d-btn">自定义开局</button>
-    <button id="remake_d_run_btn" type="button" class="remake-d-btn">⚔ 本格行动</button>
-    <button id="remake_d_stop_btn" type="button" class="remake-d-btn danger" disabled>停止</button>
-    <button id="remake_d_retry_settle_btn" type="button" class="remake-d-btn" disabled>仅重试结算</button>
-    <button id="remake_d_export_btn" type="button" class="remake-d-btn" hidden>导出草稿</button>
-    <button id="remake_d_control" type="button" class="remake-d-btn" aria-haspopup="dialog">控制面板</button>
-    <button id="remake_d_compat" type="button" class="remake-d-btn danger" hidden></button>
-    <button id="remake_d_theme" type="button" class="remake-d-btn"></button>
+    ${actionTools}
     <details class="remake-roster">
       <summary>人物志<span class="remake-follow-count"></span></summary>
       <div class="remake-d-row">
@@ -191,7 +188,6 @@ export function mountPlanDUI({ st, controller }) {
       <details class="remake-background" hidden><summary>已知档案</summary><dl tabindex="0" aria-label="已知档案"></dl></details>
       <small role="status"></small>
     </details>
-    <span id="remake_d_status_text" class="remake-d-status" role="status" aria-atomic="true"></span>
     <details class="remake-d-diag remake-session">
       <summary>当前局与恢复</summary>
       <dl aria-live="polite"></dl>
@@ -202,7 +198,8 @@ export function mountPlanDUI({ st, controller }) {
       </div>
     </details>
     <details class="remake-d-diag">
-      <summary style="cursor:pointer;">诊断日志（仅脱敏摘要，不含密钥与提示词）</summary>
+      <summary>诊断日志</summary>
+      <small>仅显示脱敏摘要，不含密钥与提示词。</small>
       <pre id="remake_d_diag_pre">暂无记录</pre>
     </details>
   `
@@ -220,6 +217,8 @@ export function mountPlanDUI({ st, controller }) {
   })
   const syncEntrance=mountEntrance({st,context:getCtx,bound:isBoundSingleChat,actionBar,
     enter:(ctx,animate)=>openCreator(ctx,controller,st.chat,animate)})
+  const syncReader=mountReader(actionBar,{st,controller,getCtx,bound:isBoundSingleChat,
+    identify:getCharacterKey,settings:ensureExtensionSettings,selectedRosterSlot,currentRoster})
   const roster=actionBar.querySelector('.remake-roster')
   const select=roster.querySelector('select')
   const star=roster.querySelector('.remake-follow')
@@ -432,6 +431,7 @@ export function mountPlanDUI({ st, controller }) {
     updateBackup()
     controller.syncOwner?.()
     syncEntrance()
+    syncReader()
     if (!bound) {session.open=false;fields.replaceChildren();return}
     if (session.open) void refreshSession()
     // 立绘只随首楼保存一次，不写入每轮角色数值，也不改动 TT 的全局头像。
