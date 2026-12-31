@@ -1332,6 +1332,10 @@ dialog.folioAtlas{position:fixed;inset:0;width:100%;height:100%;height:100dvh;ma
   .faScale output{font-size:14px;min-width:3.4em}
   .faIndex button{font-size:16px}
 }
+@media(max-width:319px){
+  .folioAtlas footer{flex-wrap:wrap}
+  .folioAtlas footer .faScale{flex-basis:100%;justify-content:center;border-left:0}
+}
 @media(max-height:460px){
   .folioAtlas header,.folioAtlas footer{padding-block:0}
   .folioAtlas header h2{font-size:22px}

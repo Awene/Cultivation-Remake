@@ -164,6 +164,22 @@ try{
       await f.locator('[data-ma=plus]').click()
       await f.getByText('150%',{exact:true}).waitFor()
       await f.locator('[data-ma=fit]').click()
+      // 320px 宿主左右各留 8px。只点按钮中心无法发现右半边已被裁切。
+      const originalSize=page.viewportSize()
+      await page.setViewportSize({width:320,height:980})
+      const bounds=await f.locator('.folioAtlas footer').evaluate(el=>{
+        const width=el.ownerDocument.documentElement.clientWidth
+        const buttons=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect())
+        return {width,scroll:el.scrollWidth,left:Math.min(...buttons.map(b=>b.left)),
+          right:Math.max(...buttons.map(b=>b.right)),min:Math.min(...buttons.map(b=>b.width))}
+      })
+      assert.equal(bounds.width,304)
+      assert.ok(bounds.left>=-1&&bounds.right<=305&&bounds.scroll<=305&&bounds.min>=44,
+        '舆图底栏被裁或触控宽度不足 '+JSON.stringify(bounds))
+      await f.locator('[data-ma=plus]').click()
+      await f.getByText('150%',{exact:true}).waitFor()
+      await f.locator('[data-ma=fit]').click()
+      await page.setViewportSize(originalSize)
       await f.locator('[name=map-location]').fill('松津城')
       await f.locator('#faResults [data-to="loc_fj_04_005"]').click()
       await f.locator('.faLore').waitFor()

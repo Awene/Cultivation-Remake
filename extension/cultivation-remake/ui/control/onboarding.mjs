@@ -1,4 +1,4 @@
-import {environment,planningStatus,storyStatus,savedProfiles,profileLabel,setupReference,displayName} from '../../src/onboarding.mjs'
+import {entryReview,planningStatus,storyStatus,savedProfiles,profileLabel,setupReference,displayName} from '../../src/onboarding.mjs'
 import {versionedEntry} from '../../src/entry-template.mjs'
 import {prepareEntry,importIssue,deliverEntry} from '../../src/entry-import.mjs'
 import {canStartOpening} from '../../src/entrance.mjs'
@@ -142,12 +142,12 @@ function importEntry(env,root,inspect,refresh,choice,m,active){
   box.setAttribute('aria-live','polite')
   box.hidden=true
   const start=button(actions,'导入所选版本到酒馆',()=>review(false),'cmd primary')
-  start.disabled=!!inspect().blocked
+  start.disabled=!!inspect().report.blocked
   function review(changed){
     ready(env)
     if(!active())return
-    const result=inspect()
-    refresh(result)
+    const check=inspect(),result=check.report
+    refresh(check)
     box.replaceChildren()
     box.hidden=false
     actions.hidden=true
@@ -157,7 +157,7 @@ function importEntry(env,root,inspect,refresh,choice,m,active){
     const confirm=button(actions2,'已了解，确认导入',async()=>{
       ready(env)
       if(!active())return
-      const stale=()=>JSON.stringify(inspect())!==JSON.stringify(result)
+      const stale=()=>inspect().revision!==check.revision
       if(stale())return review(true)
       cancel.disabled=choice.disabled=true
       const id=m.releaseId
@@ -230,11 +230,10 @@ export function onboarding(env,mirror){
       const ctx=getCtx()
       const blocked=issue||(!setupReference(releases,snapshot,id)?'所选版本已不可用。':null)||
         (st.isGenerating?.()?'请等待酒馆生成结束后再导入。':importIssue())
-      const result=environment({ctx,hostVersion:hostVersion(st),releases,snapshot,selectedRelease:id,verified,blocked,
+      return entryReview({ctx,hostVersion:hostVersion(st),releases,snapshot,selectedRelease:id,verified,blocked,
         opening:snapshot?.bound&&canStartOpening(ctx,st.chat)&&!controller.recoveryStatus()?.readOnly})
-      return {...result,blocked}
     }
-    const refresh=result=>showChecks(report,result)
+    const refresh=check=>showChecks(report,check.report)
     refresh(inspect())
     if(issue||!m)return
     connections(env,body,value=>{mirror(env,'profile_sel',value);refresh(inspect())})
