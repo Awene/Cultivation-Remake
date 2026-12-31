@@ -15,6 +15,13 @@ export function characterTargets(save,player){
 
 // 保留原始分句和语气。授权域按自己的动作、目标和先后顺序解释，不能把引文里的动词当成指令。
 const quote=/“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|‘[^’\n]*’/g
+// 时间短语修饰约定时，约定可以是旧的，动作仍可在本轮执行。
+const agreement=/(?:按(?:照)?|依(?:照)?|如)(?:(?:上(?:一)?(?:次|回|周|月|轮)|之前|先前|昨[日天晚]|当时|早先|此前|刚才)的?)?(?:约定|约好|承诺|商定|计划|吩咐)/g
+const relativeTime=/[零一二两三四五六七八九十百千万几数半\d]+(?:个)?(?:日|天|年|月|周|时辰|刻钟|小时|分钟|秒钟?)/
+const elapsed=new RegExp(relativeTime.source+'(?:之)?前')
+const deferred=new RegExp('(?:过|等|再等)'+relativeTime.source+'(?:后|再)|'+relativeTime.source+'(?:之)?后(?:我|再|才)|一会儿?再')
+const conditionalStart=/^(?:只有(?=等.*才)|若(?:是)?|倘若|假使|假如|如果|等(?:到)?(?=.{1,28}(?:再|才|后|时|之后|之时)))/
+const virtual=/^(?:.*(?:举(?:个|一个)?例(?:子)?|(?:念|读|写|抄|记|加注|引用|朗诵|示范|标注).{0,20})[：:])|(?:我|本人|主角|在下)(?:也|还|依然|仍|只|只是|清楚地)?(?:记得|记起|回想|想起|设想|构想|想过)|(?:脑海|脑中|心中|心里|想象中|梦里|梦中).{0,14}(?:模拟|练习|演练|预演|尝试|演绎|推演|盘算)|(?:模拟|假想|预演|演练)(?:了|一遍|一下|如何|对|向|给|使用)/
 const past=/(?:上(?:一)?(?:次|回|轮|周|个月|月|辈子)|昨[天日夜晚]|前[天日年]|去年|当年|当时|从前|曾经|先前|此前|早先|那时|多年前)/
 const observing=/(?:见证|在旁(?:边)?看|目睹|看见|亲眼看[到见]|旁观|看到|看着|见到|听见|听到)/
 // 未点名的撤回只回指上一条实义分句。带有对象的撤回由具体领域解析。
@@ -41,13 +48,13 @@ function segments(input,{observed=false}={}){
     if(/^(?:但(?:是)?|不过|现在|实际上|最终|后来|接着|随后|眼下|我现在|我决定|我立刻|这次|这回|本轮|如今|转而)/.test(words))scope=''
     const retain=keepDecision.test(words),retract=cancel.test(words)&&!retain
     // “撤销上一轮的命令”本身是当前行为。过往、目击只描述该分句，不吞掉随后自己的动作。
-    const voice=reported.test(words)?'reported':hypothetical.test(words)||/[?？][”」』"’]$/.test(text)||
+    const voice=reported.test(words)||virtual.test(words)?'reported':hypothetical.test(words)||conditionalStart.test(words)||/[?？][”」』"’]$/.test(text)||
       /(?:询问|只问|请问|问道|想知道|可否|[吗么]$)/.test(words)?'conditional':''
     if(voice)scope=voice
-    const timing=words.replace(/(?:按(?:照)?|依(?:照)?|如)(?:上(?:一)?(?:次|回)|之前|先前|昨日|当时)的?(?:约定|约好|承诺|商定|计划|吩咐)/g,'')
-    const history=!retract&&!retain&&(past.test(timing)||/^(?:我|本人|主角|在下)?(?:曾(?!经?用名)|刚才|方才)(?!的|那|这)/.test(timing))
+    const timing=words.replace(agreement,'')
+    const history=!retract&&!retain&&(elapsed.test(timing)||past.test(timing)||/^(?:我|本人|主角|在下)?之前(?!的)/.test(timing)||/^(?:我|本人|主角|在下)?(?:曾(?!经?用名)|刚才|方才)(?!的|那|这)/.test(timing))
     const stage=scope==='reported'||!words?'reported':scope==='conditional'?'hypothetical':
-      history?'past':!retract&&future.test(timing)?'future':explanation.test(words)?'explain':
+      history?'past':!retract&&(future.test(timing)||deferred.test(timing))?'future':explanation.test(words)?'explain':
       !observed&&observing.test(words)?'observed':'current'
     const mode=stage!=='current'?(stage==='hypothetical'||stage==='future'?'conditional':'reported'):
       retract?'cancel':negative.test(words)?'negative':'act'
@@ -108,20 +115,52 @@ export function actionFrames(input,player='',names=[]){
     const body=c.direct.replace(/\s/g,'').replace(/^(?:但(?:是)?|不过|接着|随后|然后|而后|之后|此刻|现在|本轮|这次|这回|此时|最终|最后|还是|轮到|换成|改由|由|而|至于|等到|转而|于是|先|再|又|就|只|这时|今天)*/,'')
     const self=player&&body.startsWith(player)?player:body.match(/^(?:本人|主角|在下|我自己|我本人|自己|我)/)?.[0]
     const other=known.find(n=>body.startsWith(n))??body.match(/^(?:他们|她们|他|她|师父|师傅|师兄|师姐|同伴|同门|伙伴|对方|别人|其他人|其余|你们|旁人|众人)/)?.[0]
+    // “等她服药”“我等待甲的修炼结束”中，主句的等待人不是从句的动作执行者。
+    // 只约束这一分句，同行、一起操作及等待结束后的新动作各自判定。
+    const pending=body.slice(self?.length??0).match(/^(?:等(?:待|着)?|待)(.+)$/)?.[1]
+    const awaited=pending&&(known.find(n=>pending.startsWith(n))??pending.match(/^(?:他|她|师父|同伴|众人)/)?.[0])
+    if(awaited&&c.stage==='current'&&!/^(?:一起|一同|同我|与我|和我|跟我)/.test(pending.slice(awaited.length))){
+      c={...c,stage:'observed',mode:'reported'}
+    }
     const joint=/^(?:我们|我俩|咱们|咱俩)/.test(body)||self&&/^(?:与|和|同|跟|、)/.test(body.slice(self.length))||
       other&&/^(?:与|和|同|跟|、)(?:我|主角|本人)/.test(body.slice(other.length))
     const actual=body.split(/(?:的人是|的是)/).at(1)
     const assigned=actual&&(known.some(n=>actual.startsWith(n))||/^(?:他|她|师父|师傅|师兄|师姐|同伴|对方)/.test(actual))
-    const actor=assigned?'other':joint?'group':self?'self':other?'other':'implicit'
+    const revision=readRevision(c.direct,player)
+    const actor=revision?.kind==='replace'&&!self&&other&&revision.value.startsWith(other)?'implicit':assigned?'other':joint?'group':self?'self':other?'other':'implicit'
     const rest=body.slice((self||other||'').length)
     const delegate=/^(?:只|先|随后|再|又|现在|还是|并|不|不要|不再|想|亲自|打算|决定|暂时|已|让人)*?(?:请(?!问|教|求)|委托(?!已|就|正式|被|是|的|到|结|收|完成|交|报酬|人|方|$)|托付|要求|嘱咐|叫|命令|吩咐|安排|指使|让)(?!我|主角|本人|自己)/.test(rest)
     const undo=actor!=='other'&&c.mode==='cancel'&&genericUndo.test(c.direct.replace(/\s/g,''))?last:undefined
     if(c.mode==='act'&&!/^(?:等等|等下|不|且慢|慢着|想了想)$/.test(c.direct))last=actor==='other'?undefined:c.direct
     if(undo)last=undefined
-    const correction=/(?:改为|改成|改付|改给|改向|改对|改用|改投|换成|更正为?|修正为?|调整为|最后决定|最终决定|以.{1,18}为准)/.test(body)?'replace':
+    const correction=revision?.kind==='replace'||/(?:改为|改成|改付|改给|改向|改对|改用|改投|换成|更正为?|修正为?|调整为|最后决定|最终决定|以.{1,18}为准)/.test(body)?'replace':
       /^(?:我|主角|本人)?(?:另|再|又|追加|加上|另外)/.test(c.direct)?'add':''
-    return {...c,actor,delegate,undo,sequence,correction}
+    return {...c,actor,delegate,undo,sequence,correction,revision}
   })
+}
+
+// 先保留修订动作的宾语，再让各域按自己的参数类型解析。直接从去除句首转折词的
+// body 提取会把“换成乙”的乙当成新主语。省略谓语的修订本身不能发起一次新消耗。
+function readRevision(direct,player){
+  let s=direct.replace(/\s/g,'')
+  if(player&&s.startsWith(player))s=s.slice(player.length)
+  s=s.replace(/^(?:我|本人|主角|先|再|又|最后|最终|决定|现在|这次|这回|还是|就|但|改口(?:说|为)?[：:]?|那就|转而)*/,'')
+  const m=s.match(/^(?:(?:把|将)?(目标|对象|人选|受术者|数量|金额|时长|时间))?(?:改为|改成|换成|换为|改选|换作|更正为|修正为|改(?=对|给|向))(.+)$/)
+  if(m)return {kind:'replace',slot:m[1],value:m[2]}
+  const revert=direct.match(/^(?:我)?(?:最后)?还是(.+)$/)
+  if(revert)return {kind:'resume',value:revert[1]}
+  if(/^(?:哦?不|不是|不对|慢着|且慢|等等|等下|等一下|打住|改(?:了|变)?主意了?)$/.test(s))return {kind:'pause'}
+  if(/^(?:(?:刚才|之前|方才|前面)的?)?(?:这|那|上)?(?:一)?(?:条|道|次|个)?(?:决定|命令|指令|行动|动作|操作|话|提议)?(?:作废|无效|取消|撤回|撤销|收回)(?:了|吧)?$/.test(s)||
+    /^(?:今天|暂时|全程|根本|并|还|谁都)*(?:没(?:有)?|不|别)(?:实际|真的|再|要|做任何)*(?:动手|出手|行动|执行|施术|动)(?:了|吧)?$/.test(s))return {kind:'withdraw'}
+}
+
+// 限定动作前缀，不能只凭开头有“我”就把嵌入另一谓语的动词当作自己执行。
+export function directSpeaker(prefix,player){
+  let s=prefix.replace(agreement,'')
+  if(player)s=s.replaceAll(player,'我')
+  const denied=/(?:不|未|没|拒绝|禁止|别|暂缓)/.test(s.replace(/分别|另外/g,''))
+  if(!denied&&s.includes('会'))return
+  if(/^(?:我|本人|主角|在下|自己|亲自|此刻|现在|当下|随即|立即|立刻|马上|当场|直接|悄悄|暗中|缓缓|当即|随手|抬(?:起)?(?:左|右)?手|悄然|明确|正式|今日|今天|此时|本轮|这次|这回|再次|再|还|也|又|就|已|只|先|才|要|决定|选择|确认|同时|分别|各|暂时|随后|接着|紧接着|接下来|然后|而后|之后|终于|于是|转而|而|但|另|另外|追加|加上|最终|最后|还是|改|成|为|换|更正|修正|不|未|没|别|没有|绝|会|并|拒绝|禁止|暂缓|真的|实际)*$/.test(s))return denied?'deny':'affirm'
 }
 
 // 钱物并列省略第二个“给”时，只有前后均为已知收件人和计量短语才补出分界。
