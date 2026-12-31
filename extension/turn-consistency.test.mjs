@@ -399,3 +399,46 @@ test('历史选中候选异步读回时拒绝换候选、旧版本回填及损�
   chat[0].variables[0]={...cold,remake_expired:true}
   assert.deepEqual(await recentPayments(chat,valid),[])
 })
+
+test('交割退回用当前待结算状态、原委托人和下一步号，缺面板或重排不重做动作',()=>{
+  const {second}=acquired()
+  const t=make(give,second.finalSave)
+  const done={step:1,title,op:'达成',progress:'查验。'}
+  run(t,'manage_quest',done)
+  const pay={step:2,op:'交付',title,npcName:client}
+  for(const r of [handoff(t),t.execPlannerTool('manage_quest',{...pay,step:1}),
+      t.execPlannerTool('manage_quest',{...pay,npcName:'厉无常'})]){
+    assert.equal(r.accepted,false)
+    assert.ok(r.下一步.includes(JSON.stringify(pay)),JSON.stringify(r))
+  }
+  run(t,'manage_quest',pay)
+  const paid=t.exportRecoveryDraft().stagedSave
+  for(const ids of [['1'],['2','1'],['1','1','2'],['1','3']]){
+    const r=t.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,stopAt:'结束',
+      beats:ids.map((panelId,i)=>({order:i+1,summary:'按约交割',panelId}))})
+    assert.equal(r.accepted,false)
+    assert.deepEqual(r.panelIds,['1','2'])
+    assert.match(r.下一步,/1·历练.*待结算.*2·历练.*已结清/)
+    assert.deepEqual(t.exportRecoveryDraft().stagedSave,paid)
+  }
+  assert.ok(handoff(t).accepted)
+})
+test('报酬不足时保留待结算并如实交接，禁止单独交货后宣称未能交付',()=>{
+  const {ids:[id],second}=acquired(),saved=second.finalSave
+  saved.人物[client].持有.灵石=2
+  const t=make(give,saved)
+  const done={step:1,title,op:'达成',progress:'查验。'}
+  const r=run(t,'manage_quest',done)
+  assert.match(r.result.下一步,/不足以支付约定的7枚/)
+  const failed=t.execPlannerTool('manage_quest',{step:2,op:'交付',title,npcName:client})
+  assert.equal(failed.accepted,false)
+  assert.doesNotMatch(failed.下一步,/manage_quest|2枚/)
+  assert.equal(handoff(t,'出资不足，未能交付。').accepted,true)
+  const p=t.exportRecoveryDraft().stagedSave
+  assert.equal(p.人物[hero].持有.物品[id],1)
+  assert.equal(p.历练[title].状态,'待结算')
+  const other=make(give,saved)
+  run(other,'manage_quest',done)
+  run(other,'manage_inventory',{step:2,actions:[{op:'交给',kind:'物品',id,npcName:client}]})
+  assert.match(handoff(other,'未能交付。').error,/只交货/)
+})

@@ -393,3 +393,21 @@ test('出战灵兽跨楼结转，零秒停战不漏秒，手动第二秒寿尽�
     }
   }
 })
+
+test('交锋退回区分未排阵、已排阵和已有战报，修订交接不再打一次',()=>{
+  const ids=['player',li],s=make({playerInput:'我和厉无常切磋一轮。我放出乘风，他放出藏雪。记下各自的随行。'})
+  const hand=panelId=>s.execPlannerTool('submit_plan_handoff',{elapsedSeconds:0,stopAt:'等待回应',
+    scene:{presentNpcIds:[li]},refs:{characters:[{id:li}]},
+    beats:[{order:1,summary:'双方切磋一轮。',panelId}]})
+  assert.match(hand('').下一步,/先 create_battle/)
+  assert.ok(open(s,ids).accepted)
+  assert.match(hand('').下一步,/只调 advance_battle/)
+  const r=play(s,{orders:ids.map(skip)})
+  assert.equal(r.roundsSettled,1)
+  const after=state(s)
+  assert.match(hand('').下一步,/1·战报/)
+  assert.ok(hand(r.panelId).accepted)
+  assert.deepEqual(state(s).时间,after.时间)
+  const check=s.buildSettlementUserMessage('你放出灵兽乘风，厉无常放出傀儡藏雪。双方防守一轮。<panel id="1"/>')
+  assert.match(check,/按战报记入事件摘要.*乘风.*藏雪/)
+})

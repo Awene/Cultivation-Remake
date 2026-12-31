@@ -87,7 +87,7 @@ export const combat={
     const expected=played(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
       played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
     if(!battle){
-      if(expected)throw Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。')
+      if(expected)throw Object.assign(Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。'),{missingReceipt:'battle'})
       return
     }
     const {panelId,roundsSettled,participants}=battle
@@ -105,6 +105,10 @@ export const combat={
     const proof={panelId,roundsSettled,allies,remember:/记住|记下|记到|记入/.test(intent),expected}
     this.check(proof,{panels})
     return proof
+  },
+  settle({allies,remember}){
+    if(!remember||!allies.length)return []
+    return ['按战报记入事件摘要，'+allies.map(a=>a.owner+'的'+a.kind+'「'+a.name+'」').join('、')+'。']
   },
   story({allies,expected},{text}){
     if(expected && didNotFight(text))throw Error('正文否认已经结算的交锋。')

@@ -210,8 +210,13 @@ const quests={
     const take=!past && (expected && accept.test(intent) || accept.test(actionText(summary)))
     const deliver=!past && (expected && paid.test(intent) || paid.test(actionText(summary)))
     const accepts=steps.filter(x=>x.op==='接取'), deliveries=steps.filter(x=>x.op==='交付')
+    const binding=ctx.delivery
+    if(binding&&!deliveries.some(x=>x.title===binding.title)&&
+       (held(save,player,binding.id)!==held(initial,player,binding.id)||
+        held(save,binding.client,binding.id)!==binding.previous))
+      throw Error('尚无约定的交付回执，不能只交货不付酬。')
     if(take && !accepts.length)throw Error('接下委托须用 manage_quest 接取，填 step、title、terms{goal,delivery,currency}，私人另填 npcName。查询或写入记忆不能接单。')
-    if(deliver && !deliveries.length)throw Error('委托结清须有 manage_quest 交付回执，达成或单独转账不能结案。')
+    if(deliver && !deliveries.length)throw Object.assign(Error('委托结清须有 manage_quest 交付回执，达成或单独转账不能结案。'),{missingReceipt:'delivery'})
     const titles=[...new Set([...Object.keys(initial.历练??{}),...steps.map(s=>s.title)])]
     if(!titles.length)return
     const expired=ctx.expiredTitles??到期委托(save)

@@ -1,3 +1,5 @@
+import { 到期委托 } from '../lib/quests/tools.mjs'
+
 // 寻物委托通常在拿到实物前订立。只在本轮明确交还且原约、实物、受领人唯一时，
 // 把一件物品绑定到本次交割副本。价格、在场、期限、库存和结案仍由原委托工具一次核对。
 const held=(save,owner,id)=>save.人物[owner]?.持有?.物品?.[id]??0
@@ -44,15 +46,25 @@ export function deliveryFor(initial,player,input,intent,present){
   if(proposals.length===1)return proposals[0]
 }
 
-export function deliveryHint(save,binding,step){
+export function deliveryHint(save,binding,step,present){
   if(!binding)return
   const {title,client,player,id,name}=binding
   const q=save.历练?.[title]
   if(!q)return save.委托结案?.[title]==='已结清'?'已结清，直接交接。':undefined
+  // 退回后只建议当前仍能办理的步骤，不能让规划器按旧模板反复交货或虚构酬劳。
+  if(save.战况||到期委托(save).includes(title))return '战斗中或委托已逾期，未能交付。'
+  if(q.人物ID!==binding.clientId||save.人物[client]?.人物ID!==q.人物ID||present&&!present.includes(q.人物ID))
+    return '原委托人不在场或身份不符，未能交付。'
+  if(q.交付节点&&(save.在途||save.地点.节点!==q.交付节点))return '尚未抵达约定地点，未能交付。'
   const ready=q.状态==='待结算'
+  if(ready&&q.灵石>save.人物[client].持有.灵石)
+    return '出资人不足以支付约定的'+q.灵石+'枚灵石。按未能交付交接，不另转账或结案。'
+  const kept=held(save,player,id),now=held(save,client,id)
+  if(!(kept===1&&now===binding.previous||!kept&&now===binding.previous+1))
+    return '请核对指定原物的持有人，未能交付。'
   const next={step,op:ready?'交付':'达成',title,...(ready?{npcName:client}:{progress:'已找到'+name})}
   return 'manage_quest '+JSON.stringify(next)+(ready?'':'，成功再交付给'+client)+'。'+
-    (held(save,player,id)?'交付时按指定实例自动交物并付酬。':'已转交实物，仅按约付酬。')
+    (kept?'交付时按指定实例自动交物并付酬。':'已转交实物，仅按约付酬。')
 }
 
 export function deliveryInput(save,args,binding){

@@ -849,7 +849,7 @@ export function createPlanDTurnSession(staticData, {
         .map(([n,p])=>n+' '+[p.身份 && '当前身份 '+(p.身份.join('、')||'未任职'),p.本源ID && (p.离体本源?'器灵离体':'器灵附器中')].filter(Boolean).join('，')),
       ...(player.身份?.length ? ['玩家已有身份 '+JSON.stringify(player.身份)] : []),
       ...委托提示(stagedSave),
-      ...(delivery?[deliveryHint(stagedSave,delivery,1)]:[]),
+      ...(delivery?[deliveryHint(stagedSave,delivery,1,presentNpcIds)]:[]),
       ...[pairCue(intent,initialSave,stagedSave,玩家名,actions.length+1)].filter(Boolean),
       ...answerCue(answer),
       ...companionCue(companions),
@@ -899,6 +899,25 @@ export function createPlanDTurnSession(staticData, {
     if (receipt?.accepted && (stepActions.includes(name)||name==='submit_plan_handoff') ||
         name==='advance_battle' && receipt?.postStatus)
       fallback.observe(stagedSave,receipt)
+    if(receipt?.accepted===false&&!handoffObj&&!panelsById.reincarnation&&!actions.at(-1)?.result.reason){
+      const handing=name==='submit_plan_handoff'
+      if(handing&&receipt.panelIds){
+        const order=receipt.panelIds.map(id=>{
+          const panel=panelsById[id]
+          return id+'·'+(panel.type==='battle'?'战报':panel.type==='quest'?panel.data.标题:panel.type??'行动')
+        })
+        return {...receipt,下一步:order.length?'只修订 beats，不重做行动。panelId 顺序 '+order.join(' → '):'本轮没有行动面板，所有 panelId 留空。'}
+      }
+      if(handing&&!battlePause&&!battleReceipt&&receipt.missingReceipt==='battle'){
+        const next=pendingBattle||stagedSave.战况?'阵容已定，实际交手只调 advance_battle。':'实际交手先 create_battle 排阵，再 advance_battle。'
+        return {...receipt,下一步:next+'未交手须如实说明。'}
+      }
+      if(delivery&&((name==='manage_quest'&&['达成','交付'].includes(args?.op))||
+          handing&&receipt.missingReceipt==='delivery')){
+        const next=deliveryHint(stagedSave,delivery,actions.length+1,排除已故人物(presentNpcIds,stagedSave))
+        if(next)return {...receipt,下一步:next}
+      }
+    }
     if(receipt?.accepted===false && ['generate_item','manage_inventory','submit_plan_handoff'].includes(name)){
       const next=pairCue(intent,initialSave,stagedSave,玩家名,actions.length+1)
       if(next)return {...receipt,下一步:next}
@@ -1178,7 +1197,7 @@ export function createPlanDTurnSession(staticData, {
           突破:out.突破, 突破预览:out.突破预览, 分配:out.分配, 修炼:out.修炼, 心法:out.心法, 服药:out.服药, 双修:out.双修, 修为转移:out.修为转移, 重修:out.重修
         }
         if(delivery && out.委托?.名称===delivery.title && ['达成','交付'].includes(args.op))
-          result.下一步=deliveryHint(out.save,delivery,step+1)
+          result.下一步=deliveryHint(out.save,delivery,step+1,presentNpcIds)
         if(name==='generate_item'||name==='manage_inventory'){
           const next=pairCue(intent,initialSave,out.save,玩家名,step+1)
           if(next)result.下一步=next
@@ -1202,8 +1221,7 @@ export function createPlanDTurnSession(staticData, {
         actions.push(receipt)
         return structuredClone(receipt)
       } catch (e) {
-        const hint=delivery && name==='manage_quest'?deliveryHint(stagedSave,delivery,actions.length+1):null
-        return {accepted:false, error:e.message+(hint?' '+hint:''), panelId:null, result:{status:'rejected',elapsedSeconds:0}}
+        return {accepted:false, error:e.message, panelId:null, result:{status:'rejected',elapsedSeconds:0}}
       }
     }
     if (name==='create_battle' || name==='inspect_battle' || name==='advance_battle') {
@@ -1394,8 +1412,8 @@ export function createPlanDTurnSession(staticData, {
       const expected=Object.keys(panelsById).filter(k=>/^\d+$/.test(k))
       // 多轮合并战报可分节拍叙述，保留原有的末次引用去重。不得把同一轮重试写成多轮。
       if(battleReceipt&&ids.filter(id=>id===battleReceipt.panelId).length>Math.max(1,battleReceipt.roundsSettled))
-        return {accepted:false,error:'战报对应的实际轮数为 '+battleReceipt.roundsSettled+'，重复回执不是新行动。战报 panelId 只写一次。'}
-      const effective=ids.filter((id,i)=>ids.lastIndexOf(id)===i)
+        return {accepted:false,error:'战报对应的实际轮数为 '+battleReceipt.roundsSettled+'，重复回执不是新行动。战报 panelId 只写一次。',panelIds:expected}
+      const effective=ids.filter((id,i)=>id!==battleReceipt?.panelId||ids.lastIndexOf(id)===i)
       if (effective.length!==expected.length || expected.some((id,i)=>id!==effective[i]))
         return {accepted:false,error:'按行动顺序将这些 panelId 各放到对应节拍，其他拍留空',panelIds:expected}
       const final = ordinary?.save ?? stagedSave
@@ -1590,7 +1608,7 @@ export function createPlanDTurnSession(staticData, {
         })
         delete normalized.promotions
         consistency.plan({...turnContext(normalized,final),expiredTitles})
-      } catch (e) { return {accepted:false,error:e.message} }
+      } catch (e) { return {accepted:false,error:e.message,...(e.missingReceipt&&{missingReceipt:e.missingReceipt})} }
       const timeline=writerTimeline(world,initialSave,final,frames,normalized.refs)
       timeline.given=[...(args.factsLocked??[]),...normalized.factsLocked.slice(endOfTurnFacts)]
       const playerLook=save=>{
@@ -1680,7 +1698,7 @@ export function createPlanDTurnSession(staticData, {
     const answer=factsFor(audience)
     return {
       input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
-      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,companions,mem,previousPanels,panels:panelsById,
+      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,companions,delivery,mem,previousPanels,panels:panelsById,
       battle:battleReceipt,paused:Boolean(battlePause),
       interrupted:Boolean(panelsById.reincarnation || actions.at(-1)?.result.reason)
     }
