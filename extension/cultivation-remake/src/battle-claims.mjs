@@ -1,0 +1,130 @@
+import {amount,digits,additional,total,claimLines,conflict} from './event-claims.mjs'
+import {verifyBattleActs,verifyRounds} from './battle-receipts.mjs'
+
+// 只保存战报中可验证的动作，不保存骰面、装备或整段文本。命中事件可能是未命中。
+// 同一阵法的施法者、实际注灵和是否成阵来自结阵事件，不能从 orders 或战后余量推测。
+export function captureBattleFacts(result,participants,prior=0,arts={}){
+  const people=participants.filter(p=>!p.离场&&!p.id.startsWith('unit:'))
+  const rounds=[]
+  for(const r of result.逐轮){
+    if(!r.耗时秒)continue
+    const actions=[]
+    for(const e of r.战报??[]){
+      if(!['主要','额外'].includes(e.阶段))continue
+      const index=people.findIndex(p=>p.name===e.行动者)
+      if(index<0)continue
+      if(e.事件==='结阵')actions.push({index,art:arts[e.功法]?.名称??e.功法,charge:e.注灵,formed:e.结成})
+      else if(['命中','俘获','干扰'].includes(e.事件)){
+        const target=people.findIndex(p=>p.name===e.目标)
+        actions.push({index,attack:true,target,...(e.结果&&{hit:e.结果!=='未命中'})})
+      }
+    }
+    rounds.push(actions)
+  }
+  return {prior,people:people.map(p=>[p.id,p.name]),rounds}
+}
+
+const unit='(?:个)?(?:轮|回合)'
+const ordinal=new RegExp('第('+digits+')'+unit)
+const complete=/结束|打完|结束了|完毕|收场|落幕|打罢|战罢|告终|完成/
+const exchange='(?:切磋|交手|交锋|过招|对战|比试|试招|战斗|打满|打了|打完|打|战|推进)'
+const count=new RegExp(exchange+'(?:了|共|只|满|完|上|持续|进行|整整|合计|总计|累计|一共|总共|共计)*('+digits+')'+unit,'g')
+const direct=/^(?:本轮|这轮|全程|从头到尾|始终|一直|并|率先|当即|随后|刚刚|依然|仍然|已|了|全都|都|均|双双|也|又|各自|各|分别|紧接着|立刻|立即|抢先|突然|主动|近身|选择|挥剑|拔剑|发起|发动|向前|先|则|却|上前|直接|还|继续|出手|趁机|一齐|同时)*/
+const aggressive=/^(?:攻击|进攻|反击|出击|还手|攻势|攻向|击中|命中|挥剑攻向|出招攻击)(?!的|力|性|范围|方向|指令|意图|之前|时|计划|架势|姿态|率)/
+const passive=/^(?:(?:只是|仅仅|只|仅)(?:防守|招架|躲闪|格挡|闪避|旁观)|(?:并未|从未|没|没有|未曾|未)(?:主动|发起|发动)*(?:攻击|进攻|反击|出手|出击|还手))/
+const charge=new RegExp('(?:注入|灌入|注灵|注了)(?:了|共|整整|足足|总共)?('+digits+')(?:点|单位|份)?(?:的)?灵气')
+const forming=/(?:布下|布成|结成|布好|结好|布置好|开启|成功布置|成功结出)(?:了)?[^，。]{1,15}阵|(?:阵法|阵)(?:已然|已经|已|终于|成功)?(?:布成|结成|成形)/
+const unreal=/尚未|准备|请求|要求|命令|让他|让她|吩咐|可以|不妨|足以|想要|试图|尝试|打算|邀请|希望|差点|本来|原本|本应|本应当|本该|本欲|之后再|再来|欲要|未能|没能|不曾成功/
+
+function identify(line,people){
+  let rest=line.split(/看见|看到|见到|目睹|亲眼见证|旁观到/).at(-1)
+    .replace(/^(?:随后|这轮|本轮|这次|这一轮|而后|当即|接着|最后|于是|不过|但|然而|此时|此刻|现在|同时|场中|接下来|在这一轮)*/,'')
+  rest=rest.replace(new RegExp('^(?:在)?第'+digits+unit+'(?:中|里)?'),'')
+  const names=people.map(([id,name],i)=>({id,name,i})).sort((a,b)=>b.name.length-a.name.length)
+  if(/^(?:两人|二人|双方|他们二人|她们二人|我们俩)/.test(rest)&&people.length===2)
+    return {indices:[0,1],body:rest.replace(/^(?:两人|二人|双方|他们二人|她们二人|我们俩)/,'')}
+  const indices=[]
+  while(rest){
+    const actor=names.find(p=>rest.startsWith(p.name))??names.find(p=>p.id==='player'&&/^(?:你|主角|我)(?!们)/.test(rest))
+    if(!actor)break
+    indices.push(actor.i)
+    rest=rest.startsWith(actor.name)?rest.slice(actor.name.length):rest.replace(/^(你|主角|我)/,'')
+    if(!/^[和与及、跟同]/.test(rest)||!names.some(p=>rest.startsWith(p.name,1)))break
+    rest=rest.slice(1)
+  }
+  return {indices,body:rest}
+}
+
+function verifyActor(line,people,actions,source,partial){
+  const {indices,body}=identify(line,people)
+  if(!indices.length)return
+  const verb=body.replace(direct,'').replace(/^了/,'')
+  const input=charge.exec(body)
+  const formed=forming.test(body)
+  for(const i of indices){
+    const actor=people[i][1],owned=actions.filter(a=>a.index===i)
+    const attacks=owned.filter(a=>a.attack)
+    const error=s=>conflict(source+'与战斗回执不符，'+actor+s)
+    if(aggressive.test(verb)){
+      if(!attacks.length)error('没有该次主动出手。')
+      const target=people.findIndex(([,name])=>verb.includes(name))
+      if(target!==-1&&attacks.every(a=>a.target>=0&&a.target!==target))error('攻击对象不符。')
+      const aimed=attacks.filter(a=>target<0||a.target===target)
+      if(aimed.length&&/^(?:击中|命中)/.test(verb)&&aimed.every(a=>a.hit===false))error('实际攻击未命中。')
+      if(aimed.length&&/落空|未命中/.test(verb)&&aimed.every(a=>a.hit===true))error('实际攻击已命中。')
+    }
+    if(!partial&&attacks.length&&(passive.test(verb)||/^跳过了?(?:全部|本轮)行动/.test(verb)))error('实际已经出手。')
+    if((input||formed)&&body.includes('阵')&&!/并未|未曾|没能|没有|失败|未成|维持中的|原有的|结成的|布下的/.test(body)){
+      const named=/(?:布下|布成|结成|布好|结好|布置好|开启|成功布置|成功结出|给|向|为)(?:了)?([^，。]{1,12}?阵)(?!法)/.exec(body)?.[1]
+      const charged=owned.filter(a=>a.art&&(!named||named===a.art||body.includes(a.art)))
+      if(!charged.length||formed&&!charged.some(a=>a.formed))error('没有该次结阵回执。')
+      if(input&&charged.every(a=>a.charge!==amount(input[1])))error('结阵注灵数量与战报不符。')
+    }
+  }
+}
+
+// 跨事件只对明确的追加计数，普通复述不再推进一次。序号相对于本场，
+// “这次交手”相对于本楼；上一楼已经发生的轮数只计入本场累计。
+export function verifyCombatClaims(proof,texts,source){
+  const {facts,acts,roundsSettled:n}=proof
+  if(!facts){
+    for(const text of texts){
+      verifyRounds(text,n,source)
+      verifyBattleActs(acts,text,source)
+    }
+    return
+  }
+  const {rounds,prior,people}=facts
+  const all=rounds.flat()
+  let previous=0
+  const lines=texts.flatMap(claimLines).filter(line=>!unreal.test(line))
+  // 明确分段时才允许某段少于本楼总数，避免把普通的少报也看成部分复述。
+  const segmented=lines.some(s=>additional.test(s)&&[...s.matchAll(count)].some(m=>additional.test(s.slice(0,m.index))))
+  for(const line of lines){
+    const order=ordinal.exec(line)
+    const announced=[...line.matchAll(count)]
+    const denied=/没有|并未|未曾|未|没|不到|不足/.test(line)
+    if(order&&complete.test(line)&&!denied&&amount(order[1])>prior+n)
+      conflict(source+'出现尚未结束的战斗轮次。')
+    if(!announced.length||denied)verifyRounds(line,n,source)
+    let start=0
+    if(!denied)for(const match of announced){
+      const value=amount(match[1])
+      const phrase=line.slice(start,match.index+match[0].length)
+      start=match.index+match[0].length
+      const cumulative=total.test(phrase)&&!/本轮|本次|这一次|这次|本楼/.test(phrase)
+      const extra=!cumulative&&additional.test(phrase)&&previous>0
+      const actual=cumulative?prior+n:n
+      const seen=value+(extra?previous:0)
+      const exact=cumulative||/只|仅|总|一共|共计|合计|恰好|本次|这次|本楼/.test(phrase)||
+        !segmented&&!order&&!/先|开始|起初|前半|头一/.test(phrase)
+      if(seen>actual||exact&&seen!==actual)
+        conflict(source+'的交锋轮数与战报不符，本次实际推进 '+n+' 轮。')
+      previous=cumulative?n:seen
+    }
+    const pos=order?amount(order[1])-prior-1:undefined
+    if(order&&!rounds[pos])continue
+    const partial=rounds.length>1&&!order&&!/全程|始终|从未|一直|从头到尾/.test(line)
+    verifyActor(line,people,order?rounds[pos]:all,source,partial)
+  }
+}

@@ -1,8 +1,9 @@
-import {actionClauses} from './action-intent.mjs'
-import {authorizePill,capturePill,practiceIssue} from './practice-receipts.mjs'
+import {eventTexts} from './event-claims.mjs'
+import {compareGameplay} from './gameplay-claims.mjs'
+import {authorizePill,capturePill} from './practice-receipts.mjs'
 import {allowMeditation} from './meditation-intent.mjs'
-import {authorizeProduction,captureProduction,planProduction,productionIssue} from './production-receipts.mjs'
-import {captureBreakthroughs,breakthroughIssue} from './breakthrough-receipts.mjs'
+import {authorizeProduction,captureProduction,planProduction} from './production-receipts.mjs'
+import {captureBreakthroughs} from './breakthrough-receipts.mjs'
 
 export const gameplayRule={
   id:'gameplay',
@@ -22,34 +23,18 @@ export const gameplayRule={
   },
   plan(context,rows){
     const {player,summary,save,audience=[]}=context
-    if(!rows.length)return
+    // 空回执也有意义。只留主角名与有无交锋，供正文、记忆核对明确的当轮结果。
+    if(!rows.length)return player?{player,rows,noBattle:!context.battle}:undefined
     planProduction(context,rows)
     const others=Object.keys(save.人物).filter(n=>n!==player&&audience.includes(save.人物[n].人物ID))
-    const evidence={player,rows,others}
-    compare(evidence,summary)
+    const evidence={player,rows,others,noBattle:!context.battle}
+    compareGameplay(evidence,[summary])
     return evidence
   },
   // 数量在正文完成即可核对。冲关可能有多次自动尝试，核验时按同一人物的回执连同事件核对。
-  story(evidence,{text}){compare(evidence,text,true)},
+  story(evidence,{text}){compareGameplay(evidence,[text],true)},
   check(evidence,{memory,text}){
-    compare(evidence,text)
-    for(const item of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])])compare(evidence,item.summary)
+    compareGameplay(evidence,[text])
+    compareGameplay(evidence,eventTexts(memory))
   }
-}
-
-function conflict(message){
-  throw Object.assign(Error(message),{code:'RECEIPT_CONFLICT'})
-}
-
-// 已发生的断言才与回执比较，保留假设、计划、上轮回顾和转述。
-function claims(text){
-  return actionClauses(text,{observed:true}).filter(x=>x.mode!=='reported'&&x.mode!=='conditional')
-    .map(x=>x.text.replace(/[“「『"][^”」』"\n]*[”」』"]/g,'').replace(/\s/g,''))
-    .filter(s=>s&&!/假使|倘使|假设|倘能|假若|若是|若能|若有|若成功|一旦|本可|本能|要想|盼望|有望|有朝一日|预计|预期|打算|计划|上次|此前|曾经|从前|能否|会不会|本该|以为|想象|万一/.test(s))
-}
-function compare(evidence,text,productionOnly=false){
-  if(!text||!evidence.rows.some(r=>r.production||(!productionOnly&&(r.gates?.length||r.pill||r.meditateSeconds!=null))))return
-  const lines=claims(text)
-  const issue=productionIssue(evidence.rows,lines)||(!productionOnly&&(breakthroughIssue(evidence,lines)||practiceIssue(evidence,lines)))
-  if(issue)conflict(issue)
 }

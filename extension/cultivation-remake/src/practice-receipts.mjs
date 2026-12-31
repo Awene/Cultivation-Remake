@@ -2,6 +2,7 @@ import {修炼药类} from '../lib/consumables/pills.mjs'
 import {计算时长} from '../lib/growth/clock.mjs'
 import {actionFrames} from './action-intent.mjs'
 import {actorsBefore} from './breakthrough-receipts.mjs'
+import {additional} from './event-claims.mjs'
 import {chineseNumber} from './companion-actions.mjs'
 
 const number=s=>/^\d/.test(s)?Number(s):chineseNumber(s)
@@ -82,11 +83,18 @@ export function capturePill({name,player,args,before,after,receipt}){
 }
 
 const duration=/(?:打坐|入定|吐纳|静修|冥想|排毒|闭关|修炼)(?:了|共|整整|持续|足足|合计|时长为)*(\d+|[一二两三四五六七八九十百千万零]+)个?(时辰|刻钟?|分钟?|日|天|月|年|秒)(?![半余多又])/
-// 同一事项多次执行时，如果没有序号或合计标志，不猜含混省略的指向。
-function select(rows,line){
+// 每种动作在同一来源内独立计数。复述不追加，只有明确先后关系才消费下一步。
+function select(rows,line,cursor){
   const index=sequence.exec(line)
-  if(index)return rows.slice(number(index[1])-1,number(index[1]))
-  return rows.length===1||combined.test(line)?rows:[]
+  if(combined.test(line)&&!index){
+    cursor.seen=rows.length
+    return rows
+  }
+  const next=additional.test(line)&&cursor.seen>0
+  const n=index?number(index[1]):next?cursor.seen+1:1
+  cursor.seen=Math.max(cursor.seen,n)
+  if(n>rows.length||n<1)return null
+  return index||next||rows.length===1||/先|首次|初次/.test(line)?[rows[n-1]]:[]
 }
 
 export function practiceIssue({player,rows,others=[]},lines){
@@ -94,19 +102,24 @@ export function practiceIssue({player,rows,others=[]},lines){
   const sits=rows.filter(r=>r.meditateSeconds!=null)
   if(!pills.length&&!sits.length)return
   let subjects=[player],lastDose
+  const sitting={seen:0},dosing={seen:0}
   for(const line of lines){
     const dose=take.exec(line),span=duration.exec(line),stock=left.exec(line)
-    if(!dose&&!span&&!stock)continue
-    const at=Math.min(...[dose,span,stock].filter(Boolean).map(m=>m.index))
+    const rest=/(?:打坐|入定|吐纳|静修|冥想|闭关)(?!的|时|前|法|姿势)/.exec(line)
+    if(!dose&&!span&&!stock&&!rest)continue
+    const at=Math.min(...[dose,span,stock,rest].filter(Boolean).map(m=>m.index))
     subjects=actorsBefore(line.slice(0,at),[player,...others],player,subjects)
     if(!subjects.includes(player)||/计划|准备|尝试|最多|至多|不超过|只需/.test(line))continue
-    if(span&&sits.length&&!negative.test(line.slice(0,span.index))){
-      const chosen=select(sits,line)
-      if(!chosen.length&&sequence.test(line))return '主角打坐次数与实际回执不符。'
-      const value=number(span[1]),unit=({分钟:'分',刻钟:'刻',天:'日'})[span[2]]??span[2]
-      if(chosen.length&&chosen[0].startTime&&value>0&&Number.isSafeInteger(value)){
+    const deniesSit=rest&&negative.test(line.slice(0,rest.index))
+    if(deniesSit&&sits.some(r=>r.meditateSeconds>0)&&!span&&!/不再|没有再|未再|尚未|未能|没能|打坐后/.test(line))
+      return '主角已有实际打坐回执，不能记作未打坐。'
+    if((span||rest)&&sits.length&&!negative.test(line.slice(0,(span??rest).index))){
+      const chosen=select(sits,line,sitting)
+      if(!chosen)return '主角打坐次数与实际回执不符。'
+      if(span&&chosen[0]?.startTime){
+        const value=number(span[1]),unit=({分钟:'分',刻钟:'刻',天:'日'})[span[2]]??span[2]
         const actual=chosen.reduce((n,r)=>n+r.meditateSeconds,0)
-        if(计算时长(chosen[0].startTime,{duration:{value,unit}})!==actual)
+        if(Number.isSafeInteger(value)&&value>0&&计算时长(chosen[0].startTime,{duration:{value,unit}})!==actual)
           return '主角实际打坐时长为'+actual+'秒，与叙述不符。'
       }
     }
@@ -117,16 +130,20 @@ export function practiceIssue({player,rows,others=[]},lines){
     if(dose){
       const denied=negative.test(line.slice(0,dose.index))
       if(!applicable.length&&!denied)return '主角实际服用丹药与叙述品类不符。'
-      const chosen=select(applicable,line)
-      if(!chosen.length&&sequence.test(line)&&!denied)return '主角服用丹药次数与实际回执不符。'
+      const chosen=denied?applicable:select(pills,line,dosing)
+      if(!chosen)return '主角服用丹药次数与实际回执不符。'
+      if(!denied&&chosen.length===1&&!applicable.includes(chosen[0]))return '主角本次服用的丹药与实际回执不符。'
       const count=amount.exec(line.slice(dose.index,stock?.index))
-      const paid=chosen.reduce((n,p)=>n+p.count,0)
-      if(chosen.length&&(denied?(!count||number(count[1])===paid):count&&number(count[1])!==paid))
+      const matched=chosen.length?chosen.filter(p=>applicable.includes(p)):applicable.length===1?applicable:[]
+      const paid=matched.reduce((n,p)=>n+p.count,0)
+      if(matched.length&&(denied?(!count||number(count[1])===paid):count&&number(count[1])!==paid))
         return '主角实际服用'+paid+'枚，请按回执核对。'
-      lastDose=chosen.at(-1)
+      if(!denied)lastDose=matched.at(-1)
     }
     if(stock){
-      const item=kind||named.length||/丹药/.test(line)?applicable.at(-1):/^(?:还剩|剩余|余下|尚余|仅余|剩下)/.test(line)?lastDose:undefined
+      const namedStock=kind||named.length||/丹药/.test(line)
+      const sameStep=dose&&lastDose&&applicable.includes(lastDose)
+      const item=sameStep?lastDose:namedStock?applicable.at(-1):/^(?:还剩|剩余|余下|尚余|仅余|剩下)/.test(line)?lastDose:undefined
       if(item&&item.remaining!==number(stock[1]))return '服用后丹药剩余数量与实际库存不符。'
     }
   }

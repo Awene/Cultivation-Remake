@@ -221,7 +221,7 @@ export function productionIssue(rows,lines){
   let inventory=false,focus
   for(const line of lines){
     if(ordinal.test(line))focus=selection(batches,line)
-    else if(total.test(line)||/最后|最终|结余|全部炼制完成/.test(line))focus=undefined
+    else if(total.test(line)||/最后|最终|结余|全部炼制完成/.test(line)||/^(?:接下来|随后|接着|另|而后|下一批)/.test(line)&&madeVerb.test(line))focus=undefined
     const chosen=focus??selection(batches,line)
     const left=stock.exec(line)
     const wasInventory=inventory
