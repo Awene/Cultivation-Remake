@@ -1,5 +1,6 @@
+import { hasRelic } from '../character/relics.mjs';
 import { 写入技艺 } from '../growth/proficiency.mjs';
-import { 场景表, 技艺表, 技艺分组, 难度表, 规则, 判定 } from './check.mjs';
+import { 场景表, 技艺表, 技艺分组, 难度表, 规则, 比分, 结算判定 } from './check.mjs';
 import { 大境界 } from '../balance/prices.mjs';
 import { 五维 } from '../growth/scales.mjs';
 import { 人物气血上限 } from '../combat/rules.mjs';
@@ -36,6 +37,15 @@ function 参判人(save,姓名,玩家,在场,场景,判据){
   // 从存档读基础资料。预览页的辅助分值不能由规划模型提交。
   return {修炼进度:p.修炼进度,属性:p.属性,技艺:k?{[技艺分组(k)]:{[k]:永久}}:{},
     技艺余量:p.技艺余量,辅助:读取场景辅助(save,p,场景)};
+}
+
+// 仅改主角实际参与的隐匿项。反向察觉以隐匿为防守项，其他场景仍用原判。
+function 终判(input,actor,target,scene,对抗,raw){
+  const 胜者=scene==='隐匿'&&hasRelic(input,actor,'ring')?'主动方':
+    对抗==='隐匿'&&target&&hasRelic(input,target,'ring')?'防守方':null;
+  if(!胜者)return raw;
+  const 结果=raw.胜者===胜者?raw.结果:胜者==='主动方'?'成功':'失败';
+  return {...raw,结果,胜者,改判:{规则:'魔戒隐匿',版本:2,来源:'ring',原判:raw.结果,原胜者:raw.胜者,终判:结果,胜者,消耗:0}};
 }
 
 export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
@@ -83,7 +93,8 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
       throw Error('静态目标须填境界、阶段和难度，凡人省略阶段');
     目标={修炼进度:{大境界:realm,小境界:stage},难度:difficulty};
   }
-  const r=判定(args,主,目标),g=r.成长;
+  const raw=比分(args,主,目标);
+  const r=结算判定(终判(input,actorName,targetName,scene,主判据.对抗,raw),主,目标),g=r.成长;
   let save=structuredClone(input);
   if(驯服&&r.胜者==='主动方'){
     save.人物[actorName].持有.灵兽??={};
@@ -116,6 +127,7 @@ export function 非战斗结算(input,玩家,args,在场=[],施用加难=0){
       (词条.length?'，'+词条.join('，'):'')+'，合计 '+本人.合计);
   }
   if(!targetName||辨识) 明细.push(目标.修炼进度.大境界+(目标.修炼进度.小境界??'')+' · '+目标.难度+' '+r.目标.合计+(本人?'，差值 '+r.差值:''));
+  if(r.改判)明细.push(r.改判.规则+' · 原判'+r.改判.原判+' → 终判'+r.结果);
   if(胜者===玩家 && g) 明细.push(g.技艺+' +'+g.实得+'（'+g.原值+' → '+g.新值+'）'+(g.余量?'，另有不足 1 点留至下次':''));
-  return {save,elapsedSeconds:0,变化:{},非战斗:{摘要,明细,结果:r.结果,胜者,成长:胜者===玩家?g:null}};
+  return {save,elapsedSeconds:0,变化:{},非战斗:{摘要,明细,...(r.改判&&{改判:r.改判}),结果:r.结果,胜者,成长:胜者===玩家?g:null}};
 }

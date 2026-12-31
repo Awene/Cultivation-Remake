@@ -60,7 +60,7 @@ test('内置预设和读档完整刷新确认页，直到手动确认发送才�
   assert.equal(el('fields').innerHTML,existing)
   assert.equal(+el('book').dataset.step,10)
   for(const [level] of degree.entries()){
-    const selected={...presetChoices(1),level,name:'陆江舟',freeIdentity:'行医',story:2,prose:'一场山雨，满城落花。',relic:'mirror',years:{age:32,look:25,life:130}}
+    const selected={...presetChoices(1),level,name:'陆江舟',freeIdentity:'行医',story:2,prose:'一场山雨，满城落花。',relic:'furnace',years:{age:32,look:25,life:130}}
     const text=async()=>JSON.stringify({版本:choiceVersion,选择:selected})
     await el('file').onchange({target:{files:[{text}]}})
     expect(selected)

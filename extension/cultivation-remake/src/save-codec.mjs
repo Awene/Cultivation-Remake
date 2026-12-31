@@ -1,3 +1,4 @@
+import { assertRelics } from '../lib/character/relics.mjs'
 // stat_data 的共用读写。宿主先核对候选、阶段、版本依赖和整包校验，再交给这里。
 // 不运行 openPresence、剧情、人物查档或任何结算。所有返回值均与原档脱离。
 import { 雪谷样本 } from '../lib/character/valley.mjs'
@@ -59,6 +60,7 @@ export function classifyStat(stat,saveSchema) {
 }
 
 export function checkReferences(save) {
+  assertRelics(save)
   if (!Object.values(save.物品库).every(record) || !Object.values(save.功法库).every(record))
     invalid('存档包含损坏的物品或功法定义。')
   function item(id,name) {
@@ -99,7 +101,9 @@ function restoreValley(stat,staticData) {
 export function decodeStat(stat,staticData,saveSchema,{deferReferences=false}={}) {
   const kind=classifyStat(stat,saveSchema)
   const save=kind==='legacy-valley'?restoreValley(stat,staticData):structuredClone(stat)
-  if (!deferReferences) checkReferences(save)
+  // 旧雪谷开发档可延后补齐物品引用。主角能力与装备无关，先校验以免误用旧版规则。
+  if (deferReferences) assertRelics(save)
+  else checkReferences(save)
   return save
 }
 
@@ -236,6 +240,7 @@ function buildCompactStatData(fullSave) {
   }
   return {
     ...(Object.keys(fullSave.野生灵兽??{}).length&&{野生灵兽:fullSave.野生灵兽}),
+    ...(fullSave.天地灵宝&&{天地灵宝:fullSave.天地灵宝}),
     ...(fullSave.历练&&{历练:fullSave.历练}),
     ...(fullSave.传闻&&{传闻:fullSave.传闻}),
     ...(fullSave.联络&&{联络:fullSave.联络}),

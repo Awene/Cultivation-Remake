@@ -1,3 +1,4 @@
+import { 炉炼预算率 } from '../crafting/furnace.mjs';
 import { 代价返还, 预算, 报价, 兑换, 分配, 价目, 词条容量 } from '../balance/prices.mjs';
 import { 负面表, 分离代价, 代价方案, 可搭配, 出招收益 } from './drawbacks.mjs';
 import { 灵根词, 校验触发效果 } from '../combat/triggers.mjs';
@@ -288,7 +289,7 @@ export function 原装词条(物){
 }
 
 export function 重算原装效果(物,list){
-  const 额外百分比=物.制造加成??0;
+  const 额外百分比=炉炼预算率(物.制造加成,物.灵炉加成);
   const b={...预算({境界:物.大境界,品质:物.品质,额外百分比}),额外百分比};
   const debt=物.代价 && 代价返还(b,负面表.find(t=>t.参数===物.代价.参数)?.编号,物.代价.数值);
   const bill=试算({...b,总额:b.总额+(debt?.返还??0)},list,debt);

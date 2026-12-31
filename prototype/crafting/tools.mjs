@@ -1,10 +1,12 @@
+import { hasRelic, relicName } from '../character/relics.mjs';
+import { 灵炉加成, 炉炼升品 } from './furnace.mjs';
 import { 工具 } from '../inventory/tools.mjs';
 import { 素材文案 } from '../inventory/material-names.mjs';
 import { 取素材, 元素 } from '../inventory/materials.mjs';
 import { 灵兽操作, 灵兽清单 } from '../companions/tools.mjs';
 import { 加工素材 } from './process.mjs';
 import { 装备入库 } from '../inventory/stock.mjs';
-import { 配方详情, 生产参考价 } from './recipe.mjs';
+import { 配方详情, 生产参考价, 炉炼成品 } from './recipe.mjs';
 import { 大境界, 品质系数 } from '../balance/prices.mjs';
 import { 生产辅助词 } from '../effects/practice.mjs';
 import { 建立功法索引 } from '../combat/arts.mjs';
@@ -114,11 +116,12 @@ function 技艺名(a){
   return ({丹药:'炼丹',灵酒:'炼丹',毒物:'医术',蛊虫:'医术',符箓:'制符'})[a.form]??'炼器';
 }
 const 书名={丹药:'丹方',灵酒:'酒方',符箓:'符谱',毒物:'药方',蛊虫:'蛊方',爆珠:'炼珠图',其他:'制法',装备:'铸谱',傀儡:'机巧图',器具:'制器图',火焰:'炼火诀'};
-function 成品(save,a,分析,品质,加成,种子){
+function 成品(save,a,分析,品质,加成,种子,炉炼=false){
   const 故事=叙述参数(a);
   const L=分析.L,Q=品质表.indexOf(品质),大=大境界[L];
   const 制造精华=成品精华(分析.材料,精华总量(L,Q)),五行=主五行(制造精华);
-  const 随机=取样(种子),环境={随机,制造精华,额外百分比:加成};
+  const 炉加成=炉炼?{灵炉加成}:{};
+  const 随机=取样(种子),环境={随机,制造精华,额外百分比:加成,...炉加成};
   const 关键词=[...(a.keywords??[])].sort();
   const 基本={L,Q,五行,关键词};
   const 已用=Object.values(save.物品库).map(x=>x.名称);
@@ -131,9 +134,10 @@ function 成品(save,a,分析,品质,加成,种子){
     const r=生成伙伴({类别:'傀儡',L,Q,关键词,...(五行!=='混沌'&&{五行}),...(a.subtype&&{原型:a.subtype}),
       ...(a.specialty&&{生产特长:a.specialty}),...(a.trait&&{生产词条:a.trait})},{随机});
     if(r.未匹配.length) throw Error('傀儡技能未匹配 '+r.未匹配.join('、'));
-    if(加成) r.单位.技能.forEach((id,i)=>{
+    if(加成||炉炼) r.单位.技能.forEach((id,i)=>{
       const 模板=r.单位.成长.技能[i];
-      模板.制造加成=加成;
+      if(加成)模板.制造加成=加成;
+      Object.assign(模板,炉加成);
       r.功法库[id]=重算技能(r.功法库[id],模板,L,Q);
     });
     r.单位.成长.精华.机体=r.单位.五行精华=制造精华;
@@ -142,10 +146,10 @@ function 成品(save,a,分析,品质,加成,种子){
   }
   if(['器具','火焰'].includes(a.form)){
     const 名文=拟名({形式:a.form,技艺:a.specialty,品质,五行,词条:关键词[0]??'精工',种子:[种子,a.specialty,关键词],已用});
-    return {物品:生成生产工具({...名文,大境界:大,品质,子类:a.form,生产特长:a.specialty,生产词条:关键词})};
+    return {物品:生成生产工具({...名文,大境界:大,品质,子类:a.form,生产特长:a.specialty,生产词条:关键词,...炉加成})};
   }
   const {物品}=生成消耗品({...基本,...故事,形式:a.form},{...环境,命名种子:种子,已用});
-  return {物品};
+  return {物品:Object.assign(物品,炉加成)};
 }
 
 function 备料(save,a){
@@ -171,7 +175,7 @@ function 材料表(save,ids){
     return {...x,物品ID};
   });
 }
-function 记录配方(save,a,分析,品质,加成,来源,预制){
+function 记录配方(save,a,分析,品质,加成,来源,预制,灵炉原品){
   const 材料=[...a.materialIds];
   const 技艺=技艺名(a);
   const 种子=[材料,a.form,a.subtype??''];
@@ -184,7 +188,7 @@ function 记录配方(save,a,分析,品质,加成,来源,预制){
     ['slot','subtype','subtypeName','shape','name','description','attacks','bias','keywords'].filter(k=>a[k]!==undefined).map(k=>[k,a[k]]))):null;
   const 配方库=save.配方库??={};
   for(const [id,x] of Object.entries(配方库)){
-    if(x.来源!==来源||x.形式!==a.form||标准(x.材料)!==标准(材料)) continue;
+    if(x.来源!==来源||x.灵炉原品!==灵炉原品||x.形式!==a.form||标准(x.材料)!==标准(材料)) continue;
     if(定制&&外观(x.定制)!==外观(定制)) continue;
     const 已有=x.傀儡?.单位??save.物品库[x.产物ID];
     if(!已有) continue;
@@ -197,7 +201,7 @@ function 记录配方(save,a,分析,品质,加成,来源,预制){
   const 名=物名+(物名.endsWith(尾[0])?尾.slice(1):尾);
   const 同名=Object.values(配方库).filter(x=>x.名称===名||x.名称.startsWith(名+'·')).length;
   配方库[id]={名称:同名?名+'·第'+(同名+1)+'式':名,来源,技艺,材料,形式:a.form,...(定制&&{定制}),
-    ...(定义.傀儡?定义:{产物ID:登记(save,物)})};
+    ...(灵炉原品&&{灵炉原品}),...(定义.傀儡?定义:{产物ID:登记(save,物)})};
   return id;
 }
 function 掌握(p,id){
@@ -223,7 +227,8 @@ export function 查询生产(save,who){
     return {功法ID,名称:术.名称,...(词&&{类型:术.类型,大境界:术.大境界,生产辅助:词.修正+词.数值,
       ...(术.类型==='阵法'?{formationId:功法ID}:{运转中:p.运转功法?.心法===功法ID})})};
   });
-  return {技艺:p.技艺.生产类,物品,伙伴,装备,功法,出战配置:p.出战配置,...灵兽清单(save,h),配方:(h.配方??[]).map(id=>配方详情(save,id))};
+  const 灵炉=hasRelic(save,who,'furnace')&&{来源:relicName('furnace'),规则:'新制与复刻自动叠加普通器具，必成，正常降品后升一品（天封顶），词条预算再增五成。消耗品每份出两件。'};
+  return {...(灵炉&&{灵炉}),技艺:p.技艺.生产类,物品,伙伴,装备,功法,出战配置:p.出战配置,...灵兽清单(save,h),配方:(h.配方??[]).map(id=>配方详情(save,id))};
 }
 // 生产按行动开始时已学、未越阶的功法取值。仅传递强度，分数和总上限仍由生产辅助统一结算。
 function 生产术法(save,who,技艺,目标L,formationId){
@@ -256,7 +261,7 @@ function 工序分析(save,who,技艺,素材,a,其他){
   }
   return 分析;
 }
-function 辅助表(save,h,技艺,a,目标L){
+function 辅助表(save,h,技艺,a,目标L,炉炼){
   const out={};
   for(const [槽,子类,id] of [['工具','器具',a.toolId],['火焰','火焰',a.fireId]]){
     const 候选=Object.entries(h.物品??{}).filter(([k,n])=>{
@@ -268,7 +273,8 @@ function 辅助表(save,h,技艺,a,目标L){
       return (品质表.indexOf(x.品质)+1)*辅助折算(目标L,大境界.indexOf(x.大境界));
     };
     const 选=id?候选.find(([k])=>k===id):候选.sort(([a],[b])=>分(b)-分(a))[0];
-    if(!选&&(id||槽==='工具')) throw Error('缺少可用的'+技艺+子类);
+    // 已获灵炉且未指定器具时可空槽生产，不虚构任何普通器具收益。
+    if(!选&&(id||槽==='工具'&&!炉炼)) throw Error('缺少可用的'+技艺+子类);
     if(选) out[槽]=save.物品库[选[0]];
   }
   for(const [类别,名称] of [['灵兽',a.beast],['傀儡',a.puppet]]){
@@ -443,7 +449,13 @@ function 生产结算(input,who,name,a,记录){
       throw Error('旧筑基丹配方不可复刻，请学习固定筑基丹方');
   }
   for(const x of 素材) 取素材(save,h,x.物品ID,数量);
-  const 辅助=辅助表(save,h,技艺,a,大境界.indexOf(素材[0].大境界));
+  // 灵炉独立于器具槽，不改普通器具的选择、资格、词条或加分。
+  const 炉炼=!改&&hasRelic(save,who,'furnace');
+  if(配方?.灵炉原品){
+    if(!炉炼)throw Error('此方超出普通品阶或预算，须获得'+relicName('furnace')+'才能复刻');
+    if(配方.产物.品质!==炉炼升品(配方.灵炉原品))throw Error('灵炉配方品阶不匹配');
+  }
+  const 辅助=辅助表(save,h,技艺,a,大境界.indexOf(素材[0].大境界),炉炼);
   const 分析=工序分析(save,who,技艺,素材,a,辅助);
   if(记录){
     分析.记录=记录;
@@ -452,13 +464,27 @@ function 生产结算(input,who,name,a,记录){
   if(改) return 改铸(input,who,a,分析);
   // 沿用试算默认值。装备和机关单独成形，普通消耗品一炉八份。
   const 形式=自由?a.form:配方.形式;
-  const 基础炉量=Object.hasOwn(形式表,形式)?8:1;
-  const 计划={数量,基础炉量,每炉分钟:60,配方品质:配方?.产物.品质};
-  const plan=工序计划(分析,计划);
+  const 消耗品=自由?Object.hasOwn(形式表,形式):配方.产物.类型==='消耗品';
+  const 基础炉量=消耗品?8:1;
+  const 计划={数量,基础炉量,每炉分钟:60,配方品质:配方?.灵炉原品??配方?.产物.品质};
+  const plan=工序计划(分析,计划,炉炼);
+  const 倍数=炉炼&&消耗品?2:1;
   if(!自由&&!plan.复刻.可复刻) throw Error('未达稳定复刻门槛，还差 '+(-plan.复刻.表现)+' 分');
   let id=a.recipeId,首次登记=false,首次研发=false;
   // 先试制校验，实际完炉后才在计时结果上分配编号，保留期间新增的遗骸等定义。
-  const 预制=plan.研发?.成功?成品(save,a,分析,plan.研发.品质,plan.研发.额外百分比,[ids,a.form,a.subtype??'']):null;
+  let 预制,灵炉原品;
+  if(plan.研发?.成功){
+    const {品质,额外百分比}=plan.研发;
+    const 种子=[ids,a.form,a.subtype??''];
+    try{
+      预制=成品(save,a,分析,品质,额外百分比,种子);
+    }catch(e){
+      if(!炉炼||e?.constructor!==Error)throw e;
+      // 普通档容不下点名效果时，用升品后的实际预算完整重试，仍过同一生成器的参数校验。
+      预制=成品(save,a,分析,炉炼升品(品质),额外百分比,种子,true);
+      灵炉原品=品质;
+    }
+  }
   const out=推进时间(input,who,plan.总分钟*60);
   const next=out.save,actor=next.人物[who];
   const 每炉秒=plan.单炉分钟*60;
@@ -466,7 +492,7 @@ function 生产结算(input,who,name,a,记录){
   const 完炉=Math.max(0,Math.floor((out.elapsedSeconds-Number(!!out.reason))/每炉秒));
   const 已投=Math.ceil(out.elapsedSeconds/每炉秒);
   const 已用份数=n=>n===0?0:Math.min(数量,Number(自由)+Math.max(0,n-Number(自由))*plan.单炉容量);
-  const 消耗=已用份数(已投),实际=Math.min(已用份数(完炉),plan.成品数);
+  const 消耗=已用份数(已投),实做=Math.min(已用份数(完炉),plan.成品数),实际=实做*倍数;
   // 与真实投料共用同一个分界。超长任务保留成果和总账，避免历史楼层膨胀。
   if(记录&&已投>0&&已投<=96){
     Object.assign(记录,{计划秒:plan.总分钟*60,基础炉量,容量:plan.单炉容量,逐件:[],炉次:[]});
@@ -476,7 +502,7 @@ function 生产结算(input,who,name,a,记录){
     }
     for(let i=0;i<已投;i++){
       const paid=已用份数(i+1)-已用份数(i);
-      const count=Math.max(0,Math.min(paid,实际-已用份数(i)));
+      const count=Math.max(0,Math.min(paid,实做-已用份数(i)))*倍数;
       记录.炉次.push({kind:自由&&!i?'试制':'复刻',seconds:Math.min(每炉秒,out.elapsedSeconds-i*每炉秒),
         paid,count,interrupted:i>=完炉});
     }
@@ -485,23 +511,34 @@ function 生产结算(input,who,name,a,记录){
   let detail,成长;
   if(实际){
     if(预制){
-      id=记录配方(next,a,分析,plan.研发.品质,plan.研发.额外百分比,'自创',预制);
+      id=记录配方(next,a,分析,plan.研发.品质,plan.研发.额外百分比,'自创',预制,灵炉原品);
       首次登记=!h.配方?.includes(id);
       首次研发=首次登记&&!已知用料(save,p,形式,ids);
       掌握(actor,id);
     }
-    detail=配方详情(next,id);
-    入库(next,actor,next.配方库[id],实际);
-    成长=结转生产(actor,分析,技艺,detail.产物,实际,首次研发);
+    // 同方再次研发会复用已登记的名称。仅从该定义派生成品，避免重新拟名导致同方库存分裂。
+    let 成方=next.配方库[id];
+    if(炉炼&&!成方.灵炉原品){
+      const 炉产=炉炼成品(成方.傀儡?{傀儡:成方.傀儡}:{物品:next.物品库[成方.产物ID]});
+      成方={...成方,...(炉产.傀儡?炉产:{产物ID:登记(next,炉产.物品)})};
+    }
+    detail=配方详情({物品库:next.物品库,配方库:{[id]:成方}},id);
+    入库(next,actor,成方,实际);
+    成长=结转生产(actor,分析,技艺,detail.产物,实做,首次研发);
+    if(倍数===2&&记录?.逐件)记录.逐件=记录.逐件.flatMap(n=>[n,0]);
   }
   if(out.elapsedSeconds>=86400) delete next.天气;
   const 技艺收益=成长?.实得??0;
+  const 判定=plan.研发??plan.复刻;
+  const 灵炉=炉炼&&{来源:relicName('furnace'),原表现:判定.原表现,终表现:判定.表现,原品:plan.研发?.品质??计划.配方品质,
+    预算加成:灵炉加成,倍数,实做,专用:!!(灵炉原品||配方?.灵炉原品)};
   const 摘要=[实际?'制成「'+detail.产物.名称+'」×'+实际:'未制成物品',
     实际&&首次登记?'掌握《'+detail.名称+'》':'',
-    实际&&实际<数量&&!out.reason?'未达稳定复刻门槛，停止追加生产':'',
+    实际&&灵炉?灵炉.来源+'必成，'+灵炉.原品+'品→'+detail.产物.品质+'品，词条预算再加五成'+(倍数===2?'，产量翻倍':'')+(灵炉.专用?'，仅获得此灵宝后可复刻':''):'',
+    实际&&实做<数量&&!out.reason?'未达稳定复刻门槛，停止追加生产':'',
     '每种素材消耗 '+消耗+' 份',技艺+' +'+技艺收益].filter(Boolean).join('，');
   out.生产={摘要,...(分析.术法辅助&&{术法辅助:分析.术法辅助}),技艺,技艺收益,首次登记:!!实际&&首次登记,首次研发:!!成长?.首次研发,...(成长&&{成长}),实际,消耗,完炉,材料:ids,
     辅助:Object.fromEntries(Object.entries(辅助).map(([k,v])=>[k,v.名称??(k==='灵兽'?a.beast:a.puppet)])),
-    表现:plan.研发?.表现??plan.复刻?.表现,可复刻:!!实际&&plan.复刻.可复刻,...detail};
+    表现:判定?.表现,...(灵炉&&{灵炉}),可复刻:!!实际&&plan.复刻.可复刻,...detail};
   return out;
 }

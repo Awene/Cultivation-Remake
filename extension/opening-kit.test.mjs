@@ -6,7 +6,8 @@ import { degree, presetChoices, availablePoints, parseChoices, choiceVersion, is
 import { acquire, generate, slots, slotType, suppliesCost } from './cultivation-remake/ui/opening/loadout.mjs'
 import { rollBody } from './cultivation-remake/ui/opening/foundation.mjs'
 import { newKit, kitCost, kitLabel, studyPlan, validateKit, changeStudy, renderStudy } from './cultivation-remake/ui/opening/study-kit.mjs'
-import { relics } from './cultivation-remake/ui/opening/relics.mjs'
+import { relics, renderRelics, relicArt } from './cultivation-remake/ui/opening/relics.mjs'
+import { hasRelic } from './cultivation-remake/lib/character/relics.mjs'
 import { treasure } from './cultivation-remake/ui/opening/treasures.mjs'
 import { choiceField } from './cultivation-remake/ui/opening/picker.mjs'
 import { 大境界 } from './cultivation-remake/lib/balance/prices.mjs'
@@ -257,22 +258,67 @@ test('旧试选按新价保留自选功法，凡人忽略整页记录及对应�
   assert.throws(()=>changeStudy(mortal,'kit-add',0,art,100),/凡人/)
 })
 
-test('天地灵器只从作者图录发放一件，也可空选，不占预算、不会自动顶替装备',()=>{
+test('天地灵器免费单选或空选，首楼只为主角记录规则，不占行囊与装备栏',()=>{
+  assert.deepEqual(relics.map(x=>x.id),['gu','furnace','ring','field'])
+  const towns=data.rawGraph.nodes.filter(isHome),illustrations=new Set()
   for(const item of [null,...relics]){
-    const c={...choices(),level:5,relic:item?.id??''}
-    const {save}=buildOpening(data,c),p=save.人物[hero]
+    const selection={...choices(),level:5,relic:item?.id??''}
+    const c=parseChoices(reload({版本:choiceVersion,选择:selection}),towns,data.npcCatalog)
+    const opening=buildOpening(data,c),{save,prompt}=opening,p=save.人物[hero]
+    const html=renderRelics(c)
+    assert.equal(html.match(/aria-pressed="true"/g).length,1)
+    assert.ok(html.includes('data-v="'+selection.relic+'" aria-pressed="true"'))
+    assert.doesNotMatch(html,/照心璧|息壤珠|溯光晷|undefined/)
+    const art=relicArt(c)
+    assert.doesNotMatch(art,/undefined|NaN/)
+    illustrations.add(art)
     assert.equal(availablePoints(c),0)
     assert.deepEqual(p.战斗配装.装备栏,{})
-    assert.equal(Object.keys(save.物品库).length,item?1:0)
-    if(!item)continue
-    const id='天地灵器/'+item.id
-    assert.deepEqual(save.物品库[id],item.def)
-    assert.ok(p.持有.装备[id]?.物品ID===id||p.持有.物品[id]===1)
+    assert.deepEqual(save.物品库,{})
+    assert.deepEqual(p.持有.装备,{})
+    assert.deepEqual(p.持有.物品,{})
+    if(!item){
+      assert.equal(save.天地灵宝,undefined)
+      assert.doesNotMatch(prompt,/天地灵器/)
+      continue
+    }
+    const floor=reload(openingMessage(opening,'本格修仙')).variables[0].stat_data
+    assert.deepEqual(floor.天地灵宝,{来源:'官方开局',规则:2,标识:item.id})
+    for(const {id} of relics)assert.equal(hasRelic(floor,hero,id),id===item.id)
+    assert.ok(html.includes(item.名称)&&html.includes(item.intro))
+    assert.ok(prompt.includes('天地灵器　'+item.名称))
+    assert.ok(!prompt.includes(item.intro))
     assert.ok(!JSON.stringify(save).includes(item.intro))
   }
-  for(const relic of ['别的灵器',{},['seed','dial'],{id:'mirror',数量:900}]){
+  assert.equal(illustrations.size,relics.length+1)
+  for(const relic of ['别的灵器',{},['gu','ring'],{id:'ring',数量:900}]){
     assert.throws(()=>buildOpening(data,{...choices(),relic}),/天地灵器/)
   }
+})
+
+test('天地灵器与同名普通戒指独立，选择前后不改变已有配装或库存',()=>{
+  const c=choices()
+  const ring=generate({kind:'装备',position:'饰品',form:'戒指',name:'魔戒',realm:'炼气',quality:'凡'},7,c.L)
+  acquire(c.basket,ring,availablePoints(c),'饰品一')
+  const plain=buildOpening(data,reload(c)).save
+  const blessed=buildOpening(data,reload({...c,relic:'ring'})).save
+  assert.ok(plain.人物[hero].战斗配装.装备栏.饰品一)
+  assert.equal(hasRelic(plain,hero,'ring'),false)
+  assert.equal(hasRelic(blessed,hero,'ring'),true)
+  assert.deepEqual(blessed.人物[hero].战斗配装,plain.人物[hero].战斗配装)
+  assert.deepEqual(blessed.人物[hero].持有,plain.人物[hero].持有)
+  assert.deepEqual(blessed.物品库,plain.物品库)
+})
+
+test('天地灵器拒绝旧占位标识与多选，忽略封存自填的名称和授权',()=>{
+  const towns=data.rawGraph.nodes.filter(isHome)
+  const load=relic=>parseChoices({版本:choiceVersion,选择:{...choices(),relic},天地灵器:'魔戒',
+    天地灵宝:{来源:'官方开局',规则:2,标识:'ring'}},towns,data.npcCatalog)
+  for(const relic of ['mirror','seed','dial',['gu','ring']]){
+    assert.throws(()=>load(relic),/天地灵器/)
+  }
+  assert.equal(buildOpening(data,load('')).save.天地灵宝,undefined)
+  assert.equal(buildOpening(data,load('gu')).save.天地灵宝.标识,'gu')
 })
 
 test('头像圆框约束在图内，立绘随封存与首楼保存，不写入角色变量',()=>{

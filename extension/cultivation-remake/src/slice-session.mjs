@@ -1,3 +1,4 @@
+import { withRelicTools, executeRelic, guBattleOrders, relicHints, relicRule } from './relic-actions.mjs'
 // 方案 D 纯浏览器 5 模块回合引擎 + 可持久化恢复草稿与限量诊断日志（零 node:* 依赖）
 // 集成：
 //   - prototype/world/browser.mjs（凡界图谱 + 地点世界书 + 视野与寻路）
@@ -399,7 +400,7 @@ export const PLAN_D_SETTLEMENT_TOOLS = [
 // 需要 step 的行动共用同一条执行路径。宿主据此拦截行动与其他调用混批。
 const stepActions=[
   ...伙伴行动,...资产行动,...背包行动,...生产行动,...典籍行动,...转移行动,...重修行动,
-  'manage_quest','noncombat_check','use_item_or_art','generate_physique','dual_cultivate',
+  'manage_quest','noncombat_check','use_item_or_art','use_relic','generate_physique','dual_cultivate',
   'take_cultivation_pill','advance_scene','meditate','switch_heart_method','attempt_breakthrough','allocate_attributes'
 ]
 export const PLAN_D_PLANNER_ACTIONS=['prepare_character','create_battle','advance_battle',...stepActions]
@@ -662,9 +663,9 @@ export function createPlanDTurnSession(staticData, {
   const openingAudience=[...presentNpcIds]
   const factsFor=present=>restoredDraft?undefined:answerFacts(turnInput,{initial:initialSave,present,mem,history:paymentHistory})
   const answer=factsFor(openingAudience)
-  const consistency=createTurnConsistency(requirements,restoredDraft?.turnEvidence)
+  const consistency=createTurnConsistency([...requirements,relicRule],restoredDraft?.turnEvidence)
   const cart=标价清单(turnInput,initialSave,recentPanels)
-  const baseTools=sessionPlannerTools(allowNsfw)
+  const baseTools=withRelicTools(sessionPlannerTools(allowNsfw),initialSave,玩家名)
   const plannerTools=cart?baseTools.map(t=>t.function.name==='change_assets'?清单交割工具(cart):t):baseTools
   const plannerSchemas=new Map(plannerTools.map(t=>[t.function.name,t.function.parameters]))
   const pendingQuote=议价未定(turnInput)?'玩家仍在询价或议价。对方可应价或还价，尚未交割钱物，等玩家确认。':''
@@ -843,6 +844,7 @@ export function createPlanDTurnSession(staticData, {
       ...knownNews(initialSave).map(r=>'已听闻，可用 refs.rumors 追查 '+r.id+' '+r.text),
       ...previousContacts(initialSave,lastStory),
       `=== 本轮起点在场人物 ===\n${partySummary}`,
+      ...relicHints(initialSave,玩家名,presentNpcIds),
       ...folioContext(initialSave,玩家名,presentNpcIds,'planner'),
       '=== 人物重要性与管理 ===\n'+gradeContext(initialSave,presentNpcIds,orders),
       ...Object.entries(initialSave.人物).filter(([,p])=>p.npc信息 && presentNpcIds.includes(p.人物ID) && (p.身份 || p.本源ID))
@@ -948,7 +950,7 @@ export function createPlanDTurnSession(staticData, {
       return receipt
     }
     if (handoffObj || !['inspect_inventory','check_cultivation_transfer','check_retraining','check_breakthrough',
-        'attempt_breakthrough','generate_physique','dual_cultivate','practice_skill','noncombat_check','use_item_or_art','manage_quest',...资产行动,...背包行动,...伙伴行动,...转移行动,...重修行动].includes(name))
+        'attempt_breakthrough','generate_physique','dual_cultivate','practice_skill','noncombat_check','use_item_or_art','use_relic','manage_quest',...资产行动,...背包行动,...伙伴行动,...转移行动,...重修行动].includes(name))
       return runPlannerTool(name,args)
     const before = stagedSave, present = presentNpcIds
     const count = actions.length
@@ -987,6 +989,7 @@ export function createPlanDTurnSession(staticData, {
         const result=registry.execute(name,args,stagedSave)
         if (name==='prepare_character' && !presentNpcIds.includes(result.id)) {
           const rowsNow=叙述约束(stagedSave,Object.keys(stagedSave.人物).filter(n=>stagedSave.人物[n].人物ID===result.id))
+          if(stagedSave.天地灵宝?.受蛊人===result.id) rowsNow.push(...relicHints(stagedSave,玩家名,[result.id]))
           if(rowsNow.length) result.叙述约束=rowsNow
           const [person]=milestonePeople(stagedSave,[result.id])
           const rows=milestonesFor(mem,result.id,person.grade)
@@ -1091,7 +1094,8 @@ export function createPlanDTurnSession(staticData, {
         if (name==='generate_physique' && actions.some(a=>a.result.体质变更?.人物===(args.npcName??玩家名)))
           throw Error('此人本轮已有体质变更回执，请沿用结果')
         const productionRecord={}
-        const out = 资产行动.includes(name) ? 执行资产(stagedSave,玩家名,name,args,{
+        const out = name==='use_relic' ? executeRelic(stagedSave,玩家名,args,presentNpcIds,turnInput)
+          : 资产行动.includes(name) ? 执行资产(stagedSave,玩家名,name,args,{
           panels:展示快照(),玩家输入:playerInput,cart,在场:排除已故人物(presentNpcIds,stagedSave),前缀:'展'+hashText(JSON.stringify([floor,swipe,baseCommitVersion,sig]))
         }) : 背包行动.includes(name) ? 执行背包(stagedSave,玩家名,name,args,排除已故人物(presentNpcIds,stagedSave))
           : name==='generate_physique' ? 变更体质(stagedSave,玩家名,args,{
@@ -1126,7 +1130,7 @@ export function createPlanDTurnSession(staticData, {
           delete panel.data.经过时间
         } else if (out.战外使用) {
           panel.type='field_use'
-          panel.data.标题=out.战外使用.artId?'战外施术':'战外使用物品'
+          panel.data.标题=out.战外使用.灵宝?'天地灵宝':out.战外使用.artId?'战外施术':'战外使用物品'
           panel.data.变化=[out.战外使用.摘要,...out.战外使用.明细]
         } else if (out.非战斗) {
           panel.type='noncombat'
@@ -1254,7 +1258,7 @@ export function createPlanDTurnSession(staticData, {
           working=draft.working
           state=draft.state
         }
-        res=推进战斗(working,state,玩家名,args,{
+        res=推进战斗(working,state,玩家名,guBattleOrders(working,state,turnInput,args),{
           玩家输入:playerInput,
           轮末寿尽:(life,record)=>life && (life.寿命-life.年龄)*每年秒数-(life.年内已过秒??0)<=(record?.待结秒??0)+1,
           推进时钟:(save,seconds,start)=>{
@@ -1698,7 +1702,7 @@ export function createPlanDTurnSession(staticData, {
     const answer=factsFor(audience)
     return {
       input:turnInput,intent,summary:(plan.beats??[]).map(b=>b.summary).join('。'),
-      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,companions,delivery,mem,previousPanels,panels:panelsById,
+      initial:initialSave,save,player:玩家名,plan,registry,debuts,answer,audience,companions,delivery,mem,previousPanels,panels:panelsById,
       battle:battleReceipt,paused:Boolean(battlePause),
       interrupted:Boolean(panelsById.reincarnation || actions.at(-1)?.result.reason)
     }
