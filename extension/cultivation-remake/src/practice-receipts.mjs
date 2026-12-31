@@ -1,6 +1,6 @@
 import {修炼药类} from '../lib/consumables/pills.mjs'
 import {计算时长} from '../lib/growth/clock.mjs'
-import {actionFrames} from './action-intent.mjs'
+import {actionFrames,inspectionOnly} from './action-intent.mjs'
 import {actorsBefore} from './breakthrough-receipts.mjs'
 import {additional} from './event-claims.mjs'
 import {chineseNumber} from './companion-actions.mjs'
@@ -41,7 +41,15 @@ export function authorizePill({name,input,args,player,before},prior){
     if(retain)continue
     const line=direct.replace(/\s/g,'')
     const verb=take.exec(line)
-    if(!verb&&!(undo&&take.test(undo)))continue
+    if(!verb){
+      if(inspectionOnly(frame))constrained=true
+      if(undo&&take.test(undo)){orders.pop();continue}
+      if(orders.length&&mode==='act'&&actor!=='other'&&!delegate&&frame.revision?.kind==='replace'){
+        const revised=/^(?:只|仅|最多)?(\d+|[一二两三四五六七八九十百千万零]+)(?:颗|粒|枚)(?:药|丹)?$/.exec(frame.revision.value)
+        if(revised)orders.at(-1).count=number(revised[1])
+      }
+      continue
+    }
     constrained=true
     if(mode==='reported'||mode==='conditional'||actor==='other'||delegate)continue
     if(mode==='cancel'||mode==='negative'||negative.test(line.slice(0,verb.index))){
@@ -50,8 +58,11 @@ export function authorizePill({name,input,args,player,before},prior){
       continue
     }
     if(correction==='replace')orders.pop()
-    const dose=amount.exec(line)
-    const target=pills.find(p=>line.includes(p.名称))?.名称??pillLabel(line)
+    // 材料库存与本次剂量分开。优先取谓语后的宾语，前置时取最近一次取出的量。
+    const after=line.slice(verb.index+verb[0].length),prefix=line.slice(0,verb.index)
+    const dose=amount.exec(after)??[...prefix.matchAll(new RegExp(amount,'g'))].at(-1)
+    const label=words=>pills.find(p=>words.includes(p.名称))?.名称??pillLabel(words)
+    const target=label(after)??label(prefix)
     orders.push({target,count:dose?number(dose[1]):/全部|所有|尽数/.test(line)?Infinity:1})
   }
   if(!constrained)return

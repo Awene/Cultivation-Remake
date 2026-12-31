@@ -1,7 +1,7 @@
 import {形式表} from '../lib/consumables/catalog.mjs'
 import {子类模板} from '../lib/equipment/types.mjs'
 import {pillKind,pillLabel} from './practice-receipts.mjs'
-import {actionFrames} from './action-intent.mjs'
+import {actionFrames,inspectionOnly} from './action-intent.mjs'
 import {chineseNumber} from './companion-actions.mjs'
 
 const making=name=>name==='craft_item'||name==='craft_batch'
@@ -15,7 +15,7 @@ const sum=(rows,key)=>rows.reduce((v,x)=>v+x[key],0)
 // 复刻从配方取身份，新制从参数取意图；回执只读本次入库品，避免把升品前的原方当成成品。
 const forms=[...Object.keys(形式表),'装备','器具','火焰','傀儡'].filter(s=>s!=='其他')
 const subtypes=Object.keys(子类模板).filter(s=>s!=='其他')
-const manufacture=/投料|开炉|新制|制符|炼(?:制|丹|器|剑|刀)|生产|复刻|制造/
+const manufacture=/炼(?=.{0,10}丹)|投料|开炉|新制|制符|炼(?:制|丹|器|剑|刀)|生产|复刻|制造/
 const category=line=>{
   const pill=pillLabel(line)
   const subtype=subtypes.find(k=>line.includes(k))??(/(?:炼|[柄把]|品|复刻|制成)(?:长|短|飞|双)?[刀剑]/.test(line)?'刀剑':undefined)
@@ -59,18 +59,38 @@ function authorizeProduct(text,args,player,save){
   }
 }
 
+// 先保留每个配方的顺序。只有“各”或“分别”能把后置用量分配给同一个列表。
+function recipeList(text){
+  const entries=text.split(/(?:并且|并|然后|接着|再)(?=(?:另)?(?:炼|复刻|制符))|和|与|及|、/).map(s=>/^(?:长|短|飞)?[刀剑]$/.test(s)?'炼'+s:s)
+  return entries.length>1&&entries.every(s=>category(s))?entries:[]
+}
+function* batches(input,player,actors){
+  for(const frame of actionFrames(input,player,actors)){
+    const clauses=frame.direct.split(/(?:并且|并|然后|接着|又)(?=(?:另|再)?投料)/)
+    for(const [i,clause] of clauses.entries()){
+      yield clauses.length===1?frame:{...frame,direct:clause,correction:i?'add':frame.correction}
+    }
+  }
+}
+
 // 授权以原料“份”为单位。总额允许分步使用，逐批点名时逐批校验。
 // 最低量在交接时再核一次，允许按真实回执记录中断、失败和缺料。
 function limits(input,player,before){
   const parts=[]
   let overall,split=false,directed=false,indirect=false,pending=''
   const actors=Object.keys(before?.人物??{})
-  for(const {direct,mode,actor,delegate,undo,retain,correction,reset} of actionFrames(input,player,actors)){
+  for(const frame of batches(input,player,actors)){
+    const {direct,mode,actor,delegate,undo,retain,correction,reset}=frame
     if(retain)continue
     const s=direct.replace(/\s/g,'')
     const relevant=manufacture.test(s)||inputCount.test(s)
     const other=actor==='other'||delegate&&(/(?:师[父傅兄弟姐妹]|同门|他人|别人|伙伴|[他她]们?)/.test(s)||
       actors.some(n=>n!==player&&s.includes(n)))
+    if(inspectionOnly(frame)){
+      if(correction==='replace'){parts.pop();pending='';overall=undefined;directed=false}
+      indirect=true
+      continue
+    }
     if(mode==='reported'||mode==='conditional'||other){
       if(relevant)indirect=true
       continue
@@ -78,6 +98,14 @@ function limits(input,player,before){
     if(relevant)directed=true
     if(mode==='cancel'&&(relevant||undo&&(manufacture.test(undo)||inputCount.test(undo)))
       ||mode==='negative'&&relevant&&!/不(?:得|能)?(?:少于|超过|多于|低于)/.test(s)){
+      const at=ordinal.exec(s)
+      if(at){
+        const index=parts.findIndex(x=>x.ordinal===number(at[1]))
+        if(index>=0)parts.splice(index,1)
+        if(!parts.length)overall={min:0,max:0}
+        pending=''
+        continue
+      }
       if(undo)parts.pop()
       else parts.length=0
       pending=''
@@ -107,6 +135,19 @@ function limits(input,player,before){
       continue
     }
     const n=number(qty)
+    if(/分别投|各投|各用|分别用/.test(s)){
+      const items=recipeList(pending||s.split(/分别投|各投|各用|分别用/)[0])
+      if(items.length){
+        const counts=[...s.matchAll(/(\d+|[一二两三四五六七八九十百千万零]+)份/g)].map(m=>number(m[1]))
+        if(counts.length!==items.length&&counts.length!==1)deny('配方与投料份数不能一一对应。')
+        for(const [i,text] of items.entries()){
+          const count=counts[i]??counts[0]
+          parts.push({text,min:count,max:count,ordinal:parts.length+1})
+        }
+        pending=''
+        continue
+      }
+    }
     const lower=/至少|不(?:得|能)?少于|不低于|下限/.test(s)
     const upper=/最多|至多|不(?:得|能)?超过|不多于|上限/.test(s)
     const exact=/刚好|正好|恰好|不多不少|必须|足额/.test(s)
@@ -115,6 +156,8 @@ function limits(input,player,before){
     pending=''
     if(total.test(s)||/^(?:共|总计|合计)/.test(s)){overall=limit;continue}
     if(parts.length&&!ordinal.test(limit.text)&&!correction&&!/追加|另投|再投|接着|然后|随后|再用/.test(s))parts.length=0
+    const mark=ordinal.exec(limit.text)
+    limit.ordinal=mark?number(mark[1]):parts.length+1
     parts.push(limit)
   }
   if(indirect&&!directed)return {max:0,min:0,parts:[]}

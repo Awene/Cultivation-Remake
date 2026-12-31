@@ -79,7 +79,11 @@ export const relicRule={
     assertRelics(save)
     const lines=[]
     const expected=structuredClone(initial.天地灵宝)
-    if(rows.length)expected.受蛊人=rows[0]
+    if(rows.length){
+      const target=declaredTarget(input,initial,player)
+      if(!target||initial.人物[target]?.人物ID!==rows[0])throw Error('施蛊回执与玩家最后授权的对象不符。')
+      expected.受蛊人=rows[0]
+    }
     if(rows.length>1||save.天地灵宝?.标识!==expected.标识||save.天地灵宝?.受蛊人!==expected.受蛊人)throw Error('天地灵宝改变须有对应的结契回执。')
     if(!interrupted&&available(save,player)){
       const target=declaredTarget(input,save,player)

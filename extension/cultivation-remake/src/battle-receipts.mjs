@@ -41,7 +41,9 @@ export function battleIntent(input,player,initial){
     if(frame.undo&&choices.at(-1)?.source===frame.undo)choices.pop()
     if(frame.mode==='act'&&encounter.test(s))lastDuel=frame.direct
     const cap=until.exec(s)
-    const n=rounds.exec(s)?.[1]??(lastDuel&&frame.correction==='replace'?changeCount.exec(s)?.[1]:undefined)
+    // “只打第一轮”重新限定刚才的交锋。普通的“第一轮她结阵”只是描述次序。
+    const firstOnly=lastDuel&&/(?:只|仅)(?:打|进行|交手|切磋)(?:到)?第(?:一|1)(?:轮|回合)/.test(s)
+    const n=rounds.exec(s)?.[1]??(firstOnly?'1':lastDuel&&frame.correction==='replace'?changeCount.exec(s)?.[1]:undefined)
     if(/(?:不|别|禁止|无需|不要|不许|不准)(?:再|连续|自动|进入)*托管/.test(s))noAuto=true
     if(/(?:不要|拒绝|不愿|不同意|暂不|别|不打算|不想|不)(?:立即|立刻)?停战|不(?:会|再)?取消/.test(s))continue
     if(truce.test(s)&&!cap&&!n&&!/(?:提议|请求|建议|尝试|之后|随后)/.test(s)){

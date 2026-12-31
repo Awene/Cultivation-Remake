@@ -120,9 +120,14 @@ export function answerCue(facts){
   return ['本轮追问，'+ask+'，不重复结算。'+values.join('，')+'。']
 }
 
-function verifyAnswers({phrase,payments=[]},text){
+function verifyAnswers({phrase,payments=[],handovers=[]},text){
   if(phrase && !text.includes(phrase.value))throw Error('追问的共同口令未在主线答复中出现。')
   if(!payments.length)return
+  // 同楼先说丹药再说金额时，用真实交割记录遮掉带物品名的数量，保留省略“灵石”的独立数额。
+  for(const r of handovers??[]){
+    if(!r.name)continue
+    text=text.split(r.name).map((s,i,a)=>i===a.length-1?s:s.replace(/[零一二两三四五六七八九十百千万亿\d]+[枚颗块粒瓶件份把柄]$/,'')).join('物品')
+  }
   const numbers=[...text.matchAll(digits)].filter(m=>{
     const suffix=text.slice(m.index+m[0].length).trimStart()
     return /^(?:枚|块|颗|灵石|[，。！？；、,:：”」』"…]|$)/.test(suffix)

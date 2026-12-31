@@ -1,6 +1,7 @@
 import {eventTexts} from './event-claims.mjs'
 import {compareGameplay} from './gameplay-claims.mjs'
 import {authorizePill,capturePill} from './practice-receipts.mjs'
+import {authorizeWear} from './wear-intent.mjs'
 import {allowMeditation} from './meditation-intent.mjs'
 import {authorizeProduction,captureProduction,planProduction} from './production-receipts.mjs'
 import {captureBreakthroughs} from './breakthrough-receipts.mjs'
@@ -10,6 +11,7 @@ export const gameplayRule={
   authorize(step,prior){
     const {name,input,player,before,args}=step
     if(name==='meditate')allowMeditation(input,player,before,args,prior)
+    authorizeWear(step)
     authorizeProduction(step,prior)
     authorizePill(step,prior)
   },

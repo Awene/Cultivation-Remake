@@ -1,0 +1,370 @@
+{
+  "stage": "R4 core only",
+  "base": "cff849ee0a07b5fcc378079c97bd78b164040916",
+  "runtime": "a41a383d5a237b930258229df21ffec38b7448f4",
+  "earlier": "b20ff8dc93f0adb425b58072e77da9c44cdc2b60",
+  "inputs": {
+    "e865570": "e865570711f87da00876a85bd3fb751ab87489f3",
+    "10b2d4b": "10b2d4b1de9187929d841e1d429b7235d429095a",
+    "07e23b4": "07e23b4fdd7607d83ce5c59df1cf077fe7558cc0",
+    "45cefd6": "45cefd6af019452a65d02a52e9d583244127f05f",
+    "557b5f7": "557b5f7be1457785385de0de4270816b812ebfea",
+    "ee11d51": "ee11d51a5d72caa3ffc5fc4237c4167d2811e37a",
+    "7d2915e": "7d2915e65a650ab67606cf74190efb7932202e5c",
+    "925bf1b": "925bf1b19de7393c4e9f56ea01132e370c806488",
+    "83e984c": "83e984ccee75be03f7d3945e556965d0807b0717",
+    "a7b8636": "a7b86364d500ee5021a222e39dc8ead6b6251fc2"
+  },
+  "offline": true,
+  "realHost": false,
+  "requests": {
+    "deepseek": 0,
+    "gemini": 0
+  },
+  "release": "official/f9f6f737c616f786559d93a9df9ede6ca7909b209860902ecaaeee98e9167bfa",
+  "packs": {
+    "tt": {
+      "files": 866,
+      "sha256": "8a0bd19f9db60b35a7d9b1e1c41ae9a61cc8ebf684938a94f69c1d692a47dbd0"
+    },
+    "regular": {
+      "files": 845,
+      "sha256": "5a98229dc0772f644799d10e7785481a63a20e1df46f8c0a397d7e426de43d52"
+    },
+    "full": {
+      "files": 6240,
+      "sha256": "168f79d79b987f8275c14adf77e0458be0fcd65fe6cf3a5453b14a37d3d646aa"
+    }
+  },
+  "tests": {
+    "full": {
+      "total": 1911,
+      "pass": 1911,
+      "fail": 0
+    },
+    "focused": {
+      "total": 25,
+      "pass": 25,
+      "fail": 0
+    },
+    "A": {
+      "total": 629,
+      "pass": 629,
+      "fail": 0
+    },
+    "A3": {
+      "total": 209,
+      "pass": 170,
+      "fail": 39,
+      "failIds": [
+        "C0-0",
+        "C0-1",
+        "Y0",
+        "C1-0",
+        "H1",
+        "C1-1",
+        "Y1",
+        "R0",
+        "R1",
+        "R2",
+        "R7",
+        "R9",
+        "R10",
+        "R11",
+        "L0",
+        "F2-0",
+        "F2-1",
+        "F2-2",
+        "F3-0",
+        "F3-1",
+        "F3-2",
+        "F4-0",
+        "F4-1",
+        "F4-2",
+        "F5-0",
+        "F5-1",
+        "F5-2",
+        "I1-1",
+        "I2-1",
+        "I3-1",
+        "I5-1",
+        "S1",
+        "S3",
+        "S18",
+        "T6",
+        "K6",
+        "K7",
+        "T8",
+        "T9"
+      ]
+    },
+    "B": {
+      "total": 719,
+      "pass": 688,
+      "fail": 31,
+      "failIds": [
+        "B01",
+        "B05",
+        "J02",
+        "J03",
+        "J04",
+        "J06",
+        "J09",
+        "J10",
+        "J11",
+        "J13",
+        "D05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "D04",
+        "D06",
+        "D10",
+        "D13"
+      ],
+      "failureBreakdown": {
+        "incorrectTextOrMemory": 28,
+        "incorrectRejections": [
+          "D04",
+          "J04",
+          "J09"
+        ]
+      },
+      "failGroups": {
+        "B01": [
+          7,
+          8,
+          9,
+          12,
+          14,
+          15
+        ],
+        "B05": [
+          2,
+          3
+        ]
+      }
+    },
+    "D3InputAndFollow": {
+      "total": 31,
+      "pass": 31,
+      "fail": 0
+    },
+    "legacySynthetic": {
+      "tt": {
+        "history": {
+          "total": 12,
+          "pass": 12,
+          "fail": 0
+        },
+        "pointsClaimsIntent": {
+          "total": 51,
+          "pass": 51,
+          "fail": 0
+        }
+      },
+      "regular": {
+        "history": {
+          "total": 12,
+          "pass": 12,
+          "fail": 0
+        },
+        "pointsClaimsIntent": {
+          "total": 51,
+          "pass": 51,
+          "fail": 0
+        }
+      },
+      "full": {
+        "history": {
+          "total": 12,
+          "pass": 12,
+          "fail": 0
+        },
+        "pointsClaimsIntent": {
+          "total": 51,
+          "pass": 51,
+          "fail": 0
+        }
+      }
+    },
+    "D3": {
+      "tt": {
+        "total": 125,
+        "pass": 115,
+        "fail": 10,
+        "expressions": {
+          "total": 30,
+          "pass": 30,
+          "fail": 0
+        },
+        "memory": {
+          "total": 43,
+          "pass": 43,
+          "fail": 0
+        },
+        "points": {
+          "total": 21,
+          "pass": 21,
+          "fail": 0
+        },
+        "stream": {
+          "total": 31,
+          "pass": 21,
+          "fail": 10
+        }
+      },
+      "regular": {
+        "total": 125,
+        "pass": 115,
+        "fail": 10,
+        "expressions": {
+          "total": 30,
+          "pass": 30,
+          "fail": 0
+        },
+        "memory": {
+          "total": 43,
+          "pass": 43,
+          "fail": 0
+        },
+        "points": {
+          "total": 21,
+          "pass": 21,
+          "fail": 0
+        },
+        "stream": {
+          "total": 31,
+          "pass": 21,
+          "fail": 10
+        }
+      },
+      "full": {
+        "total": 125,
+        "pass": 115,
+        "fail": 10,
+        "expressions": {
+          "total": 30,
+          "pass": 30,
+          "fail": 0
+        },
+        "memory": {
+          "total": 43,
+          "pass": 43,
+          "fail": 0
+        },
+        "points": {
+          "total": 21,
+          "pass": 21,
+          "fail": 0
+        },
+        "stream": {
+          "total": 31,
+          "pass": 21,
+          "fail": 10
+        }
+      }
+    },
+    "D2": {
+      "tt": {
+        "total": 160,
+        "pass": 160,
+        "fail": 0
+      },
+      "regular": {
+        "total": 160,
+        "pass": 160,
+        "fail": 0
+      },
+      "full": {
+        "total": 160,
+        "pass": 160,
+        "fail": 0
+      }
+    },
+    "originalFollow": {
+      "total": 8,
+      "pass": 7,
+      "fail": 1,
+      "failIds": [
+        "retention modify"
+      ]
+    }
+  },
+  "earlierTests": {
+    "related": {
+      "total": 158,
+      "pass": 158,
+      "fail": 0
+    },
+    "originalFollow": {
+      "total": 8,
+      "pass": 7,
+      "fail": 1
+    },
+    "oldBindingD3": {
+      "total": 23,
+      "pass": 0,
+      "fail": 23
+    },
+    "rawBindings": {
+      "tt": {
+        "history": {
+          "total": 12,
+          "pass": 10,
+          "fail": 2
+        },
+        "pointsClaimsIntent": {
+          "total": 51,
+          "pass": 10,
+          "fail": 41
+        }
+      },
+      "regular": {
+        "history": {
+          "total": 12,
+          "pass": 10,
+          "fail": 2
+        },
+        "pointsClaimsIntent": {
+          "total": 51,
+          "pass": 10,
+          "fail": 41
+        }
+      },
+      "full": {
+        "history": {
+          "total": 12,
+          "pass": 10,
+          "fail": 2
+        },
+        "pointsClaimsIntent": {
+          "total": 51,
+          "pass": 10,
+          "fail": 41
+        }
+      }
+    },
+    "D": {
+      "tt": {
+        "total": 181,
+        "pass": 181,
+        "fail": 0,
+        "missingReleaseNoWrites": 6
+      },
+      "regular": {
+        "total": 181,
+        "pass": 181,
+        "fail": 0,
+        "missingReleaseNoWrites": 6
+      },
+      "full": {
+        "total": 181,
+        "pass": 181,
+        "fail": 0,
+        "missingReleaseNoWrites": 6
+      }
+    }
+  }
+}

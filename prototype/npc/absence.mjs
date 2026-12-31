@@ -117,8 +117,7 @@ function speechEvidence(visible,at,status,id,actors) {
   return /^(?:告辞|先行一步|走了|道别)[了啦罢]?(?:[，,！。；\n”’」』"]|$)/.test(visible.slice(at))
 }
 
-// 只认同一人和同一动作。截去否定词或更换代词的先行人均不能成为证据。
-function presenceEvidence(save,catalog,visible,{id,status,quote}) {
+function presenceNames(save,catalog) {
   const names=new Map()
   for(const [name,p] of Object.entries(save.人物)){
     if(!p.npc信息) continue
@@ -129,7 +128,48 @@ function presenceEvidence(save,catalog,visible,{id,status,quote}) {
       names.get(a).add(key)
     }
   }
-  const sorted=[...names].sort(([a],[b])=>b.length-a.length)
+  return {names,sorted:[...names].sort(([a],[b])=>b.length-a.length)}
+}
+
+// 无论本次核验是否提交了出入记录，都从同一份主线原文重算楼末的强证据。
+// 只跟踪本人独自离场和明确折返，询问、间接转述、意向和离开座位等局部动作不强制离场。
+function finalDepartures(visible,roster){
+  const result=new Map()
+  const actors=s=>new Set(mentions(s,roster.sorted).flatMap(m=>[...m.id]))
+  let lead,detail=false
+  for(const m of visible.matchAll(/[^。！？；，,\n“”‘’「」『』"]+/g)){
+    const s=m[0],who=actors(s)
+    if(who.size||/[你我]|旁人|他人|别人/.test(s)){lead=undefined;detail=false}
+    const id=who.size===1?[...who][0]:!who.size?lead?.id:undefined
+    if(!id)continue
+    const entry=who.size&&mentions(s,roster.sorted)[0]
+    const subject=entry?s.slice(0,entry.at):''
+    const part=entry?s.slice(entry.end):s
+    if(/未|不(?:曾|愿|肯|想|会|再|打算|走|离)|没有|没走|没离|昨天|上次|当时|以前|刚想|假如|若是|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传音|传闻|梦见|想起|以为|劝|要求|阻止|催促|遥望|远处的|听闻|转述/.test(s)||
+        /[？?]/.test(visible[m.index+s.length]??'')||/[叫请让喊问向对与和跟看见]/.test(subject)||
+        speechEvidence(visible,m.index,'离场',id,actors)!==null){
+      lead=undefined
+      continue
+    }
+    if(lead&&m.index-lead.start>100)lead=undefined
+    if(!entry&&!lead)continue
+    if(entry)lead={id,start:m.index}
+    if(/(?:转身|动身|迈步|举步|走向|走进|走出|步入)/.test(part))detail=true
+    const exit=/(?:离开|离去|离场|走远|远去|飞走|遁去|拂袖而去)(?:了|啦)?\s*$/.exec(part)
+    const back=/(?:走回|折返|回来|回到|返回|重新出现|再次现身|留在)/.exec(part)
+    const action=exit??back
+    if(action&&!otherSubject.test(part.slice(0,action.index))&&!/的(?:弟子|同伴|徒弟|师尊)|身[边旁]的|他们|她们/.test(part)){
+      if(exit)result.set(id,visible.slice(lead.start,m.index+s.length).trim())
+      else result.delete(id)
+      lead=undefined
+    }else if(!entry&&!detail)lead=undefined
+  }
+  return result
+}
+
+// 只认同一人和同一动作。截去否定词或更换代词的先行人均不能成为证据。
+function presenceEvidence(save,catalog,visible,{id,status,quote},roster=presenceNames(save,catalog)) {
+  const {names,sorted}=roster
   function actors(text){
     return new Set(mentions(text,sorted).flatMap(m=>[...m.id]))
   }
@@ -193,6 +233,8 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
   const evidence=q=>typeof q==='string' && q.trim().length>=2 && q.length<=300 &&
     !/[<>]/.test(q) && visible.includes(q.trim())
   if (!Array.isArray(reviews)) throw Error('presenceReviews 必须是数组')
+  const roster=presenceNames(save,catalog)
+  const departures=finalDepartures(visible,roster)
   const checked=new Map()
   for (const r of reviews) {
     const id=r?.id, p=findNpc(save,id)
@@ -205,7 +247,8 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
         (r.status==='在场' && (r.atStart || r.task || r.contact!==undefined)) ||
         (r.atStart && !replay))
       throw Error('只有上轮末在场且本轮未参与行动的人可从起点离场，不能指定额外变更')
-    if(!evidence(r.quote)||!presenceEvidence(save,catalog,visible,r)){
+    const complete=r.status==='离场'&&typeof r.quote==='string'&&departures.has(id)&&r.quote.includes(departures.get(id))
+    if(!evidence(r.quote)||!complete&&!presenceEvidence(save,catalog,visible,r,roster)){
       const error=Error(!evidence(r.quote)?'请核对在场变动的人物、唯一 ID、状态和主线正文原句':
         '在场引文须明确指向本人及实际'+r.status+'动作，勿用旁人、意向或含混代词 '+id)
       // 只在退回时找一个可复核的完整分句。沿用原判据，不能用候选句代替重提。
@@ -243,6 +286,11 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
     if (record?.状态==='离场') meet(p)
     const staying=review ? review.status==='在场' :
       (wasHere && !start.provisional) || desired.has(id) || refs.has(id) || contacts.has(id)
+    if(staying&&departures.has(id)){
+      const err=Error('在场引文须明确指向本人及实际离场动作，请核对楼末去留 '+id)
+      err.reviewHint='请核对 '+id+' 的离场记录和主线原句 '+JSON.stringify(departures.get(id))
+      throw err
+    }
     if (staying) { result.add(id); continue }
     // 首楼样例自带的人物未必真的出场。只从楼末建立时钟，不猜测所在地。
     if (!review) {

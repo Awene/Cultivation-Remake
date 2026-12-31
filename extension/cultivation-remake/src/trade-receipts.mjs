@@ -5,6 +5,7 @@ import {tradeIntent,tradeClaims,quantity,product} from './trade-intent.mjs'
 const balance=(s,n)=>s.人物[n]?.持有?.灵石??0
 const reject=message=>{throw Object.assign(Error(message),{code:'ACTION_DENIED'})}
 const conflict=message=>{throw Object.assign(Error(message),{code:'RECEIPT_CONFLICT'})}
+const interruptedPayment=/(?:拒收|拒绝|未能|暂缓|不足|不够|中断|暂停|拒领|不肯收)/
 const total=orders=>orders.reduce((sum,r)=>sum+r.amount,0)
 
 // 每个已接受的步骤消耗一笔授权，重放同一步已经在控制器命中缓存。
@@ -66,7 +67,8 @@ function capture({name,args,before,after,player,receipt,initial,input},prior){
   const intent=tradeIntent(input,initial,player)
   if(intent?.shopping&&intent.orders.length===1&&intent.requested.length===1&&delta<0){
     const request=intent.requested[0],inbound=items.filter(item=>item.units>0)
-    if(!inbound.some(r=>r.name===request.name&&r.units===request.units))
+    if(!inbound.some(r=>r.name===request.name&&r.units===request.units&&
+      (!request.mark||after.物品库[r.id]?.描述?.includes(request.mark))))
       reject('付款需要对应的实物交割。请核对展示引用、货名与数量。')
   }
   for(const item of items){
@@ -111,7 +113,10 @@ function inspect(proof,text,save){
       const claim=product(c.text)
       if(claim){
         const pool=linked?linked.flatMap(r=>r.items):items
-        const received=pool.find(item=>item.name===claim.name&&item.units===claim.units&&(!c.additional||!delivered.has(item)))
+        const received=pool.find(item=>item.name===claim.name&&item.units===claim.units&&
+          (!claim.mark||!intent.requested.some(o=>o.name===claim.name&&o.mark)||item.description?.includes(claim.mark))&&
+          (!c.paid||!c.amount||c.total||target.some(r=>-r.delta===c.amount&&r.items.includes(item)))&&
+          (!c.additional||!delivered.has(item)))
         if(!received)throw Error('叙述的商品、数量或交割次数与实际收货不符。')
         delivered.add(received)
       }
@@ -155,10 +160,13 @@ export const tradeRule={
     if(!interrupted&&intent?.confirmed&&!intent.shopping&&rest.length&&
       new Set(intent.orders.filter(o=>o.id).map(o=>o.id)).size>=2)
       throw Error('请按每位收款人核对 change_assets，双方收付尚未对齐。')
+    // 分笔只成交一部分时，交接保留未付记录，正文可说明实际原因。不能按第一笔确认整轮。
+    const missing=!interrupted&&rest.some(o=>o.kind==='transfer'&&intent.orders.filter(x=>x.id===o.id).length>1)&&
+      !interruptedPayment.test(summary)
     const names=[...new Set([...rows.map(r=>r.to),...(intent?.orders??[]).map(o=>o.to)].filter(Boolean))]
     const balances=[player,...names].map(n=>[n,identity(save,n),balance(save,n)])
     const holdings=rows.flatMap(r=>r.items.map(item=>[item,count(save,player,item)]))
-    const proof={player,intent,rows,balances,holdings}
+    const proof={player,intent,rows,balances,holdings,...(missing&&{unpaid:rest})}
     if(intent?.requested?.some(x=>x.mark)){
       proof.variants=Object.values(panels??{}).flatMap(p=>p?.data?.条目??[]).filter(row=>
         row?.定义?.描述?.length>=2&&intent.requested.some(o=>o.mark&&o.name===row.定义.名称))
@@ -171,6 +179,7 @@ export const tradeRule={
     // 无工具的单方弃置必须先经过双引文与金额补录，再核对最终余额。
     if(proof.intent?.denied||!proof.rows.length&&proof.intent?.orders.length===1&&proof.intent.orders[0].kind==='discard')return
     inspect(proof,text,save)
+    if(proof.unpaid?.length&&!interruptedPayment.test(text))throw Error('同一收款人的分笔付款尚未交齐，请核实未付项目和中断原因。')
   },
   check(proof,{save,memory,text}){
     const {player,rows,balances,holdings,intent}=proof

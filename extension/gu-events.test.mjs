@@ -163,3 +163,107 @@ test('已用、未用、无灵宝三种起点均不允许无回执新施蛊，�
     }else assert.throws(()=>story('韩映雪身中问心蛊。'),rejected)
   }
 })
+
+for(const [who,other] of [[han,li],[li,han]]){
+  test('R4 不可逆施术只继承紧邻的本人动作和最终改选 '+who,()=>{
+    const begin=cast(who)
+    for(const join of ['，哦不，','。慢着，','，','。改主意了，']){
+      for(const change of ['换成','改为','改对','改选','把目标换成']){
+        verify(begin+join+change+other+'。',other)
+        verify(begin+join+change+other+'，再改为'+who+'。',who)
+        verify(begin+join+change+'一个路人。')
+        verify('我听说有人'+begin.slice(1)+join+change+other+'。')
+      }
+    }
+    for(const cancel of ['慢着，先不动手了','等等，这道命令作废，谁都别动','作罢','我撤回这次施蛊的决定','刚才的指令作废']){
+      verify(begin+'。'+cancel+'。')
+      verify(begin+'。'+cancel+'。现在'+cast(other)+'。',other)
+    }
+    verify(begin+'。我要给'+other+'写信，改为'+who+'。',who)
+    verify(begin+'。我准备把折扇换成剑。',who)
+    verify(begin+'。'+other+'要求我换成他。',who)
+    verify('我想过'+begin+'，但没有动手。')
+    verify('我抬起右手，随即对'+who+'施用问心蛊。',who)
+    verify('师父抬起右手，随即对'+who+'施用问心蛊。')
+    verify(begin+'。我想购买一瓶药。撤回刚才的决定。',who)
+  })
+  test('R4 时间、例句和思想中的施术不授权，当前行动可重新获得授权 '+who,()=>{
+    const doIt=cast(who).slice(1)
+    for(const indirect of ['我在脑海里演练了一遍'+doIt,'我默写一行字：'+doIt,
+      '我给纸条上的原句加注：'+doIt,'我记得我'+doIt,'我十年前'+doIt,'我过几天再'+doIt,
+      '等'+who+'回来后，我才'+doIt,'我在纸上写道：我'+doIt,'我打算等天黑后再'+doIt,
+      '我心里盘算着要不要'+doIt,'我把“我'+doIt+'”念给她听']){
+      verify(indirect+'。')
+      verify(indirect+'。现在'+cast(other)+'。',other)
+    }
+    for(const time of ['昨天','上周','昨日','之前','上次']){
+      verify('我按'+time+'的约定'+doIt+'。',who)
+      shouldStop(apply(cast(who),who).save,'我按'+time+'的约定要求'+who+'停手。',who,true)
+    }
+    const save=apply(cast(who),who).save
+    for(const verb of ['停止进攻','停止出手','停手','停止攻击']){
+      shouldStop(save,'我要求'+who+verb+'。',who,true)
+      shouldStop(save,'我要求'+who+'不要'+verb+'。',who,false)
+      shouldStop(save,'我要求'+who+'喊'+other+verb+'。',who,false)
+    }
+  })
+}
+
+test('R4 有唯一回执仍要核对最后的玩家授权、实际状态与目标编号',()=>{
+  const after=apply(cast(han),han).save
+  const use=(input,rows)=>relicRule.plan({initial,save:after,input,player,audience,summary},rows)
+  assert.doesNotThrow(()=>use(cast(han),[id(han)]))
+  for(const text of [cast(han)+'，改为'+li+'。','我想象'+cast(han),cast(li),'我没有动手。'])
+    assert.throws(()=>use(text,[id(han)]),/授权|声明/)
+  assert.throws(()=>use(cast(han),[id(han),id(han)]))
+})
+
+test('R4 种入与施加的实际受术者、解除和名额返还同时约束正文与新旧事件',()=>{
+  const save=result.save,fresh=recorded({save,fact:result}),prior=recorded({before:save}),none=recorded()
+  function expect(c,candidate,text,allowed){
+    const check=fn=>allowed?assert.doesNotThrow(fn,text):assert.throws(fn,rejected,text)
+    check(()=>c.verify('story',{save:candidate,text}))
+    for(const memory of [{newEvents:[{summary:text}]},{updatedEvents:[{quote:text}]}])
+      check(()=>c.verify('check',{save:candidate,text:idle,memory}))
+  }
+  for(const phrase of ['种进','植入','施加给了','打入','施于']){
+    const describe=(target,neg='')=>'你'+neg+'把问心蛊'+phrase+target+'。'
+    expect(none,initial,describe(han),false)
+    expect(none,initial,describe(han,'并没有'),true)
+    expect(fresh,save,describe(han),true)
+    expect(fresh,save,describe(li),false)
+    expect(fresh,save,describe(han,'并未'),false)
+    expect(prior,save,'当年'+describe(han),true)
+    expect(prior,save,'你把问心蛊'+phrase+han+'后吩咐她劝说'+li+'。',false)
+    expect(fresh,save,'你把问心蛊'+phrase+han+'后吩咐她劝说'+li+'。',true)
+  }
+  for(const [subject,action] of [[han+'体内的问心蛊','被拔除'],[han+'的蛊契','解除'],[han+'的问心蛊','解了'],
+    ['你本世的施蛊次数','返还'],['问心蛊的使用机会','恢复'],['你的施蛊资格','被归还']]){
+    expect(prior,save,subject+'已经'+action+'。',false)
+    expect(prior,save,subject+'并未'+action+'。',true)
+    expect(prior,save,'假如'+subject+action+'呢？',true)
+  }
+  for(const text of ['问心蛊已经被拔除。','厉无常被你种下了问心蛊。','问心蛊已解。','韩映雪的问心蛊已解，施蛊次数也已返还。'])
+    expect(prior,save,text,false)
+  for(const text of ['你解读了问心蛊的旧记录。','问心蛊的用法已解释清楚。','问心蛊仍在，心结已解。','韩映雪的问心蛊仍未被拔除。'])
+    expect(prior,save,text,true)
+})
+test('R4 施术的物项前置与改口后撤回均按最后事件处理',()=>{
+  for(const [who,other] of [[han,li],[li,han]]){
+    verify('我把问心蛊种进'+who+'体内。',who)
+    verify('我将问心蛊施加给'+who+'。',who)
+    verify(cast(other)+'，改为'+who+'。撤回刚才的决定。')
+    verify(cast(other)+'，不对，换成'+who+'。不对，还是'+other+'。',other)
+    verify('我按约定亲自对'+who+'施用问心蛊。',who)
+    verify('我抬手对'+who+'施用问心蛊。',who)
+    verify('我决定不再亲自对'+who+'施用问心蛊。')
+    verify('我还没有真的对'+who+'使用问心蛊。')
+    verify('我不会再对'+who+'施用问心蛊。')
+    verify('我会对'+who+'施用问心蛊。')
+    verify(cast(who)+'只是想想。')
+    const bound=apply(cast(who),who).save
+    shouldStop(bound,'师父走上前，随即命令'+who+'停手。',who,false)
+    shouldStop(bound,'师父走上前，我命令'+who+'停手。',who,true)
+    shouldStop(bound,'我不会再亲自命令'+who+'停手。',who,false)
+  }
+})
