@@ -1,7 +1,7 @@
 .physique{
-  --foil:#f4cf8b;--sheet:#fff9ec;--jade:#11675e;
+  --foil:#f4cf8b;--sheet:var(--day-sheet);--jade:#11675e;
   position:relative;overflow-wrap:anywhere;margin:22px 0;
-  background:linear-gradient(100deg,#b3843530,transparent 25%,#b3843514),var(--sheet);
+  background:var(--day-clouds,linear-gradient(100deg,#b3843530,transparent 25%,#b3843514),var(--sheet));
   border-block:1px solid var(--gold);box-shadow:0 10px 26px #14150f1c
 }
 [data-theme=night] .physique{--sheet:#192839;--jade:#92ead4}

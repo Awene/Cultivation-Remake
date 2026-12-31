@@ -147,6 +147,14 @@ try{
       await document.fonts.ready
       await Promise.all([...document.querySelectorAll('.remake-event')].flatMap(h=>[...h.shadowRoot.querySelectorAll('img')].map(img=>img.decode())))
     },dark)
+    if(!dark){
+      const surfaces=await page.locator('.selection').evaluateAll(cards=>cards.map(card=>{
+        const style=getComputedStyle(card)
+        return style.getPropertyValue('--sheet').trim()
+      }))
+      assert.deepEqual(surfaces,['#fbfbfc','#fbfbfc','#fbfbfc'])
+      assert.equal(await evt('quest').locator('.scrollPaper').evaluate(el=>getComputedStyle(el).getPropertyValue('--silk').trim()),'#fcf7eb')
+    }
     if(shots)await page.screenshot({path:join(shots,'第二批-'+width+'.png'),fullPage:true})
     const overflow=await page.locator('.remake-event').evaluateAll(hosts=>hosts.flatMap(h=>{
       const p=h.shadowRoot.querySelector('.paper')

@@ -16,8 +16,9 @@ aside>span{flex:none;color:var(--metal);border-inline-end:1px solid var(--line);
 #scroll{
   --fiber:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="144" height="144"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".48 .75" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" opacity=".05" d="M0 0h144v144H0z"/%3E%3C/svg%3E');
   --pad:clamp(14px,3.3cqw,36px);font-variant-numeric:tabular-nums;
-  background:var(--fiber),linear-gradient(100deg,var(--shade),transparent 26% 74%,var(--shade)),var(--sheet);
-  border-block:1px solid var(--line);box-shadow:inset 0 3px var(--sheet),inset 0 4px var(--line),inset 0 -3px var(--sheet),inset 0 -4px var(--line);overflow-wrap:anywhere
+  --page-bg:var(--day-sheet,var(--sheet));--page-edge:var(--day-mist,var(--shade));
+  background:var(--fiber),linear-gradient(100deg,var(--page-edge),transparent 26% 74%,var(--page-edge)),var(--page-bg);
+  border-block:1px solid var(--line);box-shadow:inset 0 3px var(--page-bg),inset 0 4px var(--line),inset 0 -3px var(--page-bg),inset 0 -4px var(--line);overflow-wrap:anywhere
 }
 #scroll button{justify-content:center;min-height:44px}
 #scroll button:focus-visible{outline-offset:-3px}

@@ -14,6 +14,7 @@ nav{justify-content:space-evenly;gap:0}
   --silk:#fbf3e4;--pine:#7b341e;--faint:#705038;--edge:#82572e50;
   --wash-rgb:200 119 47;--depth:#8f412b;--shade:#50212a;--glow:#cd7641;--tile:#954427;--gleam:#eab277
 }
+[data-theme=day] .marrow[data-aspect=bone]{--silk:var(--day-sheet);background:linear-gradient(115deg,var(--silk) 65%,var(--day-mist))}
 .marrow[data-aspect=mind]{
   --silk:#f0f3fc;--pine:#344e84;--faint:#455674;--edge:#35548047;
   --wash-rgb:80 119 185;--depth:#263d74;--shade:#101c3f;--glow:#557bb0;--tile:#344f84;--gleam:#accdf0

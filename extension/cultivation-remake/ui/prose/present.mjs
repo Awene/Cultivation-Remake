@@ -159,7 +159,7 @@ button:hover{background:var(--hover);color:var(--seal)}
 summary{list-style:none}
 summary::-webkit-details-marker{display:none}
 #effects .gain{color:var(--gain)}#effects .loss{color:var(--seal)}
-.receipt{padding:14px 5%;border-block:1px solid var(--line);background:linear-gradient(110deg,var(--sheet),var(--veil))}
+.receipt{padding:14px 5%;border-block:1px solid var(--line);background:var(--day-clouds,linear-gradient(110deg,var(--sheet),var(--veil)))}
 .receipt header,.picked{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .receipt h2{font:28px/1.4 var(--flow);letter-spacing:.06em}
 .receipt header{justify-content:space-between;margin-bottom:9px}
@@ -201,7 +201,7 @@ const adjustments=`
 `
 const sheets=new Map()
 function styles(root,kind,css){
-  const text=()=>[baseCSS,...css,adjustments].join('\n')
+  const text=()=>[baseCSS,view.DayPaperCSS,...css,adjustments].join('\n')
   if('adoptedStyleSheets' in root&&globalThis.CSSStyleSheet?.prototype.replaceSync){
     if(!sheets.has(kind)){
       const sheet=new CSSStyleSheet()

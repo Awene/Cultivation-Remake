@@ -2410,13 +2410,13 @@ footer{display:flex;justify-content:space-between;color:var(--soft);margin-top:1
 #raw{margin-left:auto;color:var(--gold)}
 #receipt{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 var(--kai);background:var(--veil);padding:1em}
 .judgment{
-  --mark:var(--seal);--jade:#16675e;--sheet:#fcf8ee;--wash:#d9bc801f;
+  --mark:var(--seal);--jade:#16675e;--sheet:var(--day-sheet);--wash:var(--day-wash);
   color:var(--ink);margin:24px 0;overflow-wrap:anywhere;line-height:1.5;
-  background:linear-gradient(110deg,var(--wash),transparent 33% 78%,var(--wash)),var(--sheet);
+  background:var(--day-clouds,linear-gradient(110deg,var(--wash),transparent 33% 78%,var(--wash)),var(--sheet));
   border-block:1px solid var(--line);position:relative;
   box-shadow:0 7px 16px #6345260b,inset 0 3px var(--sheet),inset 0 4px var(--line),inset 0 -3px var(--sheet),inset 0 -4px var(--line)
 }
-.judgment[data-grade=大成功]{--mark:#925c0b;--wash:#eeb43f26}
+.judgment[data-grade=大成功]{--mark:#925c0b}
 .judgment[data-grade=失败],.judgment[data-grade=判定]{--mark:#506579}
 .judgment[data-grade=大失败]{--mark:#684062;--wash:#7a57741a}
 [data-theme=night] .judgment{--sheet:#1c2b40;--jade:#8cdeca;--wash:#dfb37e10}
@@ -2500,10 +2500,10 @@ footer{display:flex;justify-content:space-between;color:var(--soft);margin-top:1
 
 export const FieldCSS=String.raw`nav{gap:0 8px}
 .slip{
-  --accent:#287563;--blood:#ad382c;--mana:#286797;--sheet:#fcf8ed;--bronze:#a67836;
+  --accent:#287563;--blood:#ad382c;--mana:#286797;--sheet:var(--day-sheet);--bronze:#a67836;
   padding:18px 5% 15px;margin:22px 0;position:relative;isolation:isolate;
   color:var(--ink);overflow-wrap:anywhere;white-space:pre-line;
-  background:linear-gradient(97deg,#b38c4021,transparent 40%,#c0924910),var(--sheet);
+  background:var(--day-clouds,linear-gradient(97deg,#b38c4021,transparent 40%,#c0924910),var(--sheet));
   border-block:1px solid var(--line);box-shadow:inset 0 4px var(--sheet),inset 0 5px var(--line),inset 0 -4px var(--sheet),inset 0 -5px var(--line),0 6px 18px #553b2812
 }
 [data-theme=night] .slip{--sheet:#1a2c3d;--accent:#8adbc6;--bronze:#d9ad6f;--blood:#ffa092;--mana:#90cefb}
@@ -2589,10 +2589,10 @@ footer{display:flex;justify-content:space-between;margin-top:10px;color:var(--so
 #raw{margin-left:auto;color:var(--gold)}
 #receipt{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.75 var(--kai);background:var(--veil);padding:1em}
 .retrain{
-  --foil:#eac78a;--fire:#ffb05f;--sheet:#faf4e7;--red:#a13426;--jade:#186559;
+  --foil:#eac78a;--fire:#ffb05f;--sheet:var(--day-sheet);--red:#a13426;--jade:#186559;
   --metal:#81581f;--wood:#39713a;--water:#285a96;--earth:#805438;
   margin:22px 0;position:relative;overflow-wrap:anywhere;
-  background:linear-gradient(105deg,#be8e3a14,transparent 40%,#9562210d),var(--sheet);
+  background:var(--day-clouds,linear-gradient(105deg,#be8e3a14,transparent 40%,#9562210d),var(--sheet));
   box-shadow:0 10px 26px #14150f1c;border-block:1px solid var(--gold)
 }
 [data-theme=night] .retrain{
@@ -2698,9 +2698,9 @@ footer{display:flex;justify-content:space-between;margin-top:10px;color:var(--so
 }`
 
 export const PhysiqueCSS=String.raw`.physique{
-  --foil:#f4cf8b;--sheet:#fff9ec;--jade:#11675e;
+  --foil:#f4cf8b;--sheet:var(--day-sheet);--jade:#11675e;
   position:relative;overflow-wrap:anywhere;margin:22px 0;
-  background:linear-gradient(100deg,#b3843530,transparent 25%,#b3843514),var(--sheet);
+  background:var(--day-clouds,linear-gradient(100deg,#b3843530,transparent 25%,#b3843514),var(--sheet));
   border-block:1px solid var(--gold);box-shadow:0 10px 26px #14150f1c
 }
 [data-theme=night] .physique{--sheet:#192839;--jade:#92ead4}
@@ -2780,6 +2780,8 @@ export const StudyCSS=String.raw`nav{gap:0 12px}
   background:linear-gradient(105deg,#b28b4021,transparent 35%,#ad793912),var(--sheet);
   border-block:1px solid var(--line);box-shadow:0 8px 22px #151b2817
 }
+/* 26 抄录拓印沿用原书签纸色。 */
+[data-theme=day] .study:not(.scribe){--sheet:var(--day-sheet);background:var(--day-clouds)}
 [data-theme=night] .study{--sheet:#1b2a3d;--jade:#8fe6d1}
 .study .vision{background:radial-gradient(ellipse at 60% 65%,#223445,#080f1c 78%);min-height:clamp(244px,34cqw,355px)}
 .study .painting{width:59%;mask-image:linear-gradient(90deg,black 0 65%,transparent 100%)}
@@ -2861,14 +2863,14 @@ nav{margin-bottom:8px}
 footer{flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:2px 16px}
 footer a{color:var(--soft);text-underline-offset:4px}
 .practice{
-  --jade:#12685f;--sheet:#fcf7ea;--metal:#ad7d38;
+  --jade:#12685f;--sheet:var(--day-sheet);--metal:#ad7d38;
   margin:18px 0;position:relative;overflow-wrap:anywhere;background:var(--sheet);
   border-block:1px solid var(--line);box-shadow:0 6px 18px #3a270c12
 }
 [data-theme=night] .practice{--jade:#94e3d1;--sheet:#1c2a40;--metal:#dcb577}
 .instruction,.solitary{
   position:relative;isolation:isolate;display:grid;align-items:center;
-  padding:18px 6%;border-bottom:1px solid var(--line);background:linear-gradient(100deg,#97621e13,transparent,#97621e13)
+  padding:18px 6%;border-bottom:1px solid var(--line);background:linear-gradient(100deg,var(--day-wash,#97621e13),transparent,var(--day-wash,#97621e13))
 }
 .instruction::before,.solitary::before{content:"";position:absolute;inset:0;background:center 61%/cover var(--art-cloud);opacity:.29;z-index:-1}
 [data-theme=night] :is(.instruction,.solitary)::before{opacity:.13;filter:grayscale(.6)}
@@ -3063,6 +3065,7 @@ nav{justify-content:space-evenly;gap:0}
   --silk:#fbf3e4;--pine:#7b341e;--faint:#705038;--edge:#82572e50;
   --wash-rgb:200 119 47;--depth:#8f412b;--shade:#50212a;--glow:#cd7641;--tile:#954427;--gleam:#eab277
 }
+[data-theme=day] .marrow[data-aspect=bone]{--silk:var(--day-sheet);background:linear-gradient(115deg,var(--silk) 65%,var(--day-mist))}
 .marrow[data-aspect=mind]{
   --silk:#f0f3fc;--pine:#344e84;--faint:#455674;--edge:#35548047;
   --wash-rgb:80 119 185;--depth:#263d74;--shade:#101c3f;--glow:#557bb0;--tile:#344f84;--gleam:#accdf0
@@ -3226,7 +3229,7 @@ nav{justify-content:space-evenly;gap:0}
 @keyframes marrowSweep{0%{transform:translate(-16px,5px) scale(.4) rotate(-32deg);opacity:0}}
 @keyframes marrowGain{from{opacity:0;transform:translateY(6px)}}`
 
-export const TransformCSS=String.raw`.paper{--mist:#f9f6ee;--mount:#edf1f3;--thread:#be8e4f;--rock:#5b7181;--blush:#a53527;--red:#9d3629}
+export const TransformCSS=String.raw`.paper{--mist:var(--day-sheet);--mount:var(--day-mist);--thread:#be8e4f;--rock:#5b7181;--blush:#a53527;--red:#9d3629}
 .paper[data-theme=night]{--mist:#242c39;--mount:#19283b;--thread:#d8ad6d;--rock:#93a4b3;--blush:#f4ae89}
 .mast{max-width:1120px}
 .mast small{font:17px var(--kai);color:var(--soft);border-left:1px solid var(--line);padding-left:16px;margin-left:20px}
@@ -3402,6 +3405,12 @@ export const ProgressCSS=String.raw`.cv-results {
   .cv-row+.cv-row{margin-top:16px}
 }`
 
+export const DayPaperCSS=String.raw`.paper[data-theme=day]{
+  --day-sheet:#fbfbfc;--day-mist:#eff2f7;--day-wash:#8097b417;
+  --day-clouds:linear-gradient(105deg,#fbfaf8e6,#fdfdfd 34%,#fafbfdea 57%,#f9fbffa8),
+    var(--art-cloud) center 94%/100% auto no-repeat,var(--day-sheet)
+}`
+
 export const BannerCSS=String.raw`.paper {
   --paper:#f4f5f8;--veil:#fafbfcef;--ink:#242d40;--soft:#52607a;--seal:#a9302b;--gold:#886333;
   --line:#80603552;--edge:#54658232;--hover:#a8723111;--field:#fff9;
@@ -3409,6 +3418,12 @@ export const BannerCSS=String.raw`.paper {
   --flow:STXingkai,"华文行楷",var(--kai);
   --song:"Songti SC",SimSun,"宋体",serif;
   color-scheme:light
+}
+/* 正文日间纸面由 build-prose 提取，独立试阅与楼层共用。插画、印章和各自的夜色另定。 */
+.paper[data-theme=day]{
+  --day-sheet:#fbfbfc;--day-mist:#eff2f7;--day-wash:#8097b417;
+  --day-clouds:linear-gradient(105deg,#fbfaf8e6,#fdfdfd 34%,#fafbfdea 57%,#f9fbffa8),
+    var(--art-cloud) center 94%/100% auto no-repeat,var(--day-sheet)
 }
 .paper[data-theme=night] {
   --paper:#151f32;--veil:#1b293ef5;--ink:#f0ede8;--soft:#bdc9dc;--seal:#ffab92;--gold:#e4c697;
@@ -4731,7 +4746,7 @@ export const GoodsCSS=String.raw`/* 原开局图鉴由 #dialog 和祖先 data-th
 }`
 
 export const ProductionCSS=String.raw`.pr-panel,.pr-dialog{
-  --pr-bg:#fcfaf5;--pr-mist:#f3f0e8;--pr-leaf:#166e62;--pr-brass:#b88b49;--pr-blue:#385e84;
+  --pr-bg:var(--day-sheet,#fcfaf5);--pr-mist:var(--day-mist,#f3f0e8);--pr-leaf:#166e62;--pr-brass:#b88b49;--pr-blue:#385e84;
   --pr-neutral:#6b7783;--pr-orange:#995b27;--pr-violet:#765697;
   color:var(--ink);font:17px/1.5 var(--kai);font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }
@@ -5475,8 +5490,8 @@ html{scrollbar-gutter:stable}
 @supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
 
 #book{
-  --pad:clamp(15px,3.5cqw,35px);--sheet-bg:#fcfaf4;--sizing:#ede4cd;--gilt:#b88a48;
-  --brocade:#e9d9b985;--fiber:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="148" height="148"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".47 .78" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" opacity=".065" d="M0 0h148v148H0z"/%3E%3C/svg%3E');
+  --pad:clamp(15px,3.5cqw,35px);--sheet-bg:var(--day-sheet);--sizing:#ede4cd;--gilt:#b88a48;
+  --brocade:#e9d9b985;--margin-wash:var(--day-wash,var(--brocade));--fiber:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="148" height="148"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".47 .78" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" opacity=".065" d="M0 0h148v148H0z"/%3E%3C/svg%3E');
   --atlas:var(--art-atlas);overflow-wrap:anywhere
 }
 [data-theme=night] #book{--sheet-bg:#202f43;--sizing:#283d52;--brocade:#b9cbe512;--gilt:#d8b982}
@@ -5487,7 +5502,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 #rail,#entries,#entries button,.person,.perspective,#span{display:flex;align-items:center}
 #rail{
   position:relative;isolation:isolate;flex-wrap:wrap;gap:0 clamp(10px,1.8cqw,18px);padding-inline:var(--pad);
-  background:var(--fiber),linear-gradient(100deg,var(--sizing),transparent 24%,transparent 76%,var(--sizing)),var(--sheet-bg);
+  background:var(--fiber),linear-gradient(100deg,var(--day-mist,var(--sizing)),transparent 24%,transparent 76%,var(--day-mist,var(--sizing))),var(--sheet-bg);
   border-block:1px solid var(--line);box-shadow:inset 0 3px var(--sheet-bg),inset 0 4px var(--brocade),inset 0 -3px var(--sheet-bg),inset 0 -4px var(--brocade)
 }
 #entries{flex:1;justify-content:flex-end;min-width:0;gap:clamp(6px,1.4cqw,16px)}
@@ -5553,7 +5568,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 [data-theme=night] #passage::before{filter:invert(1) hue-rotate(180deg) saturate(.7);mix-blend-mode:screen;opacity:.84}
 #people{
   position:relative;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;
-  padding:14px 0 16px;background:linear-gradient(90deg,var(--brocade),transparent)
+  padding:14px 0 16px;background:linear-gradient(90deg,var(--margin-wash),transparent)
 }
 #people::after{
   content:"";position:absolute;right:9px;top:5%;height:90%;width:1px;
@@ -5596,7 +5611,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 .perspective span::before{content:"";display:inline-block;vertical-align:middle;width:4px;height:4px;transform:rotate(45deg);margin:0 .75em;background:var(--gilt)}
 /* 账页沿用合卷的宣纸与朱印。右上翻页，汇总和原始明细占同一个位置。 */
 #report{
-  background:var(--fiber),linear-gradient(102deg,var(--brocade),transparent 21%,transparent 85%,var(--brocade)),var(--sheet-bg);
+  background:var(--fiber),linear-gradient(102deg,var(--margin-wash),transparent 21%,transparent 85%,var(--margin-wash)),var(--sheet-bg);
   padding:0 var(--pad) 14px;font:17px/1.55 var(--kai);font-variant-numeric:tabular-nums
 }
 .ledgerHead{display:flex;align-items:center;gap:14px;min-height:67px;border-bottom:3px double var(--line)}
@@ -5618,7 +5633,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 #receipts{max-height:clamp(220px,42vh,326px)}
 .stones{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;
-  background:linear-gradient(90deg,transparent,var(--brocade),transparent);padding-block:15px
+  background:linear-gradient(90deg,transparent,var(--margin-wash),transparent);padding-block:15px
 }
 .stones>div{position:relative;display:grid;align-content:center;gap:2px;text-align:center;padding-inline:5px}
 .stones>div+div::before{
@@ -5649,7 +5664,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
 #ledgerRows th,#ledgerRows td{padding:5px 12px;vertical-align:top}
 #ledgerRows th{font-weight:400;color:var(--gold);background:var(--sheet-bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
 #ledgerRows tr+tr td{border-top:1px dashed var(--line)}
-#ledgerRows tr:nth-child(even) td{background:var(--hover)}
+#ledgerRows tr:nth-child(even) td{background:var(--day-wash,var(--hover))}
 #ledgerRows :is(td,th):first-child{text-align:center;width:62px;color:var(--soft)}
 #ledgerRows :is(td,th):nth-child(2):is(:last-child,:nth-last-child(3)){text-align:left;width:52%}
 .ledgerText strong{font:20px/1.4 var(--flow);color:var(--gold)}
@@ -5830,7 +5845,7 @@ article:has(#rumor:not([hidden])){padding-bottom:0}
   justify-content:flex-start;max-height:254px;padding-block:6px;scroll-padding-block:6px;
   background:none
 }
-.many .roster{display:grid;grid-template-rows:1fr auto;min-width:0;background:linear-gradient(90deg,var(--brocade),transparent)}
+.many .roster{display:grid;grid-template-rows:1fr auto;min-width:0;background:linear-gradient(90deg,var(--margin-wash),transparent)}
 .many #people::after{display:none}
 #turn{display:flex;gap:10px;justify-content:center;align-items:center;border-top:1px solid var(--line);margin-inline:12px}
 #turn button{display:grid;place-items:center;min-width:44px;color:var(--gold)}
@@ -5993,6 +6008,11 @@ h2{display:flex;align-items:center;gap:14px;letter-spacing:.045em;font-size:clam
 }
 #evolution{background:var(--detail)}
 #changes{padding:0 3.8% 12px;background:linear-gradient(132deg,transparent,var(--hover));border-bottom:1px solid var(--line)}
+/* 42 的独立试阅用 #lesson，正文用 .result。保留 44 画头和妖兽档案的原色。 */
+[data-theme=day] :is(#evolution #changes,#lesson,.result #moves){
+  --ivory:var(--day-sheet);--detail:var(--day-sheet);--card:#fff;--oldcard:var(--day-mist)
+}
+[data-theme=day] #evolution #changes{background:linear-gradient(132deg,transparent,var(--day-wash)),var(--detail)}
 #limits{display:flex;align-items:center;padding:18px 0 6px}
 .limit{flex:1;text-align:center;min-width:0}
 .limit+.limit{border-left:1px solid var(--line)}
@@ -7263,8 +7283,9 @@ aside>span{flex:none;color:var(--metal);border-inline-end:1px solid var(--line);
 #scroll{
   --fiber:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="144" height="144"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".48 .75" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" opacity=".05" d="M0 0h144v144H0z"/%3E%3C/svg%3E');
   --pad:clamp(14px,3.3cqw,36px);font-variant-numeric:tabular-nums;
-  background:var(--fiber),linear-gradient(100deg,var(--shade),transparent 26% 74%,var(--shade)),var(--sheet);
-  border-block:1px solid var(--line);box-shadow:inset 0 3px var(--sheet),inset 0 4px var(--line),inset 0 -3px var(--sheet),inset 0 -4px var(--line);overflow-wrap:anywhere
+  --page-bg:var(--day-sheet,var(--sheet));--page-edge:var(--day-mist,var(--shade));
+  background:var(--fiber),linear-gradient(100deg,var(--page-edge),transparent 26% 74%,var(--page-edge)),var(--page-bg);
+  border-block:1px solid var(--line);box-shadow:inset 0 3px var(--page-bg),inset 0 4px var(--line),inset 0 -3px var(--page-bg),inset 0 -4px var(--line);overflow-wrap:anywhere
 }
 #scroll button{justify-content:center;min-height:44px}
 #scroll button:focus-visible{outline-offset:-3px}
@@ -7882,6 +7903,7 @@ aside>span{flex:none;color:var(--metal);border-inline-end:1px solid var(--line);
 /* 搜刮回执为独立的下楼样例。 */
 .receiptHeading,.changes>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .receiptHeading strong{font:26px/1.3 var(--flow);color:var(--seal)}
+[data-theme=day] #receipt{--sheet:var(--day-sheet)}
 #receipt small{font-size:15px;color:var(--soft)}
 #receipt{margin-top:17px;text-align:left;padding:12px 4% 16px;background:var(--sheet);border-block:1px solid var(--line);box-shadow:0 10px 20px #13213d0d}
 .receiptHeading span{background:#a03321;color:#fff4d6;padding:2px 9px;font-size:16px;transform:rotate(-3deg)}

@@ -1,5 +1,5 @@
 .pr-panel,.pr-dialog{
-  --pr-bg:#fcfaf5;--pr-mist:#f3f0e8;--pr-leaf:#166e62;--pr-brass:#b88b49;--pr-blue:#385e84;
+  --pr-bg:var(--day-sheet,#fcfaf5);--pr-mist:var(--day-mist,#f3f0e8);--pr-leaf:#166e62;--pr-brass:#b88b49;--pr-blue:#385e84;
   --pr-neutral:#6b7783;--pr-orange:#995b27;--pr-violet:#765697;
   color:var(--ink);font:17px/1.5 var(--kai);font-variant-numeric:tabular-nums;overflow-wrap:anywhere
 }

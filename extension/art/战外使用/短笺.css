@@ -1,9 +1,9 @@
 nav{gap:0 8px}
 .slip{
-  --accent:#287563;--blood:#ad382c;--mana:#286797;--sheet:#fcf8ed;--bronze:#a67836;
+  --accent:#287563;--blood:#ad382c;--mana:#286797;--sheet:var(--day-sheet);--bronze:#a67836;
   padding:18px 5% 15px;margin:22px 0;position:relative;isolation:isolate;
   color:var(--ink);overflow-wrap:anywhere;white-space:pre-line;
-  background:linear-gradient(97deg,#b38c4021,transparent 40%,#c0924910),var(--sheet);
+  background:var(--day-clouds,linear-gradient(97deg,#b38c4021,transparent 40%,#c0924910),var(--sheet));
   border-block:1px solid var(--line);box-shadow:inset 0 4px var(--sheet),inset 0 5px var(--line),inset 0 -4px var(--sheet),inset 0 -5px var(--line),0 6px 18px #553b2812
 }
 [data-theme=night] .slip{--sheet:#1a2c3d;--accent:#8adbc6;--bronze:#d9ad6f;--blood:#ffa092;--mana:#90cefb}

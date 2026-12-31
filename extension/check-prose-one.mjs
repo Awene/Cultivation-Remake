@@ -104,6 +104,19 @@ try{
       await document.fonts.ready
       await Promise.all([...document.querySelectorAll('.remake-event')].flatMap(h=>[...h.shadowRoot.querySelectorAll('img')].map(img=>img.decode())))
     },dark)
+    // 日间的判词、短笺和参悟共用淡墨云山，抄录与传闻各保留原纸。
+    const paper=await page.locator('.remake-event').evaluateAll(hosts=>hosts.map(h=>{
+      const root=h.shadowRoot,face=root.querySelector('.judgment,.slip,.study,.retrain,.physique,.receipt')
+      return [h.dataset.event,face&&getComputedStyle(face).backgroundImage.includes('cloud.webp')]
+    }))
+    for(const [kind,clouds] of paper){
+      if(['check','field','retrain','physique','study','loot'].includes(kind))assert.equal(clouds,!dark,kind+' 正文纸面')
+    }
+    if(!dark){
+      const sheet=el=>getComputedStyle(el).getPropertyValue('--sheet').trim()
+      assert.equal(await evt('scribe').locator('.scribe').evaluate(sheet),'#fffaf0')
+      assert.equal(await book.locator('#rumor').evaluate(sheet),'#fcf9f0')
+    }
     await book.locator('[data-page=news]').click()
     if(shots)await page.screenshot({path:join(shots,'正文-'+width+'.png'),fullPage:true})
     if(shots)await book.screenshot({path:join(shots,'传闻-'+width+'.png')})
