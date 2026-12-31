@@ -49,17 +49,35 @@ export function identityScope(save,drafts,input,appeared){
     }
     return result+text.slice(cursor)
   }
-  function check(text,profiles){
+  function blocked(text,profiles){
     const raw=spans(text).filter(m=>m.person.guard)
     const entries=spans(JSON.stringify(profiles??[])).filter(m=>m.person.guard)
-    if(!raw.length&&!entries.length)return
+    if(!raw.length&&!entries.length)return false
     // 使用与提交时完全相同的说话人判定，模拟时只写独立的称呼副本。
     const open=new Map()
-    if(!protect)publicIntroductions({人物:people},text,appeared,{},(id,alias,pos)=>{
+    if(!protect)publicIntroductions({人物:structuredClone(people)},text,appeared,{},(id,alias,pos)=>{
       if(hidden.get(alias)?.id===id&&!open.has(id))open.set(id,pos)
     })
-    if(raw.some(m=>(open.get(m.person.id)??Infinity)>m.at)||entries.some(m=>!open.has(m.person.id)))
-      throw Error('正文或公开档案提前使用了未公开姓名，请沿用已知称呼。')
+    return raw.some(m=>(open.get(m.person.id)??Infinity)>m.at)||entries.some(m=>!open.has(m.person.id))
   }
-  return {brief,check}
+  function check(text,profiles){
+    if(blocked(text,profiles))throw Error('正文或公开档案提前使用了未公开姓名，请沿用已知称呼。')
+  }
+  // 仅用于酒馆正在显示的正文。用户起的称呼不可直接拼到格式化后的 HTML。
+  // 核验仍读原文，不能把替换后的名字当作本人自报的证据。
+  function preview(text){
+    if(!hidden.size||!text)return text
+    const main=text.replace(/<[^>]*>/g,'')
+    if(!blocked(main,[]))return text
+    let cursor=0,result=''
+    for(const {at,end,person} of spans(text)){
+      if(!person.guard)continue
+      result+=text.slice(cursor,at)+'〔未公开姓名〕'
+      cursor=end
+    }
+    const masked=result+text.slice(cursor)
+    // 字间夹有格式标签，原串找不到完整人名时不要把残片重新拼回屏幕。
+    return blocked(masked.replace(/<[^>]*>/g,''),[])?'〔正文含未公开姓名，已暂时隐藏〕':masked
+  }
+  return {brief,check,preview}
 }

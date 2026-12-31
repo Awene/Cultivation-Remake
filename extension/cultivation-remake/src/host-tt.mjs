@@ -601,9 +601,13 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   // 挂在 TT 的显示阶段，不把 HTML 写入 mes、候选、存档或模型上下文。
   const area=globalThis.document?.getElementById?.('chat')
   const viewport=panelViewport({st,area,bound:()=>isBoundSingleChat(getCtx()),render:renderFloor,rendered:renderedPanels})
+  let liveProse
   const formatter = getCtx().messageFormatter
   formatter?.addHook?.((html, {messageId, isSystem, isUser, isReasoning}) => {
-    if (isSystem || isUser || isReasoning || !/<panel\s/i.test(html) || !isBoundSingleChat(getCtx())) return html
+    if (isSystem || isUser || isReasoning) return html
+    if(liveProse && liveProse.floor===Number(messageId) && liveProse.chat===st.chat &&
+      liveProse.chatId===getCtx().getCurrentChatId?.())html=liveProse.preview(html)
+    if (!/<panel\s/i.test(html) || !isBoundSingleChat(getCtx())) return html
     if(viewport && !recentReplies(st.chat).includes(Number(messageId)))return html
     const panels = floorPanels(messageId)
     return panels ? formatChecks(html, panels, escapeHtml) : html
@@ -1203,6 +1207,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       let targetIndex = firstIndex + 1
       let targetCandidate = null
       const tProse = Date.now()
+      // 旧内核没有显示投影，仍按原接口生成。当前回合只处理目标楼，不动酒馆的原始流。
+      if(session.prosePreview)liveProse={lock,chat:history,chatId,floor:targetIndex,preview:session.prosePreview()}
       try {
         let genResult
         if (native) {
@@ -1247,7 +1253,6 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const proseMs = Date.now() - tProse
 
       // 先将净化后正文写入界面并持久化恢复草稿（即便后续结算失败/掉线，也可「仅重试结算」而绝不重演战斗！）
-      const { cleanProse } = session.parseStory(storyWithoutMarker)
       const targetMsg = targetCandidate.message
       const targetSwipe = targetCandidate.swipe
       // 首次保存正文也可能断线。先留好同一候选的行动结果，避免再次生成。
@@ -1258,6 +1263,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         rawProse: storyWithoutMarker,
         status: 'PENDING_SETTLEMENT'
       })
+      const {cleanProse}=draftBeforeSettle
       assertTarget(st,lock,{...draftBeforeSettle,cleanProse:targetCandidate.raw},targetMsg,true)
       keepDraft(lock,draftBeforeSettle)
       targetMsg.mes = cleanProse
@@ -1324,6 +1330,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         settleOutcome
       }
     } finally {
+      if(liveProse?.lock===lock)liveProse=null
       chronicle.endTurn()
       lock.release()
       onUiUpdate?.()

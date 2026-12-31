@@ -2041,7 +2041,7 @@ export function createPlanDTurnSession(staticData, {
 
   // 本地恢复须保留人物实例（含私密档案），不导出密钥、请求头、完整提示词或整份人物书。
   function exportRecoveryDraft({ chatId, targetFloor, targetSwipe, rawProse = '', status = 'DRAFT', lastError = '' } = {}) {
-    const clean = rawProse ? parseStory(rawProse).cleanProse : lastCleanProse
+    const clean = identities().preview(rawProse ? parseStory(rawProse).cleanProse : lastCleanProse)
     const draftPanels=structuredClone(panelsById)
     consistency.verify('snapshot',{panels:draftPanels})
     return {
@@ -2088,6 +2088,7 @@ export function createPlanDTurnSession(staticData, {
     buildPlanningUserMessage,
     checkGradeSource,
     parseStory,
+    prosePreview:()=>identities().preview,
     storyConflict,
     execPlannerTool,
     getGeminiBriefText,

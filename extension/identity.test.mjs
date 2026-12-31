@@ -191,3 +191,33 @@ test('旧档已有真名称呼时无需再次自报，旧雪谷同行尚未知�
   assert.throws(()=>scope.check('厉无常站在树下。',[]),/未公开姓名/)
   assert.deepEqual(snow.人物.厉无常.npc信息,{})
 })
+
+test('流式预览和待结算楼层保护未公开姓名，核验与重试仍能发现原文冲突',()=>{
+  const s=session('我向蒙面女医点头，仍只用蒙面女医代称。',roundTrip(initial.finalSave))
+  const preview=s.prosePreview()
+  const good='蒙面女医微微点头。'
+  const raw=good+'她正是白秋禾。'
+  assert.equal(preview(good),good)
+  assert.equal(preview('<p>'+raw+'</p>'),'<p>'+good+'她正是〔未公开姓名〕。</p>')
+  assert.ok(!preview('她正是白<b>秋</b>禾。').replace(/<[^>]*>/g,'').includes(name))
+  const args={chatId:'local',targetFloor:4,targetSwipe:0,rawProse:raw}
+  const draft=JSON.parse(JSON.stringify(s.exportRecoveryDraft(args)))
+  assert.equal(draft.rawProse,raw)
+  assert.equal(draft.cleanProse,preview(raw))
+  const retry=createPlanDTurnSession(data,{restoredDraft:draft,playerInput:draft.playerInput,previousStat:roundTrip(initial.finalSave)})
+  for(const current of [s,retry]){
+    current.buildSettlementUserMessage(draft.rawProse)
+    assert.match(current.storyConflict(),/未公开姓名/)
+    assert.equal(current.execSettlementTool('submit_settlement',{verdict:'OK'}).action,'PAUSE_HARD_CONFLICT')
+    assert.equal(current.getCommitCandidate().action,'PAUSE_HARD_CONFLICT')
+  }
+})
+test('流式自报须等本人说出口，重排与重复格式化不能使旁白取得提前披露权',()=>{
+  const s=session('她愿意当面自报姓名。',roundTrip(initial.finalSave))
+  const view=s.prosePreview(),line='蒙面女医轻声道：“我叫白秋禾。”白秋禾微微点头。'
+  assert.equal(view(line),line)
+  assert.ok(!view('白秋禾微微点头。').includes(name))
+  assert.equal(view(line),line)
+  assert.equal(s.exportRecoveryDraft({rawProse:line}).cleanProse,line)
+  assert.equal(finish(s,line).finalSave.人物[name].npc信息.姓名已公开,true)
+})
