@@ -1,0 +1,899 @@
+{
+  "base": "19a2a4c701fbdb14a8581c438c434b931315b7e9",
+  "release": "official/3248ed757e9af455e21b8ba543f98eaaf8b60abbc81abe789a039b251836383f",
+  "qa": "925bf1b19de7393c4e9f56ea01132e370c806488",
+  "test": "offline Node and simulated host in Edge",
+  "native": false,
+  "modelCalls": 0,
+  "cost": {
+    "CNY": 0,
+    "USD": 0
+  },
+  "packages": [
+    {
+      "pack": "tt",
+      "count": 347,
+      "changed": [
+        "src/backup-graph.mjs",
+        "src/backup-ui.mjs",
+        "src/backup.mjs",
+        "src/host-tt.mjs",
+        "src/restore-point.mjs",
+        "src/ui.mjs",
+        "ui/control/index.mjs"
+      ],
+      "sha256": "b661dc2a9bcce76f2601b6a74895432d16a969db3d7395a43561366825b7723c"
+    },
+    {
+      "pack": "regular",
+      "count": 347,
+      "changed": [
+        "src/backup-graph.mjs",
+        "src/backup-ui.mjs",
+        "src/backup.mjs",
+        "src/host-tt.mjs",
+        "src/restore-point.mjs",
+        "src/ui.mjs",
+        "ui/control/index.mjs"
+      ],
+      "sha256": "d9d46177203b22d10bbfb072ee0ce1b98e9b96712ad3fcdec5a74eea82071461"
+    },
+    {
+      "pack": "full",
+      "count": 347,
+      "changed": [
+        "src/backup-graph.mjs",
+        "src/backup-ui.mjs",
+        "src/backup.mjs",
+        "src/host-tt.mjs",
+        "src/restore-point.mjs",
+        "src/ui.mjs",
+        "ui/control/index.mjs"
+      ],
+      "sha256": "43f4722e8f9148b2020051e3fe98fa4ff89362c61594db02c56b1cd61427ed75"
+    }
+  ],
+  "related": {
+    "tests": 158,
+    "pass": 158,
+    "fail": 0
+  },
+  "expanded": {
+    "tests": 480,
+    "pass": 435,
+    "fail": 45
+  },
+  "history": [
+    {
+      "name": "immediate",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 7,
+      "unchanged": true
+    },
+    {
+      "name": "one-more",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 9,
+      "unchanged": true
+    },
+    {
+      "name": "expired-gap",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 9,
+      "unchanged": true
+    },
+    {
+      "name": "distant",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 21,
+      "unchanged": true
+    },
+    {
+      "name": "gain-3",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 7,
+      "unchanged": true
+    },
+    {
+      "name": "gain-4",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 9,
+      "unchanged": true
+    },
+    {
+      "name": "loss-3",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 7,
+      "unchanged": true
+    },
+    {
+      "name": "loss-4",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 9,
+      "unchanged": true
+    },
+    {
+      "name": "swap-3",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 7,
+      "unchanged": true
+    },
+    {
+      "name": "swap-4",
+      "valid": false,
+      "tools": [],
+      "prose": 0,
+      "writes": 0,
+      "rows": 9,
+      "unchanged": true
+    },
+    {
+      "name": "positive-gu",
+      "valid": true,
+      "tools": [
+        "load_tool_groups",
+        "use_relic",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "prose": 1,
+      "writes": 2,
+      "rows": 5,
+      "unchanged": false
+    },
+    {
+      "name": "positive-ring",
+      "valid": true,
+      "tools": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "prose": 1,
+      "writes": 2,
+      "rows": 11,
+      "unchanged": false
+    }
+  ],
+  "cold": {
+    "cold": 4415.6856,
+    "warm": 28.298040000000036,
+    "edge": 0.011784999999999855,
+    "reload": 3829.6029,
+    "next": 442.0088999999989,
+    "checks": 590,
+    "seen": 599,
+    "peakMiB": 615
+  },
+  "pressure": {
+    "bytes": [
+      {
+        "pack": "tt",
+        "offset": -1,
+        "actual": 536870911,
+        "bytes": 25169213,
+        "blocks": 590,
+        "checked": 600,
+        "issues": [],
+        "writes": 1,
+        "sourceUnchanged": true,
+        "ms": [
+          8383,
+          17353
+        ],
+        "peakMiB": 595
+      },
+      {
+        "pack": "tt",
+        "offset": 0,
+        "actual": 536870912,
+        "bytes": 25170625,
+        "blocks": 590,
+        "checked": 600,
+        "issues": [],
+        "writes": 1,
+        "sourceUnchanged": true,
+        "ms": [
+          8939,
+          18972
+        ],
+        "peakMiB": 600
+      },
+      {
+        "pack": "tt",
+        "offset": 1,
+        "actual": 536870913,
+        "bytes": 25168329,
+        "blocks": 590,
+        "checked": 0,
+        "issues": [
+          "压缩快照实际解压超过 512 MiB，无法安全恢复。请保留原档，另行导出所选分支。"
+        ],
+        "writes": 0,
+        "sourceUnchanged": true,
+        "ms": [
+          8773,
+          10111
+        ],
+        "peakMiB": 541
+      }
+    ],
+    "memory": [
+      {
+        "mode": "make",
+        "max": 768,
+        "stage": "done",
+        "heap": 468,
+        "limit": 960,
+        "peakRSS": 872
+      },
+      {
+        "mode": "export",
+        "max": 768,
+        "stage": "done",
+        "bytes": 55835542,
+        "writes": 0,
+        "heap": 467,
+        "limit": 960,
+        "peakRSS": 892
+      },
+      {
+        "mode": "import",
+        "max": 768,
+        "stage": "done",
+        "checked": 600,
+        "writes": 1,
+        "heap": 545,
+        "limit": 960,
+        "peakRSS": 923
+      }
+    ],
+    "short": {
+      "mode": "small",
+      "turns": 300,
+      "expanded": 23067124,
+      "compressed": 14874512,
+      "format": 1,
+      "bytes": 17232402,
+      "issues": [],
+      "canImport": true,
+      "checked": 616,
+      "sourceWrites": 0,
+      "targetWrites": 1,
+      "elapsedMs": [
+        904,
+        5515,
+        5245,
+        2376
+      ],
+      "peakMiB": 480
+    },
+    "fiveThousand": {
+      "candidates": 10000,
+      "expired": 9400,
+      "snapshots": 600,
+      "turns": 5000,
+      "bytes": 39917042,
+      "exportMs": 671,
+      "readAndVerifyMs": 1440,
+      "peakRssMiB": 456
+    },
+    "oldFiles": [
+      {
+        "pack": "tt",
+        "name": "gu",
+        "issue": [
+          "问心蛊已在本世使用，不能清除或更换受蛊人。请保留原档。"
+        ],
+        "writes": 0
+      },
+      {
+        "pack": "tt",
+        "name": "legacy",
+        "issue": [
+          "压缩快照实际解压超过 512 MiB，无法安全恢复。请保留原档，另行导出所选分支。"
+        ],
+        "writes": 0
+      },
+      {
+        "pack": "tt",
+        "name": "spread",
+        "issue": [
+          "压缩快照实际解压超过 512 MiB，无法安全恢复。请保留原档，另行导出所选分支。"
+        ],
+        "writes": 0
+      },
+      {
+        "pack": "tt",
+        "name": "edits",
+        "seen": 600,
+        "writes": 1
+      }
+    ],
+    "slot": "通过 单槽热态/v1/v2、累计解压、缓存工作量、容器读前判定 -1\n通过 单槽热态/v1/v2、累计解压、缓存工作量、容器读前判定 0\n通过 单槽热态/v1/v2、累计解压、缓存工作量、容器读前判定 1\npeak RSS MiB 363",
+    "host": "{\n  limit: 200000000,\n  issues: [ '恢复后的副本超过酒馆容量上限（200 MB）。请保留原档，另行导出所选分支。' ],\n  writes: 0\n}\npeak RSS MiB 1159",
+    "long": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "run": {
+      "N": 312,
+      "count": 627,
+      "writes": 1396,
+      "calls": 2506,
+      "prose": 627,
+      "boots": 11,
+      "hot": 11,
+      "cold": 590,
+      "expired": 27,
+      "points": [
+        62,
+        306,
+        312
+      ],
+      "bytes": 9486677,
+      "medianDayMs": 220,
+      "maxDayMs": 785,
+      "totalMs": 90477,
+      "peakMiB": 812
+    }
+  },
+  "old": {
+    "tt": {
+      "old": {
+        "continuity": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0
+        },
+        "journey": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0
+        },
+        "chronicle": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0
+        },
+        "upgrade": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0
+        },
+        "faults": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0
+        },
+        "branches": {
+          "tests": 100,
+          "pass": 100,
+          "fail": 0
+        },
+        "formats": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0
+        },
+        "history-risk": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0
+        },
+        "reroll": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0
+        }
+      },
+      "original": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "oldFilesRejected": 6,
+      "newTests": {
+        "branches": {
+          "tests": 65,
+          "pass": 65,
+          "fail": 0
+        },
+        "recovery": {
+          "tests": 44,
+          "pass": 44,
+          "fail": 0
+        },
+        "claims": {
+          "tests": 18,
+          "pass": 9,
+          "fail": 9,
+          "failed": [
+            "ledger fictional-plan",
+            "ledger fictional-story",
+            "ledger fictional-story-no-relic",
+            "ledger opposite-prose",
+            "ledger different-target",
+            "ledger different-target-old",
+            "ledger revived-ability",
+            "ledger fictional-memory",
+            "ledger revived-memory"
+          ]
+        },
+        "intent": {
+          "tests": 21,
+          "pass": 15,
+          "fail": 6,
+          "failed": [
+            "intent deny-3",
+            "intent deny-4",
+            "intent deny-8",
+            "intent deny-9",
+            "intent deny-10",
+            "intent deny-13"
+          ]
+        },
+        "points": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0
+        }
+      }
+    },
+    "regular": {
+      "old": {
+        "continuity": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0
+        },
+        "journey": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0
+        },
+        "chronicle": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0
+        },
+        "upgrade": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0
+        },
+        "faults": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0
+        },
+        "branches": {
+          "tests": 100,
+          "pass": 100,
+          "fail": 0
+        },
+        "formats": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0
+        },
+        "history-risk": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0
+        },
+        "reroll": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0
+        }
+      },
+      "original": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0
+      },
+      "oldFilesRejected": 6,
+      "newTests": {
+        "branches": {
+          "tests": 65,
+          "pass": 65,
+          "fail": 0
+        },
+        "recovery": {
+          "tests": 44,
+          "pass": 44,
+          "fail": 0
+        },
+        "claims": {
+          "tests": 18,
+          "pass": 9,
+          "fail": 9,
+          "failed": [
+            "ledger fictional-plan",
+            "ledger fictional-story",
+            "ledger fictional-story-no-relic",
+            "ledger opposite-prose",
+            "ledger different-target",
+            "ledger different-target-old",
+            "ledger revived-ability",
+            "ledger fictional-memory",
+            "ledger revived-memory"
+          ]
+        },
+        "intent": {
+          "tests": 21,
+          "pass": 15,
+          "fail": 6,
+          "failed": [
+            "intent deny-3",
+            "intent deny-4",
+            "intent deny-8",
+            "intent deny-9",
+            "intent deny-10",
+            "intent deny-13"
+          ]
+        },
+        "points": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0
+        }
+      },
+      "sameSamples": true
+    },
+    "full": {
+      "old": {
+        "continuity": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0
+        },
+        "journey": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0
+        },
+        "chronicle": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0
+        },
+        "upgrade": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0
+        },
+        "faults": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0
+        },
+        "branches": {
+          "tests": 100,
+          "pass": 100,
+          "fail": 0
+        },
+        "formats": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0
+        },
+        "history-risk": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0
+        },
+        "reroll": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0
+        }
+      },
+      "original": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0
+      },
+      "oldFilesRejected": 6,
+      "newTests": {
+        "branches": {
+          "tests": 65,
+          "pass": 65,
+          "fail": 0
+        },
+        "recovery": {
+          "tests": 44,
+          "pass": 44,
+          "fail": 0
+        },
+        "claims": {
+          "tests": 18,
+          "pass": 9,
+          "fail": 9,
+          "failed": [
+            "ledger fictional-plan",
+            "ledger fictional-story",
+            "ledger fictional-story-no-relic",
+            "ledger opposite-prose",
+            "ledger different-target",
+            "ledger different-target-old",
+            "ledger revived-ability",
+            "ledger fictional-memory",
+            "ledger revived-memory"
+          ]
+        },
+        "intent": {
+          "tests": 21,
+          "pass": 15,
+          "fail": 6,
+          "failed": [
+            "intent deny-3",
+            "intent deny-4",
+            "intent deny-8",
+            "intent deny-9",
+            "intent deny-10",
+            "intent deny-13"
+          ]
+        },
+        "points": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0
+        }
+      },
+      "sameSamples": true
+    }
+  },
+  "points": [
+    {
+      "name": "correct",
+      "valid": true,
+      "verified": true,
+      "exportIssues": [],
+      "canImport": true,
+      "source": 0,
+      "target": 1,
+      "sourceSame": true
+    },
+    {
+      "name": "ignore-sibling",
+      "valid": true,
+      "verified": true,
+      "exportIssues": [],
+      "canImport": true,
+      "source": 0,
+      "target": 1,
+      "sourceSame": true
+    },
+    {
+      "name": "before-divergence",
+      "valid": true,
+      "verified": true,
+      "exportIssues": [],
+      "canImport": true,
+      "source": 0,
+      "target": 1,
+      "sourceSame": true
+    },
+    {
+      "name": "prior-text",
+      "valid": false,
+      "verified": false,
+      "issue": "SNAPSHOT_CHANGED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "tail-state",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "cold-state",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "hot-state",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "reset-pact",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "change-pact",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "obtain",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "switch",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    },
+    {
+      "name": "expired-gap",
+      "valid": false,
+      "verified": false,
+      "issue": "UNVERIFIED",
+      "exportIssues": [
+        "候选、库存、父链或历史校验失败，不能恢复为可玩副本。"
+      ],
+      "canImport": false,
+      "source": 0,
+      "target": 0,
+      "sourceSame": true
+    }
+  ],
+  "inputDigest": "31a67773f560efe2b9293aafa91567b2d151b541fb92dc34291ae49abcde1d7b",
+  "ui": {
+    "tt": {
+      "pack": "tt",
+      "total": 24,
+      "cancelled": 4,
+      "downloads": 24,
+      "saves": 0,
+      "calls": 0,
+      "errors": [],
+      "accepted": 6,
+      "readOnly": 18,
+      "digest": "584146b845aed51f276b0e29a490f9e322fd61cb86221abc7f927e3e13bb811e"
+    },
+    "regular": {
+      "pack": "regular",
+      "total": 24,
+      "cancelled": 4,
+      "downloads": 24,
+      "saves": 0,
+      "calls": 0,
+      "errors": [],
+      "accepted": 6,
+      "readOnly": 18,
+      "digest": "95095f83b82c66641632ade350dbd697e5f759bbf202c288961903739b1af741"
+    },
+    "full": {
+      "pack": "full",
+      "total": 24,
+      "cancelled": 4,
+      "downloads": 24,
+      "saves": 0,
+      "calls": 0,
+      "errors": [],
+      "accepted": 6,
+      "readOnly": 18,
+      "digest": "3e01def139db91c63e2b80dd94d7d6f2210dbdfa203ec0f1330e603a4836629d"
+    }
+  },
+  "scope": {
+    "passed": 363,
+    "total": 363
+  },
+  "remaining": [
+    "fictional-plan",
+    "fictional-story",
+    "fictional-story-no-relic",
+    "opposite-prose",
+    "different-target",
+    "different-target-old",
+    "revived-ability",
+    "fictional-memory",
+    "revived-memory",
+    "deny-3",
+    "deny-4",
+    "deny-8",
+    "deny-9",
+    "deny-10",
+    "deny-13"
+  ],
+  "backupSuite": {
+    "before": 158,
+    "after": 163,
+    "failed": 0
+  },
+  "ids": [
+    "cold-state",
+    "hot-state",
+    "reset-pact",
+    "change-pact",
+    "obtain",
+    "switch",
+    "expired-gap"
+  ]
+}
