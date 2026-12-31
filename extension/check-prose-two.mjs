@@ -1,6 +1,7 @@
 // 离线验收正文第二批。可传入已打包的扩展目录和截图目录，不打开酒馆或读取聊天。
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
 import {fileURLToPath} from 'node:url'
 import {resolve,sep,join} from 'node:path'
 import {chromium} from '../map/node_modules/playwright-core/index.mjs'
@@ -180,6 +181,33 @@ try{
   await loot.getByText('全选匹配').click()
   await loot.locator('.actions .confirm').click()
   assert.match(await input.inputValue(),/ 1x1,31x1,35x4,42x4,49x4,56x4,63x4】$/)
+  // 与独立试阅共用五份回执，在正文的 ShadowRoot 内检查图案、动效和旧楼降级。
+  const samplesWindow={}
+  runInNewContext(readFileSync(join(here,'art/洗髓丹/样例.js'),'utf8'),{window:samplesWindow})
+  const effects={bone:'marrowRise',mind:'marrowPages',breath:'marrowGather',speed:'marrowWing',soul:'marrowFlower'}
+  const receipts=[...Object.keys(effects),'old'].map(k=>samplesWindow.MarrowSamples[k].panel)
+  await page.evaluate(rows=>{
+    const {el,render}=fixture
+    const text=rows.map((_,i)=>'<panel id="'+(i+1)+'"/>').join('')
+    render(el,text,'测试',0,Object.fromEntries(rows.map((row,i)=>[i+1,{...row,id:String(i+1)}])))
+  },receipts)
+  const cards=evt('marrow').locator('.marrow')
+  assert.equal(await cards.count(),6)
+  assert.equal(await cards.evaluateAll(all=>all.flatMap(c=>c.getAnimations({subtree:true})).length),0)
+  assert.equal(await cards.last().locator('.medallion').count(),0)
+  assert.ok((await cards.last().innerText()).includes(receipts.at(-1).data.变化[0]))
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await cards.evaluateAll(all=>all.forEach(c=>c.getAnimations({subtree:true}).forEach(a=>a.pause())))
+  for(const [i,[aspect,effect]] of Object.entries(effects).entries()){
+    const card=cards.nth(i)
+    const [,dim,after,gain]=/^(\S+) \d+ → (\d+)（\+(\d+)）/.exec(receipts[i].data.变化[1])
+    assert.equal(await card.getAttribute('data-aspect'),aspect)
+    assert.equal(await card.locator('.medallion').getAttribute('aria-label'),dim)
+    assert.equal(await card.locator('.current').textContent(),after)
+    assert.equal(await card.locator('.beads i.lit').count(),Number(gain))
+    assert.ok(await card.locator('.marrow-scene').evaluate((svg,name)=>
+      svg.getAnimations({subtree:true}).some(a=>a.animationName===name),effect),dim+'正文缺少动效')
+  }
   assert.deepEqual(issues,[])
-  console.log('PASS 第二批 15 项、输入草稿、分支时效、回收还原、跨页筛选及日夜窄屏')
+  console.log('PASS 第二批 15 项、输入草稿、分支时效、回收还原、跨页筛选、日夜窄屏及洗髓五维动效')
 }finally{await browser.close()}
