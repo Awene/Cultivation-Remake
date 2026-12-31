@@ -103,14 +103,14 @@ test('交接前识别给同名物添前缀、漏一枚、重复登记、只建�
   assert.match(handoff(t).error,/物品 ID/)
 })
 
-test('同名异物按委托目标和前后持有人校验。交错、未交即领奖均可在原步纠正',()=>{
+test('同名异物按委托目标和前后持有人校验。交错及收件人不符均可在原步纠正',()=>{
   const {ids:[a,b],second}=acquired()
   const t=make(give,second.finalSave)
   const pay=step=>({step,op:'交付',title,npcName:client})
   const move=id=>({step:2,actions:[{op:'交给',kind:'物品',id,npcName:client}]})
   run(t,'manage_quest',{step:1,title,op:'达成',progress:'已经找回。'})
   assert.equal(t.execPlannerTool('manage_inventory',move(b)).accepted,false)
-  assert.equal(t.execPlannerTool('manage_quest',pay(2)).accepted,false)
+  assert.equal(t.execPlannerTool('manage_quest',{...pay(2),npcName:'厉无常'}).accepted,false)
   run(t,'manage_inventory',move(a))
   run(t,'manage_quest',pay(3))
   const c=finish(t,'你交出银龙纹铜符，收下七枚灵石。')
@@ -176,4 +176,52 @@ test('追问只引用当前候选实收，校验失败不回退到别的候选�
   entry.status='active'
   entry.knownBy=[han]
   assert.equal(ask(),undefined)
+})
+
+test('未取得实物时接下的私人委托，唯一特征绑定实际 ID，原子过户与付酬，可幂等重试',()=>{
+  const {ids:[a,b],second}=acquired()
+  const t=make(give,second.finalSave)
+  assert.match(t.buildPlanningUserMessage(),/自动交物/)
+  const done=run(t,'manage_quest',{step:1,title,op:'达成',progress:'已找到铜符。'})
+  assert.match(done.result.下一步,/交付/)
+  const args={step:2,op:'交付',title,npcName:client}
+  const payment=run(t,'manage_quest',args)
+  assert.deepEqual(run(t,'manage_quest',args),payment)
+  const c=finish(t,'你把银龙纹铜符交还韩映雪，收下七枚灵石。')
+  assert.equal(c.finalSave.委托结案[title],'已结清')
+  assert.deepEqual(c.panels[2].exchange.pairs[0].ids,[a,b])
+  const p=c.finalSave.人物
+  assert.equal(p[client].持有.物品[a],1)
+  assert.ok(!p[hero].持有.物品[a])
+  assert.equal(p[hero].持有.物品[b],1)
+  assert.equal(p[hero].持有.灵石-second.finalSave.人物[hero].持有.灵石,7)
+  assert.equal(p[client].持有.灵石-second.finalSave.人物[client].持有.灵石,-7)
+})
+test('交付物有歧义、受领人错位或无法支付时，不能只领钱，失败不占用物品与步骤',()=>{
+  const {ids:[a,b],second}=acquired()
+  for(const kind of ['wrong','ambiguous','poor']){
+    const saved=structuredClone(second.finalSave)
+    if(kind==='poor')saved.人物[client].持有.灵石=0
+    if(kind==='ambiguous')saved.物品库[b].描述='另一个银龙纹'
+    const t=make(kind==='wrong'?give.replace('交给韩映雪','交给厉无常'):give,saved)
+    run(t,'manage_quest',{step:1,title,op:'达成',progress:'查验。'})
+    const before=t.exportRecoveryDraft().stagedSave
+    const res=t.execPlannerTool('manage_quest',{step:2,title,op:'交付',npcName:client})
+    assert.equal(res.accepted,false,kind)
+    assert.deepEqual(t.exportRecoveryDraft().stagedSave,before)
+    assert.equal(before.人物[hero].持有.物品[a],1)
+    assert.equal(before.历练[title].状态,'待结算')
+  }
+})
+
+test('收件人有歧义、纯物名、否定或假设不能触发代交',()=>{
+  const {ids:[id],second}=acquired()
+  const saved=structuredClone(second.finalSave)
+  const auto=text=>/自动交物/.test(make(text,saved).buildPlanningUserMessage())
+  assert.ok(auto(give))
+  for(const text of ['如果'+give,give.replace('我只把','我不想把'),give.replace('银龙纹','')])assert.equal(auto(text),false)
+  saved.presentNpcIds.push('npc_enemy_li')
+  assert.equal(auto(give.replace(client,'店主')),false)
+  saved.物品库[id].描述='铜符'
+  assert.equal(auto(give),false)
 })

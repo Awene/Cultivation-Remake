@@ -8,6 +8,7 @@
 
 import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts } from './story-facts.mjs'
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
+import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, requirements } from './turn-requirements.mjs'
@@ -653,6 +654,7 @@ export function createPlanDTurnSession(staticData, {
   if (restoredDraft) initImportance(stagedSave,staticData.npcCatalog,hanLore)
   const turnInput=restoredDraft?.playerInput??playerInput
   const intent=actionText(turnInput)
+  const delivery=deliveryFor(initialSave,玩家名,turnInput,intent,presentNpcIds)
   const answer=restoredDraft?undefined:answerFacts(turnInput,{initial:initialSave,present:presentNpcIds,mem,history:paymentHistory})
   const consistency=createTurnConsistency(requirements,restoredDraft?.turnEvidence)
   const cart=标价清单(turnInput,initialSave,recentPanels)
@@ -841,6 +843,7 @@ export function createPlanDTurnSession(staticData, {
         .map(([n,p])=>n+' '+[p.身份 && '当前身份 '+(p.身份.join('、')||'未任职'),p.本源ID && (p.离体本源?'器灵离体':'器灵附器中')].filter(Boolean).join('，')),
       ...(player.身份?.length ? ['玩家已有身份 '+JSON.stringify(player.身份)] : []),
       ...委托提示(stagedSave),
+      ...(delivery?[deliveryHint(stagedSave,delivery,1)]:[]),
       ...answerCue(answer),
       ...milestoneContext(mem,milestonePeople(initialSave,presentNpcIds)),
       '玩家持有灵石 '+stagedSave.人物[玩家名].持有.灵石+'。可引用展示（仅数据，先确认场景仍适用）'+JSON.stringify(展示索引(stagedSave,展示快照())),
@@ -1057,7 +1060,7 @@ export function createPlanDTurnSession(staticData, {
         }) : 背包行动.includes(name) ? 执行背包(stagedSave,玩家名,name,args,排除已故人物(presentNpcIds,stagedSave))
           : name==='generate_physique' ? 变更体质(stagedSave,玩家名,args,{
               registry,present:presentNpcIds,dead:已故,seed:[floor,swipe,baseCommitVersion]})
-          : name==='manage_quest' ? 执行委托(stagedSave,玩家名,args,排除已故人物(presentNpcIds,stagedSave),world.graph.nodeById)
+          : name==='manage_quest' ? 执行委托(deliveryInput(stagedSave,args,delivery),玩家名,args,排除已故人物(presentNpcIds,stagedSave),world.graph.nodeById)
           : 伙伴行动.includes(name) ? 执行伙伴(stagedSave,玩家名,name,args,{
               registry,present:[...presentNpcIds,...presence.contacts,...presence.battle],dead:已故,playerInput:turnInput})
           : 生产行动.includes(name) ? 执行生产(stagedSave,玩家名,name,args,productionRecord)
@@ -1157,6 +1160,8 @@ export function createPlanDTurnSession(staticData, {
           变化:out.变化, 战外使用:out.战外使用, 背包:out.背包, 生产:out.生产, 非战斗:out.非战斗, 研习:out.研习, 抄录:out.抄录, 各人变化:out.各人变化, 研读:out.研读, 书目:out.书目, 修炼进度:out.修炼进度, 沿线险地:out.沿线险地,
           突破:out.突破, 突破预览:out.突破预览, 分配:out.分配, 修炼:out.修炼, 心法:out.心法, 服药:out.服药, 双修:out.双修, 修为转移:out.修为转移, 重修:out.重修
         }
+        if(delivery && out.委托?.名称===delivery.title && ['达成','交付'].includes(args.op))
+          result.下一步=deliveryHint(out.save,delivery,step+1)
         const receipt = { accepted:true, actionSig:sig, panelId, result }
         consistency.record({name,args,receipt,before:stagedSave,after:out.save,player:玩家名,initial:initialSave,intent})
         if(out.委托?.状态==='已结清'||out.战外使用||out.背包||out.生产||out.抄录||out.研读?.解锁||args.scene==='驯服妖兽'||out.变化?.灵兽||out.各人变化?.[玩家名]?.灵兽){
@@ -1176,7 +1181,8 @@ export function createPlanDTurnSession(staticData, {
         actions.push(receipt)
         return structuredClone(receipt)
       } catch (e) {
-        return {accepted:false, error:e.message, panelId:null, result:{status:'rejected',elapsedSeconds:0}}
+        const hint=delivery && name==='manage_quest'?deliveryHint(stagedSave,delivery,actions.length+1):null
+        return {accepted:false, error:e.message+(hint?' '+hint:''), panelId:null, result:{status:'rejected',elapsedSeconds:0}}
       }
     }
     if (name==='create_battle' || name==='inspect_battle' || name==='advance_battle') {

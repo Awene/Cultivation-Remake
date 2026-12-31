@@ -68,7 +68,7 @@ function commissionQueue({repair=false,answer='桑沐茶道：“我收了松纹
       return tablet(2,'竹纹')
     },ready(2),story('你拾起旧玉牌，分别刻有松纹和竹纹。<panel id="1"/><panel id="2"/>'),settle(),
     select('历练委托','物品交易'),quest(1,'达成',{progress:'已经找到松纹旧玉牌'}),
-    ...(repair?[quest(2,'交付',{npcName})]:[]),
+    ...(repair?[quest(2,'交付',{npcName:'错误的委托人'})]:[]),
     ()=>['manage_inventory',{step:2,actions:[{op:'交给',kind:'物品',id:pine,npcName}]}],
     quest(3,'交付',{npcName}),ready(3),story('你交回松纹旧玉牌，桑沐茶付清三枚灵石。<panel id="1"/><panel id="2"/><panel id="3"/>'),settle(),
     select(),ready(0),body=>{

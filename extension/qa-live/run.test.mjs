@@ -120,7 +120,7 @@ test('口语盲测中取出后退回、假设给钱不成交，真丢弃一笔�
   }
 })
 
-test('连续委托拒绝只查询、改名、未交物先结清，原步纠正后对照与主分支均重载通过',async()=>{
+test('连续委托拒绝只查询、改名、向非委托人交付，原步纠正后对照与主分支均重载通过',async()=>{
   const report=await commission({repair:true})
   assert.ok(report.ok,JSON.stringify(report.rows.filter(r=>!r.ok)))
   assert.deepEqual(report.rows.map(r=>r.metrics.rejected),[0,0,1,0,1,1,0])
