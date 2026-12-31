@@ -5,7 +5,7 @@ const read=path=>readFileSync(file(path),'utf8').replaceAll('\r','')
 const art='./art/控制面板/'
 const icons=read(art+'面板.js').match(/  const paths=(\{[\s\S]*?\n  \})\n  const icon=/)?.[1]
 if(!icons||!/^[\sa-zA-Z0-9{},.:+'-]+$/.test(icons))throw Error('请重新核对控制面板图标')
-const assets={'问道路':'ascent','松雪':'scroll','人族_男':'face','卷末图笺':'atlas','观星台':'sky','云山':'cloud'}
+const assets={'雪谷巡山':'snow','问道路':'ascent','松雪':'scroll','人族_男':'face','卷末图笺':'atlas','观星台':'sky','云山':'cloud'}
 const style=['面板','设置','目录'].map(x=>read(art+x+'.css')).join('\n')
   .replace(/url\(["']\.\.\/[^"']*\/([^/]+?)\.(?:webp|png)["']\)/g,(_,key)=>{
     if(!assets[key])throw Error('缺少图片 '+key)

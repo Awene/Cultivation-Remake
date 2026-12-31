@@ -45,6 +45,10 @@ export async function fixture(browser,root){
       const ctx={characters:[{name:'测试'}],characterId:0,getCurrentChatId:()=>'同一聊天',
         extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{测试:true}}},
         ConnectionManagerRequestService:{async sendRequest(id,messages){
+          if(normal&&id==='only-analysis'){
+            window.testRequests.push(messages)
+            return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留',理由:'仅语言偏好'}])}}]}
+          }
           if(!steps.length)window.missing=messages.at(-1).content
           const [name,args]=steps.shift()
           calls.push(name)
@@ -68,7 +72,11 @@ export async function fixture(browser,root){
       ui=mountPlanDUI({st,controller})
       await controller.syncOwner()
       window.report=()=>({saves,calls,info:controller.recoveryStatus()})
-      if(normal)window.testControl=controller
+      if(normal){
+        ctx.extensionSettings.connectionManager.profiles.push({id:'only-analysis',name:'离线分析',api:'makersuite',model:'gemini'})
+        window.testRequests=[]
+        window.testControl=controller
+      }
     },normal)
     return page
   }

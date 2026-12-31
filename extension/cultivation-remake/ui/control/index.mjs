@@ -90,8 +90,9 @@ export function openControl(options){
   const host=add(dialog,'div'),shadow=host.attachShadow({mode:'open'})
   add(shadow,'style',theme+controls)
   const sheet=add(shadow,'div',null,'sheet'),desk=add(sheet,'div',null,'desk')
-  for(const id of ['scroll','atlas','cloud','sky','ascent']){
-    const url=['sky','ascent'].includes(id)?openingArt(id):art(id)
+  for(const id of ['scroll','atlas','cloud','sky','ascent','snow']){
+    if(!theme.includes('--art-'+id))continue
+    const url=['sky','ascent','snow'].includes(id)?openingArt(id):art(id)
     if(url)sheet.style.setProperty('--art-'+id,'url('+JSON.stringify(url)+')')
   }
   const spine=add(desk,'aside',null,'spine'),brand=add(spine,'div',null,'brand')
