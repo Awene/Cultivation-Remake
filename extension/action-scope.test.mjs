@@ -5,6 +5,9 @@ import {authorizePill} from './cultivation-remake/src/practice-receipts.mjs'
 import {authorizeProduction,planProduction} from './cultivation-remake/src/production-receipts.mjs'
 import {allowMeditation} from './cultivation-remake/src/meditation-intent.mjs'
 import {handovers,handoverIntent} from './cultivation-remake/src/item-handover.mjs'
+import {tradeIntent} from './cultivation-remake/src/trade-intent.mjs'
+import {tradeRule} from './cultivation-remake/src/trade-receipts.mjs'
+import {settlePresence} from './cultivation-remake/lib/npc/absence.mjs'
 import {battleIntent} from './cultivation-remake/src/battle-receipts.mjs'
 
 const player='青云'
@@ -86,4 +89,51 @@ test('取消与改为只打第一轮区分，不能从对手的结阵推导我�
   const {allowed,limit}=battleIntent(start+'这次只打第一轮，乙方结阵。',player,before)
   assert.equal(allowed,true)
   assert.equal(limit,1)
+})
+
+test('分笔同额、单独合计与取消后的新一笔，不能跨收款人补证',()=>{
+  const pay=input=>tradeIntent(input,before,player).orders.map(r=>[r.id,r.amount])
+  for(const [a,b,id] of [['甲方','乙方','A'],['乙方','甲方','B']]){
+    assert.deepEqual(pay('我分三次给'+a+'灵石，每次五枚，共十五枚。'),[[id,5],[id,5],[id,5]])
+    const input='我付给'+a+'二枚灵石，再付给'+b+'四枚灵石。取消后一笔，改为再付给'+a+'五枚灵石。'
+    assert.deepEqual(pay(input),[[id,2],[id,5]])
+    const rows=[2,5].map(n=>({to:a,id,delta:-n,items:[]}))
+    const plan=rows=>tradeRule.plan({initial:before,save:before,player,input,summary:'二人当面核账。'},rows)
+    assert.throws(()=>plan(rows.slice(0,1)),/分笔/)
+    const proof=plan(rows)
+    const story=text=>tradeRule.story(proof,{text,save:before})
+    story(a+'收下二枚灵石，又收下五枚灵石。合计七枚灵石。')
+    assert.throws(()=>story(a+'收下二枚灵石，'+b+'接过五枚灵石。'))
+    assert.throws(()=>story(a+'收到二枚灵石和五枚灵石。两笔总计九枚灵石。'))
+  }
+})
+
+test('付款与货物同句时，按件数、纹样和金额逐笔比对，保留正常倒序',()=>{
+  const input='我先付四枚灵石买两张红梅纹的符纸，再付九枚灵石买三张银杏纹的符纸。'
+  const rows=[['红梅纹',2,4],['银杏纹',3,9]].map(([description,units,n])=>({
+    id:null,to:null,delta:-n,items:[{name:'符纸',description,units}]}))
+  const plan=rows=>tradeRule.plan({input,player,initial:before,save:before,summary:'按价交割。'},rows)
+  const proof=plan(rows)
+  const story=text=>tradeRule.story(proof,{text,save:before})
+  story('你先付九枚灵石买三张银杏纹的符纸，再付四枚灵石买两张红梅纹的符纸。')
+  assert.throws(()=>story('你先付九枚灵石买三张红梅纹的符纸，再付四枚灵石买两张银杏纹的符纸。'))
+  assert.throws(()=>plan(rows.map(r=>({...r,items:[{...r.items[0],description:'银杏纹'}]}))))
+})
+
+test('离场强证据在核验重提时仍有效，否定、提问、同伴与已折返的角色不被误判',()=>{
+  const run=(prose,reviews=[])=>{
+    const save=structuredClone(before)
+    save.人物.甲方.npc信息={称呼:'蒙面修士'}
+    const start={present:['A'],contacts:[],battle:[],baseline:{}}
+    settlePresence(save,{start,plan:{},reviews,prose,catalog:new Map(),dead:()=>false})
+    return save.presentNpcIds
+  }
+  const text='蒙面修士转身离开。'
+  assert.throws(()=>run(text),/实际离场/)
+  assert.throws(()=>run(text,[{id:'A',status:'离场',quote:'转身'}]),/实际离场/)
+  assert.throws(()=>run(text,[]),/实际离场/)
+  for(const line of ['蒙面修士留在门口。','蒙面修士并没有走远。','蒙面修士抬头问：“你要离开？”',
+    '蒙面修士的同伴走远了。','听说蒙面修士走远了。','蒙面修士走远了。蒙面修士又折返回来。']){
+    assert.deepEqual(run(line),['A'],line)
+  }
 })

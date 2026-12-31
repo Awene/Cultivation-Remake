@@ -5,7 +5,7 @@ const coin=/(\d+|[零一二两三四五六七八九十百千万亿]+)(?:枚|颗|
 const abbreviated=/(\d+|[零一二两三四五六七八九十百千万亿]+)(?:枚|颗|块)(?![\u4e00-\u9fa5]{1,8}(?:丹|符|玉|石|片|牌))/
 const disposal=/[抛掷丢扔](?:下|进|入|向|弃|掉|了|出)|丢失|撒入/
 const debit=/付(?:给|出|清|了|款|钱|予|[零一二两三四五六七八九十百千万亿\d])|支付|转给|转出|交给|递给|赠给|送给|借给|打赏|花掉|花费|花了|花(?=[零一二两三四五六七八九十百千万亿\d])/
-const accepted=/收(?:下|了|到|取|讫|妥|(?=[一二三四五六七八九十零两百千万\d]))|入账/
+const accepted=/接过|收(?:下|了|到|取|讫|妥|(?=[一二三四五六七八九十零两百千万\d]))|入账/
 const noDeal=/(?:未|没|不|(?<!分)别|无须|拒绝)(?:有|再|要|曾|肯|愿|打算|会|能)?(?:付|支|交|收|转|给|拿到|买|卖|成交|扔|抛|丢|掷)|(?:装|放|收|塞|扔|丢)回.{0,8}(?:荷包|袋|囊|袖|怀|戒)|钱货未交割/
 const past=/当初|还记得|回想/
 const instruction=/(?:请|再|明确|务必|要求|只需|继续)(?:用.{0,12})?(?:写|描写|描绘|描述)|字数|篇幅|后半段/
@@ -50,7 +50,7 @@ export function tradeIntent(input,save,player){
   const orders=[],requested=[]
   let denied=false,subject,prepared,shopping=false,confirmed=false
   const labelsByOrder=new Map()
-  let ledgerIndex=0,focus,amending=false
+  let ledgerIndex=0,focus,amending=false,removed=false,repeat,selection,pendingProduct
   const addOrder=order=>{orders.push(order);labelsByOrder.set(++ledgerIndex,order)}
   for(const frame of transferFrames(separate(input),player,names)){
     const {text,mode,actor,delegate,direct,undo}=frame
@@ -72,8 +72,27 @@ export function tradeIntent(input,save,player){
       denied=false
       continue
     }
-    const replace=frame.correction==='replace'||amending&&!frame.reset
+    // “分两次给乙灵石，每次三枚”表示两次独立授权。“共六枚”只说明合计。
+    const times=/分([一二两三四五六七八九十百\d]+)(?:次|笔)/.exec(s)
+    if(times&&who&&s.includes('给'+who)&&s.includes('灵石')&&!coin.test(s)){
+      repeat={to:index.get(who),count:quantity(times[1])}
+      continue
+    }
+    if(repeat){
+      const each=/^每(?:次|笔)([一二两三四五六七八九十百千万\d]+)(?:枚|颗|块|灵石)/.exec(s)
+      const {to,count}=repeat
+      repeat=undefined
+      if(each){
+        if(!to||!Number.isSafeInteger(count)||count<1||count>1000)return {orders:[],denied:true,ambiguous:true}
+        for(let i=0;i<count;i++)addOrder({to,id:save.人物[to].人物ID,amount:quantity(each[1]),kind:'transfer'})
+        subject=who??to
+        focus='currency'
+        continue
+      }
+    }
+    const replace=!removed&&frame.correction==='replace'||amending&&!frame.reset
     amending=false
+    removed=false
     if(replace&&mode==='act'&&orders.length&&!goods&&(focus!=='item'||financial||/笔|款|钱/.test(s))){
       if(/^(?:我)?(?:更正|修正|改口)(?:一下)?$/.test(s)){amending=true;continue}
       const position=ordinal.exec(s)?.[1]
@@ -100,9 +119,11 @@ export function tradeIntent(input,save,player){
       const mark=/(?:只买|只要|指定|只选|选择)(.{2,16}?)的(?:那|这)?(?:批|份|一批|一份|种)$/.exec(s)
       if(mark)requested[0].mark=mark[1]
     }
+    const pick=/(?:挑选|挑|选中|选择|指定)([^的，。]{2,16})的([^的，。]{2,16})$/.exec(s)
+    if(pick&&mode==='act')selection={mark:pick[1],name:pick[2]}
     if(goods)focus='item'
     if(financial)focus='currency'
-    if(focus==='item'&&!financial&&!/款|钱|第.{1,4}笔/.test(s))continue
+    if(focus==='item'&&!financial&&!/买|购买|款|钱|第.{1,4}笔/.test(s))continue
     if(mode==='cancel'||returnToBag.test(s)||noDeal.test(s)){
       // “不要再付第二次”限制未来的笔数，不撤销已明确的第一笔。
       if(/(?:不要|不必|不用|别|不准)再(?:给|付|交|转)/.test(s)&&!coin.test(s)){
@@ -112,12 +133,16 @@ export function tradeIntent(input,save,player){
       if(mode==='cancel'&&!financial&&!/笔/.test(s)){
         if(!undo||!(trade.test(undo)||coin.test(undo)||disposal.test(undo)))continue
         orders.pop()
+        removed=true
         denied=true
         if(!orders.length){shopping=false;requested.length=0}
         continue
       }
       if(people.includes(null))return {orders:[],denied:true,ambiguous:true}
+      const previous=orders.length
       if(!/(?:不买|未买|没有买)/.test(s))withdraw(orders,s,people,labelsByOrder)
+      removed=orders.length<previous
+      pendingProduct=undefined
       if(!orders.length||/(?:买|成交|收货)/.test(s)){
         requested.length=0
         shopping=false
@@ -131,13 +156,16 @@ export function tradeIntent(input,save,player){
       continue
     }
     if(/都.{0,4}收下|均已收讫|分别收下/.test(s))confirmed=true
-    if(/成交|购得|买下|买了|购入|拿到|收货|买到|购买/.test(s)){
+    const bare=selection&&/买(?:下|了)?([一二两三四五六七八九十百\d]+)(?:张|瓶|份|枚|件|把|颗|个)$/.exec(s)
+    if(bare||/成交|购得|买下|买了|购入|拿到|收货|买到|购买|买(?=[一二两三四五六七八九十百\d])/.test(s)){
       shopping=true
-      const item=product(s)
+      const item=bare?{...selection,units:quantity(bare[1])}:product(s)
       if(item){
         requested.push(item)
         const order=orders.at(-1)
         if(order&&!order.goods&&!coin.test(s))order.goods=item
+        else pendingProduct=item
+        selection=undefined
       }
     }
     const amount=coin.exec(s)??((prepared||subject||orders.length)?abbreviated.exec(s):null)
@@ -156,7 +184,9 @@ export function tradeIntent(input,save,player){
     const target=lost?null:to?index.get(to):null
     if(target)subject=to
     const targets=target&&people.length>1?people:[target]
-    for(const to of targets)addOrder({to,id:to?save.人物[to].人物ID:null,amount:value,kind:lost?'discard':to?'transfer':'pay'})
+    for(const to of targets)addOrder({to,id:to?save.人物[to].人物ID:null,amount:value,kind:lost?'discard':to?'transfer':'pay',
+      ...(pendingProduct&&!lost&&{goods:pendingProduct})})
+    pendingProduct=undefined
     denied=false
   }
   if(!orders.length&&!denied&&!shopping)return
@@ -165,9 +195,11 @@ export function tradeIntent(input,save,player){
 
 // 只取有明确动词、数量和货名的短语。不清楚数量时仍按展示引用核对。
 export function product(s){
-  const m=/(?:买下|买了|购得|购入|买到|购买|拿到|收到)(?:了|共)?(\d+|[零一二两三四五六七八九十百千万亿]+)(?:件|份|个|枚|颗|张|瓶|把|本|只|块|套|柄|株|包|粒)(?:[「“]([^」”]+)[」”]|([\p{Script=Han}]{2,16})$)/u.exec(s)
+  const m=/(?:买下|买了|购得|购入|买到|购买|拿到|收到|买)(?:了|共)?(\d+|[零一二两三四五六七八九十百千万亿]+)(?:件|份|个|枚|颗|张|瓶|把|本|只|块|套|柄|株|包|粒)(?:[「“]([^」”]+)[」”]|([\p{Script=Han}]{2,16})$)/u.exec(s)
   if(!m)return
   const name=m[2]??m[3]
+  const detail=!m[2]&&/^([^的]{2,12})的([^的]{2,12})$/.exec(name)
+  if(detail&&!/和|与|另|再/.test(name))return {name:detail[2],mark:detail[1],units:quantity(m[1])}
   if(!m[2]&&/灵石|的|再|后|并|还|给|用|花|同时|放|带|装|收|和|与|送|共|归|各/.test(name))return
   return {name,units:quantity(m[1])}
 }
@@ -186,9 +218,15 @@ export function tradeClaims(text,names,objects=[]){
       continue
     }
     if(mode!=='act')continue
+    // 独立的合计是整笔账目。未明说收款人时不能借用上一分句的人名。
+    const aggregate=/合计|总计|一共|共计|总共/.test(s)&&coin.test(s)
+    if((who&&/(?:没|未|没有)(?:拿|收)(?:到|下|钱)?$/.test(s)||/(?:另一|第[一二两三四五六七八九十\d]+)笔.{0,12}(?:被.{0,4})?退回/.test(s))&&!goodsOnly(s)){
+      claims.push({denied:true,who,purchase:false})
+      continue
+    }
     const recipient=who&&accepted.test(s)
     const income=/^(?:你|我|主角)(?:又|已|实际|当即|当场|分别|再|一共)*(?:收下|收到|获得|收取|入账)/.test(s)&&coin.test(s)
-    const paid=income||debit.test(s)||recipient||/转了|转出|划给/.test(s)||disposal.test(s)&&!returnToBag.test(s)
+    const paid=aggregate||income||debit.test(s)||recipient||/转了|转出|划给/.test(s)||disposal.test(s)&&!returnToBag.test(s)
     const delivered=/成交|买下|买了|购得|购入|拿到|收货|钱货两清/.test(s)||Boolean(product(s))
     if(!paid&&!delivered)continue
     const coinValue=coin.exec(s)??(recipient&&!objects.some(n=>s.includes(n))?abbreviated.exec(s):null)
