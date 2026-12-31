@@ -132,27 +132,42 @@ function presenceEvidence(save,catalog,visible,{id,status,quote}) {
     for(const [name,ids] of names) if(text.includes(name)) for(const actor of ids) people.add(actor)
     return people
   }
-  const departure=/告辞|告别|辞别|离去|离开|离场|道别|分别|走了(?!进|过|来)|走远|远去|转身就走|退到|退出|返回|飞走|遁去|消失在|先行一步|走出|拂袖而去|没入|不再同行/
-  const arrival=/来到|走来|入场|走到|赶到|走近|进来|走进|而入|现身|露面|迎上|迎来|站在|站着|重逢|相见|在场|同行|身旁|出现在/
+  const departure=/告辞|告别|辞别|离去|离开|离场|道别|分别(?![向为将给收把对拿交是说])|走了(?=$|[。！；，,])|走远|远去|转身(?:就走|(?:朝|向|往)[^，。]{1,10}(?:走去|飞去))|退到|退出|返回|飞走|遁去|消失在|先行一步|走出|拂袖而去|没入|不再同行|(?:沿着?|顺着?)[^，。]{1,8}(?:而去|离去)/
+  const arrival=/来到|走(?:了?过)?来|入场|走到|赶到|走近|靠近你|走上前|上前来|进来|走进|而入|现身|露面|迎上|迎来|站在|站着|重逢|相见|在场|同行|出现在|会合|回到|行至|落在你/
   const action=status==='离场'?departure:arrival
+  const excluded=/未|没(?!入)|不(?:再)?(?:走|离|告|辞|在|去|来|会合|见|曾)|不肯|并非|不会|不愿|不打算|假如|如果|若是|假设|设想|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传音|传闻|梦见|想起|以为|劝|要求|阻止|催促|远远|遥望|远处的|[？?]/
+  // 只接受主角亲自来到某人面前、与其会合等明确关系，不能用“你走向某人的住处”替代见面。
+  function meeting(part){
+    if(status!=='在场'||!/[你我]/.test(part))return
+    const m=/[你我](?:[^你我他她]{0,12}?)(?:(?:来到|走到|行至|来到了|走到了|站在)(.{1,12}?)(?:的)?(?:面前|跟前|身旁|身边)|(?:见到了?|碰见了?|遇见了?)(.{1,12}?)$|(?:与|和|同)(.{1,12}?)(?:当面)?(?:相见|会合|重逢))/.exec(part)
+    if(!m)return
+    const person=m[1]||m[2]||m[3]
+    if(names.get(person)?.size===1&&names.get(person).has(id))return m.index
+  }
   const q=quote.trim(),index=visible.indexOf(q)
   const before=visible.slice(0,index)
-  let last=before.trim().split(/[。！？；\n]/).filter(Boolean).at(-1)??''
-  const prefix=before.split(/[。！？；，,\n]/).at(-1)
-  if(/(?:没有|未曾|不曾|并未|若是|如果|假如|听说|传闻|想起|以为|梦见|回忆|并非|目送|看着|送走)[^。！？；，,]*$/.test(prefix))return false
+  let last=before.trim().split(/[。！？；，,\n]/).filter(Boolean).at(-1)??''
   for(const m of q.matchAll(/[^。！？；，,\n“”‘’「」『』"]+/g)){
-    const part=m[0]
+    const part=m[0],at=index+m.index
+    // 检查原文上下文，不能靠截去“没有”“若是”或问号使动作成立。
+    const prefix=visible.slice(0,at).split(/[。！？；，,\n“”‘’「」『』"]/).at(-1)
+    const tail=visible.slice(at+part.length).split(/[。！；，,\n“”‘’「」『』"]/)[0]
     const explicit=actors(part)
     const verb=action.exec(part)
-    if(verb && !/未|没|不(?:再)?(?:走|离|告|辞|在|去|来)|不肯|不曾|并非|不会|不愿|尚未|不打算|假如|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传闻|梦见|以为|劝|要求|阻止|催促|[？?]/.test(part)){
-      const speech=speechEvidence(visible,index+m.index+verb.index,status,id,actors)
+    const met=explicit.size===1&&!/^的/.test(tail)&&!/[叫请让喊问劝]/.test(prefix+part)?meeting(part):undefined
+    const cut=verb?.[0]==='走了'&&tail.trim()
+    if((verb||met!==undefined)&&!cut&&!/[叫请让喊]|要求|命令/.test(prefix)&&!excluded.test(prefix+part)&&!/[？?]/.test(tail)&&
+        !(status==='在场'&&/不再同行/.test(part))){
+      const speech=speechEvidence(visible,at+(met??verb.index),status,id,actors)
       if(speech===true)return true
       if(speech===false){last='';continue}
+      if(met!==undefined)return true
       const subject=part.slice(0,verb.index)
       const who=explicit.size?actors(subject):actors(last)
       if(who.has(id)&&who.size===1 && explicit.size<=1 &&
-         (explicit.size||(!/[他她它]们|别人|你|我/.test(subject)&&visible.lastIndexOf(q)===index)) &&
-         !/[叫让请喊向对问]|[他她]们|告知|看见|听闻|与\S+|和\S+/.test(subject)) return true
+         (explicit.size||(!excluded.test(last)&&!/[他她它]们|别人|你|我/.test(subject)&&visible.lastIndexOf(q)===index&&
+           !/[向对问叫让喊见与和跟看]|[“”‘’「」『』"]/.test(last))) &&
+         !/[叫让请喊问]|[向对朝](?![你我])|[他她]们|告知|看见|听闻|[与和](?![你我])\S+|的(?:弟子|同伴|徒弟|师尊)|身[边旁]的/.test(subject)) return true
     }
     last=part
   }
@@ -186,10 +201,18 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
         '在场引文须明确指向本人及实际'+r.status+'动作，勿用旁人、意向或含混代词 '+id)
       // 只在退回时找一个可复核的完整分句。沿用原判据，不能用候选句代替重提。
       if(r.status==='离场'||!prior.has(id)){
-        const names=[p.姓名,p.npc信息?.称呼].filter(Boolean)
-        const quote=visible.split(/[。！？；，,\n]/).map(x=>x.trim())
-          .filter(x=>x.length<=90&&names.some(n=>x.includes(n))).slice(0,16)
-          .find(q=>evidence(q)&&presenceEvidence(save,catalog,visible,{...r,quote:q}))
+        const names=[p.姓名,p.npc信息?.称呼,...(catalog.get(id)?.aliases??[])].filter(n=>n&&n!=='初见之人')
+        const clauses=[...visible.matchAll(/[^。！？；，,\n]+/g)]
+        const options=[],pairs=[]
+        for(const [i,m] of clauses.entries()){
+          if(!names.some(n=>m[0].includes(n)))continue
+          if(m[0].length<=90)options.push(m[0].trim())
+          const next=clauses[i+1]
+          if(next&&next.index+next[0].length-m.index<=100)
+            pairs.push(visible.slice(m.index,next.index+next[0].length).trim())
+          if(options.length>=32)break
+        }
+        const quote=[...options,...pairs].find(q=>evidence(q)&&presenceEvidence(save,catalog,visible,{...r,quote:q}))
         if(quote)error.reviewHint='核对 '+id+' 是否确实'+r.status+'。可对照主线原句 '+JSON.stringify(quote)
       }
       throw error

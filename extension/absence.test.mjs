@@ -535,3 +535,43 @@ test('离场举证失败只提供同人可见动作供复核，转述不入选�
   assert.ok(state(s).presentNpcIds.includes(han))
   assert.ok(review(s,[{...leave,quote:'韩映雪随后独自离开'}]).accepted)
 })
+
+test('当面相见支持姓名在动作后和明确的来去方向，不能截断否定、引语、问句或趋向补语',()=>{
+  const start=base([])
+  for(const quote of ['你独自来到韩映雪面前','韩映雪迎着风雪向你走了过来','你在谷口与韩映雪会合','你终于见到了韩映雪','韩映雪走上前']){
+    const s=session({previousStat:start})
+    plan(s,{refs:[han]})
+    assert.deepEqual(finish(s,quote+'。',[{id:han,status:'在场',quote}]).presentNpcIds,[han],quote)
+  }
+  for(const [body,quote,status='在场'] of [
+    ['你并没有来到韩映雪面前。','来到韩映雪面前'],
+    ['如果你来到韩映雪面前。','你来到韩映雪面前'],
+    ['更夫说，你来到韩映雪面前。','你来到韩映雪面前'],
+    ['你来到韩映雪面前？','你来到韩映雪面前'],
+    ['你见到了韩映雪的弟子。','你见到了韩映雪的弟子'],
+    ['你见到了韩映雪的弟子。','你见到了韩映雪'],
+    ['你叫韩映雪走来。','韩映雪走来'],
+    ['你在传音中听到韩映雪走来。','韩映雪走来'],
+    ['你遥望韩映雪的身旁。','韩映雪的身旁'],
+    ['韩映雪走了过来。','韩映雪走了','离场'],
+    ['你问韩映雪。她没入林中。','她没入林中','离场']
+  ]){
+    const s=session({previousStat:status==='在场'?start:base()})
+    plan(s,{refs:[han]})
+    s.buildSettlementUserMessage(body)
+    assert.equal(review(s,[{id:han,status,quote}]).accepted,false,body)
+  }
+})
+test('退回时可提示连续两句中的同人离场动作，不自动改名单',()=>{
+  for(const text of ['韩映雪点头，随后她没入风雪','韩映雪颔首。她转身向山腰走去']){
+    const s=session({previousStat:base()})
+    plan(s,{refs:[han]})
+    s.buildSettlementUserMessage('听说韩映雪已经离开。'+text+'。')
+    const bad=review(s,[{...leave,quote:'韩映雪'}])
+    assert.equal(bad.accepted,false)
+    assert.ok(bad.hint.includes(text),bad.hint)
+    assert.deepEqual(state(s).presentNpcIds,[han])
+    assert.ok(review(s,[{...leave,quote:text}]).accepted)
+    assert.deepEqual(s.getCommitCandidate().finalSave.presentNpcIds,[])
+  }
+})
