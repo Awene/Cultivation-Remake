@@ -51,7 +51,8 @@ function segments(input,{observed=false}={}){
     const voice=reported.test(words)||virtual.test(words)?'reported':hypothetical.test(words)||conditionalStart.test(words)||/[?？][”」』"’]$/.test(text)||
       /(?:询问|只问|请问|问道|想知道|可否|[吗么]$)/.test(words)?'conditional':''
     if(voice)scope=voice
-    const timing=words.replace(agreement,'')
+    // “服用上次炼出的丹”中的旧时间属于定语，不能覆盖当前服用或穿戴。
+    const timing=words.replace(agreement,'').replace(/上(?:一)?(?:轮|次|回)(?=的?(?:产物|成品|装备|库存))/g,'').replace(/(?:上(?:一)?(?:轮|次|回)|昨[日天]|此前|之前)(?:亲手|刚刚|刚|所)?(?:炼|铸|造|制|得|获|买|换|领)(?:制|造|成|出|得|取|到|来|下|的)*的/g,'')
     const history=!retract&&!retain&&(elapsed.test(timing)||past.test(timing)||/^(?:我|本人|主角|在下)?之前(?!的)/.test(timing)||/^(?:我|本人|主角|在下)?(?:曾(?!经?用名)|刚才|方才)(?!的|那|这)/.test(timing))
     const stage=scope==='reported'||!words?'reported':scope==='conditional'?'hypothetical':
       history?'past':!retract&&(future.test(timing)||deferred.test(timing))?'future':explanation.test(words)?'explain':
@@ -94,10 +95,14 @@ function events(input,actors){
     const next=stripped.slice(start,start+40)
     const changed=actors.some(n=>n&&next.startsWith(n))
     if(m[0]==='后'&&!changed)continue
+    const left=stripped.slice(Math.max(0,m.index-90),m.index).split(/[，,。；;！!？?\n]/).at(-1)
+    // “等乙再入定”中的“再”不另起本人动作，“只有等乙回来以后我才…”保留条件。
+    if(/^(?:只有)?(?:我|本人|主角)?(?:等(?:待|着)?|待)/.test(left)&&
+        (!changed||/才|方可/.test(next)))continue
     if(!changed&&!/^(?:把|将|交给|交予|递给|给|转给|付给|付出|转交|赠给|送给|交付|投料|打坐|静修|入定|服用|使用|施用)/.test(next))continue
     const at=m[0]==='后'?start:m.index
     if(at>0&&!/[，,。；;！!？?\n]/.test(stripped[at-1])&&m[0]!=='、'&&
-      /[给付交送转收守等炼看服用令拿取练坐修定问投]|灵石/.test(stripped.slice(Math.max(0,at-100),at).split(/[，,。；;！!？?\n]/).at(-1)))cuts.push(at)
+      /[给付交送转收守等炼看服用令拿取练坐修定问投]|灵石/.test(left))cuts.push(at)
   }
   if(!cuts.length)return source
   let last=0,parts=[]
@@ -127,7 +132,7 @@ export function actionFrames(input,player='',names=[]){
     const actual=body.split(/(?:的人是|的是)/).at(1)
     const assigned=actual&&(known.some(n=>actual.startsWith(n))||/^(?:他|她|师父|师傅|师兄|师姐|同伴|对方)/.test(actual))
     const revision=readRevision(c.direct,player)
-    const actor=revision?.kind==='replace'&&!self&&other&&revision.value.startsWith(other)?'implicit':assigned?'other':joint?'group':self?'self':other?'other':'implicit'
+    const actor=revision?.kind==='replace'&&!self&&other&&revision.value===other?'implicit':assigned?'other':joint?'group':self?'self':other?'other':'implicit'
     const rest=body.slice((self||other||'').length)
     const delegate=/^(?:只|先|随后|再|又|现在|还是|并|不|不要|不再|想|亲自|打算|决定|暂时|已|让人)*?(?:请(?!问|教|求)|委托(?!已|就|正式|被|是|的|到|结|收|完成|交|报酬|人|方|$)|托付|要求|嘱咐|叫|命令|吩咐|安排|指使|让)(?!我|主角|本人|自己)/.test(rest)
     const undo=actor!=='other'&&c.mode==='cancel'&&genericUndo.test(c.direct.replace(/\s/g,''))?last:undefined
@@ -161,6 +166,14 @@ export function directSpeaker(prefix,player){
   const denied=/(?:不|未|没|拒绝|禁止|别|暂缓)/.test(s.replace(/分别|另外/g,''))
   if(!denied&&s.includes('会'))return
   if(/^(?:我|本人|主角|在下|自己|亲自|此刻|现在|当下|随即|立即|立刻|马上|当场|直接|悄悄|暗中|缓缓|当即|随手|抬(?:起)?(?:左|右)?手|悄然|明确|正式|今日|今天|此时|本轮|这次|这回|再次|再|还|也|又|就|已|只|先|才|要|决定|选择|确认|同时|分别|各|暂时|随后|接着|紧接着|接下来|然后|而后|之后|终于|于是|转而|而|但|另|另外|追加|加上|最终|最后|还是|改|成|为|换|更正|修正|不|未|没|别|没有|绝|会|并|拒绝|禁止|暂缓|真的|实际)*$/.test(s))return denied?'deny':'affirm'
+}
+
+// 只清点或询价不是对库存的变动许可。后续明确的消费、操作仍由各自的动作槽核准。
+export function inspectionOnly(frame){
+  const line=frame.direct.replace(/\s/g,'')
+  return !['other','group'].includes(frame.actor)&&!['past','future'].includes(frame.stage)&&
+    (/(?:只|仅)(?:是|要|做|需)?(?:查|看|核对|检查|清点|盘点|询|了解|问|确认|验看)/.test(line)||
+      /(?:不|别|禁止|不得)(?:要|再)?(?:做任何操作|动|消耗)(?:任何|我的|这些)?(?:药材|材料|原料|物品|库存|$)|(?:其他|其余|所有)(?:的)?物品(?:一律|都)?(?:原封不动|不动)/.test(line))
 }
 
 // 钱物并列省略第二个“给”时，只有前后均为已知收件人和计量短语才补出分界。

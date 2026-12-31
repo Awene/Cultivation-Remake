@@ -4,7 +4,7 @@ import {quantity} from './trade-intent.mjs'
 const give=/交给|交予|转交|送给|还给|递给|赠给|交还|交到|转给|给了?|递了?/
 const take=/收取|收回|收下|收到|收了|接到|接过|拿到/
 const keep=/留下|留给自己|留在|留着|不交|收回成命|自己保管|放回/
-const declined=/(?:没|未|不|别|拒绝)(?:曾|有|再|肯|愿|要|打算|能|会)?(?:给|转交|交|还给|递|送|收|接|拿到)/
+const declined=/(?:没|未|不|(?<!分)别|拒绝)(?:曾|有|再|肯|愿|要|打算|能|会)?(?:给|转交|交|还给|递|送|收|接|拿到)/
 const inactive=/打算|准备|佯装|想要|本来|下次|说过|说他|说她|答应以后|打比方/
 const unitsBefore=s=>/([零一二两三四五六七八九十百千万亿\d]+)(?:件|份|个|枚|颗|张|瓶|把|本|只|块|套|柄|株|包|粒)[「“『"]?$/.exec(s)?.[1]
 const reject=message=>{throw Object.assign(Error(message),{code:'ACTION_DENIED'})}
@@ -42,8 +42,13 @@ export function handoverIntent(input,save,player,narration=false){
     const s=frame.text.replace(/\s/g,'')
     const items=occurrences(s,labels)
     const direct=frame.direct.replace(/\s/g,'')
-    const transfer=give.exec(direct),accept=take.exec(direct)
     const who=occurrences(direct,names)
+    // 只有连续列名且明示均分，才把一份数量分给每位收件人。见证人、转告对象不分摊。
+    const joint=who.length>1&&who.slice(1).every((x,i)=>/^(?:和|及|与|跟|、|以及)$/.test(direct.slice(who[i].at+who[i].label.length,x.at)))&&
+      /^(?:各|每人|一人)/.test(direct.slice(who.at(-1).at+who.at(-1).label.length))
+    const distribution=joint&&/各得|每人得/.test(direct)&&!narration&&lastMove==='allocate'
+    const transfer=give.exec(direct)||distribution,accept=take.exec(direct)
+    if(!narration&&mode==='act'&&actor==='self'&&/分出|分给|分配/.test(direct))lastMove='allocate'
     const specified=who.at(-1)?.label
     const destination=specified??(/(?:给|交给|递给|送给)(?:了)?(?:她|他|对方)/.test(direct)?lastPerson:undefined)
     if(!narration&&undo&&orders.at(-1)?.event===undo){orders.pop();continue}
@@ -75,7 +80,7 @@ export function handoverIntent(input,save,player,narration=false){
     if(!narration)constrained=true
     if(mode==='reported'||mode==='conditional'||inactive.test(direct)||!narration&&delegate)continue
     // 叙述中“甲收下”与“你交给甲”同向。玩家下令“甲将物品给我”不能凭空代甲操作。
-    const byOther=actor==='other'&&!narration
+    const byOther=actor==='other'&&!narration&&!distribution
     if(byOther)continue
     const inbound=transfer?/(?:给|交到)(?:了)?(?:我|你|主角|本人)(?:手|怀|$|[一二两三四五六七八九十\d])/.test(direct):
       !specified||/^(?:我|你|主角|本人|从|由)/.test(direct)
@@ -102,7 +107,8 @@ export function handoverIntent(input,save,player,narration=false){
         Object.values(save.历练??{}).filter(q=>q.人物ID&&q.目标?.includes(label)&&save.人物[q.委托方]?.人物ID===q.人物ID)
       const recipient=quests.length===1?quests[0].人物ID:id
       lastMove='goods'
-      orders.push({event:frame.direct,name:label,ids,id:recipient,inbound,units,negative,
+      const recipients=joint&&!inbound?[...new Set(who.map(p=>save.人物[index.get(p.label)]?.人物ID??null))]:[recipient]
+      for(const target of recipients)orders.push({event:frame.direct,name:label,ids,id:target,inbound,units,negative,
         additional:/再次|又(?:把|将|交|收|给|送)|第二(?:次|回)/.test(s)})
     }
   }
@@ -128,6 +134,7 @@ function consume(intent,rows){
     if(slot.units==null||slot.units===r.units)remaining.splice(i,1)
     else slot.units-=r.units
   }
+  return remaining
 }
 function capture({name,args,initial,before,after,player,input,receipt},prior){
   if(name==='manage_quest'&&args.op==='交付'){
@@ -186,16 +193,22 @@ function capture({name,args,initial,before,after,player,input,receipt},prior){
   consume(intent,[...prior.flat(),...rows])
   return rows
 }
-function inspect({rows,player,history},text,save){
+const incompleteReason=/(?:拒收|拒绝|不肯|未能|(?:没(?:有)?|未|暂不)(?:收(?:回|取|下|到)?|交|给|递|接)|不足|不够|中断|只收|只交|只给|部分|尚欠)/
+const allDelivered=/(?:全(?:部|数)|尽数|悉数|都已).{0,8}(?:交|给|收)|(?:交|收).{0,8}(?:全部|齐了|完毕)/
+function inspect({rows,player,history,incomplete},text,save){
+  if(incomplete&&allDelivered.test(text)&&!incompleteReason.test(text))
+    throw Error('物品尚未交齐，不能将部分交割写作全部完成。')
   const claims=handoverIntent(text,save,player,true)?.orders??[]
   const used=new Set()
   for(const c of claims){
     if(!c.id)continue
     const actual=history??rows
-    const hit=actual.find(r=>r.id===c.id&&r.inbound===c.inbound&&c.ids.includes(r.item)&&
-      (c.units==null||r.units===c.units)&&(!c.additional||!used.has(r)))
-    if(c.negative?hit:!hit)throw Error('物品交接的收件人、物品或数量与实际回执不符。')
-    if(hit)used.add(hit)
+    const matches=actual.filter(r=>r.id===c.id&&r.inbound===c.inbound&&c.ids.includes(r.item)&&(!c.additional||!used.has(r)))
+    const one=matches.find(r=>c.units==null||r.units===c.units)
+    const hits=one?[one]:matches.length&&matches.every(r=>r.item===matches[0].item)&&
+      matches.reduce((sum,r)=>sum+r.units,0)===c.units?matches:[]
+    if(c.negative?hits.length:!hits.length)throw Error('物品交接的收件人、物品或数量与实际回执不符。')
+    for(const hit of hits)used.add(hit)
   }
 }
 // 同一回执投影到恢复草稿和正式候选。重试时按面板重新生成，不能把旧行再追加一次。
@@ -209,16 +222,22 @@ function project({rows},{panels}){
 }
 export const handovers={
   id:'handovers',capture,
-  plan({initial,save,input,summary,player,answer},batches){
+  plan({initial,save,input,summary,player,answer,interrupted},batches){
     const rows=batches.flat(),history=answer?.handovers
-    if(!rows.length&&!history&&!handoverIntent(input,initial,player))return
+    const intent=handoverIntent(input,initial,player)
+    if(!rows.length&&!history&&!intent)return
+    // 每步已校验不得超支。交接时反向核对尚未兑现的明确承诺，避免只交一半也写成全部完成。
+    const pending=history?[]:consume(intent,rows)?.filter(o=>o.id&&o.units>0&&o.ids.length===1)
+    const partial=interrupted||incompleteReason.test(summary)
     if(history&&rows.length)reject('核对收件记录不能重新转交物品。')
-    const proof={rows,player,history,stocks:rows.map(r=>[stock(save,player,r),stock(save,r.key,r)])}
+    const proof={rows,player,history,...(pending?.length&&{incomplete:true,partial:!!partial}),stocks:rows.map(r=>[stock(save,player,r),stock(save,r.key,r)])}
     inspect(proof,summary,save)
     return proof
   },
   story(proof,{text,save}){
     inspect(proof,text,save)
+    if(proof.incomplete&&!proof.partial&&!incompleteReason.test(text))
+      throw Error('尚有未完成的物品交割，须按物品、收件人和数量补齐或说明中断原因。')
     if(proof.history?.some(r=>!text.includes(r.name)))throw Error('复述交接时漏掉了被问到的物品。')
   },
   check(proof,{save,memory}){

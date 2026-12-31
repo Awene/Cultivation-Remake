@@ -1,4 +1,5 @@
 import {actionClauses} from './action-intent.mjs'
+import {authorizeWear} from './wear-intent.mjs'
 import {authorizePill,capturePill,practiceIssue} from './practice-receipts.mjs'
 import {allowMeditation} from './meditation-intent.mjs'
 import {authorizeProduction,captureProduction,planProduction,productionIssue} from './production-receipts.mjs'
@@ -9,6 +10,7 @@ export const gameplayRule={
   authorize(step,prior){
     const {name,input,player,before,args}=step
     if(name==='meditate')allowMeditation(input,player,before,args,prior)
+    authorizeWear(step)
     authorizeProduction(step,prior)
     authorizePill(step,prior)
   },
