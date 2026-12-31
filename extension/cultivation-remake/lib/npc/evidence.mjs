@@ -84,29 +84,60 @@ export function appearanceProof(save,drafts,text){
 }
 
 // 仅从当面叙述或本人说出的第一人称自报中取名。写在信中、替人宣读和引用第三人不改称呼。
-const selfName=/(?:自称|自报(?:家门|姓名|名号)(?:为|是)?|[“「『"](我叫|在下名叫))[：:“「『"\s]*([\p{Script=Han}]{2,4})(?=$|[，,、。”」』"！；？;!?\s])/gu
+// 支持直接报姓名、姓和名分开说，以及向玩家亲口说明本名。引述里的自称不作为本人作证。
+const selfName=/(?:自称|自报(?:家门|姓名|名号)(?:为|是)?|[“「『"](我叫|在下名叫|我姓)(?:([\p{Script=Han}]{1,2})[，,]\s*名(?:叫|为)?)?|亲口(?:告诉|告知)(?:你|我)[，,]?\s*(?:他|她|自己)(?:的)?本名(?:叫|是))[：:“「『"\s]*([\p{Script=Han}]{1,4})(?=$|[，,、。”」』"！；？;!?\s])/gu
+
+// 连续两句允许用代词接回刚才的说话人。略称必须在本场唯一，不能用本名倒推指代。
+function precedingSpeaker(prefix,speaker,actors,save,eligible){
+  if(!/^(?:她|他)(?!们|人|的|身旁|身边)/.test(speaker.trim())||actors(speaker).size)return
+  const pieces=prefix.split(sentence)
+  pieces.pop()
+  const prior=pieces.at(-1)?.trim()
+  if(!prior||reported.test(prior)||reciting.test(prior)||/[：:“「『"]|另一|旁人|闻言|听见/.test(prior))return
+  const candidates=new Set()
+  for(const p of Object.values(save.人物)){
+    if(!eligible.includes(p.人物ID)||!p.npc信息)continue
+    const s=p.npc信息.称呼
+    if(!s)continue
+    const label=prior.startsWith(s)?s:s.length>=4&&prior.startsWith(s.slice(-2))?s.slice(-2):''
+    if(!label||!/^(?:停下|转过|抬|轻|微|点|笑|看|低|开口|走|放下|摘下|收起|颔首|站|拱手|向你|对你)/.test(prior.slice(label.length)))continue
+    if(otherSubject.test(prior.slice(label.length)))continue
+    candidates.add(p.人物ID)
+  }
+  if(candidates.size!==1)return
+  const [id]=candidates
+  if([...actors(prior)].some(x=>x!==id))return
+  return id
+}
 const reciting=/听到|听见|听着|目睹|听过|看见|看着|标明|念(?:道|着|出|了)|朗念|读|诵|复述|例句|台词|照着|纸上|笔下|信上|写|抄|刻|传来|有人|话未出口|没说出口|未及开口/
 export function publicIntroductions(save,visible,eligible,panels,onName){
-  if(!eligible?.length||!/(?:自称|自报|我叫|在下名叫)/.test(visible))return
+  if(!eligible?.length||!/(?:自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
   const {actors,names}=namesOf(save,[])
   const {main,quotes}=narration(visible)
   for(const match of visible.matchAll(selfName)){
     // “他自称某某”中的自称位于他人台词内，不能绑定引号外的说话人。
     const at=match.index
     if(match[1]?!quotes.has(at):main[at]!==visible[at])continue
-    const speaker=main.slice(0,at).split(sentence).at(-1)
+    const prefix=main.slice(0,at)
+    const speaker=prefix.split(sentence).at(-1)
     const ids=actors(speaker)
+    const previous=!ids.size&&match[1]?precedingSpeaker(prefix,speaker,actors,save,eligible):null
+    if(previous)ids.add(previous)
     if(ids.size!==1||reported.test(speaker)||reciting.test(speaker)||
        /(?:让|叫|要求|请|问|假扮|冒充|否认|不再|并非|不曾|没有|并未|未曾|不肯|拒绝|据称|转述|[他她]人)|[不未没]$/.test(speaker))continue
-    const [id]=ids, alias=match[2]
+    if((match[1]==='我姓')!==!!match[2])continue
+    const [id]=ids, alias=(match[2]??'')+match[3]
+    if(alias.length<2||alias.length>4)continue
     const local=speaker.split(/[，,]/).at(-1).trim()
-    if(local&&!actors(local).has(id)&&!/^(?:随后|接着|又|便|再|才|转身|微笑|笑|抱拳|作揖|拱手|摘下|揭下|郑重|缓缓|[低轻沉柔朗高扬颤小]声|纠正|改口|答道|道|说)/.test(local))continue
+    const direct=/^(?:[他她](?:随即|便|又|才|随后)?)?(?:向你|对你)?(?:亲口)?(?:自报姓名|开口(?:说|道)|说|道|说道|回答|报出姓名)[：:]?$/.test(local)
+    const voice=previous&&/^(?:面纱|帘|斗笠|口罩)(?:下|后|里)传出[^，。]{0,12}声音[：:]$/.test(local)
+    if(local&&!direct&&!voice&&!actors(local).has(id)&&!/^(?:随后|接着|又|便|再|才|转身|微笑|笑|抱拳|作揖|拱手|摘下|揭下|郑重|缓缓|[低轻沉柔朗高扬颤小]声|纠正|改口|答道|道|说)/.test(local))continue
     if(!eligible.includes(id)||/^(?:自己|一位|一个|来自|只是|路过|不知|并非|姓|名叫|是|叫|本|有|无意|愿意|可以|不|在|打算|并未|能|曾|受)/.test(alias))continue
     if(names.has(alias)&&(!names.get(alias).has(id)||names.get(alias).size>1))continue
     const [key,p]=Object.entries(save.人物).find(([,person])=>person.人物ID===id)
     const info=p.npc信息,old=info.称呼
     if([key,old,...priorLabels(info)].some(n=>n&&speaker.includes(n)&&otherSubject.test(speaker.split(n).at(-1))))continue
-    onName?.(id,alias,at+match[0].length-alias.length)
+    onName?.(id,alias,at+match[0].length-match[3].length)
     if(alias===key)info.姓名已公开=true
     if(alias===old)continue
     const prior=new Set(priorLabels(info))
