@@ -155,8 +155,10 @@ function importEntry(env,root,inspect,refresh,choice,m,active){
     messages(box,result)
     const actions2=row(box),progress=add(box,'p','','note')
     const confirm=button(actions2,'已了解，确认导入',async()=>{
+      // 取消、重审或完成交付后，旧按钮即使收到延迟事件也不能再生成文件。
+      const current=()=>active()&&box.contains(confirm)&&!box.hidden&&!actions2.hidden
+      if(!current())return
       ready(env)
-      if(!active())return
       const stale=()=>inspect().revision!==check.revision
       if(stale())return review(true)
       cancel.disabled=choice.disabled=true
@@ -165,7 +167,7 @@ function importEntry(env,root,inspect,refresh,choice,m,active){
       try{
         progress.textContent='正在核对版本并生成入口卡…'
         const file=await prepareEntry(controller.releases,id,env.signal)
-        if(!active())return
+        if(!current())return
         ready(env)
         if(stale())return review(true)
         sent=true
@@ -183,7 +185,13 @@ function importEntry(env,root,inspect,refresh,choice,m,active){
       }finally{choice.disabled=cancel.disabled=false}
     },'cmd primary')
     confirm.disabled=!!result.blocked
-    const cancel=button(actions2,'取消',()=>{box.hidden=true;actions.hidden=false;start.focus()})
+    const cancel=button(actions2,'取消',()=>{
+      if(!box.contains(actions2))return
+      box.hidden=true
+      box.replaceChildren()
+      actions.hidden=false
+      start.focus()
+    })
     box.focus()
     box.scrollIntoView({block:'start'})
   }

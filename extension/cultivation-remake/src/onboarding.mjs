@@ -71,6 +71,26 @@ export function environment(input,catalog=approved){
   return checkEnvironment(input,catalog).report
 }
 
+// 兼容清单刻意只识别有正文的提示词。导入复核还要覆盖对话历史等占位项，
+// 即便预设管理器不可用也比较宿主仍公开的配置，不把它当成兼容性证明。
+function promptFingerprint(ctx){
+  if(ctx.mainApi!=='openai')return
+  try{
+    const o=ctx.chatCompletionSettings
+    const groups=list(o?.prompt_order).filter(g=>g?.character_id!=null&&
+      (Number(g.character_id)===100000||String(g.character_id)===String(ctx.characterId)))
+    const order=groups.map(g=>[String(g.character_id),Array.isArray(g.order)?
+      g.order.map(x=>[x?.identifier,x?.enabled]):null])
+    const ids=new Set(order.flatMap(([,rows])=>list(rows).map(([id])=>id)))
+    // 顺序取自 order。定义表重排和对象键顺序变化不影响复核。
+    const definitions=list(o?.prompts).filter(p=>p&&(!ids.size||ids.has(p.identifier))).map(p=>
+      JSON.stringify([p.identifier,p.marker,p.enabled,p.role,p.content,p.system_prompt,p.forbid_overrides,
+        p.injection_position,p.injection_depth,p.injection_order,
+        Array.isArray(p.injection_trigger)?[...p.injection_trigger].sort():p.injection_trigger])).sort()
+    return hashText(JSON.stringify([order,definitions]))
+  }catch{return}
+}
+
 // 用于导入前的两次复核。界面只展示 report，revision 仅保留在本次确认的闭包中。
 export function entryReview(input,catalog=approved){
   const {ctx,blocked,selectedRelease}=input
@@ -84,7 +104,7 @@ export function entryReview(input,catalog=approved){
   // 同名连接、隐藏的服务地址、启用项等量替换均不一定改变展示摘要。
   const revision=hashText(JSON.stringify([report,blocked,selectedRelease,id,profiles,manager?.selectedProfile,
     ctx.mainApi,source,source==='custom'?settings.custom_url:null,settings?.reverse_proxy,
-    preset?.revision,plugins,ctx.characterId,ctx.groupId]))
+    preset?.revision,promptFingerprint(ctx),plugins,ctx.characterId,ctx.groupId]))
   return {report:{...report,blocked},revision}
 }
 
