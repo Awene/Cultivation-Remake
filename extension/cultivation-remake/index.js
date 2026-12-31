@@ -9,6 +9,7 @@ import { bundled } from './src/bundled.mjs'
 import { createReleases,planD,readBundle,shellVersion } from './src/release-context.mjs'
 import { createArtManager } from './src/art-packs.mjs'
 import { setProseArt } from './ui/prose/media.mjs'
+import './ui/tutorial/index.mjs'
 
 function boot() {
   let storage
