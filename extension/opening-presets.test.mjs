@@ -13,7 +13,8 @@ test('内置预设和读档完整刷新确认页，直到手动确认发送才�
   }))
   const fields=new Map(), events={}
   const el=id=>{if(!fields.has(id))fields.set(id,{
-    id,dataset:{},style:{setProperty(){},removeProperty(){}},classList:{add(){},toggle(){},remove(){}},getContext:()=>({clearRect(){},setTransform(){}}),
+    // 浏览器的 DOMStringMap 将写入的页码转成字符串，封面翻页按此判断。
+    id,dataset:new Proxy({},{set(obj,key,value){obj[key]=String(value);return true}}),style:{setProperty(){},removeProperty(){}},classList:{add(){},toggle(){},remove(){}},getContext:()=>({clearRect(){},setTransform(){}}),
     querySelector:k=>el(id+'/'+k),append(){},addEventListener(){},setAttribute(){},toggleAttribute(){},close(){},showModal(){},clientWidth:900,clientHeight:800
   });return fields.get(id)}
   let submitted
@@ -26,13 +27,13 @@ test('内置预设和读档完整刷新确认页，直到手动确认发送才�
   await import('./cultivation-remake/ui/opening/opening.mjs')
   function press(a,v=''){events.click.at(-1)({target:{closest:()=>({dataset:{a,v:String(v)}})}})}
   await t.test('从难度页前后翻动，页码、标题和根基表单同步切换',()=>{
-    press('step',2)
+    press('next')
     for(let i=0;i<2;i++){
-      assert.equal(el('book').dataset.step,2)
+      assert.equal(+el('book').dataset.step,2)
       assert.match(el('heading').innerHTML,/选择难度/)
       assert.match(el('fields').innerHTML,/class="levels"/)
       press('turn',1)
-      assert.equal(el('book').dataset.step,3)
+      assert.equal(+el('book').dataset.step,3)
       assert.match(el('heading').innerHTML,/先天根基/)
       const html=el('fields').innerHTML
       assert.match(html,/data-k="race"/)

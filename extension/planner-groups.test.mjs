@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createPlannerMenu} from './cultivation-remake/src/planner-groups.mjs'
 import {PLAN_D_PLANNER_TOOLS as tools,PLAN_D_PLANNER_ACTIONS,PLAN_D_SETTLEMENT_TOOLS as settlement} from './cultivation-remake/src/slice-session.mjs'
+import {withRelicTools} from './cultivation-remake/src/relic-actions.mjs'
+import {grantRelic} from './cultivation-remake/lib/character/relics.mjs'
 import {runPlanDToolLoop} from './cultivation-remake/src/tool-loop.mjs'
 
 const select='load_tool_groups', submit='submit_plan_handoff'
@@ -79,7 +81,12 @@ async function exercise(queue,context='我问他，倘若我想买丹药，又�
 }
 
 test('宿主逐个执行所有带 step 的行动，体质变更与交接混批时整批退回',async()=>{
-  const required=tools.filter(t=>t.function.parameters.required?.includes('step'))
+  const save={玩家名:'甲',人物:{甲:{}}}
+  assert.equal(withRelicTools(tools,save,'甲'),tools)
+  grantRelic(save,'甲','gu')
+  const expanded=withRelicTools(tools,save,'甲')
+  assert.deepEqual(names(expanded).filter(name=>!names(tools).includes(name)),['use_relic'])
+  const required=expanded.filter(t=>t.function.parameters.required?.includes('step'))
   assert.deepEqual([...PLAN_D_PLANNER_ACTIONS].sort(),[...names(required),'prepare_character','create_battle','advance_battle'].sort())
   const change=['generate_physique',{step:1,体质:{品阶:'道体'}}]
   const {result,executed}=await exercise([load('修炼突破'),[change,done],change,done])
