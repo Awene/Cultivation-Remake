@@ -17,7 +17,7 @@ import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { identityScope } from './identity.mjs'
-import { verifyDisclosures } from '../lib/memory/disclosure.mjs'
+import { verifyDisclosures, verifySpokenDisclosures } from '../lib/memory/disclosure.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, pairCue, requirements } from './turn-requirements.mjs'
 import { createFallback, inspectSettlementTool, fallbackSchemas, fallbackInstructions } from './settlement-fallback.mjs'
@@ -1937,6 +1937,7 @@ export function createPlanDTurnSession(staticData, {
             const changes=fallback.settle(check.finalSave,args,lastCleanProse,stagedSave,summarizeOutfitAndWeapon)
             if(changes.length) check.fallbackChanges=changes
             checkPrivateMemory(mem.archive,check.memoryDelta)
+            verifySpokenDisclosures(mem.archive,check.finalSave,lastCleanProse,turnInput)
             consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,text:narrative(),
               panels:{...panelsById,...check.characterPanels}})
           } catch (error) {
@@ -2015,6 +2016,7 @@ export function createPlanDTurnSession(staticData, {
     const panels=structuredClone(panelsById)
     checkPrivateMemory(mem.archive,settlementCandidate.memoryDelta)
     verifyDisclosures(mem.archive,settlementCandidate.memoryDelta,settlementCandidate.finalSave,lastCleanProse,turnInput)
+    verifySpokenDisclosures(mem.archive,settlementCandidate.finalSave,lastCleanProse,turnInput)
     const issue=storyConflict()
     if(issue)throw Error(issue)
     consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels,text:narrative()})
