@@ -1,5 +1,5 @@
 import { chineseNumber } from './companion-actions.mjs'
-import { phraseIn,replyScope } from './turn-answers.mjs'
+import { phraseIn,replyScope,checkReplyScope } from './turn-answers.mjs'
 
 // 识别明确的私下交代和定期传音，只核对本轮的凭据。是否能建立联络、何时送达都由原联络系统判定。
 const amount=s=>/^\d/.test(s)?Number(s):chineseNumber(s)
@@ -99,7 +99,9 @@ export const messages={
       ...recall.map(p=>p.name+'与主角单独相见时才私下复述「'+p.phrase+'」，旁人不在场。')
     ]
   },
-  story({secret,recall,waiting=[]},{text,offers=[],delivered=[]}){
+  story({secret,recall,waiting=[]},context){
+    const {text,offers=[],delivered=[]}=context
+    if(recall.length)checkReplyScope(context,{allowed:recall.map(p=>p.phrase),ids:recall.map(p=>p.id),privateOnly:true})
     // 只对玩家点名等候且联络系统已经判定本轮应送达的履约信核对标签。
     // 一般主动来讯、未到期、战中、在途和不在约定地点沿用原规则。
     for(const id of waiting)if(offers.some(x=>x.履约&&x.人物ID===id)&&!delivered.some(x=>x.人物ID===id))

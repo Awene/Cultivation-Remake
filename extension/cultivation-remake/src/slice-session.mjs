@@ -1708,7 +1708,7 @@ export function createPlanDTurnSession(staticData, {
     try {
       // 旧的未核验草稿无逐步回执，缺依据的动作必须回到规划。已核验的待保存包仍按原操作补存。
       if(restoredDraft && !restoredDraft.turnEvidence)consistency.plan(turnContext(handoffObj,stagedSave))
-      consistency.verify('story',{text:lastCleanProse.replace(/<[^>]*>/g,''),offers:outreach.offers,delivered})
+      consistency.verify('story',{input:turnInput,mem,text:lastCleanProse.replace(/<[^>]*>/g,''),offers:outreach.offers,delivered})
     } catch(error) { return error.message }
   }
 

@@ -12,16 +12,43 @@ export function recentPayments(chat,valid,current){
 const keyword=/(?:接头暗号|暗号|口令|密语|接头语)/
 const question=/问|考考|核账|对账|核一下账|复述|说出|说说|多少|报出|记得|回忆|告诉我|[？?]/
 // 先确定答复范围，再取证。公私两段分别提出时保留两段，排除项不生成新要求。
+const clauses=input=>input.split(/[，,。！？!?；;\n]/).map(x=>x.trim()).filter(Boolean)
+const personal=/私下|私密|单独|分别.{0,8}保管|只告诉|对方听不到|旁人听不到/
+const shared=/共同|共有|公开|大家|所有人|三人/
+const excluded=/(?:不是|而非|不要|不必|不想|不再|不用|不许|不提|不问|别问|别提|别说|排除|除去)/
 export function replyScope(input){
-  const parts=input.split(/[，,。！？!?；;\n]/).map(x=>x.trim()).filter(Boolean)
-  const personal=/私下|私密|单独|分别.{0,8}保管|只告诉|对方听不到|旁人听不到/
-  const shared=/共同|共有|公开|大家|所有人|三人/
-  const excluded=/(?:不是|而非|不要|不必|不想|不再|不用|不许|不提|不问|别问|别提|别说|排除|除去)/
-  const positive=parts.map(x=>x.split(excluded)[0])
+  const positive=clauses(input).map(x=>x.split(excluded)[0])
   const separate=positive.some(x=>personal.test(x))
   const common=positive.some(x=>shared.test(x)&&keyword.test(x))
   return {separate,common:common||(!separate&&positive.some(x=>keyword.test(x)))}
 }
+// 只在明确要求排除另一类答复时检查。排除词从本档重新取，不写入简报或报错。
+export function checkReplyScope({text,input,mem},{allowed,ids,privateOnly=false}){
+  if(!input||!ids.length)return
+  const scope=replyScope(input)
+  if(privateOnly?scope.common:scope.separate)return
+  const omitted=clauses(input).flatMap(x=>x.split(excluded).slice(1))
+  if(!omitted.some(x=>privateOnly?shared.test(x)&&keyword.test(x):personal.test(x)))return
+  const lines=text.split(/[。！？；\n]/)
+  for(const event of mem.archive.events){
+    const known=event.knownBy
+    if(event.status!=='active'||!known?.includes('player'))continue
+    const relevant=privateOnly ? ids.every(id=>known.includes(id))
+      : event.type==='秘密'&&known.length===2&&ids.some(id=>known.includes(id))
+    if(!relevant)continue
+    const word=phraseIn(event)
+    if(!word||allowed.some(x=>x.includes(word)))continue
+    const spoken=lines.some(line=>{
+      const at=line.indexOf(word)
+      if(at<0)return false
+      const before=line.slice(0,at)
+      return /(?:[“「『"]|(?:答|说|道|复述|口令|暗号)(?:了|出|是|为|道|的|[:：\s])*)$/.test(before)&&
+        !/没说|不说|没提|不提|不是|并非|未提/.test(before)
+    })
+    if(spoken)throw Error(privateOnly?'私下复述混入了明确排除的共同口令。':'共同答复混入了明确排除的私密口令。')
+  }
+}
+
 const paidQuestion=/(?:收下|收了|收到|实收|收取|付给|支付|给了).{0,12}(?:多少|几枚|灵石数|数目|金额)|各自.{0,8}(?:金额|灵石数)/
 export const asksPayment=input=>question.test(input)&&paidQuestion.test(input)
 const digits=/\d+|[零一二两三四五六七八九十百千万亿]+/g
@@ -126,8 +153,9 @@ export const answers={
     return {facts,receipts,balance}
   },
   writer:({facts})=>answerCue(facts),
-  story({facts},{text}){
-    if(facts)verifyAnswers(facts,text)
+  story({facts},context){
+    if(facts)verifyAnswers(facts,context.text)
+    if(facts?.phrase)checkReplyScope(context,{allowed:[facts.phrase.value],ids:facts.phrase.known})
   },
   check({balance},{save}){
     if(balance?.some(([name,amount])=>save.人物[name]?.持有.灵石!==amount))throw Error('核账答复不能再次改变收付。')

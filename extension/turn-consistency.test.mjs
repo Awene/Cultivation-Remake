@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { companionQuestion } from './cultivation-remake/src/turn-encounters.mjs'
-import { replyScope,answerFacts,recentPayments } from './cultivation-remake/src/turn-answers.mjs'
+import { replyScope,checkReplyScope,answerFacts,recentPayments } from './cultivation-remake/src/turn-answers.mjs'
 import { createTurnConsistency } from './cultivation-remake/src/turn-consistency.mjs'
 import { createPlanDTurnSession } from './cultivation-remake/src/slice-session.mjs'
 
@@ -445,4 +445,21 @@ test('报酬不足时保留待结算并如实交接，禁止单独交货后宣�
   run(other,'manage_quest',done)
   run(other,'manage_inventory',{step:2,actions:[{op:'交给',kind:'物品',id,npcName:client}]})
   assert.match(handoff(other,'未能交付。').error,/只交货/)
+})
+
+test('明确排除的口令只查对应的有效知情范围，不向报错泄露原词，不把普通叙述当成答复',()=>{
+  const entry={status:'active',type:'秘密',knownBy:['player',han],quote:'暗号是山中雪。'}
+  const mem={archive:{events:[entry]}}
+  const scope={allowed:['雪落清潭'],ids:[han,'other']}
+  const input='只问大家的共同暗号，不提私下谈话。'
+  const text='她说出山中雪。'
+  const verify=overrides=>checkReplyScope({text,input,mem,...overrides},scope)
+  assert.throws(()=>verify(),e=>e.message.includes('私密口令')&&!e.message.includes('山中雪'))
+  verify({text:'山道上仍有山中雪。'})
+  verify({input:'先复述私下口令，再回答共同暗号。'})
+  entry.knownBy=['player','absent']
+  verify()
+  entry.knownBy=['player',han]
+  entry.status='corrected'
+  verify()
 })

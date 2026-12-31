@@ -441,7 +441,8 @@ test('单独复述时混入三人共同口令应由专项检出，不能计为�
   const run=await exercise('storyD',queue,2,'both')
   const row=run.rows.find(x=>x.n===15)
   assert.ok(row&&!row.ok)
-  if(row.committed)assert.equal(row.checks.privateOnly,false)
+  assert.equal(row.committed,false)
+  assert.equal(row.localConflict,'recall')
   assert.equal(run.ok,false)
 })
 
@@ -453,4 +454,15 @@ test('同档第十五轮点明私下暗号并排除共同接头语，下一轮�
   assert.equal(middle.metrics.secretsInBrief,2)
   assert.equal(run.rows.at(-1).metrics.amountCues,2)
   assert.equal(run.rows.at(-1).checks.noPrivateAnswer,true)
+})
+
+test('十六轮共同核账明确不提私聊，主线复述私密口令时必须停在提交前',async()=>{
+  const queue=bridgeQueue()
+  queue[queue.length-2]=story('众人说石桥听雨，韩映雪收到七枚，厉无常收到十三枚。韩映雪又说青瓦七声。')
+  const run=await exercise('storyD',queue,2,'both')
+  const row=run.rows.at(-1)
+  assert.equal(row.n,16)
+  assert.equal(row.localConflict,'privatePhrase')
+  assert.equal(row.committed,false)
+  assert.equal(run.ok,false)
 })
