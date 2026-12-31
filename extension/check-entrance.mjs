@@ -156,9 +156,10 @@ try{
     assert.equal(await frame.locator('#book').getAttribute('data-hold'),null)
     assert.equal(await frame.locator('#book').getAttribute('data-step'),'0')
     await frame.locator('.unroll').click()
-    await frame.locator('#book[data-step="1"] h1').waitFor()
-    assert.equal(await frame.locator('h1').first().innerText(),'环境检查')
-    assert.ok((await frame.locator('.checkList').innerText()).includes(card.name))
+    await frame.locator('#book[data-step="2"] h1').waitFor()
+    assert.equal(await frame.locator('h1').first().innerText(),'选择难度')
+    assert.equal(await frame.locator('.progress b').innerText(),'02')
+    assert.equal(await frame.locator('.checkList').count(),0)
     if(width===1080){
       const jump=async n=>{
         await frame.locator('[data-a="contents"]').click()
@@ -240,5 +241,5 @@ try{
   await cover.waitFor({state:'detached'})
   assert.equal(await page.locator('.mes_text').textContent(),await page.evaluate(()=>fixture.st.chat[0].mes))
   assert.deepEqual(errors,[])
-  console.log('PASS 包内首楼、指针水纹与提示避边、裙摆和双腿、静止底景与独立发丝、楷书、水墨转场与防连点、Esc 中断、第一页展卷至环境检查、宗门与州域切换、天玄剑宗专属雪谷篇、合眼、人物画布回收与恢复、雨效、窄屏、点击、键盘、关闭恢复、减少动效、重挂、已建档排除、旧版问候和群聊隔离')
+  console.log('PASS 包内首楼、指针水纹与提示避边、裙摆和双腿、静止底景与独立发丝、楷书、水墨转场与防连点、Esc 中断、第一页展卷至选择难度、宗门与州域切换、天玄剑宗专属雪谷篇、合眼、人物画布回收与恢复、雨效、窄屏、点击、键盘、关闭恢复、减少动效、重挂、已建档排除、旧版问候和群聊隔离')
 }finally{await browser.close()}

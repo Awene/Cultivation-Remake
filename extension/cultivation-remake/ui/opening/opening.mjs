@@ -75,7 +75,8 @@ const $=s=>document.getElementById(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const fmt=x=>Number(x).toLocaleString('zh-CN');
 
-const names=['封面','环境检查','难度选择','先天根基','出生地','开局故事','初始资材','功法与技艺','天地灵器','初始伙伴','确认'];
+// 旧的环境检查页留空，保留各画面、目录跳转与动效使用的稳定编号。
+const names=['封面',null,'难度选择','先天根基','出生地','开局故事','初始资材','功法与技艺','天地灵器','初始伙伴','确认'];
 const last=names.length-1;
 const allowance=()=>degree[s.level][3];
 const rootCost=()=>rootPrice(s);
@@ -83,7 +84,7 @@ const goodsCost=()=>suppliesCost(s.basket);
 const left=()=>availablePoints(s);
 const rootLabel=()=>rootTitle(s);
 const goodsLabel=()=>suppliesLabel(s.basket);
-const stages=['初入仙途','环境检查','选择难度','先天根基','选择出生地','开局故事','初始资材','功法与技艺','天地灵器','初始伙伴','确认开局'];
+const stages=['初入仙途',null,'选择难度','先天根基','选择出生地','开局故事','初始资材','功法与技艺','天地灵器','初始伙伴','确认开局'];
 
 $('library').innerHTML=icon('scroll')+'<span>开局预设</span>';
 let step=0,s,sample,error='',timer,search='';
@@ -339,14 +340,6 @@ function presetsMenu(){
     '</div><p class="note">选用预设或读取封存会替换当前试选，直接进入确认开局页。确认前仍可调整。</p><div class="pair">'+btn('save',icon('save')+'封存当前','','light')+btn('load',icon('book')+'读取封存','','light')+'</div>');
 }
 
-function environment(){
-  const rows=tt
-    ? [['绑定角色',tt.card],['规划连接',tt.profile],['开篇方式',canSend?'在当前聊天发送开局设定，请 AI 写下第一幕':'当前聊天已有进度，仅供试选与封存']]
-    : [['当前模式','离线试选'],['选定之后','封存为本地文件，可在酒馆读取']];
-  return '<div class="reserve">'+icon('stars')+'<dl class="checkList">'+rows.map(([k,v])=>
-    '<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
-    '<small class="swipeHint">向左滑动继续，向右滑动返回</small></div>';
-}
 async function embark(button){
   if(!canSend||button.disabled||!valid())return;
   button.disabled=true;
@@ -450,8 +443,8 @@ function scene(){
     return;
   }
   const hero=[3,last].includes(step)?portrait(s.race,s.sex):null, story=stories[s.story];
-  const src=[coverName(),'sky','ascent',hero?.id,null,storyArt(s),null,null,'cloud','meeting',hero?.id][step];
-  const title=['本格修仙','观星台',degree[s.level][0],s.name,'',story.name,s.name,'',chosenRelic(s)?.def.名称??'天地灵器','山门相逢',s.name][step];
+  const src=[coverName(),null,'ascent',hero?.id,null,storyArt(s),null,null,'cloud','meeting',hero?.id][step];
+  const title=['本格修仙',null,degree[s.level][0],s.name,'',story.name,s.name,'',chosenRelic(s)?.def.名称??'天地灵器','山门相逢',s.name][step];
   const detail=['','',degree[s.level][4],'','',locationText(),s.race+' · '+realm(),'',chosenRelic(s)?.idea??'万物有灵，静候有缘人','山海长路，故人同行',[sexLabel(s),s.race,realm()].join(' · ')][step];
   const legend=step===3?identityPanel():step===last?btn('step','<strong>'+esc(s.name)+'</strong><span>'+icon(s.race)+esc(detail)+icon('edit')+'</span>',3,'identity caption','修改身份与根基'):step<2?'':'<div class="identity caption"><strong>'+esc(title)+'</strong><span>'+esc(detail)+'</span></div>';
   const photo=hero?s.portrait:null;
@@ -475,7 +468,7 @@ function scene(){
     }
     im.onerror=()=>{im.onerror=null;im.src=art('cloud')};
     im.src=picture;
-    im.alt=hero?s.race+(s.sex?'女':'男')+'主角':step===0?'月下执剑的女修':step===1?'云上观星台':step===2?'临渊问道路':step===8?'云山':step===9?'两位修士在山门外相逢':story.name;
+    im.alt=hero?s.race+(s.sex?'女':'男')+'主角':step===0?'月下执剑的女修':step===2?'临渊问道路':step===8?'云山':step===9?'两位修士在山门外相逢':story.name;
   }
   node.querySelector('.overlay').innerHTML=(step?brand:'')+(step===8?relicArt(s):'')+legend;
   if(photo&&step===3)frameAvatar(node.querySelector('[data-k="sex"][data-v="'+s.sex+'"] img'),photo);
@@ -490,14 +483,14 @@ function titleArt(){
     '<h1 aria-label="本格修仙">'+[...'本格修仙'].map((c,i)=>'<span style="--idx:'+i+'">'+c+'</span>').join('')+'<i>凡界</i></h1></div>'+
     '<p>万法归一<span>✦</span>道由心生</p></div>';
 }
-const pages=()=>names.map((_,i)=>i).filter(i=>i!==7||s.L!==0);
+const pages=()=>names.map((_,i)=>i).filter(i=>names[i]&&(i!==7||s.L!==0));
 const adjacent=(n,dir)=>{
   const order=pages();
   return order[order.indexOf(n)+dir]??-1;
 };
 const pageNumber=i=>String(pages().indexOf(i)+1).padStart(2,'0');
 function contents(){
-  open('开局目录','<div class="contents">'+pages().map(i=>btn('jump','<i>'+pageNumber(i)+'</i>'+icon(['night','stars','hill','灵族','map','scroll','box','book','珮','和合','check'][i])+names[i]+(i===step?icon('check'):''),i,i===step?'active':'')).join('')+'</div>');
+  open('开局目录','<div class="contents">'+pages().map(i=>btn('jump','<i>'+pageNumber(i)+'</i>'+icon(['night',null,'hill','灵族','map','scroll','box','book','珮','和合','check'][i])+names[i]+(i===step?icon('check'):''),i,i===step?'active':'')).join('')+'</div>');
 }
 const primary=text=>btn('next',brush+'<span>'+text+'</span>','','next');
 function render(){
@@ -510,8 +503,7 @@ function render(){
   const difficultySeal=step===last?btn('step',moonPhase(s.level)+degree[s.level][0],2,'difficultySeal','调整开局难度'):'';
   $('heading').innerHTML=step?'<h1>'+stages[step]+'</h1>'+difficultySeal+budget():'';
   $('fields').innerHTML=[
-    titleArt,
-    environment,
+    titleArt,null,
     difficulty,foundation,placesScreen,world,supplies,()=>renderStudy(s,left(),esc),()=>renderRelics(s),()=>renderPartners(s),confirmPage
   ][step]()+(step>=3 && error?'<p class="error">'+esc(error)+'</p>':'');
   if(step===5)bindStory(s);
@@ -522,11 +514,11 @@ function render(){
   }
   $('foot').innerHTML=!step?seal():step===last?btn('save',icon('save')+'封存','','back')+primary(canSend?'确认开篇':'预览开篇'):'';
 }
-const cover=bindScroll($('book'),motion,displayPage);
+const cover=bindScroll($('book'),motion,displayPage,()=>adjacent(0,1));
 // 预先解码卷后所见的第一张图，避免初次滑动露白。
-const sky=new Image();
-sky.src=art('sky');
-sky.decode().catch(()=>{});
+const firstArt=new Image();
+firstArt.src=art('ascent');
+firstArt.decode().catch(()=>{});
 function valid(){
   if(!s.name.trim()||['__proto__','constructor','prototype'].includes(s.name.trim())){toast('请在先天根基页留下有效姓名');return false}
   try{
@@ -557,7 +549,7 @@ function displayPage(n){
 }
 const paging=bindPaging($('book'),motion,names,canTurn,displayPage,adjacent);
 function go(n){
-  if(step===0&&n===1){cover.start();return}
+  if(step===0&&n===adjacent(0,1)){cover.start();return}
   if(!canTurn(n))return;
   cover.clear();
   const previous=step;
@@ -583,7 +575,7 @@ function chooseElement(e){
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-a],.trainHit[data-a]');
-  if(!b){if(!step&&ev.target.closest('#book')&&!ev.target.closest('.tools'))go(1);return}
+  if(!b){if(!step&&ev.target.closest('#book')&&!ev.target.closest('.tools'))go(adjacent(0,1));return}
   const {a,v,k}=b.dataset;
   const ctx={open,modal,toast,render,art,esc,btn,field,button:b,catalog};
   if(a.startsWith('story-'))return handleStory(s,a,v,ctx);

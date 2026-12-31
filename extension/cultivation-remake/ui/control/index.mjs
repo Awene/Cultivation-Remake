@@ -7,19 +7,25 @@ import {mountBackup} from '../../src/backup-ui.mjs'
 import {hashText} from '../../lib/settlement/mvu-commit.mjs'
 import {add,glyph,note,select,button,row} from './dom.mjs'
 import {lore,memory} from './editor.mjs'
-import {game,models} from './settings.mjs'
+import {game,models,setup} from './settings.mjs'
 import {records,diagnostics,prompts,phases,caption} from './records.mjs'
 import {feedback} from './feedback.mjs'
 
 const pages={home:['运行概览',home],trace:['回合记录',records],prompts:['提示词预演',prompts],lore:['世界书',lore],
   memory:['记忆管理',memory],saves:['存档管理',saves],versions:['版本管理',versions],models:['模型设置',models],
   game:['游戏设置',game],diagnostics:['运行诊断',diagnostics],feedback:['异常反馈',feedback]}
-async function home({root,controller,snapshot:s,go,actionBar,guard,close}){
+async function home(env){
+  const {root,controller,snapshot:s,go,actionBar,guard,close}=env
+  if(!s?.bound){
+    setup(env)
+    if(env.ctx.characters?.[env.ctx.characterId]&&!env.ctx.groupId)button(root,'绑定当前单人卡',()=>go('game'))
+    return
+  }
   const status=controller.recoveryStatus(),scene=add(root,'div',null,'scene'),bio=add(scene,'div',null,'intro')
   add(bio,'h2',s?.name||'本格修仙')
   add(bio,'p',s?.save?.地点?.具体地点||status.source||'单人角色卡')
   add(bio,'p',s?.bound?(s.slot?caption(s):'等待本局首轮'):'尚未绑定')
-  if(!s?.bound)button(bio,'前往游戏设置',()=>go('game'))
+  setup(env)
   if(s?.bound&&status.message)add(root,'p',status.message,'danger')
   const buttons=row(root)
   for(const id of ['retry_settle','export']){
@@ -83,6 +89,7 @@ function versions({root,controller,save,refresh}){
 export function openControl(options){
   const {st,getCtx,cfg,controller,refresh}=options
   if(document.querySelector('#remake-control'))return
+  document.getElementById('remake-api-return')?.remove()
   const dialog=add(document.body,'dialog')
   dialog.id='remake-control'
   dialog.setAttribute('aria-label','本格修仙控制面板')
@@ -159,7 +166,7 @@ export function openControl(options){
   const timer=setInterval(()=>{if(!here())close()},500)
   dialog.onclose=()=>{clearInterval(timer);step?.abort();unsubscribe();dialog.remove()}
   dialog.addEventListener('keydown',ev=>ev.stopPropagation())
-  async function go(key){
+  async function go(key,setup=options.setup){
     if(busy||!here())return
     step?.abort()
     step=new AbortController()
@@ -178,7 +185,7 @@ export function openControl(options){
     heading.focus({preventScroll:true})
     notice('正在核对当前候选…')
     let snapshot,error
-    try{snapshot=await controller.controlSnapshot({withPreview:key==='prompts'})}catch(e){error=e.message}
+    try{snapshot=await controller.controlSnapshot({withPreview:key==='prompts',setupOnly:key==='home'||key==='models'})}catch(e){error=e.message}
     if(!here()||signal.aborted)return
     notice(error||snapshot?.error||'',!!error||!!snapshot?.error)
     function guard(){
@@ -193,7 +200,7 @@ export function openControl(options){
       await go(key)
       notice('已保存到当前候选。')
     }
-    try{await pages[key][1]({...options,root,ctx:getCtx(),snapshot,session,change,preferences,notice,signal,go,guard,close})}
+    try{await pages[key][1]({...options,setup,root,ctx:getCtx(),snapshot,session,change,preferences,notice,signal,go,guard,close})}
     catch(e){if(!signal.aborted)notice(e.message,true)}
   }
   dialog.showModal()
