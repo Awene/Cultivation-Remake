@@ -174,15 +174,26 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
     const id=r?.id, p=findNpc(save,id)
     const replay=r?.atStart===true && start.baseline[id] && !contacts.has(id)
     if (!p || (dead(p) && !replay) || checked.has(id) || (!prior.has(id) && !refs.has(id) && !contacts.has(id)) ||
-        !['离场','在场'].includes(r.status) || !evidence(r.quote))
+        !['离场','在场'].includes(r.status))
       throw Error('请核对在场变动的人物、唯一 ID、状态和主线正文原句')
     if (Object.keys(r).some(k=>!Object.hasOwn(presenceSchema.items.properties,k)) ||
         (r.atStart!==undefined && typeof r.atStart!=='boolean') ||
         (r.status==='在场' && (r.atStart || r.task || r.contact!==undefined)) ||
         (r.atStart && !replay))
       throw Error('只有上轮末在场且本轮未参与行动的人可从起点离场，不能指定额外变更')
-    if(!presenceEvidence(save,catalog,visible,r))
-      throw Error('在场引文须明确指向本人及实际'+r.status+'动作，勿用旁人、意向或含混代词 '+id)
+    if(!evidence(r.quote)||!presenceEvidence(save,catalog,visible,r)){
+      const error=Error(!evidence(r.quote)?'请核对在场变动的人物、唯一 ID、状态和主线正文原句':
+        '在场引文须明确指向本人及实际'+r.status+'动作，勿用旁人、意向或含混代词 '+id)
+      // 只在退回时找一个可复核的完整分句。沿用原判据，不能用候选句代替重提。
+      if(r.status==='离场'||!prior.has(id)){
+        const names=[p.姓名,p.npc信息?.称呼].filter(Boolean)
+        const quote=visible.split(/[。！？；，,\n]/).map(x=>x.trim())
+          .filter(x=>x.length<=90&&names.some(n=>x.includes(n))).slice(0,16)
+          .find(q=>evidence(q)&&presenceEvidence(save,catalog,visible,{...r,quote:q}))
+        if(quote)error.reviewHint='核对 '+id+' 是否确实'+r.status+'。可对照主线原句 '+JSON.stringify(quote)
+      }
+      throw error
+    }
     checked.set(id,r)
   }
 

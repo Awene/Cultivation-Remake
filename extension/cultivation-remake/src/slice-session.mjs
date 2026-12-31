@@ -1848,6 +1848,7 @@ export function createPlanDTurnSession(staticData, {
       const loc = args?.location
       const conflict = (loc?.nodeId && loc.nodeId!==stagedSave.地点.节点)
         || (loc?.specificPlace && loc.specificPlace!==stagedSave.地点.具体地点)
+      let reviewHint
       const check = invalid ?? (conflict && args.verdict!=='HARD_CONFLICT'
         ? {ok:false,errors:[{path:'location',reason:'地点仅由 advance_scene 更新，请省略 location 或报告正文冲突'}]}
         : settleAppearances({...evidence.proposal,location:undefined}, {
@@ -1873,6 +1874,7 @@ export function createPlanDTurnSession(staticData, {
           settleOutreach(check.finalSave,outreach,delivered)
         } catch (error) {
           check.ok=false
+          reviewHint=error.reviewHint
           check.errors=[{path:'presenceReviews',reason:error.message}]
         }
         if (check.ok) {
@@ -1918,7 +1920,7 @@ export function createPlanDTurnSession(staticData, {
           instruction: settlementLocked
             ? '已达最大结算提交上限，程序已硬停并保留草稿。'
             : '校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。',
-          ...(!settlementLocked && {hint:evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present)}),
+          ...(!settlementLocked && {hint:reviewHint??evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present)}),
           errors: check.errors
         }
       }

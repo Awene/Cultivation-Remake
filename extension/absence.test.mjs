@@ -523,3 +523,15 @@ test('扩测 G05 当面自述告辞、引语后的实际动作和说完再走均
     assert.deepEqual(s.getCommitCandidate().finalSave.presentNpcIds,[])
   }
 })
+
+test('离场举证失败只提供同人可见动作供复核，转述不入选，重提前不改变在场状态',()=>{
+  const s=session({previousStat:base()})
+  plan(s,{refs:[han]})
+  s.buildSettlementUserMessage('听说韩映雪已经离去。韩映雪提灯。韩映雪随后独自离开。')
+  const wrong=review(s,[{...leave,quote:'韩映雪提灯'}])
+  assert.equal(wrong.accepted,false)
+  assert.match(wrong.hint,/韩映雪随后独自离开/)
+  assert.doesNotMatch(wrong.hint,/听说|提灯/)
+  assert.ok(state(s).presentNpcIds.includes(han))
+  assert.ok(review(s,[{...leave,quote:'韩映雪随后独自离开'}]).accepted)
+})

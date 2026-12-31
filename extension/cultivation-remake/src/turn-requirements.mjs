@@ -283,7 +283,7 @@ const recall={
     return {balance,facts,askPay:/报酬|结清|赏金/.test(input)}
   },
   writer({facts}){
-    return facts.map(x=>'上次交割「'+x.name+'」：交出'+x.given+'，自留'+x.kept+'，报酬已结清。')
+    return facts.map(x=>'上次交割「'+x.name+'」：交出'+x.given+'，自留'+x.kept+'，报酬已结清。答话中请逐一说出两种完整特征。')
   },
   story({facts,askPay},{text}){
     if(askPay && facts.length && /(?:未|没|尚欠|还欠)(?:有|曾)?(?:结清|付清|给钱|付钱|支付|付款)/.test(text))
