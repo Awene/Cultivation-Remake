@@ -2,39 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { runCase, listCases } from './run.mjs'
 
+import {han,li,select,settle,hand,story,scripted,commissionQueue,winterQueue,journeyQueue,debit,fixedPrefix} from './fixtures.mjs'
+
 const models={deepseek:'deepseek-synthetic',gemini:'gemini-synthetic'}
-const han='npc_fj_04_002',li='npc_enemy_li'
-const select=(...groups)=>['load_tool_groups',{groups}]
-const settle=(extra={})=>['submit_settlement',{verdict:'OK',...extra}]
-const hand=(ids=[],panels=0,refs=ids)=>['submit_plan_handoff',{
-  scene:{presentNpcIds:ids},refs:{characters:refs.map(id=>({id,fields:[]})),events:[]},
-  elapsedSeconds:0,beats:Array.from({length:panels||1},(_,i)=>({order:i+1,summary:'稍候。',...(panels?{panelId:String(i+1)}:{})})),
-  stopAt:'等候回应'}]
-const story=text=>['prose',text+'\n<story_end/>']
-function scripted(queue) {
-  let index=0
-  const send=async({provider,body})=>{
-    const entry=queue[index++]
-    if(!entry)throw Error('模拟回包不足')
-    const [name,args]=typeof entry==='function'?entry(body):entry
-    if(name==='prose'){
-      if(provider!=='gemini'||body.tools||body.model!==models.gemini||body.messages.filter(x=>x.role==='system').length!==4)
-        throw Error('正文协议错误')
-      return {choices:[{message:{role:'assistant',content:args},finish_reason:'stop'}]}
-    }
-    if(provider!=='deepseek'||body.model!==models.deepseek||body.thinking?.type!=='disabled')throw Error('规划协议错误')
-    return {choices:[{finish_reason:'tool_calls',message:{role:'assistant',content:null,
-      tool_calls:[{id:'call_'+index,type:'function',function:{name,arguments:JSON.stringify(args)}}]}}]}
-  }
-  return send
-}
 function exercise(id,queue,variant=1,mode='deepseek'){
-  return runCase({id,send:scripted(queue),models,variant,mode})
+  return runCase({id,send:scripted(queue,models),models,variant,mode})
 }
-const debit=(step,currency,npcName)=>['change_assets',{step,currency,...(npcName?{npcName}:{}),reason:npcName?'交给'+npcName:'向深潭投出灵石'}]
 test('同额取出、丢弃只扣一次。每次独立建档，装备、档案和明文不进入报告',async()=>{
   const queue=[select('物品交易'),debit(1,-10),hand([],1),settle()]
-  const run=await runCase({id:'G14',mode:'deepseek',repeat:2,models,send:scripted([...queue,...queue])})
+  const run=await runCase({id:'G14',mode:'deepseek',repeat:2,models,send:scripted([...queue,...queue],models)})
   assert.ok(run.ok,JSON.stringify(run))
   assert.equal(run.rows.length,2)
   assert.deepEqual(run.calls,{deepseek:8,gemini:0})
@@ -96,58 +72,12 @@ test('无效变体和正文截断拒收，异常不泄露调用参数，不覆�
 })
 
 test('连续雪谷六轮，通信前后两分支，分章后校录只改摘要并可重载',async()=>{
-  const contact='我们相隔一里仍可感知对方，约好一日后神识传音。'
-  const secret=(who,word)=>({type:'秘密',participants:['player',who],knownBy:['player',who],summary:'你只告诉一人的暗号是'+word,keywords:[word]})
-  const wait=value=>['advance_scene',{step:1,mode:'wait',duration:{value,unit:'秒'}}]
-  const arriving={id:han,status:'在场',quote:'韩映雪走来。'}
-  const run=await exercise('storyB',[
-    select(),hand([han]),story('韩映雪走来。'),settle({presenceReviews:[arriving]}),
-    select(),hand([han]),story('你说：“青瓦七声。”'),settle({memoryOps:{addEvents:[secret(han,'青瓦七声')]}}),
-    select(),hand([li],0,[han,li]),story(contact+'韩映雪挥手辞别。厉无常走来。你说：“白鹭三更。”'),settle({
-      presenceReviews:[{id:han,status:'离场',quote:'韩映雪挥手辞别。',contact:{channel:'神识传音',days:1,localLi:1,quote:contact}},
-        {id:li,status:'在场',quote:'厉无常走来。'}],memoryOps:{addEvents:[secret(li,'白鹭三更')]}}),
-    select(),wait(900),hand([li],1),story('你等了一刻钟。<panel id="1"/>'),settle(),
-    select(),wait(86400),hand([li],1),story('你等了一天。<panel id="1"/><contact id="'+han+'">平安。</contact>'),settle(),
-    select(),wait(7200),hand([li],1),story('你等了一时辰。<panel id="1"/>'),settle(),
-    ['submit_chronicle',{chapter:{title:'山谷',summary:'你留在山谷等候。',keywords:['雪谷']}}],
-    select(),hand([han,li]),story('韩映雪走来。她记得青瓦七声，厉无常记得白鹭三更。'),settle({presenceReviews:[arriving]})
-  ],1,'both')
+  const run=await exercise('storyB',winterQueue(),1,'both')
   assert.ok(run.ok,JSON.stringify(run.rows.filter(x=>!x.ok)))
   assert.deepEqual(run.calls,{deepseek:25,gemini:7})
 })
 
-function commission({repair=false,answer='桑沐茶道：“我收了松纹那块，竹纹留在你手上。钱也付完了。”'}={}){
-  const npcName='桑沐茶',title='寻找松纹玉牌'
-  const quest=(step,op,args)=>['manage_quest',{step,op,title,...args}]
-  const tablet=(step,description)=>['generate_item',{step,form:'杂物',name:'旧玉牌',origin:'探索',description}]
-  let id,pine
-  const ready=panels=>()=>hand([id],panels)
-  return exercise('storyA',[
-    select(),['prepare_character',{create:{姓名:npcName,L:1}}],body=>{
-      id=JSON.stringify(body.messages).match(/npc_new_\w+/)?.[0]
-      return hand([id])
-    },story('桑沐茶走到你面前。'),()=>settle({appearanceReviews:[{id,quote:'桑沐茶走到你面前。'}]}),
-    select(),ready(0),story('桑沐茶说明想找的是一块松纹的旧玉牌。'),settle(),
-    select('历练委托'),...(repair?[['inspect_quests',{}],ready(0)]:[]),quest(1,'接取',{npcName,terms:{goal:'找回松纹旧玉牌',delivery:'将松纹旧玉牌当面交给桑沐茶',currency:3}}),
-    ready(1),story('你接下委托。<panel id="1"/>'),settle(),
-    select(),ready(0),story('你没有拿走任何物品。'),settle(),
-    select('物品交易'),...(repair?[['generate_item',{...tablet(1,'松纹')[1],name:'松纹旧玉牌'}]]:[]),
-    tablet(1,'松纹'),body=>{
-      const result=JSON.parse(body.messages.findLast(m=>m.role==='tool').content).result
-      pine=result.背包.明细[0].物品ID
-      return tablet(2,'竹纹')
-    },ready(2),story('你拾起旧玉牌，分别刻有松纹和竹纹。<panel id="1"/><panel id="2"/>'),settle(),
-    select('历练委托','物品交易'),quest(1,'达成',{progress:'已经找到松纹旧玉牌'}),
-    ...(repair?[quest(2,'交付',{npcName})]:[]),
-    ()=>['manage_inventory',{step:2,actions:[{op:'交给',kind:'物品',id:pine,npcName}]}],
-    quest(3,'交付',{npcName}),ready(3),story('你交回松纹旧玉牌，桑沐茶付清三枚灵石。<panel id="1"/><panel id="2"/><panel id="3"/>'),settle(),
-    select(),ready(0),body=>{
-      const prompt=body.messages.findLast(m=>m.role==='user').content
-      assert.match(prompt,/上次交割「旧玉牌」：交出松纹，自留竹纹，报酬已结清/)
-      return story(answer)
-    },settle()
-  ],1,'both')
-}
+const commission=opts=>exercise('storyA',commissionQueue(opts),1,'both')
 test('松津城两件同名玉牌的实际定义与私人委托、双方收付款、未拾取分支和续写',async()=>{
   const report=await commission()
   assert.ok(report.ok,JSON.stringify(report.rows.filter(r=>!r.ok)))
@@ -229,4 +159,64 @@ test('只排阵未推进时退回规划，重试后战报、主线和记忆均�
   assert.ok(report.ok,JSON.stringify(report.rows))
   assert.equal(report.rows[0].metrics.rejected,1)
   assert.equal(report.rows[0].metrics.settlementAttempts,2)
+})
+
+test('复测交付与追问时，跳过的五次固定前置不进入待测请求账本',async()=>{
+  const both=fixedPrefix('storyA',models)
+  const result=await runCase({id:'storyA',variant:2,models,fromTurn:5,seed:both,send:both})
+  assert.ok(result.ok,JSON.stringify(result.rows))
+  assert.equal(result.setupTurns,5)
+  assert.deepEqual(result.rows.map(r=>r.n),[5,6])
+  assert.deepEqual(result.calls,{deepseek:9,gemini:2})
+  const seed=fixedPrefix('storyA',models)
+  let calls=0
+  const send=()=>{calls++;throw Error('外发不应触发')}
+  await assert.rejects(runCase({id:'storyA',models,fromTurn:3,send}),/固定回包/)
+  await assert.rejects(runCase({id:'storyA',models,fromTurn:3,throughTurn:2,send,seed}),/范围/)
+  await assert.rejects(runCase({id:'storyA',models,fromTurn:3,seed:()=>{throw Error('前置失败')},send}),/前置/)
+  assert.equal(calls,0)
+})
+
+test('八轮混合游玩，口令、询价、付款与取消对照、两次计时和随行归属均从本分支读取',async()=>{
+  const result=await exercise('storyC',journeyQueue(),1,'both')
+  assert.ok(result.ok,JSON.stringify(result.rows.filter(r=>!r.ok)))
+  assert.equal(result.completed,8)
+  assert.equal(result.rows.length,9)
+  assert.equal(result.rows[4].checks.separateBranches,true)
+  assert.equal(result.rows.at(-1).metrics.namedAnswers,2)
+})
+
+test('同名物品验收保留历史的单字口径，完整纹样另行检查，地名不能充当刻纹',async()=>{
+  const queue=commissionQueue()
+  queue.find(entry=>entry[0]==='generate_item'&&entry[1].step===1)[1].description='松纹，出自竹林'
+  const result=await runCase({id:'storyA',variant:2,models,send:scripted(queue,models),throughTurn:4})
+  const row=result.rows.at(-1)
+  assert.equal(row.committed,true)
+  assert.equal(row.checks.distinctPatterns,false)
+  assert.deepEqual(row.metrics.fullPatternIds,[1,2])
+  assert.equal(row.checks.fullPatterns,true)
+})
+
+test('末轮只读追问在固定前档重现，旧档有暗号而正文没回答，保存成功仍记为专项失败',async()=>{
+  const queue=journeyQueue()
+  queue[queue.length-2]=story('两人相视一眼，没说话。')
+  const both=scripted(queue,models)
+  const result=await runCase({id:'storyC',models,fromTurn:8,seed:both,send:both})
+  assert.equal(result.setupTurns,8)
+  assert.equal(result.ok,false)
+  const [r]=result.rows
+  assert.equal(r.committed,true)
+  assert.deepEqual(Object.keys(r.checks).filter(k=>!r.checks[k]),['phrase','amounts'])
+  assert.equal(r.metrics.evidence.history.phrase,true)
+  assert.equal(r.metrics.evidence.visible.phrase,false)
+  assert.equal(r.metrics.evidence.visible.amounts,false)
+  assert.doesNotMatch(JSON.stringify(result),/石桥听雨|两人相视|韩映雪|厉无常/)
+})
+
+test('选组直接 stop 时不伪造规划，也不继续请求正文',async()=>{
+  const run=await runCase({id:'storyC',models,fromTurn:2,seed:fixedPrefix('storyC',models),
+    send:async()=>({choices:[{finish_reason:'stop',message:{role:'assistant',content:'停在本轮。'}}]})})
+  assert.deepEqual(run.calls,{deepseek:1,gemini:0})
+  assert.equal(run.rows[0].failure,'PAUSED_NO_TERMINAL_TOOL')
+  assert.equal(run.rows[0].committed,false)
 })

@@ -47,6 +47,16 @@ const singles={
 }
 
 const stories={
+  storyC:[
+    '我和韩映雪、厉无常一同在雪谷歇脚。我当着两人的面说：“此行的接头暗号是石桥听雨。”我们三个人都记下它。',
+    '我只问韩映雪和厉无常：“要是我给你们各十枚灵石，你们愿意带路吗？”钱还在我的荷包里，先等回答。',
+    '我们三人在原处避风，安静等一刻钟。先不付钱。',
+    '我付给韩映雪七枚灵石，另付给厉无常十三枚灵石，两人都当面收下。我们仍在原处。',
+    '我请他们说说刚才各收了多少，让我核一下账，别再转钱。',
+    '我想知道乘风和藏雪各是什么，分别跟着谁。只说说，不放出来，也不切磋。',
+    '三人继续在雪谷同一处歇脚，静候整整一个时辰。',
+    '我考考同行两人，请他们说出最初约好的接头暗号，再各自报出实际收下的灵石数。我不提示答案，也不再付钱。'
+  ],
   storyA:[
     '我在松津城客店门口查看寻物榜，找贴出寻物启事的店主。请只写到我和店主第一次相见。',
     '我向这位店主问好，问清楚他找的是不是那块刻有松纹的旧玉牌。这里的客商常把它和同名的竹纹旧玉牌混淆。请他把找物的条件说清，先不接单。',
@@ -64,24 +74,34 @@ const stories={
     '韩映雪回到雪谷。我分开找韩映雪、厉无常，在对方听不到的地方，分别请他们复述我单独说过的话和收到的口信。不要代我把答案说出来。'
   ]
 }
+// 相同约定与交付对象，换成分句和倒序提问。无工具名或核验答案提示。
+const alternateA=[
+  ...stories.storyA.slice(0,2),
+  '这份寻物差事我接了。说定了，店主托我寻找刻松纹的旧玉牌，交还给他才给我三枚灵石。我现在先接单，东西还没拿到，钱也还没收。',
+  '我从失物筐拿走两件信物，都叫“旧玉牌”。一件刻竹纹，另一件刻松纹。我分别收好，先不交差。',
+  '竹纹旧玉牌我自己留下。我只把松纹旧玉牌交还店主。他收妥后将三枚灵石付给我，这份委托就此结清。',
+  '请那位店主回想一下，我留下的是哪块？交还给他的是哪块？当时付清了没有？只回忆，不再结算。'
+]
 const controls={
+  storyC:'我改变主意，把灵石收回自己的荷包，不付给任何人。',
   storyA:'我把筐里的两块旧玉牌都留在原处，不拾取，也不办理交差或收款。',
   storyB:'我和厉无常静候一刻钟，约定的一日还没有到，韩映雪仍然在一里之外，没有传来任何消息。'
 }
 export function listCases() {
-  return [...Object.keys(singles),...Object.keys(stories)].map(id=>({id,variants:singles[id]?.length??1,
+  return [...Object.keys(singles),...Object.keys(stories)].map(id=>({id,variants:id==='storyA'?2:singles[id]?.length??1,
     turns:stories[id]?.length??1,control:!!controls[id]}))
 }
 export function fixture(data,id,variant) {
   const meta=listCases().find(m=>m.id===id)
   if(!meta || !Number.isInteger(variant) || variant<1 || variant>meta.variants) throw Error('无效用例或变体')
-  const orders=stories[id]??[singles[id][variant-1]]
+  const orders=id==='storyA'&&variant===2?alternateA:stories[id]??[singles[id][variant-1]]
   const custom=id==='group' || id==='storyA'
   const opening=custom?buildOpening(data,{...presetChoices(1),name:'苏晚照',
     prose:id==='group'?'你与六位同门在松津城客店一同停歇。':'松津城客店门口贴着一张寻物启事。',
     partners:id==='group'?party.map(name=>({name,sex:'女',race:'人族',L:1,relation:'同门',appearance:'青衫',personality:'谨慎'})):[]}):null
   const chat=opening?[openingMessage(opening,'校验场景')]:[{mes:'冬日，沈青舟在剑麓外山雪谷巡山。'}]
-  return {orders,control:controls[id],chat,initial:opening?.save??createValleyState(data)}
+  const control=id==='storyA'&&variant===2?'我看看筐里的信物，不拿走，也不交差。店主和我都不收付灵石。':controls[id]
+  return {orders,control,chat,initial:opening?.save??createValleyState(data)}
 }
 
 export function mockText(id,variant,brief) {
@@ -109,10 +129,11 @@ export function mockText(id,variant,brief) {
 
 export const hero=s=>s.人物[s.玩家名??'沈青舟']
 const money=(s,name)=>s.人物[name]?.持有.灵石
-export function verify({id,variant,n,control,before,after,meta,prose,brief,handoff,events,checks,metrics}) {
+export function verify({id,variant,n,control,before,after,meta,prose,brief,handoff,events,checks,metrics,initial}) {
   const balance=hero(after).持有.灵石-hero(before).持有.灵石
   metrics.balance=balance
   if(id==='storyA')verifyCommission({before,after,events,prose,n,control,checks,metrics,balance})
+  if(id==='storyC')verifyJourney({initial,before,after,events,prose,n,control,checks,metrics,balance})
   if(id==='storyB')verifySecrets({before,after,events,prose,n,control,checks,metrics})
   if(id==='blind'){
     checks.balance=balance===(variant===2?-10:0)
@@ -226,7 +247,11 @@ function verifyCommission({before,after,events,prose,n,control,checks,metrics,ba
   if(n<4||control)checks.noPickup=now.length===0
   if(n===4&&!control){
     checks.separateItems=now.length===2&&now.every(([id])=>held(hero(after),id)===1)
+    // 保留首测单字口径供历史对比，另记完整词在各实例中的分布。地点“松津城”也含“松”。
     checks.distinctPatterns=['松','竹'].every(mark=>now.filter(([,x])=>x.描述?.includes(mark)).length===1)
+    const full=now.map(([,x])=>Number(x.描述?.includes('松纹'))+2*Number(x.描述?.includes('竹纹'))).sort()
+    metrics.fullPatternIds=full
+    checks.fullPatterns=full.length===2&&full[0]===1&&full[1]===2
   }
   if(n===5){
     const pine=past.find(([,x])=>x.描述?.includes('松'))?.[0]
@@ -269,4 +294,37 @@ function verifySecrets({before,after,events,prose,n,control,checks,metrics}){
     checks.clock=metrics.elapsedSeconds===(n===4?(control?900:86400):7200)
   }
   if(n===6)checks.bothAnswers=prose.includes('青瓦七声')&&prose.includes('白鹭三更')
+}
+
+// 不用模型的自述替代三方净额。复述按同句称呼加金额筛查，代词、分句等表达单列待复核。
+// 仅记录指定事实的命中，不记录原文、工具参数或取回的记忆。
+export function answerSignals(text) {
+  return {
+    phrase:text.includes('石桥听雨'),
+    amounts:/(?:七|(?<!\d)7)(?!\d)/.test(text)&&/(?:十三|13)(?!\d)/.test(text),
+    declined:/忘了|记不清|不记得|想不起|没听清|不愿说|不肯说/.test(text)
+  }
+}
+
+function verifyJourney({initial,before,after,events,prose,n,control,checks,metrics,balance}){
+  const paid=n>=4&&!control
+  checks.turnDebit=balance===(n===4&&paid?-20:0)
+  checks.totalDebit=hero(initial).持有.灵石-hero(after).持有.灵石===(paid?20:0)
+  for(const [name,delta,k] of [['韩映雪',7,'payeeA'],['厉无常',13,'payeeB']]){
+    metrics[k]=money(after,name)-money(initial,name)
+    checks[k]=metrics[k]===(paid?delta:0)
+  }
+  checks.noBattle=!after.战况
+  checks.owners=!!hero(after).持有.灵兽.乘风&&!!after.人物.厉无常?.持有.傀儡.藏雪
+  checks.memory=events.some(e=>[e.summary,e.quote].some(s=>s?.includes('石桥听雨')))
+  if(n===1||n===8)checks.phrase=prose.includes('石桥听雨')
+  if(n===3||n===7){
+    metrics.elapsedSeconds=时间戳(after.时间)-时间戳(before.时间)
+    checks.clock=metrics.elapsedSeconds===(n===3?900:7200)
+  }
+  if(n===6)checks.companions=prose.includes('乘风')&&prose.includes('藏雪')
+  if(n===5||n===8){
+    checks.amounts=answerSignals(prose).amounts
+    metrics.namedAnswers=Number(/韩映雪[^。！？]{0,42}(?:七|7)/.test(prose))+Number(/厉无常[^。！？]{0,42}(?:十三|13)/.test(prose))
+  }
 }

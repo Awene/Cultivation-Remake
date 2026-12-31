@@ -9,7 +9,7 @@ import { createLocalRecoveryStore, RULES_VERSION } from '../cultivation-remake/s
 import { dataFiles } from '../cultivation-remake/src/release-context.mjs'
 import { checkLineage, contentReference, stateHash } from '../cultivation-remake/src/snapshot.mjs'
 import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
-import { fixture, listCases, verify, mockText } from './cases.mjs'
+import { fixture, listCases, verify, mockText, answerSignals } from './cases.mjs'
 export { listCases }
 
 const copy=structuredClone
@@ -63,6 +63,12 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   const row={iteration,n,control,ok:false,committed:false,stage:'setup',calls:{deepseek:0,gemini:0},
     tools:[],checks:{},metrics:{}}
   const diag=diagnostics(row),recoveryStore=localStore()
+  const follow=id==='storyC' && n===8
+  const trace=(key,text)=>{
+    if(!follow)return
+    const entry=(row.metrics.evidence??={})[key]??={}
+    for(const [k,v] of Object.entries(answerSignals(text)))entry[k]||=v
+  }
   const {checks,metrics}=row
   const first=chat.length
   const before=chat.at(-1).variables?.[0]?.stat_data??initial
@@ -92,6 +98,10 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       diag.previous(messages)
       const names=tools.map(t=>t.function.name)
       row.stage=names.includes('submit_chronicle')?'chronicle':names.includes('submit_settlement')?'settle':names[0]==='load_tool_groups'&&names.length===1?'choose':'plan'
+      if(follow && row.stage==='plan'){
+        trace('context',messages.filter(x=>x.role==='user').map(m=>m.content).join('\n'))
+        trace('tools',messages.filter(x=>x.role==='tool').map(m=>m.content).join('\n'))
+      }
       const body={model:models.deepseek,messages,max_tokens:maxTokens,stream:false,tools,tool_choice,
         ...(include_reasoning===false?{thinking:{type:'disabled'}}:{})}
       const reply=await transmit('deepseek',body)
@@ -106,6 +116,11 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       {role:'user',content:input.value}])}
     bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,payload)
     brief=payload.messages.findLast(m=>m.role==='user')?.content
+    if(follow){
+      trace('handoff',JSON.stringify(handoff??{}))
+      trace('brief',brief??'')
+      trace('history',payload.messages.filter(m=>m.role==='assistant').map(m=>m.content).join('\n'))
+    }
     try{checkMeow(payload.messages)}catch{failure='PRESET_VALIDATION';throw Error('Invalid preset')}
     checks.meow=rules.every(r=>payload.messages.some(m=>m.role===r.role&&m.content===r.content))
     checks.brief=brief.startsWith(order+'\n\n')&&brief.includes('<story_end/>')
@@ -123,6 +138,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       if(choice.finish_reason==='length')failure='STORY_TRUNCATED'
       if(failure)throw Error('Story unusable')
     }
+    if(follow)trace('generated',mes.replace(/<[^>]+>/g,''))
     checks.endMarker=mes.match(/<story_end\/>/g)?.length===1&&mes.trimEnd().endsWith('<story_end/>')
     st.chat.push({is_user:true,mes:input.value},{mes,swipe_id:0,swipes:[mes]})
     bus.emit(events.MESSAGE_RECEIVED,st.chat.length-1,'normal')
@@ -161,9 +177,10 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       metrics.proseChars=result.proseChars
       metrics.events=branch.archive.events.length
       row.committed=checks.history&&checks.reloaded&&checks.branch
+      if(follow)trace('visible',last.mes.replace(/<[^>]+>/g,''))
       if(row.committed)next=restored
       row.stage='verify'
-      verify({id,variant,n,control,before,after:slot.stat_data,meta,prose:last.mes,brief,handoff,
+      verify({id,variant,n,control,initial,before,after:slot.stat_data,meta,prose:last.mes,brief,handoff,
         events:branch.archive.events,checks,metrics})
       if(id==='storyB'&&n===6)checks.chapterReload=branch.archive.chapters.length>0&&
         Object.values(slot.stat_data.人物.沈青舟.本局管理?.memory??{}).some(c=>c.value?.summary?.startsWith('雪谷纪事。'))
@@ -178,28 +195,38 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   return {row,next}
 }
 
-async function execute({id,variant=1,repeat=1,mode='both',models,send}={}){
+async function execute({id,variant=1,repeat=1,mode='both',models,send,fromTurn=1,throughTurn,seed}={}){
+  const turns=listCases().find(c=>c.id===id)?.turns
+  throughTurn??=turns
+  if(!turns || !Number.isInteger(fromTurn) || !Number.isInteger(throughTurn) ||
+      fromTurn<1 || throughTurn<fromTurn || throughTurn>turns || fromTurn>1 && typeof seed!=='function')
+    throw Error('无效用例或回合范围，跳过的前置回合须提供固定回包')
+  if(fromTurn>1 && repeat!==1)throw Error('固定前置含本局 ID。每次复测请重新创建独立的前置回包队列。')
   if(!Number.isSafeInteger(repeat)||repeat<1||repeat>1000)throw Error('repeat 应为 1 至 1000')
   if(!['deepseek','both'].includes(mode)||typeof send!=='function'||
     !(mode==='both'?['deepseek','gemini']:['deepseek']).every(k=>typeof models?.[k]==='string'&&models[k].trim()))throw Error('请指定模型、模式和注入的发送函数')
-  if(mode==='deepseek'&&['storyA','storyB'].includes(id))throw Error('连续故事需要双模型模式')
+  if(mode==='deepseek'&&turns>1)throw Error('连续故事需要双模型模式')
   const data=loadData(),presetConfig=meow()
-  const rows=[]
+  const rows=[],setup=[]
   const base={id,variant,mode,data,presetConfig,send,models}
   for(let iteration=1;iteration<=repeat;iteration++){
     const f=fixture(data,id,variant)
     let chat=f.chat
     if(id==='storyB'){
-      const seed=await turn({...base,id:'prelude',send:prelude,initial:f.initial,n:0,iteration,chat,order:'我独自进入雪谷。'})
-      if(!seed.row.ok)throw Error('建立分章边界前的离线回合失败')
-      chat=seed.next
+      const opening=await turn({...base,id:'prelude',send:prelude,initial:f.initial,n:0,iteration,chat,order:'我独自进入雪谷。'})
+      if(!opening.row.ok)throw Error('建立分章边界前的离线回合失败')
+      chat=opening.next
     }
-    for(const [i,order] of f.orders.entries()){
-      const opts={...base,initial:f.initial,n:i+1,iteration,chat}
+    for(const [i,order] of f.orders.slice(0,throughTurn).entries()){
+      // 固定前置也必须经正式控制器、重载和全部领域断言；任何失配都在真实发送之前中止。
+      const preparing=i+1<fromTurn
+      const target=preparing?setup:rows
+      const opts={...base,initial:f.initial,n:i+1,iteration,chat,...(preparing && {send:seed})}
       let side
       if(i===3&&f.control){
         side=await turn({...opts,order:f.control,control:true})
-        rows.push(side.row)
+        target.push(side.row)
+        if(preparing && !side.row.ok)throw Error('固定前置对照回合未通过')
         if(!side.next&&!side.row.failure?.startsWith('PAUSED_')) break
       }
       const {row,next}=await turn({...opts,order,control:false})
@@ -209,16 +236,17 @@ async function execute({id,variant=1,repeat=1,mode='both',models,send}={}){
         row.checks.separateBranches=a.memoryParent===b.memoryParent&&a.commitVersion!==b.commitVersion
         if(!row.checks.separateBranches)Object.assign(row,{ok:false,stage:'verify',failure:'ASSERTION'})
       }
-      rows.push(row)
+      target.push(row)
+      if(preparing && !row.ok)throw Error('固定前置主线回合未通过')
       if(!next)break
       chat=next
     }
     if(!rows.at(-1).committed) break
   }
   const calls=Object.fromEntries(['deepseek','gemini'].map(k=>[k,rows.reduce((a,x)=>a+x.calls[k],0)]))
-  const expected=listCases().find(c=>c.id===id).turns*repeat
+  const expected=(throughTurn-fromTurn+1)*repeat
   const completed=rows.filter(r=>!r.control&&r.committed).length
-  return {id,variant,mode,repeat,preset:presetName,ok:completed===expected&&rows.every(r=>r.ok),completed,expected,calls,rows}
+  return {id,variant,mode,repeat,preset:presetName,fromTurn,throughTurn,setupTurns:setup.length,ok:completed===expected&&rows.every(r=>r.ok),completed,expected,calls,rows}
 }
 
 // One synthetic global host at a time. Use separate processes for network concurrency.
