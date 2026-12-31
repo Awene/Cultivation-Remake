@@ -1,0 +1,439 @@
+// 酒馆入口与双击试阅共用。本书只讲操作，不读取角色、回合、存档或输入框。
+;(() => {
+  if (globalThis.RemakeTutorial) return
+
+  // 每一卷正好一对书页。首卷左页为可跳转的书目，窄屏逐页阅读。
+  const volumes = [
+    ['初入仙途', null, {
+      title: '第一回合怎么走', art: 'cloud', flow: ['查状态', '本格行动', '看结果'],
+      steps: [
+        ['认清处境', '展开最新一楼的状态栏，在「山河人物志」选「主角」。点「详情」看灵根与修为，再翻「行囊」看看带了什么。'],
+        ['说出打算', '在对话框写下要做的事、对象和时长，按「本格行动」发送。想先打听，就说清暂不动手。'],
+        ['看过结果再走', '读本轮正文里的行动结果，再看新楼状态。旧楼留着当时的记录，换到末楼再操作。']
+      ],
+      example: '我先向附近的人打听何处适合静修，暂不出发。'
+    }],
+    // growth/practice、cultivation、scene；folio/根基、研习
+    ['引气与打坐', {
+      title: '从凡人到炼气', art: 'chapter-disc',
+      steps: [
+        ['先测灵根', '详情里若写着灵根未知，先找人测灵根。这一轮只测，等结果落在新楼，再决定下一步。'],
+        ['引气入体', '已确认有灵根的凡人可主动引气。若已在炼气期或更高境界，直接开始打坐。'],
+        ['留出时间', '想增长修为就说「打坐」，只说等待不会修炼。打坐会推进游戏里的时间，先看有无快到期的委托。']
+      ],
+      example: '我已测出灵根，今天先静心引气入体。'
+    }, {
+      title: '打坐为何这么慢', art: 'root',
+      steps: [
+        ['先运转心法', '在「主角」的「修行」里选已学心法，点「运转此法」或「换用此法」。战外切换直接保存，空着只按基础速度的一成修炼。'],
+        ['检查五行', '优先选与灵根契合的心法。不契合时，该心法的修炼速度减半。气感与当地灵气也会影响进度。'],
+        ['再借阵法', '已学聚灵阵可在打坐时点名布下，只管这一次。只把阵法列作候选不会生效。']
+      ],
+      example: '我在此布下已学的聚灵阵，运转当前心法打坐三日。'
+    }],
+    // growth/medicine、breakthrough；consumables/pills
+    ['丹药与瓶颈', {
+      title: '服丹以后怎么排毒', art: 'studio',
+      steps: [
+        ['先查丹药', '从「行囊」选丹药，看清境界和用途。修为丹不能越阶服用。点「服用」会填好指令，核对数量后发送。'],
+        ['分清两种负担', '点主角详情的修为环看丹毒、天谴。丹毒满了先停丹。降谴丹能减天谴，却会添丹毒，普通解毒也消不掉丹毒。'],
+        ['决定要不要修炼', '通常打坐也会排毒。若只想清丹毒，就写明「只排毒」，期间不涨修为。']
+      ],
+      example: '我只排毒，最多三日，丹毒排尽就停。'
+    }, {
+      title: '修为满了怎么办', art: 'ascent', flow: ['丹毒 20%', '天谴 12%', '难度 +8'], signs: ['＋', '→'],
+      steps: [
+        ['看停在哪一境', '打坐修满会自动尝试无丹冲小境界。成功就继续，失败则停在满修为。后期修满要自己提出大境界突破。'],
+        ['先看差多少', '突破强度达到难度就能过关。丹毒与天谴相加再除以四，就是额外难度。天谴满时先降谴。'],
+        ['改变条件再试', '欠几分就先排毒、降谴或准备合用的加成丹。条件不变，重复冲关也补不上这几分。']
+      ],
+      example: '先替我看看冲关还差几分、有哪些丹可用，暂不突破。'
+    }],
+    // growth/major、breakthrough、curves
+    ['破境与五维', {
+      title: '大境界如何准备', art: 'lotus',
+      steps: [
+        ['筑基', '备一枚筑基丹。加成丹至多用一枚，能补强度。两者成败都扣。辅助丹过关才用，只改善突破品质。'],
+        ['结丹与元婴', '结丹分三轮注灵，两次间隙各可选一枚筑基级回灵丹。事先说清哪次服用。冲元婴要过心魔关。'],
+        ['化神', '为忆旧、偿缘、问心各选一门不同的技艺。凡界上限是化神，强冲炼虚必败，还会折寿、损血。']
+      ],
+      example: '我要结丹，只在第一轮注灵后服一枚筑基级回灵丹。'
+    }, {
+      title: '五维该怎么加', art: 'sky',
+      steps: [
+        ['按所求来选', '打坐看气感，排毒看根骨，悟性影响研读和破境。闪避机关要机敏，抵抗精神震慑要神魂。'],
+        ['先算洗髓', '筑基起，每个大境界五维共用一次洗髓机会。只用同境洗髓丹，丹药决定提升哪一维，提升不能超过本境洗髓上限。'],
+        ['再分点数', '点「详情」里的五维图预览。可分次加，每次突破给同一项累计最多加两点。「确认加点」填好草稿，发送后再看结果。']
+      ],
+      example: '这次先把一点分给悟性，剩下的点数留着。'
+    }],
+    // folio/衣装、研习、随行、战况；combat/round、tools、session
+    ['备战与出招', {
+      title: '交锋前查三件事', art: 'forge',
+      steps: [
+        ['装备是否穿好', '在「主角」的「装备」里点部位，穿戴或更换。看看完整度，受损先维修。穿戴当场保存，维修指令要发送。'],
+        ['功法是否启用', '在「修行」看「战斗配置」。心法、身法、护体各可运转一门。停用主动招式会影响托管选招。'],
+        ['谁随我迎敌', '在「随行」指定出战伙伴，灵兽和傀儡共用一个位置。交锋中无法再从这些面板换装或改派伙伴。']
+      ],
+      example: '我向眼前的同门提出切磋，约好点到为止。'
+    }, {
+      title: '打好第一轮', art: 'battle', flow: ['主动作', '额外动作', '填入并发送'],
+      steps: [
+        ['查看战况', '已经开战时，打开「战况」，点参战者看气血、灵气和状态。旧楼、观战或已经离场时不能下令。'],
+        ['先选主动作', '选招式和目标，再选额外动作，如聚气、用物或逃跑。主动作通常先出手，这轮聚的气来不及支付前面的招式。'],
+        ['把指令发出去', '看一遍下方的文字，点「填入对话框」，再发送。每轮通常按遁速从高到低行动，一轮经过一秒。']
+      ],
+      example: '本轮我近身攻击对手，额外动作聚气。'
+    }],
+    ['进退与战利', {
+      title: '何时托管或撤离', art: 'snow',
+      steps: [
+        ['托管几轮', '「本轮托管」只代选主动作。连续托管需说清轮数，每批最多二十轮。点名招式只管首轮，托管不会自行用物。'],
+        ['留意预停', '多轮托管遇险可能在危险的一轮前停下。先读战报，再决定是否接手。手动推进一轮仍会照实承受伤害。'],
+        ['决定退路', '「逃跑」是额外动作。双方各用速度乘掷骰结果，你要胜过最快的追兵才能逃走。自己脱战后，别人还可能在打。']
+      ],
+      example: '接下来托管三轮。若中途停下，我再决定下一步。'
+    }, {
+      title: '停手之后如何收尾', art: 'inn',
+      steps: [
+        ['先答复求饶', '遇到对方求饶，说明同意停手还是拒绝。若只是切磋，击倒会留一点气血，也不能俘获。'],
+        ['趁还在原地', '终局战报若附清单，勾选物品、调整数量。保留填好的整句搜刮指令并发送，查看「战后搜刮」结果，未选的不会入包。'],
+        ['疗伤再赶路', '战外通常三日回满气血，一日回满灵气。禁疗期间不能自然回血，战斗中也没有这份自然恢复。']
+      ],
+      example: '我同意停手。先查看双方伤势，暂不离开。'
+    }],
+    // growth/study、training；noncombat/scenes、check
+    ['读书与技艺', {
+      title: '拿到书，如何学会', art: 'book',
+      steps: [
+        ['翻看典籍', '在「行囊」找「典籍」，核对研读分、门槛和预计耗时。赶路或交锋中先把书收好，等安顿再读。'],
+        ['补齐短板', '境界、悟性和相应技艺都会影响研读。心法看神识，身法看御物，护体和近身看炼体。'],
+        ['读完再用', '点「研读」并发送填好的指令。中断时还没学会。读完功法传本再到「修行」查看，心法要另行运转。']
+      ],
+      example: '我先看看这本心法还差多少研读分，暂时不读。'
+    }, {
+      title: '练技艺还是破阵', art: 'craft-seal',
+      steps: [
+        ['选定要练的本事', '想提高熟练度，就说出技艺名和时长。可以自练，也能向在场的师父请教。教学时双方都花时间，学员增长技艺。'],
+        ['面对真实阻碍', '要解眼前的阵，直接说你打算怎么破。识别阵法看气感与阵法技艺，破解时则看悟性与阵法技艺。'],
+        ['从结果找缺口', '看判定里的合计、门槛和各项贡献。若欠在技艺上，就先研习。只换个说法，眼前的难题依旧在。']
+      ],
+      example: '我先自行研习阵法一日，再去辨认洞口的阵势。'
+    }],
+    // inventory/tools；crafting/production、tools；folio/制造
+    ['交易与制造', {
+      title: '如何买到手', art: 'chapter-errand',
+      steps: [
+        ['先看货再问价', '看清品名、数量和单价。标准估值可供议价，实际成交看双方约定。询价、还价或看见货样都不会自动入包。'],
+        ['核对清单', '在能勾选的货单上选好数量，确认后检查对话框里的文字。若眼前货单已经失效，请对方重新出示。'],
+        ['成交后查账', '发送购买意图，等成交结果。到最新一楼的「行囊」核对灵石、物品和数量，避免把同一单又买一遍。']
+      ],
+      example: '请店家报出这两份药材的总价，我先看看，不急着买。'
+    }, {
+      title: '第一炉丹怎么炼', art: 'craft-pill',
+      steps: [
+        ['照方制作', '读完完整配方书才学会配方，残方只能增进技艺。在「制造」选已学配方，调份数，对照「所需」与「行囊」。'],
+        ['备料动手', '点「制作」，核对指令再发送。战斗或赶路中只可查阅。筑基丹只能按已学的固定丹方复刻。'],
+        ['也可自己试制', '说清产物和用途，选一至五种不同素材，每种一份，主材放首位。成功会记下配方，下次就能照方制作。']
+      ],
+      example: '我想试炼一枚恢复气血的丹药，先查可用的主材和辅材。'
+    }],
+    // companions/tools、growth；folio/随行、衣装
+    ['灵兽与傀儡', {
+      title: '初遇一只妖兽', art: 'fox',
+      steps: [
+        ['先辨识再驯服', '辨识成功能看兽谱，想带走还得驯服。辨识看悟性与驯兽技艺，驯服看神魂与驯兽技艺，还要过它的意志一关。'],
+        ['喂养与成长', '在「随行」选灵兽，喂养时挑素材，核对指令后发送。灵兽也会随时间修炼，修满自动突破。'],
+        ['授技会替换旧招', '从自己已学的功法或持有的传本里选，灵兽不能越阶学习。看清要替换的技能位置，再决定是否传授。']
+      ],
+      example: '我先辨识眼前这只妖兽，弄清它的底细，暂不驯服。'
+    }, {
+      title: '派遣与修缮', art: 'craft-forge',
+      steps: [
+        ['带谁出战', '战外打开「随行」，选中伙伴后点「出战」。不打算派它上场就点「收回」。灵兽与傀儡共用一个出战位。'],
+        ['傀儡受损', '选中受损傀儡，按需要维修一具或全部受损机体。也可从「装备」点「全部维修」，范围包括身上装备和持有的傀儡。'],
+        ['别把收回写成拆除', '维修要核对指令再发送。放生灵兽、拆除傀儡会将其移出随行，也不会返还材料。']
+      ],
+      example: '先查这具傀儡的受损情况和维修费用，暂不维修。'
+    }],
+    // growth/scene；quests/tools；folio/舆图、connect
+    ['远行与历练', {
+      title: '出门先问路', art: 'vista',
+      steps: [
+        ['找准目的地', '打开「舆图」，按地名或州域查找。看地图不会挪动脚步，先问清去处和路程，再决定要不要动身。'],
+        ['选走法', '陆海通行要有可走的路线，受限时先解决通行条件。长途御空要看自身境界，也要留心沿途险地。'],
+        ['对照时地', '出发后看实际耗时和落脚处。途中若有变故，先确认是否已经到达。到约定地点后再交差。']
+      ],
+      example: '我想去最近的坊市，打听陆路要走几日，先不动身。'
+    }, {
+      title: '做完委托还差一步', art: 'contract', flow: ['进行中', '待结算', '已结清'],
+      steps: [
+        ['把条件谈明白', '问清目标、交差地点、要交的物品、时限和报酬，决定后明确接下。听见传闻或看过榜文还不算接取。'],
+        ['查看历练', '在「历练」看进展与期限。赶路、读书和打坐都要时间，别把回程耽误了。达成目标后，状态会变为「待结算」。'],
+        ['当面交付', '按原约定交差。私人委托要找到委托人本人。交出所需物品后看结算记录，再核对奖励和「已结清」状态。']
+      ],
+      example: '我按约回到交差地点，向委托人交付约定的物品并领取报酬。'
+    }]
+  ]
+
+  const chapters = '一二三四五六七八九十'
+  const pages = volumes.flatMap(([, left, right]) => [left, right])
+  const label = i => '卷' + chapters[i] + '　' + volumes[i][0]
+  const pad = n => String(n).padStart(2, '0')
+  const event = 'remake:open-tutorial'
+  let installed = false
+
+  // 仅有这里用静态书稿拼版。插画地址由现有美术解析器给出，绝不读取事件载荷。
+  function pageAt(n, picture) {
+    const volume = Math.floor(n / 2)
+    const entry = pages[n]
+    const el = document.createElement('article')
+    el.tabIndex = 0
+    el.className = entry ? 'leaf' : 'leaf index'
+    if (n % 2) el.classList.add('right')
+    el.setAttribute('aria-label', entry ? entry.title : '卷目')
+    const head = '<div class="running"><span>' + (entry ? label(volume) : '本格修仙') +
+      '</span><i></i><span>' + pad(n + 1) + '</span></div>'
+    const image = '<img alt="" width="640" height="240" draggable="false">'
+    if (!entry) {
+      const rows = volumes.map(([name], i) => {
+        const target = i ? 2 * i : 1
+        return '<button type="button" data-to="' + target + '">' +
+          '<b>' + chapters[i] + '</b><span>' + name + '</span><i></i><small>' + pad(target + 1) + '</small></button>'
+      })
+      el.innerHTML = head + '<div class="front">' + image +
+        '<h2>卷目</h2><span class="seal">本格<br>修仙</span></div><nav aria-label="书中卷目">' + rows.join('') + '</nav>'
+    } else {
+      const flow = entry.flow?.map((word, i) =>
+        (i ? '<i>' + (entry.signs?.[i - 1] || '→') + '</i>' : '') + '<span>' + word + '</span>'
+      ).join('')
+      const rows = entry.steps.map(([key, text]) => '<p><strong>' + key + '</strong>' + text + '</p>')
+      el.innerHTML = head + '<h2>' + entry.title + '</h2><div class="painting">' + image +
+        (flow ? '<div class="flow">' + flow + '</div>' : '') +
+        '</div><div class="steps">' + rows.join('') + '</div><blockquote><b>试着说</b>「' +
+        entry.example + '」</blockquote>'
+    }
+    const img = el.querySelector('img')
+    img.dataset.scene = entry?.art || 'scroll'
+    img.onerror = () => { img.hidden = true }
+    img.src = picture(entry?.art || 'scroll')
+    return el
+  }
+
+  const glyph = path => '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'
+  const arrow = glyph('<path d="m15 5-7 7 7 7"/>')
+  const moon = glyph('<path d="M20.8 14a9 9 0 0 1-10.7-10.8A9 9 0 1 0 20.8 14Z"/><path d="M17 3v6m-3-3h6"/>')
+  const sun = glyph('<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>')
+
+  function layout() {
+    return '<header><h1 id="book-title">教程宝典</h1>' +
+      '<button type="button" data-action="index">卷目</button>' +
+      '<button type="button" data-action="theme"></button>' +
+      '<button type="button" data-action="close" aria-label="合卷关闭">' +
+      glyph('<path d="m5 5 14 14M19 5 5 19"/>') + '<span>合卷</span></button></header>' +
+      '<div class="binding"><div class="spread"></div></div>' +
+      '<footer><button type="button" data-action="prev">' + arrow + '上一页</button>' +
+      '<output aria-live="polite" aria-atomic="true"></output>' +
+      '<button type="button" data-action="next">下一页' + arrow + '</button></footer>'
+  }
+
+  // 每条纸带有独立的正反面。由书脊向页边逐段弯折，反向翻页复用同一条弧线。
+  // 可见书页始终保留原生文本，纸带仅存在于翻页期间，不接受点击和焦点。
+  function turn(front, back, reverse, single, spread, offsets) {
+    const strips = 8
+    const fold = document.createElement('div')
+    fold.className = 'fold'
+    fold.setAttribute('aria-hidden', 'true')
+    fold.inert = true
+    fold.style.setProperty('--strips', strips)
+    const options = {
+      duration: 630, easing: 'cubic-bezier(.35,.04,.26,1)', fill: 'both',
+      direction: reverse ? 'reverse' : 'normal'
+    }
+    const frames = Array.from({length: 17}, (_, j) => j / 16)
+    const angles = (i, t) => -180 * t + Math.sin(Math.PI * t) * (i / (strips - 1) - .5) * 58
+    const scrolled = []
+    let animation
+    let pivot = fold
+    spread.append(fold)
+    for (let i = 0; i < strips; i++) {
+      const bone = document.createElement('div')
+      bone.className = 'bone'
+      pivot.append(bone)
+      pivot = bone
+      for (const side of ['frontside', 'backside']) {
+        const recto = side === 'frontside'
+        const origin = recto ? front : back
+        const face = document.createElement('div')
+        face.className = 'face ' + side
+        if (origin) {
+          const copy = origin.cloneNode(true)
+          copy.style.transform = 'translateX(' + -(recto ? i : strips - i - 1) * 100 / strips + '%)'
+          face.append(copy)
+          if (recto !== reverse) scrolled.push(copy)
+        }
+        bone.append(face)
+      }
+      const rotation = bone.animate(frames.map(t => {
+        const angle = angles(i, t) - (i ? angles(i - 1, t) : 0)
+        return {transform: 'rotateY(' + angle + 'deg)'}
+      }), options)
+      animation ??= rotation
+    }
+    // 克隆页须先接入文档才能恢复滚动，正翻保留旧右页，逆翻保留旧左页。
+    const offset = reverse ? offsets[0] : offsets.at(-1)
+    if (offset) for (const node of scrolled) node.scrollTop = offset
+    // 移动的投影只落在纸张上，窄屏翻到书脊外即消失。
+    const veil = document.createElement('div')
+    veil.className = 'shade'
+    fold.append(veil)
+    veil.animate(frames.map(t => ({
+      transform: 'translateX(' + (-t * (single ? 95 : 100)) + '%)',
+      opacity: Math.sin(Math.PI * t) * .62
+    })), options)
+    return { fold, animation }
+  }
+
+  function read({sheet, picture}) {
+    const host = document.createElement('div')
+    host.id = 'remake-tutorial'
+    const root = host.attachShadow({mode:'open'})
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = sheet
+    const book = document.createElement('dialog')
+    book.lang = 'zh-CN'
+    book.dir = 'ltr'
+    book.setAttribute('aria-labelledby', 'book-title')
+    book.innerHTML = layout()
+    root.append(link, book)
+    const find = query => book.querySelector(query)
+    const control = action => find('[data-action="' + action + '"]')
+    const spread = find('.spread')
+    const narrow = matchMedia('(max-width: 839px)')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const lifetime = new AbortController()
+    const opts = {signal: lifetime.signal}
+    let active = 0, motion, touch
+    const first = () => narrow.matches ? active : active - active % 2
+    const last = () => first() + (narrow.matches ? 0 : 1)
+    const cleanup = () => {
+      spread.classList.remove('opening')
+      motion?.fold.remove()
+      motion = null
+      spread.querySelector('.staying')?.remove()
+    }
+    function draw() {
+      const start = first()
+      spread.replaceChildren(pageAt(start, picture))
+      if (!narrow.matches) spread.append(pageAt(start + 1, picture))
+      control('prev').disabled = start === 0
+      control('next').disabled = last() === pages.length - 1
+      const range = narrow.matches ? pad(start + 1) : pad(start + 1) + ' — ' + pad(start + 2)
+      find('output').innerHTML = '<span>' + volumes[Math.floor(start / 2)][0] + '</span>' +
+        '<small>' + range + ' / ' + pages.length + '</small>'
+    }
+    function go(target, focusPage = false) {
+      if (target < 0 || target >= pages.length) return
+      cleanup()
+      const start = first()
+      const old = [...spread.children]
+      active = target
+      if (start === first()) {
+        old[target - start].focus({preventScroll:true})
+        old[target - start].scrollTop = 0
+        return
+      }
+      const reverse = first() < start
+      const single = narrow.matches
+      const lost = spread.contains(root.activeElement)
+      // 在脱离文档之前记住翻过的那页滚动位置。
+      const offsets = old.map(node => node.scrollTop)
+      draw()
+      if (focusPage || lost || !root.activeElement || root.activeElement.disabled)
+        spread.children[target - first()].focus({preventScroll:true})
+      if (reduced.matches || !book.animate) return
+      const fresh = [...spread.children]
+      const keep = single ? (reverse ? 0 : -1) : (reverse ? 1 : 0)
+      if (keep >= 0) {
+        const still = old[keep]
+        still.inert = true
+        still.classList.add('staying')
+        if (keep) still.classList.add('east')
+        spread.append(still)
+        still.scrollTop = offsets[keep]
+      }
+      const front = reverse ? fresh.at(-1) : old.at(-1)
+      const back = single ? null : reverse ? old[0] : fresh[0]
+      const current = motion = turn(front, back, reverse, single, spread, offsets)
+      current.animation.onfinish = () => { if (current === motion) cleanup() }
+    }
+    const flip = delta => go(delta < 0 ? first() - 1 : last() + 1)
+    const close = () => book.close()
+    const actions = {
+      index: () => go(0, true), prev: () => flip(-1), next: () => flip(1),
+      theme: () => RemakeTheme.toggle(), close
+    }
+    book.addEventListener('click', e => {
+      const button = e.target.closest('button')
+      if (!button) return
+      if (button.dataset.to != null) go(Number(button.dataset.to), true)
+      else actions[button.dataset.action]()
+    })
+    book.addEventListener('keydown', e => {
+      if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return
+      const keys = {ArrowRight: actions.next, ArrowLeft: actions.prev, Home: actions.index,
+        End: () => go(pages.length - 1, true), Escape: close}
+      if (!Object.hasOwn(keys, e.key)) return
+      e.preventDefault()
+      e.stopPropagation()
+      keys[e.key]()
+    })
+    spread.addEventListener('touchstart', e => {
+      touch = e.touches.length === 1 ? e.touches[0] : null
+    }, {passive:true})
+    spread.addEventListener('touchend', e => {
+      if (!touch || e.touches.length) return
+      const dx = e.changedTouches[0].clientX - touch.clientX
+      const dy = e.changedTouches[0].clientY - touch.clientY
+      touch = null
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.8) flip(dx < 0 ? 1 : -1)
+    }, {passive:true})
+    narrow.addEventListener('change', () => { cleanup(); draw() }, opts)
+    reduced.addEventListener('change', cleanup, opts)
+    const unsubscribe = RemakeTheme.subscribe(dark => {
+      book.dataset.theme = dark ? 'dark' : 'light'
+      control('theme').innerHTML = dark ? sun : moon
+      control('theme').setAttribute('aria-label', dark ? '切换日读' : '切换夜读')
+    })
+    book.addEventListener('close', () => {
+      cleanup()
+      unsubscribe()
+      lifetime.abort()
+      host.remove()
+    }, {once:true})
+    draw()
+    function open() {
+      if (!host.isConnected) return
+      spread.classList.add('opening')
+      book.showModal()
+      control('close').focus({preventScroll:true})
+    }
+    link.onload = open
+    link.onerror = () => {
+      for (const img of book.querySelectorAll('img')) img.hidden = true
+      open()
+    }
+    document.body.append(host)
+  }
+
+  function mount(options) {
+    if (installed) return
+    installed = true
+    document.addEventListener(event, () => {
+      if (!document.getElementById('remake-tutorial')) read(options)
+    })
+  }
+  globalThis.RemakeTutorial = Object.freeze({mount})
+})()

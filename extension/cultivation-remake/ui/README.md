@@ -20,6 +20,14 @@ node extension/check-history-ui.mjs
 
 后三项用本机 Edge 和仓库已有的 Playwright，网络请求仅从本机文件应答。`check-prose-ui.mjs` 和 `check-prose-two.mjs` 均可追加 `<已打包的扩展目录> [截图目录]` 检查安装文件和画稿。
 
+## 教程宝典
+
+正文工具栏在绑定卡上点击「教程宝典」时调用 `document.dispatchEvent(new CustomEvent('remake:open-tutorial'))`。事件无需载荷。[模块入口](tutorial/index.mjs)只注册监听，开卷时才创建独立弹窗。重复点击只保留一本。合卷释放弹窗内的监听并回到入口。日夜沿用 RemakeTheme，翻页和示例不读写回合、输入框或存档。
+
+[书稿与翻页](tutorial/book.js)中的 `volumes` 每卷两页，首卷左页自动生成卷目。改行动说明时核对 `src/planner-groups.mjs`、对应规则和 `extension/folio/` 的实际按钮，区分保存配置和填写草稿。插画复用正文与开局画稿，换图须同步[离线试阅](../../art/游戏教程宝典/index.html)的源图对应表。
+
+双击试阅页，点卷目跳转，点下方按钮、左右键或轻扫翻页，Esc 合卷。运行 `node extension/check-tutorial-ui.mjs` 在本地 Edge 检查双击试阅与正式监听模块，使用下文人物志相同的 Playwright 依赖。此检查用模拟入口发出事件，不启动酒馆。
+
 ## 日夜显示
 
 开局、楼层状态栏、行动栏和正文面板共用 [theme.js](theme.js)。这是界面偏好，不写进聊天或 MVU，也不改变游戏中的时辰、天气和剧情。日夜图标表示下一次切换的目标。
