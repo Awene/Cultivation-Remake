@@ -2,6 +2,7 @@ import { currentPublic, currentClothing, findNpc, installNpc } from './registry.
 import { 境界名称 } from '../growth/breakthrough.mjs'
 import { gradeFields, inlineFields, validateAndStageSettlement } from '../settlement/mvu-commit.mjs'
 import { publicFields, settleGrades } from './importance.mjs'
+import { ageConflict, appearanceProof, publicIntroductions } from './evidence.mjs'
 
 const fieldNames = {...inlineFields,...gradeFields}
 export const reviewSchema = {
@@ -70,7 +71,7 @@ export function planAppearances(registry, save, plan, mvu, lores, startPanel, ou
           (draft.previous.background ? '已知经历：'+draft.previous.background : ''))
       }
       const panelId = String(startPanel + selected.size)
-      selected.set(id,{...draft,panelId,required:Boolean(findNpc(save,id)),fixed:entry.mode==='preset',
+      selected.set(id,{...draft,panelId,...(entry.aliases?.length&&{aliases:entry.aliases}),required:Boolean(findNpc(save,id)),fixed:entry.mode==='preset',
         supplement:!!plan.profilesToGenerate?.some(r=>r.id===id && r.fields?.some(k=>Object.hasOwn(gradeFields,k)))})
       if (fields.length) requests.set(id,{id,name,fields,panelId})
     } else if (!draft) {
@@ -135,6 +136,7 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
   const profiles = structuredClone(context.extractedProfiles)
   const panels = {}
   const omitted = new Set()
+  const provesAppearance=appearanceProof(stagedSave,drafts,visible)
   for (const d of drafts) {
     const review = reviews.find(r=>r.id===d.id)
     if (typeof review.quote !== 'string') return fail('须提供登场引文 ' + d.id)
@@ -142,6 +144,8 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
     if (!quote && d.required) return fail(d.name+'已有行动结果，若正文未登场须报告 HARD_CONFLICT')
     if (!quote) { omitted.add(d.id); continue }
     if (quote.length < 2 || !visible.includes(quote)) return fail('找不到登场原句 ' + d.id)
+    if (review.label != null && typeof review.label !== 'string') return fail('称呼须为文字')
+    if (!provesAppearance(d,quote,review.label?.trim())) return fail('登场引文须能指认本人，请引用含其姓名或公开称呼的原句 '+d.id)
     const request = requests.find(r=>r.id===d.id)
     const profile = profiles.find(p=>p.id===d.id) ?? {id:d.id}
     if (!Array.isArray(review.discard ?? [])) return fail('discard 须为字段列表')
@@ -157,16 +161,12 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
       if (!visible.includes(v)) return fail('补录只可逐字摘录正文，无正文依据请省略 fields 中的 ' + d.id + '.' + key)
       profile[fieldNames[key]] = v.trim()
     }
-    const age=d.人物.寿元?.外观年龄
-    if (d.人物.种族==='人族' && d.人物.修炼进度?.大境界==='凡人' && age!=null && profile.外貌 &&
-        (/^(?:看上去|约莫|看似|年约)?(?:少年|少女|年轻人)/.test(profile.外貌) && age>=60 ||
-         /^(?:看上去|约莫|看似|年约)?(?:老翁|老妪|年迈的老人)/.test(profile.外貌) && age<=30))
+    if (ageConflict(d.人物,profile.外貌))
       return fail('档案与已定年貌不符，核对本人或丢弃外貌字段 '+d.id)
     if (Object.keys(profile).length>1 && !profiles.includes(profile)) profiles.push(profile)
     if (!d.required) {
       try { installNpc(stagedSave,d) } catch (e) { return fail(e.message) }
     }
-    if (review.label != null && typeof review.label !== 'string') return fail('称呼须为文字')
     const label = review.label?.trim() || (quote.includes(d.name) ? d.name : '初见之人')
     if (review.label?.trim() && (label.length>32 || !visible.includes(label))) return fail('称呼须来自正文 ' + d.id)
     const info = d.人物.npc信息
@@ -212,9 +212,12 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
     if (!['外貌','性格','着装'].some(k=>u?.fields?.[k] != null)) continue
     if (drafts.some(d=>d.name===name))
       return {ok:false,errors:[{path,reason:'初见描写仅可由档案块或核验摘录补缺 ' + name}]}
+    if (target && ageConflict(target,u.fields.外貌))
+      return {ok:false,errors:[{path,reason:'更新外貌与已定年貌冲突，请核对实际生效的外形变化'}]}
     if (typeof u.quote !== 'string' || u.quote.trim().length<2 || !visible.includes(u.quote.trim()))
       return {ok:false,errors:[{path,reason:'更新旧档须在 quote 附上正文中发生变化的原句'}]}
   }
+  publicIntroductions(stagedSave,visible,context.appearedNpcIds,panels)
   const extractedProfiles = profiles.filter(p=>!omitted.has(p.id) && Object.keys(p).length>1)
   const check = validateAndStageSettlement(proposal,{...context,stagedSave,extractedProfiles,visibleProse:prose})
   if (check.ok && context.interactions && check.memoryDelta) {

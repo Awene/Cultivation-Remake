@@ -152,9 +152,11 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
     if (seen.has(id)) throw Error('存档人物 ID 重复，无法唯一识别 ' + id)
     seen.add(id)
     const entry=entries.get(id)
-    if (!entry) entries.set(id,{id,name})
-    else if (entry.name!==name) entries.set(id,{...entry,name,catalogName:entry.name,
-      aliases:[...new Set([entry.name,...(entry.aliases??[])])]})
+    const aliases=new Set(entry?.aliases??[])
+    if (entry && entry.name!==name) aliases.add(entry.name)
+    const label=p.npc信息.称呼
+    if (label && label!==name && label!=='初见之人') aliases.add(label)
+    entries.set(id,{...entry,id,name,...(entry&&entry.name!==name&&{catalogName:entry.name}),aliases:[...aliases]})
   }
   for (const p of Object.values(save.人物)) if (p.npc信息) initPrivateProfile(p,entries.get(p.人物ID))
   for (const d of restored) initPrivateProfile(d.人物,entries.get(d.id))
@@ -196,7 +198,7 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
     const current = p ?? drafts.get(id)?.人物
     const life=!p && entry.origin && contactLife(entry.origin.row,state.时间,时间戳)
     return {
-      id,name,role:current?.身份 ? current.身份.join('、') : role,title,homeNodeId,faction,mode, 已登场:Boolean(p && !drafts.has(id)),
+      id,name,...(p?.npc信息.称呼 && p.npc信息.称呼!==name && {称呼:p.npc信息.称呼}),role:current?.身份 ? current.身份.join('、') : role,title,homeNodeId,faction,mode, 已登场:Boolean(p && !drafts.has(id)),
       重要性:current?.npc信息.重要性 ?? entry.importance ?? '普通人物',
       重要性锁定:!!current?.npc信息.重要性锁定,
       ...(detail && !p && {简述:entry.summary}),
