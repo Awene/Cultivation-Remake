@@ -14,6 +14,7 @@ import { checkPrivateMemory,waitingFor } from './turn-messages.mjs'
 import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
+import { verifyDisclosures } from '../lib/memory/disclosure.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, pairCue, requirements } from './turn-requirements.mjs'
 import { createFallback, inspectSettlementTool, fallbackSchemas, fallbackInstructions } from './settlement-fallback.mjs'
@@ -704,6 +705,7 @@ export function createPlanDTurnSession(staticData, {
   }
   const nextPanelId = () => String(Object.keys(panelsById).filter(id=>/^\d+$/.test(id)).length+1)
   const actions = []
+  let deniedStep
   let battleStep = -1
   let handoffObj = restoredDraft?.handoffObj ? structuredClone(restoredDraft.handoffObj) : null
   const currentGrades=()=>handoffObj?.gradePlan ? {...handoffObj.gradePlan,orders} : {orders:[],changes:[],returns:[]}
@@ -1093,6 +1095,8 @@ export function createPlanDTurnSession(staticData, {
           throw Error('开战草案已确定，请先结算战斗或交接暂停原因')
         if (name==='generate_physique' && actions.some(a=>a.result.体质变更?.人物===(args.npcName??玩家名)))
           throw Error('此人本轮已有体质变更回执，请沿用结果')
+        const request={name,args,before:stagedSave,player:玩家名,initial:initialSave,intent,input:turnInput}
+        consistency.authorize(request)
         const productionRecord={}
         const out = name==='use_relic' ? executeRelic(stagedSave,玩家名,args,presentNpcIds,turnInput)
           : 资产行动.includes(name) ? 执行资产(stagedSave,玩家名,name,args,{
@@ -1207,7 +1211,7 @@ export function createPlanDTurnSession(staticData, {
           if(next)result.下一步=next
         }
         const receipt = { accepted:true, actionSig:sig, panelId, result }
-        consistency.record({name,args,receipt,before:stagedSave,after:out.save,player:玩家名,initial:initialSave,intent})
+        consistency.record({...request,receipt,after:out.save})
         if(out.委托?.状态==='已结清'||out.战外使用||out.背包||out.生产||out.抄录||out.研读?.解锁||args.scene==='驯服妖兽'||out.变化?.灵兽||out.各人变化?.[玩家名]?.灵兽){
           for(const k of Object.keys(catalogByOwner)){
             const catalog=buildOwnerCatalog(out.save,k,{isEnemy:k==='厉无常'||(battleReceipt && k!==玩家名)})
@@ -1223,8 +1227,10 @@ export function createPlanDTurnSession(staticData, {
         panelsById[panelId]=panel
         结算生死(stagedSave,result)
         actions.push(receipt)
+        deniedStep=undefined
         return structuredClone(receipt)
       } catch (e) {
+        if(e.code==='ACTION_DENIED')deniedStep={panelId:nextPanelId(),reason:e.message}
         return {accepted:false, error:e.message, panelId:null, result:{status:'rejected',elapsedSeconds:0}}
       }
     }
@@ -1414,6 +1420,9 @@ export function createPlanDTurnSession(staticData, {
         return {accepted:false,error:'refs.rumors 只引用本轮起点的已听闻目录'}
       const ids=normalized.beats.filter(b=>b.panelId).map(b=>b.panelId)
       const expected=Object.keys(panelsById).filter(k=>/^\d+$/.test(k))
+      // 退回的动作可以原步重试，也可不执行而澄清。交接仍引用被拒的虚构结果时不能进入正文。
+      if(deniedStep && !expected.includes(deniedStep.panelId) && ids.includes(deniedStep.panelId))
+        return {accepted:false,exhausted:true,error:'交接使用了未获授权的行动回执。'+deniedStep.reason}
       // 多轮合并战报可分节拍叙述，保留原有的末次引用去重。不得把同一轮重试写成多轮。
       if(battleReceipt&&ids.filter(id=>id===battleReceipt.panelId).length>Math.max(1,battleReceipt.roundsSettled))
         return {accepted:false,error:'战报对应的实际轮数为 '+battleReceipt.roundsSettled+'，重复回执不是新行动。战报 panelId 只写一次。',panelIds:expected}
@@ -1708,11 +1717,12 @@ export function createPlanDTurnSession(staticData, {
     }
   }
 
+  const narrative=()=>lastCleanProse.replace(/<[^>]*>/g,'')
   function storyConflict(){
     try {
       // 旧的未核验草稿无逐步回执，缺依据的动作必须回到规划。已核验的待保存包仍按原操作补存。
       if(restoredDraft && !restoredDraft.turnEvidence)consistency.plan(turnContext(handoffObj,stagedSave))
-      consistency.verify('story',{input:turnInput,mem,text:lastCleanProse.replace(/<[^>]*>/g,''),offers:outreach.offers,delivered})
+      consistency.verify('story',{input:turnInput,mem,save:stagedSave,text:narrative(),offers:outreach.offers,delivered})
     } catch(error) { return error.message }
   }
 
@@ -1841,6 +1851,12 @@ export function createPlanDTurnSession(staticData, {
     return tools
   }
 
+  function pauseConflict(reason){
+    settlementLocked=true
+    settlementCandidate={action:'PAUSE_HARD_CONFLICT',verdict:'HARD_CONFLICT',conflicts:[reason]}
+    return {accepted:true,...settlementCandidate}
+  }
+
   function execSettlementTool(name, args = {}) {
     if (!handoffObj || !lastCleanProse.trim()) return {accepted:false,error:'请先完成本轮规划交接和正文生成'}
     const issue=parameterIssue(settlementSchemas,name,args)
@@ -1866,12 +1882,7 @@ export function createPlanDTurnSession(staticData, {
       }
       settlementAttempts++
       const contradiction=storyConflict()
-      if(contradiction){
-        settlementLocked=true
-        const result={action:'PAUSE_HARD_CONFLICT',verdict:'HARD_CONFLICT',conflicts:[contradiction]}
-        settlementCandidate=result
-        return {accepted:true,...result}
-      }
+      if(contradiction)return pauseConflict(contradiction)
       const allyError=!issue&&battleReceipt&&args.verdict!=='HARD_CONFLICT'&&
         battleAllyIssue(panelsById[battleReceipt.panelId],(args.memoryOps?.addEvents??[]).map(e=>e.summary))
       const invalid=issue||allyError?{ok:false,errors:[{path:issue?name:'memoryOps.addEvents',reason:issue||allyError}]}:null
@@ -1883,7 +1894,7 @@ export function createPlanDTurnSession(staticData, {
       const check = invalid ?? (conflict && args.verdict!=='HARD_CONFLICT'
         ? {ok:false,errors:[{path:'location',reason:'地点仅由 advance_scene 更新，请省略 location 或报告正文冲突'}]}
         : settleAppearances({...evidence.proposal,location:undefined}, {
-        stagedSave,
+        playerInput:turnInput,stagedSave,
         worldTools: world.tools,
         memEngine: mem,
         interactions:{
@@ -1915,9 +1926,10 @@ export function createPlanDTurnSession(staticData, {
             const changes=fallback.settle(check.finalSave,args,lastCleanProse,stagedSave,summarizeOutfitAndWeapon)
             if(changes.length) check.fallbackChanges=changes
             checkPrivateMemory(mem.archive,check.memoryDelta)
-            consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,
+            consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,text:narrative(),
               panels:{...panelsById,...check.characterPanels}})
           } catch (error) {
+            if(error.code==='RECEIPT_CONFLICT')return pauseConflict(error.message)
             check.ok=false
             check.errors=[{path:'submit_settlement',reason:error.message}]
           }
@@ -1991,7 +2003,10 @@ export function createPlanDTurnSession(staticData, {
     const snapshot = encodeStat(settlementCandidate.finalSave,saveSchema)
     const panels=structuredClone(panelsById)
     checkPrivateMemory(mem.archive,settlementCandidate.memoryDelta)
-    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels})
+    verifyDisclosures(mem.archive,settlementCandidate.memoryDelta,settlementCandidate.finalSave,lastCleanProse,turnInput)
+    const issue=storyConflict()
+    if(issue)throw Error(issue)
+    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels,text:narrative()})
     consistency.verify('publish',{panels})
     const textHash=hashText(lastCleanProse)
     const commitVersion = hashText(JSON.stringify({ memoryParent, floor, swipe, textHash, finalSave: snapshot, memoryDelta: settlementCandidate.memoryDelta, displays:Object.values(panelsById).filter(x=>x.type==='items') }))

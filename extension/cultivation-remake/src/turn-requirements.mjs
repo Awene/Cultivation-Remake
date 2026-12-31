@@ -3,6 +3,9 @@ import { 标准 } from '../lib/inventory/generate.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
 import { designatedMark } from './quest-delivery.mjs'
+import { tradeRule } from './trade-receipts.mjs'
+import { bindingRule } from './fact-bindings.mjs'
+import { gameplayRule } from './gameplay-receipts.mjs'
 import { messages } from './turn-messages.mjs'
 import { answers } from './turn-answers.mjs'
 import { acquaintance,combat,companionAnswers } from './turn-encounters.mjs'
@@ -315,29 +318,10 @@ const recall={
   }
 }
 
-// 明确的多方付款不能只核对主角净额。含报价、条件、未知收款人或其他交易时不猜分配。
+// 旧草稿中仍可能保存 payouts。新局的收付按 trade 域逐笔校验，同一笔授权只解释一次。
 const payouts={
   id:'payouts',
-  plan({initial,player,save,intent,interrupted}){
-    if(interrupted || !/都.{0,4}收下|均已收讫|分别收下/.test(intent) || /买|卖|换|退|收回|询价/.test(intent))return
-    const transfers=[]
-    for(const clause of intent.split('，')){
-      const match=/给(.+?)(\d+|[零一二两三四五六七八九十百千万亿]+)[枚颗块]?灵石$/.exec(clause)
-      if(!match)continue
-      const [,name,n]=match
-      if(!initial.人物[name]?.人物ID)return
-      transfers.push([name,/^\d/.test(n)?Number(n):chineseNumber(n)])
-    }
-    if(new Set(transfers.map(([n])=>n)).size<2)return
-    const totals=new Map([[player,0]])
-    for(const [n,value] of transfers){
-      totals.set(player,totals.get(player)-value)
-      totals.set(n,(totals.get(n)??0)+value)
-    }
-    const balances=[...totals].map(([name,delta])=>[name,initial.人物[name].人物ID??null,money(initial,name)+delta])
-    this.check(balances,{save})
-    return balances
-  },
+  plan(){},
   check(balances,{save}){
     for(const [name,id,amount] of balances){
       if((save.人物[name]?.人物ID??null)!==id||money(save,name)!==amount)
@@ -372,4 +356,4 @@ const claims={
   }
 }
 
-export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims]
+export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims,tradeRule,gameplayRule,bindingRule]

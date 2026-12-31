@@ -7,6 +7,7 @@
 //    - Layer 2 Agent 自我修复：幻觉人物名、无效节点 ID、不存在的旧事件 ID、越权改硬数值 → 返回精确错误路径与候选清单打回修正（最多 3 次）；
 //    - Layer 3 原子写回核对：按 (chatId, floor, swipe, textHash) 四元组锁死目标楼层，验证通过后一次性写回 MVU 与记忆库。
 
+import { verifyDisclosures } from '../memory/disclosure.mjs'
 import { stageMilestones } from '../memory/milestones.mjs'
 
 const ALLOWED_NPC_NARRATIVE_FIELDS = new Set(['外貌', '着装', '性格', '关系', '道侣'])
@@ -96,6 +97,7 @@ export function validateAndStageSettlement(proposal, {
   timeText = '',
   extractedProfiles = [],
   visibleProse = '',
+  playerInput = '',
   appearedNpcIds = [],
   strictMissingProfileCheck = false
 }) {
@@ -412,6 +414,11 @@ export function validateAndStageSettlement(proposal, {
   }
 
   const memoryDelta = { newEvents, updatedEvents }
+  try {
+    verifyDisclosures(memEngine?.archive,memoryDelta,finalSave,visibleProse,playerInput)
+  } catch (error) {
+    return {ok:false,errors:[{path:'memoryOps.updateEvents.addKnownBy',reason:error.message}],autoRepairs}
+  }
   if (memOps.milestones!==undefined) {
     try {
       const ops=stageMilestones(memOps.milestones,{mem:memEngine,save:finalSave,appeared:appearedNpcIds,
