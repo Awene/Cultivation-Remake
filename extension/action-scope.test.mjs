@@ -110,6 +110,16 @@ test('分笔同额、单独合计与取消后的新一笔，不能跨收款人�
   }
 })
 
+test('连续改价只按最后一次定价，明确追加才形成新交易',()=>{
+  const pay=input=>tradeIntent(input,before,player).orders.map(r=>[r.id,r.amount])
+  for(const phrase of ['最后决定','我最终决定']){
+    const base='我付给甲方七枚灵石。改成九枚。'+phrase
+    assert.deepEqual(pay(base+'只给甲方四枚灵石。'),[['A',4]])
+    assert.deepEqual(pay(base+'再给甲方四枚灵石。'),[['A',9],['A',4]])
+    assert.deepEqual(pay(base+'另付给乙方四枚灵石。'),[['A',9],['B',4]])
+  }
+})
+
 test('付款与货物同句时，按件数、纹样和金额逐笔比对，保留正常倒序',()=>{
   const input='我先付四枚灵石买两张红梅纹的符纸，再付九枚灵石买三张银杏纹的符纸。'
   const rows=[['红梅纹',2,4],['银杏纹',3,9]].map(([description,units,n])=>({

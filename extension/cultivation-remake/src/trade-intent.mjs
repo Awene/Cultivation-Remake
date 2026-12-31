@@ -90,7 +90,10 @@ export function tradeIntent(input,save,player){
         continue
       }
     }
-    const replace=!removed&&frame.correction==='replace'||amending&&!frame.reset
+    // 主体识别会略去“最后”等时间词。按原直接话语区分最终定价和明确追加。
+    const decision=/^(?:我|本人|主角)?(?:最后|最终)决定(?:我)?(?:只|就|仅)?/.exec(direct.replace(/\s/g,''))
+    const revise=decision?!/^(?:另|再|又|追加|加上)/.test(decision.input.slice(decision[0].length)):frame.correction==='replace'
+    const replace=(!removed&&revise)||(amending&&!frame.reset)
     amending=false
     removed=false
     if(replace&&mode==='act'&&orders.length&&!goods&&(focus!=='item'||financial||/笔|款|钱/.test(s))){
