@@ -176,6 +176,7 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
     if (info.着装 || profile.着装) data.着装 = info.着装 || profile.着装
     const stored=findNpc(stagedSave,d.id).npc信息
     stored.称呼=label
+    if(label!==d.name)stored.姓名已公开=false
     if (info.外貌 && !data.外貌) stored.隐藏预设外貌=true
     const direct=grades.changes.find(c=>c.direct && c.id===d.id)
     Object.assign(data,publicFields(profile,stored,direct?.extra))

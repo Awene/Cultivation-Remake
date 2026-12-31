@@ -1,3 +1,4 @@
+import { provesDescription } from '../lib/npc/evidence.mjs'
 import { partnerNote, unambiguousAlias, companionLabels } from './folio-context.mjs'
 import { 工具 } from '../lib/inventory/tools.mjs'
 import { 五维 } from '../lib/growth/scales.mjs'
@@ -360,7 +361,8 @@ export function createFallback(save,player,ids,playerInput,draft){
         if(locks.has(partKey(p.人物ID,field))) throw Error('该字段已由工具结算 '+field)
         if(!npcDescriptions.includes(k)||!fields[k].trim()) continue
         const before=old?.[k]??''
-        info[k]=mergeDescription(before,fields[k],replace[k],quote,{npc:true})
+        info[k]=mergeDescription(before,fields[k],replace[k],quote,{npc:true,
+          prove:k==='性格'?undefined:next=>provesDescription(staged,p.人物ID,k,prose,quote,next)})
         if(k==='着装') info.着装依据=outfit(state,name)
         audit.push({id:p.人物ID,field,before,after:info[k],quote})
       }

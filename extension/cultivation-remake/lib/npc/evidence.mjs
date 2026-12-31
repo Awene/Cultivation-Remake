@@ -1,3 +1,4 @@
+import {narration,positions,mentions} from './narration.mjs'
 // 只用本轮可见正文核对明确的人物指代。称呼可重复，不能据此合并两个 ID。
 function namesOf(save,drafts) {
   const names=new Map()
@@ -17,16 +18,12 @@ function namesOf(save,drafts) {
   }
   // 先找长名，不能把“阿青”认成“阿青娘”。
   let sorted=[]
-  const actors=text=>{
-    if(sorted.length!==names.size)sorted=[...names.keys()].sort((a,b)=>b.length-a.length)
-    const ids=new Set()
-    for(const name of sorted)if(text.includes(name)){
-      for(const id of names.get(name))ids.add(id)
-      text=text.replaceAll(name,' ')
-    }
-    return ids
+  const occurrences=text=>{
+    if(sorted.length!==names.size)sorted=[...names].sort(([a],[b])=>b.length-a.length)
+    return mentions(text,sorted)
   }
-  return {names,actors}
+  const actors=text=>new Set(occurrences(text).flatMap(m=>[...m.id]))
+  return {names,actors,occurrences}
 }
 
 // 只查已公开、被新称呼替换的文字，缺省的旧档不补写，也不从人物书推定别名。
@@ -35,20 +32,21 @@ export function priorLabels(info){
 }
 
 const reported=/传闻|听说|据说|听闻|听人说|据传|梦见|回忆|想起|提起|谈起|提到|谈到|转述|若是|假如|如果|假使|要是|明日|昨日|正要|打算|准备要/
-const absent=/(?:尚未|没有|并未|未曾|未能|从未|还没|不曾|不肯|不会|未|没|不)(?:再|能|曾|亲自|真正|实际)*(?:现身|出现|露面|到|见|来|进|入|走|赶|在场|出场|靠近|前来|赴约)|空无一人|远在|身在远方|里(?:之)?外|(?:仍|还)在远处|去世|不在场/
-const otherSubject=/^(?:的|身[边旁后]的?|旁边的?)(?:儿子|女儿|孩子|孙|父|母|兄|弟|姐|妹|徒|家人|亲属|侍从|同伴|师|朋友|陌生人|另|一|那|身影的主人)/
-const mention=/^(?:的|这|那)?(?:一幅|一张|一尊|那幅|那张)?(?:画像|肖像|名字|姓名|雕像|牌位|墓碑|题字|字迹|传记|落款|牌匾|笔迹)/
+const absent=/(?:尚未|没有|并未|未曾|未能|从未|还没|不曾|不肯|不会|未|没|不)(?:再|能|曾|亲自|真正|实际)*(?:现身|出现|露面|到|见|来|进|入|走(?!开|远|散)|赶|在场|出场|靠近|前来|赴约)|空无一人|远在|身在远方|里(?:之)?外|(?:仍|还)在远处|去世|不在场/
+// 姓名可能只是领属语。“某的左眉”和“某的徒弟”必须区分，后者不能给本人作证。
+export const otherSubject=/^(?:身[边旁后前侧]|旁边|眼前|面前|脚边|跟前|手下|座下|桌上|门下|背后|怀里|身畔|身边站着|背后的?那位)的?|^的(?:[堂表亲胞干外族小大小重同远近老长幼]*[兄弟姐妹父母孙姑姨舅叔侄甥婶妻妾儿女姊妹哥嫂仆徒师]|孩子|家人|亲属|家丁|随从|护卫|侍从|同伴|朋友|车夫|随从|随行|弟子|陌生人|另|一|那|身影的主人)/
+const mention=/^(?:的|这|那)?(?:一幅|一张|一尊|那幅|那张)?(?:画像|肖像|遗像|脚印|足迹|名字|姓名|雕像|牌位|墓碑|题字|字迹|传记|落款|牌匾|笔迹)/
 const sentence=/[。！？；!?;\n]/
-const speech=/“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|‘[^’\n]*’/g
-// 遮去话语和题字，维持偏移，使引文即使裁掉了左右引号也能按原文位置核验。
-const narration=text=>text.replace(speech,x=>' '.repeat(x.length))
 
 export function appearanceProof(save,drafts,text){
   const {actors,names}=namesOf(save,drafts)
-  const main=narration(text),claims=new Map()
+  const {main,ends}=narration(text),claims=new Map()
   return (d,quote,label)=>{
-    const start=text.indexOf(quote)
-    if(start<0||label&&names.has(label)&&!names.get(label).has(d.id))return false
+    if(label&&names.has(label)&&!names.get(label).has(d.id))return false
+    for(const start of positions(text,quote))if(proves(d,quote,label,start))return true
+    return false
+  }
+  function proves(d,quote,label,start){
     const scoped=main.slice(start,start+quote.length).trim()
     if(!scoped)return false
     const refs=actors(scoped)
@@ -59,19 +57,27 @@ export function appearanceProof(save,drafts,text){
     if(masked&&claims.has(label)&&claims.get(label)!==d.id)return false
     const token=masked?label:explicit.sort((a,b)=>scoped.indexOf(a)-scoped.indexOf(b))[0]
     const at=start+main.slice(start,start+quote.length).indexOf(token??scoped)
-    const before=main.slice(0,at).split(sentence).at(-1)
+    const from=[...ends].findLast(end=>end<=at)??0
+    const before=main.slice(from,at).split(sentence).at(-1)
     const head=before.split(/[，,]/).at(-1)
     const tail=main.slice(at+(token?.length??0)).split(/[。！；!;\n，,]/)[0].trim()
     // 否定和疑问只约束同一分句的登场动作。拒绝坐下、没有带伞或台词提问不否定本人到场。
-    if(reported.test(head)||absent.test(head+tail)||/[?？]/.test(tail)||
+    const now=/(?:此刻|眼下|这时|如今|刚刚|此时|现在)/.test(head+tail)
+    const priorReport=before.slice(0,before.length-head.length)
+    if((reported.test(head)&&!(now&&/(?:昨日|先前|曾经).+的$/.test(head)))||
+        (/(?:传闻|传言|据说|听闻|听说|据传|倘若|假如|如果|假使|要是|若是)/.test(priorReport)&&!now)||
+        absent.test(head+tail)||/[?？]/.test(tail)||
         /请|叫|让|等候|寻找|要找|转告|盼望|画像|念着|叫着|写着|刻着/.test(head)||
         otherSubject.test(tail)||mention.test(tail))return false
     if(!token){
       const prior=actors(before)
-      return prior.size===1&&prior.has(d.id)&&text.lastIndexOf(quote)===start&&!reported.test(before)&&
+      const antecedent=before.split(/[，,]/).filter(Boolean).at(-1)??''
+      const label=[d.name,...(d.aliases??[])].find(n=>n&&antecedent.includes(n))
+      return prior.size===1&&prior.has(d.id)&&label!=null&&!otherSubject.test(antecedent.split(label).at(-1))&&
+        !mention.test(antecedent.split(label).at(-1))&&!reported.test(before)&&
         /^(?:他|她|此人|那人|对方)/.test(scoped)&&!/他们|她们|别人/.test(scoped)&&!/[向对叫让问喊]/.test(before)
     }
-    if(actors(head).size&&!/(?:相遇|见到|碰到|会合|一道|一同|一起|结伴|同行)/.test(head+tail))return false
+    if(actors(head).size&&!/(?:相遇|见到|碰到|会合|并肩|携手|一道|一同|一起|结伴|同行)/.test(head+tail))return false
     if(masked)claims.set(label,d.id)
     return true
   }
@@ -79,27 +85,29 @@ export function appearanceProof(save,drafts,text){
 
 // 仅从当面叙述或本人说出的第一人称自报中取名。写在信中、替人宣读和引用第三人不改称呼。
 const selfName=/(?:自称|自报(?:家门|姓名|名号)(?:为|是)?|[“「『"](我叫|在下名叫))[：:“「『"\s]*([\p{Script=Han}]{2,4})(?=$|[，,、。”」』"！；？;!?\s])/gu
-const reciting=/读|诵|复述|例句|台词|照着|纸上|笔下|信上|写|抄|刻|传来|有人|话未出口|没说出口|未及开口/
-export function publicIntroductions(save,visible,eligible,panels){
+const reciting=/听到|听见|听着|目睹|听过|看见|看着|标明|念(?:道|着|出|了)|朗念|读|诵|复述|例句|台词|照着|纸上|笔下|信上|写|抄|刻|传来|有人|话未出口|没说出口|未及开口/
+export function publicIntroductions(save,visible,eligible,panels,onName){
   if(!eligible?.length||!/(?:自称|自报|我叫|在下名叫)/.test(visible))return
   const {actors,names}=namesOf(save,[])
-  const main=narration(visible)
+  const {main,quotes}=narration(visible)
   for(const match of visible.matchAll(selfName)){
     // “他自称某某”中的自称位于他人台词内，不能绑定引号外的说话人。
     const at=match.index
-    if(!match[1]&&main[at]!==visible[at])continue
+    if(match[1]?!quotes.has(at):main[at]!==visible[at])continue
     const speaker=main.slice(0,at).split(sentence).at(-1)
     const ids=actors(speaker)
     if(ids.size!==1||reported.test(speaker)||reciting.test(speaker)||
-       /(?:让|叫|要求|请|问|假扮|冒充|否认|没有|并未|未曾|不肯|拒绝|据称|转述|[他她]人)|[不未没]$/.test(speaker))continue
+       /(?:让|叫|要求|请|问|假扮|冒充|否认|不再|并非|不曾|没有|并未|未曾|不肯|拒绝|据称|转述|[他她]人)|[不未没]$/.test(speaker))continue
     const [id]=ids, alias=match[2]
     const local=speaker.split(/[，,]/).at(-1).trim()
-    if(local&&!actors(local).has(id)&&!/^(?:随后|接着|又|便|再|才|转身|微笑|笑|抱拳|作揖|拱手|摘下|揭下|郑重|缓缓|低声|道|说)/.test(local))continue
+    if(local&&!actors(local).has(id)&&!/^(?:随后|接着|又|便|再|才|转身|微笑|笑|抱拳|作揖|拱手|摘下|揭下|郑重|缓缓|[低轻沉柔朗高扬颤小]声|纠正|改口|答道|道|说)/.test(local))continue
     if(!eligible.includes(id)||/^(?:自己|一位|一个|来自|只是|路过|不知|并非|姓|名叫|是|叫|本|有|无意|愿意|可以|不|在|打算|并未|能|曾|受)/.test(alias))continue
     if(names.has(alias)&&(!names.get(alias).has(id)||names.get(alias).size>1))continue
     const [key,p]=Object.entries(save.人物).find(([,person])=>person.人物ID===id)
     const info=p.npc信息,old=info.称呼
     if([key,old,...priorLabels(info)].some(n=>n&&speaker.includes(n)&&otherSubject.test(speaker.split(n).at(-1))))continue
+    onName?.(id,alias,at+match[0].length-alias.length)
+    if(alias===key)info.姓名已公开=true
     if(alias===old)continue
     const prior=new Set(priorLabels(info))
     if(old&&old!==key&&old!=='初见之人')prior.add(old)
@@ -113,19 +121,70 @@ export function publicIntroductions(save,visible,eligible,panels){
 }
 
 // 年龄只与当前外观段比较。疤痕的来历、过去经历、扮相和旁人的年龄不属于本人的当前年貌。
-const apparent=/(?:\d+|[零一二两三四五六七八九十百千]+)(?:来岁|余岁|多岁|岁|有余|出头)|少年|少女|年轻人|青年|孩童|稚童|弱冠|及笄|老翁|老妪|年迈的老人|垂暮老人|老年人|年逾花甲|古稀|耄耋/g
+const apparent=/(?:(\d+|[零一二两三四五六七八九十百千]+)(周岁|来岁|余岁|多岁|岁|有余|出头|旬))|少年|少女|年轻人|青年|孩童|稚童|弱冠|及笄|老翁|老妪|年迈的老人|垂暮老人|老年人|年逾花甲|古稀|耄耋/g
+function apparentYears([word,value,unit]){
+  if(!value)return /少年|少女|年轻人|青年|孩童|稚童|弱冠|及笄/.test(word)?18:70
+  if(/[百千]/.test(value))return 100
+  const digit=c=>'零一二三四五六七八九'.indexOf(c==='两'?'二':c)
+  // “十七八岁”只取年段，不能据此回写精确年龄。
+  const [tens,ones]=value.split('十')
+  const n=/^\d+$/.test(value)?Number(value):ones==null?digit(tens[0]):
+    10*(tens?digit(tens[0]):1)+(ones?digit(ones[0]):0)
+  return unit==='旬'?n*10:n
+}
 export function ageConflict(p,description) {
   const age=p.寿元?.外观年龄
   if(typeof description!=='string'||!description||age==null||p.种族!=='人族'||p.修炼进度?.大境界!=='凡人')return false
   return description.split(/[，。；,\n]/).some(part=>{
     for(const m of part.matchAll(apparent)){
       const before=part.slice(0,m.index),after=part.slice(m.index+m[0].length)
-      if(/曾经|当年|少时|少年时|小时候|年轻时|昔日|不似|不像|并非|不是|不再|没有|易容|驻颜|返老|扮作|扮成|化形|童颜|身旁|旁边|[他她]人|女儿|儿子/.test(before)||
-         /^(?:那年|那时|时|以前|之前|以来|留下|旧伤)/.test(after))continue
-      const value=m[0].replace(/(?:来岁|余岁|多岁|岁|有余|出头)$/,'')
-      if(age>=60&&/^(?:少年|少女|年轻人|青年|孩童|稚童|弱冠|及笄|[12]?\d|二?十[一二三四五六七八九]{0,2}|[一二三四五六七八九])$/.test(value))return true
-      if(age<=34&&/^(?:老翁|老妪|年迈的老人|垂暮老人|老年人|年逾花甲|古稀|耄耋|[6-9]\d|[六七八九]十[一二三四五六七八九]{0,2})$/.test(value))return true
+      const context=before.split(/却|但|反而|如今|眼下|此刻/).at(-1)
+      if(/曾经|当年|少时|少年时|小时候|年轻时|昔日|不似|不像|并非|不是|不再|没有(?:半点|丝毫)?$|身[旁后边前侧]|旁边|搀扶|扶着|牵着|背着|[他她]人|女儿|儿子/.test(context)||
+         /^(?:那一?年|那时|生日|时|以前|之前|以来|留下|旧伤)/.test(after))continue
+      if(/易容|驻颜|返老|扮作|扮成|化形|童颜|乔装|反串/.test(context)&&
+         !/(?:不曾|没有|并非|未|没|并未)(?:易容|驻颜|扮|乔装|反串)/.test(context))continue
+      const years=apparentYears(m)
+      if(age>=60&&years<=34||age<=34&&years>=60||
+         age>34&&age<60&&(years<16||years>=80))return true
     }
     return false
   })
+}
+
+// 只验证本次实际新增的片段。引文负责指出变化，句内上文负责辨认省略的主语。
+export function provesDescription(save,id,field,text,quote,next){
+  const {main,ends}=narration(text)
+  const {occurrences}=namesOf(save,[])
+  const compact=s=>s.replace(/[\s，,。；;！!？?]/g,'')
+  const feature=compact(next)
+  if(!feature)return false
+  for(const start of positions(text,quote.trim())){
+    const stop=start+quote.trim().length
+    let left=0,subject,conditional=false
+    for(const m of main.matchAll(/[，,。；;！!？?\n]|$/g)){
+      const end=m.index
+      const clause=main.slice(left,end)
+      if([...ends].some(i=>i>left&&i<=end))subject=undefined
+      const refs=occurrences(clause)
+      if(refs.length){
+        const first=refs[0],tail=clause.slice(first.end)
+        subject=first.id.size===1&&!otherSubject.test(tail)&&!mention.test(tail)&&
+          !/(?:向|对|给|请|问|见|看|望着|交给)$/.test(clause.slice(0,first.at))?[...first.id][0]:undefined
+      }else if(/^(?:她们|他们|对方|旁人|那人|另一|一旁的|你|我)/.test(clause))subject=undefined
+      if(/假设|假如|如果|倘若|要是|传闻|据说|听说|听闻/.test(clause))conditional=true
+      if(subject===id&&!conditional&&end>start&&left<stop&&!/[?？]/.test(m[0])&&
+         !/(?:没有|并未|不曾|从未|并非|不肯|不愿|未曾|尚未|还没|拒绝|打算|计划|准备|明日|想要|原本|回忆|过去|当年|可能|差点|险些)/.test(clause)){
+        const fragment=compact(main.slice(Math.max(left,start),Math.min(end,stop)))
+        // 除了原词，只兼容同一部位的确定性改写，例如“剃去了眉毛”与“眉毛剃净”。
+        const shaved=/^(.+?)剃(?:净|光)$/.exec(feature)
+        const match=fragment.includes(feature)||shaved&&/剃(?:去|光|净)/.test(fragment)&&fragment.includes(shaved[1])
+        const worn=/(?:换[上成穿了]|穿[着戴了上下]|披[上着了]|戴[上着了]|系[上着了]|套[上着了]|围[上着了]|身[穿着披]|换装|着一|衣[袖襟摆]|袖口|领口|衣上)/.test(clause)
+        if(match&&(field!=='着装'||worn))return true
+      }
+      if(end>=stop)break
+      if(!/[，,]/.test(m[0])){subject=undefined;conditional=false}
+      left=end+1
+    }
+  }
+  return false
 }

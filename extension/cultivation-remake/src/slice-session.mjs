@@ -15,6 +15,7 @@ import { normalizeBattleHandoff } from './battle-receipts.mjs'
 import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
+import { identityScope } from './identity.mjs'
 import { verifyDisclosures } from '../lib/memory/disclosure.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, pairCue, requirements } from './turn-requirements.mjs'
@@ -1722,17 +1723,19 @@ export function createPlanDTurnSession(staticData, {
   }
 
   const narrative=()=>lastCleanProse.replace(/<[^>]*>/g,'')
+  const identities=()=>identityScope(initialSave,debuts,turnInput,appearedIds())
   function storyConflict(){
     try {
       // 旧的未核验草稿无逐步回执，缺依据的动作必须回到规划。已核验的待保存包仍按原操作补存。
       if(restoredDraft && !restoredDraft.turnEvidence)consistency.plan(turnContext(handoffObj,stagedSave))
+      identities().check(narrative(),lastExtractedProfiles)
       consistency.verify('story',{input:turnInput,mem,save:stagedSave,text:narrative(),offers:outreach.offers,delivered})
     } catch(error) { return error.message }
   }
 
   function getGeminiBriefText() {
     if (!compiledBrief) throw new Error('尚未编译本轮创作简报')
-    return [
+    return identities().brief([
       compiledBrief.briefText,
       ...consistency.writer(),
       ...(panelsById.reincarnation ? [死亡正文规则] : newsContext(localNews(stagedSave,world),recalledRumors(stagedSave))),
@@ -1743,7 +1746,7 @@ export function createPlanDTurnSession(staticData, {
       ...cutawayInstructions(cutawayOffers,stagedSave,{world,mem,catalog:registry.entries,
         publicLayers:{npc_enemy_li:enemyLoreMinimal.layers.public,npc_fj_04_002:hanLore.layers.public}}),
       `全文最后独占一行写 ${END_MARKER}`
-    ].join('\n')
+    ].join('\n'))
   }
 
   function parseStory(rawProse) {

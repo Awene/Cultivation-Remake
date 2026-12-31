@@ -14,7 +14,7 @@ function revisedClause(current,next){
   if(changes.length===1&&changes[0]%2===0) return before[changes[0]]||undefined
 }
 
-export function mergeDescription(old,text,replace,quote,{npc=false}={}){
+export function mergeDescription(old,text,replace,quote,{npc=false,prove}={}){
   const current=old??''
   if(typeof text!=='string'||!text.trim()||/[<>]/.test(text)) throw Error('新描述须为非空纯文字')
   let next=text.trim(), prefix='', suffix=''
@@ -39,7 +39,7 @@ export function mergeDescription(old,text,replace,quote,{npc=false}={}){
   }
   // 旧 npcUpdates 允许将叙事整理成短语，仍需能在引文中定位特征。
   const supported=quote.includes(next)||npc&&[...next.matchAll(/(?=([\p{L}\d]{2}))/gu)].some(m=>quote.includes(m[1]))
-  if(!next.trim()||next.length>320||!supported)
+  if(!next.trim()||next.length>320||!supported||prove&&!prove(next))
     throw Error('新增或替换的描述须摘自主线原文，其他特征由程序保留')
   const result=prefix+next+suffix
   if(result.length>Math.max(2048,current.length)) throw Error('描述过长，请只摘录必要特征')
