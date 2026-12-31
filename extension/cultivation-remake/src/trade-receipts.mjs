@@ -1,3 +1,4 @@
+import {characterTargets} from './action-intent.mjs'
 import {tradeIntent,tradeClaims,quantity,product} from './trade-intent.mjs'
 
 const balance=(s,n)=>s.人物[n]?.持有?.灵石??0
@@ -25,6 +26,7 @@ function authorize({name,initial,player,input,before,args},prior){
   if(name!=='change_assets')return
   const plan=tradeIntent(input,initial,player)
   if(!plan)return
+  if(plan.ambiguous)reject('收款人称呼对应多人，请先核实本人再付款。')
   if(plan.denied)reject('询价、假设或已取消的收付不授权交割。请保留原有钱物，必要时澄清。')
   if(!plan.orders.length||args.currency==null)return
   const id=identity(before,args.npcName)
@@ -76,36 +78,49 @@ function soldUnits(text,item){
 }
 function inspect(proof,text,save){
   const {rows,intent,player}=proof
-  const names=Object.keys(save.人物).filter(n=>n!==player&&text.includes(n)).sort((a,b)=>b.length-a.length)
+  const index=characterTargets(save,player)
+  const names=[...index.keys()].filter(n=>text.includes(n))
   const paid=rows.filter(r=>r.delta<0),items=rows.flatMap(r=>r.items).filter(x=>x.units>0)
   const claims=tradeClaims(text,names)
+  // 每次核对独立分配回执。付款与收款可复述同一笔，明确“又”发生的动作必须另有交易。
+  const described=new Set(),delivered=new Set()
   let discarded=false
   for(const c of claims){
-    const target=c.income?rows.filter(r=>r.delta>0):c.who?paid.filter(r=>r.to===c.who):paid
+    const target=c.income?rows.filter(r=>r.delta>0):c.who?paid.filter(r=>r.to===index.get(c.who)):paid
     if(c.denied){
-      if(target.length)throw Error('已有实际付款回执，叙述却否认了本次交割。')
+      if(c.purchase?intent?.shopping&&items.length:target.length)throw Error('已有实际付款回执，叙述却否认了本次交割。')
       continue
     }
-    if(intent?.denied&&c.amount&&(c.paid||c.delivered))throw Error('本次收付未获授权，不能写成成交。')
+    if(intent?.denied&&(c.paid&&c.amount||c.delivered&&(product(c.text)||/成交|买下|买了|购得|购入/.test(c.text))))throw Error('本次收付未获授权，不能写成成交。')
     if(c.delivered&&intent?.shopping){
       if(!items.length)throw Error('正文成交缺少交割回执。')
       const claim=product(c.text)
-      if(claim&&!items.some(item=>item.name===claim.name))throw Error('叙述的商品与实际交割物不符。')
+      if(claim){
+        const received=items.find(item=>item.name===claim.name&&item.units===claim.units&&(!c.additional||!delivered.has(item)))
+        if(!received)throw Error('叙述的商品、数量或交割次数与实际收货不符。')
+        delivered.add(received)
+      }
       for(const item of items){
         const units=soldUnits(c.text,item)
         if(units&&units!==item.units)throw Error('交割的物品数量和叙述不一致。')
       }
     }
     if(!c.paid)continue
-    if(!c.income&&!rows.length&&intent?.orders.length===1&&intent.orders[0].kind==='discard'){
-      if(c.amount===intent.orders[0].amount)discarded=true
+    if(c.discard&&!rows.length&&intent?.orders.length===1&&intent.orders[0].kind==='discard'){
+      if(c.amount&&c.amount!==intent.orders[0].amount||discarded&&c.additional)
+        throw Error('丢弃的灵石数量或次数与本轮授权不符。')
+      discarded=true
       continue
     }
+    if(c.discard&&target.length&&!target.some(r=>!r.id&&r.items.length===0))
+      throw Error('实际是付款或转账，不能写成弃置灵石。')
     if(c.times>1&&target.length<c.times)throw Error('实际收款笔数少于叙述中的笔数。')
     if(!c.amount)continue
-    if(!target.length||c.total&&target.reduce((s,r)=>s+Math.abs(r.delta),0)!==c.amount||
-      !c.total&&target.filter(r=>Math.abs(r.delta)===c.amount).length<c.times)
+    const matched=c.total?target:target.filter(r=>Math.abs(r.delta)===c.amount&&
+      (!c.discard||!r.id&&!r.items.length)&&(!c.additional||!described.has(r)))
+    if(!matched.length||(c.total?target.reduce((s,r)=>s+Math.abs(r.delta),0)!==c.amount:matched.length<c.times))
       throw Error('叙述的收款人、笔数或灵石数与实际回执不符。')
+    for(const row of c.total?matched:matched.slice(0,c.times))described.add(row)
   }
   return discarded
 }
@@ -131,13 +146,17 @@ export const tradeRule={
     return proof
   },
   story(proof,{text,save}){
-    if(!proof.intent?.denied)inspect(proof,text,save)
+    // 无工具的单方弃置必须先经过双引文与金额补录，再核对最终余额。
+    if(proof.intent?.denied||!proof.rows.length&&proof.intent?.orders.length===1&&proof.intent.orders[0].kind==='discard')return
+    inspect(proof,text,save)
   },
   check(proof,{save,memory,text}){
     const {player,rows,balances,holdings,intent}=proof
     if(!rows.length&&intent?.orders.length===1&&intent.orders[0].kind==='discard'){
       // 第一阶段漏掉的单方支出，仍允许既有双引文校录。不能以一份 OK 代替实际扣款。
-      if(inspect(proof,text,save)&&balance(save,player)!==balances[0][2]-total(intent.orders))
+      let discarded
+      try{discarded=inspect(proof,text,save)}catch(error){conflict(error.message)}
+      if(discarded&&balance(save,player)!==balances[0][2]-total(intent.orders))
         conflict('正文已丢弃灵石，实际余额未按同一笔扣除。')
     }else if(rows.length||intent?.denied){
       for(const [name,id,amount] of balances)if(identity(save,name)!==id||balance(save,name)!==amount)

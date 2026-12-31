@@ -3,6 +3,7 @@ import { 标准 } from '../lib/inventory/generate.mjs'
 import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
 import { designatedMark } from './quest-delivery.mjs'
+import {questOrder,authorizeQuest,checkQuestObject,verifyReward,pickupLimit,checkPickup,verifyPickup} from './quest-receipts.mjs'
 import { tradeRule } from './trade-receipts.mjs'
 import { bindingRule } from './fact-bindings.mjs'
 import { gameplayRule } from './gameplay-receipts.mjs'
@@ -41,9 +42,11 @@ const declined=/拒绝(?:了)?(?:委托|交付|接取)|(?:未能|无法|不能)(
 function pairRequest(text){
   if(!pickup.test(text))return
   const name=/(?:都叫|同名为|均叫|均名为|都名为|名字是|都称为)[“「『"]([^”」』"\n]{1,48})[”」』"]/.exec(text)?.[1]
+    ??/(?:两|二|2)[块件枚把张柄颗本只个份]同名的?([\p{L}\d]{2,24})(?=，|$)/u.exec(text)?.[1]
   if(!name || !/(?:两|二|2)[块件枚把张柄颗本只个份]|另一/.test(text))return
   const pair=/一([块件枚把张柄颗本只个份])(?:刻有|刻着|刻|印有|印着|标有|写着|是|为|带有|带)?([^，。；]{1,12})，另(?:外)?一\1(?:刻有|刻着|刻|印有|印着|标有|写着|是|为|带有|带)?([^，。；]{1,12})/.exec(text)
-  return {name,marks:pair?[pair[2],pair[3]]:[]}
+  const inline=/，([\p{L}\d]{1,12})一([块件枚把张柄颗本只个份])、([\p{L}\d]{1,12})一\2/u.exec(text)
+  return {name,marks:pair?[pair[2],pair[3]]:inline?[inline[1],inline[3]]:[]}
 }
 
 // 依据这一步之前的背包给出差额，登记物品与真正入包分开。只给提示，不能替模型执行。
@@ -61,16 +64,21 @@ export function pairCue(intent,initial,save,player,step){
   return '物品交易，待入包 '+JSON.stringify(missing)+'。'+tool+'，每种一件。'
 }
 
+const ownedNamed=(save,player,name)=>digest(goods(save,player)
+  .filter(id=>save.物品库[id]?.名称===name).sort().map(id=>[id,held(save,player,id)]))
+const turnEvents=memory=>[...(memory?.newEvents??[]),...(memory?.updatedEvents??[])]
 const pairedItems={
   id:'pairedItems',
-  capture({receipt,name,after,initial,intent,player}){
+  capture({receipt,name,after,before,initial,intent,player,input}){
     const rows=receipt.result.背包?.明细
     if(!rows?.length)return
     const pair=pairRequest(intent)
-    if(pair && ['generate_item','manage_inventory','change_assets'].includes(name)){
+    const limit=pickupLimit(input,player,Object.keys(before.人物))
+    if((pair||limit) && ['generate_item','manage_inventory','change_assets'].includes(name)){
       for(const {物品ID:id} of rows){
         const item=after.物品库[id]
-        if(!item)continue
+        checkPickup(limit,item,held(after,player,id)-held(initial,player,id))
+        if(!item||!pair)continue
         if(item.名称!==pair.name && (item.名称.includes(pair.name) || pair.marks.some(m=>item.名称.includes(m))))
           throw Error('沿用同名「'+pair.name+'」，区别只写 description，请重试本步。')
         if(item.名称!==pair.name)continue
@@ -84,7 +92,13 @@ const pairedItems={
     }
     return rows.map(x=>x.物品ID).filter(Boolean)
   },
-  plan({intent,summary,player,initial,save,interrupted},rows){
+  plan({input,intent,summary,player,initial,save,interrupted},rows){
+    const {untouched}=pickupLimit(input,player,Object.keys(initial.人物))??{}
+    if(untouched){
+      const balance=ownedNamed(initial,player,untouched)
+      if(ownedNamed(save,player,untouched)!==balance)throw Error('已指定不取，该物品的持有记录不应改变。')
+      return {untouched,player,balance}
+    }
     if(interrupted||/(?:未能|无法|不能)(?:拾取|找到|取得|捡起)/.test(summary))return
     const request=pairRequest(intent)
     if(!request)return
@@ -96,15 +110,24 @@ const pairedItems={
       marks.some(mark=>ids.filter(id=>save.物品库[id].描述.includes(mark)).length!==1) ||
       marks.length && ids.some(id=>!marks.some(mark=>save.物品库[id].描述.includes(mark))))
       throw Error('两件「'+name+'」应各入袋一件，名称相同，区别写在 description，须有两个不同的物品 ID。')
-    return {ids,player,marks,balance:accounted(save,player,null,ids)}
+    return {name,ids,player,marks,balance:accounted(save,player,null,ids)}
   },
-  story({marks},{text}){
+  story(proof,{text}){
+    verifyPickup(proof,text)
+    const {marks,untouched}=proof
+    if(untouched)return
     if(/(?:两件|两块|都|并|仍)(?:没有|未|没)(?:拿走|拾取|收下|取走|捡起)/.test(text))
       throw Error('正文与两件已入袋的物品冲突。')
     if(marks.length && marks.every(mark=>!text.includes(mark)) && !pickup.test(text))
       throw Error('正文缺少本次拾取或两件物品的区别。')
   },
-  check({ids,player,balance},{save}){
+  check(proof,{save,memory}){
+    const {ids,player,balance,untouched}=proof
+    for(const event of turnEvents(memory))verifyPickup(proof,event.summary??'')
+    if(untouched){
+      if(ownedNamed(save,player,untouched)!==balance)throw Error('已指定不取，该物品的持有记录不应改变。')
+      return
+    }
     if(accounted(save,player,null,ids)!==balance)throw Error('同名物品的实例、持有数或余额改变。')
   }
 }
@@ -184,6 +207,7 @@ function priorExchange({input,initial,previousPanels}){
 
 const quests={
   id:'quests',
+  authorize:authorizeQuest,
   capture({name,args,before,after,player,receipt,intent,initial}){
     if(name==='manage_inventory' && paid.test(intent) && args.actions?.length){
       const moves=args.actions.filter(a=>a.op==='交给' && a.kind==='物品')
@@ -197,6 +221,7 @@ const quests={
     const {panelId}=receipt
     if(op==='交付')exchangeFor({initial,save:after,player,intent},q)
     if(op==='接取' && accept.test(intent)){
+      checkQuestObject(intent,q)
       const amount=payment(intent)
       if(amount!=null && amount!==q.灵石)throw Error('接取报酬与原约定不同，请核对 terms.currency。')
     }
@@ -210,8 +235,9 @@ const quests={
     const past=priorExchange(ctx)
     if(past && steps.length)throw Error('本轮仅回忆已有交割，不办理委托。')
     const expected=!interrupted && !declined.test(summary)
-    const take=!past && (expected && accept.test(intent) || accept.test(actionText(summary)))
-    const deliver=!past && (expected && paid.test(intent) || paid.test(actionText(summary)))
+    const order=questOrder(ctx.input,player,Object.keys(initial.人物))
+    const take=!past && (expected && order.take!==false && accept.test(intent) || accept.test(actionText(summary)))
+    const deliver=!past && (expected && order.deliver!==false && paid.test(intent) || paid.test(actionText(summary)))
     const accepts=steps.filter(x=>x.op==='接取'), deliveries=steps.filter(x=>x.op==='交付')
     const binding=ctx.delivery
     if(binding&&!deliveries.some(x=>x.title===binding.title)&&
@@ -238,9 +264,6 @@ const quests={
         const participants=Object.entries(initial.人物).filter(([name,p])=>p.人物ID && intent.includes(name))
         if(client && participants.length===1 && participants[0][1].人物ID!==q.人物ID)
           throw Error('请核对委托出资人的人物 ID。')
-        const object=/(?:替|帮)(?:他|她|对方)(?:找回|寻回|取回)([^，。]{2,18})/.exec(intent)?.[1]
-        if(object && ![q.目标,q.交付,title].some(s=>s.includes(object.slice(-2))))
-          throw Error('委托目标与要求找回的物品不符。')
         if(/尚未找回|尚未交付|尚未完成/.test(intent) && save.历练?.[title]?.状态!=='进行中')
           throw Error('委托尚未完成，只接取，不能提前结算。')
       }
@@ -255,19 +278,22 @@ const quests={
       if(exchange && deliveries.length===1 && !/另外|另付|另收|买|卖|打赏/.test(intent) &&
           (money(save,player)-money(initial,player)!==income || money(initial,client)-money(save,client)!==income))
         throw Error('交付与本轮收款不符，请检查是否重复发奖。')
-      return {title,panelId,op,client,ids,exchange,balance:accounted(save,player,client,ids)}
+      return {title,panelId,op,client,ids,exchange,reward:final?income:q.灵石??0,balance:accounted(save,player,client,ids)}
     })
     return {rows,player,titles,ledger}
   },
   story({rows},{text}){
+    verifyReward(rows,text)
     if(rows.some(x=>x.op==='接取') && /(?:你|我)(?:并未|没有|拒绝)(?:接下|接取|接受)(?:这份)?委托/.test(text))
       throw Error('正文否认本次已接取的委托。')
     for(const {exchange} of rows)for(const pair of exchange?.pairs??[])checkDirection(pair,text)
   },
   check({rows,player,titles,ledger},{save,panels,memory}){
     if(questState(save,titles)!==ledger)throw Error('委托状态、约定或归档结果不符。')
+    const events=turnEvents(memory)
+    for(const event of events)verifyReward(rows,event.summary??'')
     for(const {panelId,client,ids,balance,exchange} of rows){
-      for(const pair of exchange?.pairs??[])for(const event of memory.newEvents)checkDirection(pair,event.summary??'')
+      for(const pair of exchange?.pairs??[])for(const event of events)checkDirection(pair,event.summary??'')
       if(panels[panelId]?.type!=='quest'||accounted(save,player,client,ids)!==balance)
         throw Error('委托记录、交付实例或双方收付与行动回执不符。')
     }

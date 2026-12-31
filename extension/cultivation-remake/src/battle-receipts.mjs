@@ -1,0 +1,125 @@
+import {actionFrames} from './action-intent.mjs'
+import {chineseNumber} from './companion-actions.mjs'
+
+const encounter=/切磋|交手|交锋|开战|出战|对战|比试|过招|试招|打斗|战斗|开打|续战/
+const count='(\\d+|[零一二两三四五六七八九十百]+)(?:个)?(?:轮|回合)'
+const rounds=new RegExp('(?:切磋|交手|交锋|过招|对战|比试|试招|战斗|防守|打完|打了|打满|打|推进|托管|续战)(?:了|共|只|满|完|上|持续|进行|整整){0,3}'+count)
+const until=new RegExp('(?:只|仅|最多|至多|不超过|限定|限于|不得超过)'+count+'|(?<![第\\d一二两三四五六七八九十])'+count+'(?:后|就|即|完|为止)*(?:停止|停手|停笔|停下|为止)')
+const number=s=>/^\d/.test(s)?Number(s):chineseNumber(s)
+const retracted=/(?:撤回|取消|撤销|放弃|收回|推迟|暂缓|拒绝|停止|不再|先不|不要|不想|不准|禁止|别)(?:刚才|之前|原先|这次|本次|本轮|继续|的|再|那场)*(?:切磋|挑战|开战|战斗|决斗|交手|开打|出战|比试|交锋|试招|推进战斗|打了)/
+const truce=/停战|休战|罢战|结束(?:战斗|交锋|切磋)|双方(?:立即|立刻)?收手/
+const fightAgain=/继续(?:战斗|切磋|攻击|交手|打)|开战|开打|应战|续战|同意(?:交手|切磋)/
+const proposal=/提议|商议|邀请|征求|询问|等待答复|请示|打算|准备/
+const historic=frame=>frame.mode==='reported'||frame.mode==='conditional'
+
+// 只有明确限定才约束工具，不用一句“防守”推断所有随行或下一轮的动作。
+export function battleIntent(input,player,initial){
+  const frames=actionFrames(input,player,Object.keys(initial.人物))
+  let background=false,allowed,limit,lastDuel,stop=false,defend=false,firstOnly=false,noAuto=false
+  for(const frame of frames){
+    const s=frame.direct.replace(/\s/g,'')
+    if(historic(frame)||frame.actor==='other'||frame.delegate||!s){
+      if(encounter.test(frame.text))background=true
+      if(!s||historic(frame))continue
+    }
+    const retract=frame.undo&&lastDuel===frame.undo
+    if(frame.mode==='act'&&!frame.delegate&&frame.actor!=='other'&&encounter.test(s))lastDuel=frame.direct
+    if(frame.actor==='other'&&!/双方|两人|我们/.test(s)){
+      if(allowed===false&&/已(?:经)?(?:答应|同意)|应战/.test(s))allowed=true
+      continue
+    }
+    if(frame.delegate)continue
+    const cap=until.exec(s)
+    const n=rounds.exec(s)?.[1]
+    if(/(?:不|别|禁止|无需|不要|不许|不准)(?:再|连续|自动|进入)*托管/.test(s))noAuto=true
+    if(/(?:不要|拒绝|不愿|不同意|暂不|别|不打算|不想|不)(?:立即|立刻)?停战|不(?:会|再)?取消/.test(s))continue
+    if(truce.test(s)&&!cap&&!n&&!/(?:提议|请求|建议|尝试|之后|随后)/.test(s)){
+      stop=true
+      allowed=false
+      continue
+    }
+    if(retracted.test(s)||retract){
+      allowed=false
+      limit=undefined
+      defend=false
+      continue
+    }
+    if(encounter.test(s)&&proposal.test(s)&&!/已同意|已答应/.test(s))allowed=false
+    else if((encounter.test(s)||fightAgain.test(s)||n)&&frame.mode==='act'){
+      allowed=true
+      stop=false
+      if(n)limit=number(n)
+    }
+    if(cap)limit=Math.min(limit??Infinity,number(cap[1]??cap[2]))
+    if(/(?:只|仅|专心|纯粹|全力)(?:做|作)?(?:防守|防御|格挡)|(?:不|别|禁止|不许)(?:再|主动|发起|进行)*(?:进攻|攻击|出击|反击)/.test(s)){
+      defend=true
+      firstOnly=/(?:第一|首|头一|第1)(?:轮|回合)/.test(s)
+    }else if(frame.mode==='act'&&/(?:改为|改成|还是|转而|决定)(?:主动)?(?:攻击|进攻|出击)/.test(s))defend=false
+  }
+  return {allowed,stop,background,limit:noAuto?Math.min(limit??Infinity,1):limit,defend,firstOnly}
+}
+
+export function authorizeBattle({name,input,player,initial,state,args}){
+  if(name!=='create_battle'&&name!=='advance_battle')return
+  const {stop,allowed,background,limit,defend,firstOnly}=battleIntent(input,player,initial)
+  const advance=name==='advance_battle'
+  if(advance&&args.event==='停战')return
+  if(stop)throw Error('已要求立刻停战，只能以停战事件处理，不可再推进交锋。')
+  if(advance&&args.event==='接受求饶')return
+  if(allowed===false)throw Error('切磋已撤回或仍在征求同意，不能直接排阵或推进战斗。')
+  if(!advance){
+    if(background&&allowed==null&&args.battleType==='切磋'&&args.participants?.some(x=>x.id==='player'))
+      throw Error('仅有询问、旧事或旁人的切磋，尚无主角参加切磋的决定。')
+    return
+  }
+  const n=args.rounds??1
+  if(limit!=null&&n>limit)throw Error('本次战斗最多授权 '+limit+' 轮，不能超出授权连续托管。')
+  // 主要动作留空会由引擎托管，可能自动攻击。只校验主角本人的指令。
+  if(!defend||!state?.参战?.[player]||state.参战[player].离场)return
+  const action=Array.isArray(args.orders)&&args.orders.find(row=>row?.id==='player')?.主要?.类型
+  if(!['跳过','保护','辅助','挣脱'].includes(action)||n>1&&!firstOnly)
+    throw Error('主角只防守，不得代为攻击或留空托管出手。可明确跳过主要动作。')
+}
+
+const denied=/(?:没有|没能|未曾|并未|尚未|未)(?:真正|实际|发生|开始|继续)*(?:开打|交手|交锋|切磋|开战|过招|战斗)|(?:拒绝|取消|暂缓|推迟)了?(?:比试|交手|切磋|交锋)/
+
+// 跳过旧事、条件、计划和引语，保留原数字位置。第 N 轮是序号，不能当成本楼推进量。
+function* statements(text){
+  let cursor=0
+  for(const frame of actionFrames(text)){
+    const start=text.indexOf(frame.text,cursor)
+    if(start<0)continue
+    cursor=start+frame.text.length
+    if(historic(frame))continue
+    const s=frame.text.replace(/“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|‘[^’\n]*’/g,m=>' '.repeat(m.length))
+    if(proposal.test(s)||/约好|约定|计划|预定|预计|下(?:一)?轮|接下来|等到|将要|原定|累计|总计|先前|刚才|上一场|上场|明[日天]|之后|打算|还要|还需/.test(s))continue
+    if(denied.test(s)){yield {denies:true};continue}
+    if(frame.mode!=='act'||/(?:没有|并未|未能|不曾|不足|不到|差点)/.test(s))continue
+    const match=rounds.exec(s)
+    if(match)yield {n:match[1],at:start+match.index+match[0].indexOf(match[1])}
+  }
+}
+
+// 交接阶段仅校正战报所在节拍的实战数值。其他面板、旧事和模型原始参数保持不变。
+export function normalizeBattleHandoff(beats,battle){
+  if(!battle?.roundsSettled)return beats
+  return beats.map(beat=>{
+    if(beat.panelId!==battle.panelId||!beat.summary)return beat
+    let summary=beat.summary
+    for(const {n,at} of [...statements(summary)].reverse()){
+      if(n&&number(n)!==battle.roundsSettled)
+        summary=summary.slice(0,at)+battle.roundsSettled+summary.slice(at+n.length)
+    }
+    return summary===beat.summary?beat:{...beat,summary}
+  })
+}
+
+// 本次计时轮数取推进回执。停战也有一条展示记录，但不占战斗轮次。
+export function verifyRounds(text,actual,source){
+  if(!text||!Number.isSafeInteger(actual))return
+  for(const {denies,n} of statements(text)){
+    const reason=denies?actual>0&&'否认已经结算的交锋。':
+      number(n)!==actual&&'的交锋轮数与战报不符，本次实际推进 '+actual+' 轮。'
+    if(reason)throw Object.assign(Error(source+reason),{code:'RECEIPT_CONFLICT'})
+  }
+}
