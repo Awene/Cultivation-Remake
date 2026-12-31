@@ -46,11 +46,16 @@ export function alignEvidence(input,prose){
 }
 
 // 原句候选仅回给核验者，须自行核对是否确有登场。不替其选人、补档、增添知情者。
-export function evidenceHint(errors,drafts,requests,prose,proposal){
+export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[]){
   const first=errors?.[0]
   if(!first)return
-  if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason))
-    return '原本同场、没有实际进出的角色省略该条。确有进出时逐字引用含本人和动作的完整分句。'
+  if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason)){
+    const rows=proposal?.presenceReviews??[]
+    const same=rows.filter(r=>r.status==='在场'&&prior.includes(r.id))
+    if(same.length)return (same.length===rows.length?'如仍同场，重提时填 "presenceReviews":[]。':
+      '如仍同场，删除重复在场项 '+same.map(r=>r.id).join('、')+'。')+'不影响人物的其余核验。'
+    return '若无实际进出动作，省略对应项。确有进出时逐字引用含本人和动作的完整分句。'
+  }
   if(first.path==='memoryOps.milestones')
     return '未达精选条件只保留原事件，省略对应 milestones。'
   if(first.path==='appearanceReviews'){

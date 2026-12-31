@@ -968,7 +968,11 @@ export function createPlanDTurnSession(staticData, {
         }
         return {accepted:true,result}
       }
-      catch (e) { return {accepted:false,error:e.message} }
+      catch (e) {
+        const extra=name==='prepare_character' && args.fromPrevious && args.create && !lastStory.includes(args.create.姓名)
+          ?' 上轮正文无此称呼。本轮新遇请省略 fromPrevious，接续旧人请核对原称呼。':''
+        return {accepted:false,error:e.message+extra}
+      }
     }
     if(name==='inspect_quests'){
       try {return {accepted:true,result:查询委托(stagedSave,args)}}
@@ -1910,7 +1914,7 @@ export function createPlanDTurnSession(staticData, {
           instruction: settlementLocked
             ? '已达最大结算提交上限，程序已硬停并保留草稿。'
             : '校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。',
-          ...(!settlementLocked && {hint:evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal)}),
+          ...(!settlementLocked && {hint:evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present)}),
           errors: check.errors
         }
       }

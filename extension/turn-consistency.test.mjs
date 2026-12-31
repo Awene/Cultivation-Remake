@@ -293,3 +293,18 @@ test('一次列出多处非原句补档，不代删、不放行，也不丢失�
   assert.match(hint,/fields.personality、fields.background/)
   assert.doesNotMatch(hint,/fields.appearance|傲慢/)
 })
+
+test('无前楼的初见误填路人接续、原地交谈误填到场，原工具退回且只提示撤掉多报项',()=>{
+  const t=make('我问韩映雪山路好走吗？')
+  const bad=t.execPlannerTool('prepare_character',{create:{姓名:'杜七',L:1},
+    fromPrevious:{quote:'杜七经过。',interaction:'我问'}})
+  assert.equal(bad.accepted,false)
+  assert.match(bad.error,/省略 fromPrevious/)
+  assert.ok(handoff(t).accepted)
+  t.buildSettlementUserMessage('韩映雪应了一声。')
+  const r=t.execSettlementTool('submit_settlement',{verdict:'OK',presenceReviews:[{id:han,status:'在场',quote:'韩映雪应了一声。'}]})
+  assert.equal(r.accepted,false)
+  assert.match(r.hint,/presenceReviews.*\[\]/)
+  assert.ok(t.execSettlementTool('submit_settlement',{verdict:'OK',presenceReviews:[]}).accepted)
+  assert.ok(t.getCommitCandidate().finalSave.presentNpcIds.includes(han))
+})

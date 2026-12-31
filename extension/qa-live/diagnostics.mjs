@@ -5,6 +5,7 @@ import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
 const categories=[
   ['milestone',/精选|旧事|newEvent/],
   ['eventState',/更新旧事件|事件状态|旧事件只|事件 ID/],
+  ['previousNpc',/上轮已选正文|上轮正文无此称呼|本轮玩家与此人的交互/],
   ['presenceEvidence',/在场变动|在场引文/],
   ['step',/行动序号/],
   ['capacity',/剩余请求不足|仅能提交交接/],
