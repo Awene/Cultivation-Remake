@@ -152,8 +152,8 @@ function stoneEvidence(text){
   // 允许紧随数额的收付款确认，其他分句的动词不能给这一笔定方向。
   const confirmation=parts[parts.indexOf(clause)+1]??''
   const action=clause+(/^(?:确认|已确认)(?:已经|已)?(?:收款|付款|入账|支付)$/.test(confirmation)?confirmation:'')
-  const retained=/自己|手中|袋|囊|储物|戒指|怀中|的是/
-  const destination=action.split(/[掷抛扔丢][入进]/)[1]
+  const retained=/自己|手中|荷包|钱夹|袋|囊|储物|戒指|纳戒|怀中|袖中|的是/
+  const destination=action.split(/[掷抛扔丢](?:入|进|回)/)[1]
   if(destination&&retained.test(destination))return
   const income=/增加|获得|得到|收下|收到|收取|收款|入账|捡到|拾得|借到|借入|赚到|赚得|多了|[+＋]/.test(action)
   const expense=/支付|打赏|花掉|花费|花了|付款|付出|付了|付给|交出|交付|送出|赠出|借出|借给|减少|扣除|扣了|损失|失去|消耗|耗去|用掉|少了|埋下|埋进|扔|丢弃|丢掉|丢了|[掷抛丢][入进]|毁掉|[-−]/.test(action)
