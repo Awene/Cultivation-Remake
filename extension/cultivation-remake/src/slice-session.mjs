@@ -27,7 +27,7 @@ import { productionPanel } from './production-panel.mjs'
 import { 生产工具集, 生产行动, 查询生产, 执行生产 } from '../lib/crafting/tools.mjs'
 import { 体质说明, 体质表现 } from '../lib/character/physique.mjs'
 import { 体质工具, 变更体质 } from './physique-action.mjs'
-import { checkSaveSchema, classifyStat, createValleyState, decodeStat, encodeStat, fixedOwners, checkReferences, summarizeOutfitAndWeapon } from './save-codec.mjs'
+import { checkSaveSchema, classifyStat, createValleyState, decodeStat, encodeStat, fixedOwners, checkReferences, visibleGear, summarizeOutfitAndWeapon } from './save-codec.mjs'
 import { 人物工具集, createNpcRegistry, currentClothing, findNpc } from '../lib/npc/registry.mjs'
 import { openPresence, meet, presenceSchema, presenceInstructions, settlePresence } from '../lib/npc/absence.mjs'
 import { selectCutaways, cutawayInstructions, splitCutaways, settleCutaways } from '../lib/npc/cutaways.mjs'
@@ -1546,11 +1546,12 @@ export function createPlanDTurnSession(staticData, {
       const playerLook=save=>{
         const hero=save.人物[玩家名], hp=hpSummary(save,玩家名)
         return {
-          境界:境界名称(hero.修炼进度),着装:summarizeOutfitAndWeapon(save,玩家名),
+          境界:境界名称(hero.修炼进度),衣饰:visibleGear(save,玩家名),着装:summarizeOutfitAndWeapon(save,玩家名),
           气色:[hp.mood,...hp.statuses].join('、'),灵石:'灵石余量：'+(hero.持有.灵石>0?'尚有余钱':'已无灵石')
         }
       }
       const firstLook=playerLook(initialSave),lastLook=playerLook(final)
+      timeline.start.push('衣饰只供选写可见细节，按动作取一两处，不逐项报装备、不由外观推断能力。')
       timeline.start.push(称呼+'（主角）'+Object.values(firstLook).filter(Boolean).join('，'))
       const protagonist=initialSave.人物[玩家名]
       if(custom||protagonist.身世||protagonist.体质?.描述||traitText(protagonist.体质)) timeline.start.push(玩家小传(protagonist))
@@ -1566,10 +1567,16 @@ export function createPlanDTurnSession(staticData, {
       recordChanges(称呼,firstLook,lastLook)
       for(const id of new Set((normalized.refs.characters??[]).map(c=>c.id))){
         const before=findNpc(initialSave,id), mvu=mvuState.npcs[id]
-        if(!before || !mvu) continue
+        if(!mvu) continue
+        if(!before){
+          const d=registry.drafts.get(id)
+          if(d) mvu.衣饰=visibleGear({人物:{[d.name]:d.人物},物品库:d.物品库},d.name)
+          continue
+        }
         const name=characterLoresById[id].name
         if(!Object.hasOwn(initialSave.人物,name)) continue
-        const start={可见境界:境界名称(before.修炼进度),气色:hpSummary(initialSave,name).mood,
+        mvu.衣饰=visibleGear(final,name)
+        const start={衣饰:visibleGear(initialSave,name),可见境界:境界名称(before.修炼进度),气色:hpSummary(initialSave,name).mood,
           着装:currentClothing(before.npc信息,summarizeOutfitAndWeapon(initialSave,name))||'暂未描写'}
         recordChanges(name,start,mvu)
         Object.assign(mvu,start)

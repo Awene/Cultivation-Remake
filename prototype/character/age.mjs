@@ -5,7 +5,7 @@ export function 修炼时间占比(生平,抽样) {
 }
 
 // 只在首次生成人物时估算往事。按历年同阶心法、供需相当估算，不套用登场地浓度。
-export function 生成岁月(人物, 随机 = Math.random) {
+export function 生成岁月(人物, 随机 = Math.random, 凡龄) {
   const { 境界, 属性, 灵根, 生平 = [] } = 人物;
   const 有 = k => 生平.includes(k);
   const 取整 = (a, b) => a + Math.floor(随机() * (b - a + 1));
@@ -13,7 +13,7 @@ export function 生成岁月(人物, 随机 = Math.random) {
   let 年龄, 寿命 = 当前.寿命, 进度 = 0, 占比;
   const 推断 = [];
   if (当前.大境界 === '凡人') {
-    年龄 = 取整(16, 80);
+    年龄 = 取整(...(凡龄 ?? [16, 80]));
   } else {
     const 入道 = 有('大器晚成') ? 取整(30, 45) : 取整(12, 20);
     占比 = 修炼时间占比(生平, 随机());

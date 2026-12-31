@@ -1,4 +1,5 @@
 import { 体质读数, 重算体质 } from '../character/physique.mjs'
+import { 形象参数, 初见线索 } from '../character/presentation.mjs'
 import { 生成人物, 人物工具定义 } from '../character/generate.mjs'
 import { hashText } from '../settlement/mvu-commit.mjs'
 import { 境界名称 } from '../growth/breakthrough.mjs'
@@ -48,7 +49,7 @@ export const 人物工具集 = [
     {query:{type:'string'}, nodeId:idField}, []),
   tool('get_character', '按 ID 查当前分支人物。离场收益、损失和结识关系均已结算，勿重复发放或扣除。主角未必知情，初遇不自动揭露来历。', {id:idField}, ['id']),
   tool('prepare_character', '准备实际出场。已有角色填 id，只有确实全新的人物才填 create，二选一。使用返回的 id 交接。不会写入存档。',
-    {id:idField, create:人物工具定义.function.parameters, fromPrevious:previousSchema}, [])
+    {id:idField, create:{...人物工具定义.function.parameters,properties:{...人物工具定义.function.parameters.properties,形象:形象参数}}, fromPrevious:previousSchema}, [])
 ]
 
 export function findNpc(save, id) {
@@ -97,7 +98,7 @@ function identify(entry,p,物品库,outfit) {
   initPrivateProfile(p,entry)
   p.待分配 ??= 0
   p.npc信息 = {
-    外貌:pub?.appearance || '', 着装:outfit({人物:{[name]:p},物品库},name),
+    外貌:pub?.appearance || p.外貌 || '', 着装:outfit({人物:{[name]:p},物品库},name),
     性格:pub?.manner || '', 好感度:0, 道侣:false, 关系:'初见',
     重要性:entry.importance ?? '普通人物', 重要性锁定:false
   }
@@ -121,7 +122,7 @@ function materialize(entry, seed, outfit) {
     }
   } else {
     let state = parseInt(hashText(seed + '/' + id).slice(-8),16)
-    bundle = 生成人物(entry.args,{人物ID:id, 随机:() => (state=(Math.imul(state,1664525)+1013904223)>>>0)/2**32})
+    bundle = 生成人物(entry.args,{人物ID:id,初见:entry.初见, 随机:() => (state=(Math.imul(state,1664525)+1013904223)>>>0)/2**32})
   }
   const {人物:p,物品库,功法库} = bundle
   identify(entry,p,物品库,outfit)
@@ -201,7 +202,8 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
       ...(detail && !p && {简述:entry.summary}),
       ...(current && {境界:境界名称(current.修炼进度), 已故:dead(current), 关系:current.npc信息.关系}),
       ...(life && {已故:life.年龄>=life.寿命}),
-      ...(current && detail && {外貌:current.npc信息.外貌, 身份:current.身份 ?? (role?[role]:[]), 灵根:current.灵根,
+      ...(current && detail && {外貌:current.npc信息.外貌,
+        ...(current.寿元?.外观年龄!=null && {外观年龄:current.寿元.外观年龄,实际年龄:current.寿元.年龄}), 身份:current.身份 ?? (role?[role]:[]), 灵根:current.灵根,
         ...(current.体质 && {体质:体质读数(current.体质)}),
         ...(current.本源ID && {器灵状态:current.离体本源?'离体':'附器'}),
         着装:p ? currentClothing(current.npc信息,outfit(state,name)) : current.npc信息.着装,
@@ -227,7 +229,8 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
       if (entries.has(id) && JSON.stringify(entries.get(id).previous ?? null) !== JSON.stringify(previous))
         throw Error('本轮已经准备过此人，请复用原 ID，不能更换引文重抽')
       if (!entries.has(id)) {
-        const entry = {id,name:n,mode:'blueprint',args:structuredClone(create),previous}
+        const entry = {id,name:n,mode:'blueprint',args:structuredClone(create),previous,初见:初见线索(create,previous)}
+        delete entry.args.形象
         if (previous) {
           // 省略生平原本会随机抽经历。接续路人仅允许上轮已经交代的经历影响生成。
           entry.args.生平 ??= []

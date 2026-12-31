@@ -54,7 +54,7 @@ export function planAppearances(registry, save, plan, mvu, lores, startPanel, ou
     }
     const clothes = draft ? info.着装 : currentClothing(info,outfit(save,name))
     mvu.npcs[id] = {
-      ...mvu.npcs[id], 可见境界:境界名称(p.修炼进度), 着装:clothes || '暂未描写',
+      ...mvu.npcs[id], 外观年龄:p.寿元?.外观年龄, 可见境界:境界名称(p.修炼进度), 着装:clothes || '暂未描写',
       气色:mvu.npcs[id]?.气色 || (draft ? (draft.previous ? '沿用上轮' : '初见') : mood(save,name).mood),
       好感度:info.好感度, 道侣:info.道侣, 关系:info.关系
     }
@@ -114,9 +114,11 @@ export function reviewInstructions(drafts, requests) {
   if (!drafts.length) return []
   return [
     '## 待核验初见人物。逐人提交 appearanceReviews。quote 摘录正文中亲自登场的短句，听闻、回忆、未登场填空字符串。不能用档案块或面板作证。',
+    '外观年龄只约束年貌，不得据此推断实龄。外貌、着装与已定外形、实装矛盾须丢弃，正文硬冲突报 HARD_CONFLICT。',
     '核实档案块确与正文一致，无依据的字段放入 discard。遗漏或偏差用 fields 摘录正文原词修正。只可补列出的字段，缺少依据留空。称呼 label 用正文已公开称呼。确认后才可用其姓名和 ID 更新关系或记忆。',
     ...drafts.map(d=>'- '+d.name+' ['+d.id+'] '+(d.previous?'上轮路人，本轮须有实际交互。':'')+(d.required?'已参与行动，正文缺席应报告 HARD_CONFLICT。':'')+
       '可补 '+(requests.find(r=>r.id===d.id)?.fields.join('、') || '无')+'，已定衣着 '+d.人物.npc信息.着装+
+      (d.人物.寿元?.外观年龄!=null?'，外观约'+d.人物.寿元.外观年龄+'岁':'')+
       (d.人物.npc信息.外貌 ? '，已定外貌 '+d.人物.npc信息.外貌 : ''))
   ]
 }
@@ -155,6 +157,11 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
       if (!visible.includes(v)) return fail('补录只可逐字摘录正文，无正文依据请省略 fields 中的 ' + d.id + '.' + key)
       profile[fieldNames[key]] = v.trim()
     }
+    const age=d.人物.寿元?.外观年龄
+    if (d.人物.种族==='人族' && d.人物.修炼进度?.大境界==='凡人' && age!=null && profile.外貌 &&
+        (/^(?:看上去|约莫|看似|年约)?(?:少年|少女|年轻人)/.test(profile.外貌) && age>=60 ||
+         /^(?:看上去|约莫|看似|年约)?(?:老翁|老妪|年迈的老人)/.test(profile.外貌) && age<=30))
+      return fail('档案与已定年貌不符，核对本人或丢弃外貌字段 '+d.id)
     if (Object.keys(profile).length>1 && !profiles.includes(profile)) profiles.push(profile)
     if (!d.required) {
       try { installNpc(stagedSave,d) } catch (e) { return fail(e.message) }

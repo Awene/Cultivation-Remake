@@ -220,7 +220,8 @@ export function compileGeminiBrief(handoff, {
     if (canNsfw) allowed.add('nsfw')
 
     const intro = [cMvu.可见境界,cLore.layers.public.identity,cMvu.关系 && '与主角关系：'+cMvu.关系,
-      cMvu.着装 && '实时着装：'+cMvu.着装,cMvu.气色].filter(Boolean)
+      cMvu.外观年龄!=null && '外观约'+cMvu.外观年龄+'岁（只写观感，不能推断实龄，以既有外貌为准）',
+      cMvu.着装 && '实时着装：'+cMvu.着装,cMvu.衣饰 && '衣饰细节：'+cMvu.衣饰,cMvu.气色].filter(Boolean)
     const header = '- '+cLore.name+'（'+intro.join('｜')+'）'
     const sub = []
     for (const f of ref.fields || []) {

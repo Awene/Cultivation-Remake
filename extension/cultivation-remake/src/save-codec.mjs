@@ -121,6 +121,21 @@ export function summarizeOutfitAndWeapon(saveObj, name) {
   return parts.join('、')
 }
 
+// 仅供正文作可见细节参考。精确名称摘要仍用旧函数，避免破坏旧档着装依据。
+export function visibleGear(save,name) {
+  const p=save.人物[name], slots=p?.战斗配装?.装备栏
+  if(!slots || p.npc信息?.着装依据===summarizeOutfitAndWeapon(save,name)) return ''
+  const lines=[]
+  for(const pos of ['外套','上装','足部','下装','武器一','武器二','头部']){
+    const ref=p.持有?.装备?.[slots[pos]]?.物品ID
+    const item=ref&&save.物品库?.[ref]
+    if(!item?.名称) continue
+    const detail=String(item.描述??'').split(/[。！？\n]/)[0].slice(0,45)
+    lines.push([pos,item.名称,detail].filter(Boolean).join('·'))
+  }
+  return lines.join('，')
+}
+
 export function createValleyState({hanPreset,hanLore},npcOnly=false) {
   const {shenSample,enemySample,han} = 雪谷样本(hanPreset)
 

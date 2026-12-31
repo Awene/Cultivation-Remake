@@ -450,3 +450,41 @@ test('上轮接续只读已提交的当前候选，拒绝草稿、改文、串�
   assert.ok(review(s,[{id:who.id,quote:''}]).accepted)
   assert.equal(s.getCommitCandidate().finalSave.人物.小药童,undefined)
 })
+
+test('雪地值夜跨 128 个种子，年貌和实装相容，求证失败不写档',()=>{
+  for(let seed=0;seed<128;seed++){
+    const save={人物:{}},reg=createNpcRegistry({save,seed,outfit:()=>'',dead:()=>false})
+    const a=reg.execute('prepare_character',{create:{姓名:'老更夫',L:0,生平:['山脚更夫','独行'],...(seed%2?{形象:{场景:'雪地值夜'}}:{})}},save)
+    const d=reg.drafts.get(a.id),bar=d.人物.战斗配装.装备栏
+    assert.ok(a.实际年龄>=60 && a.实际年龄===a.外观年龄 && bar.足部)
+    if(seed%2)assert.ok(bar.外套)
+    for(const ref of Object.values(bar)) assert.doesNotMatch(d.物品库[d.人物.持有.装备[ref].物品ID].名称,/高跟|长裙|露肩|舞鞋/)
+    assert.deepEqual(save.人物,{})
+  }
+})
+test('规划、简报、档案核验与下一楼沿用本人年貌及衣装，重复补录幂等',()=>{
+  const s=make()
+  assert.equal(s.execPlannerTool('prepare_character',{create:{姓名:'老更夫',L:0,形象:{年龄:80}}}).accepted,false)
+  const a=prepare(s,{create:{姓名:'老更夫',L:0,形象:{场景:'雪地值夜',衣着表达:'男款'}}})
+  const {id}=a
+  assert.ok(plan(s,[id]).accepted)
+  const brief=s.getGeminiBriefText()
+  assert.ok(brief.includes('外观约'+a.外观年龄+'岁') && brief.includes(a.着装))
+  assert.match(brief,/衣饰细节：外套/)
+  s.buildSettlementUserMessage('老更夫走来。'+block(id,'<appearance>少年模样</appearance><personality>沉默</personality>'))
+  assert.equal(review(s,[{id,quote:'老更夫走来'}]).accepted,false)
+  assert.ok(review(s,[{id,quote:'老更夫走来',discard:['appearance'],fields:{personality:'沉默'}}]).accepted)
+  const t=make({previousStat:copy(s.getCommitCandidate().finalSave)})
+  const b=prepare(t,{id})
+  assert.equal(b.外观年龄,a.外观年龄)
+  assert.equal(b.着装,a.着装)
+})
+test('化形童颜、乔装和无外形线索均保留，寿龄另算',()=>{
+  const s=make()
+  const p=prepare(s,{create:{姓名:'太清',种族:'妖族',原身:'仙鹤',L:5.4,形象:{年貌:'鹤发童颜'}}})
+  assert.ok(p.实际年龄>p.外观年龄)
+  assert.equal(p.外貌,'鹤发童颜')
+  const a=prepare(s,{create:{姓名:'老班主',L:0,元阳:true,生平:['男扮女装','舞姬'],形象:{年貌:'老年',衣着表达:'女款',特殊缘由:'登台唱戏'}}})
+  assert.ok(a.实际年龄>=60)
+  assert.ok(prepare(s,{create:{姓名:'路人',L:0}}).着装)
+})
