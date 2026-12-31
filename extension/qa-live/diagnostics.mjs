@@ -3,6 +3,15 @@ import { readMemoryBranch } from '../cultivation-remake/lib/memory/branch.mjs'
 
 // Only report local rule names. Never include the model's arguments, tool response or offending prose.
 const categories=[
+  ['step',/行动序号/],
+  ['capacity',/剩余请求不足|仅能提交交接/],
+  ['unselected',/尚未选择该组|本次不可用|没有新的检索/],
+  ['itemForm',/杂物仅接受|指定境界与品质|指定器型|materialKind|入包时指定数量/],
+  ['batch',/每次只执行一个行动|选组必须单独调用/],
+  ['profileField',/补录必须逐字|补录只可逐字|不能丢弃已定稿/],
+  ['debutQuote',/登场原句|登场引文/],
+  ['eventQuote',/事件原话/],
+  ['memoryId',/knownBy|participants|当前存档人物表/],
   ['questAccept',/manage_quest 接取|接取报酬|委托出资人|私人约定|委托目标与/],
   ['questDeliver',/manage_quest 交付|按原物品 ID|指定交付|委托人|同名物品缺少|交割相反/],
   ['pairedItems',/沿用同名|各自特征|各入袋|同名物品的实例/],

@@ -1167,6 +1167,10 @@ export function createPlanDTurnSession(staticData, {
         }
         if(delivery && out.委托?.名称===delivery.title && ['达成','交付'].includes(args.op))
           result.下一步=deliveryHint(out.save,delivery,step+1)
+        if(name==='generate_item'||name==='manage_inventory'){
+          const next=pairCue(intent,initialSave,out.save,玩家名,step+1)
+          if(next)result.下一步=next
+        }
         const receipt = { accepted:true, actionSig:sig, panelId, result }
         consistency.record({name,args,receipt,before:stagedSave,after:out.save,player:玩家名,initial:initialSave,intent})
         if(out.委托?.状态==='已结清'||out.战外使用||out.背包||out.生产||out.抄录||out.研读?.解锁||args.scene==='驯服妖兽'||out.变化?.灵兽||out.各人变化?.[玩家名]?.灵兽){

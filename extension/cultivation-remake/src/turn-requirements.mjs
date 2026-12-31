@@ -50,8 +50,10 @@ export function pairCue(intent,initial,save,player,step){
   if(!missing.length)return
   const [mark]=missing
   const defined=defs.filter(([,x])=>x.描述?.includes(mark))
-  const tool=defined.length===1?'manage_inventory 获得 id='+defined[0][0]:'generate_item name='+JSON.stringify(pair.name)+' description='+JSON.stringify(mark)
-  return '物品交易，待入包 '+JSON.stringify(missing)+'。下一步 step='+step+' '+tool+'，按实填 origin，每种一件。'
+  const fields=JSON.stringify({step,form:'杂物',name:pair.name,description:mark,origin:'探索'})
+  const tool=defined.length===1?'manage_inventory step='+step+' 获得 id='+defined[0][0]+'，填 origin':
+    '若为新杂物，单独调用 generate_item '+fields
+  return '物品交易，待入包 '+JSON.stringify(missing)+'。'+tool+'，每种一件。'
 }
 
 const pairedItems={
