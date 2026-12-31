@@ -1,6 +1,6 @@
 import { hasRelic, boundByGu, useGu, assertRelics } from '../lib/character/relics.mjs'
 import { 已故 } from './reincarnation.mjs'
-import { actionText } from './turn-requirements.mjs'
+import { actionClauses } from './action-intent.mjs'
 
 // 只有一次性结契需要主动调用。其余能力没有开关，也不向模型暴露可写参数。
 const tool={type:'function',function:{name:'use_relic',description:'玩家本轮明确点名使用问心蛊时调用一次。目标须为在场人物。',
@@ -33,26 +33,64 @@ export function relicHints(save,player,ids){
   return rule?[hasRelic(save,player,'ring')?'仅主角隐匿判定必成。'+rule:rule]:[]
 }
 
-// 只把玩家本轮明确点名的施蛊动作当作授权，排除询问、转述和假设。
+// 施蛊和命令都取本轮最后有效声明。引述中的发令和后文取消的动作不授权。
+const quoted=/[“「『"][^”」』"\n]*[”」』"]/g
+const retract=/刚才|上(?:一|个)|前(?:言|面)|决定|算了|作罢|反悔|成命|改变主意|^(?:等等)?(?:撤回|取消|撤销)$/
 function declaredTarget(input,save,player){
-  const parts=actionText(input.replace(/[「“]问心蛊[」”]/g,'问心蛊')).split('，')
-  for(const part of parts){
-    const s=part.replace(/\s/g,'')
+  let selected
+  const marked=String(input??'').replace(/[「“『"]问心蛊[」”』"]/g,'问心蛊')
+  for(const {text,mode} of actionClauses(marked)){
+    if(mode==='reported'||mode==='conditional')continue
+    const s=text.replace(quoted,'').replace(/\s/g,'')
+    const mentions=/问心蛊|施蛊|下蛊/.test(s)
+    if(mode==='cancel'&&(mentions||retract.test(s))){selected=undefined;continue}
+    if(!mentions)continue
+    if(mode==='negative'){selected=undefined;continue}
     if(!s.includes('问心蛊'))continue
     const targets=Object.entries(save.人物).filter(([n,p])=>n!==player&&
       [n,p.npc信息?.称呼].some(x=>typeof x==='string'&&x&&s.includes(x)))
-    if(targets.length!==1)continue
+    if(targets.length!==1){
+      if(targets.length>1)selected=null
+      continue
+    }
     const [name,p]=targets[0]
-    // 否定、疑问只检查动作词，避免“未央”等名字导致有效指令被吞掉。
     const verb=[name,p.npc信息?.称呼].filter(Boolean).reduce((line,n)=>line.replaceAll(n,'某人'),s)
-    if(/^某人|不|未|没有|取消|拒绝|禁止|别|暂缓|以后|准备|计划|打算|可否|可以吗|如何|怎么|假使|询问|问道|想知道|说过/.test(verb))continue
-    if(/(?:用|施放|释放|发动|种下|种入|下|施|放出|催动|打入|植入)问心蛊|问心蛊.{0,6}(?:施蛊|种入|植入|打入|控制|下蛊)/.test(verb))return name
+    if(/^某人|^(?:他|她|别人|对方|旁人|有人)|以后|准备|计划|打算|可否|可以吗|如何|怎么|假使|询问|问道|想知道|说过|[吗呢]$/.test(verb))continue
+    if(!/(?:用|施放|释放|发动|种下|种入|下|施|放出|催动|打入|植入)问心蛊|问心蛊.{0,6}(?:施蛊|种入|植入|打入|控制|下蛊)/.test(verb))continue
+    if(/不|未|没有|取消|拒绝|禁止|别|暂缓/.test(verb)){selected=undefined;continue}
+    // 一生只能选一次。并列点名尚未消歧，不能由规划任择其一。
+    if(/改为|改对|改向|改成|转而/.test(s))selected=name
+    else if(selected===undefined||selected===name)selected=name
+    else selected=null
   }
+  return selected
+}
+
+// “不要出手”否定攻击，“不要停手”否定停手，“不命令”则没有发令。
+function commandFor(input,who){
+  let order
+  const addressed=/(?:命令|吩咐|下令|号令|勒令|让|指示|要求|嘱咐)(?:了|给)?某人|(?:对|向)某人(?:下达|发出)?(?:下令|命令|指令|号令|要求|吩咐)/
+  for(const {text,mode} of actionClauses(input)){
+    if(mode==='reported'||mode==='conditional')continue
+    const s=text.replace(/\s/g,'')
+    if(mode==='cancel'&&(retract.test(s)||s.includes(who)||/命令|指令/.test(s))){order=undefined;continue}
+    const direct=s.replace(quoted,'')
+    if(!direct.includes(who)||!addressed.test(direct.replaceAll(who,'某人')))continue
+    const line=s.replaceAll(who,'某人')
+    if(/^(?:他|她|对方|旁人|听人|有人)(?:曾|又|也|在|正)?(?:命令|要求|让|请|嘱咐)/.test(line))continue
+    if(mode==='negative'||/(?:不|未|没有|不会|没|别)(?:再)?(?:命令|吩咐|下令|号令|勒令|指令|让|指示|要求|嘱咐)/.test(line)){
+      order=undefined;continue
+    }
+    const stop=/(?:停手|住手|停止(?:攻击|出手|进攻)|原地不动|跳过行动|停下攻击|(?:不许|禁止|不得|不要|不准|别|停止)(?:再|继续)?(?:出手|攻击|进攻|动手))/.test(line)
+      &&!/(?:不许|禁止|不得|不要|不准|别|不让)(?:再)?(?:停手|住手|停止攻击|原地不动|跳过行动)/.test(line)
+    order={stop}
+  }
+  return order
 }
 export function executeRelic(input,player,args,ids,text){
   const {op,targetName}=args
   if(op!=='施蛊'||!available(input,player))throw Error('未获得问心蛊或已使用。')
-  if(!targetName||declaredTarget(text,input,player)!==targetName)throw Error('问心蛊须由玩家明确声明并点名唯一目标。')
+  if(!targetName||declaredTarget(text,input,player)!==targetName)throw Object.assign(Error('问心蛊须由玩家明确声明并点名唯一目标。'),{code:'ACTION_DENIED'})
   const p=input.人物[targetName]
   if(!p?.npc信息||!ids.includes(p.人物ID)||已故(p))throw Error('问心蛊须指定在场且在世的人物。')
   const save=structuredClone(input)
@@ -78,8 +116,7 @@ export function guBattleOrders(save,state,input,args){
   if(!boundByGu(save,id)||args.event)return args
   const who=Object.keys(save.人物).find(n=>save.人物[n].人物ID===id)
   if(!who||!state.参战[who]||state.参战[who].离场)return args
-  const commands=actionText(input).split('，').filter(s=>s.includes(who)&&/(?:命令|吩咐|下令|勒令|让|指示)/.test(s))
-  if(!commands.some(s=>/(?:停手|住手|停止攻击|不要出手|原地不动|跳过行动)/.test(s)&&!/(?:不许|禁止|不得|不要|不让)(?:停手|住手|停止攻击|原地不动)/.test(s)))return args
+  if(!commandFor(input,who)?.stop)return args
   const orders=(args.orders??[]).filter(x=>x.id!==id)
   if(args.rounds>1)throw Error(who+'奉命停手，本次只推进一轮，不能再交给托管攻击。')
   return {...args,orders:[...orders,{id,主要:{类型:'跳过'},额外:{类型:'跳过'}}]}
@@ -109,8 +146,7 @@ export const relicRule={
     const bound=save.天地灵宝.受蛊人&&Object.keys(save.人物).find(n=>boundByGu(save,save.人物[n].人物ID)&&
       (audience.includes(save.人物[n].人物ID)||rows.includes(save.人物[n].人物ID)))
     if(bound)lines.push(bound+'受问心蛊约束，'+guRule)
-    const command=!!bound&&actionText(input).split('，').some(s=>
-      s.includes(bound)&&/(?:命令|吩咐|下令|号令|勒令|指令|让|要求)/.test(s)||/(?:令其|让她|让他)/.test(s))
+    const command=!!bound&&!!commandFor(input,bound)
     const proof={lines,bound,command,onlyBound:audience.length===1,ledger:expected}
     proseCheck(proof,summary)
     return proof
