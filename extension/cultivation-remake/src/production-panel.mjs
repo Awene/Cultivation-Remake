@@ -1,6 +1,6 @@
 // 每次投料只截取公开图鉴字段。不要把实例、配方库或战斗规则对象带入聊天。
 const pick=(source,keys)=>Object.fromEntries(keys.filter(k=>source?.[k]!=null).map(k=>[k,source[k]]))
-const itemFields=['类型','名称','子类','形式','描述','大境界','品质','五行','五行精华','制造加成','消耗','攻击动作']
+const itemFields=['类型','名称','子类','形式','描述','大境界','品质','五行','五行精华','制造加成','灵炉加成','消耗','攻击动作']
 const status=s=>pick(s,['名称','状态','层数'])
 function item(def,integrity){
   if(!def?.名称)return null
@@ -20,7 +20,7 @@ function replay(d,record,out){
   const x=out.生产
   if(!Number.isFinite(record.门槛)||!Number.isFinite(x.表现)||!out.elapsedSeconds)return
   const trace={seconds:out.elapsedSeconds,plannedSeconds:record.计划秒,
-    check:{ability:record.能力,threshold:record.门槛,score:x.表现,aid:record.辅助,tool:record.器具||0,
+    check:{ability:record.能力,threshold:record.门槛,score:x.灵炉?.原表现??x.表现,aid:record.辅助,tool:record.器具||0,
       resonance:record.共鸣||0,extra:x.附加难度||0}}
   if(d.operations||d.tool==='process_material'){
     if(!d.operations&&(!d.element||!d.result))return
@@ -35,7 +35,7 @@ function replay(d,record,out){
       return {...batch,gain}
     })
     trace.baseCapacity=record.基础炉量
-    trace.capacity=record.容量
+    trace.capacity=record.容量*(x.灵炉?.倍数??1)
     if(record.品质)trace.quality=record.品质
   }
   return trace
@@ -48,6 +48,11 @@ export function productionPanel(tool,args,before,who,out,record={}){
   const mats=ids.map(id=>item(before.物品库[id]))
   if(mats.some(m=>!m))return
   const data={tool,mats,paid:x.消耗,count:x.实际,planned:args.quantity??1,skill:x.技艺??'炼器'}
+  if(x.灵炉){
+    data.furnace=pick(x.灵炉,['来源','原表现','终表现','原品','预算加成','倍数','专用'])
+    data.plannedInputs=data.planned
+    data.planned*=x.灵炉.倍数
+  }
   if(x.实际)data.result=item(x.产物,x.完整度)
   if(out.reason)data.reason=out.reason
   if(x.完炉!=null)data.rounds=x.完炉

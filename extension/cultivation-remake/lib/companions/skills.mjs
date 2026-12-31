@@ -1,3 +1,4 @@
+import { 炉炼预算率 } from '../crafting/furnace.mjs';
 import { 大境界, 品质系数, 预算, 报价, 生成代价 } from '../balance/prices.mjs';
 import { 主动类型, 高消耗档位, 功法定价, 功法标尺, 校验功法 } from '../combat/arts.mjs';
 import { 读取消耗 } from '../combat/rules.mjs';
@@ -89,7 +90,7 @@ export function 重算技能(原术, 模板, L, Q) {
     if (类型==='阵法') 术.基础数值.作用范围 = 原术.基础数值.作用范围 ?? 1;
   }
   if (组件.length) {
-    const b = 预算({境界:术.大境界,品质:术.品质,额外百分比:(倍率-1)*100+倍率*(模板.制造加成??0)});
+    const b = 预算({境界:术.大境界,品质:术.品质,额外百分比:(倍率-1)*100+倍率*炉炼预算率(模板.制造加成,模板.灵炉加成)});
     b.总额 *= Math.max(0,1-总和(Object.values(分配)));
     const pool = 候选词(类型);
     let 代价 = 原术.代价;

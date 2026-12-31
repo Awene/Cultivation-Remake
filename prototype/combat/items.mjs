@@ -1,3 +1,4 @@
+import { 灵炉加成 } from '../crafting/furnace.mjs';
 import { 校验功效声明 } from '../consumables/story.mjs';
 import { 校验触发效果 } from './triggers.mjs';
 import { 校验单效 } from './consumables.mjs';
@@ -26,10 +27,10 @@ export const 生产词条表 = {
 export const 生产词条池 = Object.keys(生产词条表);
 // 生产点与战斗效果预算独立。存档只记录词条名，按品质派生投入，禁止传入数值。
 const 工具点数 = {凡:10,黄:12,玄:15,地:24,天:30};
-export function 生产词条预算(品质) {
+export function 生产词条预算(品质,炉加成=0) {
   if (!Object.hasOwn(工具点数,品质)) throw Error('未知生产工具品质');
-  const 总额 = 工具点数[品质];
-  const 条数 = 总额 > 15 ? 2 : 1;
+  const 总额 = 工具点数[品质]*(1+炉加成/100);
+  const 条数 = 工具点数[品质] > 15 ? 2 : 1;
   return {总额,条数,每条:总额/条数};
 }
 
@@ -45,9 +46,9 @@ export const 穿戴部位 = ['头部', '上装', '下装', '足部', '外套', '
 export const 装备类型 = ['武器', ...穿戴部位, '饰品'];
 const 基本字段 = ['名称', '描述', '类型', '价值'];
 const 品阶字段 = [...基本字段, '大境界', '品质'];
-const 效果字段 = [...品阶字段, '五行精华', '消耗', '效果'];
+const 效果字段 = [...品阶字段, '灵炉加成', '五行精华', '消耗', '效果'];
 const 字段表 = {
-  工具: [...品阶字段, '子类', '生产特长', '生产词条'],
+  工具: [...品阶字段, '子类', '生产特长', '生产词条', '灵炉加成'],
   杂物: 基本字段, 素材: [...品阶字段, '五行精华'], 典籍: [...品阶字段, '内容','完整度'],
   消耗品: [...效果字段, '形式', '副作用', '制造加成'], 饰品: [...效果字段, '子类', '器型名', '触发效果', '代价', '制造加成'],
 };
@@ -80,6 +81,7 @@ export function 物品定义(库, id) {
     throw new Error('物品定义无效 ' + id);
   if (Object.hasOwn(def,'价值') && (!Number.isSafeInteger(def.价值)||def.价值<1)) throw Error('价值须为正整数灵石');
   if (Object.hasOwn(def,'制造加成') && (!Number.isInteger(def.制造加成) || Math.abs(def.制造加成)>50 || def.制造加成%10)) throw Error('制造加成须在 ±50% 内，按 10% 分档');
+  if (Object.hasOwn(def,'灵炉加成') && def.灵炉加成!==灵炉加成) throw Error('无效的灵炉加成');
   校验功效声明(def.描述);
   if (def.类型==='杂物' && /传[音讯]符/.test(def.名称) &&
       /用过的|已(?:读|焚|听完)|残符|(?:反复|多次|重复)(?:收听|播放|听取)|可复听/.test(def.名称+def.描述))

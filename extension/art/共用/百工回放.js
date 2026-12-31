@@ -64,6 +64,7 @@ function valid(d,trace){
   const sum=k=>bs.reduce((v,b)=>v+(b[k]||0),0)
   return sum('count')===d.count&&sum('paid')===d.paid&&sum('seconds')===trace.seconds&&sum('gain')===(d.gain||0)
 }
+const inputs=d=>d.plannedInputs??d.planned
 function schedule(d,trace){
   const frames=[]
   const kind=kindOf(d),steps=trace.batches,unit=unitOf(d)
@@ -83,10 +84,11 @@ function schedule(d,trace){
     paid+=b.paid
     const boost=d.aids?.length
     const check=b.kind==='复刻'&&i?'单炉可制 '+trace.capacity+' '+unit+'，本炉投 '+b.paid+' 份':
+      d.furnace?d.furnace.来源+'　表现 '+plus(c.score)+' → '+plus(d.furnace.终表现)+'　完炉必成':
       '能力 '+fmt(c.ability)+'　门槛 '+fmt(c.threshold)+'　表现 '+plus(c.score)
     add('work',op,first?(boost?3.6:2.85):2.1,check)
     const settle=b.interrupted?d.reason+'，本次投料未收回'+(d.asset?'，原装备保留':''):
-      !b.count?'试制失败，余下 '+(d.planned-paid)+' 份未投':
+      !b.count?'试制失败，余下 '+(inputs(d)-paid)+' 份未投':
       d.asset?d.asset.名称+' → '+d.result.名称+'　完整度 '+d.asset.完整度+' → '+d.result.完整度:
       kind==='material'?grade(d.mats[0])+' → '+grade(d.result):
       d.result.名称+' ×'+b.count+(b.gain!=null?'　'+d.skill+'熟练度 +'+b.gain:'')
@@ -126,13 +128,14 @@ function balance(d,trace){
     part((d.newRecipe?'掌握':'依方')+'《'+d.recipe+'》','recipe')
     for(const a of d.aids||[])part(a.类型+' · '+a.名称+' '+plus(a.分数)+' 分')
   }
+  if(d.furnace)part(d.furnace.来源+(d.furnace.倍数===2?' · 产量翻倍':'')+(d.furnace.专用?' · 灵炉专方':''),'process')
   if(d.operations)part((d.reason?'原定工序　':'工序　')+d.operations.join('、'),'process')
   if(d.reason||d.count<d.planned){
     if(d.asset)part(d.paid?'原装备保留，已投材料消耗':'原装备保留','loss')
     else if(d.tool!=='process_material'){
       if(d.reason)part('中断这炉已耗每种 '+trace.batches.at(-1).paid+' 份','loss')
       else if(!d.count)part('未获得新配方','loss')
-      if(d.planned>d.paid)part('每种剩 '+(d.planned-d.paid)+' 份未投','loss')
+      if(inputs(d)>d.paid)part('每种剩 '+(inputs(d)-d.paid)+' 份未投','loss')
       if(d.receipt.变化.some(s=>s.includes('未达稳定复刻门槛')))part('未达稳定复刻门槛','loss')
     }
   }
@@ -197,6 +200,11 @@ function buildLedger(body,d,trace,select){
   }else if(m?.repeat!=null){
     row('复刻判定','门槛 '+exact(c.threshold+m.discount-m.repeatDiscount)+'，表现 '+plus(m.repeat)+(m.repeat>=0?'，可以复刻':'，无法稳定复刻'))
   }
+  if(d.furnace){
+    const f=d.furnace
+    row(f.来源,'完炉必成，表现 '+plus(c.score)+' → '+plus(f.终表现)+(f.倍数===2?'，每份成品 ×2':''))
+    if(d.result)row('炉炼成品',f.原品+'品 → '+d.result.品质+'品，词条预算再加 '+f.预算加成+'%')
+  }
   if(trace.quality){
     const q=trace.quality
     row('制造加成','工艺 '+q.craft+' 档、材料 '+q.material+' 档，取较低档 × 10% = '+plus(q.bonus)+'%')
@@ -219,7 +227,7 @@ function buildLedger(body,d,trace,select){
   })
   if(trace.batches.length>1)row('累计','每种消耗 '+d.paid+' 份，制成 '+d.count+' '+unitOf(d))
   if(d.reason)row('中断',d.reason+'，原定 '+duration(trace.plannedSeconds)+'，实际 '+duration(trace.seconds),'cr-negative')
-  if(d.planned>d.paid)row('未投材料','每种 '+(d.planned-d.paid)+' 份')
+  if(inputs(d)>d.paid)row('未投材料','每种 '+(inputs(d)-d.paid)+' 份')
   if(d.growth){
     const g=d.growth
     group(d.skill+'熟练度')
@@ -513,8 +521,8 @@ function mount(host,d,trace,options,items){
     itemButtons.forEach(({amount},j)=>{
       amount.textContent=material?essence(d.mats[0]):(j?'辅':'主')+'材 '+(paid?'−'+paid:'未投')
     })
-    source.textContent=material?'消耗 '+paid+' 份':'每种已耗 '+paid+' / '+d.planned
-    leftBar.style.transform='scaleX('+paid/d.planned+')'
+    source.textContent=material?'消耗 '+paid+' 份':'每种已耗 '+paid+' / '+inputs(d)
+    leftBar.style.transform='scaleX('+paid/inputs(d)+')'
     if(result){
       result.hidden=!received
       qty.textContent=d.asset?grade(d.result||d.asset):'×'+count+'　'+grade(d.result)

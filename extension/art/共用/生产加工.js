@@ -222,6 +222,10 @@ function summary(box,d,list,mats){
     make(title,'span','',(d.newRecipe?'掌握':'依方')+'《'+d.recipe+'》')
     for(const a of d.aids||[])make(ledger,'span','pr-aid',a.类型+' · '+a.名称+' +'+(Math.round(a.分数*1e4)/1e4)+' 分')
   }
+  if(d.furnace){
+    const f=d.furnace
+    make(box,'div','pr-recipe',f.来源+' · 完炉必成'+(f.倍数===2?' · 产量翻倍':'')+(f.专用?' · 灵炉专方':''))
+  }
   if(d.tool==='process_material'&&d.result)compare(box,d)
   if(d.reason||(d.count<d.planned&&!d.operations)){
     const warning=make(box,'div','pr-loss')
@@ -231,7 +235,8 @@ function summary(box,d,list,mats){
     else{
       make(warning,'span','','计划 '+d.planned+' 件，制成 '+d.count+' 件')
       make(warning,'span','','每种素材已用 '+d.paid+' 份')
-      if(d.planned>d.paid)make(warning,'span','','各有 '+(d.planned-d.paid)+' 份未投')
+      const inputs=d.plannedInputs??d.planned
+      if(inputs>d.paid)make(warning,'span','','各有 '+(inputs-d.paid)+' 份未投')
       if(d.count>0&&!d.reason&&d.receipt.变化.some(t=>t.includes('未达稳定复刻门槛')))make(warning,'span','','未达稳定复刻门槛')
     }
   }

@@ -1,3 +1,4 @@
+import { 炉炼预算率 } from '../crafting/furnace.mjs';
 // 丹药的进度按本期百分点计，绝对药力在成品登记前确定。
 // 此表同时供生成器、物品校验、服药与突破试算使用，避免引入战斗或人物生成依赖。
 import { 大境界, 品质系数 } from '../balance/prices.mjs'
@@ -27,7 +28,7 @@ export const 修炼药类=[
 const 辅助名={筑基:'凝基',金丹:'凝丹',元婴:'定心',化神:'悟道'}
 const 辅助描述={筑基:'筑基时五维计分增加',金丹:'结丹初始注灵增加',元婴:'心魔每击攻分降低',化神:'化神三考难度降低'}
 
-export function 生成专用药效(主效,L,Q,加成=0) {
+export function 生成专用药效(主效,L,Q,加成=0,炉加成=0) {
   if (!L) throw Error('修炼和突破丹药须指定炼气及以上的境界')
   if (!Number.isFinite(加成) || 加成 < -50 || 加成 > 50) throw Error('修炼丹药的工艺修正须在 −50% 到 +50% 之间')
   const target=大境界[L]
@@ -38,7 +39,7 @@ export function 生成专用药效(主效,L,Q,加成=0) {
     return {字根:维度+'洗髓',效果:{洗髓:{维度,提升值}},
       说明:target+'期专用，'+维度+'最多增加 '+提升值+' 点，五维共用本境一次洗髓机会。'}
   }
-  const 炼成=base=>Math.round(base[Q]*(100+加成))/100
+  const 炼成=base=>Math.round(base[Q]*(100+炉炼预算率(加成,炉加成)))/100
   if (主效==='修为丹') {
     const 增加修为=炼成(修为药力)
     return {字根:'修为',效果:{增加修为},说明:'同境界修为增加 '+增加修为+' 个百分点，每实际增加 1 点产生 '+单位丹毒[Q]+' 点丹毒。'}
@@ -78,6 +79,7 @@ export function 校验修炼丹药(x) {
     return
   }
   const base=(key==='增加修为'?修为药力:降谴药力)[q]
-  if (!Number.isFinite(n) || n<base*0.5 || n>base*1.5)
+  const 上限=x.灵炉加成?Math.round(base*(100+炉炼预算率(x.制造加成,x.灵炉加成)))/100:base*1.5
+  if (!Number.isFinite(n) || n<base*0.5 || n>上限)
     throw Error('修炼丹药须有有效品阶和单项药力，不能附加消耗或副作用')
 }
