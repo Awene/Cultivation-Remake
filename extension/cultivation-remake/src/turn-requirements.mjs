@@ -171,6 +171,14 @@ function exchangeFor({initial,save,player,intent},q){
   return pairs.length?{client,clientId:q.人物ID,pairs}:null
 }
 
+const recallOnly=input=>/不再(?:次)?结算|只(?:是)?回忆|仅(?:仅)?回忆|不重复结算/.test(input)
+function priorExchange({input,initial,previousPanels}){
+  if(!recallOnly(input)||!/交给|交出|交还/.test(input)||!/留|剩/.test(input))return
+  const exchanges=Object.values(previousPanels??{}).flatMap(p=>p?.type==='quest' && p.exchange?[p.exchange]:[])
+    .filter(x=>initial.委托结案?.[x.title]==='已结清' && initial.人物[x.client]?.人物ID===x.clientId)
+  return exchanges.length===1?exchanges[0]:undefined
+}
+
 const quests={
   id:'quests',
   capture({name,args,before,after,player,receipt,intent,initial}){
@@ -195,9 +203,12 @@ const quests={
   },
   plan(ctx,steps){
     const {intent,summary,save,initial,player,interrupted}=ctx
+    // 只在原交割确有依据且本轮明确追问时，把“委托已结清”读作旧事。
+    const past=priorExchange(ctx)
+    if(past && steps.length)throw Error('本轮仅回忆已有交割，不办理委托。')
     const expected=!interrupted && !declined.test(summary)
-    const take=expected && accept.test(intent) || accept.test(actionText(summary))
-    const deliver=expected && paid.test(intent) || paid.test(actionText(summary))
+    const take=!past && (expected && accept.test(intent) || accept.test(actionText(summary)))
+    const deliver=!past && (expected && paid.test(intent) || paid.test(actionText(summary)))
     const accepts=steps.filter(x=>x.op==='接取'), deliveries=steps.filter(x=>x.op==='交付')
     if(take && !accepts.length)throw Error('接下委托须用 manage_quest 接取，填 step、title、terms{goal,delivery,currency}，私人另填 npcName。查询或写入记忆不能接单。')
     if(deliver && !deliveries.length)throw Error('委托结清须有 manage_quest 交付回执，达成或单独转账不能结案。')
@@ -272,14 +283,15 @@ function checkDirection({given,kept},text){
 // 只从本分支上次已核对的交付面板读事实，不能凭现持有人倒推历史。
 const recall={
   id:'recall',
-  plan({input,initial,save,previousPanels,plan}){
-    if(!/不再(?:次)?结算|只(?:是)?回忆|仅(?:仅)?回忆|不重复结算/.test(input))return
+  plan(ctx){
+    const {input,initial,save,plan}=ctx
+    if(!recallOnly(input))return
     const balance=wallets(initial)
     if(wallets(save)!==balance)throw Error('仅回忆，不收付或转移物品。')
-    const exchanges=Object.values(previousPanels).flatMap(p=>p.type==='quest' && p.exchange?[p.exchange]:[])
-      .filter(x=>initial.委托结案?.[x.title]==='已结清' && initial.人物[x.client]?.人物ID===x.clientId &&
-        plan.refs.characters?.some(r=>r.id===x.clientId))
-    const facts=exchanges.length===1 && /交给|交出|交还/.test(input) && /留|剩/.test(input) ? exchanges[0].pairs:[]
+    const prior=priorExchange(ctx)
+    if(prior && !plan.refs.characters?.some(r=>r.id===prior.clientId))
+      throw Error('追问上次交割，请在 refs.characters 引用原委托人 '+prior.clientId+'。')
+    const facts=prior?.pairs??[]
     return {balance,facts,askPay:/报酬|结清|赏金/.test(input)}
   },
   writer({facts}){
@@ -335,16 +347,17 @@ const claims={
   capture({name,args}){
     if(name==='manage_quest')return args.op
   },
-  plan({battle,initial,save,input},operations){
+  plan(ctx,operations){
+    const {battle,initial,save,input}=ctx
     const readOnly=/(?:不|别)(?:拾取|拿走|取走|捡起)/.test(input) && /不(?:办理)?(?:交差|交付|收款)/.test(input)
     if(readOnly && (operations.length || wallets(initial)!==wallets(save)))throw Error('本轮明确不取物、不交割，不能改变委托或持有。')
-    return {battle:!!battle,accepted:operations.includes('接取'),delivered:operations.includes('交付'),readOnly:readOnly?wallets(initial):null}
+    return {battle:!!battle,accepted:operations.includes('接取'),delivered:operations.includes('交付'),past:!!priorExchange(ctx),readOnly:readOnly?wallets(initial):null}
   },
-  story({battle,accepted,delivered},{text}){
+  story({battle,accepted,delivered,past},{text}){
     const action=actionText(text)
-    if(!accepted && /你(?:当场|正式|就此|已)?(?:接下|接取|接受)了?(?:这|那|一|个|份|项|桩){0,4}委托/.test(action))
+    if(!past && !accepted && /你(?:当场|正式|就此|已)?(?:接下|接取|接受)了?(?:这|那|一|个|份|项|桩){0,4}委托/.test(action))
       throw Error('正文写成接取，但本轮没有委托回执。')
-    if(!delivered && /(?:你|双方)(?:当场|正式|就此|已)?结清了?(?:这|那|一|个|份|项|桩){0,4}委托/.test(action))
+    if(!past && !delivered && /(?:你|双方)(?:当场|正式|就此|已)?结清了?(?:这|那|一|个|份|项|桩){0,4}委托/.test(action))
       throw Error('正文写成结清，但本轮没有交付回执。')
     if(!battle && /你(?:和|与|们|俩)/.test(action) && /(?:切磋|交手|交锋|打完)了(?:一|两|[二三四五六七八九十\d]+)(?:轮|回合)/.test(action))
       throw Error('正文已写交锋，缺少战斗回执。')

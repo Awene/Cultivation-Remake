@@ -128,6 +128,12 @@ test('同名异物按委托目标和前后持有人校验。交错及收件人�
   assert.equal(c.panels[3].exchange.clientId,han)
   const question='我问韩映雪上回交给她什么，自己留下什么？只回忆，不重复结算。'
   const q=make(question,c.finalSave,{previousPanels:c.panels})
+  const old=make(question,c.finalSave,{previousPanels:c.panels})
+  assert.match(handoff(old,'委托已经结清。',[]).error,/原委托人/)
+  assert.equal(handoff(old,'委托已经结清。').accepted,true)
+  old.buildSettlementUserMessage('此前你结清了委托，交出银龙纹，保留赤凤纹。')
+  assert.equal(old.execSettlementTool('submit_settlement',{verdict:'OK'}).accepted,true)
+  assert.deepEqual(old.getCommitCandidate().finalSave.人物[hero].持有,c.finalSave.人物[hero].持有)
   assert.ok(handoff(q).accepted)
   assert.match(q.getGeminiBriefText(),/交出银龙纹，自留赤凤纹/)
   const draft=JSON.parse(JSON.stringify(q.exportRecoveryDraft({rawProse:'她只说收到了银龙纹铜符。'})))
