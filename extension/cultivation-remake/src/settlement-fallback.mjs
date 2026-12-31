@@ -72,6 +72,7 @@ function fields(save,name,hero) {
     for(const k of Object.keys(skills??{})) add('技艺','技艺.'+group+'.'+k,skills,k,k)
   }
   for(const key of Object.keys(h.物品??{})){
+    if(key.startsWith('天地灵器/'))continue // 消耗和转交必须更新同一份授权
     const def=save.物品库?.[key]
     if (def) add('物品','持有.物品.'+key,h.物品,key,def.名称,{def,key})
   }

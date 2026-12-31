@@ -1,18 +1,8 @@
-import { 装备类型, 物品定义 } from '../../lib/combat/items.mjs';
-import { 登记装备 } from '../../lib/equipment/generate.mjs';
+import { grantRelic, officialRelics } from '../../lib/inventory/relics.mjs';
 import { icon } from './icons.mjs';
 import '../item-icons.js';
 
-// 只允许作者指定的物品定义。未启用的构想仅在试选页展示，不进入物品描述或叙事上下文。
-export const relics=[
-  {id:'mirror',idea:'入梦演武',intro:'梦里与自己的影子交手，醒时仍记得那一招。',
-    def:{类型:'饰品',子类:'项链',名称:'照心璧',描述:'一方青玉古璧，背面有极细的剑痕。灵性尚未苏醒。',大境界:'凡人',品质:'凡',
-      五行精华:{金:1,木:1,水:1,火:1,土:1},效果:{}}},
-  {id:'seed',idea:'珠中洞天',intro:'小小一粒珠中，自有溪泉一眼、灵田半亩。',
-    def:{类型:'杂物',名称:'息壤珠',描述:'一颗温润的琥珀珠，珠心封着一粒种子。灵性尚未苏醒。'}},
-  {id:'dial',idea:'回溯光阴',intro:'拨动晷针，重见一件旧物曾经历的片刻光阴。',
-    def:{类型:'杂物',名称:'溯光晷',描述:'一面掌心大小的铜晷，指针停在子夜。灵性尚未苏醒。'}}
-];
+export const relics=officialRelics;
 
 export function chosenRelic(s){
   if(s.relic==='')return null;
@@ -24,57 +14,62 @@ export const relicLabel=s=>chosenRelic(s)?.def.名称??'不携带';
 
 export function applyRelic(s,save){
   const item=chosenRelic(s);
-  if(!item)return;
-  const id='天地灵器/'+item.id,bag=save.人物[save.玩家名].持有;
-  if(Object.hasOwn(save.物品库,id))throw Error('天地灵器已登记');
-  if(装备类型.includes(item.def.类型)){
-    // 带入行囊，不挤占玩家手选的装备栏。
-    bag.装备[id]=登记装备(save.物品库,id,{装备:item.def});
-  }else{
-    save.物品库[id]=structuredClone(物品定义({[id]:item.def},id));
-    bag.物品[id]=1;
-  }
+  if(item)return grantRelic(save,save.玩家名,item.id);
 }
 
 export function renderRelics(s){
   const selected=chosenRelic(s);
   const option=item=>{
     const active=item===selected;
-    return '<button class="relicChoice" data-a="relic" data-v="'+(item?.id??'')+'" aria-pressed="'+active+'">'+
-      '<i>'+(item?RemakeIcons.icon(item.def):icon('飞羽'))+'</i><span><b>'+(item?.def.名称??'不携带')+'</b>'+
+    return '<button type="button" class="relicChoice" data-a="relic" data-v="'+(item?.id??'')+'" aria-pressed="'+active+'">'+
+      '<i aria-hidden="true">'+(item?RemakeIcons.icon(item.def):icon('飞羽'))+'</i><span><b>'+(item?.def.名称??'不携带')+'</b>'+
       (item?'<em>'+item.idea+'</em>':'')+'<small>'+(item?.intro??'只携所学与行囊，凭自身入道。')+'</small></span>'+
-      '<i class="relicTick">'+(active?icon('check'):'')+'</i></button>';
+      '<i class="relicTick" aria-hidden="true">'+(active?icon('check'):'')+'</i></button>';
   };
   return '<section class="relicPage" aria-label="选择天地灵器"><p>可携一件入世，不耗开局点数。</p>'+
     [null,...relics].map(option).join('')+
-    '<p class="relicNote">此卷为样品。选定后收入行囊，所述神通暂未开启。</p></section>';
+    '<p class="relicNote">选定后收入行囊。魔戒需自行佩戴。</p></section>';
 }
 
 // 云山前的器物图以同一圈金线刻度作衬，换器时只替换中心纹样。
 const repeat=(count,draw)=>Array.from({length:count},(_,i)=>
   '<g transform="rotate('+i*360/count+')">'+draw(i)+'</g>').join('');
 export function relicArt(s){
-  const item=chosenRelic(s),kind=item?.id??'mirror';
-  const colors={mirror:['#c6f5da','#419686','#134443'],seed:['#fff2be','#d88e37','#782b19'],dial:['#cfe6ec','#527697','#232f50']}[kind];
+  const kind=chosenRelic(s)?.id??'none';
+  const colors={
+    none:['#f1f7e9','#88c5ae','#295b66'],
+    gu:['#ffe2aa','#b74940','#431730'],furnace:['#8ae0cb','#386f6d','#1f3341'],
+    ring:['#ffdc91','#933322','#311e2a'],field:['#fff8ca','#97ced4','#486595']
+  }[kind];
   const band='<circle r="122" fill="none" stroke="url(#metal)" stroke-width="4"/>'+
     '<circle r="112" fill="none" stroke="#ffdc94" stroke-width="1.5"/>'+
     repeat(16,()=>'<path d="M0 -113Q8 -96 20 -98Q10 -91 0 -99Q-10 -91 -20 -98Q-8 -96 0 -113Z" fill="url(#metal)"/>');
-  const mirror='<path fill-rule="evenodd" fill="url(#stone)" d="M0 -120 A120 120 0 1 1 -.1 -120 Z M0 -34 A34 34 0 1 1 -.1 -34 Z"/>'+
-    band+'<circle r="36" fill="none" stroke="url(#metal)" stroke-width="6"/>'+
-    repeat(4,()=>'<path d="M-59 -68 Q-28 -99 0 -80 C23 -64 42 -86 24 -91 C10 -95 12 -78 21 -85 M-45 -61 Q-22 -81 -9 -63 C6 -47 30 -48 54 -69 M-28 -45 Q-18 -58 -6 -48" fill="none" stroke="#dbffdd" opacity=".75" stroke-width="2.5"/>'+
-      '<path d="M0 -45 L5 -55 0 -63 -5 -55Z" fill="#f8da90"/>')+
-    '<path d="M-9 112Q-3 133 0 142Q3 133 9 112M0 131L13 144 0 157 -13 144Z" fill="none" stroke="#a53824" stroke-width="5"/>'+
-    '<path fill="#a63222" d="M-5 158Q-7 195 -43 216 Q-5 212 4 168L-3 199Q12 179 5 156Z"/><circle cy="159" r="8" fill="url(#metal)"/>';
-  const seed='<circle r="111" fill="url(#stone)"/><circle r="107" fill="none" stroke="#ffdf88" stroke-width="2"/>'+
-    '<path d="M-75 -54 Q-35 -115 33 -83 Q-26 -86 -75 -35Z" fill="#fff8da" opacity=".63"/>'+
-    '<g stroke="#7a411f" stroke-width="3" fill="none"><path d="M0 59Q-30 22 11 -20M-8 17Q-18 -2 -39 -13"/>'+
-    '<path d="M1 -8Q0 -49 58 -53Q44 -2 1 -8M-11 11Q-43 17 -59 -20Q-26 -22 -11 11" fill="url(#metal)"/>'+
-    '<path d="M-15 42Q-36 34 -44 63Q-20 71 0 53" fill="#542b19"/></g>';
-  const dial='<circle r="122" fill="url(#stone)"/>'+band+'<g stroke="#f9d999" fill="none">'+
-    repeat(60,i=>'<path d="M0 -87V-'+(i%5?82:71)+'"/>')+
-    repeat(12,()=>'<path d="M0 -62Q4 -32 30 -52Q12 -14 0 -8Q-8 -16 0 -62Z"/>')+
-    '<circle r="67"/><circle r="23"/></g><path fill="url(#metal)" d="M-47 52L-7 -8 72 -72 7 9Z"/>'+
-    '<circle r="8" fill="#a6332d" stroke="#ffd585" stroke-width="3"/>';
+  const none='<g fill="url(#stone)" stroke="url(#metal)" stroke-width="4" stroke-linejoin="round">'+
+    '<path d="M-73 71Q-98 -69 105 -116L89 -49L42 -30L81 -34Q67 3 42 23L-1 29L31 35Q0 62 -73 71Z"/>'+
+    '<path d="M-112 119Q-50 45 55 -57M-45 42L-56 -6M-20 17L-19 -48M8 -11L44 -13" fill="none" stroke-linecap="round"/></g>';
+  // 左幅器物画沿用卷中金线与石色。右幅选择及背包图标仍统一走 RemakeIcons。
+  const gu=[1,-1].map(sign=>'<g transform="scale('+sign+' 1)" fill="url(#stone)" stroke="url(#metal)" stroke-width="3">'+
+    '<path d="M-6 -10Q-48 -102 -139 -75Q-125 -20 -18 8Q-99 19 -87 67Q-44 73 -6 10Z"/>'+
+    '<path d="M-20 -8L-117 -62M-62 -30L-81 -68M-64 -30L-97 -29M-24 18L-71 55" opacity=".8"/></g>').join('')+
+    '<path d="M-49 -111Q-16 -101 -6 -64M49 -111Q16 -101 6 -64" fill="none" stroke="url(#metal)" stroke-width="4"/>'+
+    '<path d="M0 -65C-50 -32 -26 58 0 114C26 58 50 -32 0 -65Z" stroke="url(#metal)" stroke-width="5" fill="url(#stone)"/>'+
+    '<path d="M0 -23L11 0L0 42L-11 0Z" fill="url(#metal)"/><circle cy="-55" r="12" fill="url(#metal)"/>';
+  const furnace='<g stroke="url(#metal)" stroke-width="5" fill="url(#stone)">'+
+    '<path d="M-68 46L-80 104H-60L-37 64M68 46L80 104H60L37 64"/>'+
+    '<path d="M-85 -43C-183 -101 -137 16 -87 5M85 -43C183 -101 137 16 87 5" stroke-width="12" fill="none"/>'+
+    '<path d="M-82 -47C-157 117 157 117 82 -47Z"/><path d="M-95 -49Q-88 -99 -11 -100L0 -115L11 -100Q88 -99 95 -49Z"/>'+
+    '<path d="M-93 -37H93M-75 -71H75M-55 63H55"/><circle cy="12" r="31"/></g>'+
+    '<path fill="url(#metal)" d="M0 -18A30 30 0 0 0 0 42A15 15 0 0 0 0 12A15 15 0 0 1 0 -18"/>'+
+    '<circle cy="-3" r="4" fill="url(#metal)"/><circle cy="27" r="4" fill="#244447"/><circle cy="-113" r="13" fill="url(#metal)"/>';
+  const ring='<g transform="rotate(-29)" fill="none" stroke="url(#metal)">'+
+    '<ellipse rx="117" ry="69" stroke-width="32"/><ellipse rx="117" ry="69" stroke="#814921" stroke-width="15"/>'+
+    '<ellipse rx="117" ry="69" stroke-width="6" stroke-dasharray="3 10"/>'+
+    '<path d="M-110 7Q0 100 110 7Q92 96 0 96Q-92 96 -110 7Z" fill="url(#metal)" stroke-width="3"/>'+
+    '<path d="M-32 76L0 52L32 76L0 108Z" fill="url(#stone)" stroke-width="4"/><path d="M-12 76H12M0 63V89" stroke-width="3"/></g>';
+  const field='<circle r="122" fill="url(#stone)" opacity=".92"/>'+band+
+    repeat(8,()=>'<path d="M0 -90Q18 -44 53 -52Q20 -27 0 -38Q-20 -27 -53 -52Q-18 -44 0 -90Z" stroke="#fff1bd" fill="none" stroke-width="2"/>')+
+    '<path d="M-71 0Q0 -64 71 0Q0 64 -71 0Z" fill="#314568" stroke="url(#metal)" stroke-width="4"/>'+
+    '<circle r="27" fill="url(#metal)"/><circle r="18" fill="url(#stone)"/><circle r="9" fill="#273756"/><circle cx="-6" cy="-7" r="5" fill="#fff"/>';
   return '<svg class="relicArt" viewBox="-240 -228 480 475" aria-hidden="true"><defs>'+
     '<radialGradient id="stone" cx=".34" cy=".24" r=".82">'+colors.map((c,i)=>'<stop offset="'+[0,.52,1][i]+'" stop-color="'+c+'"/>').join('')+'</radialGradient>'+
     '<linearGradient id="metal" x2=".42" y2="1"><stop stop-color="#8c5826"/><stop offset=".28" stop-color="#fff1b9"/><stop offset=".6" stop-color="#c78939"/><stop offset=".82" stop-color="#f9e8ac"/><stop offset="1" stop-color="#8e572b"/></linearGradient>'+
@@ -82,5 +77,5 @@ export function relicArt(s){
     '<circle r="217" fill="url(#shine)"/><g stroke="var(--etch)" fill="none">'+
     '<circle r="197" stroke-dasharray="2 7"/><circle r="174"/><circle r="167" stroke-width=".65"/>'+
     repeat(24,i=>'<path d="M0 -171v-'+(i%3?9:22)+'"/>'+(i%3?'':'<path d="M0 -196L5 -180 0 -169 -5 -180Z" fill="url(#metal)"/>'))+
-    '</g><g class="treasure">'+({mirror,seed,dial})[kind]+'</g></svg>';
+    '</g><g class="treasure">'+({none,gu,furnace,ring,field})[kind]+'</g></svg>';
 }

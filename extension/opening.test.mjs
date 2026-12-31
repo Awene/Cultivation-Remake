@@ -229,14 +229,14 @@ test('同名冲突、伪造行囊、超支和错误地点均在写入前拒绝',
 test('所有难度从封存完整回读，开篇包含所选主角、地点、身份、装备与伙伴，不泄露立绘和隐藏人物',()=>{
   const towns=data.rawGraph.nodes.filter(isHome)
   for(const [i,[level]] of degree.entries()){
-    const c={...custom(2),level:i,years:{age:29,life:90,look:28},freeIdentity:'执药人',relic:'mirror',
+    const c={...custom(2),level:i,years:{age:29,life:90,look:28},freeIdentity:'执药人',relic:'ring',
       partners:['沈梨','沈桃','沈杏'].map(name=>({name,sex:'女',race:'人族',L:1,relation:'同门',appearance:'白衣',personality:'寡言'}))}
     if(!i)acquire(c.basket,generate({kind:'灵石'},1,c.L),1)
     const restored=parseChoices(reload({版本:choiceVersion,选择:c}),towns,data.npcCatalog)
     assert.deepEqual(restored,c)
     const {prompt,save}=buildOpening(data,restored)
     assert.equal(save.开局.难度,level)
-    for(const word of [level,hero,'凡人','执药人','松津城','药铺门前','照心璧','29 岁','28 岁',c.appearance,c.background,c.prose,'沈杏','白衣'])
+    for(const word of [level,hero,'凡人','执药人','松津城','药铺门前','魔戒','29 岁','28 岁',c.appearance,c.background,c.prose,'沈杏','白衣'])
       assert.ok(prompt.includes(word),word)
     assert.doesNotMatch(prompt,/凡人凡人|base64|remake_meta|stat_data|undefined|\[object Object\]/)
     if(!i)assert.ok(prompt.includes('灵石'))

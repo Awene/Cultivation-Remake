@@ -1,3 +1,4 @@
+import { prepareRelicTransfer } from './relics.mjs';
 import { 附器中 } from '../character/spirits.mjs';
 import { 装备入库 } from './stock.mjs';
 import { 装备类型, 穿戴部位, 读取装备, 读取物品, 物品定义 } from '../combat/items.mjs';
@@ -152,6 +153,7 @@ function 增减(h,id,n){
   else Object.defineProperty(h.物品,id,{value:x+n,writable:true,enumerable:true,configurable:true});
 }
 export function 获得(save,p,id,n,来源){
+  if(id.startsWith('天地灵器/')) throw Error('灵宝不可从普通奖励重复领取');
   if(!来源) throw Error('获得须说明外部来源');
   const x=物品定义(save.物品库,id);
   const h=p.持有;
@@ -192,6 +194,7 @@ export function 操作(save,player,a,在场){
   const npc=交接?同行(save,npcName,在场):null;
   const from=op==='收取'?npc:player,to=op==='交给'?npc:player;
   const h=from.持有,目标=to.持有;
+  const transfer=穿脱?null:prepareRelicTransfer(save,from,交接?to:null,id);
   const 动词=op==='收取'?'从'+npcName+'收取':op==='交给'?'交给'+npcName:op;
   if(!gear){
     const x=读取物品(h.物品,id,save.物品库);
@@ -205,6 +208,7 @@ export function 操作(save,player,a,在场){
       const guarded=to.npc信息.外来随身品??=[];
       if(!guarded.includes(id)) guarded.push(id);
     }
+    transfer();
     return {摘要:动词+'「'+x.名称+'」×'+n,物品ID:id,转出后:h.物品[id]??0,...(交接&&{转入后:目标.物品[id]})};
   }
   const v=自有(h.装备,id);
@@ -225,13 +229,14 @@ export function 操作(save,player,a,在场){
     return {摘要:slot+'穿戴「'+x.名称+'」'+(旧件?'，原装备留在背包':''),装备ID:id,卸下ID:旧件};
   }
   检查装备转让(from,id,v);
-  if(op==='拆解') return 拆解(save,from,id,x);
+  if(op==='拆解'){const ret=拆解(save,from,id,x);transfer();return ret;}
   if(交接){
     const 库=目标.装备??={};
     if(Object.hasOwn(库,id)) throw Error('接收方已有相同实例编号');
     Object.defineProperty(库,id,{value:v,writable:true,enumerable:true,configurable:true});
   }
   delete h.装备[id];
+  transfer();
   return {摘要:动词+'「'+x.名称+'」',装备ID:id,完整度:v.完整度};
 }
 
