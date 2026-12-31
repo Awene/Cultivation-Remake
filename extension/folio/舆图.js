@@ -141,7 +141,7 @@ const worldAtlas=(()=>{
     const c={W:0,H:0,dpr:1,x:0,y:0,s:1,borders:false,names:true}
     const painter=createFolioPainter(canvas,c,near,atlas,asset,port.fullMap)
     let focus=near?home:null,free=false,active=null,tick=0
-    const fit=()=>Math.min((c.W-10)/sheet.w,(c.H-10)/sheet.h)
+    const fit=()=>Math.min(Math.max(1,c.W-10)/sheet.w,Math.max(1,c.H-10)/sheet.h)
     const wheel=near?null:FanjieWater.wheel({
       scale:()=>c.s,min:fit,max:48,zoom,rate:.0021,limit:350
     })
@@ -177,7 +177,10 @@ const worldAtlas=(()=>{
       if(!stage.isConnected)return
       wheel?.stop()
       const {width,height}=entry.contentRect
+      // 手动缩放后隐藏州域目录会改变画布高度。保持相对于全览的倍率，转屏同理。
+      const ratio=free&&c.W&&c.H?c.s/fit():0
       c.W=width;c.H=height;c.dpr=Math.min(devicePixelRatio||1,2)
+      if(ratio&&width&&height)c.s=clamp(ratio*fit(),fit(),48)
       canvas.width=Math.round(width*c.dpr)
       canvas.height=Math.round(height*c.dpr)
       schedule()
@@ -309,6 +312,7 @@ const worldAtlas=(()=>{
       clear()
       input.value=''
       if(p&&!p.box){
+        index.hidden=true
         aside.hidden=false
         aside.innerHTML='<div>'+tool('less','close','','收起地志')+'<span>'+esc([p.domain,p.type].filter(Boolean).join(' · '))+'</span>'+
           '<h3>'+esc(p.name)+'</h3></div>'+
@@ -337,9 +341,11 @@ const worldAtlas=(()=>{
       else{input.value=value;input.focus();suggest(value)}
     }
     control('close').onclick=close
+    const restore=port.expandAtlas()
     dialog.onclose=()=>{
       map?.destroy()
       dialog.remove()
+      restore()
       full=null
       if(previous?.isConnected)previous.focus({preventScroll:true})
       else document.querySelector('[data-map-open]')?.focus({preventScroll:true})
