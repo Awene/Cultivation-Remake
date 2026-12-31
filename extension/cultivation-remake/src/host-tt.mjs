@@ -38,6 +38,7 @@ import { eventSlots, presentation, silent, pointNotice, offerSelector, refreshOf
 import { closingBills } from '../ui/prose/volume.mjs'
 import { paintGrowthPortraits } from '../ui/prose/growth-portraits.mjs'
 import { recentReplies, clearHistoryCache, peekStat, readStat, prepareHistory, BUDGET, MAX_BYTES, HISTORY_LIMIT } from './history.mjs'
+import { verifyRelicHistory } from './relic-history.mjs'
 import { createChatOwner } from './chat-owner.mjs'
 import { operationId, parentBasis, checkBasis, draftHash, checkDraft, sameReceipt } from './turn-target.mjs'
 import { bindNativeTurns } from './native-turn.mjs'
@@ -472,6 +473,7 @@ function assertTarget(st,lock,draft,msg,creating=false) {
       readMemoryBranch(st.chat,i-1,{index:false}).key!==memoryParent)
     throw new TransportError('TARGET_CHANGED','本轮输入、目标回复或历史候选已改变，已停止提交。')
   checkLineage(st.chat,i-1,RULES_VERSION,draft.binding)
+  lock.lineage?.assertCurrent(st.chat)
   // 正常提交、断线补存和已有回执都经这里。首轮没有父档时也不能直接发放开局能力。
   const previous=baseCommitVersion?resolveParent(prev,lock.parent):null
   if(draft.candidate?.finalSave)checkTurnRelic(previous,draft.candidate.finalSave)
@@ -519,6 +521,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     lock.assertActive=()=>{
       assert()
       if (!owner.canWrite(chatId)) throw new TransportError('READ_ONLY',owner.reason(chatId))
+      // 结算期间仍核对候选和灵宝。其余修订由 assertTarget 拦截，保留核验成功的待存草稿。
+      lock.lineage?.assertCurrent(st.chat,!lock.settling)
     }
     return lock
   }
@@ -961,6 +965,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const save=checkTurnStart(chatId,chat.length,parent)
       readMemoryBranch(chat,chat.length,{index:false})
       checkLineage(chat,chat.length,RULES_VERSION,ref)
+      lock.lineage=await verifyRelicHistory(chat,floor+1,RULES_VERSION,lock.assertActive)
+      lock.assertActive()
+      guard()
       const [name,npc]=identifyPerson(save,id)
       let person,changed,world=[]
       if(op){
@@ -1067,6 +1074,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
     try {
       await chronicle.beginTurn()
+      lock.lineage=await verifyRelicHistory(history,firstIndex,RULES_VERSION,lock.assertActive)
+      lock.assertActive()
+      checkBase()
       const parentMsg=st.chat[firstIndex-1]
       const selectedMeta=parentMsg?.variables?.[parentMsg?.swipe_id??0]?.remake_meta
       const staticData = await getStaticData(effectiveRef(selectedMeta))
@@ -1346,6 +1356,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       await chronicle.beginTurn()
       lock.parent=await parentState(st.chat,draft.targetFloor-2)
       assertTarget(st,lock,draft,targetMsg)
+      lock.lineage=await verifyRelicHistory(st.chat,draft.targetFloor-1,RULES_VERSION,lock.assertActive)
+      assertTarget(st,lock,draft,targetMsg)
       let outcome,route
       const slot=targetMsg.variables?.[draft.targetSwipe]
       if (awaiting(targetMsg,draft))
@@ -1542,6 +1554,7 @@ async function runSettlementAndCommit({
     throw new TransportError('RECOVERY_UNAVAILABLE','无法持久保存核验进度，已暂停。请先导出草稿，恢复本地存储后再试。')
   }
   notify('结算核验中…')
+  lock.settling=true
   const settleRes = await runPlanDToolLoop({
     stage: 'settle',
     route,
@@ -1656,7 +1669,7 @@ async function persistCandidate({ctx,st,chatId,draft,targetMsg,lock,recoveryStor
   assertTarget(st,lock,draft,targetMsg)
   if(slot()!==saved || !matchesPackage())throw new TransportError('TARGET_CHANGED','整理期间本轮候选已变化。')
   try {
-    history?.apply()
+    if(history)lock.lineage.applyHistory(history)
     assertTarget(st,lock,draft,targetMsg)
     if (!unconfirmed.has(targetMsg)) unconfirmed.set(targetMsg,new Set())
     unconfirmed.get(targetMsg).add(draft.operationId)

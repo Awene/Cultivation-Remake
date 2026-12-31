@@ -2197,6 +2197,100 @@ test('S4 已由旧版恢复的异常末楼在选组前停止，不覆盖旧档�
   }
 })
 
+// 真实宿主中已经载入的旧聊天不会再走备份预检。重签整条链，确保失败点是本世授权。
+for(const [variant,before,after] of [
+  ['多一楼','used','gu'],['过期缺口','used','gu'],['冷祖先','used','gu'],
+  ['中途获得',null,'ring'],['中途丢失','ring',null],['中途换宝','ring','field']
+])test('S4 已加载历史 · '+variant+' 在选组和校录前拒绝，未选候选隔离',async t=>{
+  const {volumeFixture}=await import('./qa-backup-fixture.mjs')
+  const {sample,readStat}=await volumeFixture()
+  const {grantRelic,useGu}=await import('./cultivation-remake/lib/character/relics.mjs')
+  const {gzipSync}=await import('node:zlib')
+  const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
+  const manifest=await describeRelease(data)
+  const releases=createReleases({currentGeneration:1,initial:manifest.releaseId,entries:[{manifest,engine:planD,load:async()=>data}]})
+  const {st,controller,selections,briefs,requests,turn}=hostFixture(t,releases)
+  let writes=0
+  st.saveChatConditional=async()=>{writes++}
+  const n=variant==='冷祖先'?10:4
+  const rows=st.chat=JSON.parse(JSON.stringify(sample(n,2,false).chat))
+  const slot=i=>rows[2*i].variables[1]
+  // 未选中的候选从未获得灵宝。它们既不能掩盖异常，也不能阻止恢复完好的选择。
+  const valid=structuredClone(rows)
+  let prior
+  for(let i=1;i<=n;i++){
+    const v=slot(i),m=v.remake_meta,stat=structuredClone(await readStat(v))
+    const power=i<3?before:after
+    if(power)grantRelic(stat,'沈青舟',power==='used'?'gu':power)
+    if(power==='used')useGu(stat,'沈青舟',han)
+    m.statHash=stateHash({stat_data:stat,remake_meta:m})
+    bindSnapshot(m,{parentRevision:prior?.bindingHash??null},m.operationId)
+    if(variant==='过期缺口'&&i===3){
+      delete v.stat_data
+      v.remake_expired=true
+    }else if(v.remake_gzip)v.remake_gzip=gzipSync(JSON.stringify(stat)).toString('base64')
+    else v.stat_data=stat
+    prior=m
+  }
+  await readStat(slot(2))
+  const beforeWrite=JSON.stringify(rows)
+  await assert.rejects(controller.runFullTurn('我停下来。'),{code:'RELIC_TRANSITION'})
+  await assert.rejects(controller.setNpcFollow({chatId:'chat',slot:slot(n),id:han,follow:true}),{code:'RELIC_TRANSITION'})
+  assert.equal(JSON.stringify(st.chat),beforeWrite)
+  assert.equal(writes+requests.length+selections.length+briefs.length,0)
+  // 保留违规末候选为未选兄弟，重新选用完好的链。若扫描了全部分支，这一步会被误拦。
+  valid.at(-1).variables[0].remake_gzip='damaged-other-swipe'
+  delete valid.at(-1).variables[0].stat_data
+  st.chat=valid
+  const sibling=JSON.stringify(valid.at(-1).variables[0])
+  const result=await turn('他停了下来。',planArgs(),{verdict:'OK'})
+  assert.ok(result.ok,result.error)
+  assert.equal(JSON.stringify(st.chat[2*n].variables[0]),sibling)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.parentCandidateId,valid[2*n].variables[1].remake_meta.candidateId)
+})
+
+test('S4 选组期间旧楼灵宝原地变化，规划工具和正文不再运行',async t=>{
+  const {grantRelic}=await import('./cultivation-remake/lib/character/relics.mjs')
+  const {st,ctx,turn,selections,requests,briefs}=hostFixture(t)
+  for(let i=0;i<4;i++)assert.ok((await turn('山谷无声。',planArgs(),{verdict:'OK'})).ok)
+  const service=ctx.ConnectionManagerRequestService,send=service.sendRequest
+  let writes=0
+  st.saveChatConditional=async()=>{writes++}
+  service.sendRequest=async(...args)=>{
+    const res=await send(...args)
+    grantRelic(st.chat[2].variables[0].stat_data,'沈青舟','ring')
+    return res
+  }
+  const counts=[selections.length+1,requests.length,briefs.length]
+  await assert.rejects(turn('他停下脚步。',planArgs(),{verdict:'OK'}),{code:'TARGET_CHANGED'})
+  assert.deepEqual([selections.length,requests.length,briefs.length],counts)
+  assert.equal(writes,0)
+  assert.equal(st.chat.length,9)
+})
+
+test('S4 断线后补存也核对远祖，旧楼原地损坏时保留草稿，修复后只补存一次',async t=>{
+  const {grantRelic}=await import('./cultivation-remake/lib/character/relics.mjs')
+  const {st,controller,turn,requests,store}=hostFixture(t)
+  for(let i=0;i<4;i++)assert.ok((await turn('雪落无声。',planArgs(),{verdict:'OK'})).ok)
+  let writes=0
+  st.saveChatConditional=async()=>++writes!==2
+  await assert.rejects(turn('山风吹过。',planArgs(),{verdict:'OK'}),{code:'SAVE_FAILED'})
+  const draft=structuredClone(store.loadDraft('chat')),count=requests.length
+  assert.equal(draft.status,'PENDING_SAVE')
+  const old=st.chat[2].variables[0].stat_data
+  grantRelic(old,'沈青舟','ring')
+  const before=JSON.stringify(st.chat)
+  await assert.rejects(controller.retrySettlementOnly(),{code:'TARGET_CHANGED'})
+  assert.equal(JSON.stringify(st.chat),before)
+  assert.equal(writes,2)
+  assert.deepEqual(store.loadDraft('chat'),draft)
+  delete old.天地灵宝
+  assert.ok((await controller.retrySettlementOnly()).ok)
+  assert.equal(writes,3)
+  assert.equal(requests.length,count)
+  assert.equal(st.chat.at(-1).variables[0].remake_meta.operationId,draft.operationId)
+})
+
 test('S4 正常提交及断线补存都不能从无灵宝的父楼获得灵宝',async t=>{
   const {createReleases,describeRelease,planD}=await import('./cultivation-remake/src/release-context.mjs')
   const {grantRelic}=await import('./cultivation-remake/lib/character/relics.mjs')
