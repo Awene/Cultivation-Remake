@@ -1,7 +1,10 @@
 // 只用于备份传输。宿主仍保存独立 gzip，不引入跨候选指针或共享可写对象。
 import {packJSON} from './history.mjs'
 
-// 以人物、世界书为自然边界。各段拼回原 JSON 后才解析，勿把单独一段视为对象或字段。
+// 给每本书至多 64 组条目，其余空间留给人物、书头等。按索引分组，单条改字不移动后续边界。
+const bookGroups=64
+
+// 以人物、世界书条目为自然边界。各段拼回原 JSON 后才解析，勿把单独一段视为对象或字段。
 function split(stat,json) {
   if(json.length<65536||!stat.人物||typeof stat.人物!=='object')return [json]
   const pieces=[]
@@ -15,9 +18,19 @@ function split(stat,json) {
       comma=','
       if((level===0&&k==='人物'||level===1||level===2&&k==='本局管理')&&
          v&&typeof v==='object'&&!Array.isArray(v))emit(v,level+1)
-      else if(level===3&&k==='book'){
+      else if(level===3&&k==='book'&&Array.isArray(v?.entries)){
         flush()
-        pieces.push(JSON.stringify(v))
+        emit(v,4)
+        flush()
+      }else if(level===4&&k==='entries'&&Array.isArray(v)&&v.length>1){
+        buffer+='['
+        flush()
+        const stride=Math.ceil(v.length/bookGroups)
+        for(let i=0;i<v.length;i+=stride){
+          const group=JSON.stringify(v.slice(i,i+stride))
+          pieces.push((i?',':'')+group.slice(1,-1))
+        }
+        buffer+=']'
       }else buffer+=JSON.stringify(v)
       if(level===1&&buffer.length>=32768)flush()
     }
@@ -25,8 +38,12 @@ function split(stat,json) {
   }
   emit(stat,0)
   flush()
-  if(pieces.length>128||pieces.join('')!==json)return [json]
-  return pieces
+  if(pieces.join('')!==json)return [json]
+  if(pieces.length<=128)return pieces
+  // 人物和条目同时很多时仍遵守 v2 单槽上限，合并相邻片段而不退回整槽。
+  const grouped=[],stride=Math.ceil(pieces.length/128)
+  for(let i=0;i<pieces.length;i+=stride)grouped.push(pieces.slice(i,i+stride).join(''))
+  return grouped
 }
 
 // 只对本地、已脱离宿主的导出副本操作。压缩包尾的 ISIZE 仅作是否值得分块的提示。
