@@ -1,6 +1,7 @@
 // 只读所选候选的 panels。这里不引用 stat_data，也不拿后续楼层的持有补历史。
 import '../theme.js'
 import '../item-icons.js'
+import {arrivalLayout} from './arrival.mjs'
 import * as view from './library.mjs'
 import {art} from './media.mjs'
 import {endBook} from './volume.mjs'
@@ -22,6 +23,7 @@ export const silent=p=>p?.type==='attributes'||p?.type==='heart'||
   (p?.type==='scene'&&quietScenes.has(p.data?.标题))
 
 const byType=new Map([
+  ['character','character'],
   ['quest','quest'],['items','market'],['cultivation','cultivation'],['dual','dual'],
   ['medicine','medicine'],['breakthrough','breakthrough'],
   ['noncombat','check'],['field_use','field'],['transfer','transfer'],
@@ -121,6 +123,7 @@ function loot(d){
 }
 
 const layouts={
+  character:arrivalLayout,
   ...receiptLayouts,...selectionLayouts,...actionLayouts,
   check:[[view.CheckCSS],p=>view.CheckUI.render(p.data),view.checkArt],
   field:[[view.CheckCSS,view.FieldCSS],p=>view.FieldUI.render({data:p.data}),view.checkArt],

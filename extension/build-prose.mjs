@@ -150,6 +150,12 @@ const book=take(read('楼末合卷/index.html'),/<div id="book"[^]+?(?=\n\s*<\/a
 literal('bookHTML',book)
 parts.push(take(read('楼末合卷/合卷.js'),/function line\([^]+?\n}/),
   read('楼末合卷/账单.js').replace('function renderLedger','export function renderLedger'))
+// 06–09 只提取公开回执模板。缺少获准画稿时按原稿使用文字栏。
+literal('ArrivalCSS',read('人物登场/登场.css').slice(read('人物登场/登场.css').indexOf('.arrival{'))+
+  '\n'+read('人物登场/随身.css').split('#journal{')[0])
+parts.push('export function drawArrival(panel,esc,icon){',
+  'const valley={portraits:{}}',read('人物登场/人物卡.js'),
+  'return renderArrival({panel})','}')
 const result=parts.join('\n\n')+'\n'
 if(process.argv.includes('--check')){
   if(readFileSync(target,'utf8').replace(/\r\n/g,'\n')!==result)throw Error('请运行 node extension/build-prose.mjs 同步正文绘制组件')

@@ -179,7 +179,7 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
     if (info.外貌 && !data.外貌) stored.隐藏预设外貌=true
     const direct=grades.changes.find(c=>c.direct && c.id===d.id)
     Object.assign(data,publicFields(profile,stored,direct?.extra))
-    panels[d.panelId] = {id:d.panelId,type:'character',grade:stored.重要性,data,...(d.previous && {continued:true})}
+    panels[d.panelId] = {id:d.panelId,characterId:d.id,type:'character',grade:stored.重要性,data,...(d.previous && {continued:true})}
   }
   try {
     settleGrades(grades,{save:stagedSave,proposal,visible,prose,profiles,panels,omitted,requests})

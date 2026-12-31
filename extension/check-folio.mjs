@@ -20,6 +20,15 @@ const z=createPlanDTurnSession(data,{previousStat:v}),ids=['player',...v.present
 z.execPlannerTool('create_battle',{battleType:'切磋',participants:ids.map((id,i)=>({id,team:i+1}))})
 z.execPlannerTool('advance_battle',{orders:ids.map(id=>({id,主要:{类型:'跳过'},额外:{类型:'跳过'}}))})
 const fight=z.exportRecoveryDraft().stagedSave
+// 正式投影参与 50 药、50 同伴、50 功法压力检查，不加载试阅清单。
+for(let i=1;i<=50;i++){
+  const bag=fight.人物.沈青舟.持有
+  fight.物品库['药'+i]={名称:'归元丹'+i,类型:'消耗品',形式:'丹药',品质:'玄',大境界:'筑基',效果:{恢复气血:i}}
+  bag.物品['药'+i]=1
+  bag.灵兽['试鸟'+i]=structuredClone(bag.灵兽.乘风)
+  fight.功法库['诀'+i]={名称:'霁月剑诀'+i,类型:'御物',大境界:'筑基',品质:'玄',消耗:'灵气: 10',特殊效果:[]}
+  bag.功法.push('诀'+i)
+}
 initImportance(v,data.npcCatalog,data.hanPreset)
 发放点数(v.人物.沈青舟,'元婴','地',6)
 v.历练={'采药归山':{状态:'进行中',目标:'取药草',交物:[{名称:'灵草',数量:1}]}}
@@ -58,6 +67,23 @@ try{
     })
     document.querySelector('#chat').innerHTML=chat.map((_,i)=>'<div class="mes" mesid="'+i+'"><div class="mes_text"></div></div>').join('')
     window.calls=[]
+    window.arrivals=async(i,swipe=0)=>{
+      const {renderProseWithBattlePanels}=await import('/extension/cultivation-remake/src/host-tt.mjs')
+      const panels={}
+      for(const [j,style] of [{},{continued:true},{kind:'promotion',history:{性格:'此前已知'}},{kind:'return'},{}].entries()){
+        const id=String(j+1)
+        panels[id]={id,type:'character',grade:'核心人物',...(j!==4&&{characterId:'npc_fj_04_002'}),...style,
+          data:{称呼:swipe?'另一候选':'雪中剑修',外貌:'银发<雪>，眉间一点朱砂。',着装:'上装:青衣、下装:长裤',性格:'慎言'}}
+      }
+      const slot={stat_data:structuredClone(v),remake_meta:{floor:i,swipe,commitVersion:'arr'+i+swipe,panels}}
+      slot.remake_meta.statHash=stateHash(slot)
+      chat[i].variables[swipe]=slot
+      chat[i].swipe_id=swipe
+      const el=document.querySelector('[mesid="'+i+'"] .mes_text')
+      chat[i].mes='<panel id="1"/><panel id="1"/><panel id="2"/><panel id="4"/>'
+      renderProseWithBattlePanels(el,chat[i].mes,'',i,panels)
+      refresh()
+    }
     window.openFight=()=>{
       const slot={stat_data:fight,remake_meta:{floor:1,swipe:0,commitVersion:'r2'}}
       slot.remake_meta.statHash=stateHash(slot)
@@ -177,8 +203,46 @@ try{
   await key('edit').waitFor({state:'detached'})
   await click('world:战况')
   await check()
+  const main=frame(1).locator('#battleOrders select[name=main]'),extra=frame(1).locator('#battleOrders select[name=extra]')
+  for(const [sel,prefix] of [[main,'霁月剑诀'],[extra,'归元丹'],[extra,'试鸟']]){
+    const opts=await sel.locator('option').allTextContents()
+    assert.equal(opts.filter(x=>x.includes(prefix)).length,50,prefix)
+    await sel.selectOption({index:opts.findIndex(x=>x.includes(prefix+'50'))})
+    assert.ok(await frame(1).locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1),prefix+' 超宽')
+  }
   await click('battleFill')
   assert.match(await page.locator('#send_textarea').inputValue(),/本轮我/)
+  const input=page.locator('#send_textarea')
+  const draft=await input.inputValue()
+  assert.match(draft,/霁月剑诀50.*试鸟50/)
+  for(const i of [0,1]){
+    await page.evaluate(i=>arrivals(i),i)
+    const cards=page.locator('[mesid="'+i+'"] .remake-event[data-event=character]')
+    await cards.first().locator('.possessions').waitFor()
+    assert.equal(await cards.count(),5)
+    assert.deepEqual(await cards.locator('.sheetBody .seal').allTextContents(),['初见','结识','重逢','补录','初见'])
+    assert.equal(await cards.last().locator('.possessions').count(),0)
+    assert.equal(await cards.nth(2).locator('details.again').getAttribute('open'),null)
+    await cards.nth(2).locator('.again>summary').press('Enter')
+    await cards.nth(3).getByText('此前已知',{exact:true}).first().press('Enter')
+    assert.match(await cards.first().locator('.sheetBody').innerText(),/银发<雪>/)
+    assert.equal(await cards.first().locator('.arrival 雪').count(),0)
+    for(const width of [920,360,320]){
+      await page.setViewportSize({width,height:960})
+      assert.ok(await cards.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),'人物卡超宽 '+width)
+    }
+    await cards.first().getByRole('button',{name:'性征'}).press('Enter')
+    await cards.first().getByRole('dialog').waitFor()
+    await page.keyboard.press('Escape')
+    await cards.first().getByRole('dialog').waitFor({state:'detached'})
+    await cards.first().getByRole('button',{name:/的装备/}).press('Enter')
+    await frame(i).locator('[data-key="sheet:装备"][aria-pressed=true]').first().waitFor()
+    assert.equal(await frame(i).locator('body').evaluate(()=>window.frameElement.folioPort.readonly),i===0)
+    assert.equal(await input.inputValue(),draft)
+    await page.evaluate(i=>arrivals(i,1),i)
+    await cards.first().getByText('另一候选',{exact:true}).waitFor()
+    assert.doesNotMatch(await cards.first().locator('.arrival').innerText(),/雪中剑修/)
+  }
   assert.deepEqual(errors,[])
   console.log('人物志楼层、名册、各卷、日夜、键盘、窄屏、校录已通过')
 }finally{await browser.close()}

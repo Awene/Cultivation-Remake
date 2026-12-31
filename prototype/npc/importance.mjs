@@ -255,12 +255,12 @@ export function settleGrades(grades,{save,proposal,visible,prose,profiles,panels
     }
     const history=oldPanel(info)
     const data={称呼:info.称呼 || p.姓名 || c.id,...publicFields(profile,info)}
-    panels[c.panelId]={id:c.panelId,type:'character',grade:c.target,kind:'promotion',data,history}
+    panels[c.panelId]={id:c.panelId,characterId:c.id,type:'character',grade:c.target,kind:'promotion',data,history}
   }
   for (const r of returns) {
     const info=findNpc(save,r.id).npc信息
     if (new RegExp('<panel\\s+id=["\']'+r.panelId+'["\']','i').test(prose))
-      panels[r.panelId]={id:r.panelId,type:'character',kind:'return',grade:r.grade,
+      panels[r.panelId]={id:r.panelId,characterId:r.id,type:'character',kind:'return',grade:r.grade,
         data:{称呼:info.称呼 || findNpc(save,r.id).姓名,...oldPanel(info)}}
   }
 }

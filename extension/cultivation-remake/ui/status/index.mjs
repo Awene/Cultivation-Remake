@@ -1,6 +1,7 @@
 import '../theme.js'
 import {recentReplies} from '../../src/history.mjs'
 import {projectFolio} from '../../src/folio.mjs'
+import {linkArrivals} from '../prose/arrival.mjs'
 import {displayVolume} from './frame.mjs'
 import {selected,readSnapshot,readFloor} from './read.mjs'
 import {panelHtml,updateThemeButton} from './view.mjs'
@@ -107,6 +108,16 @@ export function mountStatus({st,bound,loadStatic,art,controller,scope}){
     return item
   }
 
+  // 每次渲染共享同一读取，脱离视窗后仅保留卡片文字和人物编号。
+  function modelFor(slot,i){
+    const prev=views.get(slot)
+    if(prev && prev.hash===slot.remake_meta.statHash)return prev.model
+    const story=st.chat[i]?.mes
+    const model=readSnapshot(slot,loadStatic).then(save=>projectFolio(save,story))
+    views.set(slot,{hash:slot.remake_meta.statHash,model})
+    model.catch(()=>{if(views.get(slot)?.model===model)views.delete(slot)})
+    return model
+  }
   async function render(item,source,state,i,last,photo){
     const {host,box,panel}=item
     const key=[source.remake_meta.commitVersion,i,i===last,i===st.chat.length-1,state.page,state.local,mode].join('|')
@@ -120,10 +131,15 @@ export function mountStatus({st,bound,loadStatic,art,controller,scope}){
     box.dataset.theme=RemakeTheme.value
     try{
       if(controller){
-        if(!views.has(source))views.set(source,readSnapshot(source,loadStatic).then(save=>projectFolio(save,st.chat[source.remake_meta.floor]?.mes)))
-        const model=await views.get(source)
+        const model=await modelFor(source,source.remake_meta.floor)
         if(!host.isConnected||item.token!==token)return
+        if(selected(st.chat,i)!==item.slot||!bound())return
         displayVolume(item,{model,state,i,old:i!==last||i!==st.chat.length-1,st,art,controller,scope,chatId,bound,refresh,close,focus,photo})
+        if(state.reveal){
+          state.reveal=false
+          item.frame.scrollIntoView({block:'start'})
+          item.frame.focus({preventScroll:true})
+        }
         return
       }
       if(!views.has(source))views.set(source,readFloor(source,loadStatic))
@@ -173,6 +189,18 @@ export function mountStatus({st,bound,loadStatic,art,controller,scope}){
       const i=Number(el.closest('[mesid]').getAttribute('mesid'))
       // 只校验已挂载的楼，折叠时跳过快照还原。
       const slot=selected(chat,i)
+      if(controller) linkArrivals(el,slot,()=>modelFor(slot,i),(p,tab)=>{
+        const state=states.get(slot)
+        if(!state)return
+        state.book={person:p.id,group:p.present?'在场':'众生录',tab,world:''}
+        Object.assign(state,{local:true,closed:false,reveal:true,focus:'sheet:'+tab})
+        open(slot)
+        refresh()
+      },()=>bound()&&st.chat===chat&&selected(chat,i)===slot&&SillyTavern.getContext().getCurrentChatId()===id,async actor=>{
+        const save=await readSnapshot(slot,loadStatic)
+        const hits=Object.values(save.人物).filter(p=>p.npc信息&&p.人物ID===actor)
+        if(hits.length===1)return hits[0]
+      })
       const expanded=opened.includes(slot)
       const host=el.querySelector(':scope > .remake-floor-status')
       let item=host && elements.get(host)
@@ -227,7 +255,7 @@ export function mountStatus({st,bound,loadStatic,art,controller,scope}){
           update=true
         }
       }
-      if([...c.addedNodes].some(n=>n.nodeType===1 && (n.matches('.mes,.mes_text') || n.querySelector('.mes_text'))))update=true
+      if([...c.addedNodes].some(n=>n.nodeType===1 && (n.matches('.mes,.mes_text,.remake-event[data-event=character]') || n.querySelector('.mes_text,.remake-event[data-event=character]'))))update=true
     }
     if(update)refresh()
   }).observe(area,{childList:true,subtree:true})

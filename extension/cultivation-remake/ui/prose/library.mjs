@@ -10485,3 +10485,213 @@ export function renderLedger(root,panels){
   turn.onclick=()=>showDetails(table.hidden)
   showDetails(turn.hidden)
 }
+
+export const ArrivalCSS=String.raw`.arrival{
+  position:relative;isolation:isolate;margin:clamp(12px,1.9cqi,18px) 0;
+  border-block:1px solid var(--thin);background:linear-gradient(90deg,var(--wash),transparent 78%)
+}
+.arrival:last-child{margin-bottom:0}
+.arrival:has(.inset){background:linear-gradient(98deg,var(--wash),transparent 60%)}
+.sheetBody>header,.excerpt>header,.again>summary,.personLabel,.intro,.more>summary{display:flex;align-items:center;gap:12px}
+.personLabel{gap:8px}
+.personLabel b{font:clamp(24px,3.45cqi,31px)/1.24 var(--flow);letter-spacing:.04em}
+.personLabel .seal{font-size:12px;flex:none}
+.intro{flex:1;flex-wrap:wrap;gap:5px 16px}
+.identity{color:var(--soft);font:17px/1.45 var(--kai)}
+.arrival .importance{margin-left:auto;flex:none;font-size:15px;line-height:1.36;padding:2px 6px}
+.arrival .npcNotes{padding:0;overflow:visible;margin-inline:0;border:0}
+.arrival .npcNotes dl{gap:8px}
+.arrival .npcNotes dl div{grid-template-columns:4.5em minmax(0,1fr);gap:5px}
+.arrival .npcNotes dt{font-size:16px}
+.arrival .garment{display:inline-block;max-width:100%;vertical-align:top}
+.arrival .sheetBody:not(.update) .npcNotes dl div{grid-template-columns:2.6em minmax(0,1fr)}
+.arrival .sheetBody:not(.update) .npcNotes dt{letter-spacing:.16em}
+.arrival .npcNotes dd{font:17px/1.55 var(--fang);white-space:pre-line}
+.line,.brief,.update,.again>summary{padding:11px clamp(10px,2cqi,20px)}
+.brief>header,.again>summary{gap:clamp(10px,2.3cqi,20px)}
+.brief>.npcNotes,.update>.npcNotes{margin-top:9px}
+.brief .avatar,.again .avatar{width:50px;height:50px}
+.medallion{flex:none;cursor:zoom-in;border-radius:50%}
+.medallion:focus-visible{outline-offset:4px}
+.update{background:linear-gradient(105deg,var(--tint),transparent)}
+.update>.npcNotes{padding-block:10px;border-top:1px solid var(--thin)}
+.arrival:has(.update){border-top-color:var(--earth)}
+.arrival summary{cursor:pointer;list-style:none;touch-action:manipulation}
+.arrival summary::-webkit-details-marker{display:none}
+.arrival summary:hover{color:var(--red)}
+.arrival summary>.ic{width:17px}
+.arrival details[open]>summary>.ic{transform:rotate(180deg)}
+.again[open]>summary{border-bottom:1px solid var(--rule);padding-block:5px;min-height:40px}
+.again[open]>summary :is(.personLabel,.importance,.avatar){display:none}
+.again:not([open]) .hideRecall{display:none}
+.hideRecall{font-size:16px;margin-left:auto;color:var(--soft)}
+.more>summary{min-height:36px;width:fit-content;gap:7px;font:16px var(--kai);color:var(--jade)}
+.arrival .more{margin:0 clamp(10px,2cqi,20px) 5px}
+.arrival .brief:has(+.more){padding-bottom:4px}
+.arrival :is(.inset,.column,.update)+.more,.arrival .more+.more{border-top:1px solid var(--rule)}
+.more>.npcNotes{padding:5px 0 10px}
+/* 重要与核心共用同一版式。没有配图时用题签。 */
+.column{display:grid;grid-template-columns:26% 1fr;gap:3cqi;padding:15px 2cqi}
+.column>header{flex-direction:column;align-items:center;justify-content:center;gap:7px;padding-right:2cqi;border-right:1px solid var(--thin)}
+.column .importance{margin:0}
+.column .excerpt{padding:0 1cqi 0 0}
+.column .identity{text-align:center}
+.sheetBody.inset{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:start;column-gap:3.2cqi;padding:0;overflow:visible}
+.vignette{position:relative;align-self:stretch;min-height:clamp(184px,23.5cqi,226px);max-height:340px}
+.vignette .likeness{cursor:zoom-in}
+.vignette .likeness>.painting{object-position:50% 14%;width:109%;
+  mask-image:linear-gradient(90deg,#000 73%,transparent),linear-gradient(transparent,#000 8%,#000 84%,transparent)}
+.lens{position:absolute;left:9px;bottom:10px;border-radius:50%;background:var(--glow);color:var(--soft);display:grid;place-items:center;width:30px;height:30px}
+.lens .ic{width:16px}
+.excerpt{align-self:center;padding:13px 2cqi 10px 0}
+.excerpt>header{padding-bottom:10px;border-bottom:1px solid var(--thin);margin-bottom:11px}
+#artwork{padding:0;overflow:visible;border:0;max-width:94vw;max-height:94dvh;background:transparent;color:var(--ink)}
+#artwork::backdrop{background:#0a1323da}
+#artwork button{border-radius:50%;background:var(--paper);position:absolute;top:10px;right:10px;box-shadow:0 2px 8px var(--shadow)}
+#artwork img{display:block;max-width:94vw;max-height:94dvh;object-fit:contain}
+html:has(#artwork[open]){overflow:hidden}
+@container(max-width:690px){
+  .intro{flex-direction:column;align-items:start;gap:3px}
+  .sheetBody.inset{grid-template-columns:29% minmax(0,1fr)}
+  .sheetBody.inset .intro{gap:5px}
+  .inset .vignette{min-height:188px;max-height:280px}
+  .arrival .npcNotes dl div{grid-template-columns:4.2em minmax(0,1fr);gap:3px}
+  .arrival .npcNotes dt{font-size:15px;letter-spacing:0}
+  .arrival .npcNotes dd{font-size:16px}
+  .identity{font-size:15px}
+  .arrival .importance{font-size:14px}
+  .prose{font-size:18px}
+  #cases button{font-size:17px;padding:0 .8em}
+}
+@container(min-width:536px) and (max-width:720px){
+  .sheetBody.inset{grid-template-columns:30% 1fr;row-gap:6px}
+  .inset .excerpt{display:contents}
+  .inset .excerpt>header{align-self:center;margin:0;padding:12px 2cqi 12px 0;border:0}
+  .inset .vignette{min-height:152px;height:26cqi}
+  .inset .npcNotes{grid-column:1/-1;margin:0 2cqi 12px}
+}
+@container(max-width:535px){
+  #cases{gap:2px;padding:10px 1.8% 7px}
+  #cases button{font-size:clamp(14px,4.25cqi,17px);flex:1;min-height:36px;padding:0}
+  #cases button:only-child,#cases button:nth-last-child(2):first-child,#cases button:nth-child(2):last-child{max-width:34%}
+  #story{padding-inline:4.8cqi}
+  .prose{font-size:17px;line-height:1.78;letter-spacing:0}
+  .arrival .importance{padding:2px 4px;font-size:13px}
+  .brief .avatar,.again .avatar{width:40px;height:40px}
+  .brief>header,.again>summary{gap:10px}
+  .personLabel{gap:5px}
+  .personLabel .seal{font-size:11px}
+  .levels{gap:4px}
+  .levels button{font-size:clamp(14px,4cqi,16px);padding-inline:.3em}
+  .compareBar label{font-size:14px}
+  .column{display:block;padding:11px 10px}
+  .column>header{flex-direction:row;flex-wrap:wrap;justify-content:start;border:0;border-bottom:1px solid var(--thin);padding:0 0 9px;margin-bottom:10px}
+  .column .importance{margin-left:auto}
+  .column .identity{order:3;flex:1 0 100%;text-align:left}
+  .inset .excerpt{display:contents}
+  .sheetBody.inset{grid-template-columns:32% 1fr;column-gap:3cqi;padding-bottom:6px}
+  .vignette,.inset .vignette{height:31cqi;min-height:108px}
+  .inset .excerpt>header{flex-wrap:wrap;align-self:center;border:0;margin:0;padding:9px 7px 8px 0;gap:5px}
+  .sheetBody.inset .intro{flex-basis:100%}
+  .inset .importance{margin-left:0}
+  .inset .npcNotes{grid-column:1/-1;margin:6px 10px 0}
+  .lens{width:23px;height:23px;left:4px;bottom:5px}
+}
+@media(max-width:560px){
+  .mast{flex-wrap:wrap;gap:0 2px;padding-block:6px}
+  .mast h1{font-size:24px}
+  .mast nav{order:3;flex:1 0 100%;justify-content:space-around;font-size:17px}
+  .mast nav button{flex:1}
+  .mast nav button[aria-pressed=true]:after{display:block}
+  .mast .seal{display:inline-grid}
+}
+/* 楼内只放随身摘要。完整资料使用人物志的画幅、页签与各页原有样式。 */
+.arrival .bio{display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;min-height:30px;font:16px/1.25 var(--kai);color:var(--gold)}
+.arrival .bio .ic{width:17px;height:17px}
+.arrival .brief .bio{font-size:15px}
+.arrival .inset .excerpt>header{flex-wrap:wrap}
+.arrival .inset .intro{row-gap:2px}
+.arrival .profileLinks{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
+.arrival .inset .profileLinks{flex-basis:100%}
+.arrival .essenceButton{min-height:32px;font-size:16px}
+.arrival .essenceStack{display:flex;flex-wrap:wrap;gap:4px 9px}
+.arrival .essenceMark{height:19px;width:19px}
+.arrival .essenceButton>.ic{color:var(--soft)}
+html:has(#inspect[open]){overflow:hidden}
+.possessions{display:flex;align-items:center;flex-wrap:wrap;gap:0 4cqi;margin-inline:1.8cqi;padding:1px 3px 2px;border-top:1px solid var(--thin)}
+.possessions .collection{gap:6px;font:16px/1.35 var(--kai);color:var(--soft);white-space:nowrap}
+.collection>.ic{width:20px;height:20px}
+.collection small{color:inherit;font:16px var(--number)}
+`
+
+export function drawArrival(panel,esc,icon){
+
+const valley={portraits:{}}
+
+// 只接收本楼人物卡和该位置另行获准使用的画稿。回执 id 不是人物 id。
+function arrivalView({panel,picture}){
+  if(panel?.type!=='character'||!panel.data?.称呼?.trim())return null
+  const {grade,continued,kind,data,history}=panel
+  const event=kind==='promotion'?'补录':kind==='return'?'重逢':continued?'结识':'初见'
+  const rows=record=>Object.entries(record??{}).filter(([k,v])=>k!=='称呼'&&typeof v==='string'&&v.trim())
+  const old=kind==='promotion'?rows(history):[]
+  const entries=rows(data)
+  const title=entries.find(([k])=>k==='可见身份')?.[1]||''
+  const looks=([k])=>k==='外貌'||k==='着装'
+  const notes=entries.filter(pair=>pair[0]!=='可见身份'&&!looks(pair))
+  const dress=entries.filter(looks).sort(([a],[b])=>Number(a==='着装')-Number(b==='着装'))
+  const sparse=!entries.length
+  const face=!sparse&&kind!=='promotion'&&picture&&Object.hasOwn(valley.portraits,picture)?picture:null
+  // 无画稿时依旧按等级排版。只剩称呼或身份时不强撑出一页空白。
+  let layout='brief'
+  if(kind==='promotion'&&(entries.length||old.length))layout='update'
+  else if(sparse)layout='line'
+  else if((grade==='重要人物'||grade==='核心人物')&&dress.length){
+    layout=face?'inset':'column'
+  }
+  return {name:data.称呼,grade,event,title,notes,dress,old,face,layout,returning:kind==='return'&&!sparse}
+}
+function renderArrival(entry){
+  const v=arrivalView(entry)
+  if(!v)return ''
+  const {name,grade,event,title,notes,dress,old,face,layout,returning}=v
+  const who=esc(name), titleText=title?`<span class="identity">${esc(title)}</span>`:''
+  const label=`<span class="seal">${event}</span>`
+  const identity=`<span class="personLabel"><b>${who}</b>${label}</span>`
+  const badge=grade?`<span class="importance" data-level="${esc(grade)}">${esc(grade)}</span>`:''
+  const angle=icon('down')
+  // 槽位与装备名尽量同行，普通叙述保持原文。
+  const lookText=(k,val)=>k==='着装'&&/^[^、:：]{1,4}[:：]/.test(val)
+    ?val.split('、').map((s,i,a)=>'<span class="garment">'+esc(s)+(i<a.length-1?'、':'')+'</span>').join('')
+    :esc(val)
+  const rows=list=>list.length?`<div class="npcNotes"><dl>${list.map(([k,val])=>
+    `<div><dt>${esc(k)}</dt><dd>${lookText(k,val)}</dd></div>`).join('')}</dl></div>`:''
+  const more=(text,list)=>list.length?`<details class="more"><summary>${text}${angle}</summary>${rows(list)}</details>`:''
+  // 登场先看形貌衣着。独立补录仍直接展示本次新增内容，旧档另折。
+  const front=layout==='update'?[...dress,...notes]:dress
+  const extra=layout==='update'?[]:notes
+  const extraLabel=extra.some(([k])=>k==='性格'||k==='行事习惯')?'性格与近况':'更多资料'
+  const art=face?valley.portraits[face]:null
+  const zoom=`data-key="zoom" aria-label="放大${who}的画像"`
+  const round=face?avatar({id:face}):''
+  const head=`<div class="intro">${identity}${titleText}</div>${badge}`
+  let body
+  if(layout==='inset'||layout==='column'){
+    const painting=layout==='inset'
+    const side=painting?`<div class="vignette"><button class="likeness" type="button" ${zoom}>
+      ${imageTag(art,'','painting')}<span class="lens">${icon('zoom')}</span></button></div>`:
+      `<header>${identity}${titleText}${badge}</header>`
+    body=side+`<div class="excerpt">${painting?'<header>'+head+'</header>':''}${rows(front)}</div>`
+  }else{
+    const portrait=round?`<button type="button" class="medallion" ${zoom}>${round}</button>`:''
+    body=`<header>${portrait}${head}</header>${rows(front)}`
+  }
+  const panel=`<div class="sheetBody ${layout}">${body}</div>${more(extraLabel,extra)}${more('此前已知',old)}`
+  const inner=returning?`<details class="again"><summary>${round}${identity}${badge}<span class="hideRecall">收起重逢</span>${angle}</summary>
+    <div class="recalled">${panel}</div></details>`:panel
+  return `<article class="arrival" aria-label="${who} · ${event}"${face?` data-picture="${esc(face)}"`:''}>${inner}</article>`
+}
+
+return renderArrival({panel})
+
+}
