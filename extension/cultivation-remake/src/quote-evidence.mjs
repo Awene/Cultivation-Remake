@@ -46,7 +46,7 @@ export function alignEvidence(input,prose){
 }
 
 // 原句候选仅回给核验者，须自行核对是否确有登场。不替其选人、补档、增添知情者。
-export function evidenceHint(errors,drafts,requests,prose){
+export function evidenceHint(errors,drafts,requests,prose,proposal){
   const first=errors?.[0]
   if(!first)return
   if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason))
@@ -57,8 +57,12 @@ export function evidenceHint(errors,drafts,requests,prose){
     const d=drafts.find(d=>first.reason.includes(d.id))??(drafts.length===1?drafts[0]:undefined)
     if(!d)return
     const fields=requests.find(x=>x.id===d.id)?.fields??[]
-    if(/补录|丢弃|定稿/.test(first.reason))
-      return '无原文依据时删除对应 fields 项。保留 '+d.id+' 的 id、quote，允许补录 '+(fields.join('、')||'无')+'。'
+    if(/补录|丢弃|定稿/.test(first.reason)){
+      const row=proposal?.appearanceReviews?.find(r=>r.id===d.id)
+      const invalid=Object.keys(row?.fields??{}).filter(k=>!fields.includes(k)||!prose.includes(row.fields[k]))
+      const paths=invalid.map(k=>'fields.'+k).concat((row?.discard??[]).filter(k=>!fields.includes(k)).map(k=>'discard.'+k))
+      return '请一次删去无依据的 '+(paths.join('、')||'补录项')+'，不要改写。保留原 id、quote 和有效的 discard。'
+    }
     if(!/登场原句|登场引文|按 ID 核验/.test(first.reason))return
     const line=prose.replace(/<[^>]*>/g,'\n').match(/[^。！？\n]+[。！？]?/g)?.find(s=>s.includes(d.name)&&s.length<=100)
     return '核对 '+d.id+' 是否实际出现，quote 须逐字连续摘录。'+(line?'含名句供核对 '+JSON.stringify(line.trim()):'不要拼接或转述。')

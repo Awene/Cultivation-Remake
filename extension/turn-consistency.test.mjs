@@ -246,7 +246,9 @@ test('核验只还原唯一排版差异，存入原文，重试保持输入与�
   assert.ok(failed.hint.includes('山里风大'))
   attempt.appearanceReviews[0].quote='卢七 提灯道：「山里风大，留神。」'
   attempt.appearanceReviews[0].fields={clothing:'山里风大'}
-  assert.equal(submit(attempt).accepted,false)
+  const locked=submit(attempt)
+  assert.equal(locked.accepted,false)
+  assert.match(locked.hint,/fields.clothing/)
   delete attempt.appearanceReviews[0].fields
   const prev=structuredClone(attempt)
   const res=submit(attempt)
@@ -280,4 +282,14 @@ test('发给核验的字段随当前请求收窄，重开草稿和并行会话�
   assert.equal(tool(alone).appearanceReviews.maxItems,0)
   const restored=make('',undefined,{restoredDraft:JSON.parse(JSON.stringify(t.exportRecoveryDraft({rawProse:'齐七问好。'})))})
   assert.deepEqual(tool(restored).appearanceReviews,tool(t).appearanceReviews)
+})
+
+test('一次列出多处非原句补档，不代删、不放行，也不丢失合法的摘录',async()=>{
+  const {evidenceHint}=await import('./cultivation-remake/src/quote-evidence.mjs')
+  const id='npc_example'
+  const hint=evidenceHint([{path:'appearanceReviews',reason:'补录只可逐字摘录正文 '+id}],
+    [{id}],[{id,fields:['appearance','personality','background']}],'他面有伤痕。',
+    {appearanceReviews:[{id,fields:{appearance:'面有伤痕',personality:'傲慢',background:'世家子弟'}}]})
+  assert.match(hint,/fields.personality、fields.background/)
+  assert.doesNotMatch(hint,/fields.appearance|傲慢/)
 })
