@@ -23,7 +23,7 @@ const digits=/\d+|[零一二两三四五六七八九十百千万亿]+/g
 const label=(s,id)=>Object.entries(s.人物).find(([,p])=>p.人物ID===id)
 function phraseIn(event){
   for(const source of [event.quote,event.summary]){
-    const match=/(?:接头暗号|暗号|口令|密语|接头语)(?:定为|改为|就是|是|为|叫|[:：]|约定为)?[\s「“『"]*([\p{Script=Han}A-Za-z0-9]{2,18})(?=[。”」』"，！？、\s；]|$)/u.exec(source??'')
+    const match=/(?:接头暗号|暗号|口令|密语|接头语)(?:定为|改为|就是|是|为|叫|[:：]|约定为|(?=[「“『"]))[\s「“『"]*([\p{Script=Han}A-Za-z0-9]{2,18})(?=[。”」』"，！？、\s；]|$)/u.exec(source??'')
     if(match && !/不知|未知|未定|不能|不可|保密|秘密|不得|不明|告诉|只有|忘了|记下|保留/.test(match[1]))return match[1]
   }
 }
@@ -34,7 +34,10 @@ export function answerFacts(input,{initial,present,mem,history}){
   const payment=paidQuestion.test(input),secret=keyword.test(input)
   if(!payment&&!secret)return
   const audience=present.filter(id=>label(initial,id))
-  const named=audience.filter(id=>input.includes(label(initial,id)[0]))
+  const named=audience.filter(id=>{
+    const [name,npc]=label(initial,id)
+    return [name,npc.npc信息?.称呼].some(x=>x&&input.includes(x))
+  })
   const asked=named.length?named:audience
   if(!asked.length)return
   const facts={}
@@ -52,7 +55,8 @@ export function answerFacts(input,{initial,present,mem,history}){
         const payments=batch.filter(r=>r.id===id)
         if(!payments.length || !payments.every(r=>Number.isSafeInteger(r.amount)&&r.amount>0))continue
         const [name,p]=label(initial,id)
-        entries.push({id,name:p.npc信息?.称呼||name,amount:payments.reduce((s,x)=>s+x.amount,0)})
+        const display=p.npc信息?.称呼||name
+        entries.push({id,name:display,...(display!==name && {key:name}),amount:payments.reduce((s,x)=>s+x.amount,0)})
       }
       if(entries.length && (!named.length || entries.length===named.length))facts.payments=entries
     }
@@ -65,21 +69,26 @@ export function answerCue(facts){
   const values=[]
   if(facts.phrase)values.push('共有口令「'+facts.phrase.value+'」')
   if(facts.payments)values.push(...facts.payments.map(p=>p.name+'本人实收'+p.amount+'枚灵石'))
-  return ['本轮追问，请本人逐项答清，不重复结算。'+values.join('，')+'。']
+  const ask=facts.payments?.length>1?'请点名逐项答清':'请本人逐项答清'
+  return ['本轮追问，'+ask+'，不重复结算。'+values.join('，')+'。']
 }
 
 function verifyAnswers({phrase,payments=[]},text){
   if(phrase && !text.includes(phrase.value))throw Error('追问的共同口令未在主线答复中出现。')
   if(!payments.length)return
-  const numbers=[...text.matchAll(digits)].map(m=>({start:m.index,value:/^\d/.test(m[0])?Number(m[0]):chineseNumber(m[0])}))
+  const numbers=[...text.matchAll(digits)].filter(m=>{
+    const suffix=text.slice(m.index+m[0].length).trimStart()
+    return /^(?:枚|块|颗|灵石|[，。！？；、,:：”」』"…]|$)/.test(suffix)
+  }).map(m=>/^\d/.test(m[0])?Number(m[0]):chineseNumber(m[0]))
+  const named=(line,p)=>[p.name,p.key].filter(Boolean).some(n=>line.includes(n))
   for(const p of payments){
-    const hit=numbers.findIndex(r=>r.value===p.amount)
+    const hit=numbers.indexOf(p.amount)
     if(hit<0)throw Error('主线未逐笔回答收款金额。')
     numbers.splice(hit,1)
     // 只有明确点名、单一主语和明确收款语义才判断归属，不能把相邻对话的人名套给旁人。
-    for(const line of text.split(/[。！？；\n]/)){
-      if(!line.includes(p.name)||payments.some(q=>p!==q&&line.includes(q.name))||/并非|不是|没有|没收|假如|如果/.test(line))continue
-      const match=/(?:收了|收下|收到|实收|拿到)(?:了|的是|的|共|整)?(\d+|[零一二两三四五六七八九十百千万亿]+)[枚颗块]/.exec(line.slice(line.indexOf(p.name)))
+    for(const line of text.split(/[，,。！？；\n]/)){
+      if(!named(line,p)||payments.some(q=>p!==q&&named(line,q))||/并非|不是|没有|没收|假如|如果/.test(line))continue
+      const match=/(?:收了|收下|收到|实收|拿到)(?:了|的是|的|共|整)?(\d+|[零一二两三四五六七八九十百千万亿]+)[枚颗块]/.exec(line.slice(line.indexOf(line.includes(p.name)?p.name:p.key)))
       if(match && (/^\d/.test(match[1])?Number(match[1]):chineseNumber(match[1]))!==p.amount)
         throw Error('主线答复与收款人的实际金额相反。')
     }
