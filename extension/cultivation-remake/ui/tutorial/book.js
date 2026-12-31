@@ -486,21 +486,30 @@
 
   // 每条纸带有独立的正反面。由书脊向页边逐段弯折，反向翻页复用同一条弧线。
   // 可见书页始终保留原生文本，纸带仅存在于翻页期间，不接受点击和焦点。
-  function turn(front, back, reverse, single, spread, offsets) {
+  function turn(old, fresh, reverse, single, spread, offsets, manual = false) {
+    const front = reverse ? fresh.at(-1) : old.at(-1)
+    const back = single ? null : reverse ? old[0] : fresh[0]
     const strips = 8
     const fold = document.createElement('div')
     fold.className = 'fold'
+    if (manual) spread.classList.add('manual')
     fold.setAttribute('aria-hidden', 'true')
     fold.inert = true
     fold.style.setProperty('--strips', strips)
     const options = {
-      duration: 630, easing: 'cubic-bezier(.35,.04,.26,1)', fill: 'both',
+      duration: 630, easing: manual ? 'linear' : 'cubic-bezier(.35,.04,.26,1)', fill: 'both',
       direction: reverse ? 'reverse' : 'normal'
     }
     const frames = Array.from({length: 17}, (_, j) => j / 16)
     const angles = (i, t) => -180 * t + Math.sin(Math.PI * t) * (i / (strips - 1) - .5) * 58
     const scrolled = []
-    let animation
+    const tracks = []
+    // 拖动时把所有纸带和书影停在同一时刻。普通点击沿用原来的时间曲线。
+    const animate = (node, frames) => {
+      const track = node.animate(frames, options)
+      if (manual) track.pause()
+      tracks.push(track)
+    }
     let pivot = fold
     spread.append(fold)
     for (let i = 0; i < strips; i++) {
@@ -521,11 +530,10 @@
         }
         bone.append(face)
       }
-      const rotation = bone.animate(frames.map(t => {
+      animate(bone, frames.map(t => {
         const angle = angles(i, t) - (i ? angles(i - 1, t) : 0)
         return {transform: 'rotateY(' + angle + 'deg)'}
-      }), options)
-      animation ??= rotation
+      }))
     }
     // 克隆页须先接入文档才能恢复滚动，正翻保留旧右页，逆翻保留旧左页。
     const offset = reverse ? offsets[0] : offsets.at(-1)
@@ -534,11 +542,39 @@
     const veil = document.createElement('div')
     veil.className = 'shade'
     fold.append(veil)
-    veil.animate(frames.map(t => ({
+    animate(veil, frames.map(t => ({
       transform: 'translateX(' + (-t * (single ? 95 : 100)) + '%)',
       opacity: Math.sin(Math.PI * t) * .62
-    })), options)
-    return { fold, animation }
+    })))
+    let position = 0, frame
+    function seek(value) {
+      position = value
+      // 圆弧投影到横向距离。窄屏只展示从页边翻到书脊的半圈，反向从书脊展开。
+      const angle = single
+        ? (reverse ? Math.PI - Math.acos(value) : Math.acos(1 - value))
+        : Math.acos(1 - 2 * value)
+      const time = options.duration * angle / Math.PI
+      for (const track of tracks) track.currentTime = time
+    }
+    function settle(to, done) {
+      const from = position
+      const duration = 125 + 225 * Math.abs(to - from)
+      const start = performance.now()
+      function tick(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / duration))
+        seek(from + (to - from) * (1 - (1 - t) ** 3))
+        if (t < 1) frame = requestAnimationFrame(tick)
+        else done()
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    function remove() {
+      cancelAnimationFrame(frame)
+      for (const track of tracks) track.cancel()
+      fold.remove()
+      spread.classList.remove('manual')
+    }
+    return {fresh, animation: tracks[0], seek, settle, remove}
   }
 
   function read({sheet, picture}) {
@@ -563,31 +599,37 @@
     const lifetime = new AbortController()
     const opts = {signal: lifetime.signal}
     const glossary = bindGlossary(book, opts)
-    let active = 0, motion, touch
+    let active = 0, motion, drag
     const first = () => narrow.matches ? active : active - active % 2
     const last = () => first() + (narrow.matches ? 0 : 1)
     const cleanup = (resetNote = true) => {
-      if (resetNote) glossary.clear()
+      if (resetNote) { releasePointer(); glossary.clear() }
       spread.classList.remove('opening')
-      motion?.fold.remove()
+      motion?.remove()
       motion = null
       spread.querySelector('.staying')?.remove()
     }
-    function draw() {
+    function makePages(start) {
+      const pair = [pageAt(start, picture)]
+      if (!narrow.matches) pair.push(pageAt(start + 1, picture))
+      return pair
+    }
+    function draw(fresh = makePages(first())) {
       const start = first()
-      spread.replaceChildren(pageAt(start, picture))
-      if (!narrow.matches) spread.append(pageAt(start + 1, picture))
+      // 跟手翻页时纸带继续留在树中，让松手后的动画接着当前弧度播放。
+      for (const node of spread.querySelectorAll(':scope > .leaf')) node.remove()
+      spread.prepend(...fresh)
       control('prev').disabled = start === 0
       control('next').disabled = last() === pages.length - 1
       const range = narrow.matches ? pad(start + 1) : pad(start + 1) + ' — ' + pad(start + 2)
       find('output').innerHTML = '<span>' + volumes[pages[start].volume][0] + '</span>' +
         '<small>' + range + ' / ' + pages.length + '</small>'
     }
-    function go(target, focusPage = false) {
+    function go(target, focusPage = false, dragged = null) {
       if (target < 0 || target >= pages.length) return
-      cleanup()
+      if (!dragged) cleanup()
       const start = first()
-      const old = [...spread.children]
+      const old = [...spread.querySelectorAll(':scope > .leaf:not(.staying)')]
       active = target
       if (start === first()) {
         old[target - start].focus({preventScroll:true})
@@ -599,11 +641,11 @@
       const lost = spread.contains(root.activeElement)
       // 在脱离文档之前记住翻过的那页滚动位置。
       const offsets = old.map(node => node.scrollTop)
-      draw()
+      draw(dragged?.fresh)
       if (focusPage || lost || !root.activeElement || root.activeElement.disabled)
         spread.children[target - first()].focus({preventScroll:true})
       if (reduced.matches || !book.animate) return
-      const fresh = [...spread.children]
+      const fresh = dragged?.fresh ?? [...spread.children]
       const keep = single ? (reverse ? 0 : -1) : (reverse ? 1 : 0)
       if (keep >= 0) {
         const still = old[keep]
@@ -613,10 +655,10 @@
         spread.append(still)
         still.scrollTop = offsets[keep]
       }
-      const front = reverse ? fresh.at(-1) : old.at(-1)
-      const back = single ? null : reverse ? old[0] : fresh[0]
-      const current = motion = turn(front, back, reverse, single, spread, offsets)
-      current.animation.onfinish = () => { if (current === motion) cleanup(false) }
+      const current = motion = dragged ?? turn(old, fresh, reverse, single, spread, offsets)
+      const finish = () => { if (current === motion) cleanup(false) }
+      if (dragged) dragged.settle(1, finish)
+      else current.animation.onfinish = finish
     }
     const flip = delta => go(delta < 0 ? first() - 1 : last() + 1)
     const close = () => book.close()
@@ -641,6 +683,12 @@
     })
     book.addEventListener('keydown', e => {
       if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return
+      if (e.key === 'Escape' && drag) {
+        e.preventDefault()
+        e.stopPropagation()
+        abortDrag()
+        return
+      }
       if (e.key === 'Escape' && glossary.visible()) {
         e.preventDefault()
         e.stopPropagation()
@@ -662,16 +710,98 @@
       e.stopPropagation()
       keys[e.key]()
     })
-    spread.addEventListener('touchstart', e => {
-      touch = e.touches.length === 1 ? e.touches[0] : null
-    }, {passive:true})
-    spread.addEventListener('touchend', e => {
-      if (!touch || e.touches.length) return
-      const dx = e.changedTouches[0].clientX - touch.clientX
-      const dy = e.changedTouches[0].clientY - touch.clientY
-      touch = null
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.8) flip(dx < 0 ? 1 : -1)
-    }, {passive:true})
+    // 拖动预览只盖住被翻走的那一页。松手前保留原节点、滚动位置、焦点和页码。
+    function preview(target, reverse) {
+      cleanup(false)
+      glossary.clear()
+      if (reduced.matches || !book.animate) return
+      const single = narrow.matches
+      const old = [...spread.children]
+      const start = single ? target : target - target % 2
+      const fresh = makePages(start)
+      const under = single ? (reverse ? null : fresh[0]) : fresh[reverse ? 0 : 1]
+      if (under) {
+        const copy = under.cloneNode(true)
+        copy.inert = true
+        copy.classList.add('staying')
+        if (!single && !reverse) copy.classList.add('east')
+        spread.append(copy)
+      }
+      motion = turn(old, fresh, reverse, single, spread, old.map(node => node.scrollTop), true)
+    }
+    // 鼠标从页边、留白、标题或插画起拖。正文仍可划选，触屏保留纵向滚动和双指缩放。
+    function releasePointer() {
+      if (!drag) return
+      const {id} = drag
+      drag = null
+      spread.classList.remove('dragging')
+      if (spread.hasPointerCapture(id)) spread.releasePointerCapture(id)
+    }
+    function abortDrag() {
+      const started = drag?.direction
+      releasePointer()
+      if (started) cleanup()
+    }
+    book.addEventListener('pointerdown', e => {
+      if (drag && drag.id !== e.pointerId) abortDrag()
+      const leaf = e.target.closest('.spread > .leaf:not(.staying)')
+      if (!leaf || !e.isPrimary || e.button !== 0 || finder.visible()) return
+      if (e.pointerType === 'mouse') {
+        if (e.target.closest('button, .steps p, blockquote, .formula')) return
+        if (e.clientX >= leaf.getBoundingClientRect().left + leaf.clientWidth) return
+        e.preventDefault()
+        spread.setPointerCapture(e.pointerId)
+      }
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, distance:0, speed:0}
+    })
+    spread.addEventListener('pointermove', e => {
+      const d = drag
+      if (!d || d.id !== e.pointerId) return
+      const dx = e.clientX - d.x, dy = e.clientY - d.y
+      if (!d.direction) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return
+        if (Math.abs(dx) < Math.abs(dy) * 1.35) return releasePointer()
+        const target = dx < 0 ? last() + 1 : first() - 1
+        if (target < 0 || target >= pages.length) return releasePointer()
+        const rect = spread.getBoundingClientRect()
+        d.direction = Math.sign(dx)
+        d.target = target
+        d.width = narrow.matches ? rect.width : rect.width / 2
+        const reach = dx < 0 ? d.x - rect.left : rect.right - d.x
+        // 双页围绕书脊转动，抓在半页处只需走半程。靠近书脊时留出足够的拖动空间。
+        d.travel = narrow.matches ? Math.max(d.width * .68, reach) : Math.max(d.width * .8, 2 * (reach - d.width))
+        spread.setPointerCapture(d.id)
+        spread.classList.add('dragging')
+        preview(target, dx > 0)
+      }
+      const distance = dx * d.direction
+      const elapsed = e.timeStamp - d.time
+      if (elapsed > 0) d.speed = (distance - d.distance) / elapsed
+      d.time = e.timeStamp
+      d.distance = distance
+      motion?.seek(Math.min(1, Math.max(0, distance / d.travel)))
+    })
+    spread.addEventListener('pointerup', e => {
+      const d = drag
+      if (!d || d.id !== e.pointerId) return
+      releasePointer()
+      if (!d.direction) return
+      const distance = (e.clientX - d.x) * d.direction
+      const speed = e.timeStamp - d.time < 95 ? d.speed : 0
+      const passed = distance >= Math.min(160, d.width * .29)
+      const flick = distance >= Math.min(60, d.width * .16) && speed > .5
+      if (passed || flick) go(d.target, false, motion)
+      else motion?.settle(0, () => cleanup(false))
+    })
+    for (const type of ['pointercancel', 'lostpointercapture']) {
+      spread.addEventListener(type, e => {
+        // 触控起点默认捕获在词语或按钮上。换到书页时，旧节点也会冒泡一次失去捕获。
+        if (type === 'lostpointercapture' && e.target !== spread) return
+        if (drag?.id === e.pointerId) abortDrag()
+      })
+    }
+    window.addEventListener('blur', abortDrag, opts)
+    window.addEventListener('resize', abortDrag, opts)
     narrow.addEventListener('change', () => { cleanup(); draw() }, opts)
     reduced.addEventListener('change', cleanup, opts)
     const unsubscribe = RemakeTheme.subscribe(dark => {

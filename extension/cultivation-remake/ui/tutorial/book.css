@@ -222,6 +222,12 @@ blockquote b {
   border-radius: 2px;
 }
 
+/* 鼠标可抓住书页空白和画稿。正文可复制，翻页过程中不产生文字选区。 */
+.spread > .leaf { cursor: grab; user-select: none }
+.spread.manual { perspective: clamp(3900px, 570vw, 7000px) }
+.steps p, .formula, blockquote { user-select: text; cursor: text }
+.spread.dragging, .spread.dragging * { cursor: grabbing; user-select: none }
+
 /* 书脊位置固定。纸背与纸面共用一套排版和滚动位置。 */
 .staying, .fold, .bone, .face, .shade { position: absolute; top: 0; bottom: 0; pointer-events: none }
 .staying, .fold { width: 50%; z-index: 1 }

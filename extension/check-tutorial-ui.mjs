@@ -97,6 +97,47 @@ try {
   assert(await note.isHidden())
   await page.keyboard.press('Home')
   await page.locator('.fold').waitFor({state:'detached'})
+  // 从纸边起拖。按住时能停在任意角度，往回拖可撤销，不抢正文选区。
+  const spread = page.locator('.spread')
+  const frame = page.locator('.fold')
+  const rect = await spread.boundingBox()
+  const west = rect.x + 12, east = rect.x + rect.width - 12, mid = rect.y + rect.height / 2
+  const grab = async (from, to) => {
+    await page.mouse.move(from, mid)
+    await page.mouse.down()
+    await page.mouse.move(to, mid, {steps:4})
+  }
+  const drop = async () => {
+    await page.mouse.up()
+    await frame.waitFor({state:'detached'})
+  }
+  const angle = () => page.locator('.fold .bone').first().evaluate(el => {
+    const track = el.getAnimations()[0]
+    return [track.playState, track.currentTime]
+  })
+  await grab(east, east - 180)
+  const [state, time] = await angle()
+  assert.equal(state, 'paused')
+  assert(time > 0)
+  await page.mouse.move(east - 330, mid)
+  assert((await angle())[1] > time)
+  await page.mouse.move(east - 25, mid)
+  await drop()
+  assert.deepEqual((await checkPages()).map(p => p.number), [1, 2])
+  await grab(east, east - 235)
+  await drop()
+  assert.deepEqual((await checkPages()).map(p => p.number), [3, 4])
+  await grab(west, west + 260)
+  await page.keyboard.press('Escape')
+  await drop()
+  assert.deepEqual((await checkPages()).map(p => p.number), [3, 4])
+  await grab(west, west + 260)
+  await drop()
+  assert.deepEqual((await checkPages()).map(p => p.number), [1, 2])
+  await grab(west, west + 160)
+  await drop()
+  assert.equal(await page.locator('.dragging, .manual, .staying').count(), 0)
+  assert(await control('prev').isDisabled())
   const guides = page.locator('nav button[data-to]')
   assert.equal(await guides.count(), chapters.length)
   const battle = Number(await guides.nth(4).getAttribute('data-to'))
@@ -216,8 +257,42 @@ try {
   await page.keyboard.press('Escape')
   await host.waitFor({state:'detached'})
   assert.equal(await page.locator('#send_textarea').inputValue(), '原来的草稿')
+  // 触摸起点为目录按钮。横向拖动要接管按钮的指针捕获，轻点仍能查词。
+  const phone = await browser.newPage({
+    viewport:{width:375, height:620}, isMobile:true, hasTouch:true, reducedMotion:'reduce'
+  })
+  phone.setDefaultTimeout(5000)
+  phone.on('pageerror', error => errors.push(error.message))
+  await phone.route(/^https?:/, route => route.abort())
+  await phone.goto(new URL('./art/游戏教程宝典/index.html', import.meta.url).href)
+  const touch = await phone.context().newCDPSession(phone)
+  const send = (type, x, y) => touch.send('Input.dispatchTouchEvent', {
+    type:'touch' + type, touchPoints:x == null ? [] : [{x, y, id:1}]
+  })
+  const button = await phone.locator('nav [data-formulas]').nth(2).boundingBox()
+  await send('Start', button.x + 15, button.y + 15)
+  for (const dx of [30, 75, 125, 165]) await send('Move', button.x + 15 - dx, button.y + 15)
+  await phone.locator('.spread.dragging').waitFor()
+  assert.equal(await phone.locator('.fold').count(), 0)
+  await send('End')
+  const number = phone.locator('.spread > .leaf:not(.staying) .running span:last-child')
+  assert.equal(await number.innerText(), '02')
+  assert(await phone.locator('.lookup').isHidden())
+  await phone.emulateMedia({reducedMotion:'no-preference'})
+  const leaf = phone.locator('.spread > .leaf:not(.staying)')
+  await leaf.evaluate(el => { el.scrollTop = el.scrollHeight })
+  const scroll = await leaf.evaluate(el => el.scrollTop)
+  await send('Start', 51, 340)
+  await send('Move', 113, 340)
+  await send('Move', 245, 340)
+  await phone.locator('.fold').waitFor({state:'attached'})
+  await send('Cancel')
+  await phone.locator('.fold').waitFor({state:'detached'})
+  assert.equal(await number.innerText(), '02')
+  assert.equal(await leaf.evaluate(el => el.scrollTop), scroll)
+  await phone.close()
   assert.deepEqual(errors, [])
-  console.log('教程宝典 · 10 卷 ' + total + ' 页，' + Object.keys(glossary).length + ' 词的标注、释义交互、公式索引、检索和算例、离线画稿、正文事件、翻页、日夜、窄屏、减弱动效、合卷及草稿检查通过')
+  console.log('教程宝典 · 10 卷 ' + total + ' 页，' + Object.keys(glossary).length + ' 词的标注、释义交互、公式索引、检索和算例、离线画稿、正文事件、拖动翻页与回弹、日夜、窄屏、减弱动效、合卷及草稿检查通过')
 } finally {
   await browser.close()
 }
