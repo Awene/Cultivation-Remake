@@ -72,7 +72,7 @@ export function presenceInstructions(start,plan,save) {
   if (!leaving.length && !returning.length && !start.present.length && !refs.size) return []
   return [
     '## 主线在场核对。'+(start.provisional?'初始备选 ':'上轮末在场 ')+JSON.stringify(start.present)+'，拟离开 '+JSON.stringify(leaving)+'，拟重逢 '+JSON.stringify(returning)+'。',
-    '按实际正文填 presenceReviews。须引用含本人姓名或已知称呼和实际进出动作的完整分句，代词须紧接能唯一指认的原文。首楼未实际出现的备选直接省略，勿引他人补证。上一楼在场者或本轮实际登场者有明确分别依据才填离场，漏写或没说话默认仍在场。前往别处须确认未同行。已离场者确实重逢填在场，临时相见后又分别填离场。只用主线连续原句，传讯、旁白与切镜不算见面。',
+    '按实际正文填 presenceReviews。须引用含本人姓名或已知称呼和实际进出动作的完整分句，代词须紧接能唯一指认的原文。首楼未实际出现的备选直接省略，勿引他人补证。旁人转述不算进出，引用当面告辞时须连同说话人。上一楼在场者或本轮实际登场者有明确分别依据才填离场，漏写或没说话默认仍在场。前往别处须确认未同行。已离场者确实重逢填在场，临时相见后又分别填离场。只用主线连续原句，传讯、旁白与切镜不算见面。',
     '明确在本轮开始就分别且没参与后续行动可填 atStart。只有正文明确安排了随后几天做何事，才附 task 及原句。不得自行指定地点、时间戳、收益或损失。',
     '分别时明确约定了可用的传讯渠道或限时来访才附 contact 和连续原句。异地 nodeId 须有地名，同节点用符或玉简须明示 localLi。仅约好几日后发信或来访才填 days。猜想、拒绝、未配对或尚未取得的道具无效。'
   ]
@@ -86,6 +86,33 @@ function readTask(task,p,evidence) {
     throw Error('优先事务须有本轮原句、有效活动及明确的正整数天数')
   if (task.activity==='修炼' && p.修炼进度.大境界==='凡人') throw Error('凡人尚不能按修士安排打坐')
   return {活动:task.activity,时长秒:task.days*86400,依据:task.quote.trim()}
+}
+
+// 核对的是动词在主线中的位置，防止只截出更夫转述里的“某人离开”。
+// 未出引号须能确认是本人当面告辞。引号外另有实际动作仍按叙述核对。
+function speechEvidence(visible,at,status,id,actors) {
+  const pairs={'“':'”','‘':'’','「':'」','『':'』','"':'"'}
+  const open=[]
+  const prior=visible.slice(0,at)
+  for(const m of prior.matchAll(/[“”‘’「」『』"]/g)){
+    if(m[0]===open.at(-1)?.end)open.pop()
+    else if(pairs[m[0]])open.push({at:m.index,end:pairs[m[0]]})
+  }
+  if(!open.length){
+    const context=prior.split(/[。！？；\n”’」』"]/).at(-1)
+    // 间接引语允许跨逗号。说完、说罢等已经回到叙述。
+    if(/说(?!完|罢|着|话间)|告诉|转述|声称|称道|答道|回道|言道|问道|提到|听闻|听见|道[：:]/.test(context))return false
+    return null
+  }
+  if(open.length!==1||status!=='离场')return false
+  const start=open[0].at
+  const speaker=visible.slice(0,start).replace(/[，,\s]+$/,'').split(/[。！？；，,\n”’」』"]/).at(-1)
+  if(/传讯|传音|传闻|听说|回忆|想起|昨日|昨夜|梦见|以为|身旁的|身边的|转述|告诉|问[：:]?$/.test(speaker))return false
+  const who=actors(speaker.split(/[向对朝跟与问]/)[0])
+  if(who.size!==1||!who.has(id))return false
+  const subject=visible.slice(start+1,at).trim()
+  if(!/^(?:那|好)?(?:我|在下|晚辈|老夫|贫道|小女)?(?:这便|就此|先|就|也|便)*$/.test(subject))return false
+  return /^(?:告辞|先行一步|走了|道别)[了啦罢]?(?:[，,！。；\n”’」』"]|$)/.test(visible.slice(at))
 }
 
 // 只认同一人和同一动作。截去否定词或更换代词的先行人均不能成为证据。
@@ -113,10 +140,14 @@ function presenceEvidence(save,catalog,visible,{id,status,quote}) {
   let last=before.trim().split(/[。！？；\n]/).filter(Boolean).at(-1)??''
   const prefix=before.split(/[。！？；，,\n]/).at(-1)
   if(/(?:没有|未曾|不曾|并未|若是|如果|假如|听说|传闻|想起|以为|梦见|回忆|并非|目送|看着|送走)[^。！？；，,]*$/.test(prefix))return false
-  for(const part of q.split(/[。！？；，,\n]/).filter(Boolean)){
+  for(const m of q.matchAll(/[^。！？；，,\n“”‘’「」『』"]+/g)){
+    const part=m[0]
     const explicit=actors(part)
     const verb=action.exec(part)
     if(verb && !/未|没|不(?:再)?(?:走|离|告|辞|在|去|来)|不肯|不曾|并非|不会|不愿|尚未|不打算|假如|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传闻|梦见|以为|劝|要求|阻止|催促|[？?]/.test(part)){
+      const speech=speechEvidence(visible,index+m.index+verb.index,status,id,actors)
+      if(speech===true)return true
+      if(speech===false){last='';continue}
       const subject=part.slice(0,verb.index)
       const who=explicit.size?actors(subject):actors(last)
       if(who.has(id)&&who.size===1 && explicit.size<=1 &&

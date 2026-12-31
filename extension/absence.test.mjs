@@ -473,3 +473,53 @@ test('首楼未实际出现的备选不需要编造离场地或引文',()=>{
   const save=finish(s,'拐角处的雪地里站着个打更的老人。')
   assert.equal(save.人物.厉无常.npc信息.离场.最后确认地点,null)
 })
+
+test('扩测 G05 转述、截断引语或他人自述不能把在场者移走，重试允许保留原名单',()=>{
+  const prior=base()
+  for(const [body,quote] of [
+    ['雪这么大，老更夫说：“韩映雪告辞了。”可她仍靠在门边。','韩映雪告辞了'],
+    ['老更夫道：「韩映雪走了。」','老更夫道：「韩映雪走了。」'],
+    ['老更夫说："韩映雪走了。"','韩映雪走了'],
+    ['老更夫说：“有人叫道‘韩映雪告辞了’。”','韩映雪告辞了'],
+    ['老更夫说：“风雪很大。韩映雪走了。”','韩映雪走了'],
+    ['老更夫告诉你，韩映雪已经离开了。','韩映雪已经离开'],
+    ['听老更夫说韩映雪告辞了。','韩映雪告辞了'],
+    ['老更夫回道，韩映雪告辞了。','老更夫回道，韩映雪告辞了'],
+    ['老更夫对韩映雪说道：“我先走了。”','老更夫对韩映雪说道：“我先走了。”'],
+    ['韩映雪轻声道：“明日我才告辞。”','韩映雪轻声道：“明日我才告辞。”'],
+    ['传讯中韩映雪说：“我先告辞。”','我先告辞'],
+    ['韩映雪问：“我先告辞？”','我先告辞'],
+    ['韩映雪身边的更夫说：“我先告辞。”','我先告辞']
+  ]){
+    const s=session({previousStat:prior,playerInput:'我问守夜的老更夫，刚才谁走了。'})
+    plan(s)
+    s.buildSettlementUserMessage(body)
+    const result=review(s,[{...leave,quote}])
+    assert.equal(result.accepted,false,body)
+    assert.match(JSON.stringify(result.errors),/本人/)
+    assert.throws(()=>s.getCommitCandidate(),/尚未通过/)
+    assert.ok(review(s,[]).accepted,body)
+    assert.deepEqual(s.getCommitCandidate().finalSave.presentNpcIds,[han])
+  }
+})
+
+test('扩测 G05 当面自述告辞、引语后的实际动作和说完再走均可核验',()=>{
+  for(const [body,quote] of [
+    ['韩映雪道：“我先告辞。”','韩映雪道：“我先告辞。”'],
+    ['韩映雪向你拱手道：「在下先行一步。」','在下先行一步'],
+    ['韩映雪道：“告辞！”','告辞'],
+    ['韩映雪道：“那我先告辞了，明日再见。”','那我先告辞了'],
+    ['老更夫说“韩映雪刚走”韩映雪却从他身边走出亭子。','老更夫说“韩映雪刚走”韩映雪却从他身边走出亭子'],
+    ['老更夫道：“雪太大了。”韩映雪独自走出亭子。','韩映雪独自走出亭子'],
+    ['老更夫说：“天色已晚。”韩映雪告辞了。','老更夫说：“天色已晚。”韩映雪告辞了。'],
+    ['韩映雪说完，转身就走。','韩映雪说完，转身就走'],
+    ['老更夫告诉你，韩映雪已经离开。韩映雪却转身就走。','韩映雪却转身就走']
+  ]){
+    const s=session({previousStat:base()})
+    plan(s)
+    s.buildSettlementUserMessage(body)
+    const reviewed=review(s,[{...leave,quote}])
+    assert.ok(reviewed.accepted,body+' '+JSON.stringify(reviewed.errors))
+    assert.deepEqual(s.getCommitCandidate().finalSave.presentNpcIds,[])
+  }
+})

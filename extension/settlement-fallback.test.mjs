@@ -541,3 +541,16 @@ test('长文中的取出和丢弃仅计一次，群体要求须逐一核对在�
   assert.equal(player(final(s)).持有.灵石,n-3)
   assert.match(session({playerInput:'同伴们各自去修炼'}).buildPlanningUserMessage(),/逐人核对.*npc_fj_04_002/)
 })
+
+test('G14 同一笔十枚尽数扔入，核对原话和正文，拒绝回袋、意向、金额不符及重复扣款',()=>{
+  const order='我从荷包取出十枚灵石，端详片刻，把这十枚灵石全扔入深潭'
+  const quote='你从荷包里取出十枚灵石，将这十枚灵石扔进深潭'
+  for(const [a,b,delta,ok] of [[order,quote,10,true],[order,quote,20,false],
+    [order,quote.replace('扔进','全部丢入'),10,true],[order,quote.replace('深潭','自己袋中'),10,false],
+    [order.replace('全扔','不扔'),quote,10,false],[order.replace('这十','这五'),quote,10,false]]){
+    const s=turn(a+'。请写约八千字。','松涛。'.repeat(2600)+b+'。')
+    const n=view(s).持有.灵石
+    const result=settle(s,{mvuChanges:[patch('持有.灵石',n,n-delta,a,b)]})
+    assert.equal(result.accepted,ok,JSON.stringify(result.errors))
+  }
+})

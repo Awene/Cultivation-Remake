@@ -299,6 +299,7 @@ export const PLAN_D_SETTLEMENT_TOOLS = [
           conflicts: { type: 'array', items: { type: 'string' } },
           softDriftNotes: { type: 'array', items: { type: 'string' } },
           location: {
+            description:'兼容旧回包。新核验请省略整个 location，地点由行动回执确定。',
             type: 'object',
             properties: {
               nodeId: { type: 'string' },
@@ -339,6 +340,7 @@ export const PLAN_D_SETTLEMENT_TOOLS = [
             }
           },
           memoryOps: {
+            description:'新增事件只写在 memoryOps.addEvents 数组内，用 importance 表示重要性。',
             type: 'object',
             properties: {
               milestones: milestoneSchema,
@@ -461,6 +463,7 @@ export const PLAN_D_SETTLEMENT_PROMPT = [
   '3. 若正文违背硬结果红线（如重伤停手写成斩杀强敌夺宝），必须判 `verdict: "HARD_CONFLICT"` 并在 `conflicts` 逐条列出矛盾原句；若仅有微小修辞夸大不改胜负归属，判 `SOFT_DRIFT` 照常提交。',
   ...storyFactInstructions,
   '人物被俘、看押、释放与逃走只按正文记忆，用见闻或更新原事件，记录参与者与知情者。不得给人物追加战后禁用状态。',
+  '提交时从 {"verdict":"OK"} 起，只加本次需要的字段。省略 location。无实际进出动作不要填 presenceReviews，初见用 appearanceReviews 的 id 与 quote 证明，fields 和 discard 仅限列出的可补字段，定稿衣着不可再填。逐字摘录主线完整短句，主语必须明确。无逐字证据不要编造字段。所有新增事件都嵌在 memoryOps.addEvents，事件有 type、summary、participants、knownBy、keywords。事件更新用 memoryOps.updateEvents，顶层不能有 addEvents 或 updateEvents。真实冲突按上文报告。',
   '4. 请单独调用 `submit_settlement`（禁止与其他工具混批）；若返回校验失败请仅修报错项重提（总计最多 3 次），通过后本阶段自动结束。'
 ].join('\n')
 
@@ -1707,7 +1710,7 @@ export function createPlanDTurnSession(staticData, {
       `- 当前时间：${stagedSave.时间 ? 时刻文本(stagedSave.时间) : timeText}`,
       `- 当前境界：${境界名称(stagedSave.人物[玩家名].修炼进度)}，修炼进度 ${stagedSave.人物[玩家名].修炼进度.修炼进度}%`,
       `- 战斗暂存摘要：${panelsById[battleReceipt?.panelId]?.summary || '无'}`,
-      `- 存档内合法人物名与精确 ID（npcUpdates.name 必须精确选人物名；addEvents.participants/knownBy 必须精确选 [人物ID]）：\n${npcSnapshot}`,
+      `- 存档内合法人物名与精确 ID（npcUpdates.name 必须精确选人物名；memoryOps.addEvents[].participants/knownBy 必须精确选 [人物ID]）：\n${npcSnapshot}`,
       ...folioContext(stagedSave,玩家名,[...appearedIds(),...presence.present,...presence.contacts,...presence.battle],'settlement'),
       ...factContext(stagedSave,registry.entries,cleanProse,debuts,[...appearedIds(),...presence.present,...presence.contacts,...presence.battle]),
       ...(activeMemHints ? [`- 当前分支引用及近期事件，仅作核验参考：\n${activeMemHints}`] : []),

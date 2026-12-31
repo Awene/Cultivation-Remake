@@ -134,7 +134,13 @@ function preset(env,profiles){
       guard()
       if(env.controller.isRunning())throw Error('请等待当前回合结束。')
       b.remove()
-      const result=await analyzeOnce(getCtx,plan,signal)
+      // 一次性按钮已移除，通用错误处理找不到它原来的面板。
+      let result
+      try{result=await analyzeOnce(getCtx,plan,signal)}
+      catch(error){
+        if(!signal.aborted&&revision===token)env.notice(error.message,true)
+        return
+      }
       if(revision!==token)return
       guard()
       const output=add(preview,'div')
