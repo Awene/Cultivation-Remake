@@ -153,3 +153,41 @@ test('只核对本人的当前外观年龄，同一引文中的衣饰变化按�
   assert.ok(check('a','碧绸衣')&&check('b','紫绸衣'))
   assert.ok(!check('b','碧绸衣')&&!check('a','紫绸衣'))
 })
+
+// R2 候选没有此标记。用正式存档解码和同一个会话入口走到交接、核验和下一楼。
+test('旧档无姓名标记时，普通续玩不回填，确认真名只写入自报分支',()=>{
+  const legacy=structuredClone(initial.finalSave)
+  delete legacy.人物[name].npc信息.姓名已公开
+  const raw=JSON.stringify(legacy)
+  const fromOld=()=>roundTrip(JSON.parse(raw))
+  const silent=session('我与蒙面女医打个招呼。',fromOld())
+  assert.ok(!silent.getGeminiBriefText().includes(name))
+  const unchanged=finish(silent,'蒙面女医向你点头。')
+  const info=roundTrip(unchanged.finalSave).人物[name].npc信息
+  assert.equal(Object.hasOwn(info,'姓名已公开'),false)
+  assert.equal(info.称呼,label)
+  const s=session('蒙面女医愿意当面告诉我自己的姓名。',fromOld())
+  const sibling=finish(s,'蒙面女医轻声道：“我叫白秋禾。”')
+  const saved=roundTrip(sibling.finalSave)
+  assert.equal(saved.人物[name].人物ID,id)
+  assert.equal(saved.人物[name].npc信息.姓名已公开,true)
+  assert.ok(session('我向她点头。',saved).getGeminiBriefText().includes(name))
+  assert.ok(!session('我向她点头。',roundTrip(unchanged.finalSave)).getGeminiBriefText().includes(name))
+  assert.equal(JSON.stringify(legacy),raw)
+})
+
+test('旧档已有真名称呼时无需再次自报，旧雪谷同行尚未知名的敌人沿用代称',()=>{
+  const legacy=roundTrip(initial.finalSave)
+  const info=legacy.人物[name].npc信息
+  delete info.姓名已公开
+  info.称呼=name
+  const known=session('我朝她拱手。',roundTrip(legacy))
+  assert.ok(known.getGeminiBriefText().includes(name))
+  const next=finish(known,'白秋禾点头。')
+  assert.equal(Object.hasOwn(next.finalSave.人物[name].npc信息,'姓名已公开'),false)
+  const snow={开局:{雪谷同行:true},人物:{厉无常:{人物ID:'npc_enemy_li',npc信息:{}}}}
+  const scope=identityScope(snow,[],'我看向远处。',['npc_enemy_li'])
+  assert.equal(scope.brief('厉无常站在树下。'),'绿衫修士站在树下。')
+  assert.throws(()=>scope.check('厉无常站在树下。',[]),/未公开姓名/)
+  assert.deepEqual(snow.人物.厉无常.npc信息,{})
+})
