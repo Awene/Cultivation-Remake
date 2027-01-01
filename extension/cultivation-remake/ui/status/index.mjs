@@ -2,7 +2,7 @@ import '../theme.js'
 import {recentReplies} from '../../src/history.mjs'
 import {projectFolio} from '../../src/folio.mjs'
 import {linkArrivals} from '../prose/arrival.mjs'
-import {displayVolume} from './frame.mjs'
+import {displayVolume,volumeRevision} from './frame.mjs'
 import {selected,readSnapshot,readFloor} from './read.mjs'
 import {panelHtml,updateThemeButton} from './view.mjs'
 import {validatePortrait} from '../opening/portrait.mjs'
@@ -120,7 +120,7 @@ export function mountStatus({st,bound,loadStatic,art,controller,scope}){
   }
   async function render(item,source,state,i,last,photo){
     const {host,box,panel}=item
-    const key=[source.remake_meta.commitVersion,i,i===last,i===st.chat.length-1,state.page,state.local,mode].join('|')
+    const key=[volumeRevision(source.remake_meta),i,i===last,i===st.chat.length-1,state.page,state.local,mode].join('|')
     if(item.source===source && item.key===key && !state.focus)return
     item.source=source
     item.key=key

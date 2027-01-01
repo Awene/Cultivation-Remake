@@ -11,6 +11,8 @@ function resize(){
 new ResizeObserver(resize).observe(book)
 illustrations.ready.then(()=>{
   view.night=RemakeTheme.dark
-  draw(port.focus||'')
+  const notice=port.deletionNotice?.()||''
+  draw(port.focus||'',notice)
+  if(notice)showFeedback()
   resize()
 }).catch(port.error)

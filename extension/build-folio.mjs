@@ -6,9 +6,9 @@ const folder=new URL('cultivation-remake/ui/status/book/',import.meta.url)
 const shared=name=>'art/山河人物志/'+name
 const {icons,brush}=runInNewContext(read('art/人物卷/样本.js')+'\n;folio.art')
 const scripts=['connect','笔墨',shared('纹印'),'观画','人物','研习','战况','../map/云水/绘制',shared('绘图'),'舆图','消息','制造','校录',
-  '换画',shared('状态'),'根基','衣装','行囊','随行','翻页','ready']
+  '换画',shared('状态'),'删除','根基','衣装','行囊','随行','翻页','ready']
 const styles=[shared('画境'),shared('卷内'),'翻页',shared('研习'),'战况','舆图',shared('消息'),'根基',
-  shared('取景'),shared('状态'),shared('衣装'),shared('行囊'),'随行','人物志','frame']
+  shared('取景'),shared('状态'),shared('衣装'),shared('行囊'),'随行','人物志','frame','删除']
 const source=(name,ext)=>read((name.startsWith('art/')||name.startsWith('../map/')?name:'folio/'+name)+ext)
 const js=['"use strict"\nconst folio={art:'+JSON.stringify({icons,brush})+'}',
   ...scripts.map(name=>source(name,'.js').trim())].join('\n;\n')+'\n'

@@ -3287,3 +3287,112 @@ body{margin-inline:auto}
 #notice.showNotice{top:8px;bottom:auto}
 dialog{max-height:calc(100dvh - 12px)}
 [role=alert]{overflow-wrap:anywhere;font-size:14px}
+/* 编辑页入口与原先的人物名分栏。窄屏只保留带可读名称的图标。 */
+#inspect header:has(.trashOpen){gap:10px}
+#inspect header .trashOpen{flex:none;margin-inline-start:auto;color:var(--red);font:17px var(--kai);
+  border:1px solid var(--thin);border-radius:5px;min-height:44px;min-width:44px;padding:0 10px}
+#inspect header .trashOpen+.small{margin-left:0}
+#inspect header .trashOpen:hover:not(:disabled){background:var(--tint)}
+@media(max-width:460px){
+  #inspect header .trashOpen b{display:none}
+  #inspect header .trashOpen{padding:0}
+  #inspect header:has(.trashOpen){gap:4px}
+}
+@media(max-width:290px){
+  #inspect header:has(.trashOpen){display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding-inline:9px}
+  #inspect header:has(.trashOpen) span{grid-row:2;grid-column:1/-1}
+  #inspect header:has(.trashOpen) h2{font-size:clamp(18px,10vw,26px)}
+  #inspect:has(.trashOpen) .sections button{padding-inline:1px;flex-basis:40px}
+}
+@media(max-width:238px){
+  #inspect header:has(.trashOpen){grid-template-columns:minmax(0,1fr) 44px;padding-block:3px}
+  #inspect header:has(.trashOpen) span{grid-column:1}
+  #inspect header:has(.trashOpen) .small{grid-column:2;grid-row:1;margin-inline:auto}
+}
+
+#folioDelete{
+  --inset:clamp(16px,4vw,30px);padding:0;background:var(--paper);color:var(--ink);
+  border-radius:12px;border:1px solid var(--thin);width:min(660px,100vw - 20px);max-width:none;
+  height:min(685px,100dvh - 28px);max-height:none;box-shadow:0 22px 75px #0a172d44;
+  overflow:hidden;overscroll-behavior:contain;font:18px/1.45 var(--kai);font-variant-numeric:tabular-nums
+}
+#folioDelete[open]{display:flex;flex-direction:column}
+#folioDelete::backdrop{background:#101f3966;backdrop-filter:blur(5px)}
+#folioDelete [hidden]{display:none}
+#folioDelete :is(header,footer){display:flex;align-items:center;gap:12px;flex:none;
+  padding:12px var(--inset);background:linear-gradient(5deg,var(--wash),transparent)}
+#folioDelete header{position:relative;border-bottom:1px solid var(--thin);padding-right:calc(var(--inset) - 8px)}
+#folioDelete header:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:linear-gradient(90deg,var(--paper),var(--wash) 75%,var(--paper)),var(--snow) 70% 47%/cover}
+[data-theme=night] #folioDelete header:before{opacity:.28}
+#folioDelete h2{font:31px var(--flow);letter-spacing:.06em}
+#folioDelete .picked{margin-left:auto;color:var(--gold);font-size:17px}
+#folioDelete button{min-height:44px}
+#folioDelete button.small{width:44px}
+#folioDelete .choose{flex:none}
+#folioDelete nav{display:grid;grid-template-columns:repeat(5,1fr);padding:0 calc(var(--inset) - 8px);background:var(--wash)}
+#folioDelete nav button{border-bottom:2px solid transparent}
+#folioDelete nav button[aria-pressed=true]{border-color:var(--red);color:var(--red);background:var(--tint)}
+#folioDelete .tools{display:flex;align-items:center;gap:16px;margin:8px var(--inset);font-size:16px;color:var(--gold)}
+#folioDelete .tools button{flex:none}
+#folioDelete .tools label{display:flex;align-items:center;gap:6px;color:var(--soft);flex:1;
+  background:var(--wash);padding-left:10px;border-radius:5px}
+#folioDelete input[type=search]{width:100%;height:40px;font-size:16px;color:var(--ink);padding-inline:5px}
+#folioDelete input::placeholder{color:var(--soft)}
+#folioDelete .deleteBody{overflow:auto;min-height:0;flex:1;overscroll-behavior:contain;
+  padding:0 var(--inset) 14px;scrollbar-width:thin;scroll-padding-block:10px}
+#folioDelete .deleteBody:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+#folioDelete .deleteRow{border-top:1px solid var(--rule)}
+#folioDelete .deleteRow:has(:checked){background:linear-gradient(90deg,transparent,var(--tint),transparent)}
+#folioDelete label{cursor:pointer;touch-action:manipulation}
+#folioDelete .pick{display:flex;align-items:center;gap:12px;padding:9px 2px;min-height:66px}
+#folioDelete input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;appearance:auto;accent-color:var(--red)}
+#folioDelete input[type=checkbox]:focus-visible{outline-offset:3px}
+#folioDelete .stamp{display:grid;place-items:center;flex:none;width:40px;height:40px;color:var(--gold)}
+#folioDelete .stamp>*{display:block;width:100%;height:100%;object-fit:contain}
+#folioDelete .stamp .ic{width:28px;height:28px}
+#folioDelete .deleteName{display:grid;flex:1;gap:2px;overflow-wrap:anywhere}
+#folioDelete .deleteName b{font:18px/1.4 var(--song)}
+#folioDelete .deleteName small{font:15px/1.35 var(--kai)}
+#folioDelete strong{flex:none;max-width:44%;overflow-wrap:anywhere;color:var(--gold);font:17px/1.3 var(--number)}
+#folioDelete .amount:not([hidden]){display:flex;align-items:center;justify-content:flex-end;gap:18px;font-size:16px;margin-bottom:8px}
+#folioDelete .amount label,#folioDelete .accept{display:flex;gap:8px;align-items:center;min-height:44px}
+#folioDelete input[type=number]{background:var(--surface);border:1px solid var(--thin);border-radius:4px;
+  width:6em;height:40px;text-align:center;font-family:var(--number)}
+#folioDelete input[aria-invalid=true]{border-color:var(--red)}
+#folioDelete input:disabled{opacity:.55}
+#folioDelete .nothing{margin:32px auto;text-align:center;color:var(--soft)}
+#folioDelete ul{margin:0 0 12px;padding:0;list-style:none}
+#folioDelete li{display:flex;gap:10px;align-items:center;padding-block:11px;border-bottom:1px solid var(--rule)}
+#folioDelete p{font-size:16px;line-height:1.6;color:var(--soft);padding-block:5px}
+#folioDelete h3{margin-top:14px;font:20px var(--kai);color:var(--gold)}
+#folioDelete .accept{margin-top:10px;align-items:flex-start;color:var(--red);padding:12px;
+  border:1px solid var(--thin);background:var(--tint);font-size:16px;border-radius:5px}
+#folioDelete .error,#folioDelete .danger{color:var(--red)}
+#folioDelete .error{padding:6px var(--inset);background:var(--wash);max-height:22%;overflow:auto}
+#folioDelete footer{justify-content:flex-end;border-top:1px solid var(--thin)}
+#folioDelete footer button{min-width:116px;border:1px solid var(--thin);border-radius:5px;
+  color:var(--gold);font-size:17px;padding:0 15px}
+#folioDelete .primary{background:#a5332a;color:#fff9ea}
+#folioDelete .primary:hover:not(:disabled){background:#8a1918;color:white}
+#folioDelete .primary:focus-visible{outline-color:white;outline-offset:-4px}
+@media(max-width:480px),(max-height:510px){
+  #folioDelete{--inset:12px;font-size:16px;height:calc(100dvh - 12px);width:min(620px,100vw - 12px)}
+  #folioDelete :is(header,footer){gap:6px;padding-block:5px}
+  #folioDelete h2{font-size:clamp(18px,7vw,24px);white-space:nowrap}
+  #folioDelete .picked{font-size:15px}
+  #folioDelete .tools{margin-block:3px;gap:10px;font-size:15px}
+  #folioDelete .tools label{gap:0;padding-left:5px}
+  #folioDelete .tools .ic{display:none}
+  #folioDelete .pick{gap:8px}
+  #folioDelete .deleteName b{font-size:16px}
+  #folioDelete .stamp{width:32px;height:32px}
+  #folioDelete .amount{gap:12px}
+  #folioDelete .amount label{gap:6px}
+  #folioDelete footer button{flex:1;min-width:0;padding:0 6px}
+}
+@media(max-height:350px){
+  #folioDelete .tools{margin:0 var(--inset)}
+  #folioDelete :is(header,footer){padding-block:1px}
+  #folioDelete .error{max-height:15%}
+}
