@@ -24,10 +24,8 @@ try{
     await link.click()
     await wait()
   }
-  const permission=label('发送私密档案（NSFW）')
-  const base=$('#remake_d_allow_nsfw')
+  const permission=label('发送私密档案')
   const allowed=()=>p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.allowNsfw)
-  assert.equal(await base.isChecked(),false)
   await p.evaluate(()=>{
     const ctx=SillyTavern.getContext()
     window.testPrefs=[]
@@ -48,12 +46,12 @@ try{
       if(key==='game'&&width===320){
         assert.equal(await permission.isChecked(),false)
         await permission.press('Space')
-        assert.ok(await base.isChecked()&&await allowed())
+        assert.ok(await allowed())
         await permission.press('Space')
         assert.equal(await allowed(),false)
         assert.deepEqual(await p.evaluate(()=>testPrefs.slice(-2)),[true,false])
       }
-      if(process.env.REMAKE_CONTROL_SHOTS&&['game','home','lore'].includes(key)&&width!==360)
+      if(process.env.REMAKE_CONTROL_SHOTS&&['game','home','lore','models'].includes(key)&&width!==360)
         await p.screenshot({path:process.env.REMAKE_CONTROL_SHOTS+'-'+key+width+'.png'})
       const overflow=await panel.locator('.sheet').evaluate(n=>n.scrollWidth-n.clientWidth)
       assert.ok(overflow<2,key+' '+width+' 溢出 '+overflow)
@@ -69,12 +67,12 @@ try{
   await dayNight.click()
   assert.equal(await p.evaluate(()=>RemakeTheme.value),initialTheme)
   await label('自动章节总结与封卷').click()
-  assert.equal(await $('#remake_d_auto_chapters').isChecked(),false)
+  assert.equal(await p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.autoChapters),false)
   await page('models')
   await body.getByText('分析当前预设',{exact:true}).click()
   await body.getByText('选择已启用项目',{exact:true}).click()
   await body.getByLabel(/提示词 · .*开头/).check()
-  await label('本次分析连接').selectOption('only-analysis')
+  assert.equal(await label('Agent 模型（①规划③结算）').inputValue(),'test')
   await cmd('预览发往模型的内容').click()
   assert.equal(await p.evaluate(()=>testRequests.length),0)
   await cmd('确认付费风险并仅分析一次').click()
@@ -140,23 +138,24 @@ try{
   }
   await p.keyboard.press('Escape')
   await panel.waitFor({state:'detached'})
-  await base.check()
-  assert.equal(await allowed(),true)
   await p.click('#remake_d_control_settings')
   await wait()
+  await page('game')
+  await permission.check()
+  assert.equal(await allowed(),true)
+  await page('models')
+  await page('game')
   assert.ok(await permission.isChecked())
   await permission.uncheck()
-  assert.equal(await base.isChecked(),false)
   assert.equal(await allowed(),false)
-  await p.evaluate(()=>{
+  await permission.evaluate(box=>{
     const running=testControl.isRunning
     try{
       testControl.isRunning=()=>true
-      document.querySelector('#remake_d_allow_nsfw').click()
+      box.click()
     }finally{testControl.isRunning=running}
   })
   assert.equal(await allowed(),false)
-  assert.equal(await base.isDisabled(),true)
   await p.evaluate(()=>{SillyTavern.getContext().getCurrentChatId=()=>'其他对话'})
   await panel.waitFor({state:'detached'})
   assert.deepEqual(await p.evaluate(()=>report().calls),['load_tool_groups','submit_plan_handoff','submit_settlement'])

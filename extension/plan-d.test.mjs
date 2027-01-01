@@ -71,18 +71,18 @@ test('① 双 custom 缺 secret-id 硬拒：连 status 都不发，防止静默�
   assert.equal(okRoute.verified, true)
 })
 
-test('② 关思考按源适配：DeepSeek Flash 优先 include_reasoning=false，禁止任意 YAML 覆写，未知端点不塞私有字段', () => {
+test('② 无预设时不覆写思考，禁止任意 YAML 覆写', () => {
   const dsCustomRoute = validateProfileRoute(VALID_CUSTOM_FLASH)
   const args1 = buildSafeToolOverrideArgs(dsCustomRoute, { tools: PLAN_D_PLANNER_TOOLS })
-  assert.equal(args1.include_reasoning, false)
+  assert.equal('include_reasoning' in args1, false)
   assert.equal('custom_include_body' in args1, false)
   assert.equal('thinking' in args1, false)
 
   const dsBuiltinRoute = validateProfileRoute({
-    id: 'ds-native', name: 'DeepSeek', mode: 'cc', api: 'deepseek', model: 'deepseek-flash'
+    id: 'ds-native', 'secret-id':'synthetic', name: 'DeepSeek', mode: 'cc', api: 'deepseek', model: 'deepseek-flash'
   })
   const args2 = buildSafeToolOverrideArgs(dsBuiltinRoute, { tools: PLAN_D_PLANNER_TOOLS })
-  assert.equal(args2.include_reasoning, false)
+  assert.equal('include_reasoning' in args2, false)
 
   const unknownCustom = validateProfileRoute({
     ...VALID_CUSTOM_FLASH, model: 'my-local-qwen-32b'

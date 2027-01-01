@@ -144,7 +144,8 @@ function hostFixture(t,releases) {
   const input={},output={},queue=[],requests=[],briefs=[],selections=[]
   const profile={id:'test',api:'custom',mode:'cc',model:'deepseek-flash','api-url':'http://localhost/fixture','secret-id':'fixture'}
   const ctx={characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
-    extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{雪谷:true}}},
+    mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openai',openai_model:'writer'},
+    extensionSettings:{connectionManager:{selectedProfile:'story',profiles:[profile,{id:'story',api:'openai',model:'writer','secret-id':'story-ref'}]},cultivationRemakePlanD:{storyProfileId:'story',profileId:'test',boundCharacters:{雪谷:true}}},
     ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools}){
       if (tools.length===1 && tools[0].function.name==='load_tool_groups') {
         const groups=queue[0]?.[0]==='load_tool_groups'?queue.shift()[1].groups:[]
@@ -162,7 +163,7 @@ function hostFixture(t,releases) {
     }}}
   let story
   st.Generate=async()=>{
-    const payload={messages:[{role:'user',content:input.value}]}
+    const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input.value}]}
     bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,payload)
     briefs.push(payload.messages[0].content)
     const mes=story+'<story_end/>'
@@ -468,7 +469,7 @@ function openingFixture(t,preset=1,releases) {
     assert.equal(f.closed,true)
     st.eventSource.emit('GENERATION_STARTED',type,{},false)
     await controller.interceptGeneration([],1024,()=>assert.fail(),type)
-    const payload={messages:[{role:'user',content:st.chat[1].mes}]}
+    const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:st.chat[1].mes}]}
     st.eventSource.emit('CHAT_COMPLETION_SETTINGS_READY',payload)
     briefs.push(payload.messages[0].content)
     const mes=(preset===0?'韩映雪在雪中停步。':'掌柜伸手将灯芯挑亮。')+'<story_end/>'
@@ -556,7 +557,7 @@ function nativeFixture(t,releases) {
       await controller.interceptGeneration([],1024,()=>{aborted=true},type)
       assert.equal(aborted,blocked)
       if (!aborted) {
-        const payload={messages:[{role:'user',content:input}]}
+        const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input}]}
         emit('CHAT_COMPLETION_SETTINGS_READY',payload)
         assert.ok(payload.messages[0].content.length>input.length)
         if (interrupt) interrupt()
@@ -632,7 +633,7 @@ test('TT 只删 AI 后留空用本格行动，无需再发一条玩家消息',as
     assert.equal(type,'regenerate')
     emit('GENERATION_STARTED',type,{},false)
     await controller.interceptGeneration([],1024,()=>assert.fail(),type)
-    emit('CHAT_COMPLETION_SETTINGS_READY',{messages:[{role:'user',content:st.chat.at(-1).mes}]})
+    emit('CHAT_COMPLETION_SETTINGS_READY',{chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:st.chat.at(-1).mes}]})
     const mes='你走出三步。<story_end/>'
     st.chat.push({mes,swipes:[mes],swipe_id:0})
     emit('MESSAGE_RECEIVED',2,'normal')
@@ -2664,7 +2665,7 @@ for(const stop of ['规划完成','半篇正文','正文落盘','核验落盘失
         emit('GENERATION_STOPPED')
         return ''
       }
-      const payload={messages:[{role:'user',content:order}]}
+      const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:order}]}
       emit('CHAT_COMPLETION_SETTINGS_READY',payload)
       briefs.push(payload.messages[0].content)
       const mes='你花十枚灵石'

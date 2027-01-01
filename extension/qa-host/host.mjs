@@ -39,17 +39,17 @@ export async function mount({id='旧聊天',empty=false,generation=1,missing,she
   }
   const connection={id:'test',api:'custom',mode:'cc',model:'deepseek-flash',
     'api-url':'http://localhost/fixture','secret-id':'fixture'}
-  const analysis={id:'only-analysis',name:'离线分析',api:'makersuite',model:'gemini'}
+  const writer={id:'writer',api:'openai',model:'writer','secret-id':'story-ref'}
   const ctx={
     characters:[{name:'雪谷测试',avatar:'fixture.png'},{name:'另一角色'}],characterId:0,getCurrentChatId:()=>id,
-    extensionSettings:{connectionManager:{profiles:[connection,analysis]},
-      cultivationRemakePlanD:{profileId:'test',autoChapters:false,boundCharacters:{'fixture.png':true}}},
+    extensionSettings:{connectionManager:{selectedProfile:'writer',profiles:[connection,writer]},
+      cultivationRemakePlanD:{profileId:'test',storyProfileId:'writer',autoChapters:false,boundCharacters:{'fixture.png':true}}},
     mainApi:'openai',getPresetManager:()=>({apiId:'openai',getSelectedPresetName:()=>'合成预设',
       readPresetExtensionField:()=>[{id:'untrusted',scriptName:'未授权正则',findRegex:'假正则正文'}]}),
-    chatCompletionSettings:{prompts:[{identifier:'x',name:'开头',content:'请用中文'}],
+    chatCompletionSettings:{chat_completion_source:'openai',openai_model:'writer',prompts:[{identifier:'x',name:'开头',content:'请用中文'}],
       prompt_order:[{character_id:100000,order:[{identifier:'x',enabled:true}]}]},
     ConnectionManagerRequestService:{async sendRequest(profile,messages,maxTokens,options,{tools}){
-      if(profile===analysis.id){
+      if(profile===connection.id&&!tools){
         analyses.push(structuredClone(messages))
         if(window.qa.holdAnalysis)await window.qa.holdAnalysis.promise
         if(window.qa.failAnalysis)throw Error('api_key=FIXTURE_DO_NOT_SEND')
@@ -75,7 +75,7 @@ export async function mount({id='旧聊天',empty=false,generation=1,missing,she
       return receive(input,false)
     }}
   function receive(input,swipe){
-    const payload={messages:[{role:'user',content:input}]}
+    const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input}]}
     bus.emit('CHAT_COMPLETION_SETTINGS_READY',payload)
     briefs.push(payload.messages[0].content)
     const mes=turn.story+'<story_end/>'
@@ -124,5 +124,5 @@ export async function mount({id='旧聊天',empty=false,generation=1,missing,she
       bus.emit('CHARACTER_MESSAGE_RENDERED',i)
     })
   }
-  window.qa={st,ctx,calls,analyses,briefs,analysis,controller,disk,a,b,shelf,prepare,turn,swipe,paint}
+  window.qa={st,ctx,calls,analyses,briefs,analysis:connection,controller,disk,a,b,shelf,prepare,turn,swipe,paint}
 }

@@ -13,7 +13,7 @@ function sample(){
     getPresetManager:()=>({apiId:'openai',getSelectedPresetName:()=>'示例'}),
     chatCompletionSettings:{chat_completion_source:'makersuite',google_model:'gm',
       prompts:[{identifier:'a',name:'同名项',content:'private-body'}],prompt_order:[{character_id:100000,order:[{identifier:'a',enabled:true}]}]},
-    extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'p'}},
+    extensionSettings:{connectionManager:{selectedProfile:'w',profiles:[profile,{id:'w',name:'写作',api:'makersuite',model:'gm','secret-id':'writer-ref'}]},cultivationRemakePlanD:{profileId:'p',storyProfileId:'w'}},
     ConnectionManagerRequestService:{sendRequest(){assert.fail('不可请求模型')}},
     remakeCompatibility:{host:'模拟 1.0',plugins:[{id:'third',version:'1.0',enabled:true,features:{x:true}}]}}
   const m={releaseId:'new',engineVersion:'2.0',generation:2,rulesVersion:'r2',saveSchema:3,entryRevision:'0.1',contentVersion:'abcdefghijk'}
@@ -33,7 +33,7 @@ test('插件自身版本与交付清单一致，无卡缺配置时显示未验�
   const manifest=JSON.parse(readFileSync(new URL('./cultivation-remake/manifest.json',import.meta.url)))
   assert.equal(manifest.version,shellVersion)
   const r=environment({ctx:{},snapshot:{bound:false}})
-  assert.match(r.warnings.join(' '),/规划与核验.*正文/)
+  assert.match(r.warnings.join(' '),/Agent 模型.*正文模型/)
   assert.match(r.unknown.join(' '),/酒馆版本.*内核.*预设.*插件/)
   assert.doesNotMatch(JSON.stringify(r),/已验证|通过|已兼容/)
   const partial=environment({ctx:{},releases:{describe:()=>({releaseId:'missing'})},snapshot:{bound:false}})
@@ -88,17 +88,21 @@ test('同名插头、预设、请求正文、服务地址和密钥引用均不�
 test('两路配置分开，检查沿用规划路由的限制且不触发工具调用',()=>{
   const {ctx,profile}=sample(),inspect=()=>planningStatus(ctx,'p')
   assert.equal(inspect().issue,undefined)
-  assert.equal(storyStatus(ctx).name,'makersuite · gm')
+  assert.equal(storyStatus(ctx).name,'写作 · makersuite · gm')
   delete profile['secret-id']
   assert.match(inspect().issue,/独立密钥/)
   profile.api='openrouter'
-  assert.match(inspect().issue,/未经首版验证/)
+  assert.equal(inspect().code,'ROUTE_MISSING_SECRET_ID')
+  profile['secret-id']='agent-ref'
+  assert.match(inspect().hint,/未实测/)
   profile.api='deepseek'
   assert.equal(inspect().issue,undefined)
   ctx.extensionSettings.disabledExtensions=['connection-manager']
   assert.match(inspect().issue,/连接管理器/)
   ctx.extensionSettings.connectionManager.profiles.push({...profile})
   assert.match(inspect().issue,/唯一/)
+  assert.equal(storyStatus(ctx).code,'NO_HOST_TRANSPORT')
+  ctx.extensionSettings.disabledExtensions=[]
   assert.equal(storyStatus(ctx).issue,undefined)
   ctx.onlineStatus='no_connection'
   assert.match(storyStatus(ctx).issue,/未连接/)
@@ -153,8 +157,8 @@ test('导入复核绑定实际路由、预设启用顺序和适用插件，不�
     assert.doesNotMatch(JSON.stringify(after),/private|https?:|hidden\.invalid/)
   }
   change(()=>ctx.extensionSettings.cultivationRemakePlanD.profileId='p2')
-  change(()=>m.profiles[1]['api-url']='https://two.invalid')
-  change(()=>m.profiles[1]['secret-id']='private-ref-2')
+  change(()=>m.profiles[2]['api-url']='https://two.invalid')
+  change(()=>m.profiles[2]['secret-id']='private-ref-2')
   change(()=>settings.custom_url='https://other.invalid')
   change(()=>m.selectedProfile='p2')
   settings.prompts.push({...settings.prompts[0],identifier:'b'})

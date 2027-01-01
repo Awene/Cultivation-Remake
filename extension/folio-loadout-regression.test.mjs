@@ -26,7 +26,7 @@ function fixture(t){
   const st={chat:[{mes:'初始剧情'}],event_types:events,eventSource:bus,
     async saveChatConditional(){writeFileSync(file,JSON.stringify(st.chat))},
     async Generate(){
-      bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,{messages:[{role:'user',content:input.value}]})
+      bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,{chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input.value}]})
       const mes=story+'<story_end/>'
       st.chat.push({is_user:true,mes:input.value},{mes,swipe_id:0,swipes:[mes]})
       bus.emit(events.MESSAGE_RECEIVED,st.chat.length-1,'normal')
@@ -34,7 +34,8 @@ function fixture(t){
     }}
   const profile={id:'local',api:'custom',mode:'cc',model:'deepseek-flash','api-url':'http://localhost/fixture','secret-id':'fixture'}
   const ctx={characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
-    extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'local',boundCharacters:{雪谷:true}}},
+    mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openai',openai_model:'writer'},
+    extensionSettings:{connectionManager:{selectedProfile:'story',profiles:[profile,{id:'story',api:'openai',model:'writer','secret-id':'story-ref'}]},cultivationRemakePlanD:{storyProfileId:'story',profileId:'local',boundCharacters:{雪谷:true}}},
     ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools}){
       const [name,args]=queue.shift()??[]
       requests.push(name)

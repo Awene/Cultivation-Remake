@@ -7,7 +7,7 @@ import {proseVisibility} from './prose-visibility.mjs'
 //   4. 非破坏性 atomicCommit：保留 variables[swipe] 无关字段，按 commitVersion 写后回读并幂等同步记忆；
 //   5. 支持重载恢复与「仅重试结算」（直接读取本地持久化草稿复用 stagedSave 与 battleReceipt，绝不重演战斗）。
 
-import { validateProfileRoute, TransportError } from './transport.mjs'
+import { agentProfile, storyRoute, bindStoryPayload, validateProfileRoute, TransportError } from './transport.mjs'
 import '../ui/item-icons.mjs'
 import '../ui/private-profile.js'
 import { assertRelicTransition } from './relic-transition.mjs'
@@ -57,14 +57,16 @@ export const SETTINGS_KEY = 'cultivationRemakePlanD'
 
 export function ensureExtensionSettings(ctx) {
   ctx.extensionSettings ??= {}
-  ctx.extensionSettings[SETTINGS_KEY] ??= {
-    profileId: '',
-    boundCharacters: {}, // avatar/name -> true
-    disableThinking: true,
-    allowNsfw: false,
-    autoChapters: true
+  const cfg=ctx.extensionSettings[SETTINGS_KEY]??={
+    profileId:'',storyProfileId:'',boundCharacters:{},allowNsfw:true,autoChapters:true
   }
-  return ctx.extensionSettings[SETTINGS_KEY]
+  // 仅旧版首次迁移可接续原本就在使用的正文插头。未配置、已清空或无法核实都不猜。
+  if(!Object.hasOwn(cfg,'storyProfileId')){
+    cfg.storyProfileId=''
+    const id=ctx.extensionSettings.connectionManager?.selectedProfile
+    if(cfg.profileId&&id)try{cfg.storyProfileId=storyRoute(ctx,id).profileId}catch{}
+  }
+  return cfg
 }
 
 export function getCharacterKey(ctx) {
@@ -533,8 +535,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const ctx=getCtx()
     if (!isBoundSingleChat(ctx) || profileId!==ensureExtensionSettings(ctx).profileId)
       throw new TransportError('ROUTE_CHANGED','已解绑角色或切换模型连接，本次请求已取消。')
-    const profiles = ctx.extensionSettings?.connectionManager?.profiles || []
-    return profiles.find(p => p.id === profileId) || null
+    return agentProfile(ctx,profileId)
   }
   const hostSendRequest = (profileId, messages, maxTokens, options, overrideArgs) => {
     const svc = getCtx().ConnectionManagerRequestService
@@ -557,6 +558,12 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       onUiUpdate?.()
     }
   })
+  for(const event of [events.CONNECTION_PROFILE_LOADED,events.CONNECTION_PROFILE_UPDATED,events.CONNECTION_PROFILE_DELETED]){
+    if(event)bus.on(event,()=>{
+      chronicle.cancel()
+      coordinator.cancelActive('酒馆插头已切换或修改，请重新核对连接。')
+    })
+  }
   bus.on(events.MESSAGE_SWIPED,()=>{
     chronicle.cancel()
     coordinator.cancelActive('切换候选，已撤销本轮提交权')
@@ -1100,6 +1107,13 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const profile = getLiveProfile(cfg.profileId)
     // 路由强校验（红线 1：custom 缺 secret-id 立即拒绝，连 status 都不发！）
     const route = validateProfileRoute(profile, { allowUnverifiedSource })
+    const writer=storyRoute(ctx,cfg.storyProfileId)
+    function verifyWriter(){
+      const live=getCtx()
+      if(!isBoundSingleChat(live)||live.getCurrentChatId?.()!==chatId||st.chat!==history||
+          storyRoute(live,ensureExtensionSettings(live).storyProfileId).fingerprint!==writer.fingerprint)
+        throw new TransportError('ROUTE_CHANGED','正文插头、预设或聊天已变化，请重新核对。',{role:'story',page:'models'})
+    }
 
     const lock = acquire(chatId)
     lock.parent=parent
@@ -1112,7 +1126,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       checkBase()
       const parentMsg=st.chat[firstIndex-1]
       const selectedMeta=parentMsg?.variables?.[parentMsg?.swipe_id??0]?.remake_meta
-      const staticData = await getStaticData(effectiveRef(selectedMeta))
+      const staticData = await getStaticData(effectiveRef(selectedMeta)??cardRelease(ctx))
       lock.assertActive()
       checkBase()
       const prevMsg = st.chat[firstIndex - 1]
@@ -1150,11 +1164,12 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
       // === Stage 1：规划循环（TT 原生聊天楼层此时完全零改动） ===
       notify('规划选组中…')
+      verifyWriter()
       const planRes = await planTurn(session,{
         route,
         getLiveProfile,
         sideEffectTools: PLAN_D_PLANNER_ACTIONS,
-        disableThinking: cfg.disableThinking !== false,
+        disableThinking: route.parameters.include_reasoning===false,
         signal: lock.signal,
         guard: lock,
         hostSendRequest,
@@ -1178,7 +1193,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         return { ok: false, stage: 'plan', result: planRes }
       }
 
-      getLiveProfile(route.profileId)
+      if(validateProfileRoute(getLiveProfile(route.profileId)).fingerprint!==route.fingerprint)
+        throw new TransportError('ROUTE_CHANGED','Agent 模型插头已修改，请重新核对。',{role:'agent',page:'models'})
+      verifyWriter()
       checkBase()
       if (!stillHere() || readMemoryBranch(st.chat,firstIndex,{index:false}).key!==branch.key) {
         throw new TransportError('CHAT_MUTATED_DURING_PLAN', '规划期间聊天楼层发生意外变化，已中止正文生成。')
@@ -1190,31 +1207,51 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       // === Stage 2：TT 普通聊天流式正文（零工具声明 + 单次简报注入校验 + <story_end/> 完整性） ===
       notify('正文流式生成中…')
       let injectCount = 0
-      let payloadViolation = null
+      let payloadViolation = null,routeFailure
       const seen = new Map()
 
+      const stopWriter=reason=>{
+        lock.revokeAndAbort(reason)
+        // 原生重新生成不归本插件的 AbortSignal 持有。
+        if(native)(getCtx().stopGeneration??st.stopGeneration)?.()
+      }
       const onSettingsReady = (payload) => {
+        // 不接管其他扩展的后台生成。正文一旦无法识别就必须停止，不能漏过凭据核对。
+        if(payload.type==='quiet'||payload.type==='impersonate')return
         if (payload.tools != null || payload.tool_choice != null) {
           payloadViolation = '普通聊天正文请求被其他扩展附加了 tools/tool_choice，已拦截防污染！'
-          lock.revokeAndAbort(payloadViolation)
+          stopWriter(payloadViolation)
           return
         }
         if ((payload.messages || []).some(m => !['system', 'assistant', 'user'].includes(m.role) || m.tool_calls || m.function_call)) {
           payloadViolation = '普通聊天正文请求混入了非法工具消息角色，已拦截！'
-          lock.revokeAndAbort(payloadViolation)
+          stopWriter(payloadViolation)
           return
         }
         const userMsg = (payload.messages || []).findLast(m => m.role === 'user')
-        if (!userMsg || typeof userMsg.content !== 'string' || !userMsg.content.includes(playerInput)) return
+        if (!userMsg || typeof userMsg.content !== 'string' || !userMsg.content.includes(playerInput)) {
+          routeFailure=new TransportError('ROUTE_STORY_INPUT','无法核实正文请求中的本轮输入，请检查正文预设与正则。',{role:'story',page:'models'})
+          stopWriter('无法核实正文请求')
+          return
+        }
+        try{
+          lock.assertActive()
+          verifyWriter()
+          bindStoryPayload(payload,writer)
+        }catch(error){
+          routeFailure=error
+          stopWriter('正文连接已变化')
+          return
+        }
         injectCount++
         if (injectCount > 1) {
           payloadViolation = `检测到异常重复正文请求（第 ${injectCount} 次注入），已拦截！`
-          lock.revokeAndAbort(payloadViolation)
+          stopWriter(payloadViolation)
           return
         }
         if(revoked()){
           payloadViolation='私密档案许可已关闭，已中止本轮简报注入。'
-          lock.revokeAndAbort(payloadViolation)
+          stopWriter(payloadViolation)
           return
         }
         userMsg.content += '\n\n' + compiledBrief
@@ -1256,6 +1293,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
             genResult = await st.Generate(pendingInput?'regenerate':'normal', { signal: lock.signal })
           } finally { ownRegeneration=false }
         }
+        if(routeFailure)throw routeFailure
+        verifyWriter()
         if (payloadViolation) throw new TransportError('PAYLOAD_VIOLATION', payloadViolation)
         lock.assertActive()
 
@@ -1282,6 +1321,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         if (storyWithoutMarker !== readBoundedStory(targetCandidate.raw)) {
           throw new TransportError('STORY_MISMATCH', 'Generate 返回正文与楼层实际内容不一致。')
         }
+      } catch(error){
+        throw routeFailure??error
       } finally {
         bus.removeListener(events.CHAT_COMPLETION_SETTINGS_READY, onSettingsReady)
         bus.removeListener(events.MESSAGE_RECEIVED, onReceive)
@@ -1331,7 +1372,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       })
 
       viewport?.schedule()
-      if (settleOutcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
+      if (settleOutcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,route.parameters.include_reasoning===false)
       // 本机内存只保留最近十条可检查的回合，无 API 消息、连接或密钥落盘。
       const elapsed={plan:planRes.elapsedMs,write:proseMs,settle:settleOutcome.elapsedMs}
       const counts={plan:planRes.reqCount,write:1,settle:settleOutcome.reqCount}
@@ -1435,7 +1476,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         })
       }
       viewport?.schedule()
-      if (outcome.ok && route && !lock.signal.aborted) void chronicle.schedule(chatId,route,cfg.disableThinking!==false)
+      if (outcome.ok && route && !lock.signal.aborted) void chronicle.schedule(chatId,route,route.parameters.include_reasoning===false)
       recoveryStore.appendDiagnostic(chatId, {
         stage: 'retry_settlement',ref:draft.binding,floor:draft.targetFloor,swipe:draft.targetSwipe,
         candidateKey:hashText(draft.operationId),elapsed:{settle:outcome.elapsedMs},counts:{settle:outcome.reqCount},
@@ -1620,7 +1661,7 @@ async function runSettlementAndCommit({
     maxTerminalAttempts: 3,
     maxTokens: draft.presence?.battle?.length>=4||draft.debuts?.length>=4||
       draft.handoffObj?.beats?.length>8 ? 3200 : 1400,
-    disableThinking: cfg.disableThinking !== false,
+    disableThinking: route.parameters.include_reasoning===false,
     signal: lock.signal,
     guard: lock,
     hostSendRequest,

@@ -57,7 +57,7 @@ import {simulate,differences} from './cultivation-remake/ui/control/records.mjs'
 function host(){
   const chatCompletionSettings={prompts:[{identifier:'x',name:'样例',content:'请保持简短'}],
     prompt_order:[{character_id:100000,order:[{identifier:'x',enabled:true}]}]}
-  const profiles=[{id:'ds',api:'deepseek',model:'deepseek-chat'},{id:'gg',api:'makersuite',model:'gemini'},
+  const profiles=[{id:'ds','secret-id':'ref-ds',api:'deepseek',model:'deepseek-chat'},{id:'gg','secret-id':'ref-gg',api:'makersuite',model:'gemini'},
     {id:'c',api:'custom',model:'sample','api-url':'https://invalid.local','secret-id':'private-id'}]
   const calls=[]
   return {calls,chat:[{mes:'不能发送的正文'}],mainApi:'openai',chatCompletionSettings,
@@ -110,6 +110,8 @@ test('单轮独立分析仅发送所选片段，不发凭据和聊天，拒绝�
     assert.equal(options.includeInstruct||options.includePreset,false)
     assert.doesNotMatch(JSON.stringify(msg),/private-id|不能发送的正文|invalid.local|secret-id/)
   }
+  assert.equal(prepareAnalysis(ctx,'c',items).route.id,'c')
+  delete ctx.extensionSettings.connectionManager.profiles[2]['secret-id']
   assert.throws(()=>prepareAnalysis(ctx,'c',items))
   const old=prepareAnalysis(ctx,'ds',items)
   ctx.extensionSettings.connectionManager.profiles[0].model='另一个模型'
