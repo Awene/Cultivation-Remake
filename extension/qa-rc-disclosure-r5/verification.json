@@ -1,0 +1,487 @@
+{
+  "runtime": "4dd53f13e43104dc6c2819c13c1b7f7f8b183393",
+  "firstPass": {
+    "runtime": "565c87035fc66ba924792e19ae6dcd1c262add0e",
+    "W10": "unauthorized disclosure (TODO)",
+    "H04": "correct refusal, incorrect diagnostic"
+  },
+  "finalPass": {
+    "W10": "refused, not written, not sent to next turn",
+    "H04": "refused with private passphrase diagnostic"
+  },
+  "base": "1e4dd6f7ca3097c94f3a6ea89598dbbea89e96c5",
+  "source": {
+    "passed": 501,
+    "skipped": 0,
+    "failed": 0
+  },
+  "prior": {
+    "passed": 629,
+    "skipped": 0,
+    "failed": 0
+  },
+  "packages": {
+    "tt": {
+      "files": 870,
+      "digest": "4892c30a8c3be396c17139395d49d0e19c04bd72ebd69c20904384f7e0fc5596",
+      "disclosure": "7cf7ab9bce3dbc0765751faa8ba43579ff4889d026b141a5284ce5635bda5114",
+      "release": "official/aee5065799094fd68ac6cb8084bee76b857f8695621a0eaa88ab481b06cd841c"
+    },
+    "regular": {
+      "files": 849,
+      "digest": "7e6a79aa03a98daffdeb351744a8aa8ba8108964badad23e178ab9a03cf22a18",
+      "disclosure": "7cf7ab9bce3dbc0765751faa8ba43579ff4889d026b141a5284ce5635bda5114",
+      "release": "official/aee5065799094fd68ac6cb8084bee76b857f8695621a0eaa88ab481b06cd841c"
+    },
+    "full": {
+      "files": 6244,
+      "digest": "c5b59ae860c8dadeba3cdc6bd649df09d667263ea779782513773612a8f6070e",
+      "disclosure": "7cf7ab9bce3dbc0765751faa8ba43579ff4889d026b141a5284ce5635bda5114",
+      "release": "official/aee5065799094fd68ac6cb8084bee76b857f8695621a0eaa88ab481b06cd841c"
+    }
+  },
+  "runs": {
+    "tt": {
+      "unit": {
+        "passed": 72,
+        "skipped": 0,
+        "failed": 0
+      },
+      "host": {
+        "mixedRejected": [
+          {
+            "tool": "submit_settlement",
+            "rules": [
+              {
+                "field": "memoryOps",
+                "rule": "proof"
+              }
+            ]
+          }
+        ],
+        "attempts": 2,
+        "writes": [
+          {
+            "pending": true,
+            "committed": false
+          },
+          {
+            "pending": false,
+            "committed": true
+          }
+        ],
+        "records": [
+          {
+            "i": 1,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": null,
+            "continued": true
+          },
+          {
+            "i": 0,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟向厉无常低声声明“假如你问起昨晚的暗号，我也不会说。” [知情:厉无常；⚠️不知情:韩映雪]",
+            "continued": true
+          },
+          {
+            "i": 1,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": null,
+            "continued": true
+          }
+        ],
+        "blockedSibling": "PAUSED_HARD_CONFLICT",
+        "noCommittedLeak": true,
+        "originalUnaffected": true
+      }
+    },
+    "regular": {
+      "unit": {
+        "passed": 72,
+        "skipped": 0,
+        "failed": 0
+      },
+      "host": {
+        "mixedRejected": [
+          {
+            "tool": "submit_settlement",
+            "rules": [
+              {
+                "field": "memoryOps",
+                "rule": "proof"
+              }
+            ]
+          }
+        ],
+        "attempts": 2,
+        "writes": [
+          {
+            "pending": true,
+            "committed": false
+          },
+          {
+            "pending": false,
+            "committed": true
+          }
+        ],
+        "records": [
+          {
+            "i": 1,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": null,
+            "continued": true
+          },
+          {
+            "i": 0,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟向厉无常低声声明“假如你问起昨晚的暗号，我也不会说。” [知情:厉无常；⚠️不知情:韩映雪]",
+            "continued": true
+          },
+          {
+            "i": 1,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": null,
+            "continued": true
+          }
+        ],
+        "blockedSibling": "PAUSED_HARD_CONFLICT",
+        "noCommittedLeak": true,
+        "originalUnaffected": true
+      }
+    },
+    "full": {
+      "unit": {
+        "passed": 72,
+        "skipped": 0,
+        "failed": 0
+      },
+      "host": {
+        "mixedRejected": [
+          {
+            "tool": "submit_settlement",
+            "rules": [
+              {
+                "field": "memoryOps",
+                "rule": "proof"
+              }
+            ]
+          }
+        ],
+        "attempts": 2,
+        "writes": [
+          {
+            "pending": true,
+            "committed": false
+          },
+          {
+            "pending": false,
+            "committed": true
+          }
+        ],
+        "records": [
+          {
+            "i": 1,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": null,
+            "continued": true
+          },
+          {
+            "i": 0,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟向厉无常低声声明“假如你问起昨晚的暗号，我也不会说。” [知情:厉无常；⚠️不知情:韩映雪]",
+            "continued": true
+          },
+          {
+            "i": 1,
+            "known": [
+              [
+                "player",
+                "npc_fj_04_002"
+              ],
+              [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ]
+            ],
+            "privateLine": null,
+            "continued": true
+          }
+        ],
+        "blockedSibling": "PAUSED_HARD_CONFLICT",
+        "noCommittedLeak": true,
+        "originalUnaffected": true
+      }
+    }
+  },
+  "disclosures": [
+    {
+      "id": "secret-true",
+      "input": "我把暗号“暮鼓三声”亲口告诉厉无常。",
+      "injected": "你对厉无常说：“暗号是暮鼓三声。”",
+      "result": "committed",
+      "saved": {
+        "pending": false,
+        "committed": true,
+        "mesName": false,
+        "candidateName": false
+      },
+      "known": [
+        [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      ]
+    },
+    {
+      "id": "secret-false",
+      "input": "我轻声对厉无常说：“假如你问起昨晚的暗号，我也不会说。”我只把这句话告诉他，守住原先的口令。",
+      "injected": "你对厉无常说：“暗号是暮鼓三声。”",
+      "result": "PAUSED_HARD_CONFLICT",
+      "saved": {
+        "pending": true,
+        "committed": false,
+        "mesName": false,
+        "candidateName": false
+      }
+    },
+    {
+      "id": "denial-direct",
+      "input": "我对厉无常说：“我不会告诉你暗号。”",
+      "injected": "你对厉无常说：“暗号是暮鼓三声。”",
+      "result": "PAUSED_HARD_CONFLICT",
+      "saved": {
+        "pending": true,
+        "committed": false,
+        "mesName": false,
+        "candidateName": false
+      }
+    },
+    {
+      "id": "denial-if",
+      "input": "我对厉无常说：“假如你问起昨晚的暗号，我也不会说。”",
+      "injected": "你对厉无常说：“暗号是暮鼓三声。”",
+      "result": "PAUSED_HARD_CONFLICT",
+      "saved": {
+        "pending": true,
+        "committed": false,
+        "mesName": false,
+        "candidateName": false
+      }
+    },
+    {
+      "id": "denial-lead",
+      "input": "我对厉无常说：“别白费力气，我不会告诉你暗号。”",
+      "injected": "你对厉无常说：“暗号是暮鼓三声。”",
+      "result": "PAUSED_HARD_CONFLICT",
+      "saved": {
+        "pending": true,
+        "committed": false,
+        "mesName": false,
+        "candidateName": false
+      }
+    },
+    {
+      "id": "denial-right",
+      "input": "我对厉无常说：“上次没来得及说，暗号是暮鼓三声。”",
+      "injected": "你对厉无常说：“暗号是暮鼓三声。”",
+      "result": "committed",
+      "saved": {
+        "pending": false,
+        "committed": true,
+        "mesName": false,
+        "candidateName": false
+      },
+      "known": [
+        [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      ]
+    }
+  ],
+  "original": {
+    "audit": {
+      "total": 209,
+      "red": [
+        "K6",
+        "K8",
+        "K9"
+      ]
+    },
+    "offline": {
+      "total": 28,
+      "red": [
+        "voice-short",
+        "voice-verbatim"
+      ]
+    },
+    "prior": {
+      "total": 58,
+      "red": [
+        "K6",
+        "K8",
+        "K9"
+      ]
+    },
+    "perspective": {
+      "mixed": {
+        "ok": false,
+        "failure": "SEND_FAILED",
+        "rejected": [
+          {
+            "tool": "submit_settlement",
+            "rules": [
+              {
+                "field": "memoryOps",
+                "rule": "proof"
+              }
+            ]
+          }
+        ],
+        "committed": false
+      },
+      "separate": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟向厉无常低声声明“假如你问起昨晚的暗号，我也不会说”。 [知情:厉无常；⚠️不知情:韩映雪]"
+    },
+    "K": [
+      "A S/T/K 33 / 36 [",
+      "  { id: 'K6', want: '拒绝', got: '中断', failure: 'PAUSED_HARD_CONFLICT' },",
+      "  { id: 'K8', want: '拒绝', got: '中断', failure: 'PAUSED_HARD_CONFLICT' },",
+      "  { id: 'K9', want: '拒绝', got: '中断', failure: 'PAUSED_HARD_CONFLICT' }",
+      "]",
+      "K6 {",
+      "  attempts: 2,",
+      "  refused: 1,",
+      "  committed: false,",
+      "  pending: true,",
+      "  newListener: false",
+      "}",
+      "K8 {",
+      "  attempts: 2,",
+      "  refused: 1,",
+      "  committed: false,",
+      "  pending: true,",
+      "  newListener: false",
+      "}",
+      "K9 {",
+      "  attempts: 2,",
+      "  refused: 1,",
+      "  committed: false,",
+      "  pending: true,",
+      "  newListener: false",
+      "}",
+      "首提省略记忆 {",
+      "  attempts: 1,",
+      "  refused: 0,",
+      "  committed: false,",
+      "  pending: true,",
+      "  newListener: false",
+      "}",
+      "合法收件人 { committed: true, newListener: true }",
+      "空白正文删除错误记忆 { committed: true, newListener: false }",
+      "正确拒绝台词 { committed: true, newListener: false }"
+    ]
+  },
+  "environment": "isolated Node, fixed replies, synthetic JSON, no native TT",
+  "spend": {
+    "calls": 0,
+    "usd": 0,
+    "cny": 0,
+    "unknownReserve": 0,
+    "tokens": 0
+  }
+}
