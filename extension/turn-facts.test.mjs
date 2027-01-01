@@ -121,3 +121,26 @@ test('先前意向、询问所指旧事、同句再次动作和实际结契分�
   for(const text of ['云岫原欲对柳白施蛊，改对桑青施蛊。','未对柳白动用问心蛊。','你问柳白对被施蛊一事的看法，却又对桑青施蛊。'])
     bad(()=>guClaims.story(p,{save:s,text}),text)
 })
+
+test('相邻成品句绑定本次工序，计时证据贯穿交接、正文和记忆，不能只对总时钟',()=>{
+  const s=structuredClone(save)
+  const batch='炉火翻涌，锤声与炉火在谷间响过两个时辰，申时入酉时。得星纹刀两柄。'
+  const good=batch.replace('两个时辰','一个时辰')
+  const second='丹炉运转半个时辰。得碧玉丸六枚。'
+  const check=(...texts)=>turnFacts.check(proof,{save:s,memory:{newEvents:texts.map(summary=>({summary}))}})
+  bad(()=>turnFacts.plan(plan(batch,second),steps))
+  bad(()=>turnFacts.story(proof,{save:s,prose:batch+'<panel id="1"/>'+second+'<panel id="2"/>'}))
+  for(const text of [batch,batch.replace('响过','持续'),batch.replace('，申时入酉时','')]){
+    bad(()=>check(second,text))
+    bad(()=>turnFacts.check(proof,{save:s,memory:{updatedEvents:[{note:text}]}}))
+  }
+  check(second,good,'两道工序合计三个小时。')
+  check('星纹刀入库。桑青的丹炉运转半个时辰。','星纹刀入库。上次炉火持续三天。')
+  check('星纹刀入库。炉火未曾响过两个时辰。','“炉火响过三时辰。”他答道。')
+  check('假如炉火持续一旬。得星纹刀。','星纹刀。炉火不超过三个时辰。')
+  check('炉火持续两个时辰。','星纹刀入库。') // 不跨记忆借用产物
+  check('星纹刀入库。炉火持续两个时辰。碧玉丸入库。') // 两边各有成品，缺唯一依据
+  check('星纹刀入库。炉火持续半个时辰，酉时入酉时。碧玉丸入库。')
+  bad(()=>check('星纹刀入库。炉火持续一个时辰，酉时入酉时。碧玉丸入库。'))
+  bad(()=>check('星纹刀入库。炉火持续两个时辰，申时入戌时。'))
+})

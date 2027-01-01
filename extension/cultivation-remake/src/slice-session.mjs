@@ -1979,6 +1979,7 @@ export function createPlanDTurnSession(staticData, {
             checkSceneMemory(sceneEvidence(check.finalSave),check.memoryDelta)
             verifySpokenDisclosures(mem.archive,check.finalSave,lastCleanProse,turnInput)
             consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,text:narrative(),prose:lastCleanProse,
+              input:turnInput,archive:mem.archive,
               panels:{...panelsById,...check.characterPanels}})
           } catch (error) {
             if(error.code==='RECEIPT_CONFLICT')return pauseConflict(error.message)
@@ -2060,7 +2061,8 @@ export function createPlanDTurnSession(staticData, {
     verifySpokenDisclosures(mem.archive,settlementCandidate.finalSave,lastCleanProse,turnInput)
     const issue=storyConflict()
     if(issue)throw Error(issue)
-    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels,text:narrative(),prose:lastCleanProse})
+    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels,text:narrative(),prose:lastCleanProse,
+      input:turnInput,archive:mem.archive})
     consistency.verify('publish',{panels})
     const textHash=hashText(lastCleanProse)
     const commitVersion = hashText(JSON.stringify({ memoryParent, floor, swipe, textHash, finalSave: snapshot, memoryDelta: settlementCandidate.memoryDelta, displays:Object.values(panelsById).filter(x=>x.type==='items') }))
