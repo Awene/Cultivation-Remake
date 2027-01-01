@@ -8,7 +8,7 @@ import { 时间戳 } from '../lib/growth/clock.mjs'
 import { boundedStat } from './backup-file.mjs'
 import { isFolioField } from './folio-edit.mjs'
 import { classifyStat, checkReferences } from './save-codec.mjs'
-import { assertBinding, assertParent, checkSnapshot, contentReference, effectiveRef, legacyMeta, rebindParent, stateHash } from './snapshot.mjs'
+import { verifyFolioChanges, assertBinding, assertParent, checkSnapshot, contentReference, effectiveRef, legacyMeta, rebindParent, stateHash } from './snapshot.mjs'
 
 const points=new WeakMap()
 const text=v=>typeof v==='string' && !!v.trim()
@@ -44,6 +44,8 @@ function verifyChapter(stat,meta,parent,time) {
 
 function verifyState(stat,meta,places,parent,operations) {
   classifyStat(stat,meta.saveSchema)
+  if(stat.人物表模式&&!parent?.managedRoster&&!meta.changes.some(c=>c.kind==='folio-delete'&&c.fields[0].after.value.npcs))
+    fail('本局人物表缺少删除修订或父楼依据。')
   checkReferences(stat)
   const time=时间戳(stat.时间)
   const hero=stat.玩家名??'沈青舟'
@@ -67,15 +69,17 @@ function verifyState(stat,meta,places,parent,operations) {
       if(id && !Object.hasOwn(h.装备,id))fail('穿戴的装备未归此人持有。')
   }
   verifyChanges(meta,operations,people)
+  // 仅在本楼的历史事件中承认这些引用，不把已删人物传入当下的存档。
+  for(const id of verifyFolioChanges(meta,people))people.add(id)
   verifyChapter(stat,meta,parent,time)
-  return {time,hero,people,relic:stat.天地灵宝}
+  return {time,hero,people,relic:stat.天地灵宝,managedRoster:!!stat.人物表模式}
 }
 
 function verifyChanges(meta,operations,people) {
   let last,upgraded=false
   for(const change of meta.changes) {
     if(!text(change?.operationId) || operations.has(change.operationId) || change.effective!=='after' ||
-       !['follow','profile','folio','upgrade','control'].includes(change.kind) || !text(change.subject) ||
+       !['follow','profile','folio','upgrade','control','folio-delete','folio-summary'].includes(change.kind) || !text(change.subject) ||
        people && !people.has(change.subject) || !Array.isArray(change.fields) || !change.fields.length ||
        !text(change.previousHash) || !text(change.nextHash) || last && change.previousHash!==last)
       fail('人物修订记录重复、断裂或来源不明。')
@@ -88,7 +92,7 @@ function verifyChanges(meta,operations,people) {
          field.after?.present!==true || field.after.value!==meta.nextRelease.releaseId)
         fail('副本迁移记录与来源、目标或状态不符。')
       upgraded=true
-    } else for(const field of change.fields) {
+    } else if(change.kind!=='folio-delete'&&change.kind!=='folio-summary')for(const field of change.fields) {
       const {path,before,after}=field??{}
       if(!text(path) || seen.has(path) || typeof before?.present!=='boolean' || typeof after?.present!=='boolean' ||
         !(change.kind==='control'?change.subject==='player'&&path==='本局管理':
@@ -245,6 +249,7 @@ export async function validateBackupChat(chat,{load,guard=()=>{},point=false,blo
         if(slot.remake_expired!==true || 'stat_data' in slot || 'remake_gzip' in slot)
           fail('过期楼只能回看，不可携带活动状态。')
         verifyChanges(m,operations)
+        node.managedRoster=parent?.managedRoster||m.changes.some(c=>c.kind==='folio-delete'&&c.fields[0].after.value.npcs)
         stats.expired++
       } else {
         if(('stat_data' in slot)===('remake_gzip' in slot))fail('快照缺失或存有两份状态。')

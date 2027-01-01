@@ -41,8 +41,13 @@ export function classifyStat(stat,saveSchema) {
   } else if (Object.hasOwn(stat,'开局') || !Object.hasOwn(stat.人物,'沈青舟')) {
     invalid('无法识别固定雪谷档。')
   }
-  if ((!custom || stat.开局.雪谷同行) && (stat.人物.韩映雪?.人物ID!=='npc_fj_04_002' || stat.人物.厉无常?.人物ID!=='npc_enemy_li'))
-    invalid('雪谷开局的固定人物缺失。')
+  const valley=!custom || stat.开局.雪谷同行
+  if(Object.hasOwn(stat,'人物表模式') && (!valley || stat.人物表模式!=='本局'))invalid('人物表模式无效。')
+  if(valley)for(const [name,id] of [['韩映雪','npc_fj_04_002'],['厉无常','npc_enemy_li']]){
+    if(!Object.hasOwn(stat.人物,name)&&stat.人物表模式==='本局'){
+      if(Object.values(stat.人物).some(p=>p?.人物ID===id))invalid('雪谷人物身份错位。')
+    }else if(stat.人物[name]?.人物ID!==id)invalid('雪谷开局的固定人物缺失。')
+  }
   const hero=stat.玩家名??'沈青舟'
   const ids=new Set()
   for (const [name,p] of Object.entries(stat.人物)) {
@@ -89,6 +94,7 @@ function restoreValley(stat,staticData) {
   save.功法库={...seed.功法库,...save.功法库}
   save.物品库={...seed.物品库,...save.物品库}
   for (const name of valleyNames) {
+    if(!Object.hasOwn(save.人物,name))continue
     const old=save.人物[name]
     // 只有旧写入器必定裁掉的字段才取种子。曾经可写而缺省的配置、档案等保持缺省。
     const preset=Object.fromEntries(Object.entries(seed.人物[name]).filter(([k])=>(!人物存档字段.includes(k)||k==='种族')))
@@ -105,6 +111,17 @@ export function decodeStat(stat,staticData,saveSchema,{deferReferences=false}={}
   if (deferReferences) assertRelics(save)
   else checkReferences(save)
   return save
+}
+
+// 固定敌手没有普通世界书条目。缺席时只提供可查询的原始登场模板，绝不自动写回名册。
+export function encounterCatalog(save,data,enemyLore){
+  const catalog=data.npcCatalog??[]
+  if(save.人物表模式!=='本局')return catalog
+  const extra=[]
+  // 韩映雪沿用本局人物书目录。被本局世界书明确停用时，不再用固定模板兜底。
+  if(!save.人物.厉无常&&!catalog.some(e=>e.id==='npc_enemy_li'))
+    extra.push({...enemyLore,id:'npc_enemy_li',name:'厉无常',mode:'preset',preset:雪谷样本(data.hanPreset).enemySample})
+  return [...catalog,...extra]
 }
 
 export function fixedOwners(save) {
@@ -252,6 +269,7 @@ function buildCompactStatData(fullSave) {
     时间: fullSave.时间, 地点: fullSave.地点, 天气: fullSave.天气,
     功法库: Object.fromEntries(Object.entries(fullSave.功法库 ?? {}).filter(([id,def])=>isNpcDefinition(id)||引用功法.has(id)||def.价值!=null || id.startsWith('制造/机巧/') || ['心法','阵法','辅助'].includes(def.类型) && Object.values(人物).some(p=>p.持有?.功法?.includes(id)))),
     物品库: Object.fromEntries(Object.entries(fullSave.物品库 ?? {}).filter(([id,def])=>isNpcDefinition(id)||def.价值!=null||def.制造加成!=null||保留物品.has(id)||id.startsWith('物品/')||id.startsWith('制造/')||['工具','素材'].includes(def.类型)||def.类型==='典籍'||是突破丹药(def) || 是轮间丹(def))),
+    ...(fullSave.人物表模式&&{人物表模式:fullSave.人物表模式}),
     presentNpcIds: fullSave.presentNpcIds,
     战况: fullSave.战况, 在途: fullSave.在途, 人物
   }
@@ -260,5 +278,7 @@ function buildCompactStatData(fullSave) {
 export function encodeStat(save,saveSchema) {
   const kind=classifyStat(save,saveSchema)
   checkReferences(save)
-  return structuredClone(kind==='legacy-valley'?buildCompactStatData(save):save)
+  const stat=structuredClone(kind==='legacy-valley'?buildCompactStatData(save):save)
+  if(stat.人物表模式&&stat.人物.韩映雪&&stat.人物.厉无常)delete stat.人物表模式
+  return stat
 }
