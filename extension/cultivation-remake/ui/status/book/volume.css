@@ -3281,6 +3281,114 @@ button.importance:hover{background:var(--tint);color:var(--red)}
   .workshop .materialList div{gap:4px;--diameter:20px}
   .workshop .recipeAction{font-size:15px}
 }
+
+/* 灵宝常驻主角近况右端。按剩余宽度分页，状态详情仍能横跨整行。 */
+.footnote:has(>.relicEntry){position:relative;container:heroFoot / inline-size;gap:10px}
+.footnote:has(>.relicEntry) .conditionBar{position:static;flex:1}
+.relicEntry{margin-left:auto;display:inline-flex;flex:none;gap:10px;color:var(--gold);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--gold) 56%,transparent);border-radius:7px 3px;background:linear-gradient(110deg,var(--tint),var(--surface) 60%,var(--tint));padding:4px 10px 4px 5px;box-shadow:inset 0 0 0 2px var(--surface),0 1px 5px var(--wash)}
+.relicEntry:hover{border-color:var(--red);color:var(--red)}
+.relicEntry .ic{width:14px;stroke-width:2.7}
+.relicEntry .rm-item-art{border-radius:5px 2px}
+.relicEntry:focus-visible{outline-offset:2px}
+@container(max-width:610px){
+  .footnote:has(>.relicEntry){margin-inline:5%}
+}
+@container heroFoot (max-width:475px){
+  .relicEntry{padding:3px 6px 3px 4px;gap:7px;font-size:16px;min-height:40px}
+  .relicEntry .rm-item-art{width:30px;height:30px}
+  .conditionBar{--per:2}
+  .conditionBar:has(.effectButton:nth-child(3))>.small{display:inline-flex;width:21px}
+  .effectButton{gap:4px;padding-inline:2px}
+  .singleNote{display:none}
+}
+@container heroFoot (max-width:355px){
+  .conditionBar{--per:1}
+  .conditionBar:has(.effectButton:nth-child(2))>.small{display:inline-flex;width:20px}
+  .effectIcon{width:26px}
+}
+@container heroFoot (max-width:265px){
+  .relicEntry{padding-right:4px;gap:4px;letter-spacing:0;font-size:15px}
+  .relicEntry .rm-item-art{width:26px;height:26px}
+  .relicEntry .ic,.effectButton:not(:only-child) .effectName{display:none}
+  .effectButton .effectIcon{width:23px}
+}
+@container heroFoot (max-width:200px){
+  .relicEntry{font-size:13px}
+  .relicEntry .rm-item-art{width:20px;height:20px}
+  .conditionBar:has(.effectButton:nth-child(2))>.small{width:16px}
+  .effectName{display:none}
+}
+
+/* 与其余详情共用人物志弹窗，短屏只滚动图文，关闭按钮固定在卷首。 */
+#inspect[data-mode=天地灵宝]{width:min(770px,95vw);max-height:calc(100dvh - 28px);overflow:hidden}
+#inspect[data-mode=天地灵宝] header{padding-block:12px}
+#inspect[data-mode=天地灵宝] header h2{font-size:27px}
+#inspect[data-mode=天地灵宝] .small{height:42px;width:42px;color:var(--soft);border-radius:50%}
+#inspect[data-mode=天地灵宝] .small:hover{color:var(--red);background:var(--tint)}
+#inspect[data-mode=天地灵宝] .relicContents{display:grid;grid-template-columns:42% minmax(0,1fr);overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+.relicPlate{display:grid;place-items:center;background:var(--wash);position:relative;isolation:isolate;min-height:375px}
+.relicPlate picture,.relicPlate picture img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.relicPlate picture img{object-position:50% 48%}
+.relicPlate:after{content:"";position:absolute;inset:9px;border:1px solid #edd49d78;pointer-events:none;border-radius:1px}
+[data-theme=night] .relicPlate picture img{filter:brightness(.93)}
+.relicText{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:32px 34px 30px}
+.relicText:before{content:"";position:absolute;inset:25% 0 0;background:var(--shore) right bottom/cover;opacity:.29;mask-image:linear-gradient(transparent 16%,#000);z-index:-1}
+[data-theme=night] .relicText:before{opacity:.1;filter:grayscale(1)}
+.relicHeading{display:flex;align-items:center;gap:13px}
+.relicHeading h3{font:clamp(31px,4.9vw,42px)/1.2 var(--flow);letter-spacing:.045em}
+.relicStatus{flex:none;border:1px solid currentColor;color:var(--jade);border-radius:4px 2px;font:16px/1.45 var(--kai);padding:0 6px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.relicStatus.stopped{color:var(--red)}
+.relicContents[data-relic=none] .relicStatus{color:var(--soft)}
+.relicHeadline{margin-top:10px;color:var(--soft);font:17px/1.5 var(--kai)}
+.relicDivider{display:flex;align-items:center;gap:7px;margin-block:21px;color:var(--gold)}
+.relicDivider:before,.relicDivider:after{content:"";height:1px;background:linear-gradient(90deg,var(--thin),transparent);flex:1}
+.relicDivider:before{transform:rotate(180deg)}
+.relicDivider i{width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}
+.relicText h4{color:var(--gold);font:22px/1.32 var(--kai);letter-spacing:.1em}
+.relicEffect{margin-top:8px;font:18px/1.74 var(--fang);text-wrap:pretty}
+.relicNote{border-top:1px solid var(--thin);margin-top:22px;padding-top:13px;color:var(--soft);font:15px/1.6 var(--kai);text-wrap:pretty}
+@media(prefers-reduced-motion:no-preference){
+  #inspect[data-mode=天地灵宝][open]{animation:unfold .2s ease-out}
+  .relicEntry{transition:color .16s,border-color .16s}
+}
+@media(max-width:640px){
+  #inspect[data-mode=天地灵宝]{width:min(450px,95vw);max-height:calc(100dvh - 24px)}
+  #inspect[data-mode=天地灵宝] header{padding-block:6px}
+  #inspect[data-mode=天地灵宝] header h2{font-size:24px}
+  #inspect[data-mode=天地灵宝] .relicContents{display:block}
+  .relicPlate{height:clamp(135px,28dvh,242px);min-height:0;max-height:58vw}
+  .relicPlate:after{inset:6px}
+  .relicContents[data-relic=ring] .relicPlate picture img{object-position:50% 45%}
+  .relicText{padding:20px clamp(17px,5vw,27px)}
+  .relicHeading h3{font-size:32px}
+  .relicHeadline{font-size:16px;margin-top:7px}
+  .relicStatus{font-size:15px}
+  .relicText h4{font-size:20px}
+  .relicEffect{font-size:17px;line-height:1.62;margin-top:6px}
+  .relicNote{font-size:14px;margin-top:15px;padding-top:11px}
+  .relicDivider{margin:12px 0}
+}
+@media(max-width:365px){
+  .relicHeading h3{font-size:27px}
+  .relicStatus{font-size:14px}
+  .relicEffect{font-size:16px}
+}
+@media(max-height:650px) and (max-width:640px){
+  .relicPlate{height:26dvh}
+  .relicText{padding-block:14px}
+  .relicDivider{margin:8px 0}
+  .relicNote{margin-top:10px;padding-top:8px}
+}
+
+#inspect[data-mode=天地灵宝] .relicContents:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+@media(min-width:641px) and (max-width:780px){
+  #inspect[data-mode=天地灵宝] .relicContents{grid-template-columns:44% minmax(0,1fr)}
+  .relicPlate{min-height:330px}
+  .relicText{padding:21px 20px}
+  .relicEffect{font-size:17px;line-height:1.63}
+  .relicNote{margin-top:16px;padding-top:11px}
+  .relicDivider{margin-block:13px}
+}
 html,body{min-height:0!important;background:transparent!important;padding:0!important;margin-block:0!important}
 body{margin-inline:auto}
 #scroll{margin:0 auto;display:flow-root}

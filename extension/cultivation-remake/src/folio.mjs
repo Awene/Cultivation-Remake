@@ -163,13 +163,14 @@ export function projectFolio(s,story=''){
       elements:root.五行?.join(''),rootGrade:root.品阶,variant:root.变异名,body:body.名称,grade:body.品阶,effects:body.效果,
       bodyDesc:body.描述,traitText:traitText(body),unspent:budget?.待分配??0,limits:axes.map(k=>budget?.单项剩余额度[k]??0),
       scale:基数(层级(r.大境界,r.小境界)),...gear}
-    // 只读展示主角能力，不占装备槽，不计入可驱散状态。
+    // 战况沿用原有提示，人物志从这条只读记录取主角授权，不从持有物或受蛊人的同名记录推断。
     if(mine&&s.天地灵宝){
       const relic=officialRelics.find(r=>hasRelic(s,n,r.id))
       if(relic){
-        const text=relic.id==='gu'&&s.天地灵宝.受蛊人?'已结契，本世不可再用。':
-          relic.id==='field'&&s.战况?'战时暂停，战后自动恢复。':relic.intro
-        data.conditions.push({name:relic.名称,type:'天地灵宝',layers:1,text})
+        const bound=relic.id==='gu'&&!!s.天地灵宝.受蛊人,paused=relic.id==='field'&&!!s.战况
+        const text=bound?'已结契，本世不可再用。':paused?'战时暂停，战后自动恢复。':relic.intro
+        data.conditions.push({name:relic.名称,type:'天地灵宝',layers:1,text,
+          relic:{id:relic.id,idea:relic.idea,bound,paused}})
       }
     }
     if(!mine&&boundByGu(s,p.人物ID))data.conditions.push({name:'问心蛊',type:'天地灵宝',layers:1,text:'永久听命于你，仍有自己的心志。'})

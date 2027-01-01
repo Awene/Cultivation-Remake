@@ -1,4 +1,5 @@
 import '../npc-draft.js'
+import '../icons/relics.mjs'
 import {bundled} from '../../src/bundled.mjs'
 import {validatePortrait} from '../opening/portrait.mjs'
 import {portrait,painting} from '../opening/paintings.mjs'
@@ -14,6 +15,10 @@ const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta 
   '<dialog id="gallery" aria-label="立绘鉴赏"></dialog><dialog id="inspect" aria-labelledby="panelTitle"></dialog>'+
   '<script src="'+url('book/volume.js')+'"></script></body></html>'
 
+function openingImage(id,art){
+  const path='ui/opening/media/'+id+'.webp'
+  return bundled?(art?.url(path,url('../../'+path))??url('../../'+path)):url('../../../art/'+painting[id])
+}
 function heroImage(p,custom,art){
   if(custom){
     try{
@@ -22,8 +27,7 @@ function heroImage(p,custom,art){
     }catch{ /* 遇到损坏附件则回退种族画像。 */ }
   }
   const {id,x,y,zoom}=portrait(p.race||'人族',Number(p.sex==='女'))
-  const path='ui/opening/media/'+id+'.webp'
-  return {src:bundled?(art?.url(path,url('../../'+path))??url('../../'+path)):url('../../../art/'+painting[id]),x,y,zoom}
+  return {src:openingImage(id,art),x,y,zoom}
 }
 function appendCommand(command,previous,orders){
   const input=document.querySelector('#send_textarea')
@@ -162,6 +166,10 @@ export function displayVolume(item,{model,state,i,old,st,art,controller,scope,ch
     local:state.local,old,readonly,previous:state.book,focus,
     portrait:heroImage(model.people[0],photo,art),media:resource,images:Object.keys(images),
     mapRoot:url(bundled?'book/map/':'../../../../map/'),atlas,fullMap,
+    relicArt(kind){
+      const id='relic-'+kind
+      return {portrait:openingImage(id,art),wide:painting[id+'-wide']?openingImage(id+'-wide',art):null}
+    },
     resize(height){(space.isConnected?space:frame).style.height=height+'px'},
     expandAtlas(){return expandAtlas(frame,space)},
     remember(view){

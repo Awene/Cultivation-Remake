@@ -166,6 +166,7 @@ const inspector=(()=>{
   function current(){return valley.cast(view.scene,view.local).find(p=>p.id===person)}
   function paint(preferred,focus){
     const p=current(),edit=mode==='编辑'
+    if(mode==='天地灵宝')return showRelic(dialog,p)
     const gear=mode==='随行'?escort.panel(p,preferred):mode==='装备'?outfit.panel(p,preferred):null
     if((mode==='随行'||mode==='装备')&&!gear)return
     const title=gear?gear.title:edit?'修改资料':mode==='五维'&&p.id==='su'?'五维加点':['战斗配置','人物重要性'].includes(mode)?mode:mode==='配方'?view.craft+' · 已学配方':mode+'详情'
@@ -235,6 +236,11 @@ const inspector=(()=>{
     close(msg+note)
   })
   dialog.addEventListener('click',e=>{
+    if(mode==='天地灵宝'&&e.target===dialog){
+      const b=dialog.getBoundingClientRect()
+      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()
+      return
+    }
     const key=e.target.closest('button[data-key]')?.dataset.key
     if(!key)return
     e.stopPropagation()

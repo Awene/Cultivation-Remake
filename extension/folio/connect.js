@@ -10,6 +10,12 @@ function forDisplay(obj){
 }
 const people=forDisplay(model.people)
 for(const p of people){
+  // 仅拆分主角详情页的展示副本，避免与普通状态重复，并保留战况页的原记录。
+  const ability=p.id==='su'&&p.conditions?.find(x=>x.relic)
+  if(ability){
+    p.relic={...ability.relic,name:ability.name}
+    p.conditions=p.conditions.filter(x=>x!==ability)
+  }
   p.titles=[...new Set(p.title.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))]
   if(p.elements)p.root=p.elements+' · '+p.rootGrade
 }
