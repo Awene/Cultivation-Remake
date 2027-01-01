@@ -1,27 +1,55 @@
 import test from 'node:test'
+import {createHash} from 'node:crypto'
+import {phrases} from './cultivation-remake/ui/reader/phrases.mjs'
 import assert from 'node:assert/strict'
 import {appendReply,availablePhrases,mergeReplies,resolveReply} from './cultivation-remake/ui/reader/replies.mjs'
 import {replyPaths} from './cultivation-remake/ui/reader/reply-icons.mjs'
 
 const actor={user:'沈青舟',female:true}
 test('旧卡分类、各分组、自定和指定人物均有独立的本地图标入口',()=>{
-  const keys=availablePhrases(true).flatMap(c=>[c.id,...c.groups.map(g=>g.id)])
+  const keys=availablePhrases().flatMap(c=>[c.id,...c.groups.map(g=>g.id)])
   assert.equal(keys.length,43)
   for(const id of [...keys,'custom','actors'])assert.match(replyPaths[id],/^M/,id)
 })
 
-test('快捷回复沿用旧卡四类预设，私密分组按许可读取，模板及前缀均能代入',()=>{
-  const all=availablePhrases(true),normal=availablePhrases(false)
-  assert.deepEqual(all.map(c=>[c.id,c.groups.flatMap(g=>g.replies).length]),
-    [['daily',252],['exploration',94],['nsfw',236],['detail',62]])
-  assert.deepEqual(normal.map(c=>c.id),['daily','exploration','detail'])
-  assert.equal(normal.flatMap(c=>c.groups.flatMap(g=>g.replies)).length,405)
-  for(const category of all)for(const group of category.groups)for(const r of group.replies){
-    assert.ok(r.label.trim()&&r.text.trim())
-    assert.doesNotMatch(resolveReply(r.text,actor),/\{\{|\}\}/)
-    if(group.prefix)assert.ok(r.text.startsWith(group.prefix))
+test('旧卡 644 条内置回复与档案开关无关，原序、标签、前缀和人物模板完整',()=>{
+  // 旧卡 src/面板美化/行动快捷回复.json 的 categories，略去图标等展示字段。
+  const source=phrases.map(c=>[c.id,c.label,c.groups.map(g=>[
+    g.id,g.label,g.prefix||'',g.replies.map(r=>[r.label,r.text])
+  ])])
+  assert.equal(createHash('sha256').update(JSON.stringify(source)).digest('hex'),
+    '0ff5d993697d3b654496bec9e5019927f08425ee2f6979d024dfd92014814cac')
+  for(const enabled of [false,true]){
+    const all=availablePhrases(enabled)
+    assert.deepEqual(all.map(c=>[c.id,c.groups.flatMap(g=>g.replies).length]),
+      [['daily',252],['exploration',94],['nsfw',236],['detail',62]])
+    for(const [i,c] of phrases.entries()){
+      assert.equal(all[i].groups.length,c.groups.length)
+      for(const [j,g] of c.groups.entries()){
+        const result=all[i].groups[j]
+        assert.equal(result.id,g.id)
+        assert.equal(result.replies.length,g.replies.length)
+        for(const [k,r] of g.replies.entries()){
+          const item=result.replies[k]
+          assert.ok(item.label===r.label && item.text===(g.prefix||'')+r.text,g.id+' #'+k)
+          for(const chosen of [[],['甲','乙','丙']]){
+            const text=resolveReply(item.text,actor,chosen)
+            assert.ok(text.trim()&&!/\{\{|\}\}/.test(text),g.id+' #'+k)
+          }
+        }
+      }
+    }
   }
-  assert.equal(availablePhrases().some(c=>c.id==='nsfw'),false)
+})
+
+test('手动导入的私密自定义回复仍带保护标记',()=>{
+  const reply={label:'自定',text:'测试'}
+  const rows=mergeReplies([],{categories:[
+    {id:'nsfw',label:'甲',replies:[reply]},
+    {id:'detail',groups:[{id:'declaration',label:'乙',replies:[reply]}]},
+    {id:'daily',label:'丙',replies:[{...reply,private:true}]}
+  ]})
+  assert.deepEqual(rows.map(r=>r.private),[true,true,true])
 })
 
 test('默认称呼、重复选角、主角分身与旧卡性别槽位只解析一次',()=>{

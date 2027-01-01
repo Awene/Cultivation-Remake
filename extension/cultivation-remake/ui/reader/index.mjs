@@ -91,7 +91,7 @@ export function mountReader(bar,{st,controller,getCtx,bound,identify,settings,se
       msg?.is_user?'末楼已有行动，请先补回复。':
       candidate?.remake_expired || candidate?.remake_meta&&!slot?'当前候选与正文不符或已超出回退范围，请切回已结算的候选。':
       slot?.remake_gzip&&!save?'当前候选的人物资料暂不可用。':''
-    return {key:now,allowed:!reason,reason,privateAllowed:settings(ctx).allowNsfw===true,
+    return {key:now,allowed:!reason,reason,privateCustomAllowed:settings(ctx).allowNsfw===true,
       user:reason?'主角':user,female:!reason&&(hero?.性别==='女'||!hero?.性别&&hero?.体质?.元阴!=null&&hero?.体质?.元阳==null),
       names:reason?[]:currentRoster(st.chat).map(n=>n.label)}
   }

@@ -65,10 +65,10 @@ export function mergeReplies(stored,payload){
   return merged
 }
 
-export function availablePhrases(privateAllowed){
-  const shown=item=>!item.private||privateAllowed===true
-  return phrases.filter(shown).map(c=>({...c,groups:c.groups.filter(shown).map(g=>({
-    ...g,replies:g.replies.filter(shown).map(r=>({...r,text:(g.prefix||'')+r.text}))
+// 旧卡内置预设始终完整展示。私密标记仍用于保护玩家自行导入的条目。
+export function availablePhrases(){
+  return phrases.map(c=>({...c,groups:c.groups.map(g=>({
+    ...g,replies:g.replies.map(r=>({...r,text:(g.prefix||'')+r.text}))
   }))}))
 }
 
@@ -140,7 +140,7 @@ export function mountReplies(root,{context}){
       <div class="cr-list cr-saved"></div>`
     const label=content.querySelector('input'),body=content.querySelector('textarea')
     const file=content.querySelector('[type=file]'),list=content.querySelector('.cr-list')
-    const visible=rows=>rows.filter(r=>!r.private||active.privateAllowed)
+    const visible=rows=>rows.filter(r=>!r.private||active.privateCustomAllowed)
     let editing
     const reset=()=>{
       editing=null
@@ -294,7 +294,7 @@ export function mountReplies(root,{context}){
   }
   function sync(){
     const current=context()
-    const sig=JSON.stringify([current.key,current.allowed,current.reason,current.user,current.names,current.female,current.privateAllowed])
+    const sig=JSON.stringify([current.key,current.allowed,current.reason,current.user,current.names,current.female,current.privateCustomAllowed])
     if(signature===sig)return
     signature=sig
     remember?.()
@@ -306,7 +306,7 @@ export function mountReplies(root,{context}){
       chatKey=current.key
       chosen=['','','']
     }
-    if(!current.privateAllowed&&draft?.editing?.private)draft=null
+    if(!current.privateCustomAllowed&&draft?.editing?.private)draft=null
     active=current.allowed?current:null
     root.replaceChildren()
     if(!active){
@@ -316,7 +316,7 @@ export function mountReplies(root,{context}){
     }
     const names=[...new Set([active.user,...active.names].filter(Boolean))]
     chosen=chosen.map(name=>names.includes(name)?name:'')
-    categories=availablePhrases(active.privateAllowed)
+    categories=availablePhrases()
     if(selected!=='custom'&&!categories.some(c=>c.id===selected))selected='daily'
     const top=make('div','','cr-tools')
     menu=make('div','','cr-categories')

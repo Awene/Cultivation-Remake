@@ -8,7 +8,7 @@
 
 绑定的单人聊天通过 `#chat[data-remake-reader]` 读取[正文样式](reader/reader.css)。保留酒馆生成的正文节点，流式替换、切候选和滚回旧楼自然继承样式。系统消息、编辑框与开局封面除外。旧卡的 `<now_plot>` 只作为显示参考，新卡无须补标签或另加正则。面板仍由当楼回执挂载。字体与字号只保存在浏览器的 `cultivation-remake.reading`，默认宋体 17 px，可选 11 至 24 px。日夜共用下文的 RemakeTheme。
 
-展开「快速回复」时才加载[回复组件](reader/replies.mjs)和[旧卡 v6 预设](reader/phrases.mjs)。角色取末楼所选候选中的主角和人物志公开称呼，切聊天清空选角。私密预设仅在现有 `allowNsfw` 开启时显示，此处不修改许可或读取私密档案。点选仅追加到 `#send_textarea` 并触发一次 `input`，发送仍由玩家操作。自定义条目存在本机 `cultivation-remake.quick-replies.v1`，可手动导入旧卡导出的 JSON，同名不同内容并存，不自动读取旧卡存储。
+展开「快速回复」时才加载[回复组件](reader/replies.mjs)和[旧卡 v6 预设](reader/phrases.mjs)。角色取末楼所选候选中的主角和人物志公开称呼，切聊天清空选角。四类内置预设共 644 条，均按原顺序展示。此处不读写私密人物档案，`allowNsfw` 只用于保护标记为私密的自定义条目及其编辑、导出。点选仅追加到 `#send_textarea` 并触发一次 `input`，发送仍由玩家操作。自定义条目存在本机 `cultivation-remake.quick-replies.v1`，可手动导入旧卡导出的 JSON，同名不同内容并存，不自动读取旧卡存储。
 
 局部验收用 `node --test extension/reader-replies.test.mjs` 和 `node extension/reader-preview.mjs`。后者使用隔离的 Edge、模拟聊天和第 16 号打坐样例。追加 `--html` 可用 map 的 esbuild 导出 `.agents/remake-work/输入与正文/正文与快速回复.html`，供直接双击试阅。试阅页的快捷回复修改仅在本页有效，本格行动和教程入口只提示操作结果。
 
