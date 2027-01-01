@@ -83,8 +83,10 @@ export function identityScope(save,drafts,input,appeared,plan,scene){
     !/^\s*(?:我|在下|本人)|不|未|拒绝|否认|若|如果|假设|是否|会不会|能否|打算|准备|也许|可能|考虑|想要|听说|传言|问|吗/.test(part)&&
     /(?:愿意|主动|当面|亲口|正式|决定|同意|自行)(?:当面|亲口|向我|自行)?(?:公开|透露|告知|说出|告诉|自报|报出|揭晓)了?给?(?:我们?|众人|大家)?(?:(?:[他她]?自己|本人)的?)?(?:姓名|本名|真名|名字)/.test(part))
   const names=new Set(appeared)
+  const player=save.玩家名??'沈青舟'
   for(const [name,p] of Object.entries(save.人物)){
     labels.add(name)
+    if(name===player)people[name]={本局校录:{称呼:p.本局校录?.称呼}}
     const info=p.npc信息
     if(!info)continue
     const id=p.人物ID,alias=info.称呼
@@ -132,7 +134,7 @@ export function identityScope(save,drafts,input,appeared,plan,scene){
     if(!raw.length&&!entries.length)return false
     // 使用与提交时完全相同的说话人判定，模拟时只写独立的称呼副本。
     const open=new Map()
-    if(!protect)publicIntroductions({人物:structuredClone(people)},text,appeared,{},(id,alias,pos)=>{
+    if(!protect)publicIntroductions({玩家名:player,人物:structuredClone(people)},text,appeared,{},(id,alias,pos)=>{
       if(hidden.get(alias)?.id===id&&!open.has(id))open.set(id,pos)
     },answerTarget)
     return raw.some(m=>(open.get(m.person.id)??Infinity)>m.at)||entries.some(m=>!open.has(m.person.id))

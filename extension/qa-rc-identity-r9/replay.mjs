@@ -1,18 +1,7 @@
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
-import {registerHooks} from 'node:module'
 import {readFileSync} from 'node:fs'
-
-// 只读历史 QA 证据。历史观察器使用与本轮相同的 qa-live/run.mjs 和产品模块。
-globalThis.fetch=()=>assert.fail('离线回放禁止外发')
-const show=ref=>execFileSync('git',['show',ref],{encoding:'utf8'})
-// 基线运行时从冻结提交只读加载本次涉及的四个运行模块，不切换或覆盖工作树。
-const baseline=process.argv.includes('--expect-baseline')
-if(baseline)registerHooks({load(url,ctx,next){
-  const path=decodeURI(url).match(/extension\/cultivation-remake\/(?:src\/(?:identity|slice-session)|lib\/npc\/(?:evidence|turn))\.mjs$/)?.[0]
-  if(path)return {format:'module',shortCircuit:true,source:show('110f79837c27ef2a5c34a2ff7126f8f0075c5d28:'+path)}
-  return next(url,ctx)
-}})
+import {createHash} from 'node:crypto'
+import {H,X,baseline,show,models} from './offline.mjs'
 const original=JSON.parse(readFileSync(new URL('./reveal.json',import.meta.url)))
 const sourceRef='bb8de349b822a399baa5cd5868d03952304de722:extension/qa-story-r8/reveal.json'
 const live=JSON.parse(show(sourceRef))
@@ -21,24 +10,6 @@ assert.deepEqual(original.raw,live.raw)
 assert.deepEqual(original.requests,live.requests.map(({stage,calls,bodyHash})=>({stage,calls,bodyHash})))
 assert.deepEqual(original.disk,live.disk.saved)
 assert.equal(original.failure,live.row.failure)
-const observer=new URL('./observed-host.mjs',import.meta.url).href
-const source=show('45cefd6af019452a65d02a52e9d583244127f05f:extension/qa-story-r3/host.mjs')
-const hook=registerHooks({
-  resolve(specifier,ctx,next){return specifier===observer?{url:observer,shortCircuit:true}:next(specifier,ctx)},
-  load(url,ctx,next){
-    if(url===observer)return {format:'module',source,shortCircuit:true}
-    const m=next(url,ctx)
-    // 保留原核验理由，便于区分姓名证据不足和无关中断。
-    if(!url.endsWith('/qa-live/diagnostics.mjs'))return m
-    const needle='row.localConflict=classify('
-    return {...m,source:Buffer.from(m.source).toString().replace(needle,'row.localReason=result.settleOutcome.error,'+needle)}
-  }
-})
-const H=await import(observer).finally(()=>hook.deregister())
-const X=await import('../qa-live/fixtures.mjs')
-import {createHash} from 'node:crypto'
-// Only used to match the observed request. Both providers are intercepted in memory.
-const models={deepseek:'deepseek-flash',gemini:'google/gemini-4-hydrogen'}
 const base=await H.seed()
 const writers=[]
 const exact=original.requests.find(t=>t.stage==='write').bodyHash

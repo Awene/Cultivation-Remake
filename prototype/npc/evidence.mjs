@@ -262,10 +262,33 @@ function nameAnswers(save,visible,eligible,quotes,actors,target){
   return answers
 }
 
+// “我对身边的甲说”只出现一个 NPC，也只能证明甲被提到。先找主语位置，
+// 再核对到开口为止有无换人。玩家是受话人时（“甲向我说”）仍允许甲自报。
+function namedSpeaker(cue,occurrences,playerNames){
+  const who=occurrences(cue).at(-1)
+  if(!who||[...playerNames].some(name=>name.length>=who.label.length&&cue.startsWith(name,who.at)))return false
+  const before=cue.slice(0,who.at).split(/[，,]/).at(-1).trim()
+  if(before&&!/^(?:这时|此时|这时候|随后|接着|只见|却见|那位|那名|一旁的|身旁的|旁边的|对面的|身边的)+$/.test(before))return false
+  const rest=cue.slice(who.end)
+  if(otherSubject.test(rest)||/(?:听|等|由|换|轮到|示意|打断|插嘴|抢答|代答|接话)(?:了|着|到)?[他她你我]/.test(rest))return false
+  const player=[...playerNames,'我','你'].map(s=>[s,true]).sort(([a],[b])=>b.length-a.length)
+  for(const {at,end} of mentions(rest,player)){
+    if(/在$/.test(rest.slice(0,at))&&/^(?:身边|面前|跟前|对面|身旁)/.test(rest.slice(end)))continue
+    if(!/(?:向|朝|冲|对|跟|同|望|看|瞧|告诉|告知|回答|回复|回应|面向|转向|面对|看向|看了|望了|望向|看着|对着|朝着|冲着)$/.test(rest.slice(0,at)))return false
+  }
+  return true
+}
+
 export function publicIntroductions(save,visible,eligible,panels,onName,answerTarget){
   if(!eligible?.length||!answerTarget&&!/(?:问|自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
-  const {actors,names}=namesOf(save,[])
-  const {main,quotes}=narration(visible)
+  const {actors,names,occurrences}=namesOf(save,[])
+  const player=save.玩家名??'沈青舟',label=save.人物[player]?.本局校录?.称呼
+  const playerNames=new Set([player,typeof label==='string'?label.trim():''].filter(Boolean))
+  const {main,quotes,ends}=narration(visible)
+  // 前一段发言中的听者或说话人不能自动延续为下一段的自报者。
+  const cue=main.split('')
+  for(const end of ends)cue[end-1]='\n'
+  const narrationOnly=cue.join('')
   const answers=(answerTarget||visible.includes('问'))?nameAnswers(save,visible,eligible,quotes,actors,answerTarget):new Map()
   const statements=new Map([...visible.matchAll(selfName)].map(m=>[m.index,m]))
   for(const at of [...new Set([...statements.keys(),...answers.keys()])].sort((a,b)=>a-b)){
@@ -277,26 +300,28 @@ export function publicIntroductions(save,visible,eligible,panels,onName,answerTa
     const match=statements.get(at)
     // “他自称某某”中的自称位于他人台词内，不能绑定引号外的说话人。
     if(match[1]?!quotes.has(at):main[at]!==visible[at])continue
-    const prefix=main.slice(0,at)
+    const prefix=narrationOnly.slice(0,at)
     const speaker=prefix.split(sentence).at(-1)
     const ids=actors(speaker)
     const previous=!ids.size&&match[1]?(speaker.trim()
       ?precedingSpeaker(prefix,speaker,actors,save,eligible)
       :dialogueSpeaker(visible,at,quotes.get(at),actors,save,eligible)):null
     if(previous)ids.add(previous)
+    if(!previous&&!namedSpeaker(speaker,occurrences,playerNames))continue
     if(ids.size!==1||reported.test(speaker)||reciting.test(speaker)||
        /(?:让|叫|要求|请|问|假扮|冒充|否认|不再|并非|不曾|没有|并未|未曾|不肯|拒绝|据称|转述|[他她]人)|[不未没]$/.test(speaker))continue
     if((match[1]==='我姓')!==!!match[2])continue
     const [id]=ids, alias=(match[2]??'')+match[3]
     if(alias.length<2||alias.length>4)continue
     const local=speaker.split(/[，,]/).at(-1).trim()
-    const direct=/^(?:[他她](?:随即|便|又|才|随后)?)?(?:向你|对你)?(?:亲口)?(?:自报姓名|开口(?:说|道)|说|道|说道|回答|报出姓名)[：:]?$/.test(local)
+    const direct=/^(?:[他她](?:随即|便|又|才|随后)?)?(?:[向朝对][我你])?(?:亲口)?(?:自报姓名|开口(?:说|道)|说|道|说道|回答|报出姓名)[：:]?$/.test(local)
     const voice=previous&&/^(?:面纱|帘|斗笠|口罩)(?:下|后|里)传出[^，。]{0,12}声音[：:]$/.test(local)
     if(local&&!direct&&!voice&&!actors(local).has(id)&&!/^(?:随后|接着|又|便|再|才|转身|微笑|笑|抱拳|作揖|拱手|摘下|揭下|郑重|缓缓|[低轻沉柔朗高扬颤小]声|纠正|改口|答道|道|说)/.test(local))continue
     if(!eligible.includes(id)||/^(?:自己|一位|一个|来自|只是|路过|不知|并非|姓|名叫|是|叫|本|有|无意|愿意|可以|不|在|打算|并未|能|曾|受)/.test(alias))continue
     record(id,alias,at+match[0].length-match[3].length,speaker)
   }
   function record(id,alias,pos,speaker=''){
+    if(playerNames.has(alias))return
     if(names.has(alias)&&(!names.get(alias).has(id)||names.get(alias).size>1))return
     const [key,p]=Object.entries(save.人物).find(([,person])=>person.人物ID===id)
     const info=p.npc信息,old=info.称呼

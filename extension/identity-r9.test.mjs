@@ -82,3 +82,58 @@ test('不能从唯一档案或答词反推许可，规划受众、请求和当�
    {ids:['b']},{ids:['a','b']},{actors:['a','b']},{present:['a','b']},{fresh:true}
  ])deny(options,full)
 })
+
+function introduce(text,legacy=false,hero=legacy?'沈青舟':'柳南枝'){
+ const save={人物:{
+   [hero]:{人物ID:'player',本局校录:{称呼:'柳掌柜'}},
+   许砚:{人物ID:'x',npc信息:{称呼:'许账房',曾用称呼:['许先生'],姓名已公开:true}},
+   叶心:{人物ID:'y',npc信息:{称呼:'青衣女客',姓名已公开:false}}
+ }}
+ if(!legacy)save.玩家名=hero
+ const panels={p:{kind:'return',characterId:'x',data:{称呼:'许账房'}}}
+ const before=structuredClone({save,panels}),calls=[]
+ publicIntroductions(save,text,['x','y'],panels, (...x)=>calls.push(x))
+ return {before,save,panels,calls}
+}
+function unchanged(text,legacy=false){
+ const {before,save,panels,calls}=introduce(text,legacy)
+ assert.deepEqual(calls,[],text)
+ assert.deepEqual({save,panels},before,text)
+}
+test('自报者是玩家，听者的称呼、旧称、公开位与重逢面板都不变',()=>{
+ for(const text of [
+   '我转过脸，对身旁的许砚说道：“我叫柳南枝。下雨天总来这里避雨，有劳照应。”',
+   '我向许先生低声道：“我叫梨花。”','我告诉许砚：“我姓沈，名松。”',
+   '你朝许账房拱手：“在下名叫杜衡。”','柳南枝对许砚说：“我叫青雀。”',
+   '柳掌柜跟许砚自称青雀。','我对许账房和青衣女客说：“我叫梨花。”',
+   '你向许先生、许账房身边的众人自报姓名为叶雨。','许账房笑了笑，我说道：“我叫云松。”',
+   '许砚听我说：“我叫梨花。”','许砚放下笔，柳掌柜开口道：“我叫梨花。”',
+   '我对许账房说：“今日歇业。”接着说道：“我叫青雀。”','许砚对我说：“我叫柳掌柜。”',
+   '许砚改口道：“我叫柳南枝。”','隔壁的书生向许砚说：“我叫谢青。”',
+   '叶心对许砚说：“我叫梨花。”','许砚身旁的我说：“我叫梨花。”'
+ ])unchanged(text)
+ unchanged('沈青舟对许砚说：“我叫小叶。”',true)
+ unchanged('许砚说：“我叫沈青舟。”',true)
+ assert.deepEqual(introduce('许砚秋说道：“我叫梨花。”',false,'许砚秋').calls,[])
+})
+test('当本人真实开口时仍可用别名，向玩家说话不把主客倒置',()=>{
+ for(const line of ['许砚对我说：“我叫小砚。”','我抬头，许账房向我抱拳道：“我叫小砚。”',
+    '许先生转过身，朝你说道：“我叫小砚。”','许账房对柳南枝说：“我叫小砚。”',
+    '许砚本人自称小砚。','许砚站在我面前说：“我叫小砚。”','许砚自称小砚。','许砚亲口告诉我，他的本名叫小砚。','许账房向柳掌柜介绍自己：“我叫小砚。”',
+    '我对许账房说：“我叫梨花。”许砚笑着对我说：“我叫小砚。”']){
+   const {save,calls,panels}=introduce(line)
+   assert.deepEqual(calls,[['x','小砚',line.indexOf('小砚')]],line)
+   assert.deepEqual(save.人物.许砚.npc信息,{称呼:'小砚',曾用称呼:['许先生','许账房'],姓名已公开:true})
+   assert.equal(panels.p.data.称呼,'小砚')
+   assert.equal(save.人物.叶心.npc信息.姓名已公开,false)
+ }
+})
+test('不能借玩家向匿名角色介绍自己来泄名或把重逢面板改成听者的本名',()=>{
+ const {scope,actual}=scenario()
+ for(const text of ['我对蒙面药师说：“我叫程晚。”','你向蒙面药师自称程晚。','沈舟对蒙面药师说：“我叫程晚。”',
+   '蒙面药师听我说：“我叫程晚。”']){
+   assert.throws(()=>scope.check(text,[]),/未公开姓名/,text)
+   assert.ok(!scope.preview(text).includes('程晚'),text)
+   assert.deepEqual(actual(text).calls,[],text)
+ }
+})
