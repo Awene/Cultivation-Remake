@@ -102,7 +102,11 @@ export async function runPlanDToolLoop({
   const elastic=adaptive&&stage==='plan'&&!!menu
   const seen=new Set()
   let limit=elastic?Math.min(9,maxTurns):maxTurns,lastProgress=0,closing=false
-  let outputLimit=maxTokens,selectionRetried=false
+  // Flash 的 max_tokens 同时计思考与工具参数。正式规划实测 2400 全部用于思考。
+  // 只为保留服务默认或明确启用思考的 Flash 规划、结算留余量，不更改思考参数、请求次数或超时。
+  const flashThinking=!disableThinking&&['custom','deepseek'].includes(route.source)&&
+    /^(?:deepseek\/)?deepseek-(?:v4-)?flash$/i.test(route.model)&&['plan','settle'].includes(stage)
+  let outputLimit=flashThinking?Math.max(8192,maxTokens):maxTokens,selectionRetried=false
 
   const assertAlive = () => {
     if (signal?.aborted) throw new TransportError('ABORTED', '本轮已取消')
@@ -163,7 +167,7 @@ export async function runPlanDToolLoop({
         ],
         tools,
         toolChoice:forced?{type:'function',function:{name:forced}}:'auto',
-        maxTokens: choosing && disableThinking ? Math.min(outputLimit,384) : outputLimit,
+        maxTokens: choosing ? (disableThinking ? Math.min(maxTokens,384) : maxTokens) : outputLimit,
         timeoutMs: reqTimeout,
         signal,
         disableThinking,
@@ -199,6 +203,7 @@ export async function runPlanDToolLoop({
         // 仅无行动的初选可重发一次。仍占原预算，至少留一轮正式规划，不传回闲聊内容。
         const retry=choosing && turn.finishReason==='stop' && !selectionRetried && left>=3
         trace.push({ reqCount, finishReason: turn.finishReason, note: 'no_tool_calls',choosing,
+          reasoningOnly:turn.finishReason==='length'&&meter.completion>0&&turn.usage.completion_tokens_details?.reasoning_tokens===meter.completion,
           choice:forced?'指定工具':'自动',...(retry&&{retry:'selection'}) })
         if(retry){
           selectionRetried=true

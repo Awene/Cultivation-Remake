@@ -12,7 +12,7 @@ export function phaseNote(phase,result){
   if(result?.status!=='PAUSED_NO_TERMINAL_TOOL')return ''
   const last=result.trace?.at(-1)
   const need=last?.choosing?'选组':phase==='plan'?'规划交接':'结算结果'
-  const why=last?.finishReason==='length'?'输出达到长度上限':last?.finishReason==='content_filter'?'服务过滤了回复':
+  const why=last?.reasoningOnly?'模型思考用尽了本次输出额度':last?.finishReason==='length'?'输出达到长度上限':last?.finishReason==='content_filter'?'服务过滤了回复':
     last?.finishReason==='stop'?'模型结束了回复':'服务没有返回有效工具调用'
   return why+'，未收到'+need+'工具。'+(phase==='plan'?'未生成正文，可重试规划。':'正文已保留，请重试结算。')
 }

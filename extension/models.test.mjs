@@ -370,6 +370,7 @@ for(const group of ['模型','连接配置'])test('DeepSeek 原生模型与配�
   assert.equal(calls.length,5)
   for(const i of [0,1,2,4]){
     const p=calls[i],args=target?p:p.args
+    assert.equal(target?p.max_tokens:p.max,i===0?2400:8192)
     assert.equal(args.tool_choice,'auto')
     assert.equal(args.include_reasoning,target?undefined:true)
     assert.equal(p.messages.find(x=>x.role==='assistant'&&x.tool_calls)?.reasoning_content,i===2?marker:undefined)
@@ -377,6 +378,36 @@ for(const group of ['模型','连接配置'])test('DeepSeek 原生模型与配�
   }
   assert.equal(calls[3].model,b.model)
   assert.equal(JSON.stringify([calls[3],st.chat,controller.getDiagnostics()]).includes(marker),false)
+})
+
+test('Flash 思考耗尽输出时明确暂停，保留行动且不回显思考原文',async t=>{
+  const f=fixture(t),{ctx,a,m,cfg,calls,controller,st}=f
+  a.model='deepseek-flash'
+  m.modelTargets=[modelTarget(a)]
+  cfg.profileId=targetId(a.id)
+  const send=ctx.ChatCompletionService.processRequest
+  ctx.ChatCompletionService.processRequest=async(...params)=>{
+    const raw=await send(...params)
+    if(calls.length!==2)return raw
+    const max=params[0].max_tokens
+    return {choices:[{finish_reason:'length',message:{role:'assistant',content:'',reasoning_content:'不可展示'}}],
+      usage:{completion_tokens:max,completion_tokens_details:{reasoning_tokens:max}}}
+  }
+  const result=await f.run()
+  assert.equal(result.result.status,'PAUSED_NO_TERMINAL_TOOL')
+  assert.deepEqual(calls.map(p=>p.max_tokens),[2400,8192])
+  assert.match(controller.turnStatus().text,/思考用尽.*未生成正文/)
+  assert.equal(st.chat.length,1)
+  assert.doesNotMatch(JSON.stringify([controller.turnStatus(),controller.getDiagnostics(),result]),/不可展示/)
+})
+
+for(const [model,enabled] of [['deepseek-flash',false],['其他模型',true]])
+test('保留非思考 Flash 及其他模型既有工具输出上限 · '+model,async t=>{
+  const f=fixture(t)
+  f.a.model=model
+  f.settings.show_thoughts=enabled
+  assert.ok((await f.run()).ok)
+  assert.deepEqual(f.calls.filter(x=>x.args).map(x=>x.max),[enabled?2400:384,2400,1400])
 })
 
 test('实际相同路由允许手动选模型。相同地址和模型但密钥不同、手动换模型或服务地址均中止',()=>{
