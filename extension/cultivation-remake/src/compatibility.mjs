@@ -19,7 +19,7 @@ const meowTargets=[
 }))
 const meow={
   host:'TauriTavern 2.5.1',rulesVersion:'plan-d-v0.1.0',saveSchema:1,structure:'a5146242b55e1697',
-  revision:1,manualOnly:true,targets:meowTargets
+  ttStructure:'b651a73a20e823c4',revision:1,manualOnly:true,targets:meowTargets
 }
 export const approved=Object.freeze({plugins:[],presets:[
   {...meow,name:'Meowssiah-2.1.9-3',version:'54c864a7547f8e0f',legacyVersion:'005dc67bb6dd5f4b',
@@ -37,7 +37,8 @@ function applies(rule,ref,preset){
   if(rule.release)return rule.release===ref.releaseId
   return rule.rulesVersion===ref.rulesVersion&&rule.saveSchema===ref.saveSchema&&
     /^official\/[0-9a-f]{64}$/.test(ref.releaseId)&&ref.releaseId==='official/'+ref.manifestHash&&
-    rule.structure===preset.structure&&rule.legacyVersion===preset.legacyVersion
+    rule.legacyVersion===preset.legacyVersion&&
+    (rule.structure===preset.structure||rule.manualOnly&&rule.ttStructure===preset.structure&&preset.ttAgentMarkers)
 }
 export const sensitive=text=>/(?:https?:\/\/|(?:bearer|basic)\s+\S{6,}|(?:sk|AIza)[-_A-Za-z0-9]{10,}|(?:api[_ -]?key|access[_ -]?token|password|secret|authorization|cookie|密钥|密码)["'\s]*[:=：]\s*\S)/i.test(text)
 const digest=x=>hashText(JSON.stringify(x))
@@ -69,6 +70,12 @@ export function readPreset(ctx,{includeCharacter=true}={}){
       const p=o.prompts.find(p=>p.identifier===id)
       return [id,p?.marker,p?.system_prompt,p?.forbid_overrides,p?.injection_order]
     })])
+    // TT 2.5.1 实际加载后会插入这三个空占位。只核对已观察到的结构，不能忽略未知插入项。
+    const ttAgentMarkers=[[1,'agentSystemPrompt','system'],[17,'agentTask','user'],[56,'agentResults','system']]
+      .every(([index,id,role])=>{
+        const item=order[0].order[index],p=o.prompts.find(p=>p.identifier===id)
+        return item?.identifier===id&&item.enabled===true&&p?.marker===true&&p.system_prompt===true&&p.role===role&&p.content===''
+      })
     const card=includeCharacter?ctx.characters?.[ctx.characterId]:null
     function include(scope,items,granted){
       for(const r of list(items)){
@@ -86,7 +93,7 @@ export function readPreset(ctx,{includeCharacter=true}={}){
     const fingerprint=entries=>digest([api,name,[...entries,...regex].map(({active,...r})=>r)])
     const version=fingerprint(rows.filter(r=>r.id.startsWith('prompt/')))
     const legacyVersion=active.length&&legacy.length===1?fingerprint(prompts(legacy[0])):undefined
-    return {name,version,legacyVersion,structure,rows,revision:digest([name,version,legacyVersion,structure,rows,o.function_calling])}
+    return {name,version,legacyVersion,structure,ttAgentMarkers,rows,revision:digest([name,version,legacyVersion,structure,ttAgentMarkers,rows,o.function_calling])}
   }catch{return}
 }
 export const targetHash=({id,body,scope,condition})=>digest([id,body,scope,condition])

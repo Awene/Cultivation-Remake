@@ -80,8 +80,9 @@ export function createTurnProgress({st,scope,update,recoveryStatus,retrySettleme
         const current=()=>valid()&&msg===st.chat.at(-1)&&msg?.swipe_id===swipe&&msg?.variables?.[swipe??0]===slot
         const text=!failure?(job.success??'已完成，当前候选已保存。'):cancelled?'已停止本轮。':failureText(job.phase,code)
         last={phase:job.phase,current,text,failed:!!failure&&!cancelled,cancelled:!!failure&&cancelled,
-          modelIssue:job.phase==='write'||/^(?:HTTP_|TRANSPORT_|MALFORMED_|PAUSED_|TOTAL_TIMEOUT|TIMEOUT|LOOP_LIMIT)/.test(code),
-          connection:code==='STORY_CONNECTION'||String(code).startsWith('ROUTE_'),
+          modelIssue:job.phase==='write'||/^(?:ROUTE_|HTTP_|TRANSPORT_|MALFORMED_|PAUSED_|TOTAL_TIMEOUT|TIMEOUT|LOOP_LIMIT)/.test(code),
+          // 只有发送前的缺项会在补齐设置后解除。正文实际请求被替换时，保留原失败原因。
+          connection:code==='STORY_CONNECTION'||code==='ROUTE_NOT_SELECTED'||code==='ROUTE_INVALID',
           resume:failure&&!cancelled?job.resume:undefined}
       }
       update()

@@ -194,12 +194,19 @@ test('正文实际请求的模型、端点、认证和附加头均须匹配，�
     assert.throws(()=>bindStoryPayload({...base,...bad},route),{code:'ROUTE_STORY_MISMATCH'})
   f.beforeWriter=p=>{p.secret_id=f.a['secret-id']}
   await assert.rejects(f.run(),{code:'ROUTE_STORY_MISMATCH'})
+  const state=f.controller.turnStatus()
+  assert.equal(state.phase,'write')
+  assert.equal(state.connection,false)
+  assert.match(state.text,/正文模型/)
+  assert.doesNotMatch(state.text,/ref-agent|ref-writer/)
   assert.equal(f.calls.length,2)
 })
 test('正文的本轮输入被替换时不发送，避免遗漏所选插头的认证',async t=>{
   const f=fixture(t)
   f.beforeWriter=p=>{p.type='normal';p.messages.at(-1).content='预设替换后的输入'}
   await assert.rejects(f.run(),{code:'ROUTE_STORY_INPUT'})
+  assert.equal(f.controller.turnStatus().connection,false)
+  assert.match(f.controller.turnStatus().text,/本轮输入/)
   assert.equal(f.calls.length,2)
   assert.equal(f.st.chat.length,1)
 })
@@ -251,6 +258,35 @@ test('作者记录核对实际预设、旧特征码、TT 版本及正式规则�
     assert.equal(inspect().rule,null)
   }
 })
+test('TT 2.5.1 加入三个空占位后仍仅给手动建议，位置、内容或角色不符则拒绝',()=>{
+  for(const adapted of [false,true]){
+    const {ctx}=sample(),name=adapted?presetName:presetName.slice(0,-3)
+    const o=ctx.chatCompletionSettings=adapted?prepareMeow():JSON.parse(readFileSync(meowSource,'utf8').replace(/^\uFEFF/,''))
+    ctx.getPresetManager=()=>({apiId:'openai',getSelectedPresetName:()=>name,readPresetExtensionField:()=>o.extensions?.regex_scripts})
+    const order=o.prompt_order.find(g=>g.character_id===100001).order
+    for(const [at,identifier,role] of [[1,'agentSystemPrompt','system'],[17,'agentTask','user'],[56,'agentResults','system']]){
+      o.prompts.push({identifier,role,system_prompt:true,marker:true,content:''})
+      order.splice(at,0,{identifier,enabled:true})
+    }
+    const check=()=>compatibility(ctx,ref,approved,{hostVersion:cli})
+    const {preset,rule,warnings}=check()
+    assert.equal(preset.structure,'b651a73a20e823c4')
+    assert.equal(rule?.manualOnly,true)
+    assert.equal(warnings.length,adapted?0:3)
+    const rows=Object.fromEntries(environment({ctx,hostVersion:cli,releases:{describe:()=>ref},snapshot:{bound:true,ref}}).rows)
+    assert.doesNotMatch(rows.新局版本,/plan-d/i)
+    const marker=o.prompts.at(-1)
+    marker.role='assistant'
+    assert.equal(check().rule,null)
+    marker.role='system'
+    marker.content='!'
+    assert.equal(check().rule,null)
+    marker.content=''
+    order.unshift(order.pop())
+    assert.equal(check().rule,null)
+  }
+})
+
 test('停用可选插件和无冲突记录如实显示。导入前重核两条路由，报告不带密钥或端点',()=>{
   const {ctx,a,b}=sample()
   Object.assign(ensureExtensionSettings(ctx),{profileId:a.id,storyProfileId:b.id})

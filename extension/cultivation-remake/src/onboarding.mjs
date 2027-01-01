@@ -62,7 +62,7 @@ export function setupReference(releases,snapshot,id){
   return releases?versionInfo(releases):snapshot?.bound?undefined:snapshot?.ref
 }
 function versionLabel(m){
-  return '第 '+m.generation+' 代 · 内核 '+m.engineVersion+' · 规则 '+m.rulesVersion+
+  return '第 '+m.generation+' 代 · 内核 '+m.engineVersion+' · 规则 '+m.rulesVersion.replace(/^plan-d-/i,'')+
     ' · 内容 '+m.contentVersion.slice(0,10)+' · 存档 v'+m.saveSchema+' · 入口 v'+m.entryRevision
 }
 
