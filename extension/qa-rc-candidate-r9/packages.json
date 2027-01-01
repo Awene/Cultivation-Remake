@@ -1,0 +1,132 @@
+{
+  "base": "57e2a492a9c48cb357071d92f21b511bccbadefa",
+  "runtime": "f9dc9cea843eb7d0fb6f6ffd065b053b0b3825fa",
+  "sources": [
+    "a273cefa5c69609f994460c7fd8bf42438e2bc37",
+    "7b7f52980636189e3896419ab8072d662d08cf45",
+    "1010b336aac18af2762e1da2e5bede5a15150dc7",
+    "e0dba1f23659f89e2401f9c7053624104ed6e02f",
+    "4c3f43614610af0dd682463573de3788c5a0a548",
+    "fe6c4d4871ce5b4e74c3b2b23a833eaadf2dc2d5",
+    "77646f9eabd9e75eb8ad4a68c4caca4fa57505ce"
+  ],
+  "release": "official/a4f96ca52243ab7568ef87513e93c20e9331e3ff667719ab8ebc799a6bf90ff9",
+  "delta": [
+    "extension/cultivation-remake/lib/memory/disclosure.mjs",
+    "extension/cultivation-remake/lib/npc/absence.mjs",
+    "extension/cultivation-remake/lib/npc/evidence.mjs",
+    "extension/cultivation-remake/lib/npc/turn.mjs",
+    "extension/cultivation-remake/src/action-intent.mjs",
+    "extension/cultivation-remake/src/battle-intent.mjs",
+    "extension/cultivation-remake/src/battle-receipts.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/identity.mjs",
+    "extension/cultivation-remake/src/relic-actions.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/status-claims.mjs",
+    "extension/cultivation-remake/src/turn-encounters.mjs",
+    "extension/cultivation-remake/src/turn-facts.mjs"
+  ],
+  "packages": {
+    "tt": {
+      "files": 891,
+      "sha256": "90a9003b3b75e6e99d783aa4109b8bd4baec7ed9d59f53acb1bdfebcfff44747",
+      "bundled": "e1a69028f016728e65308c2c7ce52d698344186583ba80a3e6c1b7b87d279989",
+      "artHash": "c268c9dad050e2c91bead49dfa3cffce2acd1b5b9e0cf7c8c22b3fdc9aa80e0b",
+      "manifest": "9b01d08b4866f8cbea7ce31bfa51ef45f5797332c301554486ccc01ab6220a0c",
+      "identical": 874,
+      "changed": [
+        "cultivation-remake/lib/memory/disclosure.mjs",
+        "cultivation-remake/lib/npc/absence.mjs",
+        "cultivation-remake/lib/npc/evidence.mjs",
+        "cultivation-remake/lib/npc/turn.mjs",
+        "cultivation-remake/src/action-intent.mjs",
+        "cultivation-remake/src/battle-intent.mjs",
+        "cultivation-remake/src/battle-receipts.mjs",
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs",
+        "cultivation-remake/src/relic-actions.mjs",
+        "cultivation-remake/src/slice-session.mjs",
+        "cultivation-remake/src/status-claims.mjs",
+        "cultivation-remake/src/turn-encounters.mjs",
+        "cultivation-remake/src/turn-facts.mjs",
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js"
+      ],
+      "eolOnly": [
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js"
+      ]
+    },
+    "regular": {
+      "files": 870,
+      "sha256": "046d231a2dc0b5dc830d8f0ea6225b2ec21c51ea99d5bb3abf31ce6958487013",
+      "bundled": "5c534f55f75191f512f74846ed49c37ff56f27f89bb4623b0a7e8e8ae5894a96",
+      "artHash": "5ae63b614e4fae2ba08208d4c2eb57c9a47f14a4acbcf2773bddeb153a7a3a5b",
+      "manifest": "9b01d08b4866f8cbea7ce31bfa51ef45f5797332c301554486ccc01ab6220a0c",
+      "identical": 853,
+      "changed": [
+        "cultivation-remake/lib/memory/disclosure.mjs",
+        "cultivation-remake/lib/npc/absence.mjs",
+        "cultivation-remake/lib/npc/evidence.mjs",
+        "cultivation-remake/lib/npc/turn.mjs",
+        "cultivation-remake/src/action-intent.mjs",
+        "cultivation-remake/src/battle-intent.mjs",
+        "cultivation-remake/src/battle-receipts.mjs",
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs",
+        "cultivation-remake/src/relic-actions.mjs",
+        "cultivation-remake/src/slice-session.mjs",
+        "cultivation-remake/src/status-claims.mjs",
+        "cultivation-remake/src/turn-encounters.mjs",
+        "cultivation-remake/src/turn-facts.mjs",
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js"
+      ],
+      "eolOnly": [
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js"
+      ]
+    },
+    "full": {
+      "files": 6265,
+      "sha256": "6711ee39170c803b2ab5a49db29496f9c8dac1a6e166bd379c9cc219195b8573",
+      "bundled": "5c534f55f75191f512f74846ed49c37ff56f27f89bb4623b0a7e8e8ae5894a96",
+      "artHash": "5ae63b614e4fae2ba08208d4c2eb57c9a47f14a4acbcf2773bddeb153a7a3a5b",
+      "manifest": "9b01d08b4866f8cbea7ce31bfa51ef45f5797332c301554486ccc01ab6220a0c",
+      "identical": 6248,
+      "changed": [
+        "cultivation-remake/lib/memory/disclosure.mjs",
+        "cultivation-remake/lib/npc/absence.mjs",
+        "cultivation-remake/lib/npc/evidence.mjs",
+        "cultivation-remake/lib/npc/turn.mjs",
+        "cultivation-remake/src/action-intent.mjs",
+        "cultivation-remake/src/battle-intent.mjs",
+        "cultivation-remake/src/battle-receipts.mjs",
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs",
+        "cultivation-remake/src/relic-actions.mjs",
+        "cultivation-remake/src/slice-session.mjs",
+        "cultivation-remake/src/status-claims.mjs",
+        "cultivation-remake/src/turn-encounters.mjs",
+        "cultivation-remake/src/turn-facts.mjs",
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js"
+      ],
+      "eolOnly": [
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js"
+      ]
+    }
+  },
+  "ids": {
+    "rulesVersion": "plan-d-v0.1.0",
+    "implementation": "6a45cca542dfe9c3a8efab32238930ea2842eb34356bab6c81816bf6af7fe24d",
+    "contentVersion": "29a26cdf4e36a06e9654c958391d47f7cb746ae4ab1b94780e90c3d75d3a613e",
+    "manifestHash": "a4f96ca52243ab7568ef87513e93c20e9331e3ff667719ab8ebc799a6bf90ff9",
+    "filesHash": "29a26cdf4e36a06e9654c958391d47f7cb746ae4ab1b94780e90c3d75d3a613e"
+  }
+}

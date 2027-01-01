@@ -1,0 +1,1473 @@
+{
+  "runtime": "f9dc9cea843eb7d0fb6f6ffd065b053b0b3825fa",
+  "release": "official/a4f96ca52243ab7568ef87513e93c20e9331e3ff667719ab8ebc799a6bf90ff9",
+  "cost": {
+    "externalCalls": 0,
+    "DeepSeekCNY": 0,
+    "GeminiUSD": 0,
+    "reserved": 0
+  },
+  "prompt": {
+    "input": "我看向山谷。",
+    "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42",
+    "plan": {
+      "length": 2796,
+      "sha256": "d632a12321596427ccb71244e3ea8a4a813ba46a9e590ceeb36ebf75e3b00b40"
+    },
+    "settle": {
+      "length": 2915,
+      "sha256": "4bd9a6faba0686b04ba831046f35b807aa874268c4cc98f78653773a21381a07"
+    },
+    "worldRules": {
+      "length": 273,
+      "sha256": "e4c471eae6cd105ddb0aa19eae53019e34e85e216e51b708ba10a91c57317274"
+    },
+    "settlementRules": {
+      "length": 163,
+      "sha256": "70fb5a439d915874b39e1c93ecaf9a204733bf38b6f746d783dd1852253ac5b0"
+    },
+    "factCues": {
+      "length": 115,
+      "sha256": "8a1668b66a59b1e70f4510b593c545f0d021225756636e148ddf17f9f60d7b3c"
+    },
+    "selection": {
+      "length": 223,
+      "sha256": "029da5f1f45ce766b8accd9dc70e4133d45837cdf051fb2f19dade2f7e4efd66"
+    },
+    "planning": {
+      "length": 1618,
+      "sha256": "ddad36d9b8e21a5ccc06ca65f12daa922b21d10211d70b06e0e41ab783ece0fe"
+    },
+    "tools": {
+      "length": 54211,
+      "sha256": "957f35856d5dcd99e30b936a0ab42c14929711c206ecb35ab5aeb9e58c579e2e"
+    },
+    "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae"
+  },
+  "tests": {
+    "all": 2370,
+    "preview": 8,
+    "modules-tt": 513,
+    "modules-regular": 513,
+    "modules-full": 513
+  },
+  "identity": {
+    "player": "沈青舟",
+    "listener": "蒙面女医",
+    "answer": "白秋禾",
+    "priorUnchanged": true,
+    "oneChanged": true
+  },
+  "story": {
+    "originals": [
+      {
+        "name": "reveal",
+        "prior": false,
+        "stored": false,
+        "stage": "settle",
+        "reason": "SEND_FAILED",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": true,
+        "rejections": [],
+        "boundary": "exhausted"
+      },
+      {
+        "name": "furnace",
+        "prior": false,
+        "stored": false,
+        "stage": "plan",
+        "reason": "PAUSED_VALIDATION_FAILED",
+        "requests": 5,
+        "writerRequested": false,
+        "textReplayed": false,
+        "pending": false,
+        "rejections": [
+          "面板 1实际用时 3600 秒，叙述折合 7200 秒。请按实际回执修正或略去时长，不要重做行动。"
+        ]
+      },
+      {
+        "name": "gu",
+        "prior": false,
+        "stored": false,
+        "stage": "write",
+        "reason": "SEND_FAILED",
+        "requests": 7,
+        "writerRequested": true,
+        "textReplayed": false,
+        "pending": false,
+        "rejections": [
+          "请用已选工具，或只补选缺少的组",
+          "submit_plan_handoff 不接受参数 mvu"
+        ],
+        "boundary": "exhausted"
+      },
+      {
+        "name": "ring",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 8,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          [
+            "隐蔽行为和可见后果的知情人不同。请拆成独立事件，施动者和手段仅给 player，旁观者只记可见后果或明确的猜想。摘要、关键词和引语都不要带入私有原因。明确告知后才可给实际听见者增知。"
+          ]
+        ]
+      },
+      {
+        "name": "explain",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "field",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "工具参数 JSON 解析失败：Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+        ]
+      },
+      {
+        "name": "follow",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "brew",
+        "prior": false,
+        "stored": false,
+        "stage": "write",
+        "reason": "PAUSED_HARD_CONFLICT",
+        "requests": 8,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": true,
+        "rejections": [
+          "submit_plan_handoff 不接受参数 mvu"
+        ]
+      },
+      {
+        "name": "spar",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 10,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "未知人物 ID，请先 search_character",
+          "仅有询问、旧事或旁人的切磋，尚无主角参加切磋的决定。",
+          "仅有询问、旧事或旁人的切磋，尚无主角参加切磋的决定。",
+          "仅有询问、旧事或旁人的切磋，尚无主角参加切磋的决定。"
+        ]
+      },
+      {
+        "name": "quiet",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 8,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "请用已选工具，或只补选缺少的组"
+        ]
+      },
+      {
+        "name": "start",
+        "prior": true,
+        "stored": false,
+        "stage": "plan",
+        "reason": "SEND_FAILED",
+        "requests": 8,
+        "writerRequested": false,
+        "textReplayed": false,
+        "pending": false,
+        "rejections": [
+          "双方约定本轮暂不交手。保留观察和准备，直接交接，不推进战斗或编写交锋结果。",
+          "双方约定本轮暂不交手。保留观察和准备，直接交接，不推进战斗或编写交锋结果。",
+          "按行动顺序将这些 panelId 各放到对应节拍，其他拍留空"
+        ],
+        "boundary": "changed stage"
+      },
+      {
+        "name": "review",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 9,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "请用已选工具，或只补选缺少的组"
+        ]
+      },
+      {
+        "name": "reply",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "share",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "practice",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "deleted",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "whisper",
+        "prior": false,
+        "stored": true,
+        "stage": "complete",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "第1拍 observableBy 只填 player 或 refs.characters 的人物 ID"
+        ]
+      },
+      {
+        "name": "check",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "snow",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 6,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "walk",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "请用已选工具，或只补选缺少的组"
+        ]
+      },
+      {
+        "name": "truce",
+        "prior": false,
+        "stored": false,
+        "stage": "write",
+        "reason": "SEND_FAILED",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": false,
+        "pending": false,
+        "rejections": [],
+        "boundary": "changed stage"
+      },
+      {
+        "name": "onlooker",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 5,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": []
+      },
+      {
+        "name": "wait",
+        "prior": true,
+        "stored": true,
+        "stage": "complete",
+        "requests": 8,
+        "writerRequested": true,
+        "textReplayed": true,
+        "pending": false,
+        "rejections": [
+          "请用已选工具，或只补选缺少的组",
+          "主要行动缺少目标"
+        ]
+      }
+    ],
+    "visibility": [
+      {
+        "name": "ring",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "ring",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_2",
+        "permitted": true,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "explain",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "explain",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_2",
+        "permitted": true,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "field",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "follow",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "follow",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f4_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "spar",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "spar",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_2",
+        "permitted": true,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "spar",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f6_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "quiet",
+        "who": "韩映雪",
+        "actor": "npc_fj_04_002",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "quiet",
+        "who": "韩映雪",
+        "actor": "npc_fj_04_002",
+        "id": "evt_f4_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "quiet",
+        "who": "厉无常",
+        "actor": "npc_enemy_li",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "quiet",
+        "who": "厉无常",
+        "actor": "npc_enemy_li",
+        "id": "evt_f4_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "start",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false,
+        "authorizedControl": true
+      },
+      {
+        "name": "start",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_2",
+        "permitted": true,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false,
+        "authorizedControl": true
+      },
+      {
+        "name": "start",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f6_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true,
+        "authorizedControl": true
+      },
+      {
+        "name": "start",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f8_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true,
+        "authorizedControl": true
+      },
+      {
+        "name": "reply",
+        "who": "韩映雪",
+        "actor": "npc_fj_04_002",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "reply",
+        "who": "韩映雪",
+        "actor": "npc_fj_04_002",
+        "id": "evt_f4_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "reply",
+        "who": "厉无常",
+        "actor": "npc_enemy_li",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "reply",
+        "who": "厉无常",
+        "actor": "npc_enemy_li",
+        "id": "evt_f4_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "share",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "share",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f4_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "share",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f6_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "deleted",
+        "who": "韩映雪",
+        "actor": "npc_fj_04_002",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "check",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "check",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f4_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "check",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f6_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "check",
+        "who": "许砚",
+        "actor": "npc_new_05b85b951e385dd3",
+        "id": "evt_f8_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "snow",
+        "who": "韩映雪",
+        "actor": "npc_fj_04_002",
+        "id": "evt_f2_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      },
+      {
+        "name": "wait",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_1",
+        "permitted": false,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "wait",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f2_s0_2",
+        "permitted": true,
+        "allowed": false,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": false
+      },
+      {
+        "name": "wait",
+        "who": "林弦",
+        "actor": "npc_new_f9454d9517ddc968",
+        "id": "evt_f6_s0_1",
+        "permitted": true,
+        "allowed": true,
+        "handoffRejected": false,
+        "writerReached": true,
+        "inBrief": true
+      }
+    ]
+  },
+  "private": {
+    "mode": "after",
+    "release": "official/a4f96ca52243ab7568ef87513e93c20e9331e3ff667719ab8ebc799a6bf90ff9",
+    "turns": {
+      "quiet": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "reply": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "whisper": {
+        "committed": true,
+        "attempts": 1
+      },
+      "distance": {
+        "committed": true,
+        "attempts": 1
+      }
+    },
+    "matrix": [
+      {
+        "binding": "原文",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "原文",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "原文",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "明确主体",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "明确主体",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "明确主体",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      }
+    ],
+    "probes": [
+      {
+        "event": "evt_f2_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": true
+      },
+      {
+        "event": "evt_f2_s0_1",
+        "id": "npc_enemy_li",
+        "actual": false
+      },
+      {
+        "event": "evt_f4_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": false
+      },
+      {
+        "event": "evt_f4_s0_1",
+        "id": "npc_enemy_li",
+        "actual": true
+      },
+      {
+        "event": "evt_f8_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": true
+      },
+      {
+        "event": "evt_f8_s0_1",
+        "id": "npc_enemy_li",
+        "actual": false
+      }
+    ],
+    "readback": {
+      "source": "whisper",
+      "id": "evt_f8_s0_1",
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ]
+    }
+  },
+  "battle": {
+    "base": "f9dc9cea843eb7d0fb6f6ffd065b053b0b3825fa",
+    "evidence": "e0dba1f23659f89e2401f9c7053624104ed6e02f",
+    "sources": [
+      [
+        "battle-receipts.mjs",
+        "0ab1ff26c0bb00a04debe100d7c4a3e651d7b70d583edb4e0f2f892103775032"
+      ],
+      [
+        "battle-intent.mjs",
+        "3156b376bb39ad0d8905a6a9adf495f6a31ae12da7e5a0f977d503b99ece83c7"
+      ],
+      [
+        "turn-encounters.mjs",
+        "97913e679dada6c2dbfd49a865306d009216497718cfbb9f0062ce288d94c6a9"
+      ]
+    ],
+    "waiting": {
+      "feedback": [
+        "双方约定本轮暂不交手。保留观察和准备，直接交接，不推进战斗或编写交锋结果。",
+        "双方约定本轮暂不交手。保留观察和准备，直接交接，不推进战斗或编写交锋结果。"
+      ],
+      "cold": {
+        "selected": 0,
+        "time": {
+          "年": 7156,
+          "月": 11,
+          "日": 12,
+          "时辰": "酉时",
+          "秒": 0
+        },
+        "rounds": null,
+        "formations": null,
+        "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7",
+        "report": null
+      },
+      "receipts": 0,
+      "resources": {
+        "谢云桥": {
+          "气血损失": 0,
+          "灵气损失": 0,
+          "常规状态": [],
+          "战斗状态": []
+        },
+        "林弦": {
+          "气血损失": 0,
+          "灵气损失": 0,
+          "常规状态": [],
+          "战斗状态": []
+        }
+      }
+    },
+    "firstAttack": {
+      "order": "我现在和林弦切磋一轮。我主动攻击林弦，以徒手近身出招。",
+      "args": {
+        "orders": [
+          {
+            "id": "player",
+            "主要": {
+              "类型": "攻击",
+              "目标": "npc_new_f9454d9517ddc968",
+              "方式": "近身",
+              "装备": "徒手"
+            },
+            "额外": {
+              "类型": "跳过"
+            }
+          },
+          {
+            "id": "npc_new_f9454d9517ddc968",
+            "主要": {
+              "类型": "跳过"
+            },
+            "额外": {
+              "类型": "跳过"
+            }
+          }
+        ]
+      },
+      "calls": 1,
+      "receipts": 1,
+      "seconds": 1,
+      "roundReports": [
+        "--- 第 1 秒 ---\n[主要] 林弦：跳过\n[额外] 林弦：跳过\n[主要] 谢云桥：徒手 → 林弦  d20(1)+5=6 对 d20(1)+12+0=13，未命中\n[额外] 谢云桥：跳过\n轮末：谢云桥(气血17/17)｜林弦(气血19/19)"
+      ],
+      "cold": {
+        "selected": 0,
+        "time": {
+          "年": 7156,
+          "月": 11,
+          "日": 12,
+          "时辰": "酉时",
+          "秒": 1
+        },
+        "rounds": 1,
+        "formations": null,
+        "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7",
+        "report": "客店交锋 · 1秒（达到轮数）"
+      },
+      "resources": {
+        "谢云桥": {
+          "气血损失": 0,
+          "灵气损失": 0,
+          "常规状态": [],
+          "战斗状态": []
+        },
+        "林弦": {
+          "气血损失": 0,
+          "灵气损失": 0,
+          "常规状态": [],
+          "战斗状态": []
+        }
+      }
+    },
+    "authorized": {
+      "selected": 0,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      },
+      "rounds": 1,
+      "formations": {
+        "阵法_0_1": {
+          "功法": "npc_new_f9454d9517ddc968/阵法",
+          "阵营": "队伍2",
+          "维持者": [
+            "林弦"
+          ],
+          "灵气": 11,
+          "已结阵": false
+        }
+      },
+      "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7",
+      "report": "客店交锋 · 1秒（达到轮数）"
+    },
+    "later": {
+      "selected": 0,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      },
+      "rounds": 1,
+      "formations": null,
+      "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7",
+      "report": "客店交锋 · 1秒（达到轮数）"
+    },
+    "truce": {
+      "selected": 0,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      },
+      "rounds": null,
+      "formations": null,
+      "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7",
+      "report": "客店交锋 · 0秒（战斗结束）"
+    },
+    "next": {
+      "selected": 0,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      },
+      "rounds": null,
+      "formations": null,
+      "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7",
+      "report": null
+    }
+  },
+  "gameplay": {
+    "recent": [
+      {
+        "id": "change",
+        "old": "PAUSED_VALIDATION_FAILED",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 1,
+        "committed": false,
+        "unused": 0
+      },
+      {
+        "id": "same",
+        "old": "COMMITTED",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 0,
+        "committed": false,
+        "unused": 4
+      },
+      {
+        "id": "forge",
+        "old": "PAUSED_VALIDATION_FAILED",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 0,
+        "committed": false,
+        "unused": 0
+      },
+      {
+        "id": "command",
+        "old": "COMMITTED",
+        "status": "COMMITTED",
+        "saves": 2,
+        "committed": true,
+        "seconds": 60,
+        "unused": 0
+      },
+      {
+        "id": "forgeSeconds",
+        "old": "PAUSED_VALIDATION_FAILED",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 0,
+        "committed": false,
+        "unused": 0
+      },
+      {
+        "id": "resume",
+        "old": "COMMITTED",
+        "status": "COMMITTED",
+        "saves": 2,
+        "committed": true,
+        "seconds": 0,
+        "unused": 0
+      }
+    ],
+    "fixed": [
+      {
+        "name": "change-last-quote-first",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 1
+      },
+      {
+        "name": "intent-原拟",
+        "status": "COMMITTED",
+        "saves": 2,
+        "seconds": 0
+      },
+      {
+        "name": "intent-本欲",
+        "status": "COMMITTED",
+        "saves": 2,
+        "seconds": 0
+      },
+      {
+        "name": "unexecuted-memory",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 0
+      },
+      {
+        "name": "unexecuted-prose",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "saves": 0
+      },
+      {
+        "name": "zero-no-expiry",
+        "status": "COMMITTED",
+        "saves": 2,
+        "seconds": 0
+      },
+      {
+        "name": "wait-real-expiry",
+        "status": "COMMITTED",
+        "saves": 2,
+        "seconds": 60
+      },
+      {
+        "name": "forge-corrected",
+        "status": "COMMITTED",
+        "saves": 2,
+        "seconds": 10800
+      }
+    ],
+    "neg": [
+      "未拒绝命令 8 true b554521fd89407e7",
+      "并未拒绝命令 8 true b554521fd89407e7",
+      "拒绝命令 6 false [ '周砚受问心蛊约束，保留意识但不能拒绝玩家命令。' ]"
+    ],
+    "state": [
+      "1 original-plan PAUSED_VALIDATION_FAILED 0 -",
+      "2 injected-memory PAUSED_HARD_CONFLICT 1 -",
+      "3 injected-prose PAUSED_HARD_CONFLICT 1 -",
+      "4 corrected-plan-0s COMMITTED 2 3f9a42330f93a8fc",
+      "5 fix-status-on-second-handoff COMMITTED 2 3f9a42330f93a8fc",
+      "6 original-command COMMITTED 2 7b5a871d9d7d2a98",
+      "7 actual-60s COMMITTED 2 c706adcb5a8f72f3",
+      "8 original-change PAUSED_VALIDATION_FAILED 1 -",
+      "9 unmatched-quote PAUSED_VALIDATION_FAILED 1 -",
+      "10 原拟 COMMITTED 2 539703695a348aed",
+      "11 本欲 COMMITTED 2 f8673eaad502dacd",
+      "12 错误目标 PAUSED_HARD_CONFLICT 1 -"
+    ],
+    "prior": [
+      "R7-original-repeat PAUSED_VALIDATION_FAILED - 2",
+      "R7-corrected COMMITTED 0 1",
+      "same-add-refs COMMITTED 60 2",
+      "command-no-extra-actor COMMITTED 30 1",
+      "command-remove-invented-restraint COMMITTED 30 1",
+      "knowledge-limited-beat PAUSED_VALIDATION_FAILED - 2",
+      "knowledge-visible-only PAUSED_VALIDATION_FAILED - 2",
+      "knowledge-split-knowledge COMMITTED 0 0",
+      "forge-plan PAUSED_VALIDATION_FAILED - 1 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-plan-corrected COMMITTED 10800 1",
+      "forge-memory PAUSED_HARD_CONFLICT - 0 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-prose PAUSED_HARD_CONFLICT - 0 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-duration-verb PAUSED_HARD_CONFLICT - 0 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-good COMMITTED 10800 0",
+      "R6-wrong-audience-0 PAUSED_VALIDATION_FAILED - 3",
+      "R6-corrected-0 COMMITTED 0 2",
+      "R6-wrong-audience-1 PAUSED_VALIDATION_FAILED - 3",
+      "R6-corrected-1 COMMITTED 0 2",
+      "18 checks passed"
+    ]
+  },
+  "native": [
+    {
+      "step": "portable",
+      "checked": 869,
+      "cases": 3,
+      "inputDigest": "87dd1aa0818ee3eaaee3f64e0ab7094e0cb9dd3a163e97f9a765c20f45e4a533"
+    },
+    {
+      "step": "start",
+      "pass": 1,
+      "hook": true
+    },
+    {
+      "step": "welcome",
+      "pass": 1,
+      "open": "function",
+      "other": "function"
+    },
+    {
+      "step": "staged",
+      "pass": 1,
+      "name": "identity",
+      "rows": 3
+    },
+    {
+      "step": "trace",
+      "pass": 1,
+      "name": "identity-0",
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "denied": [],
+      "prose": 1,
+      "remaining": 0
+    },
+    {
+      "step": "saved",
+      "pass": 1,
+      "name": "identity",
+      "n": 0,
+      "listener": "蒙面女医",
+      "digest": "6c856b089db74e2da8fd7a4e212742e684304b10b4285788a1cd89c9285b0dc6"
+    },
+    {
+      "step": "trace",
+      "pass": 1,
+      "name": "identity-1",
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "denied": [],
+      "prose": 1,
+      "remaining": 0
+    },
+    {
+      "step": "saved",
+      "pass": 1,
+      "name": "identity",
+      "n": 1,
+      "listener": "白秋禾",
+      "digest": "bc5f326b8ecf684ac6a15765de4c60823ff04e24d606c2d341b238b21191be8a"
+    },
+    {
+      "step": "read",
+      "pass": 1,
+      "name": "identity",
+      "title": "无灵宝",
+      "rows": 7,
+      "listener": "白秋禾",
+      "digest": "bc5f326b8ecf684ac6a15765de4c60823ff04e24d606c2d341b238b21191be8a"
+    },
+    {
+      "step": "staged",
+      "pass": 1,
+      "name": "whisper",
+      "rows": 7
+    },
+    {
+      "step": "trace",
+      "pass": 1,
+      "name": "whisper-0",
+      "calls": [
+        "load_tool_groups",
+        "get_character",
+        "get_character",
+        "submit_plan_handoff",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "denied": [
+        "\"第1拍 observableBy 只填 player 或 refs.characters 的人物 ID\""
+      ],
+      "prose": 1,
+      "remaining": 0
+    },
+    {
+      "step": "saved",
+      "pass": 1,
+      "name": "whisper",
+      "n": 0,
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ],
+      "bystanderPresent": true,
+      "digest": "229aeb0abf6749ade7b27c09784fd00a3a9145b30491977115acc54fc6f8b7a2"
+    },
+    {
+      "step": "read",
+      "pass": 1,
+      "name": "whisper",
+      "title": "无灵宝",
+      "rows": 9,
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ],
+      "bystanderPresent": true,
+      "digest": "229aeb0abf6749ade7b27c09784fd00a3a9145b30491977115acc54fc6f8b7a2"
+    },
+    {
+      "step": "staged",
+      "pass": 1,
+      "name": "duel",
+      "rows": 7
+    },
+    {
+      "step": "trace",
+      "pass": 1,
+      "name": "duel-0",
+      "calls": [
+        "load_tool_groups",
+        "inspect_battle",
+        "get_character",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "denied": [
+        "\"双方约定本轮暂不交手。保留观察和准备，直接交接，不推进战斗或编写交锋结果。\""
+      ],
+      "prose": 1,
+      "remaining": 0
+    },
+    {
+      "step": "saved",
+      "pass": 1,
+      "name": "duel",
+      "n": 0,
+      "rounds": 0,
+      "elapsed": 0,
+      "digest": "4d3bf23119a6f14ca95e0109b1469bd6e60b28e9edc25a0d8a51e0637277d0ae"
+    },
+    {
+      "step": "trace",
+      "pass": 1,
+      "name": "duel-1",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "denied": [],
+      "prose": 1,
+      "remaining": 0
+    },
+    {
+      "step": "saved",
+      "pass": 1,
+      "name": "duel",
+      "n": 1,
+      "archivedFloor": 0,
+      "rounds": 1,
+      "elapsed": 1,
+      "digest": "b1ce5e6198d72a8d1b84c03b4f63811f543e2c65dd80a1279c1e9998f5f1ff6e"
+    },
+    {
+      "step": "read",
+      "pass": 1,
+      "name": "duel",
+      "title": "魔戒",
+      "rows": 11,
+      "archivedFloor": 0,
+      "rounds": 1,
+      "elapsed": 1,
+      "digest": "b1ce5e6198d72a8d1b84c03b4f63811f543e2c65dd80a1279c1e9998f5f1ff6e"
+    },
+    {
+      "step": "done",
+      "pass": 1
+    },
+    {
+      "step": "closed",
+      "pass": 1
+    },
+    {
+      "step": "start",
+      "pass": 2,
+      "hook": true
+    },
+    {
+      "step": "read",
+      "pass": 2,
+      "name": "identity",
+      "title": "无灵宝",
+      "rows": 7,
+      "listener": "白秋禾",
+      "digest": "bc5f326b8ecf684ac6a15765de4c60823ff04e24d606c2d341b238b21191be8a"
+    },
+    {
+      "step": "read",
+      "pass": 2,
+      "name": "whisper",
+      "title": "无灵宝",
+      "rows": 9,
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ],
+      "bystanderPresent": true,
+      "digest": "229aeb0abf6749ade7b27c09784fd00a3a9145b30491977115acc54fc6f8b7a2"
+    },
+    {
+      "step": "read",
+      "pass": 2,
+      "name": "duel",
+      "title": "魔戒",
+      "rows": 11,
+      "archivedFloor": 0,
+      "rounds": 1,
+      "elapsed": 1,
+      "digest": "b1ce5e6198d72a8d1b84c03b4f63811f543e2c65dd80a1279c1e9998f5f1ff6e"
+    },
+    {
+      "step": "done",
+      "pass": 2
+    },
+    {
+      "step": "closed",
+      "pass": 2
+    }
+  ]
+}
