@@ -98,6 +98,7 @@ export function validateAndStageSettlement(proposal, {
   extractedProfiles = [],
   visibleProse = '',
   playerInput = '',
+  sceneBeats = [],
   appearedNpcIds = [],
   strictMissingProfileCheck = false
 }) {
@@ -414,11 +415,6 @@ export function validateAndStageSettlement(proposal, {
   }
 
   const memoryDelta = { newEvents, updatedEvents }
-  try {
-    verifyDisclosures(memEngine?.archive,memoryDelta,finalSave,visibleProse,playerInput)
-  } catch (error) {
-    return {ok:false,errors:[{path:'memoryOps.updateEvents.addKnownBy',reason:error.message}],autoRepairs}
-  }
   if (memOps.milestones!==undefined) {
     try {
       const ops=stageMilestones(memOps.milestones,{mem:memEngine,save:finalSave,appeared:appearedNpcIds,
@@ -427,6 +423,11 @@ export function validateAndStageSettlement(proposal, {
     } catch (error) {
       return {ok:false,errors:[{path:'memoryOps.milestones',reason:error.message}],autoRepairs}
     }
+  }
+  try {
+    verifyDisclosures(memEngine?.archive,memoryDelta,finalSave,visibleProse,playerInput,sceneBeats)
+  } catch (error) {
+    return {ok:false,errors:[{path:'memoryOps.updateEvents.addKnownBy',reason:error.message}],autoRepairs}
   }
   const commitVersion = hashText(JSON.stringify({ finalSave, memoryDelta }))
 

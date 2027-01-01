@@ -18,7 +18,7 @@ import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { identityScope, maskedEncounter } from './identity.mjs'
-import { checkSceneStory, checkSceneMemory } from './scene-visibility.mjs'
+import { checkSceneStory, checkSceneMemory, sceneAudience } from './scene-visibility.mjs'
 import { verifyDisclosures, verifySpokenDisclosures } from '../lib/memory/disclosure.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, pairCue, requirements } from './turn-requirements.mjs'
@@ -1759,7 +1759,10 @@ export function createPlanDTurnSession(staticData, {
 
   const narrative=()=>lastCleanProse.replace(/<[^>]*>/g,'')
   const identities=()=>identityScope(initialSave,debuts,turnInput,appearedIds())
-  const sceneEvidence=save=>({save,player:玩家名,plan:handoffObj,archive:mem.archive,
+  // 只保留本候选实际魔戒改判的面板号。普通行动判定的对手不会因此获得目击权。
+  const ringChecks=()=>restoredDraft?.ringChecks?.slice()??actions
+    .filter(a=>a.result.非战斗?.改判?.来源==='ring').map(a=>a.panelId)
+  const sceneEvidence=save=>({save,player:玩家名,plan:handoffObj,archive:mem.archive,ringChecks:ringChecks(),
     battle:!!(battleReceipt||initialSave.战况),input:turnInput,text:narrative()})
   function storyConflict(){
     try {
@@ -1833,6 +1836,7 @@ export function createPlanDTurnSession(staticData, {
       .map(e => mem.formatEventLine(e))
       .join('\n')
 
+    const concealedBeats=sceneAudience(sceneEvidence(stagedSave))
     const factsLocked = [
       ...(handoffObj?.factsLocked || []),
       ...(panelsById.reincarnation?[死亡核验规则]:[])
@@ -1859,8 +1863,9 @@ export function createPlanDTurnSession(staticData, {
       ...reviewInstructions(debuts,handoffObj?.profilesToGenerate),
       ...presenceInstructions(presence,handoffObj,stagedSave,lastCleanProse),
       ...settlementRules,
+      ...(concealedBeats?['隐身施动者和手段仅 player 知情，与旁观可见后果分条记。现身不追溯，明说仅给听者。']:[]),
       ...handoffObj.beats.filter(b=>b.observableBy || b.record?.length).map(b=>
-        '第'+b.order+'拍 '+[b.summary,...(b.newFacts??[])].join('、')+(b.observableBy?'｜直接见闻限 '+(b.observableBy.join('、')||'仅读者'):'')+
+        '第'+b.order+'拍 '+[b.summary,...(b.newFacts??[])].join('、')+(b.observableBy?(concealedBeats?.has(b.order)?'｜可见后果限 ':'｜直接见闻限 ')+(b.observableBy.join('、')||'仅读者'):'')+
         (b.record?.length?'｜按主线核实 '+b.record.join('、'):'')),
       ...(delivered.length ? ['来讯或候见只表示通知到达，程序登记。不得据此登记在场、交物或接受邀约。发信人 '+delivered.map(x=>x.人物ID).join('、')] : []),
       ...rumorInstructions(storyRumors()),
@@ -1939,7 +1944,7 @@ export function createPlanDTurnSession(staticData, {
       const check = invalid ?? (conflict && args.verdict!=='HARD_CONFLICT'
         ? {ok:false,errors:[{path:'location',reason:'地点仅由 advance_scene 更新，请省略 location 或报告正文冲突'}]}
         : settleAppearances({...evidence.proposal,location:undefined}, {
-        playerInput:turnInput,stagedSave,
+        playerInput:turnInput,stagedSave,sceneBeats:handoffObj.beats,
         worldTools: world.tools,
         memEngine: mem,
         interactions:{
@@ -2051,7 +2056,7 @@ export function createPlanDTurnSession(staticData, {
     const panels=structuredClone(panelsById)
     checkPrivateMemory(mem.archive,settlementCandidate.memoryDelta)
     checkSceneMemory(sceneEvidence(settlementCandidate.finalSave),settlementCandidate.memoryDelta)
-    verifyDisclosures(mem.archive,settlementCandidate.memoryDelta,settlementCandidate.finalSave,lastCleanProse,turnInput)
+    verifyDisclosures(mem.archive,settlementCandidate.memoryDelta,settlementCandidate.finalSave,lastCleanProse,turnInput,handoffObj.beats)
     verifySpokenDisclosures(mem.archive,settlementCandidate.finalSave,lastCleanProse,turnInput)
     const issue=storyConflict()
     if(issue)throw Error(issue)
@@ -2098,6 +2103,7 @@ export function createPlanDTurnSession(staticData, {
       playerInput:turnInput,
       fallbackLocks:fallback.exportLocks(),
       turnEvidence:consistency.export(),
+      ...(ringChecks().length?{ringChecks:ringChecks()}:{}),
       battleActionSig,
       battleReceipt: structuredClone(battleReceipt),
       presence: structuredClone(presence),

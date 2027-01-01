@@ -1,0 +1,35 @@
+{
+  "tt": {
+    "release": "official/e725794901b97dd403fa9fd73e696433e86c4c6738b4e2c8886482410dd81bb1",
+    "modules": {
+      "src/scene-visibility.mjs": "5148b9abde0d437bf7323de71b2c8b22ad978ebf76adb51f63bec90e0ecf9e59",
+      "src/slice-session.mjs": "e5ff418792674c935321a84c6bd86d9c73b36059be1db41a1a792e7f058a084c",
+      "lib/memory/disclosure.mjs": "4bc9095368e186d4e98c0c1c7f996095361f91bb22b5ef96ca1a0cee1a2a97c1",
+      "lib/settlement/mvu-commit.mjs": "83146dc4c93a54013b1052076a329a4cf69904d94bcaa738b34cb361c4dc6a30"
+    },
+    "count": 873,
+    "sha256": "ea9dec1844ff7333c7257af89ad6f30409bbc30d9fb7e56dc8da99f4096ef4c9"
+  },
+  "regular": {
+    "release": "official/e725794901b97dd403fa9fd73e696433e86c4c6738b4e2c8886482410dd81bb1",
+    "modules": {
+      "src/scene-visibility.mjs": "5148b9abde0d437bf7323de71b2c8b22ad978ebf76adb51f63bec90e0ecf9e59",
+      "src/slice-session.mjs": "e5ff418792674c935321a84c6bd86d9c73b36059be1db41a1a792e7f058a084c",
+      "lib/memory/disclosure.mjs": "4bc9095368e186d4e98c0c1c7f996095361f91bb22b5ef96ca1a0cee1a2a97c1",
+      "lib/settlement/mvu-commit.mjs": "83146dc4c93a54013b1052076a329a4cf69904d94bcaa738b34cb361c4dc6a30"
+    },
+    "count": 852,
+    "sha256": "5d5a33c00355c031635d6c86a91d48149cf79ab34ab924e9ea9593c3a9897d27"
+  },
+  "full": {
+    "release": "official/e725794901b97dd403fa9fd73e696433e86c4c6738b4e2c8886482410dd81bb1",
+    "modules": {
+      "src/scene-visibility.mjs": "5148b9abde0d437bf7323de71b2c8b22ad978ebf76adb51f63bec90e0ecf9e59",
+      "src/slice-session.mjs": "e5ff418792674c935321a84c6bd86d9c73b36059be1db41a1a792e7f058a084c",
+      "lib/memory/disclosure.mjs": "4bc9095368e186d4e98c0c1c7f996095361f91bb22b5ef96ca1a0cee1a2a97c1",
+      "lib/settlement/mvu-commit.mjs": "83146dc4c93a54013b1052076a329a4cf69904d94bcaa738b34cb361c4dc6a30"
+    },
+    "count": 6247,
+    "sha256": "49b318087511351883335abf17c327265f07f0861dcd60effe9ad7de14f0714c"
+  }
+}

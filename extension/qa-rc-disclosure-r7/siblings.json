@@ -1,0 +1,81 @@
+{
+  "mixedRejected": [
+    {
+      "tool": "submit_settlement",
+      "rules": [
+        {
+          "field": "memoryOps",
+          "rule": "memory"
+        }
+      ]
+    }
+  ],
+  "attempts": 2,
+  "writes": [
+    {
+      "pending": true,
+      "committed": false
+    },
+    {
+      "pending": false,
+      "committed": true
+    }
+  ],
+  "records": [
+    {
+      "i": 1,
+      "known": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li",
+          "npc_fj_04_002"
+        ]
+      ],
+      "privateLine": null,
+      "continued": true
+    },
+    {
+      "i": 0,
+      "known": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li"
+        ],
+        [
+          "player",
+          "npc_enemy_li",
+          "npc_fj_04_002"
+        ]
+      ],
+      "privateLine": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟向厉无常低声声明“假如你问起昨晚的暗号，我也不会说。” [知情:厉无常；⚠️不知情:韩映雪]",
+      "continued": true
+    },
+    {
+      "i": 1,
+      "known": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li",
+          "npc_fj_04_002"
+        ]
+      ],
+      "privateLine": null,
+      "continued": true
+    }
+  ],
+  "blockedSibling": "PAUSED_HARD_CONFLICT",
+  "noCommittedLeak": true,
+  "originalUnaffected": true
+}

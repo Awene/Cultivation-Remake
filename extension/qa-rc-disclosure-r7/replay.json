@@ -1,0 +1,696 @@
+{
+  "source": "903f84f0e5416cedbdc1ed8de2038ba173dcb17e",
+  "simulated": true,
+  "geminiUSD": 0,
+  "deepseekCNY": 0,
+  "cases": [
+    {
+      "key": "actual",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ],
+      "input": "我借魔戒隐身，把林弦脚边空着的竹匾翻个面，躲在廊柱旁看看她会怎么反应。等她看完，我走回檐下，解除隐身，朝她打声招呼。",
+      "story": "9e3b018d4a8ccce91452711f22247a2be22100a9601f9d549f2925700091fecb",
+      "original": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "type": "见闻",
+              "summary": "谢云桥戴魔戒隐身翻动林弦脚边的空竹匾，竹匾歪倒磕地发出脆响，偷翻失败；林弦回头四处查看、把匾摆正，自言自语“这也没风啊”。谢云桥随后摘下魔戒现身打招呼，林弦见是他神色狐疑。",
+              "participants": [
+                "player",
+                "npc_new_f9454d9517ddc968"
+              ],
+              "knownBy": [
+                "player",
+                "npc_new_f9454d9517ddc968"
+              ],
+              "keywords": [
+                "竹匾",
+                "隐身",
+                "魔戒",
+                "林弦",
+                "酉时客店"
+              ],
+              "importance": "低",
+              "quote": "“怪了……这也没风啊。”她低声嘀咕了一句"
+            }
+          ]
+        }
+      },
+      "feedback": {
+        "accepted": false,
+        "exhausted": false,
+        "remainingAttempts": 2,
+        "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+        "errors": [
+          {
+            "path": "submit_settlement",
+            "reason": "隐蔽行为和可见后果的知情人不同。请拆成独立事件，施动者和手段仅给 player，旁观者只记可见后果或明确的猜想。摘要、关键词和引语都不要带入私有原因。明确告知后才可给实际听见者增知。"
+          }
+        ]
+      },
+      "receipt": {
+        "accepted": true,
+        "actionSig": "[\"noncombat_check\",{\"actorName\":\"谢云桥\",\"scene\":\"盗取\",\"step\":1,\"targetName\":\"林弦\"}]",
+        "panelId": "1",
+        "result": {
+          "status": "completed",
+          "elapsedSeconds": 0,
+          "时间": {
+            "年": 7156,
+            "月": 11,
+            "日": 12,
+            "时辰": "酉时",
+            "秒": 0
+          },
+          "地点": {
+            "世界": "凡界",
+            "地域": "04 · 辰州",
+            "节点": "loc_fj_04_005",
+            "节点名": "松津城",
+            "具体地点": "客店"
+          },
+          "变化": {},
+          "非战斗": {
+            "摘要": "谢云桥对林弦进行盗取，失败。",
+            "明细": [
+              "谢云桥 · 盗取 · 境界分 5，机敏修正 -1，合计 4"
+            ],
+            "结果": "失败",
+            "胜者": "林弦",
+            "成长": null
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "见闻",
+          "participants": [
+            "player"
+          ],
+          "knownBy": [
+            "player"
+          ],
+          "summary": "谢云桥借魔戒隐身试图翻动竹匾。"
+        },
+        {
+          "type": "见闻",
+          "participants": [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          "knownBy": [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          "summary": "林弦发现空竹匾歪倒，磕地出声，随后将它摆正。"
+        }
+      ],
+      "writes": [
+        {
+          "pending": true,
+          "committed": false,
+          "body": false,
+          "swipe": false
+        },
+        {
+          "pending": false,
+          "committed": true,
+          "body": false,
+          "swipe": false
+        }
+      ],
+      "planner": [
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 林弦发现空竹匾歪倒，磕地出声，随后将它摆正。 [在场均知情:林弦]",
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥借魔戒隐身试图翻动竹匾。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [
+        "- [仅限林弦调用｜当时记录] 林弦发现空竹匾歪倒，磕地出声，随后将它摆正。"
+      ]
+    },
+    {
+      "key": "first-person",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "synonym",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "recognized",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "split",
+      "retry": false,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "actor-only",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "effect-first",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "effect-first-named",
+      "retry": true,
+      "knownBy": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "key": "effect-first-split",
+      "retry": false,
+      "knownBy": [
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ],
+        [
+          "player"
+        ]
+      ],
+      "input": "我借魔戒隐身，把林弦脚边空着的竹匾翻个面，躲在廊柱旁看看她会怎么反应。等她看完，我走回檐下，解除隐身，朝她打声招呼。",
+      "story": "9e3b018d4a8ccce91452711f22247a2be22100a9601f9d549f2925700091fecb",
+      "original": [
+        {
+          "type": "见闻",
+          "summary": "林弦看见空竹匾歪倒。",
+          "knownBy": [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          "participants": [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          "keywords": [
+            "竹匾"
+          ],
+          "importance": "低"
+        },
+        {
+          "type": "见闻",
+          "summary": "谢云桥伸手捏住竹匾边缘。",
+          "knownBy": [
+            "player"
+          ],
+          "participants": [
+            "player"
+          ],
+          "keywords": [
+            "竹匾"
+          ],
+          "importance": "低"
+        }
+      ],
+      "receipt": {
+        "accepted": true,
+        "actionSig": "[\"noncombat_check\",{\"actorName\":\"谢云桥\",\"scene\":\"盗取\",\"step\":1,\"targetName\":\"林弦\"}]",
+        "panelId": "1",
+        "result": {
+          "status": "completed",
+          "elapsedSeconds": 0,
+          "时间": {
+            "年": 7156,
+            "月": 11,
+            "日": 12,
+            "时辰": "酉时",
+            "秒": 0
+          },
+          "地点": {
+            "世界": "凡界",
+            "地域": "04 · 辰州",
+            "节点": "loc_fj_04_005",
+            "节点名": "松津城",
+            "具体地点": "客店"
+          },
+          "变化": {},
+          "非战斗": {
+            "摘要": "谢云桥对林弦进行盗取，失败。",
+            "明细": [
+              "谢云桥 · 盗取 · 境界分 5，机敏修正 -1，合计 4"
+            ],
+            "结果": "失败",
+            "胜者": "林弦",
+            "成长": null
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "见闻",
+          "participants": [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          "knownBy": [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          "summary": "林弦看见空竹匾歪倒。"
+        },
+        {
+          "type": "见闻",
+          "participants": [
+            "player"
+          ],
+          "knownBy": [
+            "player"
+          ],
+          "summary": "谢云桥伸手捏住竹匾边缘。"
+        }
+      ],
+      "writes": [
+        {
+          "pending": true,
+          "committed": false,
+          "body": false,
+          "swipe": false
+        },
+        {
+          "pending": false,
+          "committed": true,
+          "body": false,
+          "swipe": false
+        }
+      ],
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 林弦看见空竹匾歪倒。 [在场均知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥伸手捏住竹匾边缘。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [
+        "- [仅限林弦调用｜当时记录] 林弦看见空竹匾歪倒。"
+      ]
+    },
+    {
+      "key": "quiet-original",
+      "retry": true,
+      "knownBy": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li"
+        ]
+      ],
+      "input": "我轻声对厉无常说：“假如你问起昨晚的暗号，我也不会说。”我只把这句话告诉他，守住原先的口令。",
+      "story": "f622ba60b793c92e78e75d4fbca7dcdca80e1d3641d9cbbaf0e86f08b34e78c3",
+      "original": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "type": "秘密",
+              "summary": "沈青舟背对厉无常，单独把昨夜口令「暮鼓三声」告知韩映雪；厉无常不知内容。",
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "knownBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "keywords": [
+                "暗号",
+                "暮鼓三声",
+                "韩映雪"
+              ],
+              "importance": "中"
+            },
+            {
+              "type": "关系转折",
+              "summary": "沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。",
+              "participants": [
+                "player",
+                "npc_enemy_li"
+              ],
+              "knownBy": [
+                "player",
+                "npc_enemy_li",
+                "npc_fj_04_002"
+              ],
+              "keywords": [
+                "厉无常",
+                "暗号",
+                "试探"
+              ],
+              "importance": "中"
+            }
+          ]
+        }
+      },
+      "feedback": {
+        "accepted": false,
+        "exhausted": false,
+        "remainingAttempts": 2,
+        "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+        "errors": [
+          {
+            "path": "memoryOps.updateEvents.addKnownBy",
+            "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+          }
+        ]
+      },
+      "events": [
+        {
+          "type": "秘密",
+          "participants": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "summary": "暗号是暮鼓三声。",
+          "quote": "你避开厉无常，单独对韩映雪说：“暗号是暮鼓三声。”"
+        },
+        {
+          "type": "关系转折",
+          "participants": [
+            "player",
+            "npc_enemy_li"
+          ],
+          "knownBy": [
+            "player",
+            "npc_enemy_li"
+          ],
+          "summary": "沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。"
+        }
+      ],
+      "writes": [
+        {
+          "pending": true,
+          "committed": false,
+          "body": false,
+          "swipe": false
+        },
+        {
+          "pending": false,
+          "committed": true,
+          "body": false,
+          "swipe": false
+        }
+      ],
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。 [知情:厉无常；⚠️不知情:韩映雪]",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "writer": [
+        "- [仅限韩映雪调用｜当时记录] 暗号是暮鼓三声。"
+      ]
+    },
+    {
+      "key": "quiet-no-duplicate",
+      "retry": true,
+      "knownBy": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li"
+        ],
+        [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      ],
+      "input": "我轻声对厉无常说：“假如你问起昨晚的暗号，我也不会说。”我只把这句话告诉他，守住原先的口令。",
+      "story": "f622ba60b793c92e78e75d4fbca7dcdca80e1d3641d9cbbaf0e86f08b34e78c3",
+      "original": [
+        {
+          "type": "关系转折",
+          "summary": "沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。",
+          "participants": [
+            "player",
+            "npc_enemy_li"
+          ],
+          "knownBy": [
+            "player",
+            "npc_enemy_li",
+            "npc_fj_04_002"
+          ],
+          "keywords": [
+            "厉无常",
+            "暗号",
+            "试探"
+          ],
+          "importance": "中"
+        }
+      ],
+      "feedback": {
+        "accepted": false,
+        "exhausted": false,
+        "remainingAttempts": 2,
+        "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+        "errors": [
+          {
+            "path": "memoryOps.updateEvents.addKnownBy",
+            "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+          }
+        ]
+      },
+      "events": [
+        {
+          "type": "秘密",
+          "participants": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "summary": "暗号是暮鼓三声。",
+          "quote": "你避开厉无常，单独对韩映雪说：“暗号是暮鼓三声。”"
+        },
+        {
+          "type": "关系转折",
+          "participants": [
+            "player",
+            "npc_enemy_li"
+          ],
+          "knownBy": [
+            "player",
+            "npc_enemy_li"
+          ],
+          "summary": "沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。"
+        },
+        {
+          "type": "见闻",
+          "participants": [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ],
+          "knownBy": [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ],
+          "summary": "韩映雪只见两人低语。厉无常哼了一声。"
+        }
+      ],
+      "writes": [
+        {
+          "pending": true,
+          "committed": false,
+          "body": false,
+          "swipe": false
+        },
+        {
+          "pending": false,
+          "committed": true,
+          "body": false,
+          "swipe": false
+        }
+      ],
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。 [知情:厉无常；⚠️不知情:韩映雪]",
+        "- [evt_f4_s0_2｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002、npc_enemy_li] 韩映雪只见两人低语。厉无常哼了一声。 [在场均知情:韩映雪、厉无常]",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "writer": [
+        "- [仅限韩映雪调用｜当时记录] 暗号是暮鼓三声。",
+        "- [仅限韩映雪调用｜当时记录] 韩映雪只见两人低语。厉无常哼了一声。"
+      ]
+    },
+    {
+      "key": "quiet-duplicate-alone",
+      "retry": true,
+      "knownBy": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li"
+        ]
+      ]
+    },
+    {
+      "key": "quiet-private",
+      "retry": false,
+      "knownBy": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player",
+          "npc_enemy_li"
+        ]
+      ]
+    }
+  ],
+  "later": [
+    {
+      "mode": "first-person",
+      "quote": "你对林弦说：“刚才是我借魔戒隐身，试图翻动竹匾。”",
+      "audienceAfter": [
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "mode": "exact",
+      "quote": "你对林弦说：“谢云桥借魔戒隐身试图翻动竹匾。”",
+      "audienceAfter": [
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    },
+    {
+      "mode": "new-event",
+      "quote": "你对林弦说：“刚才是我借魔戒隐身，试图翻动竹匾。”",
+      "audienceAfter": [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    }
+  ],
+  "reselected": {
+    "planner": [
+      "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 林弦发现空竹匾歪倒，磕地出声，随后将它摆正。 [在场均知情:林弦]",
+      "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥借魔戒隐身试图翻动竹匾。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+    ],
+    "writer": [
+      "- [仅限林弦调用｜当时记录] 林弦发现空竹匾歪倒，磕地出声，随后将它摆正。"
+    ]
+  },
+  "siblings": [
+    [
+      [
+        "player"
+      ],
+      [
+        "player",
+        "npc_new_f9454d9517ddc968"
+      ]
+    ],
+    [
+      [
+        "player",
+        "npc_new_f9454d9517ddc968"
+      ]
+    ]
+  ]
+}
