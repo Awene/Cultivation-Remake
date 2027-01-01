@@ -1,0 +1,61 @@
+/* 题签保留在原位，候选册放进浏览器顶层，避开行囊和修习弹窗的滚动裁剪。 */
+#book button.pickControl,#dialog button.pickControl{
+  display:flex;width:100%;justify-content:flex-start;align-items:center;text-align:left;
+  position:relative;gap:clamp(5px,1.6cqw,12px);cursor:pointer;white-space:nowrap
+}
+#book button.pickControl{
+  padding-inline:6px 23px;color:var(--ink);font-size:clamp(14px,3.5cqw,18px);
+  background:linear-gradient(0deg,color-mix(in srgb,var(--light) 44%,transparent),transparent);
+  border-bottom:1px solid var(--rule);text-shadow:none
+}
+#book .kitField.pickControl b,#dialog .pickControl b{font-weight:500;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+#dialog .practicePick{min-height:45px;font-size:16px;border:1px solid var(--rim);border-radius:6px;background:var(--ice);padding:0 15px 0 8px}
+#dialog .practicePick .ic{width:17px;height:17px;color:var(--etch);margin-left:auto}
+#book button.pickControl:is([aria-expanded=true],:hover),#dialog button.pickControl:is([aria-expanded=true],:hover){
+  border-color:var(--red);background:linear-gradient(0deg,var(--inkwash),transparent);color:var(--red)
+}
+#book .pickControl[aria-expanded=true] .ic,#dialog .pickControl[aria-expanded=true] .ic{transform:rotate(180deg);color:var(--red)}
+#book button.pickControl:focus-visible{outline-offset:-1px}
+.inkOptions{
+  --ruling:color-mix(in srgb,var(--etch) 32%,transparent);--glass:rgba(253,251,247,.92);
+  position:fixed;inset:auto;margin:0;z-index:90;padding:8px;min-height:0;
+  color:var(--ink);font:17px/1.4 var(--kai);
+  background:linear-gradient(126deg,#fff6,transparent 60%),var(--glass);
+  background-attachment:local;
+  border:1px solid var(--ruling);border-radius:10px;
+  box-shadow:inset 0 0 0 1px #ffffffa6,0 14px 42px #28324929,0 3px 8px #42516816;
+  backdrop-filter:blur(22px) saturate(95%);-webkit-backdrop-filter:blur(22px) saturate(95%);
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px 6px;isolation:isolate;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--etch) transparent
+}
+.inkOptions:is(:popover-open,[role=listbox]:not([popover])){display:grid}
+.inkOptions:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ink-hills) bottom right/cover no-repeat;mask-image:linear-gradient(transparent 6%,#0009 100%);opacity:.42}
+.inkOptions:after{content:'';position:absolute;inset:4px;pointer-events:none;border:1px solid var(--ruling);border-radius:7px;mask-image:linear-gradient(black,transparent 30%,transparent 74%,black)}
+.inkOptions [role=option]{
+  position:relative;display:flex;align-items:center;gap:9px;min-height:40px;white-space:nowrap;
+  padding:5px 9px;letter-spacing:.055em;color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none
+}
+.inkOptions .ic{display:block;flex:none;width:21px;height:21px;stroke:var(--etch);stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.inkOptions [role=option] i{width:5px;height:5px;border:1px solid var(--etch);margin-inline:3px;transform:rotate(45deg);opacity:.75}
+.inkOptions [role=option] span{overflow:hidden;text-overflow:ellipsis}
+.inkOptions .pickTick{width:15px;height:15px;margin-left:auto;visibility:hidden}
+.inkOptions [aria-selected=true] .pickTick{visibility:visible}
+.inkOptions :is([aria-selected=true],.cursor,[role=option]:hover){color:var(--red);background:linear-gradient(100deg,color-mix(in srgb,var(--etch) 12%,transparent),transparent)}
+.inkOptions [aria-selected=true]{background:linear-gradient(100deg,color-mix(in srgb,var(--red) 11%,transparent),transparent);box-shadow:inset 2px 0 var(--mark)}
+.inkOptions [aria-selected=true] .ic{stroke:var(--red)}
+.inkOptions [aria-selected=true] i{background:var(--red);border-color:var(--red)}
+.inkOptions .cursor:not([aria-selected=true]){box-shadow:inset 0 -1px var(--ruling)}
+[data-theme=dark] .inkOptions{--glass:rgba(25,34,52,.93);background:linear-gradient(125deg,#94acce15,transparent),var(--glass);box-shadow:inset 0 0 0 1px #ffffff1c,0 10px 38px #070d1c69}
+[data-theme=dark] .inkOptions:before{opacity:.13;mix-blend-mode:screen}
+@container(max-width:420px){
+  #book button.pickControl{padding-inline:2px 17px;gap:4px}
+}
+@media(max-width:540px){
+  .inkOptions [role=option]{min-height:44px;font-size:16px;gap:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #book[data-motion=on] .pickControl .ic,#book[data-motion=on]+#dialog .pickControl .ic{transition:transform .22s}
+  body:has(#book[data-motion=on]) .inkOptions{transform-origin:top;animation:open-options .21s cubic-bezier(.17,.72,.22,1)}
+  body:has(#book[data-motion=on]) .inkOptions[data-side=above]{transform-origin:bottom}
+}
+@keyframes open-options{from{opacity:0;transform:scaleY(.91)}}

@@ -1,0 +1,47 @@
+/* 题名用行楷，选项用楷，篇章取仿宋，密集读数和注释留宋体。 */
+#book .title h1,#book .caption strong,#book .name input{font-family:var(--flow);font-weight:400}
+#book :is(.label h2,.races button,.phys button,.storylist b,.level b,.choice b,.town,.tools button,.nav button,.kit h2,.realmTrigger),
+#dialog :is(h2,h3,button,.preset b,.traitRow b){font-family:var(--kai);font-weight:400}
+#book :is(.races,.phys,.storylist) button{letter-spacing:.075em}
+#book .races button,#book .phys button{font-size:clamp(17px,1.5vw,23px)}
+#book .label h2{letter-spacing:.14em}
+#book :is(textarea,.passage,.lifeScroll p,.intro,.sub,.tip),#dialog :is(.passage,.reading>p,.note,textarea){
+  font-family:var(--fang);letter-spacing:.035em;line-height:1.72
+}
+#book :is(.budget,.support,.wordcount,.storymeta,.raceLines small,.kitField span,.level span),#dialog small{
+  font-family:var(--song);font-weight:400
+}
+#book :is(.budget strong,.progress b,.wordcount small,.virtue b,.level em),#dialog .attribute output{
+  font-family:Georgia,var(--song);font-variant-numeric:tabular-nums
+}
+#book :is(input,textarea)::placeholder,#dialog :is(input,textarea)::placeholder{font-family:var(--kai)}
+[data-tt] #book .tools{margin-right:38px}
+#book .checkList{margin:0;width:min(100%,440px);font:18px/1.6 var(--kai);color:var(--ink)}
+#book .checkList div{display:flex;gap:1em;align-items:baseline;padding:.85em 0;border-bottom:1px solid var(--thin)}
+#book .checkList dt{font:15px var(--song);color:var(--soft);white-space:nowrap}
+#book .checkList dd{margin:0 0 0 auto;text-align:right;overflow-wrap:anywhere}
+#book .checkStudy{justify-self:start;gap:.5em;padding:6px 0;font:18px var(--kai);color:var(--red)}
+#dialog .startingRecord{font:17px/1.75 var(--fang);padding:.6em 0;color:var(--ink)}
+#dialog button[data-a=embark]{color:var(--red);font-size:17px;white-space:normal}
+@media(max-width:900px){
+  #book .races button,#book .phys button{font-size:clamp(15px,4.1vw,18px);letter-spacing:.02em}
+}
+/* TT 常见的 1280 × 730 视口也要露出最后一行五维。更矮时保留滚动。 */
+@media(min-width:761px) and (max-height:880px){
+  #book[data-step="3"] #workspace{gap:7px;padding-block:10px 6px}
+  #book[data-step="3"] .label{margin-bottom:3px}
+  #book[data-step="3"] .races{row-gap:2px}
+  #book[data-step="3"] .races button{min-height:32px}
+  #book[data-step="3"] .raceScript{height:66px}
+  #book[data-step="3"] .raceHint{line-height:1.65}
+  #book[data-step="3"] .stars{padding-top:8px}
+  #book[data-step="3"] .rootInk{--root-row:35px}
+  #book[data-step="3"] .bodyResult{row-gap:3px;padding-block:5px;margin-top:4px}
+  #book[data-step="3"] .bodyVerse{margin-top:1px}
+  #book[data-step="3"] .five{padding-top:3px}
+}
+@media(min-width:761px) and (max-height:760px){
+  #book[data-step="3"] .title h1{font-size:39px}
+  #book[data-step="3"] .races button,#book[data-step="3"] .phys button{font-size:18px}
+  #book[data-step="3"] .bodyVerse{font-size:15px}
+}

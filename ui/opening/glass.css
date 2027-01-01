@@ -1,0 +1,272 @@
+/* 悬窗。画稿只在窗楣和窗底入画，中间留出能透见立绘的磨砂层。 */
+#dialog{
+  --rim:rgba(168,132,80,.38);--glaze:rgba(253,252,249,.76);--ice:rgba(255,255,255,.34);
+  --edge-light:rgba(255,255,255,.82);--tint:rgba(126,105,83,.09);--moon:#fffbed;--gap:clamp(15px,4.3vw,32px);
+  --band:clamp(83px,11.5vh,108px);--ruby:#9f3228;
+  width:min(562px,94vw);max-width:none;max-height:min(92dvh,926px);padding:0;
+  overflow:hidden;isolation:isolate;gap:0;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+  background:linear-gradient(130deg,rgba(255,255,255,.27),transparent 57%),var(--glaze);
+  border:1px solid var(--edge-light);border-radius:16px;
+  box-shadow:0 34px 100px #0e18294a,0 4px 20px #1f130e20,inset 0 0 40px var(--ice);
+  -webkit-backdrop-filter:blur(30px) saturate(115%);backdrop-filter:blur(30px) saturate(115%);
+  color:var(--ink)
+}
+#dialog[data-panel=designer]{width:min(624px,94vw);grid-template-rows:auto minmax(0,1fr) auto}
+#dialog::backdrop{background:radial-gradient(ellipse at 50% 45%,#131e3426,#0a112379);backdrop-filter:blur(3px) saturate(.82)}
+#dialog:before,#dialog:after{content:'';position:absolute;pointer-events:none}
+#dialog:before{
+  inset:auto 0 0;height:235px;background:var(--shore) bottom center/100% auto no-repeat;
+  mask-image:linear-gradient(transparent,#0003 70%,#0009 100%);z-index:-2;opacity:.94
+}
+#dialog:after{inset:6px;border:1px solid var(--rim);border-radius:10px;mask-image:linear-gradient(black,transparent 37%,transparent 65%,black);z-index:2}
+[data-theme=dark] #dialog{
+  --rim:#e8c3845e;--glaze:rgba(21,31,50,.80);--ice:rgba(159,179,224,.07);--edge-light:#e1ecfe4a;
+  --tint:#e7ebff0b;--moon:#fff5dc;--ruby:#ffae99;
+  background:linear-gradient(115deg,#92b5ea10,transparent 61%),var(--glaze)
+}
+[data-theme=dark] #dialog:before{mix-blend-mode:screen;opacity:.25}
+[data-theme=dark] #dialog::backdrop{background:#03081891}
+#dialog .glassHead{position:relative;height:var(--band);isolation:isolate}
+#dialog .horizon{pointer-events:none;position:absolute;inset:0 0 -34px;overflow:hidden;z-index:-1;
+  mask-image:linear-gradient(#000 16%,#000d 58%,transparent)}
+.horizon:before,.horizon:after{content:'';position:absolute;inset:0}
+.horizon:before{background:var(--ridge) right 7%/68% auto no-repeat;mask-image:linear-gradient(90deg,transparent 33%,#000 75%);opacity:.87}
+#dialog[data-ridge=sky] .horizon:before{background-size:66% auto;background-position:100% 29%;opacity:.86}
+#dialog[data-ridge=ascent] .horizon:before{background-position:100% 6%;background-size:61% auto;mask-image:linear-gradient(90deg,transparent 40%,black 78%)}
+#dialog[data-ridge=ascent] :is(.lunarDisc,.dial){display:none}
+.horizon:after{background:linear-gradient(95deg,var(--glaze) 0%,transparent 56%,#f7e9c722)}
+[data-theme=dark] .horizon:before{filter:saturate(.55) brightness(.67) hue-rotate(3deg)}
+[data-theme=dark] .horizon:after{background:linear-gradient(95deg,var(--glaze) 25%,transparent 94%)}
+.horizon .dial,.lunarDisc,.wildGeese{position:absolute;top:43%;left:74%;transform:translate(-50%,-50%)}
+.horizon .dial{width:218px;height:auto;opacity:.88;color:#ffe8a9;filter:drop-shadow(0 0 1px #85623760)}
+.lunarDisc{
+  width:59px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 58% 26%,#fff,var(--moon) 50%,#ffd99a99 100%);
+  box-shadow:0 0 0 1px #f9e7c8,0 0 0 4px #fff7e023,0 0 27px 9px #ffeed0d1
+}
+.wildGeese{width:69px;left:62%;top:47%;color:#443431;opacity:.8;z-index:2}
+[data-theme=dark] .wildGeese{color:#172136}
+#dialog .modalHead{position:relative;display:flex;align-items:center;gap:12px;height:100%;padding:0 var(--gap);border:0}
+.modalHead:after{content:"";position:absolute;inset:auto var(--gap) 4px;height:1px;background:linear-gradient(to right,var(--etch),var(--rim) 43%,transparent)}
+#dialog .modalHead h3{font:clamp(28px,4.6vw,36px)/1.25 var(--flow);letter-spacing:.095em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 0 11px var(--paper)}
+#dialog .modalHead .stamp{
+  font:14px/1.08 var(--kai);padding:4px 3px;writing-mode:vertical-rl;letter-spacing:2px;transform:rotate(3deg);
+  border-radius:3px 2px 4px 2px;color:#fff6e7;background:#ab3d2c;outline:1px solid #fff6e791;outline-offset:-3px
+}
+#dialog .echo{width:clamp(45px,11vw,68px);color:var(--etch);flex-shrink:1;opacity:.88}
+#dialog .dismiss{padding:0;margin-left:auto;min-height:36px;width:36px;flex-shrink:0;border-radius:50%;background:var(--glaze);box-shadow:0 0 0 1px var(--rim),0 2px 12px #33261018;backdrop-filter:blur(8px);color:var(--ink)}
+#dialog .dismiss:hover{color:var(--ruby);transform:rotate(90deg)}
+#dialog .glassBody{
+  min-height:0;display:flex;flex-direction:column;gap:19px;padding:14px var(--gap) 28px;scrollbar-width:thin;
+  scrollbar-color:var(--rim) transparent;overflow:auto;overscroll-behavior:contain
+}
+#dialog .glassBody>*{flex:none;min-width:0}
+#dialog:has(.gazetteArt,.endArt) .modalHead .echo{display:none}
+#dialog:has(.gazetteArt,.endArt) h3{font:clamp(21px,3.5vw,30px)/1.2 var(--kai);letter-spacing:.04em}
+#dialog .label{min-height:31px;margin-bottom:8px}
+#dialog .label b{display:flex;gap:10px;align-items:center;font:20px var(--kai);letter-spacing:.08em}
+#dialog .label b:before{content:'';width:7px;height:7px;transform:rotate(45deg);box-shadow:0 0 0 1px var(--etch);background:var(--mark);border:2px solid var(--paper);margin:0 1px 0 3px}
+#dialog button{transition:color .22s,background-color .22s,border-color .22s,transform .32s,box-shadow .32s}
+#dialog .quiet{color:var(--ruby);min-height:32px;font-size:14px;white-space:nowrap;padding:0 3px}
+#dialog .quiet:hover{text-decoration:underline;text-underline-offset:4px}
+#dialog :is(button,select,input,summary):focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+#dialog .note,#dialog .tip{line-height:1.72}
+#dialog .glassBody>p{margin:0;line-height:1.8}
+#dialog .light,#dialog .choice,#dialog select,#dialog .contents button,#dialog .traits button{
+  border:1px solid var(--rule);border-radius:7px;box-shadow:0 1px 1px #152c3c05,inset 0 1px var(--edge-light);background:var(--ice)
+}
+#dialog .glassBody :is(.light,.choice,select,.contents button,.traits button):enabled:hover{
+  border-color:var(--etch);background-color:var(--tint);box-shadow:0 3px 10px #5236210c,inset 0 1px var(--edge-light)
+}
+#dialog .light{font:18px var(--kai);min-height:45px;letter-spacing:.08em;border-color:var(--rim);color:var(--ruby)}
+#dialog .choice[aria-pressed=true],#dialog .contents .active,#dialog .traits button[aria-pressed=true]{
+  border-color:color-mix(in srgb,var(--ruby) 61%,transparent);color:var(--ruby);
+  box-shadow:inset 0 0 0 2px var(--ice);background:linear-gradient(110deg,var(--inkwash),transparent),var(--ice)
+}
+#dialog .choice[aria-pressed=true] small,#dialog .active i{color:var(--ruby)}
+#dialog .choice small{font-size:12px}
+#dialog .contents{gap:10px}
+#dialog .contents button{height:55px;padding:8px 14px;gap:10px;letter-spacing:.04em}
+#dialog .contents button i{font:italic 14px Georgia,serif;opacity:.8}
+#dialog .contents button .ic{width:22px;height:22px;stroke-width:1.25;color:var(--etch)}
+#dialog .contents .active .ic{color:var(--ruby)}
+#dialog .contents .active .ic:last-child{margin-left:auto;width:18px}
+#dialog .presets{gap:9px}
+#dialog .preset{background:linear-gradient(90deg,var(--ice),transparent);border-bottom:1px solid var(--rim);padding:10px 12px;gap:18px}
+#dialog .preset:hover{background-color:var(--ice)}
+#dialog .preset b{font:22px var(--kai);letter-spacing:.12em}
+#dialog .face{border:1px solid var(--edge-light);outline:1px solid var(--etch);outline-offset:2px;width:58px;height:58px}
+#dialog .preset .ic{color:var(--etch);width:24px}
+#dialog .search,#dialog .designTitle{display:flex;gap:10px;align-items:center;border-radius:6px;background:linear-gradient(95deg,var(--tint),transparent);padding:6px 10px 6px 14px}
+#dialog .search input,#dialog .search input:focus-visible{border:0;outline:none}
+#dialog .search:focus-within{box-shadow:0 1px 0 var(--ruby);background-color:var(--ice)}
+#dialog #placesList{min-height:242px}
+#dialog .search .ic{color:var(--ruby)}
+#dialog #placesList .note{margin-bottom:9px}
+#dialog .places .choice{display:grid;grid-template-columns:34% 1fr;grid-template-rows:1fr 1fr;align-items:center;padding:0 5px 0 0;overflow:hidden;gap:0 10px;height:69px}
+#dialog .places img{grid-row:1/3;width:100%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,black 78%,transparent)}
+#dialog .places b{align-self:end;letter-spacing:.04em;font:18px var(--kai)}
+#dialog .places small{align-self:start;margin-top:3px}
+#dialog .bill p{font-size:16px;gap:8px}
+#dialog .bill p:before{content:'';flex:0 0 4px;height:4px;border:1px solid var(--etch);transform:rotate(45deg);margin:0 5px}
+#dialog .bill b{font:20px var(--kai);margin-left:auto}
+#dialog .bill span{overflow-wrap:anywhere}
+#dialog .bill p:last-child{border:0}
+#dialog .tabs button{font-size:15px}
+#dialog .gazetteArt,#dialog .endArt{border-radius:6px}
+#dialog .passage,#dialog .gazetteText{text-indent:2em}
+#dialog .items p,#dialog .passage{user-select:text}
+#dialog #notice{position:absolute;bottom:15%;background:var(--ink);color:var(--paper);font-size:15px}
+
+/* 先天分点。刻度、滑块及数值始终同步，按钮用来作单点微调。 */
+#dialog[data-panel=designer] .glassBody{gap:14px;padding-bottom:9px}
+#dialog .statRows{overflow:clip;overflow-clip-margin:3px}
+#dialog .designTitle .inscribe{flex:1}
+#dialog .designTitle .inscribe span{font:18px var(--kai)}
+#dialog .designTitle .inscribe input{background:none}
+#dialog .designTitle .inscribe .ic{color:var(--etch)}
+#dialog .craftStats .label,#dialog[data-panel=designer] .label{gap:14px;margin:0 0 5px}
+#dialog[data-panel=designer] .label>span{margin-left:auto;color:var(--soft);font-size:14px}
+.attribute:not([hidden]){display:grid;grid-template-columns:5.4em minmax(0,1fr) 32px 2em 32px;align-items:center;text-align:center;gap:7px;min-height:36px}
+.attribute>span{display:flex;align-items:center;gap:9px;font-size:16px}
+#dialog .attribute>span .ic{color:var(--etch);width:22px;height:22px;stroke-width:1.35}
+.attribute output{font:20px Georgia,serif;font-variant-numeric:tabular-nums}
+.attribute .scale{position:relative;display:block;height:34px;margin:0 8px;min-width:0}
+.attribute .scale:before,.attribute .scale:after{content:'';position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px}
+.attribute .scale:before{background:linear-gradient(to right,#bf9957,var(--ruby)) left/var(--ratio) 100% no-repeat,var(--rule);border-radius:10px}
+.attribute .scale:after{background:repeating-linear-gradient(to right,transparent 0 calc(10% - 1px),var(--paper) calc(10% - 1px) 10%);opacity:.72}
+#dialog .scale input{position:relative;z-index:1;display:block;appearance:none;cursor:ew-resize;margin:0 -7px;height:34px;width:calc(100% + 14px);background:transparent;touch-action:pan-y;outline-offset:-2px}
+#dialog .scale input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:radial-gradient(circle,#fff7da 1px,var(--mark) 2px,var(--ruby));border:2px solid var(--paper);border-radius:3px;box-shadow:0 0 0 1px var(--etch),1px 2px 4px #4a252427;transform:rotate(45deg)}
+#dialog .scale input::-moz-range-thumb{height:12px;width:12px;background:var(--mark);border:2px solid var(--paper);transform:rotate(45deg);box-shadow:0 0 0 1px var(--etch)}
+#dialog .attribute button{height:28px;min-height:28px;justify-self:center;width:28px;border-radius:50%;border:1px solid var(--rim);background:var(--ice);padding:0;font:18px Georgia,serif;color:var(--ruby)}
+#dialog .attribute button:hover:enabled{background:var(--inkwash);border-color:var(--ruby)}
+#dialog .attribute button:disabled{color:var(--soft);opacity:.46;cursor:default}
+.designEnd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.traits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+#dialog .traits button{position:relative;display:grid;grid-template-columns:23px auto;gap:6px;min-height:43px;padding:4px 6px;align-items:center;justify-content:start;font-size:14px}
+#dialog .traits button>.ic:first-child{width:21px;height:21px;justify-self:center;color:var(--etch);stroke-width:1.34}
+#dialog .traits small{font:14px Georgia,serif;color:var(--soft)}
+#dialog .traits button .chosen{display:none;position:absolute;right:3px;bottom:3px;width:11px;height:11px;stroke-width:2.1}
+#dialog .traits [data-v="叙述效果"]{border-style:dashed;border-color:var(--etch)}
+#dialog .traits [data-v="叙述效果"][aria-pressed=true]{border-style:solid}
+#dialog .traits button[aria-pressed=true] .chosen{display:block}
+#dialog .traits button[aria-pressed=true] :is(small,.ic:first-child){color:var(--ruby)}
+#dialog .traits button[aria-pressed=true] .ic:first-child{fill:var(--inkwash)}
+#dialog .traits .traitAction{grid-template-columns:auto auto;justify-content:center;gap:5px;font:15px var(--kai);letter-spacing:.03em;border:0;background:transparent;box-shadow:none;color:var(--ruby)}
+#dialog .traits .traitAction>.ic:first-child{grid-row:auto;width:21px;height:21px;color:currentColor}
+#dialog .traits .traitAction:enabled:hover{background:var(--inkwash)}
+.craftStats{border-bottom:1px solid var(--rule);padding-bottom:6px}
+#dialog .statRows input{font-size:16px}
+#dialog .traitNote:not([hidden]){display:grid;gap:6px;margin:10px 0 0}
+#dialog .traitNote>span{display:flex;align-items:center;gap:8px;color:var(--ruby);font:17px var(--kai)}
+#dialog .traitNote small{margin-left:auto;font:13px var(--song)}
+#dialog .traitNote .ic{height:16px;width:16px}
+#dialog :is(.traitNote,.lifeRecord) textarea{
+  width:100%;display:block;min-height:65px;resize:vertical;font:17px/1.72 var(--kai);padding:7px 12px 8px;
+  color:var(--ink);border:1px solid var(--rim);border-radius:6px;caret-color:var(--ruby);
+  background:repeating-linear-gradient(transparent 0 calc(1.72em - 1px),var(--tint) calc(1.72em - 1px) 1.72em) 0 7px,var(--ice);
+  scrollbar-width:thin;transition:border-color .18s,box-shadow .18s
+}
+#dialog textarea:focus{outline:none;border-color:var(--ruby);box-shadow:0 0 0 2px var(--inkwash)}
+#dialog textarea::placeholder{color:var(--soft);opacity:.78}
+#book[data-motion=on]+#dialog[open] .traitNote:not([hidden]){animation:ink-on .26s ease-out}
+.designEnd{position:relative;margin:0 var(--gap);padding:7px 0 16px}
+.designEnd:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,var(--rule),var(--rim),var(--rule))}
+#dialog .commitBody{position:relative;isolation:isolate;color:#fff7ef;font:19px var(--kai);letter-spacing:.13em;white-space:nowrap;min-width:162px;height:51px;gap:7px;padding:0 10px}
+#dialog .commitBody svg:first-child{position:absolute;inset:0;z-index:-1;width:100%;height:100%;color:#a63328;filter:drop-shadow(0 3px 3px #9f342329)}
+#dialog .commitBody:hover{transform:translateY(-2px)}
+#dialog .commitBody .ic{width:22px;height:22px;color:#ffe6ae}
+
+@media(max-height:940px){
+  #dialog[data-panel=designer]{--band:clamp(72px,9.7vh,90px);max-height:95dvh}
+  #dialog[data-panel=designer] .glassBody{gap:10px;padding-top:8px}
+  #dialog .traitNote textarea{font-size:16px;line-height:1.55;padding-block:5px;background-size:100% 1.55em}
+  #dialog .traitNote:not([hidden]){margin-top:8px}
+}
+@media(max-height:795px){
+  #dialog{--band:76px;max-height:95dvh}
+  #dialog[data-panel=designer] .glassBody{gap:8px;padding-top:6px}
+  #dialog .attribute{min-height:35px}
+  #dialog .traits button{min-height:37px;padding-block:3px}
+  .traits{gap:6px;margin-top:4px}
+  .designEnd{padding:2px 0 10px}
+}
+@media(min-width:541px) and (max-width:600px){
+  #dialog .traits button{padding:3px;gap:2px;font-size:13px}
+}
+@media(max-width:540px){
+  #dialog{--band:80px;--gap:clamp(15px,5vw,23px);border-radius:13px;max-height:93dvh}
+  #dialog .glassBody{gap:14px;padding:10px var(--gap) 21px}
+  #dialog[data-panel=designer] .glassBody{gap:8px}
+  #dialog[data-panel=designer]{--band:74px}
+  #dialog[data-panel=designer] .attribute{min-height:34px}
+  .horizon .dial{width:155px}
+  .lunarDisc{width:42px}
+  .wildGeese{width:55px;left:57%}
+  #dialog .modalHead{gap:6px}
+  #dialog .modalHead h3{font-size:26px}
+  #dialog .modalHead .stamp{font-size:12px}
+  #dialog .echo{display:none}
+  #dialog .contents button{gap:6px;padding:6px;font-size:15px;letter-spacing:0;justify-content:center}
+  #dialog .contents button i{font-size:12px}
+  #dialog .contents .active .ic:last-child{display:none}
+  #dialog .contents button .ic{width:18px}
+  #dialog .preset{gap:12px;padding:10px 6px}
+  #dialog .preset b{font-size:20px}
+  #dialog .preset small{font-size:12px}
+  #dialog .face{width:43px;height:43px}
+  #dialog .places .choice{gap:1px 5px;grid-template-columns:29% 1fr}
+  #dialog .places b{font-size:16px;letter-spacing:0}
+  #dialog .label b{font-size:17px}
+  #dialog .designTitle{padding:3px 8px}
+  #dialog .designTitle .inscribe span{font-size:16px;letter-spacing:0}
+  #dialog[data-panel=designer] .label{gap:6px}
+  #dialog[data-panel=designer] :is(.label>span,.quiet,.ready){font-size:13px}
+  .attribute:not([hidden]){grid-template-columns:60px minmax(0,1fr) 28px 24px 28px;gap:5px}
+  .attribute>span{gap:5px;font-size:15px}
+  .attribute output{font-size:17px}
+  #dialog .attribute>span .ic{width:18px}
+  .traits{gap:5px}
+  #dialog .traits button{grid-template-columns:1fr;gap:2px;padding:4px 2px;font-size:13px;min-height:47px;text-align:center}
+  #dialog .traits button>.ic:first-child{width:19px;height:19px}
+  #dialog .traits button .chosen{right:1px;bottom:2px;width:12px;height:12px}
+  #dialog .traits small{font-size:13px}
+  #dialog .traits .traitAction{grid-template-columns:1fr;gap:2px;font-size:13px;letter-spacing:0;padding:4px 2px}
+  #dialog .traits .traitAction>.ic:first-child{width:17px;height:17px}
+  .designEnd{gap:6px;padding:4px 0 11px}
+  #dialog .commitBody{height:46px;min-width:131px;letter-spacing:.06em;font-size:17px}
+}
+@media(max-width:386px){
+  #dialog .traits button,#dialog .traits .traitAction{font-size:12px}
+  #dialog .contents button i{display:none}
+  #dialog .places .choice{grid-template-columns:1fr;text-align:center;padding:0 4px}
+  #dialog .places img{display:none}
+  #dialog .preset .ic{display:none}
+}
+@media(max-height:570px){#dialog{--band:62px}#dialog .modalHead h3{font-size:25px}}
+@media(prefers-reduced-motion:no-preference){
+  #book[data-motion=on]+#dialog{
+    transition:opacity .2s,transform .24s,display .24s allow-discrete,overlay .24s allow-discrete;
+    opacity:0;transform:translateY(10px) scale(.975)
+  }
+  #book[data-motion=on]+#dialog[open]{animation:none;opacity:1;transform:none;transition-duration:.34s}
+  #book[data-motion=on]+#dialog::backdrop{transition:opacity .22s,display .22s allow-discrete,overlay .22s allow-discrete;opacity:0}
+  #book[data-motion=on]+#dialog[open]::backdrop{opacity:1}
+  @starting-style{
+    #book[data-motion=on]+#dialog[open]{opacity:0;transform:translateY(17px) scale(.963)}
+    #book[data-motion=on]+#dialog[open]::backdrop{opacity:0}
+  }
+  #book[data-motion=on]+#dialog[open] :is(.glassBody,.modalHead h3,.stamp){animation:ink-on .43s cubic-bezier(.2,.72,.25,1) backwards}
+  #book[data-motion=on]+#dialog[open] .horizon:before{animation:peaks .86s ease-out backwards}
+  #book[data-motion=on]+#dialog[open] .satellites{transform-origin:center;animation:slow-orbit 48s linear infinite}
+  #book[data-motion=on]+#dialog[open] .wildGeese{animation:glide 10s ease-in-out infinite alternate}
+  #book[data-motion=on]+#dialog[open] :is(.traits button,.contents button,.preset){animation:ink-on .34s ease-out .09s backwards}
+  #book[data-motion=on]+#dialog[open] :is(.traits button,.contents button):nth-child(n+4){animation-delay:.125s}
+  #book[data-motion=on]+#dialog[open] :is(.traits button,.contents button):nth-child(n+7){animation-delay:.16s}
+  #book[data-motion=on]+#dialog[open] .traits button:nth-child(n+10){animation-delay:.195s}
+  #book[data-motion=on]+#dialog[open] .traits button[aria-pressed=true] .ic{animation:incise .32s ease-out}
+  #book[data-motion=on]+#dialog[open] :is(.attribute:not([hidden]),.places button,.items details){animation:ink-on .26s ease-out backwards}
+}
+@keyframes glide{to{transform:translate(-36%,-65%)}}
+@keyframes peaks{from{transform:translateX(22px);opacity:0}}
+@keyframes incise{from{transform:scale(1.25);opacity:.2}}
+@keyframes ink-on{from{opacity:0;transform:translateY(7px)}}

@@ -1,0 +1,161 @@
+/* 卷尾。左侧题名与身份，右侧按根基、故乡、开篇和行装读完一生的起笔。 */
+#book[data-step="10"] #workspace{gap:clamp(8px,1.55vh,19px);min-width:0}
+#book[data-step="10"] .caption span{display:flex;align-items:center;gap:7px}
+#book[data-step="10"] .caption .ic:first-child{color:var(--etch)}
+#book[data-step="10"] .caption .ic:last-child{width:15px}
+#book[data-step="10"] #heading{gap:clamp(5px,1.1vw,18px)}
+#book[data-step="10"] #heading h1{font:clamp(28px,3.35vw,50px)/1.1 var(--flow);letter-spacing:.08em}
+#book .difficultySeal{margin-right:auto;color:var(--red);font:clamp(14px,1.38vw,19px) var(--kai);gap:5px;min-height:32px}
+.difficultySeal svg{width:1.3em}
+.difficultySeal:hover{text-decoration:underline;text-underline-offset:5px}
+.lifeScroll{
+  container-type:inline-size;display:flex;flex-direction:column;justify-content:space-evenly;flex:1;min-width:0;
+  --gilt:color-mix(in srgb,var(--etch) 54%,transparent);
+  --silk:color-mix(in srgb,var(--paper) 72%,transparent);
+  --small:clamp(13px,2.8cqw,16px)
+}
+.lifeScroll>*{flex:none;min-width:0}
+#book .lifeScroll button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.destiny{
+  display:grid;grid-template-columns:minmax(0,1fr) 43%;align-items:center;position:relative;isolation:isolate;
+  padding:clamp(6px,1.25vh,18px) 1%;background:radial-gradient(ellipse at 12% 36%,var(--silk),transparent 74%)
+}
+.destiny:before,.firstJourney:before,.belongingScroll:before{
+  content:"";position:absolute;top:0;height:1px;left:0;right:0;background:linear-gradient(90deg,var(--etch),var(--gilt) 25%,var(--rule) 90%,transparent)
+}
+.destiny:after,.belongingScroll:after{content:"";position:absolute;top:-3px;left:2px;width:5px;height:5px;background:var(--etch);border:1px solid var(--paper);transform:rotate(45deg)}
+#book .rootScroll{display:flex;align-items:flex-start;flex-direction:column;gap:clamp(9px,2.4cqw,17px);min-width:0;padding-left:2%}
+.rootScroll>span{max-width:100%}
+.sealName,.inscribedRoots,.sealTraits,.sealTraits span,.chartButton span,.lifeScroll summary,.chapterName{display:flex;align-items:center}
+.sealName{gap:clamp(6px,1.7cqw,13px)}
+.sealName .gradeSeal{flex:none;background:#ae362c;color:#fff1d7;outline-color:#f6cf92;border-color:#a8392a;box-shadow:0 2px 7px #8420121c}
+.sealName strong{font:clamp(21px,5.4cqw,38px)/1.2 var(--flow);letter-spacing:.04em;text-wrap:balance}
+#book .lifeScroll :is(.sealName,.chapterName,.retouch) .ic{width:14px;height:14px;color:var(--etch)}
+.inscribedRoots{gap:clamp(3px,1.1cqw,10px);flex-wrap:wrap}
+.inscribedRoots b,.mutationTitle{font:clamp(15px,3.65cqw,24px)/1.15 var(--kai);padding-left:.1em}
+.inscribedRoots [data-element=金]{--hue:#9c651f}
+.inscribedRoots [data-element=木]{--hue:#287566}
+.inscribedRoots [data-element=水]{--hue:#2e689b}
+.inscribedRoots [data-element=火]{--hue:#b93530}
+.inscribedRoots [data-element=土]{--hue:#916447}
+.inscribedRoots [data-element=混沌]{--hue:#74598d}
+.inscribedRoots .coin{display:grid;place-items:center;position:relative;color:var(--hue);width:clamp(23px,5.6cqw,37px);aspect-ratio:1;background:var(--silk);border-radius:50%}
+[data-theme=dark] .inscribedRoots .coin{color:color-mix(in srgb,var(--hue) 47%,white)}
+.inscribedRoots .halo{position:absolute;inset:-3%;width:106%;height:106%}
+#book .inscribedRoots .ic{height:63%;width:63%;fill:color-mix(in srgb,currentColor 9%,transparent)}
+.sealTraits{gap:5px 1.7cqw;flex-wrap:wrap;font:clamp(13px,2.9cqw,17px)/1.4 var(--kai)}
+.sealTraits span{gap:3px}
+#book .sealTraits .ic{color:var(--etch);width:1.16em;height:1.16em}
+.sealVerse,.mutationTitle{color:var(--soft);font:clamp(14px,3.15cqw,19px)/1.5 var(--kai)}
+.sealVerse{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#book .chartButton{position:relative;justify-self:center;flex-direction:column;width:min(100%,max(24vh,190px));gap:0;isolation:isolate}
+.chartButton:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,var(--light),transparent);z-index:-1}
+.starChart{width:100%;height:auto;overflow:visible}
+.starChart text{font:16px var(--kai);text-anchor:middle;fill:var(--ink)}
+.starChart tspan{font:17px Georgia,serif;fill:var(--red)}
+.starShape{stroke:var(--red);stroke-width:1.4;stroke-linejoin:round;fill:color-mix(in srgb,var(--red) 17%,transparent);transform-origin:128px 105px}
+.chartButton span{font:var(--small) var(--kai);gap:4px;color:var(--soft);margin-top:-.4em}
+#book .chartButton .ic{width:1.15em;height:1.15em;color:var(--etch)}
+#book .chartButton:hover span,.lifeScroll summary:hover{color:var(--red)}
+.lifeScroll summary{list-style:none;cursor:pointer;color:var(--soft);font:var(--small) var(--kai);gap:5px;padding:5px 0}
+.lifeScroll summary::-webkit-details-marker{display:none}
+#book .lifeScroll summary .ic{width:1.15em;height:1.15em}
+.lifeScroll details[open] summary .ic:last-child{transform:rotate(180deg)}
+.lifeNotes{padding-left:2%;margin:0 0 7px}
+#book .lifeNotes button{display:grid;width:100%;grid-template-columns:auto 1fr auto;align-items:baseline;gap:1em;padding:7px 0;font:clamp(15px,3cqw,18px)/1.68 var(--kai)}
+.lifeNotes button span{white-space:pre-wrap}
+.lifeNotes b{font-weight:400;color:var(--red)}
+#book .lifeNotes button .ic{width:15px;height:15px}
+.firstJourney{position:relative}
+.twinScenes{position:relative;display:grid;grid-template-columns:1fr 1fr;isolation:isolate;overflow:hidden}
+#book .twinScenes .scenicPage{position:relative;display:flex;align-items:flex-start;flex-direction:column;justify-content:end;min-width:0;
+  padding:clamp(66px,10.2vh,130px) 4% 7px 5%;gap:5px;text-shadow:0 1px 2px var(--paper),0 0 8px var(--paper),0 0 15px var(--paper)}
+.scenicPage img{position:absolute;inset:0 auto 0 -2%;width:114%;height:100%;object-fit:cover;object-position:center 48%;z-index:-1;
+  mask-image:linear-gradient(180deg,#000d 0%,black 29%,#0004 64%,transparent 92%),linear-gradient(90deg,#000 65%,transparent 98%);mask-composite:intersect}
+.scenicPage:nth-child(2) img{inset:0 -2% 0 auto;mask-image:linear-gradient(180deg,#000d 0%,black 29%,#0004 64%,transparent 92%),linear-gradient(270deg,#000 65%,transparent 98%)}
+[data-theme=dark] .scenicPage img{opacity:.76}
+.chapterSeal{position:absolute;top:0;left:5%;writing-mode:vertical-rl;background:linear-gradient(#91281e,#b94833);font:clamp(13px,2.9cqw,17px)/1.3 var(--kai);padding:7px 4px 12px;letter-spacing:.16em;color:#fff3cc;text-shadow:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 89%,0 100%)}
+.chapterName{gap:5px;max-width:100%}
+#book .scenicPage:is(:hover,:focus-visible) .chapterName{color:var(--red)}
+.chapterName strong{font:clamp(22px,4.95cqw,33px)/1.12 var(--flow);letter-spacing:.055em}
+.scenicPage small{font:clamp(13px,3cqw,17px)/1.35 var(--kai);color:var(--soft)}
+.lifeScroll .opening{margin:4px 0 clamp(10px,1.6vh,22px);border-left:2px solid var(--gilt);padding:1px 2% 1px 3%;font:clamp(16px,3.35cqw,21px)/1.7 var(--fang);overflow-wrap:anywhere}
+#book .opening summary{display:flex;align-items:center;justify-content:flex-end;gap:.7em;min-height:42px;user-select:none}
+#book .opening summary span{display:-webkit-box;flex:1;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--ink);font:clamp(16px,3.35cqw,20px)/1.65 var(--fang)}
+#book .opening summary b{display:flex;align-items:center;font-weight:400;color:var(--red);white-space:nowrap}
+#book .opening summary i{font-style:normal}
+#book .opening:not([open]) summary i:last-of-type,#book .opening[open] summary :is(span,i:first-child){display:none}
+.belongingScroll{position:relative;padding:10px 0 4px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px}
+#book .retouch{font:clamp(18px,4.15cqw,25px)/1.3 var(--kai);letter-spacing:.08em;justify-content:start;width:max-content;z-index:1}
+#book .emptyDeparture{justify-self:end;color:var(--soft);font:var(--small) var(--kai)}
+#book .emptyDeparture .ic{color:var(--etch);width:1.25em;height:1.25em}
+#book .emptyDeparture:hover{color:var(--red)}
+.tripGallery{grid-area:2/1/3/-1;display:flex;align-items:center;gap:1.5%;min-width:0}
+.tripGallery .tripItem{display:flex;align-items:center;min-width:0;gap:1.25cqw;flex:1 0 0;justify-content:flex-start}
+.tripItem>span{display:grid;min-width:0;gap:2px}
+.tripItem small{color:var(--soft);font:clamp(12px,2.75cqw,15px) var(--kai)}
+.tripItem b{font:clamp(14px,3.4cqw,19px)/1.4 var(--kai);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tripItem .relic{width:clamp(27px,7cqw,44px);margin-left:4px}
+#book .tripItem .ic{width:62%;height:62%}
+.belongingScroll details{grid-area:3/1/4/-1;font:clamp(14px,3.2cqw,18px)/1.55 var(--kai)}
+.belongingScroll summary{position:absolute;right:0;top:9px}
+.packIntro{margin:0 0 7px;color:var(--soft)}
+@container(max-width:480px){
+  .tripGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  .tripItem .relic{width:32px}
+  .sealTraits{column-gap:7px}
+  .sealName{gap:5px}
+  #book .sealName .ic{display:none}
+  .destiny{padding-inline:0;grid-template-columns:minmax(0,1fr) 45%}
+  .starChart text{font-size:19px}
+  .starChart tspan{font-size:19px}
+  .inscribedRoots{gap:4px}
+  .inscribedRoots .coin{width:5.9cqw}
+}
+@container(max-width:375px){
+  .inscribedRoots b{font-size:14px}
+  .inscribedRoots{gap:3px}
+  .chapterName strong{font-size:20px}
+  .chapterName .ic{display:none}
+  #book .sealName strong{font-size:19px}
+  #book .emptyDeparture{gap:3px}
+}
+@media(min-width:761px) and (max-height:960px){
+  #book[data-step="10"] #workspace{gap:7px}
+  #book[data-step="10"] .destiny{padding-block:4px}
+  #book .chartButton{width:min(100%,max(172px,23vh))}
+  #book .rootScroll{gap:7px}
+  #book .twinScenes .scenicPage{padding-top:8vh}
+  .lifeNotes{margin:0 0 3px}
+  .lifeScroll .opening{font-size:17px;line-height:1.65;margin-block:1px 7px}
+  .belongingScroll{gap:6px}
+}
+.reviewLine span i{display:inline-block;font-style:normal}
+.reviewLine span i:not(:last-child):after{content:"·";margin-inline:.55em;color:var(--etch)}
+#book .belongingScroll .checkStudy{justify-self:end}
+@media(max-width:480px){
+  #book .belongingScroll .checkStudy{font-size:15px;gap:3px}
+}
+@media(max-width:900px){
+  #book[data-step="10"] .budget>span{display:none}
+  #book[data-step="10"] .budget{gap:3px}
+}
+@media(max-width:760px){
+  #book[data-step="10"] #workspace{gap:13px}
+  .lifeScroll{gap:10px}
+  #book[data-step="10"] .caption span{font-size:16px}
+}
+@media(max-width:360px){
+  #book[data-step="10"] #heading h1{font-size:24px}
+  #book .difficultySeal{gap:1px}
+  #book .difficultySeal svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=on] .starShape{animation:ink-star .77s cubic-bezier(.19,.74,.19,1) both}
+  /* 只淡入画稿，题签、文字和点击区域从首帧起就位。 */
+  [data-motion=on] .scenicPage img{animation:ink-land .3s ease-out backwards}
+  [data-motion=on] .tripItem{animation:ink-pack .4s ease-out .21s backwards}
+}
+@keyframes ink-star{from{transform:scale(.05);opacity:.1}}
+@keyframes ink-land{from{opacity:0}}
+@keyframes ink-pack{from{opacity:0;transform:translateY(6px)}}

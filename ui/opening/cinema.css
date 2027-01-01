@@ -1,0 +1,237 @@
+/* 每一步只取一幅画。留白从画面本身延伸，前景文字用同色纸遮罩。 */
+.moon{--ink:#202b3c;--paper:#f7f7f5;--edge:#f6f7f9;--aura:#e7e9ef;--red:#a32926;background:var(--paper)}
+.moon[data-step="1"]{--paper:#f7fafc;--edge:#f5f3f0;--aura:#d2e5f6;--ink:#222f45;--soft:#4a5c70}
+.moon[data-step="2"]{--paper:#fdf8ef;--edge:#f1ede8;--ink:#332c2d;--soft:#6d5954;--aura:#ead9c9}
+.moon[data-step="4"]{--paper:#faf7ee;--edge:#f1eee5;--ink:#2d3238;--soft:#686057;--aura:#e9e6dc}
+.moon:has(#scene[data-image="inn"]){--paper:#fffaf1;--edge:#faf1e6;--aura:#fae4ce;--ink:#3b2821;--soft:#725548}
+.moon:has(#scene[data-image="snow"]){--paper:#f7f9fc;--edge:#f1f5fa;--aura:#d8e2f0}
+.moon:has(#scene[data-image="jade"]){--paper:#f6faf9;--aura:#d8eee9}
+.moon:has(#scene:is([data-image="chapter-embers"],[data-image="chapter-covenant"],[data-image="chapter-errand"])){
+  --paper:#fcf7ef;--edge:#faf2e9;--aura:#efd9ca;--ink:#372822;--soft:#71544a
+}
+.moon:has(#scene:is([data-image="chapter-keys"],[data-image="chapter-grotto"],[data-image="chapter-dream"])){
+  --paper:#f6f8fb;--edge:#f0f4f8;--aura:#cfdeeb;--ink:#212c42;--soft:#4d5c73
+}
+.moon:has(#scene:is([data-image="chapter-spring"],[data-image="chapter-cakes"],[data-image="chapter-disc"],[data-image="chapter-needles"])){
+  --paper:#f8faf6;--edge:#f0f6f1;--aura:#dae9db;--ink:#223635;--soft:#50665f
+}
+[data-theme=dark] :is(#book,.coverCopy).moon{--paper:#182133;--ink:#f4efe5;--soft:#c4cadd;--aura:#24344e;--edge:#202d41;--red:#ffafa1}
+[data-theme=dark] #book[data-step="2"]{--paper:#231f23;--edge:#302629;--aura:#332626}
+.moon .wash,.moon[data-step] .wash,[data-theme=dark] .moon[data-step] .wash{
+  inset:0;opacity:1;filter:none;mix-blend-mode:normal;mask-image:none;
+  background:linear-gradient(158deg,var(--aura) -10%,var(--paper) 52%,var(--edge) 98%);
+}
+:is(#book,.coverCopy) .wash:before{
+  content:"";position:absolute;inset:-40px;background:var(--scene-source) center/cover;
+  filter:blur(44px) saturate(.72);opacity:.12;mask-image:linear-gradient(115deg,#000 25%,#0006 71%,transparent);
+}
+:is(#book,.coverCopy):is([data-step="0"],[data-step="4"]) .wash:before{display:none}
+#book .settings{z-index:3;text-shadow:none}
+.moon :is(h1,.caption){text-wrap:balance}
+.moon .settings .bar{position:relative;z-index:4}
+.moon .bar button:not(.progress){min-width:32px}
+.moon .bar .tools{align-items:center;gap:clamp(12px,1.65vw,26px)}
+.moon #motion{color:inherit}
+#motion[disabled]{opacity:.5;cursor:default}
+.moon .bar #motion .ic{width:21px;height:21px}
+#book .scene-entry .art{animation:painting-in .7s both}
+.moon .art img{display:block}
+.moon .imagezone:not(.full) .art{
+  mask-image:linear-gradient(90deg,#000 48%,#000e 56%,#0007 72%,#0001 85%,transparent 96%),linear-gradient(0deg,transparent,#0001 9%,#0009 23%,#000 42%);
+  mask-composite:intersect;
+}
+.moon .imagezone.narrative .art{right:-24%}
+.moon .imagezone.narrative .art img{object-position:40% center}
+.moon #scene[data-image=inn] .art img{object-position:left center}
+.moon #scene[data-image=jade] .art img{object-position:78% center}
+.moon .imagezone.landscape .art{right:-25%}
+#book[data-step="1"] .landscape .art img{object-position:35% 44%}
+#book[data-step="2"] .landscape .art img{object-position:35% 41%}
+.moon :is(.landscape,.narrative) .brand{color:#232638;text-shadow:0 0 6px #fff,0 0 13px #ffffffe8,0 0 20px #fff}
+[data-theme=dark] .moon :is(.landscape,.narrative) .brand{color:white;text-shadow:0 0 8px #151a31,0 0 14px #1c243a}
+.moon .imagezone:not(.full) .art:after{
+  content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 16% at 10% 0%,color-mix(in srgb,var(--paper) 67%,transparent),transparent);pointer-events:none
+}
+.moon .identity{z-index:2}
+/* 画框与姓名共用中线。横向裁切与画面平移都按每幅原画的双眼中点定位。 */
+#book .hero .art{right:0;overflow:hidden}
+#book .hero .art img{
+  position:relative;left:50%;width:var(--frame-width);transform:translateX(calc(-1 * var(--face-x)));
+  object-position:var(--face-x) top
+}
+@media(min-width:761px){
+  #book .hero .art{bottom:5%;mask-image:linear-gradient(90deg,black 58%,#000b 74%,transparent 100%),linear-gradient(0deg,transparent,#0001 9%,#0009 23%,#000 42%);mask-composite:intersect}
+}
+@media(max-width:760px){
+  #book .hero .art img{width:max(112%,var(--frame-width))}
+}
+.moon .caption strong{color:var(--ink)}
+#book .reserve{gap:14px}
+#book .reserve .ic{width:37px;height:37px;stroke-width:1}
+.moon canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+[data-step="4"] #air{display:none}
+.silkTransition{position:absolute;inset:0 -25%;background:linear-gradient(117deg,var(--paper),var(--aura) 25%,var(--paper) 64%,transparent);z-index:6;pointer-events:none}
+/* 封面 */
+:is(#book,.coverCopy)[data-step="0"]{min-height:max(560px,100svh);display:grid;grid-template-columns:48% 52%;isolation:isolate;align-items:stretch}
+:is(#book,.coverCopy)[data-step="0"] .wash{background:var(--scene-source) right center/cover no-repeat}
+:is(#book,.coverCopy)[data-step="0"] .full{position:absolute;inset:0;height:auto;max-height:none;pointer-events:none}
+:is(#book,.coverCopy)[data-step="0"] .full .art{inset:0;mask:none}
+:is(#book,.coverCopy)[data-step="0"] .full .art:before{display:none}
+:is(#book,.coverCopy)[data-step="0"] .full .art img{position:absolute;inset:0;transform:none;width:100%;max-width:none;height:100%;object-fit:cover;object-position:27% 50%;filter:none;mask:none}
+:is(#book,.coverCopy)[data-step="0"] .full .art:after{
+  content:"";inset:0;position:absolute;pointer-events:none;
+  background:radial-gradient(ellipse 30% 30% at 73% 44%,#fffaf26b,transparent),linear-gradient(0deg,#22253617,transparent 16%);
+}
+:is(#book,.coverCopy)[data-step="0"] .settings{grid-column:2;padding:0 6% 4% 0;gap:clamp(64px,10svh,125px);align-items:center;justify-content:center}
+:is(#book,.coverCopy)[data-step="0"] .settings .bar{position:absolute;inset:clamp(17px,3vw,40px) 7% auto auto;color:#253043}
+:is(#book,.coverCopy)[data-step="0"] .bar button{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #fffc)}
+:is(#book,.coverCopy)[data-step="0"] .front{position:relative;gap:clamp(18px,3vh,35px)}
+:is(#book,.coverCopy) .inkTitle{position:relative}
+.moon .inkTitle .haloMark{width:104%;height:auto;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-44%);pointer-events:none;color:#a27c3d;opacity:.75}
+:is(#book,.coverCopy)[data-step="0"] .front h1{position:relative;display:flex;align-items:center;letter-spacing:-.05em;line-height:1.07;font-size:clamp(60px,min(8vw,15.5svh),155px);color:#172338;filter:drop-shadow(0 2px 14px #fffc);text-shadow:0 0 3px #fff6}
+:is(#book,.coverCopy) .inkTitle h1 span{display:inline-block;transform-origin:50% 80%}
+.inkTitle h1 span:first-child{font-size:1.12em;rotate:-6deg;translate:0 -.03em}
+.inkTitle h1 span:nth-child(2){font-size:.87em;rotate:-5deg;translate:-.04em .14em}
+.inkTitle h1 span:nth-child(3){font-size:1.11em;rotate:4deg;translate:0 -.08em}
+.inkTitle h1 span:nth-child(4){font-size:1.02em;rotate:-3deg;translate:.005em .06em}
+:is(#book,.coverCopy) .front i{left:102%;top:10%;font-size:.176em;box-shadow:inset 0 0 5px #65100f40}
+:is(#book,.coverCopy) .front p{position:relative;display:flex;align-items:center;justify-content:center;gap:1em;color:#3f4856;font-size:clamp(16px,1.52vw,26px);letter-spacing:.28em;text-shadow:0 0 9px #fff}
+:is(#book,.coverCopy) .front p span{font-size:.65em;color:#ae8240}
+:is(#book,.coverCopy) .front p:before,:is(#book,.coverCopy) .front p:after{content:"";height:1px;width:clamp(16px,3.8vw,72px);background:linear-gradient(90deg,transparent,#ae8240aa)}
+:is(#book,.coverCopy) .front p:after{transform:rotate(180deg)}
+:is(#book,.coverCopy)[data-step="0"] .nav{position:relative}
+[data-theme=dark] :is(#book,.coverCopy)[data-step="0"] .full .art:after{background:linear-gradient(103deg,#11264218 0%,#0e193847 35%,#091b38bb 62%,#08183497 88%),linear-gradient(#16233f38,#12223729);backdrop-filter:saturate(.85)}
+[data-theme=dark] :is(#book,.coverCopy)[data-step="0"] .wash{filter:brightness(.6)}
+[data-theme=dark] :is(#book,.coverCopy)[data-step="0"] .full img{filter:brightness(.78)}
+[data-theme=dark] :is(#book,.coverCopy)[data-step="0"] :is(.front h1,.front p,.settings .bar){color:#fffbf0;text-shadow:0 1px 12px #11203e;filter:none}
+[data-theme=dark] :is(#book,.coverCopy)[data-step="0"] .bar button{filter:none}
+[data-theme=dark] .moon .inkTitle .haloMark{color:#ffe3a0}
+@media(min-aspect-ratio:3/2) and (min-width:761px){
+  :is(#book,.coverCopy)[data-step="0"] .full .art img{width:auto;mask-image:linear-gradient(90deg,#000 82%,transparent 100%)}
+}
+@media(max-aspect-ratio:6/5){
+  :is(#book,.coverCopy)[data-step="0"] .full .art img{object-position:30% center}
+  :is(#book,.coverCopy)[data-step="0"] .full .art:after{background:radial-gradient(ellipse 32% 32% at 76% 46%,#fffbf5d9,transparent)}
+  :is(#book,.coverCopy)[data-step="0"] .settings{gap:8svh;padding-right:0}
+  :is(#book,.coverCopy)[data-step="0"] .front h1{font-size:8.3vw}
+}
+
+/* 出生地风物 */
+#atlasHost{position:absolute;inset:0}
+#localRecord{display:grid;gap:9px}
+#localRecord .townArt{position:relative;overflow:hidden;isolation:isolate;display:block;width:100%;border-radius:3px}
+.townArt img{display:block;width:100%;height:auto;max-height:clamp(135px,23svh,252px);object-fit:cover;object-position:50% 55%;transition:filter .3s}
+@media(hover:hover){.townArt:hover img{filter:brightness(1.07)}}
+.townArt span{position:absolute;bottom:10px;right:10px;display:inline-flex;align-items:center;gap:6px;background:#142133b0;color:white;padding:6px 11px;font:14px var(--song);border-radius:3px}
+#localRecord .townArt .ic{width:15px;height:15px}
+.townName{display:flex;align-items:baseline;gap:14px;justify-content:space-between;margin-top:4px}
+.townName h2{font:clamp(25px,2.25vw,36px)/1.3 var(--kai);letter-spacing:.05em}
+.townName span{font-size:14px;color:var(--soft)}
+#localRecord .readGazetteer{text-align:left;white-space:normal;justify-content:space-between;align-items:end;gap:9px}
+.readGazetteer span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:16px/1.5 var(--kai);color:var(--soft)}
+.readGazetteer small{display:flex;align-items:center;white-space:nowrap;color:var(--red);font:14px/1.7 var(--song)}
+.readGazetteer:hover span{color:var(--ink)}
+#book .readGazetteer .ic{width:15px;height:15px}
+.gazetteArt{display:block;width:100%;height:auto}
+.gazetteText{margin:0;font:18px/1.9 var(--kai);text-indent:2em}
+.originSuggestions .label{margin:0 0 7px}
+.moon .originSuggestions .label h2{font-size:17px}
+.moon .originSuggestions .quiet{font-size:14px;min-height:32px}
+.moon .towns{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 0}
+.moon .towns .town{min-height:41px;font:16px/1.5 var(--kai);padding:5px 2px;justify-content:center;border:0;white-space:nowrap}
+.moon .towns .town[aria-pressed=true]{background:var(--inkwash);box-shadow:inset 0 -1px var(--red)}
+.moon .local input{min-width:0;text-align:right;font-size:15px}
+.moon #fields>.sub{font-family:var(--kai);font-size:17px}
+.moon .label>span{font-size:14px}
+#book[data-step="5"] .settings .tip{font-family:var(--kai);font-size:16px}
+#book[data-step="5"] textarea{background-color:transparent}
+#book[data-step="5"] .caption strong{font-size:clamp(34px,3.6vw,62px)}
+#book .element .coin{box-shadow:0 0 0 1px color-mix(in srgb,var(--paper) 65%,transparent)}
+#book .nav .next:hover{color:white}
+@media(max-width:960px) and (min-width:761px){
+  :is(#book,.coverCopy) .bar .tools{gap:8px}
+  #book .phases{gap:4px}
+  #book .phases i{width:5px;height:5px}
+  #book .phases i.now{width:9px;height:9px}
+  .moon .towns .town{font-size:15px}
+}
+@media(max-width:760px){
+  #book .settings .bar{position:static}
+  :is(#book,.coverCopy) .bar .tools{gap:7px}
+  #book .imagezone:not(.full) .art{inset:0;mask-image:linear-gradient(#000 0% 56%,#0007 74%,transparent 98%)}
+  #book .imagezone.narrative{height:clamp(330px,91vw,470px)}
+  #book .narrative .art img{object-position:50% 50%}
+  .moon .bar .tools button .ic{width:18px;height:18px}
+  #book .label>span{font-size:12px}
+  .moon #fields>.sub{font-size:15px}
+  :is(#book,.coverCopy)[data-step="0"] .settings .bar{inset:0 0 auto;height:60px;pointer-events:none}
+  :is(#book,.coverCopy)[data-step="0"] .bar .tools{pointer-events:auto}
+  :is(#book,.coverCopy)[data-step="0"] .bar .tools{color:var(--ink)}
+  :is(#book,.coverCopy)[data-step="0"] .front p{font-size:14px;gap:8px}
+}
+@media(max-width:700px) and (max-aspect-ratio:4/5){
+  :is(#book,.coverCopy)[data-step="0"]{display:flex;flex-direction:column;min-height:max(620px,100svh);justify-content:start}
+  :is(#book,.coverCopy)[data-step="0"] .wash{background:var(--paper)}
+  :is(#book,.coverCopy)[data-step="0"] .full{height:clamp(425px,calc(100svh - 172px),184vw);position:relative}
+  :is(#book,.coverCopy)[data-step="0"] .full .art img{object-position:center;object-fit:contain}
+  :is(#book,.coverCopy)[data-step="0"] .full .art{mask-image:linear-gradient(black 82%,transparent)}
+  :is(#book,.coverCopy)[data-step="0"] .full .art:before{display:block;background:var(--scene-source) center/cover;opacity:.8}
+  :is(#book,.coverCopy)[data-step="0"] .full .art:after{background:linear-gradient(0deg,var(--paper),transparent 18%)}
+  :is(#book,.coverCopy)[data-step="0"] .settings{gap:15px;flex:1;padding:0 0 16px;justify-content:center}
+  :is(#book,.coverCopy)[data-step="0"] .front{gap:10px}
+  :is(#book,.coverCopy)[data-step="0"] .front h1{font-size:clamp(45px,13vw,75px)}
+  :is(#book,.coverCopy)[data-step="0"] .front p{font-size:15px}
+  :is(#book,.coverCopy) .front .haloMark{opacity:.3;width:89%}
+  :is(#book,.coverCopy)[data-step="0"] .full .art img{object-fit:cover;mask-image:linear-gradient(0deg,transparent,#000 8%)}
+  @media(min-aspect-ratio:53/100){
+    :is(#book,.coverCopy)[data-step="0"] .full .art img{width:auto;left:50%;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
+  }
+  :is(#book,.coverCopy)[data-step="0"] .bar .tools button{filter:none}
+}
+@media(max-width:390px){
+  .moon .title h1{font-size:25px}
+  :is(#book,.coverCopy) .bar .tools{gap:4px}
+  .moon .bar .tools button{width:34px;height:34px}
+}
+@media(min-width:1140px) and (min-height:970px){
+  #book:not([data-step="4"]) .bar .tools button,.moon :is(.budget,.label>span,.level small,.level span,.support){font-size:16px}
+  .moon .races button{min-height:clamp(43px,4.6vh,59px)}
+  .moon .phys button{min-height:clamp(45px,4.7vh,58px)}
+  #book .lineItem{min-height:clamp(58px,6.2vh,80px);font-size:clamp(18px,1.55vw,22px);white-space:normal}
+  #book .lineItem small{font-size:17px}
+  #book .opening{font-size:clamp(20px,1.6vw,24px);padding-top:20px}
+  .moon .supply :is(.supply-rule,.supply-note,.supply-info small){font-size:15px}
+  .moon .supply .supply-row{min-height:clamp(72px,7.7svh,102px)}
+  .moon .supply .supply-info b{font-size:22px}
+  .moon .supply .supply-value b,.moon .supply .supHead span{font-size:18px}
+  .moon .supply .supHead button,.moon .supply .supply-tools button:last-child{font-size:16px}
+  .moon .supply .supply-row .count button{width:39px;height:39px}
+  .moon .supply .supply-rule{padding:14px 0}
+  .moon .supply .supply-note{margin-top:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #book[data-motion=on] .inkTitle h1 span{animation:ink-run .8s cubic-bezier(.17,.76,.18,1) both;animation-delay:calc(.14s + var(--idx)*.11s)}
+  #book[data-motion=on] .inkTitle .haloMark{animation:wheel 115s linear infinite}
+  #book[data-motion=on] .inkTitle h1 i{animation:seal .45s ease .85s backwards}
+  #book[data-motion=on] .front p{animation:poem 1s ease .6s both}
+  #book[data-motion=on][data-step="0"] .nav{animation:arrival .8s ease .76s backwards}
+  #book[data-motion=on] .imagezone .art img{animation:painting-in .65s both}
+  #book[data-motion=on] #localRecord .townArt{animation:painting-in .42s both}
+  #book[data-motion=on] .element[aria-pressed=true] .halo{animation:slow-orbit 26s linear infinite}
+  #book[data-motion=on] .element:nth-child(even) .halo{animation-direction:reverse}
+  #book[data-motion=on] .reserve .ic{animation:slow-orbit 18s linear infinite}
+  #book[data-motion=on] .settings .level[aria-pressed=true] .phase{animation:arrival .45s ease-out}
+  #book[data-motion=on] .settings :is(.races,.phys) button:before{transition:opacity .24s}
+  #book[data-motion=on] + dialog[open]{animation:arrival .32s ease-out}
+}
+/* 雾散时再写题字、落印，等待期间底画可提前解码。 */
+#book[data-step="0"][data-hold] :is(.inkTitle h1 span,.inkTitle h1 i,.front p,.nav){
+  animation-play-state:paused
+}
+@keyframes slow-orbit{to{transform:rotate(360deg)}}
+@keyframes wheel{from{transform:translate(-50%,-44%) rotate(0)}to{transform:translate(-50%,-44%) rotate(360deg)}}
+@keyframes ink-run{from{opacity:.05;clip-path:inset(0 100% 0 0);filter:blur(3px)}to{opacity:1;clip-path:inset(-25%);filter:blur(0)}}
+@keyframes poem{from{opacity:.1;letter-spacing:.6em}to{opacity:1;letter-spacing:.28em}}
+@keyframes seal{from{opacity:0;transform:rotate(8deg) scale(1.6)}to{opacity:1;transform:rotate(4deg) scale(1)}}
+@keyframes arrival{from{opacity:.04;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes painting-in{from{opacity:.25}to{opacity:1}}

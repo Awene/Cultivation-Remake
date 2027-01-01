@@ -1,0 +1,148 @@
+/* 功法与技艺共用资材页两栏，左页修习与所学，右页择取。 */
+.studyOwned{container-type:inline-size;min-width:0;min-height:0;display:flex;flex-direction:column}
+.studyPage .kitHeading{min-height:44px}
+#book .practiceLink,.studyMethod button{font:clamp(15px,3.6cqw,21px)/1.45 var(--kai);min-height:42px}
+#book .practiceLink{gap:6px;color:var(--red)}
+.studyPage .kitTabs{grid-template-columns:1fr 1fr}
+.studyPage .kitForm{margin:0}
+.studyPage .drawBar{margin:0;min-height:44px}
+.studyMethod{display:flex;align-items:center}
+#book .studyMethod button{padding:0 8px;font:clamp(15px,3.5cqw,20px)/1.3 var(--kai);color:var(--soft);position:relative}
+#book .studyMethod button+button:before{content:'';position:absolute;left:0;top:30%;height:40%;border-left:1px solid var(--pale)}
+#book .studyMethod [aria-pressed=true],#book .studyMethod button:hover{color:var(--red)}
+#book .studyMethod [aria-pressed=true]:after{content:'';position:absolute;inset:auto 5px 2px;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+#studyOffers{display:flex;flex-direction:column;flex:1 0 auto}
+#studyOffers .offer b{overflow-wrap:anywhere}
+#studyOffers .kitPrice{white-space:nowrap}
+#studyOffers .kitPrice b{font-variant-numeric:tabular-nums}
+#book .studyPage .kitRight{gap:clamp(7px,1.42vh,14px)}
+.studyOwned{overflow-y:auto;scrollbar-width:thin}
+.studyOwned>.training{flex:none;border-top:0;padding-top:0}
+.studyOwned .kitHeading{min-height:clamp(35px,4.8vh,52px)}
+.studyOwned .kitHeading small,.training small{color:var(--soft);font:clamp(13px,3cqw,18px)/1.35 var(--kai)}
+
+/* 左页两轮共用同阶参照，凡人沿用资材页的技艺弹窗。 */
+.training{container-type:inline-size;border-block:1px solid var(--goldline,var(--thin));padding:clamp(3px,.6vh,10px) 0 clamp(10px,1.9vh,24px);margin-bottom:clamp(3px,.7vh,12px)}
+.training .kitHeading{gap:6px}
+.training .kitHeading h2{margin:0 auto 0 0}
+:is(#book,#dialog) .trainReset{min-height:32px;padding:0 5px;font:clamp(13px,3cqw,17px) var(--kai);color:var(--soft)}
+:is(#book,#dialog) .trainReset:hover{color:var(--red)}
+.trainWheels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;margin:2px 0 clamp(5px,1vh,16px)}
+.trainWheels:before{content:"";position:absolute;inset:5% auto 5% 50%;width:1px;background:linear-gradient(transparent,var(--goldline,var(--thin)),transparent)}
+.trainWheel{container-type:inline-size;--tone:#37668e;position:relative;width:100%;max-width:clamp(186px,30vh,340px);aspect-ratio:1;justify-self:center}
+.trainWheel+.trainWheel{--tone:#207765}
+[data-theme=dark] .trainWheel{--tone:#9ec8ef}
+[data-theme=dark] .trainWheel+.trainWheel{--tone:#8ed2bd}
+.trainGroup{position:absolute;top:2%;left:3%;color:var(--tone);font:clamp(14px,7.8cqw,21px)/1.35 var(--kai);letter-spacing:.12em}
+.trainWheel>svg{transform:scale(.94);display:block;width:100%;height:100%;color:var(--tone);overflow:visible}
+.trainGrid{fill:none;stroke:currentColor;stroke-opacity:.34;stroke-width:1}
+.trainGrid circle{stroke:var(--etch);stroke-width:1.3;stroke-opacity:.55}
+.trainGrid path{stroke-dasharray:3 3}
+.trainGrid .chosen{stroke:var(--red);stroke-width:1.8;stroke-opacity:.8}
+.trainFill{fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.trainDots{fill:currentColor;stroke:var(--paper);stroke-width:1}
+.trainDots .trainHalo{fill:var(--red);opacity:.3;stroke:none}
+.trainDots .trainStar{fill:var(--etch);stroke:none}
+.trainHit{fill:transparent;cursor:pointer;pointer-events:all}
+.trainHit:hover{fill:currentColor;fill-opacity:.08}
+:is(#book,#dialog) .trainWheel button{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0;text-align:center;white-space:nowrap;width:23%;min-height:17%;transform:translate(-50%,-50%);color:var(--ink);font:clamp(13px,7.4cqw,20px)/1.1 var(--kai)}
+.trainWheel button b{letter-spacing:-.025em;font:clamp(12px,6cqw,17px)/1.1 Georgia,var(--song);color:var(--tone)}
+.trainWheel button:nth-of-type(1){left:50%;top:8.6%}
+.trainWheel button:nth-of-type(2){left:88%;top:30%}
+.trainWheel button:nth-of-type(3){left:88%;top:70%}
+.trainWheel button:nth-of-type(4){left:50%;top:91.4%}
+.trainWheel button:nth-of-type(5){left:12%;top:70%}
+.trainWheel button:nth-of-type(6){left:12%;top:30%}
+:is(#book,#dialog) .trainWheel button:disabled{opacity:.45;cursor:default}
+:is(#book,#dialog) .trainWheel button:is([aria-pressed=true],:hover:enabled),
+.trainWheel button[aria-pressed=true] b{color:var(--red)}
+.trainWheel button[aria-pressed=true] span{position:relative}
+.trainWheel button[aria-pressed=true] span:before{content:"";position:absolute;right:112%;top:40%;width:.32em;height:.32em;transform:rotate(45deg);background:var(--red)}
+.trainDetail,.trainReadout,.trainSpend{display:flex;align-items:center;justify-content:space-between;gap:clamp(4px,1.6cqw,18px);flex-wrap:wrap}
+.trainDetail{padding:4px 0;font:clamp(13px,2.8cqw,18px)/1.4 var(--kai);color:var(--soft)}
+.trainReadout strong{color:var(--ink);font:clamp(20px,4.4cqw,28px)/1.25 var(--kai)}
+.trainReadout em{font-style:normal;color:var(--red)}
+.trainSpend b,.trainReadout b,.trainScale b{font:inherit;font-family:Georgia,var(--song);color:var(--ink)}
+.trainSpend{margin-left:auto}
+.trainSpend button{padding:0;min-height:0}
+#dialog .training h2{font-size:clamp(18px,5cqw,22px)}
+#dialog .training .kitHeading{min-height:42px}
+.trainSpend b{min-width:2.1em;text-align:center}
+:is(#book,#dialog) .trainSpend button{width:clamp(34px,7cqw,44px);aspect-ratio:1;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--red);border:1px solid currentColor}
+:is(#book,#dialog) .trainSpend button:hover:enabled{background:color-mix(in srgb,var(--red) 9%,transparent)}
+:is(#book,#dialog) .trainSpend button:disabled{color:var(--soft);opacity:.48;cursor:default}
+:is(#book,#dialog) .trainSpend .ic{width:19px;height:19px}
+.trainScale{list-style:none;padding:0 2px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 0;background:linear-gradient(to right,var(--red) var(--trained),var(--thin) var(--trained)) 0 3px/100% 2px no-repeat}
+.trainScale li{text-align:right;white-space:nowrap;color:var(--soft);font:clamp(13px,2.9cqw,17px)/1.25 var(--kai)}
+.trainScale li:before{box-sizing:border-box;content:"";display:block;width:8px;height:8px;background:var(--pale);transform:rotate(45deg);margin:0 2px 7px auto}
+.trainScale li.reached:before{background:var(--red)}
+.trainScale li.reached,.trainScale li.reached b{color:var(--red)}
+@container (max-width:470px){
+  .trainReadout,.trainSpend{width:100%;justify-content:space-between}
+  .trainSpend span{margin-right:auto}
+  .trainSpend{gap:14px}
+  .trainScale b{display:block}
+  .trainScale li{font-size:14px}
+  .trainDetail{font-size:15px}
+}
+@container (max-width:182px){
+  .trainWheel>svg{transform:scale(.9)}
+  .trainWheel button[aria-pressed=true] span:before{display:none}
+  .trainGroup{left:1%;letter-spacing:0}
+}
+@container (max-width:365px){
+  .trainWheels{margin-block:7px 10px}
+  .trainScale li{font-size:13px}
+  .trainReadout{font-size:14px}
+}
+.studyLedger{flex:1;min-height:143px;display:flex;flex-direction:column}
+.studyBar,.studyFilters{display:flex;align-items:center;gap:clamp(5px,1.6cqw,14px)}
+.studyBar{justify-content:space-between;border-bottom:1px solid var(--goldline);flex:none}
+.studyBar small{color:var(--soft);font:clamp(13px,3cqw,18px)/1.45 var(--kai);white-space:nowrap}
+#book .studyFilters button{position:relative;min-height:44px;padding:0 clamp(3px,1.2cqw,10px);font:clamp(16px,3.8cqw,23px)/1.4 var(--kai);color:var(--soft);letter-spacing:.06em}
+#book .studyFilters button:hover,#book .studyFilters button[aria-pressed=true]{color:var(--red)}
+.studyFilters button[aria-pressed=true]:after,.studyFilters button[aria-pressed=true]:before{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mark) 24% 76%,transparent)}
+.studyFilters button[aria-pressed=true]:before{width:7px;height:7px;margin:auto;transform:translateY(35%) rotate(45deg);background:var(--mark);box-shadow:0 0 0 2px var(--paper);z-index:1}
+.learnedList{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;grid-auto-rows:max-content;overflow-y:auto;scrollbar-width:thin;padding:6px 1px 0}
+.learnedRow{display:flex;min-width:0;gap:5px;align-items:center;border-bottom:1px solid var(--rule);padding:clamp(6px,1.2vh,14px) 0}
+#book .learnedName{flex:1;justify-content:flex-start;text-align:left;min-width:0;gap:clamp(7px,1.8cqw,16px);min-height:48px}
+.learnedName .relic{width:clamp(37px,7.5cqw,50px);flex:none}
+.learnedName>span{min-width:0}
+.learnedName :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.learnedName b{font:clamp(17px,3.7cqw,23px)/1.4 var(--kai)}
+.learnedName small{color:var(--soft);font:clamp(13px,2.65cqw,16px)/1.5 var(--kai)}
+#book .learnedRow .refundArt{flex:none;min-height:44px;color:var(--soft);font:clamp(14px,2.9cqw,17px) var(--kai)}
+#book .learnedRow :is(.learnedName,.refundArt):hover{color:var(--red)}
+#book .learnedRow button:focus-visible,#book .studyFilters button:focus-visible{outline-offset:-2px}
+.learnedList:has(.studyBlank){grid-template-columns:1fr;grid-template-rows:1fr}
+.studyBlank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 0;color:var(--soft);text-align:center;text-wrap:balance;font:clamp(15px,3.3cqw,19px)/1.55 var(--kai)}
+#book .studyBlank .ic{height:clamp(34px,8cqw,50px);width:auto;color:var(--etch);stroke-width:1}
+@container (max-width:485px){
+  .learnedList{grid-template-columns:minmax(0,1fr)}
+  .studyFilters{gap:3px}
+  #book .studyFilters button{padding:0 4px;letter-spacing:0}
+}
+@container (max-width:350px){
+  .studyFilters{gap:1px}
+  #book .studyFilters button{padding:0 3px;font-size:15px}
+  .studyBar small{font-size:12px}
+}
+@media(max-width:350px){
+  #book[data-step="7"] #heading h1{font-size:22px;letter-spacing:.06em}
+}
+@media(max-width:730px){
+  #book .studyOwned{padding-bottom:8px;overflow:visible}
+  .studyLedger{flex:none;min-height:0}
+  .learnedList{flex:none;max-height:210px}
+  .studyBlank{padding-block:10px}
+  #book .studyPage .kitRight{padding-top:10px}
+}
+@media(min-width:731px) and (max-height:730px){
+  .training{padding-block:1px 8px;margin-bottom:2px}
+  .trainWheels{margin-block:2px}
+  .trainScale{margin-top:5px}
+  .training .kitHeading{min-height:34px}
+  #book .studyPage .kitRight{gap:6px}
+}
+
+#book .lifeScroll .reviewLine[data-v="8"]{grid-template-columns:5em minmax(0,1fr) 18px}

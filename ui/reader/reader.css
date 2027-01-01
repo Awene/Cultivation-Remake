@@ -1,0 +1,125 @@
+/* 与月下问道共用纸、墨和行楷。局部变量只送给行动栏和已绑定卡的可见正文。 */
+:is(#remake_plan_d_bar,#chat[data-remake-reader]){
+  --cr-paper:var(--remake-paper); --cr-ink:var(--remake-ink); --cr-soft:var(--remake-soft);
+  --cr-wash:var(--remake-wash); --cr-line:var(--remake-edge); --cr-gold:var(--remake-gold);
+  --cr-accent:var(--remake-jade); --cr-seal:var(--remake-red);
+  --cr-song:"Songti SC","Noto Serif CJK SC","Noto Serif SC","SimSun","宋体",serif;
+  --cr-kai:"KaiTi","楷体","Kaiti SC","STKaiti","FangSong",var(--cr-song);
+  --cr-fang:"FangSong","仿宋","STFangsong",var(--cr-song);
+  --cr-flow:"STXingkai","华文行楷",var(--cr-kai);
+  --cr-mist:color-mix(in srgb,var(--cr-paper) 88%,transparent);
+}
+[data-remake-theme=dark] :is(#remake_plan_d_bar,#chat[data-remake-reader]){
+  --cr-mist:color-mix(in srgb,var(--cr-paper) 94%,transparent)
+}
+
+/* TT 自行替换流式内容、候选和历史楼。只装饰它的正文容器，保持各面板与状态栏为原有直接子节点。 */
+#chat[data-remake-reader=song]{--cr-text:var(--cr-song)}
+#chat[data-remake-reader=kai]{--cr-text:var(--cr-kai)}
+#chat[data-remake-reader=fang]{--cr-text:var(--cr-fang)}
+#chat[data-remake-reader=host]{--cr-text:initial}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text:not(:empty,:has(.edit_textarea,.remake-rain-cover)){
+  box-sizing:border-box;
+  padding:clamp(14px,2vw,24px) clamp(12px,2.4vw,32px);
+  border-block:1px solid var(--cr-line);
+  background:linear-gradient(var(--cr-mist),var(--cr-paper) 135px),
+    var(--cr-cloud,none) right 64% / cover no-repeat var(--cr-paper);
+  text-shadow:none; color:var(--cr-ink);
+  font-family:var(--cr-text,inherit);font-size:var(--cr-size);font-weight:400;
+  line-height:1.95;overflow-wrap:anywhere;
+  hanging-punctuation:first last;
+}
+#chat[data-remake-reader] .mes[is_user=true]:not([is_system=true]) .mes_text:not(:empty,:has(.edit_textarea)){
+  background:var(--cr-wash);border:0;border-inline-start:3px solid var(--cr-seal);
+  padding-block:10px;line-height:1.7
+}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text:not(:has(.edit_textarea,.remake-rain-cover)) > :is(p,now_plot){
+  display:block;margin-block:0 .78em;line-height:inherit;
+}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text > :is(p,now_plot):last-child{margin-bottom:0}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text > :is(p,now_plot):empty{display:none}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text > :is(p,now_plot) :is(q,strong){color:var(--cr-accent)}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text > :is(p,now_plot) :is(em,i){color:var(--cr-gold)}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text > :is(p,now_plot) a{color:var(--cr-seal);text-decoration:underline}
+#chat[data-remake-reader] .mes[mesid]:not([is_system=true]) .mes_text > :is(.remake-event,.remake-floor-status,[data-remake-placement]){
+  font:16px/1.5 var(--cr-kai)
+}
+
+/* 行动栏不继承 #form_sheld 的 nowrap。展开区独立滚动，底部始终给原生输入框留位置。 */
+#remake_plan_d_bar{
+  box-sizing:border-box;container:cr-desk / inline-size;width:100%;min-width:0;
+  --cr-bar-limit:min(56dvh,570px);
+  max-height:var(--cr-bar-limit);overflow:auto;overscroll-behavior:contain;
+  margin:0;padding:6px 12px 3px;column-gap:14px;row-gap:0;
+  font:15px/1.4 var(--cr-kai);white-space:normal;overflow-wrap:anywhere;
+  border:0;border-block:1px solid var(--cr-line);border-radius:0;
+  background:linear-gradient(100deg,var(--cr-paper) 25%,var(--cr-mist)),
+    var(--cr-cloud,none) right 71% / cover no-repeat var(--cr-paper);
+}
+#remake_plan_d_bar [hidden]{display:none!important}
+#remake_plan_d_bar:has(#cr-quick:not([hidden]) .cr-actors:not([hidden])){--cr-bar-limit:min(63dvh,570px)}
+@media (max-height:650px){
+  #remake_plan_d_bar:has(#cr-quick:not([hidden])){--cr-bar-limit:64dvh}
+}
+#remake_plan_d_bar :where(.cr-toolbar,#cr-reading,#cr-quick){flex:1 0 100%;min-width:0;box-sizing:border-box}
+#remake_plan_d_bar :where(.cr-toolbar,#cr-reading){
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap
+}
+#remake_plan_d_bar .cr-toolbar{
+  padding-block:0 3px
+}
+#remake_plan_d_bar .ic{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#remake_plan_d_bar :where(.cr-toolbar,#cr-reading) button,
+#remake_plan_d_bar #cr-reading select{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:var(--cr-ink);background:none;border:0;padding:4px 8px;border-radius:2px;
+  margin:0;cursor:pointer;font:17px/1.25 var(--cr-kai);white-space:nowrap;
+  text-shadow:none;min-height:36px;min-width:36px;touch-action:manipulation
+}
+#remake_plan_d_bar #remake_d_run_btn{
+  position:relative;isolation:isolate;font:22px/1 var(--cr-flow);
+  padding-inline:16px;min-height:42px;color:#fffaf2
+}
+#remake_d_run_btn svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:#a72d25}
+#remake_plan_d_bar #remake_d_run_btn:enabled:hover svg{color:#c13d2e}
+#remake_plan_d_bar #remake_d_quick::after{
+  content:'';margin:-3px 2px 0 3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+  width:6px;height:6px;transform:rotate(45deg)
+}
+#remake_plan_d_bar #remake_d_quick[aria-expanded=true]::after{transform:rotate(225deg);margin-top:3px}
+#remake_plan_d_bar #remake_d_tutorial{margin-left:auto}
+#remake_plan_d_bar #remake_d_reading{font:21px/1 var(--cr-kai)}
+#remake_plan_d_bar :where(.cr-toolbar,#cr-reading) button:is([aria-expanded=true],:enabled:hover):not(#remake_d_run_btn){
+  color:var(--cr-seal);background:var(--cr-wash)
+}
+#remake_plan_d_bar :is(button,select):disabled{cursor:not-allowed;opacity:.55}
+#remake_plan_d_bar :focus-visible{outline:2px solid var(--cr-accent);outline-offset:-2px}
+#remake_plan_d_bar :is(#cr-quick,#cr-reading){order:2;border-top:1px solid var(--cr-line);padding:9px 0}
+#remake_plan_d_bar #cr-reading{font-size:16px;gap:6px 22px}
+#remake_plan_d_bar #cr-reading :is(label,div){display:flex;align-items:center;gap:6px}
+#remake_plan_d_bar #cr-reading select{color:var(--cr-ink);background-color:var(--cr-paper);border:1px solid var(--cr-line)}
+#remake_plan_d_bar #cr-reading output{min-width:45px;text-align:center;font:16px Georgia,serif;font-variant-numeric:tabular-nums}
+#remake_plan_d_bar #cr-default{color:var(--cr-seal)}
+@container cr-desk (max-width:810px){
+  #remake_plan_d_bar .cr-toolbar button{font-size:16px;padding-inline:4px}
+  #remake_plan_d_bar .cr-toolbar button:not(#remake_d_theme) .ic{display:none}
+  #remake_plan_d_bar #remake_d_run_btn{font-size:20px;padding-inline:12px}
+}
+@container cr-desk (max-width:580px){
+  #remake_plan_d_bar .cr-toolbar{display:grid;grid-template-columns:auto 1fr 1fr .5fr .5fr;gap:0 3px}
+  #remake_plan_d_bar .remake-hero-avatar{grid-area:1/1/3/2;width:36px}
+  #remake_plan_d_bar #remake_d_run_btn{grid-column:2;justify-self:center}
+  #remake_plan_d_bar #remake_d_quick{grid-column:3}
+  #remake_plan_d_bar #remake_d_opening{grid-column:4/6}
+  #remake_plan_d_bar .cr-toolbar:has(#remake_d_opening[hidden]) #remake_d_run_btn{grid-column:2/4;justify-self:stretch}
+  #remake_plan_d_bar .cr-toolbar:has(#remake_d_opening[hidden]) #remake_d_quick{grid-column:4/6}
+  #remake_plan_d_bar #remake_d_tutorial{grid-row:2;grid-column:2;margin:0}
+  #remake_plan_d_bar #remake_d_control{grid-row:2;grid-column:3}
+  #remake_plan_d_bar #remake_d_reading{grid-column:4;grid-row:2}
+  #remake_plan_d_bar #remake_d_theme{grid-column:5;grid-row:2}
+}
+@container cr-desk (max-width:345px){
+  #remake_plan_d_bar .remake-hero-avatar{display:none}
+  #remake_plan_d_bar .cr-toolbar button{font-size:15px;padding-inline:1px}
+  #remake_plan_d_bar #remake_d_run_btn{font-size:18px;padding-inline:8px}
+}

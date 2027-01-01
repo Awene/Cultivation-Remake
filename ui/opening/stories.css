@@ -1,0 +1,201 @@
+/* 开篇沿用卷面的行格。上行分卷，下行题名、落款。 */
+#book .storylist{grid-template-columns:repeat(3,minmax(0,1fr))}
+#book .storylist button{position:relative;min-height:46px;gap:.45em;padding:clamp(9px,1.35vh,16px) 0;box-shadow:none}
+#book .storylist button[aria-pressed=true]::after{
+  content:"";position:absolute;inset:auto 3% -2px;height:4px;background:var(--mark);
+  clip-path:polygon(0 55%,5% 32%,48% 10%,95% 33%,100% 65%,89% 68%,94% 79%,56% 77%,24% 94%,4% 78%)
+}
+#book .storylist button:disabled{cursor:default;color:var(--soft)}
+#book .storylist small{font:12px/1.5 var(--song);letter-spacing:0;border:1px solid var(--rule);padding:0 .2em}
+#book .storylist .ic{width:1.35em;height:1.35em}
+#book .storyLine,#book .storyNames,#book .storyRole,#book .storyByline{
+  display:flex;align-items:center;gap:0 12px;flex-wrap:wrap
+}
+#book .storyLine{margin-top:7px;min-height:42px;justify-content:space-between;row-gap:5px}
+#book .storyNames{flex-wrap:nowrap;gap:2px;max-width:100%}
+#book .storyNames [data-a=story-index]{
+  display:flex;align-items:center;gap:clamp(7px,1vw,18px);min-height:44px;min-width:0;
+  font:clamp(21px,1.8vw,28px)/1.35 var(--kai);letter-spacing:.06em;white-space:normal;overflow-wrap:anywhere
+}
+#book .storyNames small{
+  display:flex;align-items:center;color:var(--red);white-space:nowrap;gap:.3em;
+  font:clamp(15px,1.15vw,17px)/1.7 var(--kai);letter-spacing:0
+}
+#book .storyNames [data-a=story-index]:hover small{text-decoration:underline;text-underline-offset:.3em}
+#book .storyTurn{width:42px;height:44px;flex:none;color:var(--soft)}
+#book .storyTurn .ic{width:17px;height:17px}
+#book .storyTurn:last-child .ic{transform:rotate(180deg)}
+#book .storyTurn:enabled:hover{color:var(--red);background:radial-gradient(closest-side,var(--inkwash),transparent)}
+#book .storyTurn:disabled{color:var(--rule);cursor:default}
+#book .storyRole,#book .storyByline{font:clamp(16px,1.35vw,20px)/1.7 var(--kai);gap:10px;overflow-wrap:anywhere}
+#book .storyRole small{font:14px var(--song);color:var(--soft);padding-inline-end:9px;border-right:1px solid var(--rule)}
+#book .storyByline{width:100%}
+#book .storyByline input{min-width:0;flex:1;min-height:40px;border-bottom:1px solid var(--rule);padding-inline:.45em}
+#book .storyNotice{font:16px/1.6 var(--kai);color:var(--red);text-wrap:pretty}
+#book .storyNotice button{min-height:44px;white-space:normal}
+#book[data-step="5"] #workspace{justify-content:flex-start;gap:clamp(10px,1.6vh,20px)}
+#book .manuscript{min-width:0}
+#book .storyHead{display:flex;flex-wrap:wrap;align-items:center;gap:0 .9em}
+#book .manuscript .storymeta{justify-content:flex-start;gap:0 1em;flex:1 1 auto;min-width:0}
+#book .manuscript .storymeta span{overflow-wrap:anywhere}
+#book .manuscript .storymeta span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:961px){
+  #book .manuscript .storymeta span:last-child::before{content:"";width:1px;height:.9em;background:var(--rule);margin-right:.35em}
+}
+#book .storyHead .wordcount{margin-left:auto}
+/* 正文与页面一同滚动，横拖沿用翻页。只在改写时为输入框单独保留滚动区。 */
+#book #storyText,#book .storyLife textarea{
+  --gridline:1.9em;display:block;padding:0 .24em;min-height:calc(3 * var(--gridline));
+  font-family:var(--fang);line-height:var(--gridline);border-radius:0;scrollbar-width:thin;
+  background:linear-gradient(transparent calc(100% - 1px),var(--rule) 0) 0 0 / 100% var(--gridline) local
+}
+#book #storyText{
+  --gridline:1.82em;margin:5px 0 4px;
+  font-size:clamp(18px,1.36vw,23px);letter-spacing:.025em;color:var(--ink);
+  background-image:linear-gradient(transparent calc(100% - 1px),color-mix(in srgb,var(--rule) 60%,transparent) 0)
+}
+#book .storyReading{
+  overflow-wrap:anywhere;
+  -webkit-user-select:none;user-select:none;touch-action:pan-y pinch-zoom;cursor:grab
+}
+#book .storyReading p,#book .reviewProse p,#dialog .passage p{
+  margin:0;font:inherit;line-height:inherit;letter-spacing:inherit;white-space:pre-wrap;
+  text-indent:2em;text-align:justify;line-break:strict;overflow-wrap:anywhere
+}
+#book .storyReading p.spaced,#book .reviewProse p.spaced,#dialog .passage p.spaced{text-indent:0}
+#dialog:has(.endArt){width:min(710px,94vw)}
+#dialog:has(.endArt) .passage{text-indent:0;font-size:clamp(17px,1.48vw,21px);line-height:1.85}
+#book .storyReading:active{cursor:grabbing}
+#book .storyReading>span{color:var(--soft);font-family:var(--kai)}
+#book textarea#storyText{
+  height:clamp(6lh,42dvh,13lh);height:round(down,clamp(6lh,42dvh,13lh),1lh);
+  background-color:color-mix(in srgb,var(--paper) 55%,transparent)
+}
+#book .storyLife textarea{--gridline:1.8em;min-height:calc(2 * var(--gridline));font-size:clamp(16px,1.5vw,21px)}
+#book :is(#storyText,.storyLife textarea,.storyByline input)::placeholder{color:var(--soft);opacity:1}
+#book :is(#storyText,.storyLife textarea):focus-visible{outline:1px solid var(--mark);outline-offset:2px}
+#book .storyLife small{font:14px Georgia,var(--song);font-variant-numeric:tabular-nums}
+#book #storyActions{gap:clamp(12px,1.7vw,24px);flex-wrap:wrap}
+#book #storyActions button{min-height:40px;color:var(--soft);font:clamp(16px,1.35vw,20px) var(--kai);letter-spacing:.05em}
+#book #storyActions :is(button:first-child,button:hover){color:var(--red)}
+#book #storyActions button:hover{text-decoration:underline;text-underline-offset:.35em}
+#book #storyActions .storyChanged{font:14px var(--song)}
+#book .manuscript .wordcount{gap:4px 10px}
+@media(min-width:761px) and (max-height:830px){
+  #book[data-step="5"] #workspace{gap:8px;padding-block:12px}
+  #book .storylist button{padding-block:6px;min-height:40px}
+  #book .storyLine{margin-top:4px}
+  #book #storyText{margin-top:3px;font-size:clamp(18px,1.35vw,21px)}
+  #book .storyLife textarea{height:calc(2 * var(--gridline))}
+}
+@media(max-width:960px){
+  #book .storylist b{font-size:clamp(15px,3.8vw,18px)}
+  #book .storylist button{letter-spacing:.02em;gap:.28em}
+  #book .storylist .ic{width:18px;height:18px}
+  #book .storyRole{font-size:16px}
+  #book .storyRole small{font-size:13px}
+}
+@media(max-width:760px){
+  #book[data-step="5"] #workspace{gap:14px}
+  #book .storylist button,#book .storyNames button,#book #storyActions button{min-height:44px}
+  #book #storyActions button{min-width:44px}
+  #book .manuscript .storymeta{font-size:14px}
+  #book .storyByline input{font-size:16px}
+}
+@media(max-width:390px){
+  #book .storylist .ic{display:none}
+  #book .storylist button{gap:2px}
+  #book .storylist small{padding-inline:1px}
+  #book #storyActions{gap:10px}
+  #book #storyActions .ic{display:none}
+}
+@media(max-width:560px){
+  #book .manuscript .storymeta{flex:1 1 12em;display:grid;gap:0;line-height:1.55}
+  #book .manuscript .storymeta span:last-child{padding-left:calc(1em + 7px)}
+  #book #storyText{margin-top:10px}
+  #book .storyNames{width:100%;justify-content:space-between}
+  #book .storyNames [data-a=story-index]{justify-content:space-between;flex:1;flex-wrap:wrap;row-gap:1px}
+  #book .storyNames small{font-size:14px}
+  #book .storyNames small .ic{width:17px}
+  #book .storyRole{margin-inline:auto}
+}
+@media(max-width:350px){
+  #book .storyNames [data-a=story-index]{justify-content:center}
+  #book .storyNames small .ic{display:none}
+}
+/* 选篇悬窗以团扇取景，卷标朱印标出本次改稿。目录单独滚动，检索始终在手边。 */
+#dialog:has(.storyIndex){width:min(792px,94vw);height:min(85dvh,760px)}
+#dialog .glassBody:has(.storyIndex){overflow:hidden;padding-block:4px 20px}
+#dialog .glassBody>.storyIndex{display:flex;flex-direction:column;flex:1;min-height:0}
+#dialog .storyFilters{
+  display:flex;align-items:center;gap:clamp(8px,2vw,24px);padding-block:2px 8px;
+  border-bottom:1px solid var(--rim);font:16px/1.5 var(--kai)
+}
+#dialog .storyFilters label,#dialog .storyFilters .onlyStories{display:flex;align-items:center;gap:.45em;min-height:44px}
+#dialog .storyFilters label{min-width:0;flex:1;color:var(--soft);padding-inline:2px}
+#dialog .storyFilters input{
+  background:transparent;border:none;min-width:0;flex:1;font:17px/1.65 var(--kai);color:var(--ink);padding:.2em 0
+}
+#dialog .storyFilters input::placeholder{color:var(--soft);opacity:1}
+#dialog .storyFilters label:focus-within{color:var(--ruby);box-shadow:0 1px var(--mark)}
+#dialog .onlyStories{padding:0 3px}
+#dialog .onlyStories .ic{width:17px;height:17px;stroke:transparent;border:1px solid var(--soft);border-radius:3px}
+#dialog .onlyStories[aria-pressed=true] .ic{stroke:currentColor;stroke-width:2.5;border-color:currentColor}
+#dialog .storyFilters output{font:14px var(--song);font-variant-numeric:tabular-nums;color:var(--soft)}
+#dialog .storyLeaves{
+  flex:1;min-height:0;display:grid;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;
+  gap:0 clamp(16px,4vw,38px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:var(--rim) transparent;padding-right:4px
+}
+#dialog .storyLeaves>p{grid-column:1/-1;text-align:center;font:18px/1.8 var(--kai)}
+#dialog .storyLeaves:focus-visible{outline:2px solid var(--mark);outline-offset:1px}
+#dialog .storyEntry{
+  position:relative;justify-content:start;gap:clamp(14px,2vw,20px);padding:15px 9px;white-space:normal;
+  border-bottom:1px solid var(--rule);min-height:108px;content-visibility:auto;contain-intrinsic-height:auto 80px
+}
+#dialog .storyEntry:focus-visible{outline-offset:-2px}
+#dialog .storyEntry:enabled:is(:hover,[aria-pressed=true]){
+  background:linear-gradient(90deg,transparent 1%,var(--inkwash),transparent);color:var(--ruby)
+}
+#dialog .storyEntry:disabled{cursor:default;color:var(--soft)}
+#dialog .storyMoon{
+  display:block;position:relative;flex:none;width:clamp(56px,9vw,72px);aspect-ratio:1;
+  border-radius:50%;box-shadow:0 0 0 2px var(--glaze),0 0 0 3px var(--rim)
+}
+#dialog .storyMoon::after{
+  content:'';position:absolute;inset:-7px;transform:rotate(-25deg);border:1px solid var(--etch);
+  border-inline-color:transparent;border-radius:50%;opacity:.65
+}
+#dialog .storyEntry[aria-pressed=true] .storyMoon::after{border-block-color:var(--mark);opacity:1}
+#dialog .storyMoon span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
+#dialog .storyMoon img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.36);transform-origin:32% 24%}
+#dialog .storyEntry:disabled img{opacity:.78;filter:saturate(.55)}
+#dialog .storyCopy{display:grid;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere}
+#dialog .storyCopy b{display:flex;align-items:center;gap:6px;font:clamp(20px,2.8vw,24px)/1.3 var(--kai);letter-spacing:.08em}
+#dialog .storyCopy em{border:1px solid currentColor;font:14px/1 var(--kai);color:var(--ruby);padding:2px;transform:rotate(4deg)}
+#dialog .storyCopy>span{font:16px/1.55 var(--fang);color:var(--ink)}
+#dialog .storyCopy small{display:flex;align-items:center;gap:4px;font:14px/1.5 var(--song)}
+#dialog .storyCopy .ic{width:15px;height:15px}
+#dialog .storyEntry[aria-pressed=true] small{color:var(--ruby)}
+@media(max-width:680px){
+  #dialog .storyLeaves{grid-template-columns:minmax(0,1fr)}
+  #dialog .storyEntry{padding-block:11px;min-height:98px;gap:18px}
+  #dialog .storyFilters label{gap:6px}
+  #dialog .storyFilters label .ic{width:17px}
+  #dialog .storyFilters input{font-size:16px}
+}
+@media(max-width:420px){
+  #dialog .storyFilters output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-height:490px){
+  #dialog:has(.storyIndex){--band:55px;height:95dvh;max-height:95dvh}
+  #dialog:has(.storyIndex) .modalHead h3{font-size:22px}
+  #dialog .glassBody:has(.storyIndex){padding-block:0 10px}
+}
+/* 单篇剧情只展示画稿、开篇条件与返回选址入口。 */
+#dialog:has(.storySingle){width:min(458px,94vw)}
+#dialog .storySingle{display:grid;gap:10px}
+#dialog .storySingle .storyEntry{content-visibility:visible;opacity:1;padding-inline:3px}
+#dialog .storySingle .storyEntry:disabled small{color:var(--ruby);font-size:15px}
+#dialog .storyHome{justify-self:end;color:var(--ruby);font:17px var(--kai);gap:6px;min-height:42px}
+#dialog .storyHome .ic{width:19px;height:19px}

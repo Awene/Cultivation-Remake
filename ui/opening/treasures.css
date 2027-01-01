@@ -1,0 +1,189 @@
+.rm-item-art{display:block;pointer-events:none;flex:none;aspect-ratio:1;border-radius:9%;box-shadow:0 2px 4px #14172e24}
+:is(.artSeal,.relic,.relicChoice i)>.rm-item-art{width:100%;height:100%}
+#book .relicChoice i:has(.rm-item-art){border:0;background:none;box-shadow:none}
+[data-theme=dark] .rm-item-art[data-empty]{filter:brightness(.74) saturate(.88)}
+#book .kitTabs .rm-item-art{width:clamp(17px,4.8cqw,26px);height:auto}
+.inkOptions .rm-item-art{width:24px;height:24px}
+#book .kitTabs button{background:transparent;box-shadow:none;min-height:44px}
+#book .kitTabs{border:none;position:relative;gap:2px}
+#book .kitTabs:before,.kitForm .qualityRail:before{
+  position:absolute;content:"";height:1px;bottom:0;left:0;right:0;background:linear-gradient(90deg,transparent,var(--goldline) 14% 86%,transparent)
+}
+#book .kitTabs button[aria-pressed=true]:before{
+  content:"";position:absolute;inset:3% 0 0;background:linear-gradient(0deg,var(--inkwash),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent);border-bottom:2px solid var(--mark)
+}
+/* 题签只承载可变选项，品阶以五色连珠直接选，题名写在独立的笔线上。 */
+#book .kitForm{display:flex;flex-wrap:wrap;gap:5px 1%;margin:clamp(9px,1.8vh,18px) 0 0}
+#book .studyPage .kitForm{margin:0}
+#book .kitForm .kitField{
+  flex:1 1 29%;height:clamp(40px,5.4vh,52px);gap:clamp(5px,1.65cqw,13px);
+  border:none;padding-inline:clamp(4px,1cqw,10px) 21px;font:clamp(16px,3.6cqw,21px)/1.2 var(--kai);
+  background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--light) 45%,transparent) 40%,transparent)
+}
+#book .studyPage .kitForm .kitField{flex-basis:43%}
+#book .kitForm .kitField:is(:hover,:focus-within,[aria-expanded=true]){
+  color:var(--red);background:linear-gradient(100deg,transparent,var(--inkwash) 45%,transparent)
+}
+#book .kitForm .kitField+.kitField:not(.long):before{content:"";position:absolute;left:0;top:26%;bottom:26%;border-left:1px solid var(--goldline)}
+#book .kitForm .kitField span,#book .qualityRail>span{
+  color:var(--soft);font:clamp(13px,3cqw,16px)/1.3 var(--kai);letter-spacing:.1em;flex:none
+}
+#book .kitForm .pickControl b{padding:0;letter-spacing:.02em}
+#book .kitForm .kitField.long{
+  flex-basis:100%;padding-right:0;background:none;
+  border-image:linear-gradient(90deg,transparent,var(--goldline) 9% 89%,transparent) 1;border-bottom:1px solid
+}
+#book .kitForm .kitField:focus-within{outline:2px solid var(--mark);outline-offset:-2px}
+#book .kitForm .kitField.long:focus-within{outline:none;border-image:none;border-color:var(--red)}
+#book .kitForm .kitField.long input{font-family:var(--kai);padding-left:.3em}
+.qualityRail{
+  flex:1 0 100%;display:flex;position:relative;justify-content:space-between;align-items:center;
+  padding:1px 1%;min-height:48px;isolation:isolate
+}
+.kitForm .qualityRail:before{bottom:50%;left:11%;right:2%;z-index:-1}
+.qualityRail label{
+  position:relative;display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;cursor:pointer;
+  font:clamp(15px,3.3cqw,19px)/1.4 var(--kai)
+}
+#book .qualityRail input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.qualityRail b{
+  pointer-events:none;font-weight:400;padding:4px clamp(3px,1.35cqw,10px);color:var(--quality,var(--soft));position:relative;white-space:nowrap;
+  background:radial-gradient(ellipse,var(--paper) 32%,transparent 75%)
+}
+.qualityRail label[data-rank="黄"]{--quality:#945d1a}
+.qualityRail label[data-rank="玄"]{--quality:#256884}
+.qualityRail label[data-rank="地"]{--quality:#79548a}
+.qualityRail label[data-rank="天"]{--quality:#a6382a}
+[data-theme=dark] label[data-rank="黄"]{--quality:#efc27f}
+[data-theme=dark] label[data-rank="玄"]{--quality:#87d3ec}
+[data-theme=dark] label[data-rank="地"]{--quality:#e0b5ff}
+[data-theme=dark] label[data-rank="天"]{--quality:#ffa18a}
+.qualityRail b:before{content:"";height:.36em;width:.36em;display:inline-block;margin:0 .45em .12em 0;background:currentColor;transform:rotate(45deg)}
+.qualityRail label:hover b{box-shadow:0 1px currentColor}
+.qualityRail input:focus-visible+b{outline:2px solid var(--red);outline-offset:2px}
+.qualityRail :checked+b:after{
+  position:absolute;content:"";z-index:-1;inset:0 -5%;background:var(--quality,#51647b);
+  clip-path:polygon(0 20%,9% 12%,6% 8%,93% 3%,100% 9%,94% 16%,100% 19%,96% 72%,100% 84%,88% 94%,16% 97%,1% 94%,5% 84%,0 80%,4% 47%)
+}
+.qualityRail :checked+b{color:#fffbec;background:none;isolation:isolate}
+[data-theme=dark] .qualityRail :checked+b{color:#152037}
+[data-theme=dark] .qualityRail :checked+b:after{background:var(--quality,#c3d1df)}
+.kitRight .drawBar{margin-top:5px}
+#book .kitRight .pickRow{
+  border:0;padding:clamp(7px,1.2vh,14px) 2px;
+  background:linear-gradient(90deg,transparent,var(--goldline) 12%,var(--goldline) 78%,transparent) top/100% 1px no-repeat
+}
+#book .kitRight .pickRow:has(.offer:is(:hover,:focus-visible)){background-color:color-mix(in srgb,var(--etch) 6%,transparent)}
+#book .offer .kitEffect{
+  font:clamp(14px,3cqw,17px)/1.4 var(--kai);color:var(--soft);-webkit-line-clamp:1
+}
+#book .offer .kitPrice b{font:clamp(16px,3.6cqw,21px)/1.4 var(--kai);white-space:nowrap}
+#book .offer .relic{width:clamp(43px,12cqw,75px)}
+@container (max-width:530px){
+  #book .kitForm .kitField{flex-basis:40%}
+  #book .kitForm .kitField:nth-child(odd):before{display:none}
+  #book .kitForm .kitField:not(.long):not(.pickControl){padding-right:0}
+  #book .kitTabs button{font-size:clamp(14px,3.75cqw,18px);gap:2px}
+  #book .kitTabs button .rm-item-art{width:clamp(17px,4.5cqw,22px)}
+  #book .qualityRail b:before{display:none}
+  #book .qualityRail b{padding:4px 5px}
+  #book .kitForm .qualityRail:before{opacity:0}
+}
+@container (max-width:355px){
+  #book .qualityRail b{padding:4px 3px;font-size:14px}
+  #book .kitTabs button .rm-item-art{width:16px}
+  #book .kitForm .kitField{gap:4px;padding-inline:3px 15px}
+  #book .kitForm .kitField .ic{width:12px;right:1px}
+}
+
+/* 图鉴。星轨沿用开卷画，品阶印只改变嵌金和环色。 */
+#dialog:has(.treasure){width:min(520px,94vw);max-height:min(91dvh,850px);grid-template-rows:0 minmax(0,1fr);background:var(--paper)}
+#dialog:has(.treasure) .glassHead{height:0;min-height:0;z-index:2}
+#dialog:has(.treasure) .modalHead{height:0;padding:0}
+#dialog:has(.treasure) :is(.horizon,.echo,.modalHead:after){display:none}
+#dialog:has(.treasure) h3{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#dialog:has(.treasure) .dismiss{position:absolute;right:15px;top:15px;color:#fff3d5;background:#17273690;box-shadow:0 0 0 1px #ffdf975e}
+#dialog:has(.treasure) .dismiss:hover{background:#98382b}
+#dialog:has(.treasure) .glassBody{padding:0;display:block}
+#dialog:has(.treasure):after{border-color:#cfac69aa}
+.treasure{--foil:#f1cf8c;--sea:#294e60;--jade:#16695f;isolation:isolate;overflow-wrap:anywhere;line-height:1.55}
+[data-theme=dark] .treasure{--jade:#83d9c8}
+.treasure[data-rank="黄"]{--foil:#ffdc89;--sea:#715031}
+.treasure[data-rank="玄"]{--foil:#aee8f9;--sea:#175876}
+.treasure[data-rank="地"]{--foil:#edd1ff;--sea:#5b3d70}
+.treasure[data-rank="天"]{--foil:#ffdf89;--sea:#822e29}
+.treasureSky{
+  position:relative;display:flex;align-items:center;gap:clamp(8px,4vw,24px);isolation:isolate;padding:24px 40px 21px 22px;
+  background:radial-gradient(ellipse at 40% 100%,var(--sea),#122235 94%);color:#fff9e9;
+  border-bottom:2px solid var(--foil)
+}
+.treasureSky:before,.treasureSky:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.treasureSky:before{background:var(--ridge) right 18%/cover;mix-blend-mode:luminosity;opacity:.26}
+.treasureSky:after{background:linear-gradient(105deg,transparent 10%,#08172470 44%,#09152480 78%,transparent),linear-gradient(transparent 72%,#16253070)}
+.grandSeal{position:relative;display:grid;place-items:center;width:34%;aspect-ratio:1;flex:none;color:var(--foil)}
+.grandSeal .starTracks{position:absolute;inset:50% auto auto 50%;width:120%;transform:translate(-50%,-50%);opacity:.8}
+#dialog .grandSeal .relic{width:78%;box-shadow:0 0 24px color-mix(in srgb,var(--foil) 30%,transparent)}
+.treasureTitle{font:17px/1.4 var(--kai);letter-spacing:.07em;text-shadow:0 1px 3px #101525;min-width:0;flex:1}
+.treasureTitle>div,.treasureTitle>span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.treasureTitle>div{color:#fff2cf;font-size:16px}
+.treasureTitle b{color:var(--foil);font-weight:400;border:1px solid currentColor;line-height:1.2;padding:3px 6px 2px;border-radius:2px}
+.treasureTitle i{background:var(--foil);width:4px;height:4px;transform:rotate(45deg)}
+#dialog .treasureTitle h4{margin:10px 0;text-align:left;font:clamp(26px,6.5vw,37px)/1.15 var(--flow);letter-spacing:.045em;text-wrap:balance;color:#fffaf0}
+.elementSign{display:inline-flex;align-items:center;justify-content:center;padding:0 .2em;min-width:1.52em;height:1.52em;white-space:nowrap;line-height:1;border-radius:1em;border:1px solid color-mix(in srgb,var(--ess),white 40%);background:color-mix(in srgb,var(--ess) 65%,#132942);color:#fff}
+.treasureBody{padding:20px var(--gap) 4px;font:18px/1.65 var(--kai)}
+.treasureStats{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:flex-start;margin:0 0 13px}
+.treasureStats div{display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap}
+.treasureStats dt{font:15px var(--song);color:var(--soft)}
+.treasureStats dd{margin:0;font:20px var(--kai);color:var(--jade)}
+.treasureBody h5{
+  margin:0;display:flex;gap:10px;align-items:center;color:var(--ruby);font:19px/1.5 var(--kai);letter-spacing:.12em
+}
+.treasureBody h5:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--rim),transparent)}
+.treasureBody ul{list-style:none;margin:5px 0 12px;padding:0}
+.treasureBody li{position:relative;padding-left:17px;margin:4px 0}
+.treasureBody li:before{content:"";width:6px;height:6px;position:absolute;left:1px;top:.61em;background:var(--etch);transform:rotate(45deg)}
+.treasureBody strong{color:var(--jade);font:600 1em Georgia,var(--song)}
+.treasureBody p{margin:6px 0 10px}
+.treasureBody .flavour{font:17px/1.8 var(--fang);color:var(--ink);padding:6px 0 6px 15px;border-left:2px solid var(--rim);margin:16px 0 12px}
+.treasureBody .treasureNote{color:var(--soft);font:15px/1.65 var(--kai);text-wrap:pretty}
+.essenceLine{font:14px/1.4 var(--song);display:flex;align-items:center;flex-wrap:wrap;gap:6px 17px;color:var(--soft);margin:10px 0}
+.essenceLine>div{flex:1 1 200px}
+.essenceBand{height:4px;display:flex;gap:2px;margin-bottom:6px}
+.essenceKeys{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
+.essenceKeys i{width:5px;height:5px;display:inline-block;transform:rotate(45deg);margin:0 6px 3px 2px}
+.treasureFoot{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:14px var(--gap) 21px;margin-top:6px;border-top:1px solid var(--rim);
+  background:linear-gradient(var(--ice),transparent)
+}
+.treasurePrice{display:grid;gap:4px;font:17px var(--kai)}
+.treasurePrice b{font:23px Georgia,var(--kai);color:var(--ruby)}
+.treasurePrice span+span{display:flex;align-items:center;font:14px var(--song);color:var(--soft);gap:5px}
+#dialog .treasurePrice .ic{width:15px;height:15px;color:var(--etch)}
+#dialog .takeTreasure{
+  padding:9px 22px;min-height:45px;letter-spacing:.09em;
+  border:0;color:#fff5dd;background:linear-gradient(128deg,#b94736,#982c24);
+  font:18px var(--kai);border-radius:4px;outline:1px solid #f1be798c;outline-offset:-4px
+}
+#dialog .takeTreasure:enabled:hover{background:#86241e}
+#dialog .takeTreasure:disabled{filter:grayscale(.8);opacity:.67}
+#dialog .takeTreasure:focus-visible{outline:2px solid var(--ruby);outline-offset:2px}
+#dialog .treasureFoot>.kitActions{width:100%;gap:6px}
+#dialog .treasureFoot>.kitActions .kitSummary{font-size:15px}
+@media(max-width:490px){
+  .treasureSky{padding:24px 32px 18px 13px;gap:10px}
+  .treasureTitle{font-size:15px}
+  .treasureTitle>div,.treasureTitle>span{gap:6px;font-size:14px}
+  .treasureTitle>div{margin-right:15px}
+  #dialog .treasureTitle h4{margin:8px 0;font-size:clamp(21px,6.4vw,29px);letter-spacing:0}
+  .treasureBody{font-size:16px;padding-top:14px}
+  .treasureBody .flavour{font-size:16px}
+  .treasureBody,.treasureFoot{padding-inline:20px}
+  #dialog .takeTreasure{padding-inline:13px;font-size:16px}
+  #dialog:has(.treasure) .dismiss{right:10px;top:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #book[data-motion=on]+#dialog[open] .starTracks{animation:chartReveal .55s ease-out}
+}
+@keyframes chartReveal{from{opacity:0;transform:translate(-50%,-50%) rotate(-20deg)}}

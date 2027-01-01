@@ -1,0 +1,228 @@
+/* 第七页把人物留在装备之间。左右共用一张云山底画，左侧只重绘落位的物件。 */
+#book:is([data-step="6"],[data-step="7"]){display:block;min-height:100dvh;height:auto;padding:0}
+#book:is([data-step="6"],[data-step="7"]) #scene{display:none}
+#book:is([data-step="6"],[data-step="7"]) .wash:before{inset:0;opacity:.57;filter:saturate(.72);mask-image:linear-gradient(138deg,#000 2%,#0002 50%,#0004 81%,#000)}
+[data-theme=dark] #book:is([data-step="6"],[data-step="7"]) .wash:before{opacity:.18;filter:saturate(.45)}
+#book:is([data-step="6"],[data-step="7"]) #workspace{
+  --columns:minmax(0,1.04fr) minmax(0,1fr);
+  --gutter:clamp(23px,4.5vw,86px);--edge-pad:clamp(15px,3vw,55px);
+  --fog:color-mix(in srgb,var(--paper) 82%,transparent);
+  --goldline:color-mix(in srgb,var(--etch) 46%,transparent);
+  display:grid;grid-template-columns:var(--columns);grid-template-rows:auto minmax(0,1fr);
+  align-content:start;column-gap:var(--gutter);row-gap:clamp(9px,1.9vh,24px);
+  padding:clamp(14px,3vh,34px) var(--edge-pad) 20px;
+  height:100dvh;max-width:1510px;margin:auto;position:relative
+}
+#book:is([data-step="6"],[data-step="7"]) #heading{grid-column:1;grid-row:1;margin:0}
+#book:is([data-step="6"],[data-step="7"]) #heading h1{font:clamp(29px,3.5vw,49px)/1.15 var(--flow);letter-spacing:.1em}
+#book:is([data-step="6"],[data-step="7"]) #heading h1:after{content:"";display:inline-block;width:6px;height:.65em;margin-left:.22em;transform:rotate(5deg);border-radius:2px;background:#b1372e}
+#book:is([data-step="6"],[data-step="7"]) .bar{grid-column:2;grid-row:1;order:initial}
+#book:is([data-step="6"],[data-step="7"]) .tools{position:static}
+#book:is([data-step="6"],[data-step="7"]) #fields{display:contents}
+#book:is([data-step="6"],[data-step="7"]) .error{grid-column:1/-1}
+.kit{grid-column:1/-1;display:grid;grid-template-columns:var(--columns);column-gap:var(--gutter);min-width:0;min-height:580px;position:relative;isolation:isolate}
+.kit:before{content:"";width:1px;position:absolute;left:calc(51% - 1px);height:100%;background:linear-gradient(transparent,var(--goldline) 18% 74%,transparent)}
+.kitLeft,.kitRight{container-type:inline-size;min-width:0;min-height:0}
+.kitLeft{display:grid;grid-template-rows:minmax(305px,1fr) auto}
+.kitPortrait{position:relative;isolation:isolate;min-height:0;border-block:1px solid var(--goldline)}
+/* 各立绘的双眼中点对准两排装备槽的中线，窄屏横向裁切时也以此为锚点。 */
+.kitPortrait>img{position:absolute;inset:0 auto 0 calc(50% - var(--face-x));width:100%;height:100%;object-fit:cover;object-position:var(--face-x) top;z-index:-3;mask-image:linear-gradient(90deg,transparent,#0009 19%,#000 38% 63%,#0009 83%,transparent),linear-gradient(transparent,black 8% 76%,transparent 101%);mask-composite:intersect}
+[data-theme=dark] .kitPortrait>img{filter:brightness(.79) saturate(.9)}
+.kitPortrait:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,var(--fog) 5%,transparent 33% 67%,var(--fog) 95%),linear-gradient(transparent 73%,var(--fog))}
+.kitName{position:absolute;inset:auto 28% 3%;text-align:center;text-shadow:0 0 6px var(--paper),0 0 14px var(--paper),0 0 23px var(--paper);display:grid;gap:2px}
+.kitName strong{font:clamp(26px,6.5cqw,40px)/1.1 var(--flow);letter-spacing:.08em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kitName span{font:clamp(13px,3cqw,17px) var(--kai);letter-spacing:.13em}
+.kitName span:before,.kitName span:after{content:"";display:inline-block;width:1.5em;height:1px;background:var(--etch);vertical-align:middle;margin-inline:7px}
+#wear{position:absolute;inset:2% 0;display:grid;grid-auto-flow:column;grid-template:repeat(6,1fr)/repeat(2,32%);justify-content:space-between;align-items:center;gap:2px}
+.relic{position:relative;width:clamp(31px,8.5cqw,47px);aspect-ratio:1;flex:none;display:block;transition:transform .25s}
+#book .wear{--side:90deg;position:relative;height:min(98%,57px);border-radius:44px 0 0 44px;padding:0 4px;justify-content:flex-start;gap:clamp(5px,2cqw,11px);text-align:left;min-width:0;font:clamp(14px,3.35cqw,19px)/1.2 var(--kai)}
+#book .wear:nth-child(n+7){--side:270deg;flex-direction:row-reverse;text-align:right;border-radius:0 44px 44px 0}
+#book .wear:is(:hover,:focus-visible,.worn,.fitting){background:linear-gradient(var(--side),var(--paper) 12%,var(--fog) 57%,transparent 100%);text-shadow:0 0 5px var(--paper),0 0 3px var(--paper)}
+#book .wear.fitting{color:var(--red)}
+#book .wear:is(:hover,:focus-visible,.fitting) .relic{border-radius:10%;box-shadow:0 0 0 1.5px var(--red),0 0 0 4px var(--inkwash)}
+#book .kit .wear.worn b{color:var(--red)}
+#book .kit .wear.worn:is(:hover,:focus-visible) .relic{filter:brightness(1.1)}
+
+.kit :is(.wear,.mate,.packed) span,.kitRoster span{min-width:0;display:grid;gap:1px}
+.kit :is(.wear,.mate,.packed) b,.kitRoster b,.kitRoster small,.offer b,.offer small{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kit .wear:not(.worn){text-shadow:0 1px 3px var(--paper),0 0 4px var(--paper),0 0 8px var(--paper)}
+.kit .worn b{font-size:clamp(13px,3cqw,17px);white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.kit small,.kitRoster small{font:clamp(12px,2.85cqw,15px)/1.4 var(--song);color:var(--soft)}
+#book .kit button:hover .relic{transform:translateY(-2px)}
+.kit .mates,.kit .bagList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px clamp(8px,3cqw,24px)}
+.kit .mate b{color:inherit}
+.kit .mates{padding:clamp(7px,1.55vh,20px) 0;border-bottom:1px solid var(--rule)}
+.kit .mate{display:flex;align-items:center;min-height:48px;gap:4px}
+.kit .mate button:first-child,.kit .packed{min-width:0;flex:1;justify-content:start;text-align:left;gap:clamp(7px,2.4cqw,14px);font:clamp(16px,3.9cqw,21px)/1.25 var(--kai)}
+.kit .mate em,.kitRoster em,.kit .packed em{font:normal clamp(12px,2.9cqw,16px) var(--kai);color:var(--red)}
+.kit .inkPlus{height:31px;width:31px;border-radius:50%;border:1px solid var(--goldline);color:var(--red);flex:none}
+.kit .inkPlus:hover{background:var(--inkwash)}
+#book .inkPlus .ic{width:17px;height:17px}
+.kit .bagHead,.kitHeading,.drawBar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bagHead{padding:clamp(7px,1.6vh,18px) 0}
+.kit h2{font:500 clamp(20px,4.6cqw,27px)/1.3 var(--kai);letter-spacing:.12em}
+.kit h2:before{content:"";display:inline-block;width:4px;height:.98em;background:var(--mark);margin-right:10px;vertical-align:-.1em;transform:skew(-9deg);clip-path:polygon(24% 0,100% 14%,90% 84%,0 100%)}
+.kit h2 small{letter-spacing:0}
+.kit .coins{margin-left:auto;font-size:clamp(14px,3.4cqw,18px);color:var(--soft)}
+.kit .coins b{font:20px Georgia,serif;color:var(--ink)}
+.kit .coins .ic{color:var(--etch)}
+.bagList{max-height:clamp(90px,15vh,172px);min-height:clamp(62px,10vh,115px);overflow:auto;padding:4px;align-content:start;scrollbar-width:thin}
+.kit .packed{padding:5px 2px;min-height:47px;font-size:clamp(14px,3.5cqw,18px)}
+.kit .packed em{margin-left:auto}
+.kit .packed .relic{width:clamp(28px,7cqw,38px)}
+#book .emptyBag{grid-column:1/-1;min-height:clamp(51px,9vh,100px);font:clamp(15px,3.8cqw,19px) var(--kai);color:var(--soft);background:linear-gradient(90deg,transparent,var(--fog),transparent);border-block:1px solid var(--rule);letter-spacing:.05em}
+#book .emptyBag:hover{color:var(--red)}
+
+.kitRight{display:flex;flex-direction:column;gap:clamp(6px,1.5vh,18px);padding:0 2px 7px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.kitRight>*{flex-shrink:0}
+.kitTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--goldline)}
+#book .kitTabs button{gap:clamp(3px,1.24cqw,10px);min-height:clamp(37px,5.6vh,58px);position:relative;font:clamp(16px,3.85cqw,22px) var(--kai);transition:background .25s,color .25s}
+#book .kitTabs button[aria-pressed=true]{background:linear-gradient(transparent,var(--inkwash));box-shadow:0 1px var(--red)}
+#book .kitTabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:-4px;width:6px;height:6px;background:var(--red);border:1px solid var(--paper);transform:rotate(45deg)}
+#book .kitTabs button .ic{width:clamp(17px,4.5cqw,25px);height:auto}
+.kitForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.4vh,17px) 4%;margin:clamp(12px,2.3vh,30px) 0 6px}
+.kitField{display:flex;position:relative;align-items:center;min-width:0;gap:clamp(3px,1.6cqw,12px);font-size:clamp(14px,3.5cqw,18px);
+  border-bottom:1px solid var(--rule);background:linear-gradient(0deg,color-mix(in srgb,var(--light) 44%,transparent),transparent);height:clamp(37px,5.2vh,59px);padding-left:6px}
+.kitField.long{grid-column:1/-1}
+.kitField span{color:var(--soft);font:clamp(14px,3.25cqw,18px) var(--kai);letter-spacing:.07em;white-space:nowrap}
+#book .kitField .ic{color:var(--etch);position:absolute;right:6px;width:16px;height:16px}
+#book .kitField input{display:block;padding:0 25px 0 4px;color:var(--ink);appearance:none;min-width:0;width:100%;border:none;outline:none;font:inherit;background:transparent;height:100%;text-overflow:ellipsis;outline-offset:0}
+#book .kitField input::placeholder{color:var(--soft);opacity:.82;font-family:var(--kai)}
+#book .kitField:focus-within{border-color:var(--red);background:linear-gradient(0deg,var(--inkwash),transparent)}
+.drawBar{margin-top:clamp(9px,1.8vh,21px)}
+#book .adjustKit{font:clamp(15px,3.44cqw,18px) var(--kai);color:var(--soft);min-height:36px}
+#book .adjustKit .ic{width:15px}
+#book .adjustKit[aria-expanded=true] .ic{transform:rotate(180deg)}
+#book .rollKit{position:relative;color:white;font:clamp(16px,3.7cqw,21px) var(--kai);letter-spacing:.12em;isolation:isolate;padding:0 22px;height:clamp(43px,6.25vh,59px)}
+.rollKit svg:first-child{transform-origin:right center;position:absolute;inset:0;height:100%;width:100%;z-index:-1;color:#ad3329;transition:transform .25s}
+.rollKit:hover svg:first-child{transform:scale(1.035,1.05)}
+.rollKit .ic{transition:transform .45s}
+.rollKit:hover .ic{transform:rotate(-30deg)}
+#offers{display:flex;flex-direction:column;flex:1 0 auto}
+.pickRow{display:flex;align-items:center;position:relative;gap:clamp(6px,2cqw,16px);border-top:1px solid var(--rule);flex:1;min-height:clamp(85px,11.4vh,136px);padding:7px 0}
+#book .offer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:clamp(7px,2.6cqw,18px);row-gap:4px;text-align:left;flex:1;min-width:0;padding-left:5px;white-space:normal}
+.offer .relic{grid-row:1/3;width:clamp(39px,11cqw,70px)}
+.offer span{min-width:0}
+.offer b{font:clamp(17px,4.2cqw,25px)/1.25 var(--kai);letter-spacing:.04em}
+.offer .kitPrice b{color:var(--red);font:clamp(15px,3.4cqw,20px)/1.35 var(--song)}
+.offer .kitPrice{text-align:right}
+.offer .kitEffect{grid-column:2/-1;font:clamp(14px,3.33cqw,18px)/1.27 var(--kai);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#book .addKit{flex-direction:column;color:var(--red);gap:4px;min-width:48px;height:64px}
+#book .addKit .ic{border:1px solid currentColor;border-radius:50%;width:clamp(31px,8cqw,40px);height:auto;padding:4px;transition:transform .23s,background .23s}
+#book .addKit:not(:disabled):hover .ic{background:var(--inkwash);transform:scale(1.08)}
+#book .addKit small{color:inherit;font-family:var(--kai)}
+#book .addKit:disabled,#dialog .kitActions button:disabled{cursor:default;opacity:.62;color:var(--soft)}
+#book .kitRate{font:clamp(13px,3.16cqw,17px)/1.5 var(--kai);color:var(--soft);border-top:1px solid var(--rule);padding-top:10px;text-align:center}
+.kitError{padding:12px;color:var(--red)}
+.purse{display:flex;flex-direction:column;flex:auto;justify-content:center;min-width:0}
+.purseTop{position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(6px,2cqw,16px);padding:clamp(16px,4vh,42px) 2%;border-bottom:1px solid var(--goldline)}
+.purseTop:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scene-source) center 70%/cover;opacity:.32;mask-image:linear-gradient(175deg,transparent 10%,#000 110%)}
+[data-theme=dark] .purseTop:before{opacity:.15}
+#book .purseTop .ic{color:var(--etch);width:clamp(21px,6cqw,39px);height:auto}
+.purseTop span{font:clamp(18px,4.7cqw,31px)/1 var(--flow);letter-spacing:.07em}
+.purseTop output{color:var(--red);font:clamp(24px,7cqw,50px)/1 Georgia,serif;letter-spacing:-.02em}
+.purseTop small,.bagValue small{color:var(--soft);font:clamp(14px,3.25cqw,18px)/1.25 var(--kai)}
+.purseTop small{margin-left:auto}
+.bagTier{--silk:#6e849c;display:flex;align-items:center;gap:clamp(6px,2.6cqw,17px);flex:1;min-height:82px;max-height:145px;padding:8px 2%;position:relative}
+.bagTier:nth-child(3){--silk:#366678}
+.bagTier:nth-child(4){--silk:#705383}
+.bagTier:nth-child(5){--silk:#af3930}
+.bagTier+.bagTier{border-top:1px solid var(--rule)}
+.bagTier[data-filled=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--silk) 10%,transparent),transparent 85%)}
+.bagTier[data-filled=true]:before{content:"";position:absolute;left:0;width:3px;height:42%;border-radius:100%;background:var(--silk)}
+.bagTier .rm-item-art{width:clamp(41px,13cqw,72px);height:auto}
+.bagValue{display:grid;gap:4px;white-space:nowrap}
+.bagValue span{font:clamp(14px,3.4cqw,20px)/1.25 var(--kai)}
+.bagValue b{font:clamp(20px,5.3cqw,33px)/1.1 Georgia,serif}
+.bagSteps{display:flex;align-items:center;margin-left:auto}
+.bagSteps span{font:clamp(14px,3.4cqw,19px)/1 var(--kai);width:3.4em;text-align:center}
+#book .bagSteps button{width:clamp(34px,8.6cqw,47px);aspect-ratio:1;position:relative;color:var(--red);border-radius:50%}
+#book .bagSteps button:before{content:"";position:absolute;inset:2px;border:1px solid;border-radius:50%;transition:background .16s,transform .16s}
+#book .bagSteps button:not(:disabled):hover:before{transform:scale(1.06);background:var(--inkwash)}
+#book .bagSteps .ic{width:57%;height:57%}
+#book .bagSteps button:disabled{color:var(--soft);opacity:.38;cursor:default}
+@container (max-width:330px){
+  .bagTier,.purseTop{padding-inline:1px;gap:4px}
+  .bagSteps span{width:2.55em}
+  .bagTier .rm-item-art{width:37px}
+  .purseTop .ic{display:none}
+}
+.kitReceipt{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:90%;width:max-content;background:var(--ink);color:var(--paper);padding:9px 17px;border-radius:4px;opacity:0;z-index:8}
+.kitReceipt.on{opacity:1;pointer-events:auto;bottom:auto;top:62px;box-shadow:0 4px 20px #1d202533}
+#book .kitReceipt button{display:flex;min-width:0;color:var(--paper);white-space:normal;font-family:var(--kai);text-align:left}
+#book .kitReceipt .relic{width:28px}
+#book .kitReceipt .ic{flex-shrink:0}
+#book .kitReceipt span{overflow-wrap:anywhere}
+#book .kitReceipt:not(.on) button{visibility:hidden}
+.kitFlight{position:fixed;pointer-events:none;z-index:50;display:grid;place-items:center;width:46px;height:46px;margin:-23px;filter:drop-shadow(0 4px 6px #78501747) drop-shadow(0 0 9px #ffe09e)}
+.kitFlight .relic{width:44px}
+#dialog .kitRoster,#dialog .kitActions{display:grid;gap:10px;min-width:0}
+#dialog .kitActions .light{white-space:normal;overflow-wrap:anywhere}
+#dialog .kitRoster .light{justify-content:flex-start;min-width:0;text-align:left}
+#dialog .kitRoster em{margin-left:auto;flex:none}
+#dialog .kitRoster .relic{width:38px}
+#dialog .kitSummary{font-family:var(--kai);color:var(--soft)}
+.supply-summary{overflow-wrap:anywhere}
+.supply-summary{font-size:15px;color:var(--soft)}
+.supply-summary summary{cursor:pointer;color:var(--red);padding:6px 0}
+.moon .supply-summary button{width:100%;justify-content:space-between;border-top:1px solid var(--rule);min-height:40px;white-space:normal;text-align:left}
+.supply-summary span:last-child{display:flex;gap:6px;align-items:center;flex:none}
+
+@container (max-width:420px){
+  #book .wear{gap:5px;padding-inline:1px}
+  #book .wear .relic{width:28px}
+  #book .wear.worn small{font-size:11px}
+  #book .wear.worn b{line-height:1.15}
+  #book .kitTabs button{gap:3px}
+  .kit .mate button:first-child{gap:5px}
+  #book .kit .inkPlus{height:27px;width:27px}
+  .kit .mate small{font-size:11px}
+  .kit .mate em{font-size:12px}
+  .kit .mate small{white-space:nowrap}
+  #book .offer{column-gap:7px}
+  #book .kitField input{padding-right:17px}
+  #book .kitField .ic{width:13px;right:2px}
+  .kitField{padding-left:1px}
+  #book .addKit{min-width:39px}
+  .offer .kitPrice small{font-size:11px}
+  .offer small{font-size:11px}
+  .offer .kitEffect{grid-column:1/-1;font-size:14px}
+  .offer .relic{grid-row:1}
+  #book .kitTabs button .ic{width:16px}
+}
+@media(min-width:731px) and (max-width:1020px){
+  #book:is([data-step="6"],[data-step="7"]) #workspace{--gutter:3.7vw;--edge-pad:2vw}
+  #book:is([data-step="6"],[data-step="7"]) .bar .tools button span{display:none}
+  #book:is([data-step="6"],[data-step="7"]) .bar .tools{gap:2px}
+  #book:is([data-step="6"],[data-step="7"]) .bar .tools button{background:none;width:32px}
+  #book:is([data-step="6"],[data-step="7"]) .progress .phases{gap:4px}
+}
+@media(max-width:730px){
+  #book:is([data-step="6"],[data-step="7"]) #workspace{display:flex;flex-direction:column;justify-content:start;gap:10px;padding:6px 4vw 26px;height:auto;min-height:100dvh;overflow:visible}
+  #book:is([data-step="6"],[data-step="7"]) .bar{order:-2}
+  #book:is([data-step="6"],[data-step="7"]) #heading{order:-1;position:sticky;top:0;z-index:5;padding:5px 0;background:linear-gradient(90deg,transparent,var(--fog) 20% 88%,transparent);backdrop-filter:blur(12px)}
+  #book:is([data-step="6"],[data-step="7"]) .tools button{background:none}
+  #book:is([data-step="6"],[data-step="7"]) .kit{display:block}
+  .kit:before{display:none}
+  .kitLeft{grid-template-rows:clamp(304px,82vw,460px) auto}
+  .kitRight{padding-top:20px;scroll-margin-top:44px;overflow:visible;border-top:1px solid var(--goldline)}
+  .kit .bagList{min-height:54px;max-height:172px}
+  #book .emptyBag{min-height:45px}
+  .kit .mates{padding-block:6px}
+  .kit .bagHead{padding-block:7px}
+  #book:is([data-step="6"],[data-step="7"]) .kitTabs button{min-height:43px}
+}
+@media(max-width:385px){
+  #book:is([data-step="6"],[data-step="7"]) .bar .phases{display:none}
+  .kit .mate .relic{width:clamp(21px,7vw,26px)}
+  .kit .mate button:first-child{gap:4px;font-size:15px}
+}
+@media(min-width:731px) and (max-height:705px){
+  #book:is([data-step="6"],[data-step="7"]) #workspace{padding-block:8px;row-gap:7px}
+  #book:is([data-step="6"],[data-step="7"]) .kit{min-height:515px}
+  #book .kitRight{gap:7px}
+  .kitForm{gap:6px 12px;margin-top:8px}
+  .pickRow{min-height:77px}
+  .kit .mates,.kit .bagHead{padding-block:5px}
+  .bagList{min-height:51px}
+}
