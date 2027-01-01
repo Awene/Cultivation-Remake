@@ -317,7 +317,60 @@ function sameSpeech(words,claim){
   return false
 }
 
-function speechAudience({words,links,direct,names,target,context,beats}){
+// 只解析引语外的本次私语。时间从句里的主语既不是收件人，也不能抢占主句的发话人。
+// 先找与发话动作直接相连的宾语，再向左找主句主语，不能靠“恰有两个人名”配对。
+function privateRoles(direct,names){
+  const line=direct.replace(/\s/g,'')
+  const people=mentions(line,names)
+  const receiver=people.at(-1)
+  if(!receiver)return
+  const targeted=p=>{
+    const before=line.slice(0,p.at),after=line.slice(p.end)
+    if(/^(?:的)?耳(?:边|畔|旁|侧)/.test(after))return /(?:凑|靠|贴|附|俯|在|向|到|近)(?:在|到|近|着|向)?$/.test(before)
+    return /[对向给跟同]$/.test(before)&&/^(?:低声|轻声|悄声|私下|压低声音)*(?:耳语|低语|传音|说道?|开口|道|讲|问|交代|嘱咐|[，,])/.test(after)
+  }
+  // 已转入另一人的动作就不沿用先前的接收者，重名时也不能翻回去猜收件人。
+  if(!targeted(receiver))return
+  const prefix=line.slice(0,receiver.at)
+  let speaker
+  for(const clause of prefix.split(/[，,]/)){
+    const subject=mentions(clause,names)[0]
+    if(!subject)continue
+    const intro=clause.slice(0,subject.at)
+    if(/(?:之际|的时候|之时|以后|之后|之前|过后|时|后)$/.test(clause)&&
+       !/^(?:趁|等|待|当|在|随着|直到|看着|见)/.test(clause.slice(subject.end)))continue
+    if(/^(?:随后|接着|于是|而|这时|随后才|才|便|只见|转而)*$/.test(intro))speaker=subject.id
+  }
+  return {speaker,receiver:receiver.id,others:new Set(people.slice(0,-1).map(p=>p.id))}
+}
+
+// 玩家指令只能为同一句已实际说出的私语补足省略主语。不能提供正文中缺失的收件人。
+function requestedSpeaker({source,main,quotes,ends},names,words,receiver){
+  let previous=0
+  for(const [a,b] of quotes){
+    const lead=main.slice(previous,a).split(/[。！？；\n]/).at(-1)
+    if(ends.has(b))previous=b
+    if(fact(source.slice(a+1,b-1))!==fact(words)||!whisper.test(lead)||uncertain.test(lead)||partial.test(lead))continue
+    const roles=privateRoles(lead,names)
+    if(roles?.receiver===receiver&&roles.speaker==='player')return 'player'
+  }
+}
+
+function speechAudience({words,links,direct,names,target,context,beats,input}){
+  const roles=whisper.test(direct)&&privateRoles(direct,names)
+  if(roles){
+    const {receiver}=roles
+    let speaker=roles.speaker
+    if(receiver&&speaker===undefined)speaker=requestedSpeaker(input,names,words,receiver)
+    // 只在明确听者已确定时，允许唯一匹配的两人发话拍补足省略主语。旁观者名单不能补人。
+    if(receiver&&speaker===undefined){
+      const sources=beats.filter(b=>b.observableBy?.includes(receiver)&&
+        [b.summary,...(b.newFacts??[])].some(s=>units(s).some(line=>sameSpeech(words,line))))
+      if(sources.length===1&&sources[0].observableBy.length===2)
+        speaker=sources[0].observableBy.find(id=>id!==receiver&&!roles.others.has(id))
+    }
+    return {speaker,listeners:new Set([speaker,receiver].filter(Boolean)),bound:true}
+  }
   const nearby=mentions(direct,names).filter(p=>p.id)
   const speaker=links[0]?.sender??nearby[0]?.id??(context?'player':undefined)
   const listeners=new Set(links.flatMap(m=>[m.sender,m.receiver]))
@@ -357,7 +410,9 @@ function relays(msg,words,listeners,names){
 function verifyPrivateAudience(visible,input,names,entries,beats){
   if(!entries.length||!visible)return
   const scan=narration(visible)
-  const requests=narration(String(input??'')).main
+  const source=String(input??'')
+  const request={source,...narration(source)}
+  const requests=request.main
   const requested=mentions(requests,names).filter(p=>p.id&&p.id!=='player')
   const target=new Set(requested.map(p=>p.id))
   const context=whisper.test(requests)&&target.size===1&&transfer.test(requests)
@@ -394,7 +449,7 @@ function verifyPrivateAudience(visible,input,names,entries,beats){
     if(scan.ends.has(end))previous=end
     const links=addressed.filter(m=>m.start<=start&&m.end>=end)
     const words=visible.slice(start+1,end-1)
-    const {speaker,listeners}=speechAudience({words,links,direct,names,target,context,beats})
+    const {speaker,listeners,bound}=speechAudience({words,links,direct,names,target,context,beats,input:request})
     const privateTalk=whisper.test(direct)||context&&speaker==='player'&&
       [...target].some(id=>listeners.has(id))&&!/当众|公开|高声/.test(direct)
     if(!privateTalk&&!cannotHear.test(visible.slice(end,end+65)))continue
@@ -412,7 +467,7 @@ function verifyPrivateAudience(visible,input,names,entries,beats){
       if(!parts.some(repeats))continue
       for(const id of audience){
         if(id===speaker)continue
-        const denied=privateTalk&&(listeners.size>=2&&!listeners.has(id)||
+        const denied=privateTalk&&((bound||listeners.size>=2)&&!listeners.has(id)||
           !listeners.size&&/两人|二人|两个人/.test(direct)&&audience.length>2)||missed(scan,end,names,id)
         if(!denied)continue
         const relayed=addressed.some(m=>m.start>=end&&m.receiver===id&&listeners.has(m.sender)&&
