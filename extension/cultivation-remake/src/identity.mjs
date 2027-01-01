@@ -62,12 +62,43 @@ function answerCandidate(save,permitted,requests,appeared,plan,{catalog,present=
       const verb=/(?:当面|亲口|主动|只|简短|地)*(?:自报|报出|报上|说出|告知)(?:了)?(?:自己的)?(?:本名|真名|姓名|名字)?(?:是|为)?$/.exec(who)
       const subject=verb&&who.slice(0,verb.index)
       if(verb&&(subject===alias||subject===pronoun))return true
+      // “某人的本名，且本人当面告诉了当前玩家”也明确了同一拍的双方。
+      if(pronoun&&before===alias+'本名'&&s.slice(before.length+name.length)===
+         '，'+pronoun+'本人当面告知了'+(save.玩家名??'沈青舟'))return true
       const owner=/^[，,]是([他她])?(?:当面|亲口)?自报的$/.exec(s.slice(before.length+name.length))
       return owner&&(!owner[1]||owner[1]===pronoun)&&before.startsWith(alias)&&
         /^(?:的)?(?:本名|真名|姓名)(?:是|为)?$/.test(before.slice(alias.length))
     }))
   })
   return planned?{id,alias,pronoun}:undefined
+}
+
+// 只在已经公开的唯一旧识、玩家写明本人要求改称、交接也记录同一自称时，
+// 才允许继续检查引号后的发话归属。普通小名、旁人叫法不构成改称请求。
+function addressRequest(save,input,hidden,appeared,plan,{catalog,present=save.presentNpcIds??[]}={}){
+  if(appeared.length!==1||plan?.refs?.characters?.length!==1||!input?.includes('我叫'))return
+  const [id]=appeared
+  if(plan.refs.characters[0].id!==id||[...present,...(plan.scene?.presentNpcIds??[])].some(x=>x!==id))return
+  const entry=Object.entries(save.人物).find(([,p])=>p.npc信息&&p.人物ID===id)
+  if(!entry||hidden.has(entry[0]))return
+  const [name,p]=entry,alias=p.npc信息.称呼??name
+  const gender=p.性别??catalog?.get(id)?.gender
+  const pronoun=gender==='男'?'他':gender==='女'?'她':null
+  if(!pronoun||!alias||alias==='初见之人')return
+  const turns=[...narration(input).quotes]
+  if(turns.length!==2)return
+  const [[ask,first],[at,end]]=turns
+  if(input.slice(0,ask).trim()!=='我问'+alias+'：'||!/怎么称呼你[？?]$/.test(input.slice(ask+1,first-1)))return
+  const lead=input.slice(first,at).trim()
+  if(!lead.startsWith(alias)||!/^(?:(?:放下|收起|搁下)[^，。你我他她]{1,8}，)?(?:亲口)?对我说[：:]$/.test(lead.slice(alias.length)))return
+  const requested=/^我叫([\p{Script=Han}]{2,4})[，,](?:以后|往后)就这么叫我吧[。！]$/u.exec(input.slice(at+1,end-1))?.[1]
+  if(!requested||!/^[我你](?:应下|答应)了?[。！]?$/.test(input.slice(end).trim()))return
+  const player=save.玩家名??'沈青舟'
+  const claim=alias+'亲口告诉'+player+'，'+pronoun+'叫'
+  if(plan.beats?.some(b=>b.observableBy?.includes(id)&&b.observableBy.includes('player')&&
+    b.newFacts?.some(f=>typeof f==='string'&&f.startsWith(claim)&&
+      f.slice(claim.length).split(/[，。]/)[0].replace(/[「」“”]/g,'')===requested&&!/不|没|未|转述|拒绝/.test(f))))
+    return {id,alias,pronoun,requested:input.slice(at+1,end-1)}
 }
 
 // 只处理当前候选的文字出口。内部查询、人物表键和回执里的 ID 始终保留。
@@ -109,7 +140,8 @@ export function identityScope(save,drafts,input,appeared,plan,scene){
   const selected=revealing.filter(x=>subject.includes(x.alias))
   const reveal=(selected.length?selected:revealing)
   const permitted=reveal.length===1?reveal[0]:null
-  const answerTarget=answerCandidate(save,permitted,requests,appeared,plan,scene)
+  const answerTarget=answerCandidate(save,permitted,requests,appeared,plan,scene)??
+    (!protect&&!permitted?addressRequest(save,input,hidden,appeared,plan,scene):undefined)
   function spans(text){
     if(!hidden.size||![...hidden.keys()].some(key=>text.includes(key)))return []
     const sorted=[...labels].filter(s=>text.includes(s)).sort((a,b)=>b.length-a.length)

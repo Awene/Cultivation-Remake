@@ -152,34 +152,50 @@ function dialogueSpeaker(visible,at,end,actors,save,eligible){
 
 // 限定在连续三个部分：前句用已有称呼认人，玩家当面向同一个人问名，
 // 紧邻的下一段只有该人开口。答词不参与找人，不能跨越插话或换景。
-function addressedReply(visible,question,lead,target,actors){
-  if(!target||!question)return
+function addressedReply(visible,question,lead,target,actors,player){
+  if(!target||target.requested||!question)return
   const {at,end}=question
   const words=visible.slice(at+1,end-1).trim()
   if(!/^(?:(?:(?:上回|上次|方才)?(?:还没|未曾|尚未)请教|请问|敢问|冒昧问一句)[，,]?\s*)?(?:你|您)?(?:叫什么(?:名字)?|怎么称呼|如何称呼|尊姓大名|姓甚名谁|芳名)[？?]$/.test(words))return
   const from=Math.max(0,at-240)
   const lines=visible.slice(from,at).split(sentence).slice(from?1:0).map(s=>s.trim()).filter(Boolean)
   const intro=lines.at(-1),prior=lines.at(-2)
-  if(!intro||!prior)return
-  const asking=/^(?:走近了?[，,]\s*)?[你我](?:(?:停下脚步|停住脚步|站定)[，,]\s*)?(?:抬手)?(?:(?:向|朝|对)([她他])(?:拱了拱手?|拱手|抱拳|作揖|行礼)?(?:问道?|询问)?|问([她他]))[：:]$/.exec(intro)
-  if(!asking)return
-  const role=asking[1]||asking[2]
-  if(role!==lead[0]||target.pronoun&&target.pronoun!==role)return
-  const {id,alias}=target
-  // 限定判断句中的中心名词或动作句的主语，不把称呼的领属、旁人或转述当先行词。
-  const same=s=>s===alias||alias.length>=4&&s===alias.slice(-2)
-  const label=/^(?:[她他]便|[她他]|那人)?正是(?:(?:上回|上次|先前|此前|方才)?(?:在[^，,。！？：:“”「」]{1,14})?(?:见过|遇见|遇到|碰见|见到)的)?(?:那位|那名)?([\p{Script=Han}]{2,12})$/u.exec(prior)?.[1]
-  const action=prior.match(/^([\p{Script=Han}]{2,12}?)(?:走近|走来|停下脚步|停住脚步|站定|抬头|点头|颔首)了?$/u)?.[1]
-  if(!same(label??action)||/^[她他]/.test(prior)&&prior[0]!==role)return
-  if(reported.test(prior)||reciting.test(prior)||[...actors(prior)].some(other=>other!==id))return
-  if(!/[：:]$/.test(lead)||actors(lead).size)return
-  const clauses=lead.slice(1,-1).replace(/^闻言[，,]?\s*/,'').split(/[，,]/).map(s=>s.trim())
+  if(!intro)return
+  // 玩家具名提问，答话人也以已有称呼重新出现。目光的宾语只能是刚才的
+  // 发问人，不能将第三者、转述或插话当作同一人的动作延续。
+  const named=lead.startsWith(target.alias)&&intro.startsWith(player)&&target.pronoun
+  let offset=1
+  if(named){
+    const action=intro.slice(player.length)
+    if(actors(intro).size||reported.test(action)||reciting.test(action))return
+    const gesture=/^(?:(?:合上|收起|放下)[^，,：:你我他她]{1,14}[，,])?(?:抬起双手|抬手)?(?:朝|向|对)([他她])(?:拱了拱手?|拱手|抱拳|作揖)(?:问道?)?[：:]$/.exec(action)
+    const speakers=actors(lead)
+    if(gesture?.[1]!==target.pronoun||speakers.size!==1||!speakers.has(target.id))return
+    offset=target.alias.length
+  }else{
+    if(!prior)return
+    const asking=/^(?:走近了?[，,]\s*)?[你我](?:(?:停下脚步|停住脚步|站定)[，,]\s*)?(?:抬手)?(?:(?:向|朝|对)([她他])(?:拱了拱手?|拱手|抱拳|作揖|行礼)?(?:问道?|询问)?|问([她他]))[：:]$/.exec(intro)
+    if(!asking)return
+    const role=asking[1]||asking[2]
+    if(role!==lead[0]||target.pronoun&&target.pronoun!==role)return
+    const {id,alias}=target
+    // 限定判断句中的中心名词或动作句的主语，不把称呼的领属、旁人或转述当先行词。
+    const same=s=>s===alias||alias.length>=4&&s===alias.slice(-2)
+    const label=/^(?:[她他]便|[她他]|那人)?正是(?:(?:上回|上次|先前|此前|方才)?(?:在[^，,。！？：:“”「」]{1,14})?(?:见过|遇见|遇到|碰见|见到)的)?(?:那位|那名)?([\p{Script=Han}]{2,12})$/u.exec(prior)?.[1]
+    const action=prior.match(/^([\p{Script=Han}]{2,12}?)(?:走近|走来|停下脚步|停住脚步|站定|抬头|点头|颔首)了?$/u)?.[1]
+    if(!same(label??action)||/^[她他]/.test(prior)&&prior[0]!==role)return
+    if(reported.test(prior)||reciting.test(prior)||[...actors(prior)].some(other=>other!==id))return
+    if(actors(lead).size)return
+  }
+  if(!/[：:]$/.test(lead))return
+  const clauses=lead.slice(offset,-1).replace(/^闻言[，,]?\s*/,'').split(/[，,]/).map(s=>s.trim())
   // 音色可以修饰已明确的开口动作，单凭“传来声音”不认定为此人说话。
   if(/^(?:声音|声线|嗓音)[温润清亮柔和平静冷淡沉低缓轻悦脆朗哑]{1,6}$/.test(clauses.at(-1)))clauses.pop()
   const speech=clauses.pop()
   if(!/^(?:隔着(?:面巾|面纱|斗笠|面具))?(?:只|便|才|轻轻|缓缓)?(?:[轻低小柔沉]声)?(?:开口(?:道|说)?|回答|答道|回道|道|说|应道|答|说道)$/.test(speech))return
-  if(!clauses.every(s=>replyMotion.test(s)||s==='停住脚步'))return
-  return id
+  const gaze=s=>named&&s.startsWith('目光在'+player)&&/^(?:脸上|面上|身上)(?:落|停)了?(?:一瞬|片刻)$/.test(s.slice(3+player.length))
+  if(!clauses.every(s=>replyMotion.test(s)||s==='停住脚步'||named&&(s==='略一停顿'||gaze(s))))return
+  return target.id
 }
 
 // 裸姓名本身不是证据。只接受紧邻的当面询名和单人答话，先认问答双方，最后才比对本名。
@@ -249,7 +265,7 @@ function nameAnswers(save,visible,eligible,quotes,actors,target){
       question=intro.slice(0,-1)+asked.slice(0,-1)
     }
     if(!question||question.length>80)continue
-    const linked=start===-1&&addressedReply(visible,prior,lead,target,actors)
+    const linked=start===-1&&addressedReply(visible,prior,lead,target,actors,save.玩家名??'沈青舟')
     const id=linked||directAnswer(question,lead)
     if(!id)continue
     const after=visible.slice(end,end+96).trimStart().split(sentence)[0]
@@ -260,6 +276,30 @@ function nameAnswers(save,visible,eligible,quotes,actors,target){
     if(people.get(id)===alias)answers.set(at,{id,alias,pos:at+1+answer[0].lastIndexOf(alias)})
   }
   return answers
+}
+
+// 独立答语采用后置发话提示。必须先有问向本人的上一段话，随后镜头中的
+// 具名主语、连续动作和引号后的代词全部一致。回答里的名字不用于找人。
+function attributedAddress(visible,at,end,quotes,actors,target,playerNames){
+  if(!target?.requested||!end)return
+  const {id,alias,pronoun,requested}=target
+  const answer=visible.slice(at+1,end-1)
+  if(answer!==requested)return
+  const voice=visible.slice(end).trimStart().split(sentence)[0]
+  if(!voice.startsWith(pronoun)||!/^(?:说道|说|答道|回答道)$/.test(voice.slice(1)))return
+  const prior=[...quotes].findLast(([i])=>i<at)
+  if(!prior||!/怎么称呼你[？?]$/.test(visible.slice(prior[0]+1,prior[1]-1)))return
+  const ask=visible.slice(0,prior[0]).trim().split(sentence).at(-1)
+  if(!/^[你我]/.test(ask)||!ask.endsWith(alias+'：')||!/[，,]问/.test(ask)||reported.test(ask)||reciting.test(ask))return
+  const text=visible.slice(prior[1],at).trim()
+  const lines=text.split(sentence).map(s=>s.trim()).filter(Boolean)
+  if(text.length>150||lines.length!==2||!lines[0].startsWith(alias)||!lines[1].startsWith(pronoun))return
+  const ids=actors(text)
+  if(ids.size!==1||!ids.has(id)||otherSubject.test(lines[0].slice(alias.length))||otherSubject.test(lines[1].slice(1)))return
+  const chain=text.slice(alias.length).replace(/(?:朝|向|对)[我你](?:这边)?看/g,'看')
+  if([...playerNames].some(n=>chain.includes(n))||reported.test(chain)||reciting.test(chain)||/[你我：:“”「」]|旁人|别人|同伴|弟子|师父|来人|另一|插嘴|抢答|接话|代答|说|传音/.test(chain))return
+  if(!/^(?:把|抬|放|点|收|停|垂|转)/.test(lines[1].slice(1)))return
+  return id
 }
 
 // “我对身边的甲说”只出现一个 NPC，也只能证明甲被提到。先找主语位置，
@@ -305,7 +345,8 @@ export function publicIntroductions(save,visible,eligible,panels,onName,answerTa
     const ids=actors(speaker)
     const previous=!ids.size&&match[1]?(speaker.trim()
       ?precedingSpeaker(prefix,speaker,actors,save,eligible)
-      :dialogueSpeaker(visible,at,quotes.get(at),actors,save,eligible)):null
+      :dialogueSpeaker(visible,at,quotes.get(at),actors,save,eligible)??
+        attributedAddress(visible,at,quotes.get(at),quotes,actors,answerTarget,playerNames)):null
     if(previous)ids.add(previous)
     if(!previous&&!namedSpeaker(speaker,occurrences,playerNames))continue
     if(ids.size!==1||reported.test(speaker)||reciting.test(speaker)||

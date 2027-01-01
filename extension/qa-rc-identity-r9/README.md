@@ -79,3 +79,16 @@ node extension/art/控制面板/生成底稿.mjs
 node --test "extension/art/控制面板/试阅.test.mjs"
 node --test --test-concurrency=2 "extension/art/**/*.test.mjs" "extension/*.test.mjs" "extension/qa-live/*.test.mjs" "prototype/**/*.test.mjs"
 ```
+
+## R9 收尾的两条问答
+
+从 `f9dc9cea843eb7d0fb6f6ffd065b053b0b3825fa` 分出。用 [dialogue.mjs](dialogue.mjs) 读取 `c46ed06501315c8445c73aa37488f42ced254cb3` 的脱敏记录和 `e0dba1f23659f89e2401f9c7053624104ed6e02f` 的两楼前情。仅离线模拟，零模型费用。旧记录中未保留的畸形参数沿用原 QA 的坏 JSON 占位，原模型自行重提的有效参数逐项回放。share、nickname、alias 和 reveal 的作者请求摘要分别与原始实测一致。
+
+- 玩家自报后，许砚仍为许砚。两条后续从该楼分别出发。介绍熟人叫法保留原称，明确自报并请求改称的原句在冻结版写对记忆但没改称。修复后按玩家同意的发话、计划中的对象、问话与连续动作、答语及引号后的发言提示确认同一人。原核验回包直接提交，冷读人物志和名册为小砚，原人物 ID、知情者和前楼保留。
+- 蒙面女医原始正文在冻结版被本地拒绝，只有待核。现在将注视动作的对象限定为刚刚发问的玩家，仍须本人明确开口。原模型当时没有进入结算，成功读回用一次固定 OK，原楼继续匿名。没有改动提示词、模型接口、存档字段或玩家流程。
+- 原例反面检查包含说话人换成玩家、他人抢答、不同听者、多人、未授权和提前泄名。复杂倒装和语义不明确的句子不靠姓名倒推人选。若未识别，可把本人称呼及发言动作写在引号前。只做两例对照、既有身份相关 120 项及历史身份回放，本次未跑全库和真酒馆。
+
+```powershell
+node extension/qa-rc-identity-r9/dialogue.mjs --frozen-r9
+node extension/qa-rc-identity-r9/dialogue.mjs
+```
