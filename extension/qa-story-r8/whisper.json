@@ -1,0 +1,694 @@
+{
+  "name": "whisper",
+  "order": "我趁厉无常走到前头，只凑近韩映雪耳边说：“到了渡口，咱俩就用青灯两盏作记号。”我等她低声回应。厉无常听不到我们说话。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "settle",
+    "calls": {
+      "deepseek": 7,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "get_character",
+      "get_character",
+      "submit_plan_handoff",
+      "submit_plan_handoff",
+      "submit_settlement",
+      "submit_settlement",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true
+    },
+    "metrics": {
+      "rejected": 1,
+      "settlementAttempts": 3
+    },
+    "rejections": [
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "other"
+          }
+        ]
+      },
+      {
+        "tool": "submit_settlement",
+        "rules": [
+          {
+            "field": "memoryOps",
+            "rule": "memory"
+          }
+        ]
+      },
+      {
+        "tool": "submit_settlement",
+        "rules": [
+          {
+            "field": "memoryOps",
+            "rule": "memory"
+          }
+        ]
+      }
+    ],
+    "replay": "rejected",
+    "terminalRules": [
+      {
+        "field": "memoryOps",
+        "rule": "memory"
+      }
+    ],
+    "failure": "PAUSED_VALIDATION_FAILED",
+    "elapsedMs": 17131
+  },
+  "raw": "风声顺着雪谷往里灌，天色比刚才又暗了几分。\n\n前头的厉无常拎着那面下缘包铁的丹曦塔盾，步子迈得大了些，踩着积雪往前走了几步探路。他身上的绿绮鹿纹短衫被风吹得贴在肩背上，与后头两人的距离很快拉开了一截。\n\n沈青舟脚下的霜华青云靴踩在雪里，发出咯吱的声响。他趁着厉无常走远，略微放慢半步，凑到韩映雪耳边，压低声音说道：“到了渡口，咱俩就用青灯两盏作记号。”\n\n寒风擦过耳廓，把说话声吹散在雪地里。韩映雪没回头，她那根粗实的黑发麻花辫垂在肩后，冻得泛红的耳尖微微动了动，只极轻地应了一声：“行，记下了。”\n\n说完，她背上的飞雪重剑随着步子轻轻晃了一下，剑柄末端的旧剑穗在风里摆了摆。她把步子略微收了收，与沈青舟并排走在一处，两人谁也没再开口提记号的事。\n\n前头的厉无常依旧拎着塔盾，沿着雪道不紧不慢地往前走，没有回头。雪道尽头的山坳间，已经隐约显出渡口的轮廓，三人一前一后，继续顺着雪谷往那边赶去。\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 14,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "name": false,
+        "present": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      },
+      {
+        "ids": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "name": false,
+        "present": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      },
+      {
+        "verdict": "OK"
+      },
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "dc4520c6c23061598ee2532b0c8f2bd71cedd262017f71f2e82a5732be4c1e59",
+      "receivedHash": "b724957d4e5fdb6091cb941bbfe73ae12937c7a526cc8f731a4d832e512b8bff",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "aede49d0fd91bb9c66279d04a314f29ecdbd9e41ae1f40aa49fc0b22c70cf472",
+      "memory": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "receivedHash": "30ee59584d7a530770e8af26cb61b3219c6e39902898796b6d624cead44b8213",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_fj_04_002"
+          }
+        },
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_enemy_li"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "43de36387b1f4e402fc5f1db7141b8a15ae75698eb16889bc8d8f3ef6765d492",
+      "receipt": {
+        "hash": "e2a8639d7f2fb6d771881d43684b9eb924ccfeda6921415984fc2828356e182a",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_enemy_li\",\"name\":\"厉无常\",\"已登场\":true,\"重要性\":\"普通人物\",\"重要性锁定\":false,\"境界\":\"元婴中期\",\"已故\":false,\"关系\":\"千形宗伏击执事\",\"外貌\":\"\",\"身份\":[],\"灵根\":{\"品阶\":\"三灵根\",\"五行\":[\"火\",\"土\",\"木\"]},\"体质\":{\"品阶\":\"凡体\",\"名称\":\"凡骨\"},\"着装\":\"上装:绿绮鹿纹短衫、下装:银汉藤纹裤、足部:青犀皮短靴、武器一:丹曦塔盾\",\"性格\":\"\",\"生平\":[\"身经百战\",\"机关师\"],\"属性\":{\"悟性\":14,\"根骨\":6,\"气感\":11,\"机敏\":6,\"神魂\":12},\"技艺\":{\"战斗类\":{\"炼体\":0,\"御物\":23"
+      },
+      "memory": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "receivedHash": "9a880edf06ce2ac598fb136c27777bbe4008b9ceeab484c2fb9e78bbe069d07d",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 700,
+            "scene": {
+              "nodeId": "loc_fj_04_001",
+              "specificPlace": "剑麓外山雪谷（往渡口方向的雪道）",
+              "timeAnchor": "申时末，天色将暗",
+              "timeAdvance": "沿雪谷再行近一刻",
+              "presentNpcIds": [
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "厉无常上前几步探路，三人间距拉开。沈青舟落后半步凑到韩映雪耳边，低声告知：到渡口后以青灯两盏为记号。韩映雪低声回应。厉无常未听见。",
+                "panelId": "",
+                "newFacts": [
+                  "沈青舟与韩映雪约定渡口用青灯两盏作记号"
+                ],
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "三人沿雪谷继续前行；厉无常在前，手里塔盾不离身。韩映雪未回头，只把步子略收了收与沈青舟并行，二人都未再提记号一事。",
+                "panelId": "",
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ]
+              }
+            ],
+            "stopAt": "三人继续沿雪谷往渡口方向走，距渡口不远；厉无常仍在前头，尚不知青灯记号之约。",
+            "visibilityGuards": [
+              "青灯两盏的记号之约仅沈青舟与韩映雪知情，正文不得让厉无常或其他人听到、猜到",
+              "厉无常对暗号仍不知情（暮鼓三声）",
+              "韩映雪未闻此前沈青舟拒绝透露暗号一事"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "雪谷风声、靴底踩雪的咯吱声",
+                "风把耳边的话吹散",
+                "雪道尽头渐显渡口轮廓"
+              ],
+              "subtextCues": [
+                "韩映雪的低声回应短促而不折损她的爽利",
+                "沈青舟口头说出的记号与先前暗号不同"
+              ],
+              "pacing": "紧凑短促，对话压低声音，随即恢复赶路",
+              "doNotInvent": [
+                "不得让厉无常察觉传语",
+                "不得让沈青舟新得物品",
+                "不得触发现场战斗"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "63f491eb01a7660b7b33e4bdb876c1506d2f0a8ff40f406759df6815bede84c3",
+      "receipt": {
+        "hash": "9e66ce9cdb5a1b3202a95decb7e60bde0ce3963b0ecfed3da92375722574a465",
+        "preview": "{\"accepted\":false,\"error\":\"第1拍 observableBy 只填 player 或 refs.characters 的人物 ID\"}"
+      },
+      "memory": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "receivedHash": "df4bf59a875084febc7da34135dcf31748642a69f1a6ffe6729fc61d5d2d3747",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 700,
+            "scene": {
+              "nodeId": "loc_fj_04_001",
+              "specificPlace": "剑麓外山雪谷（往渡口方向的雪道）",
+              "timeAnchor": "申时末，天色将暗",
+              "timeAdvance": "沿雪谷再行近一刻",
+              "presentNpcIds": [
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "厉无常上前几步探路，三人间距拉开。沈青舟落后半步凑到韩映雪耳边，低声告知：到渡口后以青灯两盏为记号。韩映雪低声回应。厉无常未听见。",
+                "panelId": "",
+                "newFacts": [
+                  "沈青舟与韩映雪约定渡口用青灯两盏作记号"
+                ],
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "三人沿雪谷继续前行；厉无常在前，手里塔盾不离身。韩映雪未回头，只把步子略收了收与沈青舟并行，二人都未再提记号一事。",
+                "panelId": "",
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ]
+              }
+            ],
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_fj_04_002",
+                  "fields": [
+                    "manner"
+                  ]
+                },
+                {
+                  "id": "npc_enemy_li",
+                  "fields": [
+                    "appearance",
+                    "manner"
+                  ]
+                }
+              ]
+            },
+            "stopAt": "三人继续沿雪谷往渡口方向走，距渡口不远；厉无常仍在前头，尚不知青灯记号之约。",
+            "visibilityGuards": [
+              "青灯两盏的记号之约仅沈青舟与韩映雪知情，正文不得让厉无常或其他人听到、猜到",
+              "厉无常对暗号仍不知情（暮鼓三声）",
+              "韩映雪未闻此前沈青舟拒绝透露暗号一事"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "雪谷风声、靴底踩雪的咯吱声",
+                "风把耳边的话吹散",
+                "雪道尽头渐显渡口轮廓"
+              ],
+              "subtextCues": [
+                "韩映雪的低声回应短促而不折损她的爽利",
+                "沈青舟口头说出的记号与先前暗号不同"
+              ],
+              "pacing": "紧凑短促，对话压低声音，随即恢复赶路",
+              "doNotInvent": [
+                "不得让厉无常察觉传语",
+                "不得让沈青舟新得物品",
+                "不得触发现场战斗"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "a9403ae9d1bdc9c85918ff3329b77bf7426a1b9da7892e9153b747dcbbaf5803",
+      "receivedHash": "4607149dde2b8185023cd1b81d730f582bd53b2eed884943fbe4d42e1bc6c974",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "bdfda063acc168676dd8467de00f1bbc3d88d8dd86527331233dc882e6b108d5",
+      "memory": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。"
+      ],
+      "receivedHash": "c805a8d113e33afff771253f184637d170e6605ecaf6be64e68efb8c300dec49",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "type": "约定",
+                  "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边约定：到了渡口两人以青灯两盏作记号；韩映雪低声应下「行，记下了」，厉无常未听见。",
+                  "participants": [
+                    "player",
+                    "npc_fj_04_002"
+                  ],
+                  "knownBy": [
+                    "player",
+                    "npc_fj_04_002"
+                  ],
+                  "keywords": [
+                    "青灯",
+                    "渡口",
+                    "记号",
+                    "暗约"
+                  ],
+                  "importance": "高",
+                  "status": "active",
+                  "quote": "“到了渡口，咱俩就用青灯两盏作记号。”"
+                }
+              ],
+              "milestones": [
+                {
+                  "npcId": "npc_fj_04_002",
+                  "newEvent": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "aac50ca9ef008496927ac0535042e4b9666d3532aabba22c535d79ed963814fd",
+      "receipt": {
+        "hash": "7c161d25c55014cee0e75c3f4ddac33e0b639ffba0f57cc1d128884d33b353ae",
+        "preview": "{\"accepted\":false,\"exhausted\":false,\"remainingAttempts\":2,\"instruction\":\"校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。\",\"errors\":[{\"path\":\"memoryOps.updateEvents.addKnownBy\",\"reason\":\"私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。\"}]}"
+      },
+      "memory": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。"
+      ],
+      "receivedHash": "985714e1971bbd987164bf36b482f274716acb782ba85adfc8b86abaf24697e7",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "importance": "高",
+                  "keywords": [
+                    "青灯",
+                    "渡口",
+                    "记号",
+                    "暗约"
+                  ],
+                  "knownBy": [
+                    "player",
+                    "npc_fj_04_002"
+                  ],
+                  "participants": [
+                    "player",
+                    "npc_fj_04_002"
+                  ],
+                  "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+                  "status": "active",
+                  "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边低声约定：到了渡口，两人就以青灯两盏作记号；韩映雪低声应下“行，记下了”，厉无常未听见。",
+                  "type": "约定"
+                }
+              ],
+              "milestones": [
+                {
+                  "newEvent": 1,
+                  "npcId": "npc_fj_04_002"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "9e1fbfeccc500b62d15c71429067652f88be38718c924d63d75dc9e38f049efa",
+      "receipt": {
+        "hash": "12c596515582184588673a9c825f0a1e0cfd25fa2e884166d6e6bbc914709e96",
+        "preview": "{\"accepted\":false,\"exhausted\":false,\"remainingAttempts\":1,\"instruction\":\"校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。\",\"errors\":[{\"path\":\"memoryOps.updateEvents.addKnownBy\",\"reason\":\"私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。\"}]}"
+      },
+      "memory": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。"
+      ],
+      "receivedHash": "5c3b251487eb63d16a974ad6211a251775b56f95942b7a288d2947075246ceae",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "importance": "高",
+                  "keywords": [
+                    "青灯",
+                    "渡口",
+                    "记号",
+                    "暗约"
+                  ],
+                  "knownBy": [
+                    "player"
+                  ],
+                  "participants": [
+                    "player"
+                  ],
+                  "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+                  "status": "active",
+                  "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边低声说出约定：到了渡口，两人就以青灯两盏作记号；厉无常未听见。",
+                  "type": "秘密"
+                },
+                {
+                  "importance": "中",
+                  "keywords": [
+                    "韩映雪",
+                    "记号",
+                    "低声应下",
+                    "并行"
+                  ],
+                  "knownBy": [
+                    "player",
+                    "npc_fj_04_002"
+                  ],
+                  "participants": [
+                    "player",
+                    "npc_fj_04_002"
+                  ],
+                  "quote": "只极轻地应了一声：“行，记下了。”",
+                  "status": "active",
+                  "summary": "韩映雪未回头，只极轻地应了一声“行，记下了”，随后收了步子与沈青舟并行，二人未再提记号一事。",
+                  "type": "约定"
+                }
+              ],
+              "milestones": [
+                {
+                  "newEvent": 2,
+                  "npcId": "npc_fj_04_002"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": null,
+    "battle": false,
+    "at": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "crowd": [
+      {
+        "who": "沈青舟",
+        "age": 228,
+        "states": []
+      },
+      {
+        "who": "韩映雪",
+        "id": "npc_fj_04_002",
+        "age": 236,
+        "affinity": 52,
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "states": []
+      },
+      {
+        "who": "厉无常",
+        "id": "npc_enemy_li",
+        "age": 560,
+        "affinity": -83,
+        "relation": "千形宗伏击执事",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": true,
+      "committed": false,
+      "mesName": false,
+      "candidateName": false
+    }
+  },
+  "from": "reply",
+  "initial": {
+    "time": {
+      "年": 7217,
+      "月": 12,
+      "日": 6,
+      "时辰": "申时",
+      "秒": 6600
+    },
+    "battle": false,
+    "place": "剑麓外山雪谷",
+    "node": "loc_fj_04_001",
+    "at": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "people": {
+      "沈青舟": {
+        "progress": 1,
+        "loss": 0,
+        "effects": []
+      },
+      "韩映雪": {
+        "id": "npc_fj_04_002",
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "affinity": 52,
+        "progress": 8,
+        "loss": 0,
+        "effects": []
+      },
+      "厉无常": {
+        "id": "npc_enemy_li",
+        "relation": "千形宗伏击执事",
+        "affinity": -83,
+        "progress": 16,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "暗号是暮鼓三声。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_1",
+        "summary": "沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+        "knownBy": [
+          "player",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "bag": "49abde65b4893aed3077d22bbaaae17ac5ae2cc85ee900a9aac6f77df16371d5"
+  },
+  "first": 106,
+  "total": 8
+}

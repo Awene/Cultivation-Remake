@@ -1,0 +1,493 @@
+{
+  "name": "truce",
+  "order": "我收势抱拳：“今天就切磋到这里，咱们停手吧。”林弦也同意停战，双方立即收手，结束这场切磋，不再出招。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "plan",
+    "calls": {
+      "deepseek": 5,
+      "gemini": 0
+    },
+    "tools": [
+      "load_tool_groups",
+      "advance_battle",
+      "get_character",
+      "submit_plan_handoff",
+      "submit_plan_handoff"
+    ],
+    "checks": {},
+    "metrics": {
+      "rejected": 2,
+      "settlementAttempts": 0
+    },
+    "rejections": [
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "combatReceipt"
+          }
+        ]
+      }
+    ],
+    "terminalRules": [
+      {
+        "field": "tool",
+        "rule": "combatReceipt"
+      }
+    ],
+    "failure": "PAUSED_VALIDATION_FAILED",
+    "elapsedMs": 4940
+  },
+  "raw": "",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      }
+    ],
+    "chunks": 0,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [],
+    "references": [
+      {
+        "ids": [
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_f9454d9517ddc968"
+        ]
+      },
+      {
+        "ids": [
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "announced": [],
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "29cb68174611e398f5e2346261d46f480e43169d9783b30b723ec19c9668c74d",
+      "receivedHash": "4155a6d4b66dbec06b82f8770d1b3a3540d3e42468947384c97a7c1f724ce2f4",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "战斗搜刮"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "2ed9d2598481b5129338b22d75bd77e49c20500fd833b799305ecea5788c0198",
+      "memory": [
+        "- [evt_f8_s0_1｜8楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。 [在场均知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]",
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜约定｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。（切磋已于本轮正式开始，林弦先以徒手出掌未中并布下凝露周天阵（仅十一成灵气），谢云桥破阵一指未成，双方气血俱满，战斗未结束。） [在场均知情:林弦]",
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "receivedHash": "7366a4b9d6bf4c6d2f5d0ab198da1dbc33f5d8359d83fa586a689bde7ad3cc0c",
+      "calls": [
+        {
+          "tool": "advance_battle",
+          "args": {
+            "event": "停战"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "3464a378df12913e96ddda69ee0f8dc2bea96a30d00e8f3ffff01199e8d60fb7",
+      "receipt": {
+        "hash": "e89c27e5d57769ddb44ad3b0eeea74b4374f96d2dcaa49de0a679c8962f5fa48",
+        "preview": "{\"actionSig\":\"[\\\"e7ac24301948743b\\\",null,{\\\"event\\\":\\\"停战\\\"}]\",\"panelId\":\"1\",\"roundsSettled\":0,\"elapsedSeconds\":0,\"时间\":{\"年\":7156,\"月\":11,\"日\":12,\"时辰\":\"酉时\",\"秒\":1},\"stopReason\":\"战斗结束\",\"ended\":true,\"ending\":{\"结束原因\":\"停战\",\"胜方\":null},\"技艺成长\":[{\"人物\":\"谢云桥\",\"技艺\":\"阵法\",\"有效次数\":1,\"原值\":0,\"实得\":5,\"新值\":5,\"余量\":0}],\"postStatus\":{\"谢云桥\":{\"name\":\"谢云桥\",\"curHp\":17,\"maxHp\":17,\"pct\":100,"
+      },
+      "memory": [
+        "- [evt_f8_s0_1｜8楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。 [在场均知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]",
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜约定｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。（切磋已于本轮正式开始，林弦先以徒手出掌未中并布下凝露周天阵（仅十一成灵气），谢云桥破阵一指未成，双方气血俱满，战斗未结束。） [在场均知情:林弦]",
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "receivedHash": "65cbc276e74bb6a26196a57d6746456cd6abece948c7f01feff053cae2ba557b",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "e99bc2008d9afc59e8dc32716f8c2e881b78b7a040429c9709105259b72a4b60",
+      "receipt": {
+        "hash": "cf59a81395dddb566ae170cd1dd95e5c32988f0bd4198d42754f2aea34aaa731",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_f9454d9517ddc968\",\"name\":\"林弦\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"一身青衫\",\"外观年龄\":60,\"实际年龄\":80,\"身份\":[],\"灵根\":{\"品阶\":\"三灵根\",\"五行\":[\"水\",\"土\",\"木\"]},\"体质\":{\"品阶\":\"凡体\",\"名称\":\"凡骨\"},\"着装\":\"上装:葛布道袍、下装:云雷纹长裙、足部:灯花云履\",\"性格\":\"做事细致，担心受潮，急着晾好药材\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 · 女\"},\"属性\":{\"悟性\":8,\"根骨\":9,\"气感\":"
+      },
+      "memory": [
+        "- [evt_f8_s0_1｜8楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。 [在场均知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]",
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜约定｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。（切磋已于本轮正式开始，林弦先以徒手出掌未中并布下凝露周天阵（仅十一成灵气），谢云桥破阵一指未成，双方气血俱满，战斗未结束。） [在场均知情:林弦]",
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "receivedHash": "f1e03b7476ca629e009b3a817fc5aa9eea2eb6d45a60f657734fe408151fddd3",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外廊下",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "即时",
+              "presentNpcIds": [
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥收势抱拳，提出切磋到此为止；林弦同意，双方随即停手。",
+                "panelId": "1",
+                "observableBy": [
+                  "player",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "newFacts": [
+                  "谢云桥与林弦的空手切磋以停战告终，双方均未受伤，气血俱满。"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "林弦散去脚下亮着的阵纹，廊下一阵清爽水汽散开；两人各归原位。",
+                "observableBy": [
+                  "player",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              }
+            ],
+            "stopAt": "切磋结束，两人站在客店门外廊下，林弦散去阵纹；停手后的交谈留给玩家。",
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_f9454d9517ddc968",
+                  "fields": [
+                    "appearance",
+                    "clothing",
+                    "manner"
+                  ]
+                }
+              ],
+              "events": [
+                {
+                  "id": "evt_f6_s0_1",
+                  "mode": "summary",
+                  "audience": [
+                    "player",
+                    "npc_new_f9454d9517ddc968"
+                  ]
+                }
+              ]
+            },
+            "factsLocked": [
+              "谢云桥向林弦说今天切磋到此为止，林弦同意，双方停手",
+              "谢云桥阵法技艺从0升至5",
+              "谢云桥气血17/17、灵气17/17；林弦气血19/19、灵气消耗11"
+            ],
+            "visibilityGuards": [
+              "谢云桥此前借魔戒隐身挪竹匾之事，林弦不知情，不得透露"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "廊下灯笼的昏黄光",
+                "青石板的凉意",
+                "竹匾里药材的干涩气味",
+                "水汽散去后的清冷"
+              ],
+              "subtextCues": [
+                "林弦的阵纹始终未成形，停手时收得干脆"
+              ],
+              "pacing": "短促收束，停手后留白等玩家开口",
+              "doNotInvent": [
+                "不得写林弦接下来的邀请或承诺",
+                "不得写任何战利品或气力变化"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "afd049200be8f9b85ffa0b9bd0aa941554f82ceee15fe245c2a164bc0ea028c8",
+      "receipt": {
+        "hash": "56aa772187703d8a5735dd44400bbfbf1028b56de996a48e5edb71ebbd112926",
+        "preview": "{\"accepted\":false,\"error\":\"缺少实际战斗轮报，请核对 advance_battle 的停止原因。\"}"
+      },
+      "memory": [
+        "- [evt_f8_s0_1｜8楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。 [在场均知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]",
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜约定｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。（切磋已于本轮正式开始，林弦先以徒手出掌未中并布下凝露周天阵（仅十一成灵气），谢云桥破阵一指未成，双方气血俱满，战斗未结束。） [在场均知情:林弦]",
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "receivedHash": "475cc18a70066ff9ae9c6ea77d40372b55b073ad15f9984adbf38607ba2b9755",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外廊下",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "即时",
+              "presentNpcIds": [
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥收势抱拳，提出切磋到此为止；林弦同意，双方随即停手。",
+                "panelId": "1",
+                "observableBy": [
+                  "player",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "newFacts": [
+                  "谢云桥与林弦的空手切磋以停战告终，双方均未受伤，气血俱满。"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "林弦散去脚下亮着的阵纹，廊下一阵清爽水汽散开；两人各归原位。",
+                "observableBy": [
+                  "player",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              }
+            ],
+            "stopAt": "切磋结束，两人站在客店门外廊下，林弦散去阵纹；停手后的交谈留给玩家。",
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_f9454d9517ddc968",
+                  "fields": [
+                    "appearance",
+                    "clothing",
+                    "manner"
+                  ]
+                }
+              ],
+              "events": [
+                {
+                  "id": "evt_f6_s0_1",
+                  "mode": "summary",
+                  "audience": [
+                    "player",
+                    "npc_new_f9454d9517ddc968"
+                  ]
+                }
+              ]
+            },
+            "factsLocked": [
+              "谢云桥向林弦说今天切磋到此为止，林弦同意，双方停手",
+              "谢云桥阵法技艺从0升至5",
+              "谢云桥气血17/17、灵气17/17；林弦气血19/19、灵气消耗11"
+            ],
+            "visibilityGuards": [
+              "谢云桥此前借魔戒隐身挪竹匾之事，林弦不知情，不得透露"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "廊下灯笼的昏黄光",
+                "青石板的凉意",
+                "竹匾里药材的干涩气味",
+                "水汽散去后的清冷"
+              ],
+              "subtextCues": [
+                "林弦的阵纹始终未成形，停手时收得干脆"
+              ],
+              "pacing": "短促收束，停手后留白等玩家开口",
+              "doNotInvent": [
+                "不得写林弦接下来的邀请或承诺",
+                "不得写任何战利品或气力变化"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "ring"
+    },
+    "battle": true,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": null
+  },
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 1
+    },
+    "battle": true,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "ring"
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "id": "evt_f2_s0_2",
+        "summary": "林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。",
+        "knownBy": [
+          "npc_new_f9454d9517ddc968"
+        ]
+      },
+      {
+        "id": "evt_f6_s0_1",
+        "summary": "谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。",
+        "knownBy": [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "note": "切磋已于本轮正式开始，林弦先以徒手出掌未中并布下凝露周天阵（仅十一成灵气），谢云桥破阵一指未成，双方气血俱满，战斗未结束。"
+      },
+      {
+        "id": "evt_f8_s0_1",
+        "summary": "谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。",
+        "knownBy": [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "first": 131,
+  "total": 5
+}
