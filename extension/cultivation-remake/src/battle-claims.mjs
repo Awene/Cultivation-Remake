@@ -43,7 +43,7 @@ const charge=new RegExp('(?:注入|灌入|注灵|注了)(?:了|共|整整|足足
 const unreal=/准备|请求|要求|命令|让他|让她|吩咐|可以|不妨|足以|想要|试图|尝试|打算|邀请|希望|差点|本来|原本|本应|本应当|本该|本欲|之后再|再来|欲要/
 
 function identify(line,people){
-  let rest=line.split(/看见|看到|见到|目睹|亲眼见证|旁观到/).at(-1)
+  let rest=line.split(/看见|看到|看着|望见|见到|目睹|亲眼见证|旁观到/).at(-1)
     .replace(/^(?:随后|这轮|本轮|这次|这一轮|而后|当即|接着|最后|于是|不过|但|然而|此时|此刻|现在|同时|场中|接下来|在这一轮)*/,'')
   rest=rest.replace(new RegExp('^(?:在)?第'+digits+unit+'(?:中|里)?'),'')
   const names=people.map(([id,name],i)=>({id,name,i})).sort((a,b)=>b.name.length-a.name.length)
@@ -79,15 +79,20 @@ const resultVerb=/(?:布下|布成|结成|布好|结好|布置好|开启|成功�
 const attemptVerb=/(?:结阵|布阵|施展|发动|布置|结(?=[^成阵]{1,12}阵)|布(?=[^成下好置阵]{1,12}阵))/
 const focus=/^(?:了)?([^的，。]{1,14}?阵)(?!法)/
 const beforeArt=/(?:给|向|为|对|将|把|在)([^，。]{1,14}?阵)(?=(?:并|已|还|暂|仍|一直|也|未|没|没有|成功|终于|不曾|尚)*$)/
-function formationFacts(body){
+function formationFacts(body,known){
   const facts=[]
   if(/维持中的|原有的|结成的|布下的/.test(body))return facts
   const success=resultVerb.exec(body)
   const attempt=attemptVerb.exec(body)
   const input=charge.exec(body)
   const move=success??attempt
-  const artAfter=move&&focus.exec(body.slice(move.index+move[0].length))?.[1]
-  if(artAfter&&/后|随后|再|接着|并且|之前|走出|进入/.test(artAfter))return facts
+  const tail=move&&body.slice(move.index+move[0].length)
+  if(tail?.startsWith('的'))return facts
+  const artAfter=tail&&focus.exec(tail)?.[1]
+  // “发动攻击冲向某阵”“结识一位懂阵法的修士”里的动词不支配阵法。
+  // 单字或多义动词需要紧接当前目录或回执中的阵名；不能仅凭后文出现“阵”字判定。
+  if(move&&/^(?:发动|施展|开启|结|布)$/.test(move[0])&&(!artAfter||!known(artAfter)))return facts
+  if(artAfter&&!known(artAfter)&&/后|再|接着|并且|之前/.test(artAfter))return facts
   const early=body.slice(0,(input??move)?.index)
   const prep=beforeArt.exec(early)
   const front=/^(?:的)?([^的，。]{1,14}?阵)(?:法)?(?:已然|已|还|却|终于|并|尚|没|未|没有|仍|能|成功|不曾|也|暂)*$/.exec(early)
@@ -106,7 +111,7 @@ function formationFacts(body){
   return facts
 }
 
-function verifyFormation(line,people,actions,source,partial,previous){
+function verifyFormation(line,people,actions,source,partial,previous,known){
   const begins=tail=>{
     const {indices,body}=identify(tail,people)
     return indices.length>0||/^(?:也|改|而是|却|已|没有|未|没|非|不曾|尚未|未能|仍|终于|成功|又)*(?:布|结|注入|向|给|成形)/.test(body)
@@ -116,7 +121,7 @@ function verifyFormation(line,people,actions,source,partial,previous){
     const {indices,body}=identify(text,people)
     const next=indices.length?indices:scope?.indices
     if(!next||!indices.length&&!begins(body)){scope=undefined;continue}
-    const facts=formationFacts(body)
+    const facts=formationFacts(body,known)
     const previousArt=indices.length?undefined:scope?.art
     // 同句承接“第几轮”时一并继承该轮证据，不能回落到全场汇总。
     const evidence=indices.length?{actions,partial}:scope.evidence
@@ -161,7 +166,7 @@ function verifyActor(line,people,actions,source,partial,tracksItems){
 
 // 跨事件只对明确的追加计数，普通复述不再推进一次。序号相对于本场，
 // “这次交手”相对于本楼；上一楼已经发生的轮数只计入本场累计。
-export function verifyCombatClaims(proof,texts,source){
+export function verifyCombatClaims(proof,texts,source,arts){
   const {facts,acts,roundsSettled:n}=proof
   if(!facts){
     for(const text of texts){
@@ -172,6 +177,11 @@ export function verifyCombatClaims(proof,texts,source){
   }
   const {rounds,prior,people}=facts
   const all=rounds.flat()
+  let names
+  const known=name=>{
+    names??=new Set([...all.map(a=>a.art??a.failedArt),...Object.values(arts??{}).filter(a=>a?.类型==='阵法').map(a=>a.名称)])
+    return names.has(name)
+  }
   let previous=0
   // 省略的施术者只能来自同一事件、同一句内紧邻的动作。句号和独立记忆绝不共用。
   const starts=new Set(),lines=[]
@@ -211,7 +221,7 @@ export function verifyCombatClaims(proof,texts,source){
     const pos=order?amount(order[1])-prior-1:undefined
     if(order&&!rounds[pos]){scope=undefined;continue}
     const partial=rounds.length>1&&!order&&!/全程|始终|从未|一直|从头到尾/.test(line)
-    scope=verifyFormation(line,people,order?rounds[pos]:all,source,partial,scope)
+    scope=verifyFormation(line,people,order?rounds[pos]:all,source,partial,scope,known)
     verifyActor(line,people,order?rounds[pos]:all,source,partial,facts.tracksItems)
   }
 }

@@ -124,7 +124,7 @@ export const combat={
     const proof={panelId,roundsSettled,allies,...(acts&&{acts}),remember:/记住|记下|记到|记入/.test(intent),expected}
     if(battleFacts){
       proof.facts=battleFacts
-      verifyCombatClaims(proof,[summary],'交接')
+      verifyCombatClaims(proof,[summary],'交接',save?.功法库)
     }
     this.check(proof,{panels})
     return proof
@@ -133,17 +133,17 @@ export const combat={
     if(!remember||!allies.length)return []
     return ['按战报记入事件摘要，'+allies.map(a=>a.owner+'的'+a.kind+'「'+a.name+'」').join('、')+'。']
   },
-  story(proof,{text}){
-    verifyCombatClaims(proof,[text],'正文')
+  story(proof,{text,save}){
+    verifyCombatClaims(proof,[text],'正文',save?.功法库)
     checkAllies(proof.allies,text,'正文')
   },
-  check(proof,{panels,memory}){
+  check(proof,{panels,memory,save}){
     const {panelId,roundsSettled,allies,remember,expected}=proof
     const panel=panels[panelId]
     if(panel?.type!=='battle'||!panel.rounds?.length || expected && !roundsSettled)
       throw Error('缺少实际战斗轮报，请核对 advance_battle 的停止原因。')
     if(roundsSettled>0 && panel.rounds.length!==roundsSettled)throw Error('战报轮数与推进回执不符。')
-    verifyCombatClaims(proof,eventTexts(memory),'记忆')
+    verifyCombatClaims(proof,eventTexts(memory),'记忆',save?.功法库)
     for(const a of allies){
       if(!panel.replay?.allies.some(x=>x.name===a.name && x.owner===a.owner && x.kind===a.kind))
         throw Error('战报中缺少'+a.owner+'的'+a.kind+'「'+a.name+'」，请核对参战名单。')

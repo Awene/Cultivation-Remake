@@ -157,3 +157,17 @@ test('未发生的其他行为和叙述背景不应制造结阵、失败或否�
   check(formed,'柳青未结成玄水阵却投出飞刀。',false)
   check(formed,'柳青看见桑白结成玄水阵。',false)
 })
+
+test('阵法作宾语时检查准确名称，动作目标和见证人不是布阵者',()=>{
+  const book={...arts,b:{名称:'长风阵',类型:'阵法'}}
+  const attack=battle([{行动者:han,阶段:'主要',事件:'命中',目标:'长风阵',结果:'未命中'}])
+  const line='柳青发动攻击冲向长风阵。'
+  assert.doesNotThrow(()=>verifyCombatClaims(attack,[line],'正文',book))
+  assert.throws(()=>verifyCombatClaims(none,[line],'正文',book),/没有该次主动出手/)
+  for(const line of ['柳青终于结识了一名懂长风阵的道友。','柳青闪过桑白发动的长风阵。'])
+    assert.doesNotThrow(()=>verifyCombatClaims(none,[line],'正文',book),line)
+  for(const line of ['柳青发动长风阵。','柳青结长风阵。','柳青已施展长风阵。'])
+    assert.throws(()=>verifyCombatClaims(none,[line],'记忆',book),{code:'RECEIPT_CONFLICT'},line)
+  check(formed,'云岫看着柳青结成玄水阵。',true)
+  check(formed,'柳青看着云岫结成玄水阵。',false)
+})
