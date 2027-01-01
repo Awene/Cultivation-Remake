@@ -55,7 +55,7 @@ test('检测只使用新局发行，原存档版本单列。旧局缺失时不�
 test('精确适配及插件冲突各自判定，未收录、内容变动、禁用和不明开关不误报',()=>{
   const s=sample(),check=()=>environment(s,s.catalog)
   const before=JSON.stringify(approved)
-  assert.match(check().warnings.join(' '),/预设必关项.*手动关闭.*已知插件冲突.*检查选项/)
+  assert.match(check().warnings.join(' '),/可能干扰正文生成.*预设处理.*已知插件冲突.*检查选项/)
   assert.equal(environment(s,{plugins:[],presets:[]}).warnings.length,0)
   s.ctx.chatCompletionSettings.prompts[0].content='other'
   assert.equal(check().warnings.length,1)

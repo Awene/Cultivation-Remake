@@ -245,12 +245,12 @@ async function B08(){
   assert.deepEqual(await count(),[3,1,0])
   async function select(){
     await open('models')
-    await body.getByText('分析当前预设',{exact:true}).click()
-    await body.getByText('选择已启用项目',{exact:true}).click()
+    assert.equal(await label('Agent 模型（①规划③结算）').inputValue(),'test')
+    await cmd('预设处理').click()
+    await cmd('询问 AI').click()
     assert.doesNotMatch(await body.innerText(),/未授权正则/)
     assert.equal(await body.getByLabel(/待分析文字/).count(),1)
     await body.getByLabel(/提示词 · .*开头/).check()
-    assert.equal(await label('Agent 模型（①规划③结算）').inputValue(),'test')
   }
   await p.evaluate(text=>{qa.ctx.chatCompletionSettings.prompts[0].content=text},secret)
   await select()

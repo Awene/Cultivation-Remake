@@ -53,7 +53,7 @@ export async function mount({id='旧聊天',empty=false,generation=1,missing,she
         analyses.push(structuredClone(messages))
         if(window.qa.holdAnalysis)await window.qa.holdAnalysis.promise
         if(window.qa.failAnalysis)throw Error('api_key=FIXTURE_DO_NOT_SEND')
-        return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留',理由:'仅语言偏好'}])}}]}
+        return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留',理由:'仅语言偏好',影响:'保留行文风格'}])}}]}
       }
       const [name,args]=turn.queue?.shift()??[]
       const schema=tools.find(t=>t.function.name===name)?.function.parameters.properties

@@ -1,7 +1,6 @@
-import {approved,readPreset,compatibility,applyCompatibility,analysisRoute,prepareAnalysis,analyzeOnce} from '../../src/compatibility.mjs'
-import {displayName,setupReference} from '../../src/onboarding.mjs'
+import {presetStatus} from './presets.mjs'
 import {connections,onboarding} from './onboarding.mjs'
-import {add,button,field,fold,note,pretty} from './dom.mjs'
+import {add,button,field,fold,note} from './dom.mjs'
 
 import {getCharacterKey,isBoundSingleChat} from '../../src/host-tt.mjs'
 
@@ -63,88 +62,5 @@ export function game(env){
 }
 export function models(env){
   connections(env,env.root,()=>env.go('models'))
-  preset(env)
-}
-function preset(env){
-  const {root,snapshot:s,cfg,ctx,getCtx,preferences,guard,signal}=env
-  const hostVersion=env.st?.displayVersion
-  const state=()=>s?.bound?compatibility(getCtx(),s.ref,approved,{hostVersion}):
-    compatibility(getCtx(),setupReference(env.controller.releases,s,env.session.releaseId||env.selectedRelease||undefined),approved,{includeCharacter:false,hostVersion})
-  const {preset,rule,warnings}=state(),a=ctx.remakeCompatibility?.adapter
-  add(root,'h2','预设与插件兼容')
-  if(!approved.plugins.length)note(root,'暂无已核实的插件冲突记录，其他插件的兼容性仍未验证。')
-  for(const x of warnings)add(root,'p',x.name+' · '+x.reason+'　'+x.action,'danger')
-  if(!preset)return note(root,'无法核对。请在酒馆聊天补全的提示词管理器、正则扩展里检查启用状态。')
-  note(root,displayName(preset.name)+' · '+preset.version+(rule?' · 已收录':' · 暂无完全匹配的作者记录'))
-  if(rule){
-    if(rule.scope)note(root,rule.scope)
-    if(rule.manualOnly){
-      const enabled=rule.targets.filter(t=>preset.rows.some(r=>r.id===t.id&&r.active&&!t.required))
-      if(enabled.length)note(root,'建议在专用副本关闭这些额外格式及回顾项 · '+enabled.map(t=>t.name).join('、'))
-      return
-    }
-    for(const t of rule.targets)note(root,(t.required?'必关 · ':'建议 · ')+t.name+'　'+t.reason+'　'+t.action)
-    if(!s?.bound)return note(root,'请先绑定单人卡，再核对本卡的适配操作。')
-    if(a?.cardOnly){
-      const run=async restore=>{
-        guard()
-        if(env.controller.isRunning()||!confirm(restore?'还原本卡由适配关闭的项目？':'在当前卡关闭本版已核实的必关项？'))return
-        const previous=cfg.controlRestore
-        const rec=await applyCompatibility(state,a,restore?previous:null)
-        preferences({controlRestore:restore?null:rec})
-        env.refresh()
-        await env.go('models')
-      }
-      if(!cfg.controlRestore)button(root,'应用本版适配',()=>run(false))
-      else button(root,'还原上次适配',()=>run(true))
-    }else note(root,'酒馆未提供单卡开关，请按说明手动核对。')
-    return
-  }
-  if(!s?.bound)return note(root,'请先绑定单人卡，再按需发起预设分析。')
-  const box=fold(root,'分析当前预设')
-  note(box,'仅供建议。只选要发送的提示词条目与正则，可裁剪为原文中的一段。资料会交给 Agent 模型，可能计费。不附带聊天、人物或存档。')
-  try{note(box,'使用 Agent 模型 · '+displayName(analysisRoute(ctx,cfg.profileId).label))}
-  catch{return note(box,'请先核对上方 Agent 模型插头。')}
-  const list=fold(box,'选择已启用项目')
-  const edits=preset.rows.filter(r=>r.active&&r.body.trim()).map(r=>{
-    const check=field(list,r.scope+' · '+r.name,false,'checkbox')
-    const body=field(list,'待分析文字',r.body,'area')
-    return {check,body,id:r.id}
-  })
-  const preview=add(box,'div')
-  let revision=0
-  function clear(){revision++;preview.replaceChildren()}
-  list.oninput=clear
-  button(box,'预览发往模型的内容',()=>{
-    guard()
-    clear()
-    const token=revision
-    if(readPreset(getCtx())?.revision!==preset.revision)throw Error('预设已变动，请刷新')
-    const id=cfg.profileId
-    const items=edits.filter(x=>x.check.checked).map(x=>({id:x.id,body:x.body.value}))
-    const plan=prepareAnalysis(getCtx(),id,items)
-    note(preview,plan.route.label+'　仅检查 '+items.length+' 项，未检查 '+(edits.length-items.length)+' 项。请检查是否包含隐私。')
-    add(preview,'pre',pretty(plan.messages))
-    button(preview,'确认付费风险并仅分析一次',async b=>{
-      guard()
-      if(env.controller.isRunning())throw Error('请等待当前回合结束。')
-      if(cfg.profileId!==plan.route.id)throw Error('插头已变化，请重新预览。')
-      b.remove()
-      // 一次性按钮已移除，通用错误处理找不到它原来的面板。
-      let result
-      try{result=await analyzeOnce(getCtx,plan,signal)}
-      catch(error){
-        if(!signal.aborted&&revision===token)env.notice(error.message,true)
-        return
-      }
-      if(revision!==token)return
-      guard()
-      const output=add(preview,'div')
-      note(output,'模型建议仅供手动核对，不会应用或形成警告。')
-      for(const r of result)add(output,'p',[preset.rows.find(p=>p.id===r.id)?.name,r.建议,r.理由,r.影响].join('　'))
-    })
-  })
-  box.append(preview)
-  const timer=setInterval(()=>{if(preview.childElementCount&&readPreset(getCtx())?.revision!==preset.revision)clear()},1200)
-  signal.addEventListener('abort',()=>clearInterval(timer),{once:true})
+  presetStatus(env)
 }

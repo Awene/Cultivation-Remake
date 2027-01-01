@@ -9,7 +9,7 @@ import {makeBinding,contentReference} from './cultivation-remake/src/snapshot.mj
 import {presetChoices} from './cultivation-remake/ui/opening/choices.mjs'
 import {dataFiles,describeRelease} from './cultivation-remake/src/release-context.mjs'
 import {readPreset,compatibility,approved,applyCompatibility} from './cultivation-remake/src/compatibility.mjs'
-import {agentProfile,validateProfileRoute,bindStoryPayload,storyRoute} from './cultivation-remake/src/transport.mjs'
+import {targetId,agentProfile,validateProfileRoute,bindStoryPayload,storyRoute} from './cultivation-remake/src/transport.mjs'
 import {planningStatus,storyStatus,environment,entryReview} from './cultivation-remake/src/onboarding.mjs'
 import {versionedEntry} from './cultivation-remake/src/entry-template.mjs'
 import {meowSource,prepareMeow,presetName} from '../prototype/p0/meow.mjs'
@@ -54,10 +54,20 @@ function fixture(t){
     const profile=m.profiles.find(p=>p.id===id)
     calls.push({id,endpoint:profile['api-url'],secret:profile['secret-id'],max,options,args,messages})
     await s.duringAgent?.(options.signal)
+    return answer()
+  }
+  function answer(){
     const [name,data]=queue.shift()
     return {choices:[{finish_reason:'tool_calls',message:{role:'assistant',content:null,tool_calls:[{
       id:'result-'+calls.length,type:'function',function:{name,arguments:JSON.stringify(data)}}]}}]}
   }
+  ctx.ChatCompletionService={processRequest:async(payload,opts,extract,signal)=>{
+    assert.deepEqual(opts,{})
+    assert.equal(extract,false)
+    calls.push(payload)
+    await s.duringAgent?.(signal)
+    return answer()
+  }}
   st.Generate=async(_,options)=>{
     const payload={model:b.model,chat_completion_source:b.api,custom_url:b['api-url'],include_reasoning:false,reasoning_effort:'low',
       messages:[{role:'system',content:'正文专用文风'},{role:'user',content:input.value}]}
@@ -173,7 +183,7 @@ test('无插头、重复 ID、缺少独立凭据、当前连接不符均在规�
   await reject('ROUTE_STORY_MISMATCH')
   delete ctx.chatCompletionSettings.secret_id
   ctx.getPresetManager=()=>({getSelectedPresetName:()=>'其它预设',getCompletionPresetByName:()=>({})})
-  await reject('ROUTE_PRESET_MISMATCH')
+  assert.equal(storyRoute(ctx,b.id).model,b.model)
   ctx.extensionSettings.disabledExtensions.push('connection-manager')
   await reject('NO_HOST_TRANSPORT')
   assert.equal(f.calls.length,0)
@@ -224,7 +234,7 @@ test('明确关思考、自动强度、无预设、预设丢失与插头参数�
   assert.deepEqual(route().parameters,{})
   a.preset='已删除'
   ctx.getPresetManager=()=>null
-  assert.throws(route,{code:'ROUTE_PRESET_MISSING'})
+  assert.deepEqual(route().parameters,{})
 })
 
 test('作者记录核对实际预设、旧特征码、TT 版本及正式规则。改动正文或占位顺序后拒绝，旧码相同仍不放行',async()=>{
@@ -236,7 +246,7 @@ test('作者记录核对实际预设、旧特征码、TT 版本及正式规则�
     const {preset,rule,warnings}=inspect()
     assert.equal(preset.legacyVersion,adapted?'07a1a508e8a445d3':'005dc67bb6dd5f4b')
     assert.equal(preset.version,adapted?'dacf58b8ae3de846':'54c864a7547f8e0f')
-    assert.ok(rule?.manualOnly)
+    assert.ok(rule?.promptSwitches)
     assert.equal(warnings.length,adapted?0:3)
     await assert.rejects(applyCompatibility(inspect,{cardOnly:true}))
     assert.ok(inspect(await describeRelease(data,{implementation:'next'})).rule)
@@ -258,7 +268,7 @@ test('作者记录核对实际预设、旧特征码、TT 版本及正式规则�
     assert.equal(inspect().rule,null)
   }
 })
-test('TT 2.5.1 加入三个空占位后仍仅给手动建议，位置、内容或角色不符则拒绝',()=>{
+test('TT 2.5.1 加入三个空占位后仍核对调整依据，位置、内容或角色不符则拒绝',()=>{
   for(const adapted of [false,true]){
     const {ctx}=sample(),name=adapted?presetName:presetName.slice(0,-3)
     const o=ctx.chatCompletionSettings=adapted?prepareMeow():JSON.parse(readFileSync(meowSource,'utf8').replace(/^\uFEFF/,''))
@@ -271,7 +281,7 @@ test('TT 2.5.1 加入三个空占位后仍仅给手动建议，位置、内容�
     const check=()=>compatibility(ctx,ref,approved,{hostVersion:cli})
     const {preset,rule,warnings}=check()
     assert.equal(preset.structure,'b651a73a20e823c4')
-    assert.equal(rule?.manualOnly,true)
+    assert.equal(rule?.promptSwitches,true)
     assert.equal(warnings.length,adapted?0:3)
     const rows=Object.fromEntries(environment({ctx,hostVersion:cli,releases:{describe:()=>ref},snapshot:{bound:true,ref}}).rows)
     assert.doesNotMatch(rows.新局版本,/plan-d/i)
@@ -304,4 +314,94 @@ test('停用可选插件和无冲突记录如实显示。导入前重核两条�
   const next=Object.fromEntries(environment(input).rows)
   assert.match(next.酒馆助手,/未被停用.*1\.2\.3/)
   assert.match(next.提示词模板,/未检测到/)
+})
+
+const modelTarget=p=>({id:p.id,kind:'tauritavern.modelTarget',schemaVersion:1,name:p.name,mode:'cc',
+  api:p.api,model:p.model,'api-url':p['api-url'],secretRef:{key:'api_key_custom',id:p['secret-id']},adapterHints:{}})
+test('两组同名同 ID，模型直走原生聊天补全。配置 A、当前预设 B，保留 B 与工具协议',async t=>{
+  const f=fixture(t),{a,b,cfg,m,ctx,calls}=f
+  m.modelTargets=[modelTarget(a),modelTarget(b)]
+  a['api-url']='https://another.invalid'
+  a['secret-id']='other'
+  b.preset='A'
+  ctx.getPresetManager=()=>({getSelectedPresetName:()=>'B'})
+  m.selectedItem={kind:'modelTarget',id:b.id}
+  m.selectedProfile=null
+  cfg.profileId=targetId(a.id)
+  cfg.storyProfileId=targetId(b.id)
+  const before=JSON.stringify(m)
+  assert.equal((await f.run()).ok,true)
+  assert.equal(JSON.stringify(m),before)
+  for(const i of [0,1,3]){
+    const p=calls[i]
+    assert.equal(p.secret_id,'ref-agent')
+    assert.equal(p.custom_url,'https://agent.invalid/v1')
+    assert.equal(p.custom_api_format,'openai_compat')
+    assert.equal(p.tool_choice,'auto')
+    assert.ok(p.tools.length)
+    assert.equal(p.stream,false)
+    assert.equal(p.include_reasoning,undefined)
+    assert.doesNotMatch(JSON.stringify(p.messages),/正文专用文风|ref-writer|ref-agent/)
+  }
+  assert.equal(calls[2].secret_id,'ref-writer')
+  assert.equal(calls[2].messages[0].content,'正文专用文风')
+  assert.equal(calls.length,4)
+  // 同路由的另一个原生资源，不要求选中编号相同。
+  assert.equal(storyRoute(ctx,b.id).secretId,'ref-writer')
+})
+test('实际相同路由允许手动选模型。相同地址和模型但密钥不同、手动换模型或服务地址均中止',()=>{
+  const {ctx,a,b,m}=sample(),o=ctx.chatCompletionSettings
+  const target=modelTarget(b)
+  target['custom-api-format']='openai_compat'
+  m.modelTargets=[target]
+  m.selectedItem=null
+  m.selectedProfile=null
+  ctx.secretReferences={api_key_custom:[{id:b['secret-id'],active:true},{id:a['secret-id'],active:false}]}
+  const inspect=()=>storyRoute(ctx,targetId(b.id))
+  assert.equal(inspect().secretId,b['secret-id'])
+  ctx.secretReferences.api_key_custom.forEach(x=>x.active=!x.active)
+  assert.throws(inspect,{code:'ROUTE_STORY_MISMATCH'})
+  ctx.secretReferences.api_key_custom.forEach(x=>x.active=!x.active)
+  for(const key of ['custom_url','custom_model','custom_api_format']){
+    const v=o[key]
+    o[key]='其他'
+    assert.throws(inspect,{code:'ROUTE_STORY_MISMATCH'})
+    o[key]=v
+  }
+  target.secretRef.key='api_key_openai'
+  assert.throws(inspect,{code:'ROUTE_MISSING_SECRET_ID'})
+})
+test('模型目标不当作同 ID 的完整配置，不支持的类型、重复 ID、格式及工具接口可读阻断',async t=>{
+  const {ctx,a,m,cfg,run,calls}=fixture(t)
+  cfg.profileId=targetId(a.id)
+  const p=modelTarget(a)
+  m.modelTargets=[p]
+  for(const [key,value,code] of [['mode','tc','ROUTE_INVALID_MODE'],['schemaVersion',2,'ROUTE_INVALID_MODE'],
+      ['kind','profile','ROUTE_INVALID_MODE'],['api-url','','ROUTE_MISSING_URL'],
+      ['custom-api-format','claude_messages','ROUTE_TOOL_FORMAT'],['secretRef',null,'ROUTE_MISSING_SECRET_ID']]){
+    const prev=p[key]
+    p[key]=value
+    await assert.rejects(run(),{code})
+    p[key]=prev
+  }
+  m.modelTargets.push({...p})
+  await assert.rejects(run(),{code:'ROUTE_PROFILE_MISSING'})
+  m.modelTargets.pop()
+  delete ctx.ChatCompletionService
+  await assert.rejects(run(),{code:'NO_HOST_TRANSPORT'})
+  m.modelTargets=[]
+  await assert.rejects(run(),{code:'ROUTE_PROFILE_MISSING'})
+  assert.equal(calls.length,0)
+})
+test('模型更新事件取消进行中的工具请求，不能进入正文或重复结算',async t=>{
+  const f=fixture(t)
+  f.cfg.profileId=targetId(f.a.id)
+  f.m.modelTargets=[modelTarget(f.a)]
+  f.duringAgent=signal=>{
+    f.bus.emit('MODEL_TARGET_UPDATED')
+    assert.ok(signal.aborted)
+  }
+  await assert.rejects(f.run(),{code:'ABORTED'})
+  assert.equal(f.calls.length,1)
+  assert.equal(f.st.chat.length,1)
 })

@@ -8,7 +8,7 @@ import {proseVisibility} from './prose-visibility.mjs'
 //   4. 非破坏性 atomicCommit：保留 variables[swipe] 无关字段，按 commitVersion 写后回读并幂等同步记忆；
 //   5. 支持重载恢复与「仅重试结算」（直接读取本地持久化草稿复用 stagedSave 与 battleReceipt，绝不重演战斗）。
 
-import { agentProfile, storyRoute, bindStoryPayload, validateProfileRoute, TransportError } from './transport.mjs'
+import { agentProfile, sendAgentRequest, storyRoute, bindStoryPayload, validateProfileRoute, TransportError } from './transport.mjs'
 import '../ui/item-icons.mjs'
 import '../ui/private-profile.js'
 import { assertRelicTransition } from './relic-transition.mjs'
@@ -545,13 +545,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       throw new TransportError('ROUTE_CHANGED','已解绑角色或切换模型连接，本次请求已取消。')
     return agentProfile(ctx,profileId)
   }
-  const hostSendRequest = (profileId, messages, maxTokens, options, overrideArgs) => {
-    const svc = getCtx().ConnectionManagerRequestService
-    if (!svc || typeof svc.sendRequest !== 'function') {
-      throw new TransportError('NO_HOST_TRANSPORT', 'TT 未暴露 ConnectionManagerRequestService.sendRequest')
-    }
-    return svc.sendRequest(profileId, messages, maxTokens, options, overrideArgs)
-  }
+  const hostSendRequest = (...args) => sendAgentRequest(getCtx(),...args)
 
   const chronicle=createChronicleWorker({
     st,getLiveProfile,hostSendRequest,source:()=>identity(getCtx()),
@@ -566,7 +560,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       onUiUpdate?.()
     }
   })
-  for(const event of [events.CONNECTION_PROFILE_LOADED,events.CONNECTION_PROFILE_UPDATED,events.CONNECTION_PROFILE_DELETED]){
+  for(const event of [events.CONNECTION_PROFILE_LOADED,events.CONNECTION_PROFILE_UPDATED,events.CONNECTION_PROFILE_DELETED,
+    events.MODEL_TARGET_LOADED,events.MODEL_TARGET_UPDATED,events.MODEL_TARGET_DELETED]){
     if(event)bus.on(event,()=>{
       chronicle.cancel()
       coordinator.cancelActive('酒馆插头已切换或修改，请重新核对连接。')

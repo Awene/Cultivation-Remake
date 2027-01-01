@@ -39,7 +39,7 @@ try{
   await p.click('#remake_d_control')
   await wait()
   assert.match(await body.innerText(),/沈青舟/)
-  assert.equal(await panel.locator('[data-page]').count(),12)
+  assert.equal(await panel.locator('[data-page]').count(),13)
   assert.match(await panel.locator('.desk-context').innerText(),/同一聊天[\s\S]*楼 2 · 候选 1/)
   await page('roster')
   await body.locator('.remake-edit-profile').click()
@@ -49,7 +49,7 @@ try{
   for(const width of [1120,320,360]){
     await p.setViewportSize({width,height:810})
     await p.evaluate(width=>RemakeTheme.set(width===320?'dark':'light'),width)
-    for(const key of ['game','models','roster','memory','trace','prompts','diagnostics','lore','feedback','versions','saves','home']){
+    for(const key of ['game','models','presets','roster','memory','trace','prompts','diagnostics','lore','feedback','versions','saves','home']){
       await page(key)
       if(key==='game'&&width===320){
         assert.equal(await permission.isChecked(),false)
@@ -77,10 +77,10 @@ try{
   await label('自动章节总结与封卷').click()
   assert.equal(await p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.autoChapters),false)
   await page('models')
-  await body.getByText('分析当前预设',{exact:true}).click()
-  await body.getByText('选择已启用项目',{exact:true}).click()
-  await body.getByLabel(/提示词 · .*开头/).check()
   assert.equal(await label('Agent 模型（①规划③结算）').inputValue(),'test')
+  await cmd('预设处理').click()
+  await cmd('询问 AI').click()
+  await body.getByLabel(/提示词 · .*开头/).check()
   await cmd('预览发往模型的内容').click()
   assert.equal(await p.evaluate(()=>testRequests.length),0)
   await cmd('确认付费风险并仅分析一次').click()
@@ -172,7 +172,7 @@ try{
   await panel.waitFor({state:'detached'})
   assert.deepEqual(await p.evaluate(()=>report().calls),['load_tool_groups','submit_plan_handoff','submit_settlement'])
   assert.deepEqual(errors,[])
-  console.log('通过 12 页、两入口、320/360/1120 宽、私密档案双向设定与键盘切换、预演、修订与回退、反馈同文导出、跨聊天关闭，显式分析仅一次模拟请求，无真实模型调用。')
+  console.log('通过 13 页、两入口、320/360/1120 宽、私密档案双向设定与键盘切换、预演、修订与回退、反馈同文导出、跨聊天关闭，显式分析仅一次模拟请求，无真实模型调用。')
 }catch(e){
   if(p)console.log(await p.locator('#remake-control .sheet').innerText({timeout:800}).then(t=>t.slice(-280)).catch(()=>'-'),await p.evaluate(()=>[report(),window.missing?.slice(-350)]))
   throw e

@@ -66,7 +66,7 @@ function host(){
     getPresetManager:()=>({apiId:'openai',getSelectedPresetName:()=>'示例',readPresetExtensionField:()=>[{id:'r',findRegex:'模式',disabled:true}]}),
     ConnectionManagerRequestService:{async sendRequest(...args){
       calls.push(args)
-      return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留'},{id:'madeup',建议:'建议关闭'}])}}]}
+      return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留',理由:'仅调整行文',影响:'保留简洁风格'}])}}]}
     }}
   }
 }

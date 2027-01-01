@@ -70,6 +70,12 @@ pre{background:var(--wash);padding:1em;white-space:pre-wrap;overflow-wrap:anywhe
 .onboarding h3,.connection-pair h3{font:600 1.1em/1.5 var(--kai);margin:.8em 0 .4em}
 .connection-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19em,100%),1fr));gap:.3em 2em;border-block:1px solid var(--line);padding:.25em 0 .85em}
 .connection-pair>*{min-width:0}
+.preset-review{max-width:54em;overflow-wrap:anywhere}
+.preset-change{border-top:1px solid var(--line);padding:.95em 0}
+.preset-change p{margin:.45em 0;line-height:1.7}
+.preset-change .tick{font-weight:600}
+.preset-change .line{justify-content:space-between;font-size:.94em}
+.preset-review pre{white-space:pre-wrap;word-break:break-word;max-height:20em;overflow:auto}
 .onboarding [role=region]{scroll-margin-top:5em;border-left:3px solid var(--gold);padding-left:1em}
 @media(max-width:820px){.catalog{display:block}.catalog select[size]{max-height:11em}.scene .intro{max-width:100%}}
 @media(max-width:620px){

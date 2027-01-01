@@ -7,12 +7,13 @@ import {mountBackup,downloadPoint} from '../../src/backup-ui.mjs'
 import {hashText} from '../../lib/settlement/mvu-commit.mjs'
 import {add,glyph,note,select,button,row} from './dom.mjs'
 import {lore,memory} from './editor.mjs'
+import {presets} from './presets.mjs'
 import {game,models,setup} from './settings.mjs'
 import {records,diagnostics,prompts,phases,caption} from './records.mjs'
 import {feedback} from './feedback.mjs'
 
 const pages={home:['运行概览',home],trace:['回合记录',records],prompts:['提示词预演',prompts],lore:['世界书',lore],
-  memory:['记忆管理',memory],roster:['人物志',roster],saves:['当前局与恢复',saves],versions:['版本管理',versions],models:['模型设置',models],
+  memory:['记忆管理',memory],roster:['人物志',roster],saves:['当前局与恢复',saves],versions:['版本管理',versions],models:['模型设置',models],presets:['预设处理',presets],
   game:['游戏设置',game],diagnostics:['诊断日志',diagnostics],feedback:['异常反馈',feedback]}
 async function home(env){
   const {root,controller,snapshot:s,go,actionBar,guard,close}=env
@@ -152,7 +153,7 @@ export function openControl(options){
     const parent=key==='feedback'?foot:add(nav,'div',null,'nav-group')
     const b=links[key]=button(parent,'',()=>go(key),'nav-main')
     b.dataset.page=key
-    glyph(b,key==='roster'?'book':key)
+    glyph(b,key==='roster'?'book':key==='presets'?'prompts':key)
     add(b,'span',title)
   }
   function foldMenu(small){
@@ -218,7 +219,7 @@ export function openControl(options){
     heading.focus({preventScroll:true})
     notice('正在核对当前候选…')
     let snapshot,error
-    try{snapshot=await controller.controlSnapshot({withPreview:key==='prompts',setupOnly:key==='home'||key==='models'})}catch(e){error=e.message}
+    try{snapshot=await controller.controlSnapshot({withPreview:key==='prompts',setupOnly:['home','models','presets'].includes(key)})}catch(e){error=e.message}
     if(!here()||signal.aborted)return
     notice(error||snapshot?.error||'',!!error||!!snapshot?.error)
     function guard(){

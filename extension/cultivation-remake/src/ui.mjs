@@ -482,10 +482,10 @@ export function mountPlanDUI({ st, controller }) {
     const ctx=getCtx()
     const count=isBoundSingleChat(ctx)?compatibility(ctx,controller.currentRelease()).warnings.length:0
     badge.hidden=!count
-    badge.textContent=count?'冲突 '+count+' 项 · 查看原因':''
+    badge.textContent=count?'预设处理 · '+count+' 项需核对':''
   }
   if(approved.presets.length||approved.plugins.length)setInterval(warnings,2500)
-  badge.onclick=()=>control('models')
+  badge.onclick=()=>control('presets')
   actionBar.querySelector('#remake_d_control').onclick=()=>control('home')
   entry.querySelector('button').onclick=()=>{message='';control('home',true)}
   document.querySelector('#send_textarea')?.addEventListener('input',()=>{

@@ -48,7 +48,7 @@ export async function fixture(browser,root){
         ConnectionManagerRequestService:{async sendRequest(id,messages){
           if(normal&&id==='test'&&messages[0].content.includes('待检查的数据')){
             window.testRequests.push(messages)
-            return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留',理由:'仅语言偏好'}])}}]}
+            return {choices:[{message:{content:JSON.stringify([{id:'prompt/x',建议:'建议保留',理由:'仅语言偏好',影响:'保留行文风格'}])}}]}
           }
           if(!steps.length)window.missing=messages.at(-1).content
           const [name,args]=steps.shift()

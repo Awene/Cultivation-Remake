@@ -12,13 +12,25 @@ function ready(env){
 export function connections(env,parent,changed=()=>{}){
   const {ctx,cfg}=env,profiles=savedProfiles(ctx)
   add(parent,parent===env.root?'h2':'h3','配置 API 连接')
-  note(parent,profiles.length?'仅使用酒馆已保存的聊天补全插头。密钥由酒馆管理，选择插头不会试连。':
-    '尚未配置。请在酒馆「API 连接 → 连接管理器」保存插头，再刷新本页。')
+  note(parent,profiles.length?'从酒馆的「连接配置文件」或「模型」中选择。密钥由酒馆管理，选择时不会试连。':
+    '尚未配置。请在酒馆「API 连接 → 连接管理器」保存连接或仅保存模型，再刷新本页。')
   const two=add(parent,'div',null,'connection-pair')
-  const options=[['','请选择酒馆插头'],...profiles.map(p=>[p.id,profileLabel(p)+' · '+displayName(p.model)])]
+  const options=[['','请选择酒馆连接或模型']]
   for(const [key,label,status] of [['profileId','Agent 模型（①规划③结算）',planningStatus],['storyProfileId','正文模型（②生成）',storyStatus]]){
     const part=add(two,'div'),agent=key==='profileId'
     const selectProfile=select(part,label,options,cfg[key]||'')
+    for(const group of ['连接配置文件','模型']){
+      const rows=profiles.filter(p=>p.group===group)
+      if(!rows.length)continue
+      const box=add(selectProfile,'optgroup')
+      box.label=group
+      const labels=rows.map(p=>profileLabel(p)+' · '+displayName(p.model))
+      rows.forEach((p,i)=>{
+        const same=labels.filter(x=>x===labels[i]).length>1
+        box.append(new Option(labels[i]+(same?' · 第 '+(i+1)+' 项':''),p.id))
+      })
+    }
+    selectProfile.value=cfg[key]||''
     selectProfile.name=agent?'remake-planning-profile':'remake-story-profile'
     selectProfile.autocomplete='off'
     if(selectProfile.selectedIndex<0)selectProfile.value=''
@@ -38,7 +50,8 @@ export function connections(env,parent,changed=()=>{}){
       try{
         ready(env)
         const value=selectProfile.value
-        if(value&&savedProfiles(env.getCtx()).filter(p=>p.id===value).length!==1)
+        if(value&&(savedProfiles(env.getCtx()).filter(p=>p.id===value).length!==1||
+            JSON.stringify(profiles)!==JSON.stringify(savedProfiles(env.getCtx()))))
           throw Error('插头已变化或编号重复，请核对后刷新。')
         env.controller.cancelChapters?.()
         env.preferences({[key]:value})
@@ -50,13 +63,13 @@ export function connections(env,parent,changed=()=>{}){
     if(agent){
       note(part,'需要稳定的工具调用，推荐 DeepSeek。')
       add(part,'p','不建议使用会审查或限制工具调用的公益站。','danger')
-    }else note(part,'请在酒馆中启用同一正文插头。原生生成保留当前预设，插件不会替其他卡切换连接。')
+    }else note(part,'正文使用酒馆当前预设，可随时换预设。模型、地址与密钥需和酒馆当前连接一致。')
   }
   const info=fold(parent,'哪些参数由酒馆控制？')
-  note(info,'正文由酒馆执行插头命令，沿用其预设、思考、强度与采样设置。')
-  note(info,'Agent 读取插头关联预设的显示思考、推理强度、温度、Top P 和频率、存在惩罚。未指定预设时使用服务默认值。关闭显示思考无法保证模型停止推理。')
+  note(info,'正文使用酒馆当前的思考、强度与采样设置，选择模型不会切换预设。')
+  note(info,'Agent 可读取完整配置所存的显示思考、推理强度、温度、Top P 和频率、存在惩罚。仅保存模型或配置参数不可读时使用服务默认值。关闭显示思考无法保证模型停止推理。')
   note(info,'Agent 不执行切换命令，不附带正文提示词、指令模板或自定义请求体。工具、工具选择、单次输出上限、非流式响应与取消由引擎管理。')
-  note(info,'两路均需在酒馆插头中保存密钥引用。无法核对的代理和正文附加请求参数会暂停生成。')
+  note(info,'两路都需要在酒馆保存对应的密钥引用。无法核对的代理和正文附加请求参数会暂停生成。')
 }
 
 function messages(root,{warnings,unknown}){
@@ -209,6 +222,7 @@ export function onboarding(env){
     }
     const refresh=check=>showChecks(report,check.report)
     refresh(inspect())
+    button(body,'预设处理',()=>env.go('presets'))
     if(issue||!m)return
     connections(env,body,()=>refresh(inspect()))
     importEntry(env,body,inspect,refresh,choice,m,active)

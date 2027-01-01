@@ -1,6 +1,6 @@
 // 安装后即可读取。只返回可展示的摘要，不把连接对象、提示词正文和密钥引用传给检测页。
 import {approved,compatibility,sensitive,hostName} from './compatibility.mjs'
-import {validateProfileRoute,agentProfile,storyRoute,TransportError} from './transport.mjs'
+import {targetId,validateProfileRoute,agentProfile,storyRoute,TransportError} from './transport.mjs'
 import {SETTINGS_KEY} from './host-tt.mjs'
 import {entryRevision,versionedEntry} from './entry-template.mjs'
 import {hashText} from '../lib/settlement/mvu-commit.mjs'
@@ -13,7 +13,16 @@ export function displayName(value,fallback='未提供'){
   return value.trim().slice(0,100)
 }
 export function savedProfiles(ctx){
-  return list(ctx.extensionSettings?.connectionManager?.profiles).filter(p=>typeof p?.id==='string'&&p.id&&displayName(p.id)===p.id)
+  const m=ctx.extensionSettings?.connectionManager
+  const result=[]
+  for(const [group,items] of [['连接配置文件',m?.profiles],['模型',m?.modelTargets]]){
+    for(const p of list(items)){
+      if(typeof p?.id!=='string'||!p.id||displayName(p.id)!==p.id)continue
+      result.push({group,id:group==='模型'?targetId(p.id):p.id,name:p.name,api:p.api,model:p.model,
+        revision:hashText(JSON.stringify([p.mode,p.kind,p.schemaVersion,p['api-url'],p['custom-api-format'],p['secret-id'],p.secretRef?.key,p.secretRef?.id,p.proxy,p.adapterHints]))})
+    }
+  }
+  return result
 }
 export const profileLabel=p=>displayName(p.name,'未命名连接')+' · '+displayName(p.api)
 function connection(ctx,id,story){
@@ -24,7 +33,7 @@ function connection(ctx,id,story){
     if(id&&!profile)throw new TransportError('ROUTE_PROFILE_MISSING','找不到唯一的已选插头，请重新选择。')
     const route=story?storyRoute(ctx,id):validateProfileRoute(agentProfile(ctx,id))
     const hint=story?'':(route.verified?'':'该来源的工具调用未实测。')+
-      (profile.preset?'使用插头预设的生成参数。':'插头未指定预设，使用服务默认参数。')
+      (Object.keys(route.parameters).length?'使用已存配置的生成参数。':'使用服务默认参数。')
     return {name,hint}
   }catch(error){
     return {name,issue:error instanceof TransportError?error.message:'无法核对插头，请在酒馆检查配置。',
@@ -97,7 +106,9 @@ export function entryReview(input,catalog=approved){
   const {report,preset,relevant}=checkEnvironment(input,catalog)
   const e=ctx.extensionSettings,manager=e?.connectionManager,id=e?.[SETTINGS_KEY]?.profileId
   const storyId=e?.[SETTINGS_KEY]?.storyProfileId
-  const profiles=savedProfiles(ctx).filter(p=>p.id===id||p.id===storyId)
+  const selected=value=>value===id||value===storyId
+  const profiles=[list(manager?.profiles).filter(p=>selected(p?.id)),
+    list(manager?.modelTargets).filter(p=>selected(targetId(p?.id)))]
   let parameters
   try{parameters=validateProfileRoute(agentProfile(ctx,id)).parameters}catch{}
   const settings=ctx.chatCompletionSettings,source=settings?.chat_completion_source
@@ -150,10 +161,10 @@ function checkEnvironment({ctx,hostVersion,releases,snapshot,opening,selectedRel
     warnings.push('酒馆已有同名角色，版本尚未核实。请先打开原卡核对，继续导入会另建一张卡。')
   else if(entries.length)warnings.push('酒馆里已有本格修仙入口卡。继续将新增入口，不会覆盖原卡。')
 
-  const available=!disabled.includes('connection-manager')&&typeof ctx.ConnectionManagerRequestService?.sendRequest==='function'
+  const available=!disabled.includes('connection-manager')&&(typeof ctx.ConnectionManagerRequestService?.sendRequest==='function'||typeof ctx.ChatCompletionService?.processRequest==='function')
   const manager=disabled.includes('connection-manager')?'已停用':available?'请求接口可读':'请求接口不可用'
   if(!available)warnings.push('请检查酒馆连接管理器是否启用且可用。')
-  rows.push(['连接管理器',manager+' · Agent 必需 · 已存插头 '+savedProfiles(ctx).length+' 个',available?'ok':'fail'])
+  rows.push(['连接管理器',manager+' · Agent 必需 · 已存连接 '+savedProfiles(ctx).length+' 个',available?'ok':'fail'])
   for(const [name,ids] of [['提示词模板',['ST-Prompt-Template','SillyTavern-Prompt-Template']],
       ['酒馆助手',['JS-Slash-Runner','TavernHelper']]]){
     rows.push([name,optionalPlugin(ctx,ids)+' · 可选，核心流程无需安装','info'])
@@ -170,23 +181,21 @@ function checkEnvironment({ctx,hostVersion,releases,snapshot,opening,selectedRel
   if(preset){
     const on=preset.rows.filter(r=>r.active)
     const prompts=on.filter(r=>r.id.startsWith('prompt/')).length
-    rows.push(['当前预设',displayName(preset.name)+' · 特征码 '+preset.version+(preset.legacyVersion?' · 旧码 '+preset.legacyVersion:'')+' · 已启用提示词 '+prompts+' 项、正则 '+(on.length-prompts)+' 项',prompts?'ok':'fail'])
+    rows.push(['当前预设',displayName(preset.name)+' · 已启用提示词 '+prompts+' 项、正则 '+(on.length-prompts)+' 项',prompts?'ok':'fail'])
     if(!prompts)warnings.push('未读到启用的预设提示词，请检查提示词管理器。')
   }else {
     rows.push(['当前预设','无法读取聊天补全预设','unknown'])
     unknown.push('无法读取聊天补全预设，请在酒馆检查提示词顺序和正则。')
   }
   if(!includeCharacter)unknown.push('当前只核对全局和预设正则，请打开对应版本的入口卡后再核对本卡正则。')
-  if(!rule){
-    rows.push(['预设兼容','暂无匹配的作者记录','unknown'])
-    unknown.push('预设没有精确匹配的作者记录，兼容性未验证。')
-  }
-  else {
-    rows.push(['预设兼容','匹配作者记录 · 修订 '+displayName(String(rule.revision)),conflicts.some(w=>w.preset||rule.targets.includes(w))?'fail':rule.manualOnly?'info':'ok'])
-    if(rule.scope){rows.push(['核对范围',rule.scope,'info']);unknown.push(rule.scope)}
-    for(const item of rule.targets)if(!item.required&&preset.rows.some(r=>r.id===item.id&&r.active))
-      warnings.push('建议核对 · '+displayName(item.name)+' · '+displayName(item.action))
-  }
+  const issues=conflicts.filter(w=>w.preset||rule?.targets.includes(w))
+  const optional=rule?.targets.filter(t=>!t.required&&!t.infoOnly&&preset.rows.some(r=>r.id===t.id&&r.active))??[]
+  const message=!rule?'尚未核实，可在「预设处理」询问 AI。':issues.length?
+    '有 '+issues.length+' 项可能干扰正文生成，请打开「预设处理」。':optional.length?
+    '有 '+optional.length+' 项格式建议，可在「预设处理」查看。':'已核对收录的开关，脚本和正则需另行检查。'
+  rows.push(['预设兼容',message,!rule?'unknown':issues.length?'fail':'info'])
+  if(issues.length)warnings.push(message)
+  if(!rule)unknown.push(message)
   const plugins=ctx.remakeCompatibility?.plugins
   const relevant=catalog.plugins.filter(p=>p.release===ref?.releaseId)
   for(const id of new Set(relevant.map(x=>x.id))){
@@ -207,7 +216,8 @@ function checkEnvironment({ctx,hostVersion,releases,snapshot,opening,selectedRel
   rows.push(['插件冲突',clash?'命中已收录冲突':unknown.length>prior?unknown.at(-1):'已核对本发行 '+relevant.length+' 条记录',
     clash?'fail':unknown.length>prior?'unknown':'ok'])
   for(const w of conflicts){
-    const kind=w.preset||rule?.targets.includes(w)?'预设必关项':'已知插件冲突'
+    if(!catalog.plugins.includes(w))continue
+    const kind='已知插件冲突'
     warnings.push([kind,w.name,w.reason,w.action].map(x=>displayName(x)).join(' · '))
   }
   return {report:{rows,warnings,unknown},preset,relevant}

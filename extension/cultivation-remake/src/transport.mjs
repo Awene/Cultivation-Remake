@@ -1,4 +1,4 @@
-// TT 2.5.1 的保存插头是唯一连接来源。仅在内存比较路由，不将地址或密钥引用用于提示、日志或界面。
+// TT 2.5.1 原生连接配置文件和模型分开解析。仅在内存比较路由，不将地址或密钥引用用于提示、日志或界面。
 export class TransportError extends Error {
   constructor(code, message, detail = null) {
     super(message)
@@ -11,40 +11,64 @@ export class TransportError extends Error {
 const VERIFIED_SOURCES = new Set(['deepseek','custom'])
 const KNOWN_SOURCES = new Set([...VERIFIED_SOURCES,'openrouter','openai','makersuite','claude','mistralai','xai'])
 const inherited = Symbol('酒馆生成参数')
-const mappedSource = api=>api==='google'?'makersuite':api
+const targetKind='tauritavern.modelTarget'
+const targetPrefix='modelTarget:'
+const mappedSource=api=>({google:'makersuite',gemini:'makersuite','open-router':'openrouter'})[api]??api
 const routeError=(code,message,role)=>new TransportError(code,message,{role,page:'models'})
+const list=x=>Array.isArray(x)?x:[]
+export const targetId=id=>targetPrefix+id
+const targetKey=id=>typeof id==='string'&&id.startsWith(targetPrefix)
+const isTarget=p=>p.kind===targetKind
+
+// 原生 TT 只核对引用编号和 active 标记，不读取密钥值。普通模拟宿主可显式提供同一份引用索引。
+let vault
+const tt=globalThis.location?.hostname==='tauri.localhost'
+if(tt)try{vault=await import('/scripts/secrets.js')}catch{}
+function checkReference(ctx,route,role){
+  const refs=tt?vault?.secret_state:ctx.secretReferences
+  if(!refs&&!tt)return
+  const entries=list(refs?.['api_key_'+route.source])
+  if(entries.filter(x=>x?.id===route.secretId).length!==1)
+    throw routeError('ROUTE_MISSING_SECRET_ID','找不到所选模型的密钥引用，请在酒馆重新保存连接。',role)
+  if(role==='story'&&(entries.filter(x=>x?.active).length!==1||!entries.some(x=>x?.active&&x.id===route.secretId)))
+    throw routeError('ROUTE_STORY_MISMATCH','当前正文密钥与所选模型不同，请在酒馆切换到对应密钥。',role)
+}
 
 export function savedProfile(ctx,id,role='agent'){
   const ext=ctx.extensionSettings,manager=ext?.connectionManager,svc=ctx.ConnectionManagerRequestService
-  if(!id)throw routeError('ROUTE_NOT_SELECTED','请在「配置 API 连接」中选择'+(role==='agent'?' Agent 模型':'正文模型')+'插头。',role)
-  const matches=Array.isArray(manager?.profiles)?manager.profiles.filter(p=>p?.id===id):[]
-  if(matches.length!==1)throw routeError('ROUTE_PROFILE_MISSING','找不到唯一的已选插头，请重新选择。',role)
-  if(ext.disabledExtensions?.includes('connection-manager')||typeof svc?.sendRequest!=='function')
-    throw routeError('NO_HOST_TRANSPORT','请启用酒馆连接管理器并检查请求接口。',role)
+  if(!id)throw routeError('ROUTE_NOT_SELECTED','请在「配置 API 连接」中选择'+(role==='agent'?' Agent 模型':'正文模型')+'。',role)
+  const target=targetKey(id)
+  const matches=target?list(manager?.modelTargets).filter(t=>t?.id&&targetId(t.id)===id):list(manager?.profiles).filter(p=>p?.id===id)
+  if(matches.length!==1||target&&list(manager.profiles).some(p=>p?.id===id))
+    throw routeError('ROUTE_PROFILE_MISSING','找不到唯一的已选连接，请重新选择。',role)
   const p=matches[0]
-  if(svc.validateProfile){
+  if(target?(!isTarget(p)||p.schemaVersion!==1||p.mode!=='cc'):isTarget(p))
+    throw routeError('ROUTE_INVALID_MODE','该模型的类型或版本不支持聊天补全，请在酒馆重新保存。',role)
+  if(ext.disabledExtensions?.includes('connection-manager')||!target&&typeof svc?.sendRequest!=='function')
+    throw routeError('NO_HOST_TRANSPORT','请启用酒馆连接管理器并检查请求接口。',role)
+  if(target&&role==='agent'&&typeof ctx.ChatCompletionService?.processRequest!=='function')
+    throw routeError('NO_HOST_TRANSPORT','酒馆不支持向独立模型发送工具请求，请选择连接配置文件。',role)
+  if(!target&&svc.validateProfile){
     let map
     try{map=svc.validateProfile(p)}catch{}
-    if(map?.selected!=='openai'||!map.source||map.source!==mappedSource(p.api))
-      throw routeError('ROUTE_UNSUPPORTED_SOURCE','请改用酒馆支持的聊天补全插头。',role)
+    if(map?.selected!=='openai'||map.source!==mappedSource(p.api))
+      throw routeError('ROUTE_UNSUPPORTED_SOURCE','请改用酒馆支持的聊天补全连接。',role)
   }
   return p
 }
 
-// 仅传递 TT 聊天补全预设中有对应请求字段的标量。绝不把整份预设、附加请求体或命令拼进工具请求。
+// 完整配置可提供保存时的生成标量，未指定或原预设已删除时用服务默认值。模型目标不携带预设。
 function agentParameters(ctx,p){
-  if(!p.preset)return {}
+  if(isTarget(p)||!p.preset)return {}
   let preset
   try{preset=ctx.getPresetManager?.('openai')?.getCompletionPresetByName?.(p.preset)}catch{}
-  if(!preset||typeof preset!=='object')
-    throw routeError('ROUTE_PRESET_MISSING','Agent 插头的聊天补全预设不可读。请在酒馆重新保存插头。','agent')
+  if(!preset||typeof preset!=='object')return {}
   const args={}
   if(typeof preset.show_thoughts==='boolean')args.include_reasoning=preset.show_thoughts
   const effort=preset.reasoning_effort
-  if(typeof effort==='string'&&effort&&effort!=='auto')args.reasoning_effort=effort
+  if(['none','min','minimal','low','medium','high','xhigh','max'].includes(effort))args.reasoning_effort=effort
   for(const [source,key] of [['temp_openai','temperature'],['top_p_openai','top_p'],
       ['freq_pen_openai','frequency_penalty'],['pres_pen_openai','presence_penalty']]){
-    // getCompletionPresetByName 返回保存格式，部分宿主适配器已将其转换为界面字段。
     const v=preset[key]??preset[source]
     if((typeof v==='number'||typeof v==='string'&&v.trim())&&Number.isFinite(Number(v)))args[key]=Number(v)
   }
@@ -53,33 +77,51 @@ function agentParameters(ctx,p){
 
 export function agentProfile(ctx,id){
   const p=savedProfile(ctx,id)
-  return {...p,[inherited]:agentParameters(ctx,p)}
+  const selection={...p,[inherited]:agentParameters(ctx,p)}
+  checkReference(ctx,validateProfileRoute(selection),'agent')
+  return selection
 }
 
 export function validateProfileRoute(profile,{role='agent'}={}){
   const fail=(code,msg)=>{throw routeError(code,msg,role)}
-  if(!profile?.id)fail('ROUTE_NOT_SELECTED','请选择已保存的酒馆插头。')
-  if((profile.mode??'cc')!=='cc')fail('ROUTE_INVALID_MODE','请改用聊天补全插头。')
-  const source=mappedSource(profile.api)
-  if(!KNOWN_SOURCES.has(source))fail('ROUTE_UNSUPPORTED_SOURCE','此来源尚不能核对路由，请选择其他聊天补全插头。')
+  if(!profile?.id)fail('ROUTE_NOT_SELECTED','请选择已保存的酒馆连接。')
+  if((profile.mode??'cc')!=='cc')fail('ROUTE_INVALID_MODE','请改用聊天补全连接。')
+  const target=isTarget(profile),source=mappedSource(profile.api)
+  if(!KNOWN_SOURCES.has(source))fail('ROUTE_UNSUPPORTED_SOURCE','此来源尚不能核对路由，请选择其他聊天补全连接。')
   const model=profile.model
-  if(typeof model!=='string'||!model.trim())fail('ROUTE_MISSING_MODEL','请在酒馆插头中保存模型名。')
-  const url=profile['api-url']??'',secretId=profile['secret-id']
+  if(typeof model!=='string'||!model.trim())fail('ROUTE_MISSING_MODEL','请在酒馆保存模型名。')
+  const url=profile['api-url']??'',secretId=target?profile.secretRef?.id:profile['secret-id']
+  const format=profile['custom-api-format']||(target&&source==='custom'?'openai_compat':undefined)
   if(source==='custom'){
     let endpoint
     try{endpoint=new URL(url)}catch{}
-    if(!endpoint||!['https:','http:'].includes(endpoint.protocol)||endpoint.username||endpoint.password)
-      fail('ROUTE_MISSING_URL','自定义插头缺少有效服务地址，请在酒馆核对。')
-  }
-  if(typeof secretId!=='string'||!secretId.trim()||secretId!==secretId.trim())
-    fail('ROUTE_MISSING_SECRET_ID','插头未绑定独立密钥，请在酒馆选好密钥后更新插头。')
-  // TT 2.5.1 内置的直连预设名为 None，地址和口令均为空。
-  if(profile.proxy&&profile.proxy!=='None')fail('ROUTE_PROXY','无法核对代理接收方，请在酒馆使用直连插头。')
+    if(!endpoint||!['https:','http:'].includes(endpoint.protocol)||endpoint.username||endpoint.password||endpoint.hash)
+      fail('ROUTE_MISSING_URL','自定义连接缺少有效服务地址，请在酒馆核对。')
+    if(role==='agent'&&format&&format!=='openai_compat')
+      fail('ROUTE_TOOL_FORMAT','此自定义格式的工具回包无法核实，请改用 OpenAI 兼容聊天补全格式。')
+  }else if(target&&url)fail('ROUTE_UNSUPPORTED_SOURCE','此模型的专用地址无法核实，请改用标准连接。')
+  if(typeof secretId!=='string'||!secretId.trim()||secretId!==secretId.trim()||target&&profile.secretRef?.key!=='api_key_'+source)
+    fail('ROUTE_MISSING_SECRET_ID','连接未绑定对应来源的独立密钥，请在酒馆选好密钥后重新保存。')
+  if(target&&Object.values(profile.adapterHints??{}).some(v=>v&&v!=='default'&&v!=='disabled'))
+    fail('ROUTE_ADAPTER','此模型启用了暂不支持的专用传输选项，请在酒馆核对模型设置。')
+  if(profile.proxy&&profile.proxy!=='None')fail('ROUTE_PROXY','无法核对代理接收方，请在酒馆使用直连方式。')
   const parameters=Object.freeze(profile[inherited]??{})
-  const fingerprint=JSON.stringify([profile.id,profile.api,url,model,secretId,profile.preset,
-    profile['custom-api-format'],profile['prompt-post-processing'],profile['reasoning-template'],
-    profile['regex-preset'],profile['stop-strings'],profile['start-reply-with'],parameters])
-  return {profileId:profile.id,source,url,model,secretId,verified:VERIFIED_SOURCES.has(source),fingerprint,parameters}
+  const profileId=target?targetId(profile.id):profile.id
+  const fingerprint=JSON.stringify([profileId,source,url,model,secretId,format,profile['prompt-post-processing'],parameters])
+  return {profileId,target,source,url,format,model,secretId,verified:VERIFIED_SOURCES.has(source),fingerprint,parameters}
+}
+
+// TT 的 ConnectionManagerRequestService 只查 profiles。模型走同一原生 ChatCompletionService，
+// 明确构造单次请求，不注册临时 profile，不保存 LLM Connection，也不应用全局切换命令。
+export function sendAgentRequest(ctx,id,messages,maxTokens,options,args){
+  const route=validateProfileRoute(agentProfile(ctx,id))
+  if(options.signal?.aborted)throw new TransportError('ABORTED','请求已取消')
+  if(!route.target)return ctx.ConnectionManagerRequestService.sendRequest(id,messages,maxTokens,options,args)
+  const payload={stream:false,messages,max_tokens:maxTokens,model:route.model,chat_completion_source:route.source,
+    secret_id:route.secretId,...route.parameters}
+  if(route.source==='custom')Object.assign(payload,{custom_url:route.url,custom_api_format:route.format})
+  if(args.tools)Object.assign(payload,{tools:args.tools,tool_choice:args.tool_choice})
+  return ctx.ChatCompletionService.processRequest(payload,{},false,options.signal)
 }
 
 export function inspectProfileBadge(profile){
@@ -106,11 +148,10 @@ function extraParameters(row){
 }
 export function storyRoute(ctx,id){
   const p=savedProfile(ctx,id,'story'),route=validateProfileRoute(p,{role:'story'})
-  const m=ctx.extensionSettings.connectionManager,o=ctx.chatCompletionSettings
+  const o=ctx.chatCompletionSettings
   const fail=(code,message)=>{throw routeError(code,message,'story')}
   if(ctx.onlineStatus==='no_connection')fail('ROUTE_OFFLINE','酒馆未连接，请连接已选正文插头。')
-  if(m.selectedProfile!==id||m.selectedItem&&m.selectedItem.id!==id||
-      ctx.mainApi!=='openai'||o?.chat_completion_source!==route.source)
+  if(ctx.mainApi!=='openai'||o?.chat_completion_source!==route.source)
     fail('ROUTE_STORY_INACTIVE','请在酒馆连接管理器切换到所选正文插头，再回来刷新。')
   let model,preset
   try{
@@ -118,13 +159,24 @@ export function storyRoute(ctx,id){
     preset=ctx.getPresetManager?.('openai')?.getSelectedPresetName?.()
   }catch{fail('ROUTE_STORY_UNREADABLE','无法核对当前正文模型或预设，请在酒馆重新选择插头。')}
   if(model!==route.model||route.source==='custom'&&(o.custom_url!==route.url||
-      p['custom-api-format']&&p['custom-api-format']!==o.custom_api_format)||
+      route.format&&route.format!==(o.custom_api_format||'openai_compat'))||
       o.secret_id&&o.secret_id!==route.secretId)
     fail('ROUTE_STORY_MISMATCH','当前正文模型、端点或认证与插头不一致，请在酒馆重新应用或更新插头。')
-  if(p.preset&&p.preset!==preset)fail('ROUTE_PRESET_MISMATCH','正文预设与插头不一致，请在酒馆重新选择或更新插头。')
+  checkReference(ctx,route,'story')
+  // 部分宿主不暴露活动密钥索引。此时还需活动项的密钥引用与目标一致，不能仅凭同名或配置编号判断。
+  if(!tt&&!ctx.secretReferences&&!o.secret_id){
+    const m=ctx.extensionSettings.connectionManager,sel=m.selectedItem
+    const active=sel?.kind==='modelTarget'?targetId(sel.id):sel?.id??m.selectedProfile
+    if(!active)fail('ROUTE_STORY_INACTIVE','请在酒馆启用正文模型，以便核对当前密钥。')
+    if(active!==id){
+      const actual=validateProfileRoute(savedProfile(ctx,active,'story'),{role:'story'})
+      if(actual.secretId!==route.secretId||actual.source!==route.source)
+        fail('ROUTE_STORY_INACTIVE','当前酒馆使用了不同的正文连接，请在酒馆切换模型或密钥。')
+    }
+  }
   if(o.reverse_proxy||extraParameters(o.additional_parameters_by_source?.[route.source]))
     fail('ROUTE_OVERRIDE','正文使用代理或附加请求参数，无法核实路由。请使用直连插头并检查附加参数。')
-  route.format=o.custom_api_format
+  route.format=o.custom_api_format||route.format
   route.fingerprint=JSON.stringify([route.fingerprint,preset,o.custom_api_format,o.show_thoughts,o.reasoning_effort,
     o.temp_openai,o.top_p_openai,o.freq_pen_openai,o.pres_pen_openai,o.openai_max_tokens,o.prompt_order,o.prompts])
   return route
@@ -133,7 +185,7 @@ export function storyRoute(ctx,id){
 // 原生 Generate 默认可能不带 secret_id。只给这次已核对的请求绑定所选插头的引用。
 export function bindStoryPayload(payload,route){
   if(payload.chat_completion_source!==route.source||payload.model!==route.model||
-      route.source==='custom'&&(payload.custom_url!==route.url||route.format&&route.format!==payload.custom_api_format)||
+      route.source==='custom'&&(payload.custom_url!==route.url||route.format&&route.format!==(payload.custom_api_format||'openai_compat'))||
       payload.secret_id&&payload.secret_id!==route.secretId||payload.reverse_proxy||extraParameters(payload))
     throw routeError('ROUTE_STORY_MISMATCH','正文实际请求与所选插头不符，已中止。请核对酒馆连接与附加参数。','story')
   payload.secret_id=route.secretId

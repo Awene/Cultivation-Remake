@@ -2657,7 +2657,8 @@ test('试玩 · 两路配置仅预检，正文未连不发规划，补存不依�
   assert.equal(st.chat.length,1)
   ctx.onlineStatus='online'
   ctx.extensionSettings.connectionManager.selectedProfile='test'
-  assert.throws(()=>checkConnections(ctx,ctx.extensionSettings.cultivationRemakePlanD),/切换到所选正文插头/)
+  assert.throws(()=>checkConnections(ctx,ctx.extensionSettings.cultivationRemakePlanD),
+    {code:'STORY_CONNECTION',message:/正文模型.*切换模型或密钥/})
   assert.doesNotThrow(()=>checkConnections(ctx,ctx.extensionSettings.cultivationRemakePlanD,'settle'))
 })
 
