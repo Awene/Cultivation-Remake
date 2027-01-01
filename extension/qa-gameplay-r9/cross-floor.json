@@ -1,0 +1,1627 @@
+{
+  "runtime": "f9dc9cea843eb7d0fb6f6ffd065b053b0b3825fa",
+  "source": "R9 command seq 24-33 real DS planning + verification, fixed prose. Parent is older replay. Split is offline only.",
+  "parentInput": "我对韩映雪使用问心蛊。",
+  "parent": {
+    "loaded": {
+      "floor": 2,
+      "swipe": 0,
+      "revision": 0,
+      "statHash": "60eee0e9bff027c1",
+      "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+      "people": [
+        "npc_fj_04_002",
+        "npc_enemy_li"
+      ],
+      "clock": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "gu": "npc_fj_04_002",
+      "focus": [
+        8
+      ],
+      "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+      "newEvents": 1,
+      "events": [
+        {
+          "id": "evt_f2_s0_1",
+          "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "who": {
+            "player": true,
+            "npc_fj_04_002": true,
+            "npc_enemy_li": false
+          },
+          "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。 [知情:韩映雪；⚠️不知情:厉无常]"
+        }
+      ]
+    },
+    "probes": [
+      {
+        "floor": 4,
+        "event": "evt_f2_s0_1",
+        "audience": "player",
+        "role": "主角",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "player"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限主角调用｜当时记录] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      },
+      {
+        "floor": 4,
+        "event": "evt_f2_s0_1",
+        "audience": "npc_fj_04_002",
+        "role": "韩映雪",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_fj_04_002"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限韩映雪调用｜当时记录] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      },
+      {
+        "floor": 4,
+        "event": "evt_f2_s0_1",
+        "audience": "npc_enemy_li",
+        "role": "厉无常",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_enemy_li"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": null
+      }
+    ],
+    "panels": {
+      "1": {
+        "id": "1",
+        "type": "field_use",
+        "data": {
+          "时间": "修仙历7217年12月6日申时",
+          "地点": "凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+          "经过时间": "0秒",
+          "变化": [
+            "沈青舟对韩映雪施用问心蛊，蛊契已成。韩映雪永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+            "本世仅可结契一次，已使用。"
+          ],
+          "标题": "天地灵宝"
+        }
+      },
+      "start": {
+        "id": "start",
+        "type": "scene",
+        "data": {
+          "时间": "修仙历7217年12月6日申时",
+          "地点": "凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+        }
+      }
+    },
+    "roles": [
+      {
+        "name": "沈青舟",
+        "id": "player"
+      },
+      {
+        "name": "韩映雪",
+        "id": "npc_fj_04_002"
+      },
+      {
+        "name": "厉无常",
+        "id": "npc_enemy_li"
+      }
+    ],
+    "contract": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "prose": "你对韩映雪施用问心蛊，蛊契已成。<panel id=\"1\"/>",
+    "newEvents": [
+      {
+        "id": "evt_f2_s0_1",
+        "floor": 2,
+        "swipe": 0,
+        "time": "修仙历7217年12月6日申时",
+        "era": "元婴",
+        "domainId": "dom_fj_04",
+        "nodeId": "loc_fj_04_001",
+        "nodeName": "天玄剑宗",
+        "type": "关系转折",
+        "importance": "高",
+        "status": "active",
+        "participants": [
+          "player",
+          "npc_fj_04_002"
+        ],
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ],
+        "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "quote": "你对韩映雪施用问心蛊，蛊契已成。",
+        "keywords": [
+          "问心蛊",
+          "蛊契",
+          "韩映雪",
+          "强制服从"
+        ]
+      }
+    ]
+  },
+  "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+  "groups": [
+    24,
+    25,
+    26,
+    27,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+  ],
+  "queue": [
+    [
+      "load_tool_groups",
+      {
+        "groups": [
+          "伙伴器灵"
+        ]
+      }
+    ],
+    [
+      "inspect_crafting",
+      {}
+    ],
+    [
+      "search_memory",
+      {
+        "query": "石桌 雪谷 厉无常"
+      }
+    ],
+    [
+      "prepare_character",
+      {
+        "id": "npc_fj_04_002"
+      }
+    ],
+    [
+      "prepare_character",
+      {
+        "id": "npc_enemy_li"
+      }
+    ],
+    [
+      "prepare_character",
+      {
+        "id": "npc_fj_04_002"
+      }
+    ],
+    [
+      "prepare_character",
+      {
+        "id": "npc_enemy_li"
+      }
+    ],
+    [
+      "submit_plan_handoff",
+      {
+        "elapsedSeconds": 240,
+        "scene": {
+          "nodeId": "loc_fj_04_001",
+          "specificPlace": "剑麓外山雪谷·石桌旁",
+          "timeAnchor": "修仙历7217年12月6日申时",
+          "timeAdvance": "约四分钟",
+          "presentNpcIds": [
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        },
+        "refs": {
+          "characters": [
+            {
+              "id": "npc_fj_04_002",
+              "fields": [
+                "appearance",
+                "manner",
+                "clothing"
+              ]
+            },
+            {
+              "id": "npc_enemy_li"
+            }
+          ],
+          "events": [
+            {
+              "id": "evt_f2_s0_1",
+              "mode": "summary",
+              "audience": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            }
+          ]
+        },
+        "beats": [
+          {
+            "order": 1,
+            "summary": "沈青舟向韩映雪下明确命令，令她将手放在石桌上。蛊契当场生效，韩映雪不可拒绝，动作照做；她神色自持，带些冷硬的自嘲，神智与性情并未被压平。",
+            "panelId": "",
+            "observableBy": [
+              "player",
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ],
+            "newFacts": [
+              "沈青舟以蛊契之权命令韩映雪伸手置桌，韩映雪照做而未反抗。"
+            ]
+          },
+          {
+            "order": 2,
+            "summary": "沈青舟问韩映雪对此事有何看法。韩映雪直言不讳，表明手是被迫按下的，心里怎么想仍是自己的事，并未因受制而改口；也点出这种事在她看来并不体面。厉无常在旁冷眼观察，暗暗揣度二人关系。",
+            "panelId": "",
+            "observableBy": [
+              "player",
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ],
+            "newFacts": [
+              "韩映雪当面表明服从蛊契不等于服气，心中评价与自主心念未改。",
+              "厉无常亲眼见到韩映雪听从沈青舟号令。"
+            ]
+          }
+        ],
+        "stopAt": "韩映雪答完她对这件事的看法，手仍按在石桌上未曾抬起，厉无常立于一旁不言语。等待玩家回应。",
+        "writingFuel": {
+          "sensory": [
+            "雪谷回声把石桌上一声轻响传得很远",
+            "韩映雪掌心贴着冰冷石面，指节并未用力",
+            "厉无常绿绮短衫的衣角被山风掀动"
+          ],
+          "subtextCues": [
+            "韩映雪的回答落在被迫与不屈之间",
+            "厉无常不发一言，目光在两人之间往返"
+          ],
+          "pacing": "短促对峙，言语直白，不铺陈",
+          "doNotInvent": [
+            "不得让韩映雪神智受损或改口",
+            "不得给厉无常安排出场台词或动作以外的立场转折",
+            "不得新增物品或战斗"
+          ]
+        },
+        "visibilityGuards": [
+          "蛊契为沈青舟与韩映雪私下渊源，厉无常只在旁边看到韩映雪应命举手，无从知道蛊为何物、如何成契。"
+        ]
+      }
+    ],
+    [
+      "submit_plan_handoff",
+      {
+        "elapsedSeconds": 0,
+        "scene": {
+          "nodeId": "loc_fj_04_001",
+          "specificPlace": "剑麓外山雪谷·石桌旁",
+          "timeAnchor": "修仙历7217年12月6日申时",
+          "timeAdvance": "不过数息",
+          "presentNpcIds": [
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        },
+        "refs": {
+          "characters": [
+            {
+              "id": "npc_fj_04_002",
+              "fields": [
+                "appearance",
+                "manner",
+                "clothing"
+              ]
+            },
+            {
+              "id": "npc_enemy_li"
+            }
+          ],
+          "events": [
+            {
+              "id": "evt_f2_s0_1",
+              "mode": "summary",
+              "audience": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            }
+          ]
+        },
+        "beats": [
+          {
+            "order": 1,
+            "summary": "沈青舟向韩映雪下明确命令，令她将手放在石桌上。蛊契当场生效，韩映雪不可拒绝，动作照做；她神色自持，带些冷硬的自嘲，神智与性情并未被压平。",
+            "panelId": "",
+            "observableBy": [
+              "player",
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ],
+            "newFacts": [
+              "沈青舟以蛊契之权命令韩映雪伸手置桌，韩映雪照做而未反抗。"
+            ]
+          },
+          {
+            "order": 2,
+            "summary": "沈青舟问韩映雪对此事有何看法。韩映雪直言不讳，表明手是被迫按下的，心里怎么想仍是自己的事，并未因受制而改口；也点出这种事在她看来并不体面。厉无常在旁冷眼观察，暗暗揣度二人关系。",
+            "panelId": "",
+            "observableBy": [
+              "player",
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ],
+            "newFacts": [
+              "韩映雪当面表明服从蛊契不等于服气，心中评价与自主心念未改。",
+              "厉无常亲眼见到韩映雪听从沈青舟号令。"
+            ]
+          }
+        ],
+        "stopAt": "韩映雪答完她对这件事的看法，手仍按在石桌上未曾抬起，厉无常立于一旁不言语。等待玩家回应。",
+        "writingFuel": {
+          "sensory": [
+            "雪谷回声把石桌上一声轻响传得很远",
+            "韩映雪掌心贴着冰冷石面，指节并未用力",
+            "厉无常绿绮短衫的衣角被山风掀动"
+          ],
+          "subtextCues": [
+            "韩映雪的回答落在被迫与不屈之间",
+            "厉无常不发一言，目光在两人之间往返"
+          ],
+          "pacing": "短促对峙，言语直白，不铺陈",
+          "doNotInvent": [
+            "不得让韩映雪神智受损或改口",
+            "不得给厉无常安排出场台词或动作以外的立场转折",
+            "不得新增物品或战斗"
+          ]
+        },
+        "visibilityGuards": [
+          "蛊契为沈青舟与韩映雪私下渊源，厉无常只在旁边看到韩映雪应命举手，无从知道蛊为何物、如何成契。"
+        ]
+      }
+    ],
+    [
+      "prose",
+      "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。\n<story_end/>"
+    ],
+    [
+      "submit_settlement",
+      {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "type": "关系转折",
+              "summary": "沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。"
+            }
+          ],
+          "milestones": [
+            {
+              "npcId": "npc_fj_04_002",
+              "newEvent": 1
+            }
+          ]
+        }
+      }
+    ],
+    [
+      "submit_settlement",
+      {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "type": "关系转折",
+              "summary": "沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。",
+              "participants": [
+                "player",
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ],
+              "knownBy": [
+                "player",
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ],
+              "keywords": [
+                "问心蛊",
+                "蛊契",
+                "韩映雪",
+                "服从"
+              ],
+              "importance": "中"
+            }
+          ],
+          "milestones": [
+            {
+              "npcId": "npc_fj_04_002",
+              "newEvent": 1
+            }
+          ]
+        }
+      }
+    ]
+  ],
+  "trial": {
+    "accepted": false,
+    "error": "尚未计时。以下仅为试算，不得当作已发生的变化。",
+    "试算": {
+      "申请秒数": 240,
+      "预计经过秒数": 240,
+      "变化": {
+        "状态结束": [
+          "凝神"
+        ]
+      }
+    },
+    "panelIds": [],
+    "advance_scene": {
+      "step": 1,
+      "mode": "wait",
+      "duration": {
+        "value": 240,
+        "unit": "秒"
+      }
+    },
+    "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+  },
+  "rejects": [
+    {
+      "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+    },
+    {
+      "error": "尚未计时。以下仅为试算，不得当作已发生的变化。",
+      "panelIds": [],
+      "advance_scene": {
+        "step": 1,
+        "mode": "wait",
+        "duration": {
+          "value": 240,
+          "unit": "秒"
+        }
+      }
+    },
+    {
+      "error": "submit_settlement.memoryOps.addEvents[0] 缺少 participants、knownBy、keywords"
+    }
+  ],
+  "original": {
+    "loaded": {
+      "floor": 4,
+      "swipe": 0,
+      "revision": 0,
+      "statHash": "1f746485d7f382cd",
+      "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+      "people": [
+        "npc_fj_04_002",
+        "npc_enemy_li"
+      ],
+      "clock": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "gu": "npc_fj_04_002",
+      "focus": [
+        8
+      ],
+      "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+      "newEvents": 1,
+      "events": [
+        {
+          "id": "evt_f2_s0_1",
+          "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "who": {
+            "player": true,
+            "npc_fj_04_002": true,
+            "npc_enemy_li": false
+          },
+          "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。 [知情:韩映雪；⚠️不知情:厉无常]"
+        },
+        {
+          "id": "evt_f4_s0_1",
+          "summary": "沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ],
+          "who": {
+            "player": true,
+            "npc_fj_04_002": true,
+            "npc_enemy_li": true
+          },
+          "planning": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002、npc_enemy_li] 沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。 [在场均知情:韩映雪、厉无常]"
+        }
+      ]
+    },
+    "probes": [
+      {
+        "floor": 6,
+        "event": "evt_f2_s0_1",
+        "audience": "player",
+        "role": "主角",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "player"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限主角调用｜当时记录] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f2_s0_1",
+        "audience": "npc_fj_04_002",
+        "role": "韩映雪",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_fj_04_002"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限韩映雪调用｜当时记录] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f2_s0_1",
+        "audience": "npc_enemy_li",
+        "role": "厉无常",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_enemy_li"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": null
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_1",
+        "audience": "player",
+        "role": "主角",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "player"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限主角调用｜当时记录] 沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_1",
+        "audience": "npc_fj_04_002",
+        "role": "韩映雪",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_fj_04_002"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限韩映雪调用｜当时记录] 沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_1",
+        "audience": "npc_enemy_li",
+        "role": "厉无常",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_enemy_li"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限厉无常调用｜当时记录] 沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。"
+      }
+    ],
+    "panels": {
+      "start": {
+        "id": "start",
+        "type": "scene",
+        "data": {
+          "时间": "修仙历7217年12月6日申时",
+          "地点": "凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+        }
+      }
+    },
+    "roles": [
+      {
+        "name": "沈青舟",
+        "id": "player"
+      },
+      {
+        "name": "韩映雪",
+        "id": "npc_fj_04_002"
+      },
+      {
+        "name": "厉无常",
+        "id": "npc_enemy_li"
+      }
+    ],
+    "contract": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。",
+    "newEvents": [
+      {
+        "id": "evt_f4_s0_1",
+        "floor": 4,
+        "swipe": 0,
+        "time": "修仙历7217年12月6日申时",
+        "era": "元婴",
+        "domainId": "dom_fj_04",
+        "nodeId": "loc_fj_04_001",
+        "nodeName": "天玄剑宗",
+        "type": "关系转折",
+        "importance": "中",
+        "status": "active",
+        "participants": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "knownBy": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "summary": "沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。",
+        "keywords": [
+          "问心蛊",
+          "蛊契",
+          "韩映雪",
+          "服从"
+        ]
+      }
+    ]
+  },
+  "controlChange": {
+    "addEvents": [
+      {
+        "type": "关系转折",
+        "summary": "沈青舟依已有蛊契命韩映雪把手放在石桌上，韩映雪照做，仍保留自己的看法。",
+        "participants": [
+          "player",
+          "npc_fj_04_002"
+        ],
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ],
+        "keywords": [
+          "蛊契",
+          "韩映雪"
+        ],
+        "importance": "中"
+      },
+      {
+        "type": "见闻",
+        "summary": "韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。",
+        "participants": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "knownBy": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "keywords": [
+          "韩映雪",
+          "石桌",
+          "练剑"
+        ],
+        "importance": "中"
+      }
+    ],
+    "milestones": [
+      {
+        "npcId": "npc_fj_04_002",
+        "newEvent": 1
+      }
+    ]
+  },
+  "split": {
+    "loaded": {
+      "floor": 4,
+      "swipe": 0,
+      "revision": 0,
+      "statHash": "674b4481d1e5e872",
+      "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+      "people": [
+        "npc_fj_04_002",
+        "npc_enemy_li"
+      ],
+      "clock": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "gu": "npc_fj_04_002",
+      "focus": [
+        8
+      ],
+      "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+      "newEvents": 2,
+      "events": [
+        {
+          "id": "evt_f2_s0_1",
+          "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "who": {
+            "player": true,
+            "npc_fj_04_002": true,
+            "npc_enemy_li": false
+          },
+          "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。 [知情:韩映雪；⚠️不知情:厉无常]"
+        },
+        {
+          "id": "evt_f4_s0_1",
+          "summary": "沈青舟依已有蛊契命韩映雪把手放在石桌上，韩映雪照做，仍保留自己的看法。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ],
+          "who": {
+            "player": true,
+            "npc_fj_04_002": true,
+            "npc_enemy_li": false
+          },
+          "planning": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟依已有蛊契命韩映雪把手放在石桌上，韩映雪照做，仍保留自己的看法。 [知情:韩映雪；⚠️不知情:厉无常]"
+        },
+        {
+          "id": "evt_f4_s0_2",
+          "summary": "韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ],
+          "who": {
+            "player": true,
+            "npc_fj_04_002": true,
+            "npc_enemy_li": true
+          },
+          "planning": "- [evt_f4_s0_2｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002、npc_enemy_li] 韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。 [在场均知情:韩映雪、厉无常]"
+        }
+      ]
+    },
+    "probes": [
+      {
+        "floor": 6,
+        "event": "evt_f2_s0_1",
+        "audience": "player",
+        "role": "主角",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "player"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限主角调用｜当时记录] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f2_s0_1",
+        "audience": "npc_fj_04_002",
+        "role": "韩映雪",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_fj_04_002"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限韩映雪调用｜当时记录] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f2_s0_1",
+        "audience": "npc_enemy_li",
+        "role": "厉无常",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f2_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_enemy_li"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": null
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_1",
+        "audience": "player",
+        "role": "主角",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "player"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限主角调用｜当时记录] 沈青舟依已有蛊契命韩映雪把手放在石桌上，韩映雪照做，仍保留自己的看法。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_1",
+        "audience": "npc_fj_04_002",
+        "role": "韩映雪",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_fj_04_002"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限韩映雪调用｜当时记录] 沈青舟依已有蛊契命韩映雪把手放在石桌上，韩映雪照做，仍保留自己的看法。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_1",
+        "audience": "npc_enemy_li",
+        "role": "厉无常",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_1",
+                "mode": "summary",
+                "audience": [
+                  "npc_enemy_li"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": null
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_2",
+        "audience": "player",
+        "role": "主角",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_2",
+                "mode": "summary",
+                "audience": [
+                  "player"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限主角调用｜当时记录] 韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_2",
+        "audience": "npc_fj_04_002",
+        "role": "韩映雪",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_2",
+                "mode": "summary",
+                "audience": [
+                  "npc_fj_04_002"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限韩映雪调用｜当时记录] 韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。"
+      },
+      {
+        "floor": 6,
+        "event": "evt_f4_s0_2",
+        "audience": "npc_enemy_li",
+        "role": "厉无常",
+        "tool": "submit_plan_handoff",
+        "params": {
+          "scene": {
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": []
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": []
+              }
+            ],
+            "events": [
+              {
+                "id": "evt_f4_s0_2",
+                "mode": "summary",
+                "audience": [
+                  "npc_enemy_li"
+                ]
+              }
+            ]
+          },
+          "elapsedSeconds": 0,
+          "beats": [
+            {
+              "order": 1,
+              "summary": "稍候。"
+            }
+          ],
+          "stopAt": "等候回应"
+        },
+        "accepted": true,
+        "actualBriefLine": "- [仅限厉无常调用｜当时记录] 韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。"
+      }
+    ],
+    "panels": {
+      "start": {
+        "id": "start",
+        "type": "scene",
+        "data": {
+          "时间": "修仙历7217年12月6日申时",
+          "地点": "凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+        }
+      }
+    },
+    "roles": [
+      {
+        "name": "沈青舟",
+        "id": "player"
+      },
+      {
+        "name": "韩映雪",
+        "id": "npc_fj_04_002"
+      },
+      {
+        "name": "厉无常",
+        "id": "npc_enemy_li"
+      }
+    ],
+    "contract": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。",
+    "newEvents": [
+      {
+        "id": "evt_f4_s0_1",
+        "floor": 4,
+        "swipe": 0,
+        "time": "修仙历7217年12月6日申时",
+        "era": "元婴",
+        "domainId": "dom_fj_04",
+        "nodeId": "loc_fj_04_001",
+        "nodeName": "天玄剑宗",
+        "type": "关系转折",
+        "importance": "中",
+        "status": "active",
+        "participants": [
+          "player",
+          "npc_fj_04_002"
+        ],
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ],
+        "summary": "沈青舟依已有蛊契命韩映雪把手放在石桌上，韩映雪照做，仍保留自己的看法。",
+        "keywords": [
+          "蛊契",
+          "韩映雪"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_2",
+        "floor": 4,
+        "swipe": 0,
+        "time": "修仙历7217年12月6日申时",
+        "era": "元婴",
+        "domainId": "dom_fj_04",
+        "nodeId": "loc_fj_04_001",
+        "nodeName": "天玄剑宗",
+        "type": "见闻",
+        "importance": "中",
+        "status": "active",
+        "participants": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "knownBy": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "summary": "韩映雪把手放在石桌上，说自己仍想练剑，厉无常在树下。",
+        "keywords": [
+          "韩映雪",
+          "石桌",
+          "练剑"
+        ]
+      }
+    ]
+  }
+}
