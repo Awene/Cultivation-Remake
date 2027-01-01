@@ -1418,7 +1418,8 @@ export function createPlanDTurnSession(staticData, {
         }
         if (ordinary.reason || ordinary.变化.气血<0 || ordinary.变化.状态结束 || ordinary.变化.灵兽) {
           retryTiming=!panelsById.reincarnation&&!actions.at(-1)?.result.reason&&requiredPanelIds().length<16&&!panelInput().loot?.only
-          return timingFeedback({accepted:false,error:'本段有中断、受伤或状态结束。尚未计时。',变化:ordinary.变化,reason:ordinary.reason},
+          return timingFeedback({accepted:false,error:'尚未计时。以下仅为试算，不得当作已发生的变化。',
+            试算:{申请秒数:seconds,预计经过秒数:ordinary.elapsedSeconds,变化:ordinary.变化,reason:ordinary.reason}},
             retryTiming&&{step:actions.length+1,mode:'wait',duration:{value:seconds,unit:'秒'}})
         }
       }

@@ -58,8 +58,10 @@ function verify(proof,save,text){
   const {player,bound,fresh}=proof
   if(state(save,player)!==bound)conflict('候选的结契对象或使用资格与回执不符。')
   if(!text||!/问心蛊|施蛊|蛊契|中蛊/.test(text))return
-  let background=false,omitted=false
+  let background=false,omitted=false,proposed=false
   for(const frame of guFrames(text,save,player,{narrator:player})){
+    const revised=proposed&&frame.replacesProposal
+    proposed=!!frame.proposal&&apply.test(frame.line)
     if(frame.reset||frame.replacesProposal||resumed.test(frame.line))background=false
     if(past.test(frame.line)||unreal.test(frame.line))background=true
     if(frame.reset)omitted=false
@@ -67,6 +69,8 @@ function verify(proof,save,text){
     for(const part of assertions(frame)){
       const {people,connector}=part
       let {line}=part
+      // 仅同一旧意后的“改施于某人”承接术名，随后仍须核对确切目标与回执。
+      if(revised&&people.length===1&&people[0].end===line.length&&line.slice(0,people[0].at).endsWith('改施于'))line+='施蛊'
       // 紧邻的改口可省略同一谓语。另一动作、整句结束或独立记忆不能借用它。
       if(omitted&&people.length===1&&people[0].end===line.length&&
          (/改|而是/.test(connector)||/改/.test(line))&&

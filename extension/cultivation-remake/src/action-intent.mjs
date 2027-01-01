@@ -45,16 +45,18 @@ function segments(input,{observed=false,narrator}={}){
     if(!text)return
     const direct=text.replace(quote,'').trim()
     const words=direct.replace(/\s/g,'')
+    const wasProposal=scope==='intended'
     if(/^(?:但(?:是)?|不过|现在|实际上|最终|后来|接着|随后|眼下|我现在|我决定|我立刻|这次|这回|本轮|如今|转而)/.test(words))scope=''
     // 自己未采纳的初步方案可以在逗号后转为明确决定。条件、引语和演练不享有这个出口。
     const spoken=narrator&&words.startsWith(narrator)?words.slice(narrator.length):narrator?words.replace(/^你/,''):words
-    const priorPlan=/^(?:我|本人|主角|在下)?(?:本想|原(?:本|先)?(?:想|欲)|原(?:本)?打算|原先打算|本打算)/
+    const priorPlan=/^(?:我|本人|主角|在下)?(?:原(?:本|先)?|本(?:来)?)(?:想|欲|拟|打算)/
     if(scope==='intended'&&/^(?:我|本人|主角|在下)?(?:最后|最终|正式|现在)?(?:我)?(?:决定|确认)/.test(words))scope=''
     // 本人先取消未执行的方案，紧接着明确改选。条件句或转述不产生 tentative。
     const revisesOwn=clauses.at(-2)?.proposal&&genericUndo.test(clauses.at(-1).direct)
     // 回执核验可区分“原本想…，改对…”的两个命题。玩家授权仍须单独撤回或明确确认。
-    const replacesProposal=scope==='intended'&&(revisesOwn||!!narrator)&&
-      /^(?:我|本人|主角|在下)?(?:改为|改成|改对|改向|改给|换成)/.test(words)
+    const replacesProposal=wasProposal&&(
+      (revisesOwn||!!narrator)&&/^(?:我|本人|主角|在下)?(?:改为|改成|改对|改向|改给|换成)/.test(words)||
+      !!narrator&&/^(?:临念|临时|而|转而)?改(?:为|对|向|给|施于)/.test(spoken))
     if(replacesProposal)scope=''
     const tentative=!scope&&priorPlan.test(spoken)&&!reported.test(words)&&!virtual.test(words)&&
       !hypothetical.test(spoken.replace(priorPlan,''))&&!/[?？吗]$/.test(words)
@@ -62,6 +64,18 @@ function segments(input,{observed=false,narrator}={}){
     // “撤销上一轮的命令”本身是当前行为。过往、目击只描述该分句，不吞掉随后自己的动作。
     const voice=reported.test(words)||virtual.test(words)?'reported':hypothetical.test(words)||conditionalStart.test(words)||/[?？][”」』"’]$/.test(text)||
       /(?:询问|只问|请问|问道|想知道|可否|[吗么]$)/.test(words)?'conditional':''
+    // 连写时，叙事里的明确改选仍是独立命题；这里不会授予玩家操作权。
+    if(tentative&&narrator&&text===direct){
+      const pivot=/(?:临念|临时|而)改(?=为|对|向|给|施于)/.exec(text)
+      if(pivot?.index){
+        const rest=text.slice(pivot.index)
+        text=text.slice(0,pivot.index)
+        emit()
+        text=rest
+        emit()
+        return
+      }
+    }
     if(tentative)scope='intended'
     else if(voice)scope=voice
     // “服用上次炼出的丹”中的旧时间属于定语，不能覆盖当前服用或穿戴。

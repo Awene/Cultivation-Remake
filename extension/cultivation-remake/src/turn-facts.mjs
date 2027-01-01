@@ -1,9 +1,11 @@
 import {elapsedEvidence,verifyElapsed} from './elapsed-claims.mjs'
 import {lifeEvidence,verifyLife} from './life-claims.mjs'
+import {retained,statusEvidence,verifyStatus} from './status-claims.mjs'
 
 function validate(proof,save,text,panel,early){
   if(typeof text!=='string')return
   verifyLife(proof.life,save,text)
+  verifyStatus(proof.status,save,proof.life.player,text,panel)
   verifyElapsed(proof.clock,text,panel,save,proof.life.player,early)
 }
 
@@ -24,15 +26,18 @@ function story(proof,{save,prose,text},early=false){
 // 交接、写作、结算共用只读证据。重提交接不能重计时间，记忆增改各自独立验证。
 export const turnFacts={
   id:'turn-facts',
-  capture({name,receipt}){
+  capture({name,receipt,before,after,player}){
     const x=receipt.result
-    if(!Number.isSafeInteger(x?.elapsedSeconds))return
-    return {panel:receipt.panelId,tool:name,seconds:x.elapsedSeconds,...(x.生产?.产物?.名称&&{product:x.生产.产物.名称})}
+    if(receipt.accepted===false||!Number.isSafeInteger(x?.elapsedSeconds))return
+    return {panel:receipt.panelId,tool:name,seconds:x.elapsedSeconds,kept:retained(before,after,player,x),
+      ...(x.生产?.产物?.名称&&{product:x.生产.产物.名称})}
   },
   plan(context,rows){
     const {initial,save,player,plan,given}=context
     if(!plan||!save?.人物||!initial?.人物)return
-    const proof={life:lifeEvidence(initial,save,player),clock:elapsedEvidence(context,rows)}
+    const proof={life:lifeEvidence(initial,save,player),clock:elapsedEvidence(context,rows.map(({kept,...step})=>step))}
+    const status=statusEvidence(context,rows)
+    if(status)proof.status=status
     for(const beat of plan.beats){
       validate(proof,save,beat.summary,beat.panelId)
       for(const fact of beat.newFacts??[])validate(proof,save,fact,beat.panelId)
