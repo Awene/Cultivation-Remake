@@ -21,7 +21,7 @@ export async function fixture(browser,root){
     page.on('pageerror',e=>errors.push(e.message))
     await page.goto('http://localhost')
     await page.evaluate(async normal=>{
-      const {mountPlanDUI}=await import('/src/ui.mjs')
+      const {mountPlanDUI,checkConnections}=await import('/src/ui.mjs')
       const {loadStaticSliceData,createLocalRecoveryStore}=await import('/src/slice-session.mjs')
       const {createPlanDController}=await import('/src/host-tt.mjs')
       const listeners={}
@@ -42,7 +42,7 @@ export async function fixture(browser,root){
       const steps=[['load_tool_groups',{groups:[]}],['submit_plan_handoff',{elapsedSeconds:0,scene:{presentNpcIds:[]},
         refs:{characters:[],events:[]},beats:[{order:1,summary:'停下脚步。'}],stopAt:'等待回应'}],['submit_settlement',{verdict:'OK'}]]
       if(normal)steps[2][1].memoryOps={addEvents:[{type:'见闻',participants:['player'],knownBy:['player'],summary:'你在雪谷中停下脚步。',keywords:['脚步']}]}
-      const ctx={characters:[{name:'测试'}],characterId:0,getCurrentChatId:()=>'同一聊天',
+      const ctx={mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openai',openai_model:'offline'},characters:[{name:'测试'}],characterId:0,getCurrentChatId:()=>'同一聊天',
         extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{测试:true}}},
         ConnectionManagerRequestService:{async sendRequest(id,messages){
           if(normal&&id==='only-analysis'){
@@ -56,7 +56,7 @@ export async function fixture(browser,root){
             {id:'f'+calls.length,type:'function',function:{name,arguments:JSON.stringify(args)}}]}}]}
         }}}
       if(normal)Object.assign(ctx,{mainApi:'openai',getPresetManager:()=>({apiId:'openai',getSelectedPresetName:()=>'本机预设'}),
-        chatCompletionSettings:{prompts:[{identifier:'x',name:'开头',content:'请用中文'}],prompt_order:[{character_id:100000,order:[{identifier:'x',enabled:true}]}]}})
+        chatCompletionSettings:{...ctx.chatCompletionSettings,prompts:[{identifier:'x',name:'开头',content:'请用中文'}],prompt_order:[{character_id:100000,order:[{identifier:'x',enabled:true}]}]}})
       window.SillyTavern={getContext:()=>ctx}
       const store=createLocalRecoveryStore({getItem:k=>localStorage.getItem(k),removeItem:k=>localStorage.removeItem(k),
         setItem(k,v){if(k.includes(':draft:')&&v.includes('PENDING_SAVE')) throw Error('满');localStorage.setItem(k,v)}})
@@ -67,10 +67,11 @@ export async function fixture(browser,root){
       const releases=m?createReleases({initial:m.releaseId,currentGeneration:m.generation,
         entries:[{manifest:m,engine:planD,load:()=>readBundle(location.href)}]}):null
       const art=bundled?createArtManager({manifestHash:bundled.artHash}):null
-      const controller=createPlanDController({st,art,releases,getStaticData:releases?.load??(()=>loadStaticSliceData(location.href)),recoveryStore:store,
+      const controller=createPlanDController({st,art,releases,checkConnections,getStaticData:releases?.load??(()=>loadStaticSliceData(location.href)),recoveryStore:store,
         onUiUpdate:u=>ui?.refreshUI(u)})
       ui=mountPlanDUI({st,controller})
       await controller.syncOwner()
+      window.testHost={st,ctx,controller,ui,bus,steps}
       window.report=()=>({saves,calls,info:controller.recoveryStatus()})
       if(normal){
         ctx.extensionSettings.connectionManager.profiles.push({id:'only-analysis',name:'离线分析',api:'makersuite',model:'gemini'})

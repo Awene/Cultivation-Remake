@@ -19,9 +19,17 @@ try {
   const button=first.locator('#remake_d_export_btn')
   await button.waitFor()
   assert.match(await first.locator('#remake_d_status_text').innerText(),/请勿刷新/)
-  await first.click('.remake-session > summary')
+  async function recovery(){
+    await first.click('#remake_d_control')
+    const link=first.locator('[data-page=saves]')
+    if(!await link.isVisible())await first.locator('#fold-menu').click()
+    await link.click()
+  }
+  await recovery()
   await first.locator('.remake-session dd').first().waitFor()
   assert.match(await first.locator('.remake-session dl').innerText(),/当前规则[\s\S]*随附 [0-9]+ 州[\s\S]*请勿刷新/)
+  await first.keyboard.press('Escape')
+  await first.locator('#remake-control').waitFor({state:'detached'})
   for(const width of [360,1080])for(const theme of ['dark','light']){
     await first.setViewportSize({width,height:800})
     await first.evaluate(v=>RemakeTheme.set(v),theme)
@@ -39,6 +47,8 @@ try {
   assert.doesNotMatch(body,/fixture|secret-id/)
   await first.click('#remake_d_retry_settle_btn')
   await button.waitFor({state:'hidden'})
+  await first.waitForFunction(()=>report().saves===3)
+  await recovery()
   await first.locator('.remake-session dd').first().waitFor()
   assert.match(await first.locator('.remake-session dl').innerText(),/楼 2 · 候选 1 · 修订/)
   assert.match(await first.locator('.remake-session dl').innerText(),/快照 v1/)

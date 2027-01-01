@@ -14,13 +14,6 @@ export const actionTools=`
     <button type="button" id="remake_d_reading" aria-expanded="false" aria-controls="cr-reading" title="阅读设置" aria-label="阅读设置">字</button>
     <button type="button" id="remake_d_theme"></button>
   </div>
-  <div class="cr-progress">
-    <button id="remake_d_stop_btn" type="button" class="remake-d-btn danger" disabled>停止</button>
-    <button id="remake_d_retry_settle_btn" type="button" class="remake-d-btn" disabled>仅重试结算</button>
-    <button id="remake_d_export_btn" type="button" class="remake-d-btn" hidden>导出草稿</button>
-    <button id="remake_d_compat" type="button" class="remake-d-btn danger" hidden></button>
-    <span id="remake_d_status_text" class="remake-d-status" role="status" aria-atomic="true"></span>
-  </div>
   <div id="cr-reading" hidden>
     <label>正文字体 <select id="cr-font"><option value="song">宋体</option><option value="kai">楷体</option><option value="fang">仿宋</option><option value="host">跟随酒馆</option></select></label>
     <div role="group" aria-label="正文字号">正文字号

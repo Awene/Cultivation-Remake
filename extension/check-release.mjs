@@ -19,7 +19,7 @@ try {
       <meta charset="utf-8"><link rel="stylesheet" href="/cultivation-remake/style.css"><main id="chat"></main>
       <form id="send_form"><textarea id="send_textarea"></textarea></form>
       <script>window.SillyTavern={getContext:()=>window.ctx}
-      window.ctx={characters:[{name:'测试'}],characterId:0,getCurrentChatId:()=>'独立测试',extensionSettings:{
+      window.ctx={characters:[{name:'测试',first_mes:'独立初始消息'}],characterId:0,getCurrentChatId:()=>'独立测试',extensionSettings:{
         cultivationRemakePlanD:{boundCharacters:{测试:true}}}}</script>
       <script type="module" src="/cultivation-remake/index.js"></script>`})
     if(url.pathname==='/script.js') return route.fulfill({contentType:'text/javascript',body:`
@@ -82,11 +82,16 @@ try {
     assert.equal(info[2],1)
     assert.equal(info[3],'')
     await checkReader(cold)
-    await page.locator('.remake-session > summary').click()
+    await page.locator('#remake_d_control').click()
+    const saves=page.locator('[data-page=saves]')
+    await saves.waitFor({state:'attached'})
+    if(!await saves.isVisible())await page.locator('#fold-menu').click()
+    await saves.click()
     await page.locator('.remake-session dd').first().waitFor()
     assert.match(await page.locator('.remake-session').innerText(),/版本与新局设置/)
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-    await page.locator('.remake-session > summary').click()
+    await page.keyboard.press('Escape')
+    await page.locator('#remake-control').waitFor({state:'detached'})
     await page.locator('#remake_d_opening').click()
     await page.locator('.remake-opening-resources > summary').click()
     assert.match(await page.locator('.remake-opening-resources').innerText(),/可选美术包/)

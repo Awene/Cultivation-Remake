@@ -43,10 +43,10 @@ export async function inspectSession({chat,chatId,card,rulesVersion,load,current
   return [
     ['当前聊天',card+' · '+chatId],
     ['查看位置',at+(slot?.remake_expired?' · 已过期，仅可回看':'')],
-    ['当前规则',(selectedMeta?.rulesVersion??rulesVersion)+' · 开发版'],
+    ['当前规则',(selectedMeta?.rulesVersion??rulesVersion).replace(/^plan-d-/i,'')+' · 开发版'],
     ['内容来源',content],
     ['存档格式',last?.slot.remake_meta.saveSchema ?
-      '快照 v'+last.slot.remake_meta.saveSchema+' · '+String(last.slot.remake_meta.releaseId).slice(0,19)+' · '+String(last.slot.remake_meta.contentSetId).slice(0,17)+
+      '快照 v'+last.slot.remake_meta.saveSchema+' · '+String(last.slot.remake_meta.releaseId).replace('plan-d-','').slice(0,19)+' · '+String(last.slot.remake_meta.contentSetId).slice(0,17)+
       ' · 管理修订 '+last.slot.remake_meta.revision : last?'开发旧档，未锁定发行组合':'尚无快照'],
     ['最近可核对快照',snapshot],
     ['回退范围',count?'楼 '+first+' 至 '+last.i+' 之间有 '+count+' 条选中回复带快照，回退时逐条校验':'没有可选快照']

@@ -44,7 +44,7 @@ export function mountReleases(session,controller,save,refresh) {
       const m=releases.describe(meta??pin)
       heading.textContent='版本与新局设置 · '+m.name
       current.textContent='插件 '+releases.shell+' · '+(meta?'本局':pin?'入口卡':'新局')+'第 '+m.generation+' 代 · '+m.contentVersion.slice(0,10)
-      details.textContent='内核 '+m.engineVersion+' · 规则 '+m.rulesVersion+' · 入口 '+m.entryRevision+' · 存档 v'+m.saveSchema+' '+releases.warning()
+      details.textContent='内核 '+m.engineVersion+' · 规则 '+m.rulesVersion.replace(/^plan-d-/i,'')+' · 入口 '+m.entryRevision+' · 存档 v'+m.saveSchema+' '+releases.warning()
     } catch(e) {heading.textContent='版本与新局设置 · 原版不可用';current.textContent=e.message;details.textContent=''}
     if (!select.disabled) {select.value=releases.defaultId();update()}
     assets()

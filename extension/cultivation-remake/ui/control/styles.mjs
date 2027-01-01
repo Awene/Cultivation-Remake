@@ -6,6 +6,16 @@ export const controls=`
 .sheet :focus-visible{outline:2px solid var(--jade);outline-offset:2px}
 .spine :focus-visible{outline-color:var(--nav-gold)}
 [hidden]{display:none!important}
+.desk-context{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;gap:.25em 1.1em;flex-wrap:wrap;font:.88em/1.55 var(--sans);color:var(--muted);padding:.55em 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;min-width:0}
+.desk-context span{min-width:0;max-width:100%}
+.desk-context strong{color:var(--jade)}
+.remake-roster .remake-d-row{display:flex;align-items:center;gap:.35em;flex-wrap:wrap}
+.remake-roster select{flex:1 1 14em}
+.remake-roster-actions{flex-basis:100%}
+.remake-roster small{display:block;color:var(--muted);line-height:1.7}
+.remake-background dl{margin:0;line-height:1.8}
+.remake-background dt{color:var(--jade);margin-top:.5em;font-weight:600}
+.remake-background dd{margin:0;white-space:pre-wrap}
 #content{overflow-wrap:anywhere;min-width:0}
 #content h2{font:600 1.32em/1.42 var(--kai);letter-spacing:.05em;margin:1em 0 .4em}
 #content p{margin:.56em 0}

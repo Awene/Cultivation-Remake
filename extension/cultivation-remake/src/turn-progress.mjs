@@ -1,0 +1,113 @@
+// 只展示本地编写的原因。传输错误、模型原文与工具实参都可能含敏感信息。
+export const stages={plan:'① Agent 规划',write:'② 正文生成',settle:'③ Agent 结算'}
+const failures={
+  INVALID_INPUT:'请在输入框写下行动。斜杠命令请用酒馆发送。',
+  NO_CHAT:'请先打开已保存的单人聊天。',
+  INPUT_EXISTS:'末楼已有玩家行动。请留空点「本格行动」补回复，或先编辑原行动。',
+  NO_OPENING:'请先点「自定义开局」创建人物。',
+  MISSING_TURN_STATE:'当前回复没有匹配的存档。请切回已结算的候选，或在控制面板核对恢复点。',
+  LIFE_ENDED:'本世已结束。请切回存活候选或另开聊天。',
+  TARGET_CHANGED:'候选或正文已变化，请在原聊天核对进度。',
+  CHAT_MUTATED_DURING_PLAN:'行动或聊天已变化，请核对原楼层。',
+  PERMISSION_CHANGED:'私密档案授权已改变，请核对设置后重新行动。',
+  ROUTE_NOT_SELECTED:'未选择 Agent 模型。请在模型设置中选择可调用工具的连接。',
+  ROUTE_CHANGED:'模型连接已改变，请在模型设置中核对。',
+  NO_HOST_TRANSPORT:'酒馆连接管理器不可用，请在模型设置中检查连接。',
+  STORY_CONNECTION:'正文模型未连接，请在模型设置中核对酒馆的聊天补全。',
+  HTTP_OR_PROVIDER_ERROR:'模型服务请求失败，请检查网络、认证与额度。',
+  TIMEOUT:'模型响应超时，请检查网络后再试。',
+  TOTAL_TIMEOUT:'本阶段超时，请检查模型连接后再试。',
+  MALFORMED_RESPONSE:'模型没有返回有效消息，请检查模型设置。',
+  TRANSPORT_ERROR:'模型请求失败，请在模型设置中检查连接。',
+  PAUSED_NO_TERMINAL_TOOL:'Agent 未提交结果，请检查模型是否支持工具调用。',
+  PAUSED_PROTOCOL_ERROR:'模型返回的工具调用格式不正确，请检查模型设置。',
+  PAUSED_VALIDATION_FAILED:'Agent 的结果未通过规则核对，请检查行动或重试。',
+  PAUSED_HARD_CONFLICT:'正文与已发生的事实冲突。请检查原回复，或切回已结算的候选。',
+  LOOP_LIMIT:'Agent 在请求上限内未完成，请简化行动或检查模型设置。',
+  PAYLOAD_VIOLATION:'正文请求混入额外工具或重复注入，请检查预设与插件兼容性。',
+  INJECT_COUNT_MISMATCH:'未能确认正文简报已正确发送，请检查预设和模型设置。',
+  STORY_INCOMPLETE:'正文为空或缺少完整结束标记，请核对正文模型与预设。',
+  SAVE_FAILED:'酒馆未保存成功，请按下方提示恢复。',
+  SAVE_UNCONFIRMED:'尚未确认写入结果，请重新打开原聊天核对。',
+  RECOVERY_UNAVAILABLE:'浏览器无法保存草稿，请先导出再检查存储。',
+  RECOVERY_CONFLICT:'恢复记录发生冲突。请保留原件并检查浏览器存储。'
+}
+export function failureText(phase,code){
+  if(Object.hasOwn(failures,code))return failures[code]
+  if(String(code).startsWith('ROUTE_'))return 'Agent 模型连接不可用，请在模型设置中检查来源、模型和认证。'
+  if(phase==='write')return '未收到完整且匹配的正文，请检查正文模型、预设与网络。'
+  if(phase==='settle')return '未确认结算结果。请核对当前候选与恢复状态。'
+  return '未能完成规划，请在控制面板核对版本、存档和模型连接。'
+}
+
+// UI 按钮只持有一次性的重试入口。规划和正文的凭据只留在当前页面，
+// 切走再回来也不恢复。第三步始终从选中候选的原始草稿重新核对。
+export function createTurnProgress({st,scope,update,recoveryStatus,retrySettlement}){
+  let active,last,epoch=0
+  function invalidate(){
+    epoch++
+    last=undefined
+  }
+  for(const key of ['MESSAGE_SWIPE_DELETED','MESSAGE_DELETED','MESSAGE_EDITED']){
+    if(st.event_types[key])st.eventSource.on(st.event_types[key],invalidate)
+  }
+  function capture(){
+    const id=scope(),chat=st.chat,ticket=epoch
+    return ()=>id&&scope()===id&&chat===st.chat&&ticket===epoch
+  }
+  async function observe(phase,work){
+    if(active)throw Object.assign(Error('正在处理上一轮行动。'),{code:'CONCURRENT_TURN'})
+    const job=active={phase,current:capture()}
+    last=undefined
+    let failure
+    try{
+      const outcome=await work(job)
+      if(!outcome.ok)failure=outcome.result??outcome.settleOutcome??outcome
+      return outcome
+    }catch(err){
+      failure=err
+      throw err
+    }finally{
+      active=undefined
+      if(job.current()){
+        const code=failure?.code??failure?.status
+        const cancelled=code==='ABORTED'||job.cancelled
+        const msg=st.chat.at(-1),swipe=msg?.swipe_id,slot=msg?.variables?.[swipe??0]
+        const valid=job.current
+        const current=()=>valid()&&msg===st.chat.at(-1)&&msg?.swipe_id===swipe&&msg?.variables?.[swipe??0]===slot
+        const text=!failure?(job.success??'已完成，当前候选已保存。'):cancelled?'已停止本轮。':failureText(job.phase,code)
+        last={phase:job.phase,current,text,failed:!!failure&&!cancelled,cancelled:!!failure&&cancelled,
+          modelIssue:job.phase==='write'||/^(?:HTTP_|TRANSPORT_|MALFORMED_|PAUSED_|TOTAL_TIMEOUT|TIMEOUT|LOOP_LIMIT)/.test(code),
+          connection:code==='STORY_CONNECTION'||String(code).startsWith('ROUTE_'),
+          resume:failure&&!cancelled?job.resume:undefined}
+      }
+      update()
+    }
+  }
+  function status(info){
+    if(active?.current())return {phase:active.phase,running:true,text:active.cancelled?'正在停止…':'进行中…',stopping:active.cancelled}
+    if(!last?.current())last=undefined
+    const {current,resume,...state}=last??{}
+    if(active)return state
+    if(info?.canRetry){
+      const valid=capture(),msg=st.chat.at(-1),swipe=msg.swipe_id??0,slot=msg.variables?.[swipe]
+      const hash=info.retryHash
+      return {...state,phase:'settle',retry:async options=>{
+        if(!valid()||active||msg!==st.chat.at(-1)||(msg.swipe_id??0)!==swipe||msg.variables?.[swipe]!==slot)return
+        const live=recoveryStatus()
+        if(!hash||!live.canRetry||live.retryHash!==hash)return
+        return retrySettlement(options)
+      }}
+    }
+    if(!info?.readOnly&&resume?.valid()){
+      const ticket=last
+      state.matchesInput=resume.matchesInput
+      state.retry=()=>{
+        if(active||last!==ticket||!current()||!resume.valid())return
+        return resume.run()
+      }
+    }
+    return state
+  }
+  return {observe,status,invalidate,busy:()=>!!active,cancel(){if(active)active.cancelled=true}}
+}

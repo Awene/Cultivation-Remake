@@ -61,12 +61,12 @@
 @media (max-height:650px){
   #remake_plan_d_bar:has(#cr-quick:not([hidden])){--cr-bar-limit:64dvh}
 }
-#remake_plan_d_bar :where(.cr-toolbar,.cr-progress,#cr-reading,#cr-quick){flex:1 0 100%;min-width:0;box-sizing:border-box}
-#remake_plan_d_bar :where(.cr-toolbar,.cr-progress,#cr-reading){
+#remake_plan_d_bar :where(.cr-toolbar,#cr-reading,#cr-quick){flex:1 0 100%;min-width:0;box-sizing:border-box}
+#remake_plan_d_bar :where(.cr-toolbar,#cr-reading){
   display:flex;align-items:center;gap:5px;flex-wrap:wrap
 }
 #remake_plan_d_bar .cr-toolbar{
-  padding-block:0 5px;border-bottom:1px solid var(--cr-line)
+  padding-block:0 3px
 }
 #remake_plan_d_bar .ic{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #remake_plan_d_bar :where(.cr-toolbar,#cr-reading) button,
@@ -94,29 +94,6 @@
 }
 #remake_plan_d_bar :is(button,select):disabled{cursor:not-allowed;opacity:.55}
 #remake_plan_d_bar :focus-visible{outline:2px solid var(--cr-accent);outline-offset:-2px}
-#remake_plan_d_bar .cr-progress{flex:1 1 60px;gap:5px;order:1}
-#remake_plan_d_bar .cr-progress:has(:enabled:not([hidden])),#remake_plan_d_bar .cr-progress:has(.remake-d-warning){
-  flex-basis:100%;order:0;padding:5px 0
-}
-#remake_plan_d_bar :is(#remake_d_retry_settle_btn,#remake_d_stop_btn):disabled{display:none}
-#remake_plan_d_bar .cr-progress .remake-d-status{min-width:0;font-size:14px;line-height:1.5;text-align:right}
-#remake_plan_d_bar .cr-progress .remake-d-warning{text-align:left}
-#remake_plan_d_bar > details{
-  flex:0 1 auto;min-width:0;width:auto;max-width:100%;border:0;margin:0;padding:0;
-  font:15px/1.4 var(--cr-kai);color:var(--cr-soft)
-}
-#remake_plan_d_bar > details > summary{
-  color:var(--cr-soft);font-weight:400;min-height:32px;line-height:32px;cursor:pointer;
-  list-style:none;display:flex;align-items:center;gap:6px
-}
-#remake_plan_d_bar > details > summary::-webkit-details-marker{display:none}
-#remake_plan_d_bar > details > summary::before{
-  content:'';width:6px;height:6px;border:solid var(--cr-gold);border-width:1px 1px 0 0;
-  transform:rotate(45deg);margin-inline-end:1px
-}
-#remake_plan_d_bar > details[open] > summary::before{transform:rotate(135deg)}
-#remake_plan_d_bar > details[open]{flex-basis:100%;padding-bottom:6px;border-bottom:1px solid var(--cr-line)}
-#remake_plan_d_bar > details[open] > summary,#remake_plan_d_bar > details > summary:hover{color:var(--cr-seal)}
 #remake_plan_d_bar :is(#cr-quick,#cr-reading){order:2;border-top:1px solid var(--cr-line);padding:9px 0}
 #remake_plan_d_bar #cr-reading{font-size:16px;gap:6px 22px}
 #remake_plan_d_bar #cr-reading :is(label,div){display:flex;align-items:center;gap:6px}
@@ -134,16 +111,15 @@
   #remake_plan_d_bar #remake_d_run_btn{grid-column:2;justify-self:center}
   #remake_plan_d_bar #remake_d_quick{grid-column:3}
   #remake_plan_d_bar #remake_d_opening{grid-column:4/6}
+  #remake_plan_d_bar .cr-toolbar:has(#remake_d_opening[hidden]) #remake_d_run_btn{grid-column:2/4;justify-self:stretch}
+  #remake_plan_d_bar .cr-toolbar:has(#remake_d_opening[hidden]) #remake_d_quick{grid-column:4/6}
   #remake_plan_d_bar #remake_d_tutorial{grid-row:2;grid-column:2;margin:0}
   #remake_plan_d_bar #remake_d_control{grid-row:2;grid-column:3}
   #remake_plan_d_bar #remake_d_reading{grid-column:4;grid-row:2}
   #remake_plan_d_bar #remake_d_theme{grid-column:5;grid-row:2}
-  #remake_plan_d_bar .cr-progress{flex-basis:100%}
-  #remake_plan_d_bar .cr-progress .remake-d-status{text-align:left}
 }
 @container cr-desk (max-width:345px){
   #remake_plan_d_bar .remake-hero-avatar{display:none}
   #remake_plan_d_bar .cr-toolbar button{font-size:15px;padding-inline:1px}
   #remake_plan_d_bar #remake_d_run_btn{font-size:18px;padding-inline:8px}
-  #remake_plan_d_bar > details{font-size:14px}
 }

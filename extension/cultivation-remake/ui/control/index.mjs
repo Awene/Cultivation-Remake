@@ -12,13 +12,12 @@ import {records,diagnostics,prompts,phases,caption} from './records.mjs'
 import {feedback} from './feedback.mjs'
 
 const pages={home:['运行概览',home],trace:['回合记录',records],prompts:['提示词预演',prompts],lore:['世界书',lore],
-  memory:['记忆管理',memory],saves:['存档管理',saves],versions:['版本管理',versions],models:['模型设置',models],
-  game:['游戏设置',game],diagnostics:['运行诊断',diagnostics],feedback:['异常反馈',feedback]}
+  memory:['记忆管理',memory],roster:['人物志',roster],saves:['当前局与恢复',saves],versions:['版本管理',versions],models:['模型设置',models],
+  game:['游戏设置',game],diagnostics:['诊断日志',diagnostics],feedback:['异常反馈',feedback]}
 async function home(env){
   const {root,controller,snapshot:s,go,actionBar,guard,close}=env
   if(!s?.bound){
     setup(env)
-    if(env.ctx.characters?.[env.ctx.characterId]&&!env.ctx.groupId)button(root,'绑定当前单人卡',()=>go('game'))
     return
   }
   const status=controller.recoveryStatus(),scene=add(root,'div',null,'scene'),bio=add(scene,'div',null,'intro')
@@ -28,7 +27,7 @@ async function home(env){
   setup(env)
   if(s?.bound&&status.message)add(root,'p',status.message,'danger')
   const buttons=row(root)
-  for(const id of ['retry_settle','export']){
+  for(const id of ['retry_plan','retry_write','retry_settle','export']){
     const cmd=actionBar.querySelector('#remake_d_'+id+'_btn')
     if(s?.bound&&cmd&&!cmd.disabled&&!cmd.hidden)button(buttons,cmd.textContent,()=>{guard();close();cmd.click()})
   }
@@ -48,7 +47,7 @@ async function home(env){
       note(t,ms==null?'未记录':ms+' ms')
     }
     button(root,'查看回合记录',()=>go('trace'))
-    button(root,'查看运行诊断',()=>go('diagnostics'))
+    button(root,'查看诊断日志',()=>go('diagnostics'))
     const rows=await controller.inspectChat()
     if(rows){
       const facts=add(root,'dl',null,'facts')
@@ -56,13 +55,31 @@ async function home(env){
     }
   }
   const quick=row(root)
-  for(const k of ['saves','versions','models','feedback'])button(quick,pages[k][0],()=>go(k))
+  for(const k of ['roster','saves','versions','models','feedback'])button(quick,pages[k][0],()=>go(k))
 }
-function saves({root,controller,signal,guard,save,refresh,snapshot:s}){
+function roster(env){
+  if(!env.snapshot?.bound)return note(env.root,'请先打开已绑定的单人聊天。')
+  env.mountRoster(env)
+}
+async function saves({root,controller,signal,guard,save,refresh,snapshot:s,go,actionBar,close}){
+  if(!s?.bound)return note(root,'请先打开已绑定的单人聊天。')
+  root.classList.add('remake-session')
+  const rows=await controller.inspectChat()
+  if(signal.aborted)return
+  guard()
+  if(rows){
+    const facts=add(root,'dl',null,'facts')
+    for(const [k,v] of rows){add(facts,'dt',k);add(facts,'dd',v)}
+  }
+  for(const cmd of actionBar.querySelectorAll('.remake-steps button:not([disabled])')){
+    button(root,cmd.textContent,()=>{guard();close();cmd.click()})
+  }
+  button(root,'版本与新局设置',()=>go('versions'))
   const choices=controller.listPoints()
   if(choices.length){
-    const pick=select(root,'分支恢复点',choices.map((p,i)=>[i,caption(p)]))
-    button(root,'导出所选分支',async()=>{
+    const points=add(root,'div',null,'remake-points')
+    const pick=select(points,'分支恢复点',choices.map((p,i)=>[i,caption(p)]))
+    button(points,'导出所选分支',async()=>{
       const index=pick.value
       await downloadPoint(controller,choices[index],()=>{
         guard()
@@ -122,6 +139,8 @@ export function openControl(options){
   const toggle=icon('sun','切换日夜',()=>RemakeTheme.toggle())
   const close=()=>dialog.close()
   icon('close','关闭控制面板',close)
+  const location=add(wrap,'div',null,'desk-context')
+  location.setAttribute('aria-label','本局位置')
   const content=add(wrap,'div')
   content.id='content'
   const msg=add(wrap,'div')
@@ -133,7 +152,7 @@ export function openControl(options){
     const parent=key==='feedback'?foot:add(nav,'div',null,'nav-group')
     const b=links[key]=button(parent,'',()=>go(key),'nav-main')
     b.dataset.page=key
-    glyph(b,key)
+    glyph(b,key==='roster'?'book':key)
     add(b,'span',title)
   }
   function foldMenu(small){
@@ -153,7 +172,7 @@ export function openControl(options){
   })
   const session={}
   const chat=st.chat,ctx=getCtx(),id=ctx.getCurrentChatId?.(),character=ctx.characterId
-  const here=()=>dialog.open&&st.chat===chat&&getCtx().getCurrentChatId?.()===id&&getCtx().characterId===character
+  const here=()=>dialog.open&&st.chat===chat&&getCtx().getCurrentChatId?.()===id&&getCtx().characterId===character&&options.current()
   function preferences(values){
     if(values&&here()){Object.assign(cfg,values);getCtx().saveSettingsDebounced?.()}
     sheet.style.setProperty('--unit',(Math.max(85,Math.min(125,Number(cfg.controlScale)||100))*.16)+'px')
@@ -161,8 +180,21 @@ export function openControl(options){
   }
   preferences()
   let step,page,busy=false
-  const timer=setInterval(()=>{if(!here())close()},500)
-  dialog.onclose=()=>{clearInterval(timer);step?.abort();unsubscribe();dialog.remove()}
+  function leave(){
+    step?.abort()
+    document.querySelector('#remake-profile')?.close()
+    close()
+  }
+  const events=['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_SWIPE_DELETED','MESSAGE_DELETED'].map(k=>st.event_types[k]).filter(Boolean)
+  for(const event of events)st.eventSource.on(event,leave)
+  const timer=setInterval(()=>{if(dialog.open&&!here())leave()},300)
+  dialog.onclose=()=>{
+    clearInterval(timer)
+    for(const event of events)st.eventSource.removeListener?.(event,leave)
+    step?.abort()
+    unsubscribe()
+    dialog.remove()
+  }
   dialog.addEventListener('keydown',ev=>ev.stopPropagation())
   async function go(key,setup=options.setup){
     if(busy||!here())return
@@ -174,6 +206,9 @@ export function openControl(options){
     const root=document.createElement('section')
     content.replaceChildren(root)
     heading.textContent=pages[key][0]
+    location.replaceChildren()
+    for(const detail of options.describe())add(location,'span',detail).title=detail
+    if(key==='models'||key==='game')add(location,'strong','全局设置 · 绑定按卡保存，模型和偏好由所有绑定卡共用')
     for(const [k,b] of Object.entries(links)){
       b.parentElement.classList.toggle('nav-active',k===key)
       if(k===key)b.setAttribute('aria-current','page')

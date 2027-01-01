@@ -10,7 +10,7 @@ import { readMemoryBranch } from './cultivation-remake/lib/memory/branch.mjs'
 import { hashText } from './cultivation-remake/lib/settlement/mvu-commit.mjs'
 import { bindSnapshot } from './cultivation-remake/src/snapshot.mjs'
 import { stateHash } from './cultivation-remake/src/opening-state.mjs'
-import { currentRoster, rosterBackground } from './cultivation-remake/src/ui.mjs'
+import { currentRoster, rosterBackground, checkConnections } from './cultivation-remake/src/ui.mjs'
 import { prepareHistory } from './cultivation-remake/src/history.mjs'
 import { selectCutaways } from './cultivation-remake/lib/npc/cutaways.mjs'
 import { 加时 } from './cultivation-remake/lib/growth/clock.mjs'
@@ -2642,6 +2642,194 @@ for (const change of ['改名','记忆','切候选','解绑','切聊天']) test(
     assert.equal(writes,previousWrites)
     assert.equal(JSON.stringify(st.chat),previousJson)
   }
+})
+
+test('试玩 · 两路配置仅预检，正文未连不发规划，补存不依赖正文模型',async t=>{
+  const {ctx,st,rootStore}=hostFixture(t)
+  ctx.mainApi='openai'
+  ctx.chatCompletionSettings={chat_completion_source:'openai',openai_model:'offline'}
+  ctx.onlineStatus='no_connection'
+  let requests=0
+  ctx.ConnectionManagerRequestService.sendRequest=async()=>{requests++;throw Error('不应发送')}
+  const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore:rootStore,checkConnections})
+  await assert.rejects(controller.runFullTurn('我出门。'),{code:'STORY_CONNECTION'})
+  assert.match(controller.turnStatus().text,/正文模型/)
+  assert.equal(requests,0)
+  assert.equal(st.chat.length,1)
+  assert.doesNotThrow(()=>checkConnections(ctx,ctx.extensionSettings.cultivationRemakePlanD,'settle'))
+})
+
+test('试玩 · 规划取消，迟到的请求不得开始正文，切聊天清空旧提示',async t=>{
+  const {ctx,st,turn,controller,briefs}=hostFixture(t)
+  const gate=Promise.withResolvers(),started=Promise.withResolvers()
+  ctx.ConnectionManagerRequestService.sendRequest=()=>{started.resolve();return gate.promise}
+  const run=turn('迟到的回复。',planArgs(),{verdict:'OK'})
+  await started.promise
+  assert.equal(controller.turnStatus().running,true)
+  controller.cancel()
+  gate.resolve({})
+  await assert.rejects(run,{code:'ABORTED'})
+  assert.equal(controller.turnStatus().cancelled,true)
+  assert.equal(controller.turnStatus().retry,undefined)
+  assert.equal(briefs.length,0)
+  ctx.getCurrentChatId=()=>'另一个聊天'
+  st.eventSource.emit('CHAT_CHANGED')
+  assert.deepEqual(controller.turnStatus(),{})
+})
+
+test('试玩 · 正文残缺或玩家行动已变，不提供伪续写',async t=>{
+  const {controller,turn,st,emit}=nativeFixture(t)
+  st.Generate=async()=>{
+    const mes='未完成的半句话'
+    const order='我停下来。'
+    emit('CHAT_COMPLETION_SETTINGS_READY',{messages:[{role:'user',content:order}]})
+    st.chat.push({mes:order,is_user:true},{mes,swipes:[mes],swipe_id:0})
+    emit('MESSAGE_RECEIVED',2,'normal')
+    return mes
+  }
+  await assert.rejects(turn('残文。',planArgs(),{verdict:'OK'}),{code:'STORY_INCOMPLETE'})
+  const state=controller.turnStatus()
+  assert.equal(state.phase,'write')
+  assert.match(state.text,/结束标记/)
+  assert.equal(state.retry,undefined)
+  emit('MESSAGE_EDITED',1)
+  assert.deepEqual(controller.turnStatus(),{})
+})
+
+test('试玩 · 开局已存，未选 Agent 能从原行动重试规划，连点不追加设定',async t=>{
+  const {ctx,begin,controller,st,requests}=openingFixture(t)
+  const cfg=ctx.extensionSettings.cultivationRemakePlanD
+  cfg.profileId=''
+  assert.equal((await begin()).error.code,'ROUTE_NOT_SELECTED')
+  const state=controller.turnStatus(controller.recoveryStatus())
+  assert.equal(state.phase,'plan')
+  assert.match(state.text,/Agent 模型/)
+  assert.equal(st.disk.length,2)
+  assert.equal(requests.length,0)
+  cfg.profileId='test'
+  const first=state.retry()
+  assert.equal(await state.retry(),undefined)
+  assert.ok((await first).ok)
+  assert.equal(st.disk.filter(m=>m.is_user).length,1)
+  assert.equal(controller.turnStatus().failed,false)
+  assert.equal(await state.retry(),undefined)
+  assert.deepEqual(requests.map(r=>r[0]),['submit_plan_handoff','submit_settlement'])
+})
+
+for(const sent of [false,true])test('试玩 · 沿用已受理规划重试正文，原行动已发送='+sent,async t=>{
+  const {st,controller,turn,requests,queue,emit}=nativeFixture(t)
+  assert.ok((await turn('你看见渡口。',planArgs(),{verdict:'OK'})).ok)
+  const before=structuredClone(st.chat[2].variables[0].stat_data)
+  const order='我停下来。',prose='你花十枚灵石买下旧灯。<panel id="1"/>'
+  const generate=st.Generate
+  let injected
+  st.Generate=async()=>{
+    const payload={messages:[{role:'user',content:order}]}
+    emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+    injected=payload.messages[0].content
+    if(sent)st.chat.push({is_user:true,mes:order})
+    throw Error('fixture-private sk-demo-credential')
+  }
+  queue.push(['load_tool_groups',{groups:['物品交易']}],['change_assets',{step:1,reason:'购买旧灯',currency:-10}])
+  const plan={...planArgs(),elapsedSeconds:23}
+  plan.beats[0].panelId='1'
+  await assert.rejects(turn(prose,plan,witness(personalEvent)),/fixture-private/)
+  const state=controller.turnStatus(controller.recoveryStatus())
+  assert.equal(state.phase,'write')
+  assert.doesNotMatch(JSON.stringify(state),/fixture-private|credential/)
+  assert.match(injected,/旧灯/)
+  if(sent)st.Generate=async type=>{
+    assert.equal(type,'regenerate')
+    const payload={messages:[{role:'user',content:order}]}
+    emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+    assert.equal(payload.messages[0].content,injected)
+    const mes=prose+'<story_end/>'
+    st.chat.push({mes,swipes:[mes],swipe_id:0})
+    emit('MESSAGE_RECEIVED',4,type)
+    return mes
+  }
+  else st.Generate=generate
+  const run=state.retry()
+  assert.equal(await state.retry(),undefined)
+  assert.ok((await run).ok)
+  assert.equal(st.chat.length,5)
+  const final=st.chat[4].variables[0].stat_data
+  assert.equal(final.人物.沈青舟.持有.灵石,before.人物.沈青舟.持有.灵石-10)
+  assert.equal(final.时间.秒,before.时间.秒+23)
+  assert.equal(requests.filter(([n])=>n==='change_assets').length,1)
+  assert.equal(requests.filter(([n])=>n==='submit_plan_handoff').length,2)
+  assert.deepEqual(readMemoryBranch(st.chat).archive.events.map(e=>e.summary),[personalEvent.summary])
+  assert.equal(controller.turnStatus().retry,undefined)
+})
+
+for(const acknowledgement of ['写入前失败','已持久化后断线'])test('试玩 · '+acknowledgement+'，陈旧按钮跨卡、聊天、候选均不能写入',async t=>{
+  const {ctx,st,controller,turn,requests,queue,emit,select}=nativeFixture(t)
+  const cfg=ctx.extensionSettings.cultivationRemakePlanD
+  ctx.characters=[{name:'同名卡',avatar:'旧版.png'},{name:'同名卡',avatar:'新版.png'}]
+  cfg.boundCharacters={'旧版.png':true,'新版.png':true}
+  assert.ok((await turn('你看见渡口。',planArgs(),{verdict:'OK'})).ok)
+  const before=structuredClone(st.chat[2].variables[0].stat_data)
+  const lost=acknowledgement==='已持久化后断线'
+  let disk,writes=0
+  st.saveChatConditional=async()=>{
+    writes++
+    if(writes===2&&!lost)return false
+    disk=JSON.stringify(st.chat)
+    if(writes===2)throw Error('已写入，丢失确认')
+  }
+  queue.push(['load_tool_groups',{groups:['物品交易']}],['change_assets',{step:1,reason:'购买旧灯',currency:-10}])
+  const plan={...planArgs(),elapsedSeconds:23}
+  plan.beats[0].panelId='1'
+  await assert.rejects(turn('你花十枚灵石买下旧灯。<panel id="1"/>',plan,witness(personalEvent)),lost?/丢失确认/:{code:'SAVE_FAILED'})
+  const read=()=>controller.turnStatus(controller.recoveryStatus())
+  if(lost)assert.equal(read().retry,undefined)
+  st.chat=JSON.parse(disk)
+  emit('CHAT_CHANGED')
+  assert.equal(controller.recoveryStatus().acknowledged,lost)
+  const stale=read().retry
+  assert.equal(typeof stale,'function')
+  const original=st.chat
+  const other=structuredClone(st.chat)
+  st.chat=other
+  ctx.characterId=1
+  emit('CHAT_CHANGED')
+  await stale()
+  assert.equal(JSON.stringify(other),disk)
+  ctx.characterId=0
+  st.chat=original
+  emit('CHAT_CHANGED')
+  const otherChat=read().retry
+  ctx.getCurrentChatId=()=>'chat-2'
+  await otherChat()
+  ctx.getCurrentChatId=()=>'chat'
+  const otherSwipe=read().retry
+  const last=st.chat.at(-1)
+  last.swipes.push('另一候选')
+  last.variables.push({foreign:true})
+  select(1)
+  await otherSwipe()
+  select(0)
+  await otherSwipe()
+  await stale()
+  assert.equal(writes,2)
+  assert.deepEqual(last.variables[1],{foreign:true})
+  const resume=read().retry
+  const first=resume()
+  assert.equal(await resume(),undefined)
+  const result=await first
+  assert.ok(result.ok)
+  assert.equal(!!result.alreadyCommitted,lost)
+  assert.equal(await resume(),undefined)
+  assert.equal(writes,lost?2:3)
+  assert.equal(requests.filter(([n])=>n==='submit_settlement').length,2)
+  assert.equal(requests.filter(([n])=>n==='change_assets').length,1)
+  const saved=JSON.parse(disk),slot=saved[4].variables[0]
+  assert.equal(slot.stat_data.人物.沈青舟.持有.灵石,before.人物.沈青舟.持有.灵石-10)
+  assert.equal(slot.stat_data.时间.秒,before.时间.秒+23)
+  assert.equal(Object.values(slot.remake_meta.panels).filter(p=>p.data?.标题==='资产变动'&&p.data.变化[0].includes('灵石 -10')).length,1)
+  assert.equal(saved.flatMap(m=>m.variables??[]).filter(v=>v?.remake_meta?.operationId===slot.remake_meta.operationId).length,1)
+  assert.deepEqual(readMemoryBranch(saved).archive.events.map(e=>e.summary),[personalEvent.summary])
+  assert.equal(read().retry,undefined)
 })
 
 for(const stop of ['规划完成','半篇正文','正文落盘','核验落盘失败','回执丢失']) test('扩测 B03 '+stop+'，扣款、时间和事件严格随同一候选提交一次',async t=>{

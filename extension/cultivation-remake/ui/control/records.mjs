@@ -4,8 +4,9 @@ import {selected,readSnapshot} from '../status/read.mjs'
 import {createPlannerMenu,plannerGroupNames} from '../../src/planner-groups.mjs'
 import {PLAN_D_SETTLEMENT_PROMPT,PLAN_D_SETTLEMENT_TOOLS} from '../../src/slice-session.mjs'
 import {add,note,row,fold,select,field,button,documentText,pretty} from './dom.mjs'
+import {stages as phases} from '../../src/turn-progress.mjs'
 
-export const phases={plan:'规划',write:'正文',settle:'结算'}
+export {phases}
 export const caption=r=>'楼 '+r.floor+' · 候选 '+(r.swipe+1)
 export function turns(chat){
   const list=[]
@@ -87,6 +88,9 @@ export function records(env){
 export function diagnostics({root,controller,snapshot,go,session}){
   const logs=snapshot?.bound?controller.getDiagnostics():[]
   if(!logs.length)return note(root,'当前聊天暂无诊断。')
+  const all=fold(root,'全部诊断摘要')
+  note(all,'只显示本聊天的脱敏摘要。')
+  add(all,'pre',logs.map(d=>'['+d.ts?.slice(11,19)+'] '+d.stage+' · '+d.status+' ('+d.elapsedMs+' ms，请求 '+d.reqCount+'，重试 '+(d.retries||0)+') '+d.summary).join('\n')).id='remake_d_diag_pre'
   const choose=select(root,'最近十条操作',logs.map((d,i)=>[i,[d.ts?.slice(11,19),d.floor!=null?caption(d):d.stage,d.status].join('　')]))
   const body=add(root,'div')
   choose.onchange=()=>{

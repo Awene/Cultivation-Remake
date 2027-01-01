@@ -25,9 +25,9 @@ try{
     await wait()
   }
   const permission=label('发送私密档案（NSFW）')
-  const base=$('#remake_d_allow_nsfw')
+  assert.equal(await $('#remake_plan_d_settings :is(input,select)').count(),0)
   const allowed=()=>p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.allowNsfw)
-  assert.equal(await base.isChecked(),false)
+  assert.equal(await $('#remake_plan_d_bar details').count(),0)
   await p.evaluate(()=>{
     const ctx=SillyTavern.getContext()
     window.testPrefs=[]
@@ -39,16 +39,22 @@ try{
   await p.click('#remake_d_control')
   await wait()
   assert.match(await body.innerText(),/沈青舟/)
-  assert.equal(await panel.locator('[data-page]').count(),11)
+  assert.equal(await panel.locator('[data-page]').count(),12)
+  assert.match(await panel.locator('.desk-context').innerText(),/同一聊天[\s\S]*楼 2 · 候选 1/)
+  await page('roster')
+  await body.locator('.remake-edit-profile').click()
+  await $('#remake-profile[open]').waitFor()
+  await p.keyboard.press('Escape')
+  await $('#remake-profile').waitFor({state:'detached'})
   for(const width of [1120,320,360]){
     await p.setViewportSize({width,height:810})
     await p.evaluate(width=>RemakeTheme.set(width===320?'dark':'light'),width)
-    for(const key of ['game','models','memory','trace','prompts','diagnostics','lore','feedback','versions','saves','home']){
+    for(const key of ['game','models','roster','memory','trace','prompts','diagnostics','lore','feedback','versions','saves','home']){
       await page(key)
       if(key==='game'&&width===320){
         assert.equal(await permission.isChecked(),false)
         await permission.press('Space')
-        assert.ok(await base.isChecked()&&await allowed())
+        assert.ok(await permission.isChecked()&&await allowed())
         await permission.press('Space')
         assert.equal(await allowed(),false)
         assert.deepEqual(await p.evaluate(()=>testPrefs.slice(-2)),[true,false])
@@ -69,7 +75,7 @@ try{
   await dayNight.click()
   assert.equal(await p.evaluate(()=>RemakeTheme.value),initialTheme)
   await label('自动章节总结与封卷').click()
-  assert.equal(await $('#remake_d_auto_chapters').isChecked(),false)
+  assert.equal(await p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.autoChapters),false)
   await page('models')
   await body.getByText('分析当前预设',{exact:true}).click()
   await body.getByText('选择已启用项目',{exact:true}).click()
@@ -140,28 +146,22 @@ try{
   }
   await p.keyboard.press('Escape')
   await panel.waitFor({state:'detached'})
-  await base.check()
-  assert.equal(await allowed(),true)
   await p.click('#remake_d_control_settings')
   await wait()
-  assert.ok(await permission.isChecked())
+  await page('game')
+  await permission.check()
+  assert.equal(await allowed(),true)
   await permission.uncheck()
-  assert.equal(await base.isChecked(),false)
   assert.equal(await allowed(),false)
-  await p.evaluate(()=>{
-    const running=testControl.isRunning
-    try{
-      testControl.isRunning=()=>true
-      document.querySelector('#remake_d_allow_nsfw').click()
-    }finally{testControl.isRunning=running}
-  })
-  assert.equal(await allowed(),false)
-  assert.equal(await base.isDisabled(),true)
+  await p.evaluate(()=>{window.realRunning=testControl.isRunning;testControl.isRunning=()=>true})
+  await page('game')
+  assert.equal(await permission.isDisabled(),true)
+  await p.evaluate(()=>{testControl.isRunning=realRunning})
   await p.evaluate(()=>{SillyTavern.getContext().getCurrentChatId=()=>'其他对话'})
   await panel.waitFor({state:'detached'})
   assert.deepEqual(await p.evaluate(()=>report().calls),['load_tool_groups','submit_plan_handoff','submit_settlement'])
   assert.deepEqual(errors,[])
-  console.log('通过 11 页、两入口、320/360/1120 宽、私密档案双向设定与键盘切换、预演、修订与回退、反馈同文导出、跨聊天关闭，显式分析仅一次模拟请求，无真实模型调用。')
+  console.log('通过 12 页、两入口、320/360/1120 宽、私密档案双向设定与键盘切换、预演、修订与回退、反馈同文导出、跨聊天关闭，显式分析仅一次模拟请求，无真实模型调用。')
 }catch(e){
   if(p)console.log(await p.locator('#remake-control .sheet').innerText({timeout:800}).then(t=>t.slice(-280)).catch(()=>'-'),await p.evaluate(()=>[report(),window.missing?.slice(-350)]))
   throw e

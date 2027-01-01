@@ -1,8 +1,8 @@
-// 本格修仙 · 重构引擎（方案 D · 纯浏览器零 Node TT 2.5.1 扩展入口）
+// 本格修仙 · 重构引擎（纯浏览器零 Node TT 2.5.1 扩展入口）
 import * as st from '/script.js'
 import { loadStaticSliceData, createLocalRecoveryStore } from './src/slice-session.mjs'
 import { createPlanDController, ensureExtensionSettings, getCharacterKey, isBoundSingleChat, recoveryIdentity } from './src/host-tt.mjs'
-import { mountPlanDUI } from './src/ui.mjs'
+import { mountPlanDUI, checkConnections } from './src/ui.mjs'
 
 import { createReleaseShelf } from './src/release-shelf.mjs'
 import { bundled } from './src/bundled.mjs'
@@ -35,7 +35,7 @@ function boot() {
   let refreshStatus
   const controller = createPlanDController({
     st,
-    getStaticData,releases,art,
+    getStaticData,releases,art,checkConnections,
     recoveryStore,
     onUiUpdate: (u) => {
       ui?.refreshUI(u)
@@ -79,6 +79,6 @@ st.eventSource.once(st.event_types.APP_READY, () => {
   try {
     boot()
   } catch (err) {
-    console.error('[Cultivation-Remake Plan D] 初始化失败:', err)
+    console.error('[Cultivation-Remake] 初始化失败:', err)
   }
 })
