@@ -8,6 +8,34 @@ const prefix=/^(?:但(?:是)?|不过|本轮|这轮|现在|此刻|这次|这回|�
 const first=/^(?:在)?(?:第一|第1|首|头一)(?:轮|回合)(?:中|里)?/
 const later=/^(?:在)?(?:第[二三四五六七八九十\d]+|之后几|后续)(?:轮|回合)/
 const hold=/^(?:观察|看看?(?:着|一下)?(?:她|他|对方|敌方|清楚|情况|动静|战况|局势|招式|阵法|布阵|$)|观望|静观|按兵不动|不动手|不出手|不行动|不采取(?:任何)?行动|什么也不做|不做任何动作|不参与(?:攻击|进攻)|等待(?:对方|她|他|$)|默许(?:对方|她|他))/
+// 推迟双方首次交锋与主角本轮自行待命不同。前者不消耗轮次，后者给对手留出行动。
+const nextStep=/^(?:下(?:一)?(?:步|楼|轮|回合|次|回)|之后|稍后|以后)/
+const postpone=/^(?:把|将)?(?:第[一1]招|首招|头一招|首轮(?:交锋)?|第[一1]轮(?:交锋)?|正式交手|第一击|首次交锋|出招)(?:先|暂时)?(?:留|放|延|推迟|挪|等)(?:给|到|至|在)?/
+const shared=/^(?:双方|两人|二人|我们|咱们|我俩|彼此|互相|相互)/
+const opening=/^(?:开场|开局|本轮|这轮|这一轮|本回合|本次|这次|现在|当下|此时|眼下|这一步|这回|先|暂时|暂|只|仅|都|各自|还|暂且|动手前|交手前)*/
+const facing=/^(?:(?:互相|相互|彼此)?(?:观察|打量|观望)(?=$|对方|彼此|双方|一眼|一下|着)|对峙|摆(?:好|开|出|个)?架势|拉开架势|按兵不动|不(?:交手|出手|出招|动手|开打|过招|进攻))/
+const initiating=/(?:率先|抢先|向我|朝我|对我|先行|突然|先)(?:发起|主动|挥剑|挥拳|拔剑|近身)*(?:出手|进攻|动手|出招|攻击|攻来|打来|攻|发难)|(?:攻击|攻向|扑向|袭击)(?:我|主角)|(?:向我|朝我)(?:挥剑|挥拳)/
+const proceed=/(?:交手|切磋|交锋|过招|对战|比试|打|推进)(?:了|共|满|上)?[一两二三四五六七八九十\d]+(?:轮|回合)|(?:开始|正式|立即|自由)(?:出招|交手|对攻|进攻)|(?:^|我|决定|主动|举剑)先攻/
+function waitScope(f,s,body,names){
+  if(!['current','future'].includes(f.stage)||f.mode==='cancel'||f.actor==='other')return
+  let line=s.replace(opening,'')
+  if(f.actor==='group'&&!shared.test(line)){
+    const other=line.replace(/^(?:我|本人|主角)(?:和|与|跟|同)/,'')
+    const name=[...names.keys()].find(n=>other.startsWith(n))
+    if(name)line='双方'+other.slice(name.length)
+  }
+  const group=shared.test(line)
+  const action=group?line.replace(shared,'').replace(opening,''):f.actor==='self'?body:line
+  const personal=f.actor==='self'&&action.startsWith('的')
+  const move=personal?action.slice(1):action
+  const deferred=postpone.exec(move)
+  if(deferred&&nextStep.test(move.slice(deferred[0].length)))
+    return personal||f.actor==='self'&&/^出招/.test(move)?'self':'both'
+  if(nextStep.test(action)&&/^(?:再|才)(?:正式)?(?:交手|开打|过招|出第一招)/.test(action.replace(nextStep,'')))return 'both'
+  if(f.stage==='future')return f.actor==='self'&&/^(?:等到?)?下(?:一)?(?:轮|步|回合|次|楼)才(?:出手|攻击|出招|动手)/.test(action)?'self':undefined
+  if(group&&facing.test(action)&&!/(?:后|再|接着|随后|然后).*(?:出招|进攻|出手|交手|攻击|反击)/.test(action))return 'both'
+  if(/^(?:暂不|不|先不)(?:出招|动手|出手)$/.test(body))return 'self'
+}
 const resume=/^(?:自由(?:行动|出手|进攻)|交给托管|自动战斗|托管)/
 const attacks=/^(?:主动|近身|直接|出手|挥剑|拔剑|发起|发动|全力|率先|留手|试探性地?)*(?:攻击|进攻|攻向|出击|反击|还手|出招|破阵|打向|击向)/
 const participant=/^(?:我|本人|主角|在下)(?:与|和|同|跟)(.+?)(?:进行|开始|只|先)?(?:切磋|比试|交手|过招)/
@@ -27,9 +55,16 @@ export function battleActions(frames,player,initial){
   const names=characterTargets(initial,player)
   let opponent,laterFree=false,laterHold=false,arrangement
   const main=[],extra=[]
+  let opposed=false
   for(const f of frames){
     const s=f.direct.replace(/\s/g,'')
     if(!s||f.retain||f.delegate)continue
+    let body=ownClause(s,player)
+    const waiting=waitScope(f,s,body,names)
+    if(waiting){
+      main.push({source:f.direct,sequence:f.sequence,kind:'hold',waiting})
+      continue
+    }
     if(f.stage!=='current'&&f.stage!=='observed')continue
     const duel=participant.exec(s)
     if(duel&&f.mode==='act'){
@@ -44,17 +79,24 @@ export function battleActions(frames,player,initial){
     }
     // 约定只用来对照实际结阵，提议、邀请、期望不构成对独立 NPC 的命令。
     if(f.actor==='other'&&f.mode==='act'){
+      if(initiating.test(s)&&!/不|没有|未|准备|打算|计划/.test(s))opposed=true
       const name=[...names.keys()].find(n=>s.startsWith(n))
       const agreed=name&&s.slice(name.length).match(/^(?:已|已经)?(?:同意|答应|答允|承诺)(?:由)?(?:他|她|自己|本人)?(?:先)?(?:布下|布置|布|结|施展)(.{1,16}阵)$/)
       const who=names.get(name)
       if(who&&agreed)arrangement={id:initial.人物[who].人物ID,art:agreed[1]}
     }
+    // 后续明确交手可以取代此前的共同等待。仅改为本人观察不授权双方开打。
+    const initiate=f.actor==='self'&&(/^(?:主动|率先|抢先|立即|正式)*(?:出手|动手)$/.test(body)||
+      /(?:我|本人|主角)(?:决定|选择)?先手(?:攻击|进攻)$/.test(s))
+    if(f.actor!=='other'&&f.mode==='act'&&(initiate||proceed.test(s))&&!/(?:不|未|暂缓|准备|提议|拒绝|等到|邀请)/.test(s)&&
+        main.some(m=>m.waiting==='both')){
+      main.push({source:f.direct,sequence:f.sequence,kind:'free'})
+    }
     if(f.actor==='other'||f.actor==='group')continue
     if(f.undo){
-      for(const stack of [main,extra])if(stack.at(-1)?.source===f.undo)stack.pop()
+      for(const stack of [main,extra])while(stack.at(-1)?.source===f.undo)stack.pop()
       continue
     }
-    let body=ownClause(s,player)
     if(f.mode==='cancel'||canceled.test(body))continue
     const start={source:f.direct,sequence:f.sequence,firstOnly:first.test(s)}
     // “观察她攻击”中的攻击属于别人。“观察后我攻击”则明示本人另起动作。
@@ -85,7 +127,8 @@ export function battleActions(frames,player,initial){
     const id=names.get(target)?initial.人物[names.get(target)].人物ID:/^(?:他|她|对方)$/.test(target)?opponent:undefined
     main.push({...start,kind:'strike',id,spare:verb[0].includes('留手'),breach:verb[0].includes('破阵')})
   }
-  return {main:main.at(-1),side:extra.at(-1),opponent,laterFree,laterHold,arrangement}
+  const exchange=main.findLast(m=>m.waiting==='both'||m.kind==='strike'||m.kind==='free')
+  return {main:main.at(-1),beforeExchange:exchange?.waiting==='both'&&!opposed,side:extra.at(-1),opponent,laterFree,laterHold,arrangement}
 }
 
 export function checkDuel({opponent},participants){
