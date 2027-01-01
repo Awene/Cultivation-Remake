@@ -1,0 +1,76 @@
+{
+  "base": "dbba3636ec065d26de067aee614988d41c5c96f1",
+  "runtime": "e8a915f9007e3862e95b608ce08caa988d5c20d3",
+  "sources": [
+    "e46a362cacbf8ccf6982509ab144dae851d5ec44",
+    "c46ed06501315c8445c73aa37488f42ced254cb3",
+    "eb25d28c95f0f1b7bb621851905e20a9a2ee49a6",
+    "954a421e3775f12d9573f3f34a454fd88344a9dd",
+    "b7fb2dbbe48a00f8197ae17dff68733fad117e81"
+  ],
+  "release": "official/5babfcaa4352ebe3d771c6bd5d54f6e1e3f64bbc09e0b3943a5e4449d4c58be1",
+  "delta": [
+    "extension/cultivation-remake/lib/npc/evidence.mjs",
+    "extension/cultivation-remake/src/fact-audience.mjs",
+    "extension/cultivation-remake/src/gu-intent.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/identity.mjs"
+  ],
+  "packages": {
+    "tt": {
+      "files": 891,
+      "sha256": "97ccc599de07045e5a8be08a1ae700b1d8aa83a9c93454ecfac25b5dca00eed6",
+      "bundled": "c0a1ecfb9b093ff005422f7aeddfff9526ba3d6ad8c3d2543f261ab393cbe41f",
+      "artHash": "c268c9dad050e2c91bead49dfa3cffce2acd1b5b9e0cf7c8c22b3fdc9aa80e0b",
+      "manifest": "050bae0a4583f8af793d8cda0a153b56f7e27daded8425a2387c0233beb8be9b",
+      "identical": 885,
+      "changed": [
+        "cultivation-remake/lib/npc/evidence.mjs",
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/fact-audience.mjs",
+        "cultivation-remake/src/gu-intent.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs"
+      ]
+    },
+    "regular": {
+      "files": 870,
+      "sha256": "c8363ceb1e6f42ecedf2a29c158c636215ca47da9a45321a93c794b28b9b96c0",
+      "bundled": "7128ca38cfb2c3e09fd2cdd277fa2ae314cdd290fd9af47c1b2fed88bcc13fcf",
+      "artHash": "5ae63b614e4fae2ba08208d4c2eb57c9a47f14a4acbcf2773bddeb153a7a3a5b",
+      "manifest": "050bae0a4583f8af793d8cda0a153b56f7e27daded8425a2387c0233beb8be9b",
+      "identical": 864,
+      "changed": [
+        "cultivation-remake/lib/npc/evidence.mjs",
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/fact-audience.mjs",
+        "cultivation-remake/src/gu-intent.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs"
+      ]
+    },
+    "full": {
+      "files": 6265,
+      "sha256": "784f1359b5ea4929ef22c87de35396ac97b6b8a29485eea39e5457c32df950ec",
+      "bundled": "7128ca38cfb2c3e09fd2cdd277fa2ae314cdd290fd9af47c1b2fed88bcc13fcf",
+      "artHash": "5ae63b614e4fae2ba08208d4c2eb57c9a47f14a4acbcf2773bddeb153a7a3a5b",
+      "manifest": "050bae0a4583f8af793d8cda0a153b56f7e27daded8425a2387c0233beb8be9b",
+      "identical": 6259,
+      "changed": [
+        "cultivation-remake/lib/npc/evidence.mjs",
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/fact-audience.mjs",
+        "cultivation-remake/src/gu-intent.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs"
+      ]
+    }
+  },
+  "ids": {
+    "rulesVersion": "plan-d-v0.1.0",
+    "implementation": "808eedeb3ee6de7c1d9d3cded4a4f9becbdb7f267a0da93429197db8dd3157ab",
+    "contentVersion": "29a26cdf4e36a06e9654c958391d47f7cb746ae4ab1b94780e90c3d75d3a613e",
+    "manifestHash": "5babfcaa4352ebe3d771c6bd5d54f6e1e3f64bbc09e0b3943a5e4449d4c58be1",
+    "filesHash": "29a26cdf4e36a06e9654c958391d47f7cb746ae4ab1b94780e90c3d75d3a613e"
+  }
+}

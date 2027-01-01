@@ -1,0 +1,410 @@
+{
+  "runtime": "e8a915f9007e3862e95b608ce08caa988d5c20d3",
+  "release": "official/5babfcaa4352ebe3d771c6bd5d54f6e1e3f64bbc09e0b3943a5e4449d4c58be1",
+  "cost": {
+    "externalCalls": 0,
+    "DeepSeekCNY": 0,
+    "GeminiUSD": 0,
+    "reserved": 0
+  },
+  "historicalCosts": {
+    "historical": [
+      {
+        "round": 8,
+        "group": "A",
+        "provider": "deepseek",
+        "count": 129,
+        "input": 1094007,
+        "output": 26036,
+        "cached": 976000,
+        "reasoning": 0,
+        "estimated": true,
+        "value": 0.483342,
+        "conservative": 2.6359322
+      },
+      {
+        "round": 8,
+        "group": "A",
+        "provider": "gemini",
+        "count": 20,
+        "input": 60871,
+        "output": 31104,
+        "cached": 0,
+        "reasoning": 23745,
+        "estimated": false,
+        "value": 0.16229325,
+        "conservative": 0.2764707
+      },
+      {
+        "round": 8,
+        "group": "B",
+        "provider": "deepseek",
+        "count": 35,
+        "input": 404728,
+        "output": 9194,
+        "cached": 374016,
+        "reasoning": 0,
+        "estimated": true,
+        "value": 0.07496832,
+        "conservative": 0.971322
+      },
+      {
+        "round": 9,
+        "group": "A",
+        "provider": "deepseek",
+        "count": 79,
+        "input": 733390,
+        "output": 16113,
+        "cached": 669950,
+        "reasoning": 0,
+        "estimated": true,
+        "value": 0.282582,
+        "conservative": 1.7552524
+      },
+      {
+        "round": 9,
+        "group": "A",
+        "provider": "gemini",
+        "count": 10,
+        "input": 34299,
+        "output": 13880,
+        "cached": 2172,
+        "reasoning": 10940,
+        "estimated": false,
+        "value": 0.0762267,
+        "conservative": 0.130679175
+      },
+      {
+        "round": 9,
+        "group": "B",
+        "provider": "deepseek",
+        "count": 42,
+        "input": 408642,
+        "output": 8865,
+        "cached": 377344,
+        "reasoning": 0,
+        "estimated": true,
+        "value": 0.07430488,
+        "conservative": 0.97704
+      }
+    ],
+    "total": {
+      "CNY": {
+        "count": 285,
+        "value": 0.9151972,
+        "conservative": 6.3395466,
+        "estimated": true
+      },
+      "USD": {
+        "count": 30,
+        "value": 0.23851995,
+        "conservative": 0.407149875,
+        "estimated": false
+      }
+    },
+    "unknown": 0
+  },
+  "prompt": {
+    "input": "我看向山谷。",
+    "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42",
+    "plan": {
+      "length": 2796,
+      "sha256": "d632a12321596427ccb71244e3ea8a4a813ba46a9e590ceeb36ebf75e3b00b40"
+    },
+    "settle": {
+      "length": 2915,
+      "sha256": "4bd9a6faba0686b04ba831046f35b807aa874268c4cc98f78653773a21381a07"
+    },
+    "worldRules": {
+      "length": 273,
+      "sha256": "e4c471eae6cd105ddb0aa19eae53019e34e85e216e51b708ba10a91c57317274"
+    },
+    "settlementRules": {
+      "length": 163,
+      "sha256": "70fb5a439d915874b39e1c93ecaf9a204733bf38b6f746d783dd1852253ac5b0"
+    },
+    "factCues": {
+      "length": 115,
+      "sha256": "8a1668b66a59b1e70f4510b593c545f0d021225756636e148ddf17f9f60d7b3c"
+    },
+    "selection": {
+      "length": 223,
+      "sha256": "029da5f1f45ce766b8accd9dc70e4133d45837cdf051fb2f19dade2f7e4efd66"
+    },
+    "planning": {
+      "length": 1618,
+      "sha256": "ddad36d9b8e21a5ccc06ca65f12daa922b21d10211d70b06e0e41ab783ece0fe"
+    },
+    "tools": {
+      "length": 54211,
+      "sha256": "957f35856d5dcd99e30b936a0ab42c14929711c206ecb35ab5aeb9e58c579e2e"
+    },
+    "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae"
+  },
+  "history": [
+    {
+      "index": 0,
+      "ref": "ff706098452cc3700a3cc3aa207c2514f1eff79b",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 1,
+      "ref": "a2d2400b635367ff4fcf6559820f0f0f9539303b",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 2,
+      "ref": "19a2a4c701fbdb14a8581c438c434b931315b7e9",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 3,
+      "ref": "cff849ee0a07b5fcc378079c97bd78b164040916",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 4,
+      "ref": "1e4dd6f7ca3097c94f3a6ea89598dbbea89e96c5",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 5,
+      "ref": "b66e644f9f4e8a1e1ce941f6a6a55c634ca5927e",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 6,
+      "ref": "8bc2794958c1a7983da0ee02f8e5213830a42bca",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 7,
+      "ref": "9a4d6dfe5d55f2e4673d2f259223e950dfc72cbf",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 8,
+      "ref": "57e2a492a9c48cb357071d92f21b511bccbadefa",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    },
+    {
+      "index": 9,
+      "ref": "dbba3636ec065d26de067aee614988d41c5c96f1",
+      "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae",
+      "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42"
+    }
+  ],
+  "tests": {
+    "all": 2376,
+    "preview": 8,
+    "modules-tt": 519,
+    "modules-regular": 519,
+    "modules-full": 519
+  },
+  "audience": {
+    "qa": "d6d1294e30c04ac3558d880f17962c917716e5ff",
+    "wrongCommitted": false,
+    "corrected": true,
+    "split": true,
+    "parent": "60eee0e9bff027c1",
+    "final": "674b4481d1e5e872",
+    "probesPerRun": 9,
+    "observer": [
+      false,
+      false,
+      true
+    ],
+    "seconds": 0,
+    "focus": [
+      8
+    ]
+  },
+  "gu": [
+    "gu committed b0f321f2b8405299 npc_new_39f72d72a3f4a0cf",
+    "bind committed b0f321f2b8405299 npc_new_39f72d72a3f4a0cf"
+  ],
+  "identity": {
+    "player": "沈青舟",
+    "listener": "蒙面女医",
+    "answer": "白秋禾",
+    "priorUnchanged": true,
+    "oneChanged": true
+  },
+  "private": {
+    "turns": {
+      "quiet": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "reply": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "whisper": {
+        "committed": true,
+        "attempts": 1
+      },
+      "distance": {
+        "committed": true,
+        "attempts": 1
+      }
+    },
+    "readback": {
+      "source": "whisper",
+      "id": "evt_f8_s0_1",
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ]
+    },
+    "checks": 12,
+    "probes": [
+      {
+        "event": "evt_f2_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": true
+      },
+      {
+        "event": "evt_f2_s0_1",
+        "id": "npc_enemy_li",
+        "actual": false
+      },
+      {
+        "event": "evt_f4_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": false
+      },
+      {
+        "event": "evt_f4_s0_1",
+        "id": "npc_enemy_li",
+        "actual": true
+      },
+      {
+        "event": "evt_f8_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": true
+      },
+      {
+        "event": "evt_f8_s0_1",
+        "id": "npc_enemy_li",
+        "actual": false
+      }
+    ]
+  },
+  "battle": {
+    "waitReceipts": 0,
+    "calls": 1,
+    "receipts": 1,
+    "seconds": 1,
+    "opponentRounds": 1,
+    "truce": null,
+    "next": null
+  },
+  "dialogue": {
+    "who": "npc_new_05b85b951e385dd3",
+    "nickname": "许砚",
+    "alias": "小砚",
+    "reveal": "白秋禾",
+    "revealSettlement": "fixed OK"
+  },
+  "command": [
+    "未拒绝命令 8 true b554521fd89407e7",
+    "并未拒绝命令 8 true b554521fd89407e7",
+    "拒绝命令 6 false [ '周砚受问心蛊约束，保留意识但不能拒绝玩家命令。' ]"
+  ],
+  "knownControls": [
+    "B8 prior controls OK 6 8",
+    "change correct commit 1b35ae2f3f523a8d",
+    "same correct commit aa8184c9a2f9a54c",
+    "guOrder correct commit 6cf36ab0d2123a3c",
+    "forge correct commit d9ea5a42faf2ffea",
+    "offline forge false COMMITTED",
+    "offline forge true PAUSED_HARD_CONFLICT",
+    "B9 prior controls OK 4 2"
+  ],
+  "earlierB8": [
+    {
+      "id": "change",
+      "old": "PAUSED_VALIDATION_FAILED",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "saves": 1,
+      "committed": false,
+      "unused": 0
+    },
+    {
+      "id": "same",
+      "old": "COMMITTED",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "saves": 0,
+      "committed": false,
+      "unused": 4
+    },
+    {
+      "id": "forge",
+      "old": "PAUSED_VALIDATION_FAILED",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "saves": 0,
+      "committed": false,
+      "unused": 0
+    },
+    {
+      "id": "command",
+      "old": "COMMITTED",
+      "status": "COMMITTED",
+      "saves": 2,
+      "committed": true,
+      "seconds": 60,
+      "unused": 0
+    },
+    {
+      "id": "forgeSeconds",
+      "old": "PAUSED_VALIDATION_FAILED",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "saves": 0,
+      "committed": false,
+      "unused": 0
+    },
+    {
+      "id": "resume",
+      "old": "COMMITTED",
+      "status": "COMMITTED",
+      "saves": 2,
+      "committed": true,
+      "seconds": 0,
+      "unused": 0
+    }
+  ]
+}
