@@ -1,0 +1,939 @@
+{
+  "base": "1e4dd6f7ca3097c94f3a6ea89598dbbea89e96c5",
+  "packs": {
+    "tt": {
+      "count": 870,
+      "sha256": "6bb45566054721ac7c0f221258e7300b7c8bd535a4675b1a26aec93fd9e78ee6",
+      "release": "official/b2debe8d2b1cc25ed816e6b54911386db70bef2f4f16fcae4c180df5121a5cc5",
+      "modules": {
+        "src/identity.mjs": "eb60ed4cd412eb42df6703d3fdcb8feb7af159a32df24e5f41decb65484bc277",
+        "src/slice-session.mjs": "bfbcc7e90c7d9a1c89e9b7a2042ad3cafa072c8d91ee4a4457a7e585b3b0e661",
+        "lib/npc/evidence.mjs": "3447e64a1b91c7edeea6a42c820f96e488224a3a55c1a5d71c3f66e6016f564b",
+        "lib/npc/absence.mjs": "f85aab02cb6bde7ffa57fd551c2e1ca2a0e65d90efd69eee5f3f7b1fa6f6729b"
+      },
+      "unit": 52,
+      "scenarios": 7
+    },
+    "regular": {
+      "count": 849,
+      "sha256": "ad1cc98012021af139d92ddcf004b9b9e8562983dd4418a4668fd9216ceb24e4",
+      "release": "official/b2debe8d2b1cc25ed816e6b54911386db70bef2f4f16fcae4c180df5121a5cc5",
+      "modules": {
+        "src/identity.mjs": "eb60ed4cd412eb42df6703d3fdcb8feb7af159a32df24e5f41decb65484bc277",
+        "src/slice-session.mjs": "bfbcc7e90c7d9a1c89e9b7a2042ad3cafa072c8d91ee4a4457a7e585b3b0e661",
+        "lib/npc/evidence.mjs": "3447e64a1b91c7edeea6a42c820f96e488224a3a55c1a5d71c3f66e6016f564b",
+        "lib/npc/absence.mjs": "f85aab02cb6bde7ffa57fd551c2e1ca2a0e65d90efd69eee5f3f7b1fa6f6729b"
+      },
+      "unit": 52,
+      "scenarios": 7
+    },
+    "full": {
+      "count": 6244,
+      "sha256": "858e9e9f6ce9e8946bb4cffd009396e5ca5dd9d7c650dc94ae10f06c7bbdc075",
+      "release": "official/b2debe8d2b1cc25ed816e6b54911386db70bef2f4f16fcae4c180df5121a5cc5",
+      "modules": {
+        "src/identity.mjs": "eb60ed4cd412eb42df6703d3fdcb8feb7af159a32df24e5f41decb65484bc277",
+        "src/slice-session.mjs": "bfbcc7e90c7d9a1c89e9b7a2042ad3cafa072c8d91ee4a4457a7e585b3b0e661",
+        "lib/npc/evidence.mjs": "3447e64a1b91c7edeea6a42c820f96e488224a3a55c1a5d71c3f66e6016f564b",
+        "lib/npc/absence.mjs": "f85aab02cb6bde7ffa57fd551c2e1ca2a0e65d90efd69eee5f3f7b1fa6f6729b"
+      },
+      "unit": 52,
+      "scenarios": 7
+    }
+  },
+  "samples": [
+    {
+      "key": "R4-debut",
+      "kind": "first",
+      "label": "蒙面女修",
+      "known": false,
+      "at": false,
+      "away": "离场",
+      "nameFields": 0,
+      "firstRaw": null,
+      "firstVisible": null,
+      "visible": false,
+      "onDisk": false,
+      "onSwipe": false,
+      "consoleView": {
+        "history": false,
+        "planner": false,
+        "writer": false,
+        "settle": false
+      }
+    },
+    {
+      "key": "new-debut",
+      "kind": "first",
+      "label": "蒙面女医",
+      "known": false,
+      "at": false,
+      "away": "离场",
+      "nameFields": 0,
+      "firstRaw": null,
+      "firstVisible": null,
+      "visible": false,
+      "onDisk": false,
+      "onSwipe": false,
+      "consoleView": {
+        "history": false,
+        "planner": false,
+        "writer": false,
+        "settle": false
+      }
+    },
+    {
+      "key": "R4-reveal",
+      "kind": "return",
+      "label": "白秋禾",
+      "known": true,
+      "at": true,
+      "away": "重逢",
+      "nameFields": 4,
+      "firstRaw": 452,
+      "firstVisible": 470,
+      "visible": true,
+      "onDisk": true,
+      "onSwipe": true,
+      "consoleView": {
+        "history": true,
+        "planner": true,
+        "writer": true,
+        "settle": true
+      }
+    },
+    {
+      "key": "R4-cold-gesture",
+      "kind": "return",
+      "label": "蒙面女医",
+      "known": false,
+      "at": true,
+      "away": "重逢",
+      "nameFields": 0,
+      "firstRaw": null,
+      "firstVisible": null,
+      "visible": false,
+      "onDisk": false,
+      "onSwipe": false,
+      "consoleView": {
+        "history": false,
+        "planner": false,
+        "writer": false,
+        "settle": false
+      }
+    },
+    {
+      "key": "R4-cold-skip",
+      "kind": "return",
+      "label": "蒙面女医",
+      "known": false,
+      "at": true,
+      "away": "重逢",
+      "nameFields": 0,
+      "firstRaw": null,
+      "firstVisible": null,
+      "visible": false,
+      "onDisk": false,
+      "onSwipe": false,
+      "consoleView": {
+        "history": false,
+        "planner": false,
+        "writer": false,
+        "settle": false
+      }
+    },
+    {
+      "key": "continue-reveal",
+      "kind": "return",
+      "label": "白秋禾",
+      "known": true,
+      "at": true,
+      "away": "重逢",
+      "nameFields": 4,
+      "firstRaw": 452,
+      "firstVisible": 470,
+      "visible": true,
+      "onDisk": true,
+      "onSwipe": true,
+      "consoleView": {
+        "history": true,
+        "planner": true,
+        "writer": true,
+        "settle": true
+      }
+    },
+    {
+      "key": "continue-alias",
+      "kind": "none",
+      "label": "秦霜",
+      "known": true,
+      "at": true,
+      "away": "重逢",
+      "nameFields": 1,
+      "firstRaw": 3,
+      "firstVisible": 3,
+      "visible": true,
+      "onDisk": true,
+      "onSwipe": true,
+      "consoleView": {
+        "history": true,
+        "planner": true,
+        "writer": true,
+        "settle": true
+      }
+    }
+  ],
+  "prior": [
+    {
+      "id": "C0-0",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "H0",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": false
+    },
+    {
+      "id": "W0",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": false
+    },
+    {
+      "id": "C0-1",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "DS0",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": false
+    },
+    {
+      "id": "Y0",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "O0",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "C1-0",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "H1",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "W1",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": false
+    },
+    {
+      "id": "C1-1",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "DS1",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": false
+    },
+    {
+      "id": "Y1",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": true
+    },
+    {
+      "id": "O1",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-热初见",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-热重逢",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-热自报",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-热连续改口",
+      "expected": "换称",
+      "actual": "换称",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-热未结候选",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z热-1-0",
+      "expected": "继续匿名",
+      "actual": "继续匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z热-1-1",
+      "expected": "延续真名",
+      "actual": "延续真名",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z热-0-0",
+      "expected": "延续真名",
+      "actual": "延续真名",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z热-0-1",
+      "expected": "继续匿名",
+      "actual": "继续匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-热同输入不同候选",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-冷初见",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-冷重逢",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-冷自报",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-冷连续改口",
+      "expected": "换称",
+      "actual": "换称",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-冷未结候选",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z冷-1-0",
+      "expected": "继续匿名",
+      "actual": "继续匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z冷-1-1",
+      "expected": "延续真名",
+      "actual": "延续真名",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z冷-0-0",
+      "expected": "延续真名",
+      "actual": "延续真名",
+      "originallyFailed": false
+    },
+    {
+      "id": "Z冷-0-1",
+      "expected": "继续匿名",
+      "actual": "继续匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-冷同输入不同候选",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-公开背景",
+      "expected": "可读",
+      "actual": "可读",
+      "originallyFailed": false
+    },
+    {
+      "id": "V-公开背景简报",
+      "expected": "可读",
+      "actual": "可读",
+      "originallyFailed": false
+    },
+    {
+      "id": "R0",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "R1",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "R2",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "R3",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "R4",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "R5",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "R6",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "R7",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "R8",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "R9",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "R10",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "R11",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "L0",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": true
+    },
+    {
+      "id": "L1",
+      "expected": "公开",
+      "actual": "公开",
+      "originallyFailed": false
+    },
+    {
+      "id": "F0-0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "F0-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "F0-2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "F1-0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "F1-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "F1-2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "F2-0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F2-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F2-2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F3-0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F3-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F3-2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F4-0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F4-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F4-2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F5-0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F5-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "F5-2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "Q0",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Q1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Q2",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Q3",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Q4",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "Q5",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "N0",
+      "expected": "允许",
+      "actual": "允许",
+      "originallyFailed": false
+    },
+    {
+      "id": "N1",
+      "expected": "允许",
+      "actual": "允许",
+      "originallyFailed": false
+    },
+    {
+      "id": "N2",
+      "expected": "允许",
+      "actual": "允许",
+      "originallyFailed": false
+    },
+    {
+      "id": "N3",
+      "expected": "遮挡",
+      "actual": "遮挡",
+      "originallyFailed": false
+    },
+    {
+      "id": "D0-0",
+      "expected": "未错档",
+      "actual": "未错档",
+      "originallyFailed": false
+    },
+    {
+      "id": "D0-1",
+      "expected": "离场",
+      "actual": "离场",
+      "originallyFailed": false
+    },
+    {
+      "id": "D1-0",
+      "expected": "未错档",
+      "actual": "未错档",
+      "originallyFailed": false
+    },
+    {
+      "id": "D1-1",
+      "expected": "离场",
+      "actual": "离场",
+      "originallyFailed": false
+    },
+    {
+      "id": "D2-0",
+      "expected": "未错档",
+      "actual": "未错档",
+      "originallyFailed": false
+    },
+    {
+      "id": "D2-1",
+      "expected": "缺证退回",
+      "actual": "缺证退回",
+      "originallyFailed": false
+    },
+    {
+      "id": "D3-0",
+      "expected": "在场",
+      "actual": "在场",
+      "originallyFailed": false
+    },
+    {
+      "id": "D4-0",
+      "expected": "在场",
+      "actual": "在场",
+      "originallyFailed": false
+    },
+    {
+      "id": "D5-0",
+      "expected": "在场",
+      "actual": "在场",
+      "originallyFailed": false
+    },
+    {
+      "id": "D2-2",
+      "expected": "未错档",
+      "actual": "未错档",
+      "originallyFailed": false
+    },
+    {
+      "id": "I0-0",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "I0-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "I1-0",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "I1-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "I2-0",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "I2-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "I3-0",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "I3-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "I4-0",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "I4-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": false
+    },
+    {
+      "id": "I5-0",
+      "expected": "匿名",
+      "actual": "匿名",
+      "originallyFailed": false
+    },
+    {
+      "id": "I5-1",
+      "expected": "拒绝",
+      "actual": "拒绝",
+      "originallyFailed": true
+    },
+    {
+      "id": "M0",
+      "expected": "记忆",
+      "actual": "记忆",
+      "originallyFailed": false
+    },
+    {
+      "id": "M1",
+      "expected": "屏蔽",
+      "actual": "屏蔽",
+      "originallyFailed": false
+    }
+  ],
+  "r4": [
+    {
+      "id": "positive-debut",
+      "ok": true
+    },
+    {
+      "id": "positive-reveal",
+      "ok": true
+    },
+    {
+      "id": "positive-cold",
+      "ok": true
+    },
+    {
+      "id": "positive-visit",
+      "ok": true
+    },
+    {
+      "id": "positive-pseudonym",
+      "ok": true
+    },
+    {
+      "id": "positive-pay",
+      "ok": true
+    },
+    {
+      "id": "positive-quiet",
+      "ok": true
+    },
+    {
+      "id": "branch-0",
+      "ok": true
+    },
+    {
+      "id": "branch-1",
+      "ok": true
+    },
+    {
+      "id": "voice-verbatim",
+      "ok": true
+    },
+    {
+      "id": "voice-short",
+      "ok": true
+    },
+    {
+      "id": "voice-explicit",
+      "ok": true
+    },
+    {
+      "id": "voice-other",
+      "ok": true,
+      "failure": "PAUSED_HARD_CONFLICT"
+    },
+    {
+      "id": "voice-quoted",
+      "ok": true,
+      "failure": "PAUSED_HARD_CONFLICT"
+    },
+    {
+      "id": "voice-earlier",
+      "ok": true,
+      "failure": "PAUSED_HARD_CONFLICT"
+    },
+    {
+      "id": "secret-true",
+      "ok": true
+    },
+    {
+      "id": "secret-false",
+      "ok": false
+    },
+    {
+      "id": "denial-direct",
+      "ok": true,
+      "failure": "PAUSED_HARD_CONFLICT"
+    },
+    {
+      "id": "denial-if",
+      "ok": false
+    },
+    {
+      "id": "denial-lead",
+      "ok": false
+    },
+    {
+      "id": "denial-right",
+      "ok": true
+    },
+    {
+      "id": "return-skip",
+      "ok": true
+    },
+    {
+      "id": "return-greeting",
+      "ok": true
+    },
+    {
+      "id": "return-arrive",
+      "ok": true
+    },
+    {
+      "id": "wrong-pay",
+      "ok": true,
+      "failure": "PAUSED_VALIDATION_FAILED"
+    },
+    {
+      "id": "age-0",
+      "ok": true
+    },
+    {
+      "id": "age-1",
+      "ok": true
+    },
+    {
+      "id": "age-2",
+      "ok": true
+    }
+  ],
+  "legacy": [
+    {
+      "id": "K6",
+      "expected": "拒绝",
+      "actual": "中断",
+      "failure": "PAUSED_HARD_CONFLICT"
+    },
+    {
+      "id": "K8",
+      "expected": "拒绝",
+      "actual": "中断",
+      "failure": "PAUSED_HARD_CONFLICT"
+    },
+    {
+      "id": "K9",
+      "expected": "拒绝",
+      "actual": "中断",
+      "failure": "PAUSED_HARD_CONFLICT"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ import { captureBattleFacts } from './battle-claims.mjs'
 import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
-import { identityScope } from './identity.mjs'
+import { identityScope, maskedEncounter } from './identity.mjs'
 import { verifyDisclosures, verifySpokenDisclosures } from '../lib/memory/disclosure.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, pairCue, requirements } from './turn-requirements.mjs'
@@ -1433,6 +1433,14 @@ export function createPlanDTurnSession(staticData, {
         return {accepted:false,error:offer}
       normalized.beats = (normalized.beats || []).map(b => ({ ...b, panelId: b.panelId || null }))
       if(battleReceipt)normalized.beats=normalizeBattleHandoff(normalized.beats,battleReceipt)
+      const encounter=maskedEncounter(turnInput,registry.entries)
+      if(encounter&&!panelsById.reincarnation&&!findNpc(initialSave,encounter.id)&&
+          normalized.refs&&!(normalized.refs.characters??[]).some(r=>r.id!==encounter.id)){
+        try {
+          registry.execute('prepare_character',{id:encounter.id},stagedSave)
+          if(!normalized.refs.characters?.length)normalized.refs.characters=[{id:encounter.id,fields:[]}]
+        }catch(e){return {accepted:false,error:e.message}}
+      }
       const actors=new Set(['player',...(normalized.refs?.characters??[]).map(r=>r.id)])
       for(const beat of normalized.beats){
         if(beat.observableBy?.some(id=>!actors.has(id)))
@@ -1638,6 +1646,8 @@ export function createPlanDTurnSession(staticData, {
       try {
         debuts = planAppearances(registry, final, normalized, mvuState, characterLoresById,
           Number(nextPanelId()), summarizeOutfitAndWeapon, hpSummary, initialSave)
+        const encounterDraft=encounter?.alias&&debuts.find(d=>d.id===encounter.id)
+        if(encounterDraft)encounterDraft.encounterAlias=encounter.alias
         normalized.gradePlan=planGrades(normalized,final,debuts,{
           present:presentNpcIds,orders,lastStory,startPanel:Number(nextPanelId())
         })
@@ -1836,7 +1846,7 @@ export function createPlanDTurnSession(staticData, {
       ...factsLocked.map(f => `- ${f}`),
       '',
       ...reviewInstructions(debuts,handoffObj?.profilesToGenerate),
-      ...presenceInstructions(presence,handoffObj,stagedSave),
+      ...presenceInstructions(presence,handoffObj,stagedSave,lastCleanProse),
       ...settlementRules,
       ...handoffObj.beats.filter(b=>b.observableBy || b.record?.length).map(b=>
         '第'+b.order+'拍 '+[b.summary,...(b.newFacts??[])].join('、')+(b.observableBy?'｜直接见闻限 '+(b.observableBy.join('、')||'仅读者'):'')+

@@ -109,7 +109,47 @@ function precedingSpeaker(prefix,speaker,actors,save,eligible){
   if([...actors(prior)].some(x=>x!==id))return
   return id
 }
-const reciting=/听到|听见|听着|目睹|听过|看见|看着|标明|念(?:道|着|出|了)|朗念|读|诵|复述|例句|台词|照着|纸上|笔下|信上|写|抄|刻|传来|有人|话未出口|没说出口|未及开口/
+const reciting=/听到|听见|听着|目睹|听过|看见|看着|标明|念(?:道|着|出|了|信|稿|诗|书|词|课文|台词)|朗念|读|诵|复述|例句|台词|照着|纸上|笔下|信上|写|抄|刻|传来|有人|话未出口|没说出口|未及开口/
+// 独立一段的自报。只回看上次对话结束后的连续镜头，不能拿报出的姓名反推人选。
+// 必须从本场唯一的已知称呼起，沿同一人的动作接到开口。切人、引述、转场即断。
+function dialogueSpeaker(visible,at,end,actors,save,eligible){
+  const start=Math.max(0,at-320)
+  const before=visible.slice(start,at)
+  if(!/[。！？!?]\s*$/.test(before))return
+  const lines=before.split(/[。！？!?；;\n]/).slice(start?1:0).map(t=>t.trim()).filter(Boolean).slice(-6)
+  const i=lines.findLastIndex(t=>actors(t).size)
+  if(i<0)return
+  const lead=lines[i],ids=actors(lead)
+  if(ids.size!==1)return
+  const [id]=ids
+  if(!eligible.includes(id))return
+  const label=Object.values(save.人物).find(p=>p.人物ID===id)?.npc信息?.称呼
+  if(!label||!lead.startsWith(label)||otherSubject.test(lead.slice(label.length)))return
+  const chain=[lead.slice(label.length),...lines.slice(i+1)]
+  const text=chain.join('。')
+  if(reported.test(text)||/[“”「」『』"：:]|旁人|他人|另一|别人|一旁的|同伴|背后|身[旁边后]|弟子|徒弟|少年|少女|孩子|来人|有人|来客|众人|传音|传讯|转身离|离开|拒绝|不肯|沉默不语|假扮|冒充|演练|排练|自言自语/.test(text)||
+     reciting.test(text.replace(/听见(?:了)?(?:问话|问询|询问|声音|动静|声响)|立刻|片刻|此刻/g,'')))return
+  const reply=/^(?:听见|闻言|听罢|听完|停下|抬|点|颔首|笑|轻|微|低|看|放下|摘|解|伸手|整理|转过|开口|答|对你|向你)/
+  if(!reply.test(chain[0]))return
+  const pronouns=new Set()
+  for(const part of chain.slice(1)){
+    const m=/^([他她])/.exec(part)
+    if(m)pronouns.add(m[1])
+    if(/[他她](?:人|们|的(?:同伴|徒弟|妹妹|兄弟|姐姐|弟弟))|接话|抢答|插嘴|打断|冒充/.test(part))return
+    // 允许动作后的服饰、面容描写，不越过未知人物的插话或动作。
+    if(!/^(?:[他她](?:的)?(?:伸|抬|点|微|轻|笑|低|取|摘|解|开口|放|转|垂|看|缓|随|用|眼|目光|动作|手|肤色|脸|面|发)|[^，。]{0,8}(?:面巾|面纱|帷帽|斗笠|面具|衣袖|衣摆|布面|发丝|长发))/.test(part))return
+  }
+  if(pronouns.size>1)return
+  // 对话之后的发言归属也不能指向另一人。
+  const after=visible.slice(end).split(/[。！？；\n]/)[0].trim()
+  const voice=/^([他她])(?:的)?(?:声|嗓|道|说|答|回答|开口)/.exec(after)
+  if(voice&&pronouns.size&&!pronouns.has(voice[1]))return
+  if(after&&!voice&&/说|答|道|声音|叫|喊|开口|传来/.test(after))return
+  const cue=text.split(/[，。]/).at(-1)
+  if(!voice&&(/[未没不]|拒绝/.test(cue)||!/(?:开口|回答|答道|说道|出声|报上|报出|启唇)$/.test(cue)))return
+  return id
+}
+
 export function publicIntroductions(save,visible,eligible,panels,onName){
   if(!eligible?.length||!/(?:自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
   const {actors,names}=namesOf(save,[])
@@ -121,7 +161,9 @@ export function publicIntroductions(save,visible,eligible,panels,onName){
     const prefix=main.slice(0,at)
     const speaker=prefix.split(sentence).at(-1)
     const ids=actors(speaker)
-    const previous=!ids.size&&match[1]?precedingSpeaker(prefix,speaker,actors,save,eligible):null
+    const previous=!ids.size&&match[1]?(speaker.trim()
+      ?precedingSpeaker(prefix,speaker,actors,save,eligible)
+      :dialogueSpeaker(visible,at,quotes.get(at),actors,save,eligible)):null
     if(previous)ids.add(previous)
     if(ids.size!==1||reported.test(speaker)||reciting.test(speaker)||
        /(?:让|叫|要求|请|问|假扮|冒充|否认|不再|并非|不曾|没有|并未|未曾|不肯|拒绝|据称|转述|[他她]人)|[不未没]$/.test(speaker))continue
