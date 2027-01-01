@@ -218,7 +218,7 @@ export function settleAppearances(proposal, context, {drafts, requests, prose, g
     if (typeof u.quote !== 'string' || u.quote.trim().length<2 || !visible.includes(u.quote.trim()))
       return {ok:false,errors:[{path,reason:'更新旧档须在 quote 附上正文中发生变化的原句'}]}
   }
-  publicIntroductions(stagedSave,visible,context.appearedNpcIds,panels)
+  publicIntroductions(stagedSave,visible,context.appearedNpcIds,panels,undefined,context.answerTarget)
   const extractedProfiles = profiles.filter(p=>!omitted.has(p.id) && Object.keys(p).length>1)
   const check = validateAndStageSettlement(proposal,{...context,stagedSave,extractedProfiles,visibleProse:prose})
   if (check.ok && context.interactions && check.memoryDelta) {

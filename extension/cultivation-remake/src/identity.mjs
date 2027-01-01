@@ -36,8 +36,42 @@ export function maskedEncounter(input,entries){
   return {id:entry.id,alias:conflict?undefined:alias}
 }
 
+// 代词短答只为已有档案提供候选人，不能由作者写出的姓名反推许可。
+// 起点、交接引用和场末都不能混入第二人。场末已离开不影响当面说过的话。
+function answerCandidate(save,permitted,requests,appeared,plan,{catalog,present=save.presentNpcIds??[]}={}){
+  if(!permitted||!plan||appeared.length!==1)return
+  const {id,alias}=permitted
+  if(!alias||alias==='初见之人'||appeared[0]!==id)return
+  const refs=plan.refs?.characters
+  if(refs?.length!==1||refs[0].id!==id)return
+  if([...present,...(plan.scene?.presentNpcIds??[])].some(other=>other!==id))return
+  const matches=Object.entries(save.人物).filter(([,p])=>p.人物ID===id&&p.npc信息?.称呼===alias)
+  if(matches.length!==1)return
+  const [[name,p]]=matches
+  const gender=p.性别??catalog?.get(id)?.gender
+  const forms=requests.map(part=>part.trim().split(/愿意|主动|当面|亲口|正式|决定|同意|自行/)[0])
+  const pronoun=gender==='女'?'她':gender==='男'?'他':forms.find(s=>s!==alias)
+  if(forms.some(s=>s!==alias&&(!/^[她他]$/.test(s)||s!==pronoun)))return
+  const planned=plan.beats?.some(b=>{
+    if(b.observableBy&&(!b.observableBy.includes('player')||!b.observableBy.includes(id)))return false
+    // 仅认当前拍的自报事实。姓名出现在提问、限制或转述里不能授予资格。
+    return [b.summary,...(b.newFacts??[])].some(line=>typeof line==='string'&&line.split(/[。！；!;\n]/).some(s=>{
+      if(!s.includes(name)||/[？?]|不肯|不愿|拒绝|听说|冒充|代替|转述|假如|如果|是否/.test(s))return false
+      const before=s.slice(0,s.indexOf(name))
+      const who=before.split(/[，,]/).at(-1).trim()
+      const verb=/(?:当面|亲口|主动|只|简短|地)*(?:自报|报出|报上|说出|告知)(?:了)?(?:自己的)?(?:本名|真名|姓名|名字)?(?:是|为)?$/.exec(who)
+      const subject=verb&&who.slice(0,verb.index)
+      if(verb&&(subject===alias||subject===pronoun))return true
+      const owner=/^[，,]是([他她])?(?:当面|亲口)?自报的$/.exec(s.slice(before.length+name.length))
+      return owner&&(!owner[1]||owner[1]===pronoun)&&before.startsWith(alias)&&
+        /^(?:的)?(?:本名|真名|姓名)(?:是|为)?$/.test(before.slice(alias.length))
+    }))
+  })
+  return planned?{id,alias,pronoun}:undefined
+}
+
 // 只处理当前候选的文字出口。内部查询、人物表键和回执里的 ID 始终保留。
-export function identityScope(save,drafts,input,appeared){
+export function identityScope(save,drafts,input,appeared,plan,scene){
   const hidden=new Map(),labels=new Set(),people=Object.create(null)
   const {main:subject,ends}=narration(String(input??''))
   const protect=withheld(subject)||/(?:不(?:要|许|得|准|可|能)?|勿|别|禁止|避免)(?:再|提前|直接|向我|当面)?(?:揭|露|透|提|公|说|告|报|写|点|叫|用|显示|泄)[^。；，\n]{0,12}(?:本名|真名|姓名|名字)|(?:仍|继续|保持)匿名|只用[^。；，\n]{0,20}代称/.test(subject)
@@ -45,12 +79,14 @@ export function identityScope(save,drafts,input,appeared){
   const clauses=subject.split('')
   for(const end of ends)clauses[end-1]='\n'
   // 对象需是自报者本人的姓名。“告诉我自己的名字”和“说出我的名字”指向不同。
-  const request=clauses.join('').split(/[，。！？；,;!?\n]/).some(part=>
+  const requests=clauses.join('').split(/[，。！？；,;!?\n]/).filter(part=>
     !/^\s*(?:我|在下|本人)|不|未|拒绝|否认|若|如果|假设|是否|会不会|能否|打算|准备|也许|可能|考虑|想要|听说|传言|问|吗/.test(part)&&
     /(?:愿意|主动|当面|亲口|正式|决定|同意|自行)(?:当面|亲口|向我|自行)?(?:公开|透露|告知|说出|告诉|自报|报出|揭晓)了?给?(?:我们?|众人|大家)?(?:(?:[他她]?自己|本人)的?)?(?:姓名|本名|真名|名字)/.test(part))
   const names=new Set(appeared)
+  const player=save.玩家名??'沈青舟'
   for(const [name,p] of Object.entries(save.人物)){
     labels.add(name)
+    if(name===player)people[name]={本局校录:{称呼:p.本局校录?.称呼}}
     const info=p.npc信息
     if(!info)continue
     const id=p.人物ID,alias=info.称呼
@@ -68,11 +104,12 @@ export function identityScope(save,drafts,input,appeared){
       hidden.set(d.name,{id:d.id,alias:d.encounterAlias||'初见之人',guard:concealed})
     }
   }
-  const revealing=request&&!protect?[...hidden.values()].filter(x=>names.has(x.id)):[]
+  const revealing=requests.length&&!protect?[...hidden.values()].filter(x=>names.has(x.id)):[]
   // 只对明确计划亲口自报的唯一对象开放本轮姓名。结算仍要核验公开原句。
   const selected=revealing.filter(x=>subject.includes(x.alias))
   const reveal=(selected.length?selected:revealing)
   const permitted=reveal.length===1?reveal[0]:null
+  const answerTarget=answerCandidate(save,permitted,requests,appeared,plan,scene)
   function spans(text){
     if(!hidden.size||![...hidden.keys()].some(key=>text.includes(key)))return []
     const sorted=[...labels].filter(s=>text.includes(s)).sort((a,b)=>b.length-a.length)
@@ -97,9 +134,9 @@ export function identityScope(save,drafts,input,appeared){
     if(!raw.length&&!entries.length)return false
     // 使用与提交时完全相同的说话人判定，模拟时只写独立的称呼副本。
     const open=new Map()
-    if(!protect)publicIntroductions({人物:structuredClone(people)},text,appeared,{},(id,alias,pos)=>{
+    if(!protect)publicIntroductions({玩家名:player,人物:structuredClone(people)},text,appeared,{},(id,alias,pos)=>{
       if(hidden.get(alias)?.id===id&&!open.has(id))open.set(id,pos)
-    })
+    },answerTarget)
     return raw.some(m=>(open.get(m.person.id)??Infinity)>m.at)||entries.some(m=>!open.has(m.person.id))
   }
   function check(text,profiles){
@@ -121,7 +158,7 @@ export function identityScope(save,drafts,input,appeared){
     // 字间夹有格式标签，原串找不到完整人名时不要把残片重新拼回屏幕。
     return blocked(displayed(masked),[])?'〔正文含未公开姓名，已暂时隐藏〕':masked
   }
-  return {brief,check,preview,protected:()=>[...hidden.values()].some(x=>x.guard)}
+  return {brief,check,preview,answerTarget,protected:()=>[...hidden.values()].some(x=>x.guard)}
 }
 
 // 以句内的保密要求约束新人物。正文许可仍需本人证据，不能只凭提问放行。

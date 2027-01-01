@@ -1758,7 +1758,7 @@ export function createPlanDTurnSession(staticData, {
   }
 
   const narrative=()=>lastCleanProse.replace(/<[^>]*>/g,'')
-  const identities=()=>identityScope(initialSave,debuts,turnInput,appearedIds())
+  const identities=()=>identityScope(initialSave,debuts,turnInput,appearedIds(),handoffObj,{catalog:registry.entries,present:openingAudience})
   // 只保留本候选实际魔戒改判的面板号。普通行动判定的对手不会因此获得目击权。
   const ringChecks=()=>restoredDraft?.ringChecks?.slice()??actions
     .filter(a=>a.result.非战斗?.改判?.来源==='ring').map(a=>a.panelId)
@@ -1952,7 +1952,7 @@ export function createPlanDTurnSession(staticData, {
             handoffObj?.scene?.presentNpcIds?.includes(id)),...presence.battle,...presence.contacts]),
           contacted:new Set(delivered.map(x=>x.人物ID)),dead:已故
         },
-        appearedNpcIds: appearedIds(),
+        appearedNpcIds: appearedIds(),answerTarget:identities().answerTarget,
         domainId: world.graph.nodeById.get(stagedSave.地点.节点)?.domainId,
         floor,
         swipe,
