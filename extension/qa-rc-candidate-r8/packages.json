@@ -1,0 +1,96 @@
+{
+  "base": "b492ba58895ee390d9c474e420695aaf247354af",
+  "runtime": "110f79837c27ef2a5c34a2ff7126f8f0075c5d28",
+  "sources": [
+    "cb4591fb280e764230e074cdced968b74731eac2",
+    "b447e9d58281546fe46596f05f0e340f51daaa94",
+    "140ca44b213ca249e8d6504125b6ee8951014e7d",
+    "0211dc1533f0ff68a19ff18b2172e1e3c82ab279",
+    "983eb16f90c57936a79ee9bea357b1c532d57922"
+  ],
+  "release": "official/e0e53ec052c64147b3f640abc631619e6f9028769a8a892b401fa69c2df9989a",
+  "delta": [
+    "extension/cultivation-remake/src/elapsed-claims.mjs",
+    "extension/cultivation-remake/src/fact-audience.mjs",
+    "extension/cultivation-remake/src/folio.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/identity.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/turn-facts.mjs",
+    "extension/cultivation-remake/ui/status/book/volume.css",
+    "extension/cultivation-remake/ui/status/book/volume.js",
+    "extension/cultivation-remake/ui/status/frame.mjs"
+  ],
+  "packages": {
+    "tt": {
+      "files": 890,
+      "sha256": "be1086d50fc1f5b61fa5fab303612218afb667e412bc9cb60f2bc6fa22637ce8",
+      "bundled": "de66605c965a983c7cee5f61458ee601539401a181418527dc86f2b6a8fcc8eb",
+      "artHash": "c268c9dad050e2c91bead49dfa3cffce2acd1b5b9e0cf7c8c22b3fdc9aa80e0b",
+      "manifest": "7d86305ee4765e9b57a4c16d41bf5a4ee7a69c05d68f6383b39fdfe0e78680da",
+      "identical": 879,
+      "changed": [
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/elapsed-claims.mjs",
+        "cultivation-remake/src/fact-audience.mjs",
+        "cultivation-remake/src/folio.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs",
+        "cultivation-remake/src/slice-session.mjs",
+        "cultivation-remake/src/turn-facts.mjs",
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js",
+        "cultivation-remake/ui/status/frame.mjs"
+      ]
+    },
+    "regular": {
+      "files": 869,
+      "sha256": "40e3a90894f72b52be5f963e2c8b7b94c9a8ee3543bb1bb39c4951388bfa7c06",
+      "bundled": "1f7e2e4017ab820d0952c67e1ef803ef63d4d5bf57489ea1cb6a276e8e2c6cc4",
+      "artHash": "5ae63b614e4fae2ba08208d4c2eb57c9a47f14a4acbcf2773bddeb153a7a3a5b",
+      "manifest": "7d86305ee4765e9b57a4c16d41bf5a4ee7a69c05d68f6383b39fdfe0e78680da",
+      "identical": 858,
+      "changed": [
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/elapsed-claims.mjs",
+        "cultivation-remake/src/fact-audience.mjs",
+        "cultivation-remake/src/folio.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs",
+        "cultivation-remake/src/slice-session.mjs",
+        "cultivation-remake/src/turn-facts.mjs",
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js",
+        "cultivation-remake/ui/status/frame.mjs"
+      ]
+    },
+    "full": {
+      "files": 6264,
+      "sha256": "6d66bc640be3aa31a56f4a0e78886da2244fb9e252fd201906705fc369a8c0e0",
+      "bundled": "1f7e2e4017ab820d0952c67e1ef803ef63d4d5bf57489ea1cb6a276e8e2c6cc4",
+      "artHash": "5ae63b614e4fae2ba08208d4c2eb57c9a47f14a4acbcf2773bddeb153a7a3a5b",
+      "manifest": "7d86305ee4765e9b57a4c16d41bf5a4ee7a69c05d68f6383b39fdfe0e78680da",
+      "identical": 6253,
+      "changed": [
+        "cultivation-remake/src/bundled.mjs",
+        "cultivation-remake/src/elapsed-claims.mjs",
+        "cultivation-remake/src/fact-audience.mjs",
+        "cultivation-remake/src/folio.mjs",
+        "cultivation-remake/src/gu-receipts.mjs",
+        "cultivation-remake/src/identity.mjs",
+        "cultivation-remake/src/slice-session.mjs",
+        "cultivation-remake/src/turn-facts.mjs",
+        "cultivation-remake/ui/status/book/volume.css",
+        "cultivation-remake/ui/status/book/volume.js",
+        "cultivation-remake/ui/status/frame.mjs"
+      ]
+    }
+  },
+  "ids": {
+    "rulesVersion": "plan-d-v0.1.0",
+    "implementation": "28a305bc587a6096e390122243cf7853ef826f56d8cbe1bad1a52f37121caa0c",
+    "contentVersion": "29a26cdf4e36a06e9654c958391d47f7cb746ae4ab1b94780e90c3d75d3a613e",
+    "manifestHash": "e0e53ec052c64147b3f640abc631619e6f9028769a8a892b401fa69c2df9989a",
+    "filesHash": "29a26cdf4e36a06e9654c958391d47f7cb746ae4ab1b94780e90c3d75d3a613e"
+  }
+}

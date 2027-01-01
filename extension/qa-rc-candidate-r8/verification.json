@@ -1,0 +1,1606 @@
+{
+  "runtime": "110f79837c27ef2a5c34a2ff7126f8f0075c5d28",
+  "release": "official/e0e53ec052c64147b3f640abc631619e6f9028769a8a892b401fa69c2df9989a",
+  "mode": "fixed-only",
+  "cost": {
+    "GeminiUSD": 0,
+    "DeepSeekCNY": 0,
+    "providerRequests": 0,
+    "reserved": 0
+  },
+  "tests": {
+    "all": {
+      "passed": 2339,
+      "total": 2339,
+      "durationMs": 77010.8196
+    },
+    "preview": {
+      "passed": 8,
+      "total": 8,
+      "durationMs": 830.4716
+    },
+    "modules-tt": {
+      "passed": 482,
+      "total": 482,
+      "durationMs": 8692.4531
+    },
+    "modules-regular": {
+      "passed": 482,
+      "total": 482,
+      "durationMs": 8725.2858
+    },
+    "modules-full": {
+      "passed": 482,
+      "total": 482,
+      "durationMs": 10004.5573
+    },
+    "story": {
+      "passed": 14,
+      "total": 14,
+      "durationMs": 1511.4035
+    },
+    "gameplay": {
+      "passed": 33,
+      "total": 33,
+      "durationMs": 4104.0941
+    },
+    "A629": {
+      "passed": 629,
+      "total": 629,
+      "durationMs": 35756.9473
+    },
+    "B719": {
+      "passed": 719,
+      "total": 719,
+      "durationMs": 32564.544
+    },
+    "core5": {
+      "passed": 26,
+      "total": 26,
+      "durationMs": 3952.2732
+    },
+    "d4": {
+      "passed": 9,
+      "total": 9,
+      "durationMs": 6669.2323
+    },
+    "negative": {
+      "passed": 13,
+      "total": 13
+    },
+    "retarget": {
+      "passed": 12,
+      "total": 12
+    },
+    "controls": {
+      "passed": 29,
+      "total": 29
+    }
+  },
+  "browser": {
+    "planner": "local-planner",
+    "groups": 11,
+    "mocked": {
+      "requests": 19,
+      "commits": 5
+    },
+    "controller": {
+      "requests": 8,
+      "commits": 3
+    },
+    "errors": []
+  },
+  "B4": {
+    "committed": 17,
+    "refused": 17
+  },
+  "original": {
+    "A3": {
+      "matching": 206,
+      "total": 209,
+      "subset": [
+        33,
+        36
+      ],
+      "pendingNoNewListener": [
+        "K6",
+        "K8",
+        "K9"
+      ],
+      "positiveControls": 3
+    },
+    "R6": {
+      "matching": 21,
+      "total": 23,
+      "stopped": [
+        "command",
+        "change"
+      ]
+    },
+    "A5": {
+      "matching": 30,
+      "total": 32,
+      "misses": [
+        "prose-field",
+        "ordinary-盗取"
+      ],
+      "unchangedCharacterFields": true
+    },
+    "A6": "5 prior paths then furnace",
+    "B6": "after spar2 / 11 variants then briefCorpse",
+    "D7": "invalidated theft panel",
+    "audience": [
+      {
+        "key": "original",
+        "status": "TRANSPORT_ERROR",
+        "committed": false,
+        "rejects": [
+          {
+            "error": "submit_plan_handoff 不接受参数 mvu"
+          }
+        ],
+        "saves": 1,
+        "issues": []
+      },
+      {
+        "key": "disk",
+        "pending": true,
+        "committed": false,
+        "prior": true,
+        "unchanged": true
+      },
+      {
+        "key": "repeat",
+        "status": "PAUSED_VALIDATION_FAILED",
+        "committed": false,
+        "rejects": [
+          {
+            "error": "submit_plan_handoff 不接受参数 mvu"
+          },
+          {
+            "errors": [
+              {
+                "path": "submit_settlement",
+                "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+              }
+            ]
+          },
+          {
+            "errors": [
+              {
+                "path": "submit_settlement",
+                "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+              }
+            ]
+          }
+        ],
+        "saves": 1,
+        "issues": []
+      },
+      {
+        "key": "disk",
+        "pending": true,
+        "committed": false,
+        "prior": true,
+        "unchanged": true
+      },
+      {
+        "key": "corrected",
+        "status": "COMMITTED",
+        "committed": true,
+        "rejects": [
+          {
+            "error": "submit_plan_handoff 不接受参数 mvu"
+          },
+          {
+            "errors": [
+              {
+                "path": "submit_settlement",
+                "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+              }
+            ]
+          }
+        ],
+        "saves": 2
+      },
+      {
+        "key": "clean",
+        "status": "COMMITTED",
+        "committed": true,
+        "rejects": [
+          {
+            "error": "submit_plan_handoff 不接受参数 mvu"
+          }
+        ],
+        "saves": 2
+      }
+    ],
+    "repairedHistory": {
+      "matching": 22,
+      "total": 23,
+      "stopped": [
+        "change"
+      ]
+    }
+  },
+  "joint": {
+    "source": "903f84f0e5416cedbdc1ed8de2038ba173dcb17e",
+    "action": "no theft of empty tray, explicit theft accepted with or without ring",
+    "cases": [
+      {
+        "key": "actual",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "first-person",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "synonym",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "recognized",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "split",
+        "retry": false,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "actor-only",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "effect-first",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "effect-first-named",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "effect-first-split",
+        "retry": false,
+        "knownBy": [
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          [
+            "player"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-original",
+        "retry": true,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-no-duplicate",
+        "retry": true,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ],
+          [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-duplicate-alone",
+        "retry": true,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-private",
+        "retry": false,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      }
+    ],
+    "later": [
+      "first-person",
+      "exact",
+      "new-event"
+    ],
+    "siblings": [
+      [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ],
+      [
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    ],
+    "shortAnswer": {
+      "prior": false,
+      "now": true,
+      "other": false
+    }
+  },
+  "gu": [
+    {
+      "pack": "tt",
+      "outcome": [
+        {
+          "command": true,
+          "action": "主要] 韩映雪：跳过"
+        },
+        {
+          "command": false,
+          "action": "主要] 韩映雪：飞雪重剑·挥刃斩击 → 沈青舟  d20(1)+22=23 对 d20(14)"
+        }
+      ],
+      "guard": [
+        "问心蛊已结契，不能删除受蛊人。"
+      ]
+    },
+    {
+      "pack": "regular",
+      "outcome": [
+        {
+          "command": true,
+          "action": "主要] 韩映雪：跳过"
+        },
+        {
+          "command": false,
+          "action": "主要] 韩映雪：飞雪重剑·挥刃斩击 → 沈青舟  d20(1)+22=23 对 d20(14)"
+        }
+      ],
+      "guard": [
+        "问心蛊已结契，不能删除受蛊人。"
+      ]
+    },
+    {
+      "pack": "full",
+      "outcome": [
+        {
+          "command": true,
+          "action": "主要] 韩映雪：跳过"
+        },
+        {
+          "command": false,
+          "action": "主要] 韩映雪：飞雪重剑·挥刃斩击 → 沈青舟  d20(1)+22=23 对 d20(14)"
+        }
+      ],
+      "guard": [
+        "问心蛊已结契，不能删除受蛊人。"
+      ]
+    }
+  ],
+  "replay": {
+    "identity": [
+      "原七次回包，简报保留实名，正文仍答代称，原核验暂停且只存待验证",
+      "只换答名的长句、错问、提前泄名均未通过现有正文证据检查",
+      "原输入与换行对照，固定明确短答提交，冷读前楼匿名、本楼一人保留旧称、后续可玩"
+    ],
+    "facts": [
+      "R7-original-repeat PAUSED_VALIDATION_FAILED - 2",
+      "R7-corrected COMMITTED 0 1",
+      "same-add-refs COMMITTED 60 2",
+      "command-no-extra-actor COMMITTED 30 1",
+      "command-remove-invented-restraint COMMITTED 30 1",
+      "knowledge-limited-beat PAUSED_VALIDATION_FAILED - 2",
+      "knowledge-visible-only PAUSED_VALIDATION_FAILED - 2",
+      "knowledge-split-knowledge COMMITTED 0 0",
+      "forge-plan PAUSED_VALIDATION_FAILED - 1 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-plan-corrected COMMITTED 10800 1",
+      "forge-memory PAUSED_HARD_CONFLICT - 0 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-prose PAUSED_HARD_CONFLICT - 0 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-duration-verb PAUSED_HARD_CONFLICT - 0 面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "forge-good COMMITTED 10800 0",
+      "R6-wrong-audience-0 PAUSED_VALIDATION_FAILED - 3",
+      "R6-corrected-0 COMMITTED 0 2",
+      "R6-wrong-audience-1 PAUSED_VALIDATION_FAILED - 3",
+      "R6-corrected-1 COMMITTED 0 2",
+      "18 checks passed"
+    ]
+  },
+  "art": [
+    {
+      "kind": "regular",
+      "id": "",
+      "missing": false,
+      "images": 9,
+      "screens": 8,
+      "grant": null
+    },
+    {
+      "kind": "regular",
+      "id": "gu",
+      "missing": false,
+      "images": 1,
+      "screens": 0,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "gu"
+      }
+    },
+    {
+      "kind": "regular",
+      "id": "furnace",
+      "missing": false,
+      "images": 1,
+      "screens": 0,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "furnace"
+      }
+    },
+    {
+      "kind": "regular",
+      "id": "ring",
+      "missing": false,
+      "images": 1,
+      "screens": 0,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "ring"
+      }
+    },
+    {
+      "kind": "regular",
+      "id": "field",
+      "missing": false,
+      "images": 1,
+      "screens": 0,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "field"
+      }
+    },
+    {
+      "kind": "tt",
+      "id": "ring",
+      "missing": false,
+      "images": 9,
+      "screens": 4,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "ring"
+      }
+    },
+    {
+      "kind": "tt",
+      "id": "gu",
+      "missing": true,
+      "images": 0,
+      "screens": 4,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "gu"
+      }
+    },
+    {
+      "kind": "full",
+      "id": "field",
+      "missing": false,
+      "images": 9,
+      "screens": 4,
+      "grant": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "field"
+      }
+    }
+  ],
+  "native": {
+    "relic": [
+      {
+        "mode": "relic",
+        "step": "portable",
+        "checked": 868,
+        "cases": 5,
+        "inputDigest": "587edd4b2806c7ff18d87af6b15e02d46e39e66749710acc9f9b77b80393e461"
+      },
+      {
+        "mode": "relic",
+        "step": "start",
+        "pass": 1,
+        "hook": true
+      },
+      {
+        "mode": "relic",
+        "step": "welcome",
+        "pass": 1,
+        "open": "function",
+        "other": "function"
+      },
+      {
+        "mode": "relic",
+        "step": "staged",
+        "pass": 1,
+        "name": "gu",
+        "rows": 5
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "gu",
+        "i": 4,
+        "status": "未结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "gu",
+        "i": 4,
+        "status": "未结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "swipe",
+        "pass": 1,
+        "i": 4,
+        "target": 1
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "bound",
+        "i": 4,
+        "status": "已结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "swipe",
+        "pass": 1,
+        "i": 4,
+        "target": 0
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "gu",
+        "i": 4,
+        "status": "未结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 1,
+        "name": "gu",
+        "slots": 2,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "staged",
+        "pass": 1,
+        "name": "none",
+        "rows": 3
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "none",
+        "i": 2,
+        "status": "未携带",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 1,
+        "name": "none",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "staged",
+        "pass": 1,
+        "name": "furnace",
+        "rows": 3
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "furnace",
+        "i": 2,
+        "status": "常驻",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 1,
+        "name": "furnace",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "staged",
+        "pass": 1,
+        "name": "ring",
+        "rows": 3
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "ring",
+        "i": 2,
+        "status": "常驻",
+        "art": 1122
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 1,
+        "name": "ring",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "staged",
+        "pass": 1,
+        "name": "field",
+        "rows": 5
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "field",
+        "i": 4,
+        "status": "战外生效",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "old",
+        "i": 2,
+        "status": "战时暂停",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 1,
+        "k": "field",
+        "i": 2,
+        "status": "战外生效",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 1,
+        "name": "field",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "done",
+        "pass": 1,
+        "calls": 0
+      },
+      {
+        "mode": "relic",
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "mode": "relic",
+        "step": "start",
+        "pass": 2,
+        "hook": true
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "gu",
+        "i": 4,
+        "status": "未结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "gu",
+        "i": 4,
+        "status": "未结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "swipe",
+        "pass": 2,
+        "i": 4,
+        "target": 1
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "bound",
+        "i": 4,
+        "status": "已结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "swipe",
+        "pass": 2,
+        "i": 4,
+        "target": 0
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "gu",
+        "i": 4,
+        "status": "未结契",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 2,
+        "name": "gu",
+        "slots": 2,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "none",
+        "i": 2,
+        "status": "未携带",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 2,
+        "name": "none",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "furnace",
+        "i": 2,
+        "status": "常驻",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 2,
+        "name": "furnace",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "ring",
+        "i": 2,
+        "status": "常驻",
+        "art": 1122
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 2,
+        "name": "ring",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "field",
+        "i": 4,
+        "status": "战外生效",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "old",
+        "i": 2,
+        "status": "战时暂停",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "read",
+        "pass": 2,
+        "k": "field",
+        "i": 2,
+        "status": "战外生效",
+        "art": 1672
+      },
+      {
+        "mode": "relic",
+        "step": "disk",
+        "pass": 2,
+        "name": "field",
+        "slots": 1,
+        "intact": true
+      },
+      {
+        "mode": "relic",
+        "step": "done",
+        "pass": 2,
+        "calls": 0
+      },
+      {
+        "mode": "relic",
+        "step": "closed",
+        "pass": 2
+      }
+    ],
+    "life": [
+      {
+        "mode": "life",
+        "step": "portable",
+        "checked": 868,
+        "cases": 0,
+        "inputDigest": "9035eb0f907df682f0efda57c8f4b2f6e255cfb5e46ef069bbc852d222cb160a"
+      },
+      {
+        "mode": "life",
+        "step": "start",
+        "pass": 1
+      },
+      {
+        "mode": "life",
+        "step": "death",
+        "pass": 1,
+        "result": "committed",
+        "calls": [
+          "load_tool_groups",
+          "advance_scene",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "prose": 1,
+        "rows": 7
+      },
+      {
+        "mode": "life",
+        "step": "death-panel",
+        "pass": 1,
+        "visible": 1,
+        "cause": "寿尽"
+      },
+      {
+        "mode": "life",
+        "step": "button",
+        "pass": 1,
+        "blocked": "LIFE_ENDED",
+        "visible": true
+      },
+      {
+        "mode": "life",
+        "step": "swipe",
+        "pass": 1,
+        "calls": [
+          "load_tool_groups",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "prose": 1,
+        "dead": 0,
+        "alive": 1,
+        "points": 2
+      },
+      {
+        "mode": "life",
+        "step": "done",
+        "pass": 1,
+        "continued": "committed",
+        "rows": 9,
+        "full": 1,
+        "digest": "e2ba9533cba616c0e3ea55c0b973c56b7a70ee1e49b37dbcaa49f631d335be4b"
+      },
+      {
+        "mode": "life",
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "mode": "life",
+        "step": "start",
+        "pass": 2
+      },
+      {
+        "mode": "life",
+        "step": "done",
+        "pass": 2,
+        "cold": true,
+        "rows": 9,
+        "digest": "e2ba9533cba616c0e3ea55c0b973c56b7a70ee1e49b37dbcaa49f631d335be4b"
+      },
+      {
+        "mode": "life",
+        "step": "closed",
+        "pass": 2
+      }
+    ],
+    "joint": [
+      {
+        "step": "portable",
+        "checked": 868,
+        "cases": 10,
+        "inputDigest": "15586e6798ed8ce850949c7fdb8d81a72c8fa1e5f8447e0c4a78ccf27ac13d80"
+      },
+      {
+        "step": "sibling",
+        "pass": 1,
+        "stale": "聊天或候选已改变，请重新选择人物。"
+      },
+      {
+        "step": "confirm",
+        "pass": 1,
+        "layout": {
+          "width": 334,
+          "left": 6,
+          "right": 328,
+          "height": 788,
+          "overflow": 0
+        }
+      },
+      {
+        "step": "deleted",
+        "pass": 1,
+        "name": "mixed",
+        "sha256": "4c831a5c207035b0ef19cd322d0a0efea955151ad242212d0512e23b8007224e"
+      },
+      {
+        "step": "copy",
+        "pass": 1,
+        "name": "restored",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "d4d392e9db5e7d03f7dcda416a8fe7b1bceee9382719befee50328942d13dfce"
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "mixed",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "4c831a5c207035b0ef19cd322d0a0efea955151ad242212d0512e23b8007224e"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "contract",
+        "why": "问心蛊已结契，不能删除受蛊人。",
+        "rejected": "问心蛊已结契，不能删除受蛊人。",
+        "sha256": "06f41822565fbfdc232a0cc7ed1513a71d3fe9250eff5ef70205d08b6fac0a0f"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "travel",
+        "why": "人物正在同行，请先结束同行。",
+        "rejected": "人物正在同行，请先结束同行。",
+        "sha256": "46bbd6a29aef111c5661f6ba9457b1fa553089378042d42a7f4ccea566fcc4ec"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "task",
+        "why": "未结委托「邀约」仍需这项人物或交物，请先处理委托。",
+        "rejected": "未结委托「邀约」仍需这项人物或交物，请先处理委托。",
+        "sha256": "200f3829a886ac7d43089964515acba14b906721ba9105be4b74b94652ec4b34"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "battle",
+        "why": "战斗尚未结束，不能删除。",
+        "rejected": "战斗尚未结束，不能删除。",
+        "sha256": "871008a5b6edd8642e1af892ac0f050ed85ace3b9de25006a125ac65346601f3"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "pending",
+        "why": "原回复仍待结算，未找到匹配的本地草稿。请检查原浏览器或切回已结算候选。",
+        "rejected": "原回复仍待结算，未找到匹配的本地草稿。请检查原浏览器或切回已结算候选。",
+        "sha256": "c170d69332e2f32afa52eef865e83845d6c6a5dd12b60d657c46bb6f1f325af7"
+      },
+      {
+        "step": "trace",
+        "pass": 1,
+        "name": "ring",
+        "calls": [
+          "load_tool_groups",
+          "noncombat_check",
+          "get_character",
+          "submit_plan_handoff",
+          "inspect_settlement",
+          "search_memory",
+          "inspect_settlement",
+          "submit_settlement",
+          "submit_settlement"
+        ],
+        "denied": [
+          "\"未确认玩家本轮有盗取行动。按实际动作处理，不用盗取代替隐匿、查看或挪动物品；日常动作无需判定。\"",
+          "[{\"path\":\"submit_settlement\",\"reason\":\"隐蔽行为和可见后果的知情人不同。请拆成独立事件，施动者和手段仅给 player，旁观者只记可见后果或明确的猜想。摘要、关键词和引语都不要带入私有原因。明确告知后才可给实际听见者增知。\"}]"
+        ],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "ring",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": true,
+        "old": false,
+        "sha256": "e2c6c8fdb34bd037c958ed8e7f3f0f6b7bca44a2ea77a962d123b2a3d5ee81f7"
+      },
+      {
+        "step": "trace",
+        "pass": 1,
+        "name": "quiet",
+        "calls": [
+          "load_tool_groups",
+          "search_memory",
+          "get_character",
+          "get_character",
+          "submit_plan_handoff",
+          "submit_settlement",
+          "submit_settlement"
+        ],
+        "denied": [
+          "[{\"path\":\"memoryOps.updateEvents.addKnownBy\",\"reason\":\"私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。\"}]"
+        ],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "quiet",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "463ad3f1ee0562bce12ae6666395d8b735737e4228cead7e40a148d7a035415f"
+      },
+      {
+        "step": "trace",
+        "pass": 1,
+        "name": "reveal",
+        "calls": [
+          "load_tool_groups",
+          "search_character",
+          "search_nodes",
+          "get_character",
+          "load_tool_groups",
+          "load_tool_groups",
+          "get_character",
+          "prepare_character",
+          "search_nodes",
+          "get_location",
+          "submit_plan_handoff",
+          "advance_scene",
+          "query_travel",
+          "advance_scene",
+          "advance_scene",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "denied": [
+          "\"选组必须单独调用。此次整批未执行。\"",
+          "\"交接节点与工具结果不符，移动请先调用 advance_scene\"",
+          "\"跨节点移动请使用 travel\""
+        ],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "reveal",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": true,
+        "hidden": false,
+        "old": false,
+        "sha256": "b40acfe6290f15e9b724e1e94e004c3362e29903b76a06c81cfddeda09330cdc"
+      },
+      {
+        "step": "done",
+        "pass": 1
+      },
+      {
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "mixed",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "4c831a5c207035b0ef19cd322d0a0efea955151ad242212d0512e23b8007224e"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "contract",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "06f41822565fbfdc232a0cc7ed1513a71d3fe9250eff5ef70205d08b6fac0a0f"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "travel",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "46bbd6a29aef111c5661f6ba9457b1fa553089378042d42a7f4ccea566fcc4ec"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "task",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "200f3829a886ac7d43089964515acba14b906721ba9105be4b74b94652ec4b34"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "battle",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "871008a5b6edd8642e1af892ac0f050ed85ace3b9de25006a125ac65346601f3"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "pending",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "c170d69332e2f32afa52eef865e83845d6c6a5dd12b60d657c46bb6f1f325af7"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "ring",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": true,
+        "old": false,
+        "sha256": "e2c6c8fdb34bd037c958ed8e7f3f0f6b7bca44a2ea77a962d123b2a3d5ee81f7"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "quiet",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "463ad3f1ee0562bce12ae6666395d8b735737e4228cead7e40a148d7a035415f"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "reveal",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": true,
+        "hidden": false,
+        "old": false,
+        "sha256": "b40acfe6290f15e9b724e1e94e004c3362e29903b76a06c81cfddeda09330cdc"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "restored",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "d4d392e9db5e7d03f7dcda416a8fe7b1bceee9382719befee50328942d13dfce"
+      },
+      {
+        "step": "trace",
+        "pass": 2,
+        "name": "mixed",
+        "calls": [
+          "load_tool_groups",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "denied": [],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "continued",
+        "pass": 2,
+        "name": "mixed",
+        "rows": 7,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "188555e5bb0a0bdd6c93973b8e1e778229b3979af317bfdbb84a69b69c6d77d7"
+      },
+      {
+        "step": "done",
+        "pass": 2
+      },
+      {
+        "step": "closed",
+        "pass": 2
+      }
+    ],
+    "single": [
+      {
+        "step": "portable",
+        "checked": 868,
+        "cases": 1,
+        "inputDigest": "8d19fa21990566b7c559330765e2d941920370b5a6f9c694267cd1296028885e"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "item",
+        "revision": 1,
+        "sha256": "9045b21d91467425f595e893e7c874b29529e1125796625eeabe6b1b712a4d14"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "equip",
+        "revision": 2,
+        "sha256": "121133b771211d004d3b8978dd2b1d6bc93544cdcedb8a1d404f94c846fead8b"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "beast",
+        "revision": 3,
+        "sha256": "39fd862c4d1d1203dcf7f27ac8c79af13cf98ac3557cd43ac980d66eaeea4067"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "puppet",
+        "revision": 4,
+        "sha256": "6d821630721d1370de30fae8f1838dd266f26405d74c776a790f580cd24076ce"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "npc",
+        "revision": 5,
+        "sha256": "00e9c9e3ca1b46fb906b7d7ccd885f9fdf22de3a9be6432f1b6afb00308609c7"
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "single",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 5,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "00e9c9e3ca1b46fb906b7d7ccd885f9fdf22de3a9be6432f1b6afb00308609c7"
+      },
+      {
+        "step": "done",
+        "pass": 1
+      },
+      {
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "single",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 5,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "00e9c9e3ca1b46fb906b7d7ccd885f9fdf22de3a9be6432f1b6afb00308609c7"
+      },
+      {
+        "step": "trace",
+        "pass": 2,
+        "name": "single",
+        "calls": [
+          "load_tool_groups",
+          "prepare_character",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "denied": [],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "continued",
+        "pass": 2,
+        "name": "single",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "083f741e98a3ba42c21c57fa2e22fbb0bfffaedbd921d13a412584118b151d59",
+        "rebuilt": true
+      },
+      {
+        "step": "done",
+        "pass": 2
+      },
+      {
+        "step": "closed",
+        "pass": 2
+      }
+    ]
+  },
+  "prompt": {
+    "input": "我看向山谷。",
+    "meow": "1158d862e2dfbfd0a045ff48f1187fa70ac5f8eb4f9d1bc203a661984bcc4f42",
+    "plan": {
+      "length": 2796,
+      "sha256": "d632a12321596427ccb71244e3ea8a4a813ba46a9e590ceeb36ebf75e3b00b40"
+    },
+    "settle": {
+      "length": 2915,
+      "sha256": "4bd9a6faba0686b04ba831046f35b807aa874268c4cc98f78653773a21381a07"
+    },
+    "worldRules": {
+      "length": 273,
+      "sha256": "e4c471eae6cd105ddb0aa19eae53019e34e85e216e51b708ba10a91c57317274"
+    },
+    "settlementRules": {
+      "length": 163,
+      "sha256": "70fb5a439d915874b39e1c93ecaf9a204733bf38b6f746d783dd1852253ac5b0"
+    },
+    "factCues": {
+      "length": 115,
+      "sha256": "8a1668b66a59b1e70f4510b593c545f0d021225756636e148ddf17f9f60d7b3c"
+    },
+    "selection": {
+      "length": 223,
+      "sha256": "029da5f1f45ce766b8accd9dc70e4133d45837cdf051fb2f19dade2f7e4efd66"
+    },
+    "planning": {
+      "length": 1618,
+      "sha256": "ddad36d9b8e21a5ccc06ca65f12daa922b21d10211d70b06e0e41ab783ece0fe"
+    },
+    "tools": {
+      "length": 54211,
+      "sha256": "957f35856d5dcd99e30b936a0ab42c14929711c206ecb35ab5aeb9e58c579e2e"
+    },
+    "combined": "21a144d6fd4740649f203f9cc7da1482e2640d329597befe848fd361a22b26ae"
+  }
+}
