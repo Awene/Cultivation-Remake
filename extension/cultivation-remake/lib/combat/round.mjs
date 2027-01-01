@@ -1711,7 +1711,14 @@ export function resolveRound(战况, 指令, {
     secondary ??= 跳过;
     if (has(p, '疯狂') && secondary.类型 === '逃跑' && !has(p, '恐惧')) secondary = 跳过;
     trace(secondary,ctx ? '托管' : secondary === plan.额外 ? '指定' : '受控',ctx);
+    const start = events.length;
     extra(secondary);
+    // 额外动作可能被改令。只附记实际进入执行、随后被否决的结阵，不能从预选指令推断。
+    if (secondary.类型 === '结阵' && secondary.功法) {
+      const result = events.slice(start).find(e => e.行动者 === actor && e.阶段 === '额外' &&
+        ['结阵','无效','改令'].includes(e.事件));
+      if (result && result.事件 !== '结阵') result.未遂结阵 = secondary.功法;
+    }
     if (present(n) && p.寿元 && p.寿元.寿命 <= p.寿元.年龄) leave(n, '寿尽');
   }
   if (elapsed && !over() && next.环境伤害) {

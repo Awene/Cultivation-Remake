@@ -12,20 +12,27 @@ const quotes=/“[^”]*”|「[^」]*」|『[^』]*』|"[^"\n]*"|‘[^’]*’/
 
 // 正文与整批本轮事件分别建立一次游标。对白、假设和计划不消耗回执。
 // 不拼接不同事件的文字；话语范围到本句为止，事件之间只传递已核对的步骤。
-export function claimLines(text){
-  const lines=[]
+export function* claimGroups(text){
   for(const sentence of String(text??'').replace(quotes,' ').split(/[。！!；;\n]/)){
-    let quoted=false
+    let quoted=false,lines=[]
     for(const {text:part,mode} of actionClauses(sentence,{observed:true})){
       const s=part.replace(/\s/g,'')
       if(!s)continue
       if(/^(?:但|然而|实际上|事实上|此刻|眼下|这次|本轮|最终|结果却|现在)/.test(s))quoted=false
       if(speech.test(s)||unreal.test(s))quoted=true
-      if(quoted||mode==='reported'||mode==='conditional'||mode==='cancel'||/[?？]/.test(s))continue
+      if(quoted||mode==='reported'||mode==='conditional'||mode==='cancel'||/[?？]/.test(s)){
+        if(lines.length)yield lines
+        lines=[]
+        continue
+      }
       lines.push(s)
     }
+    if(lines.length)yield lines
   }
-  return lines
+}
+
+export function claimLines(text){
+  return [...claimGroups(text)].flat()
 }
 
 export function eventTexts(memory){

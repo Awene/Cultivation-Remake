@@ -1,4 +1,5 @@
-import {amount,digits,additional,total,claimLines,conflict} from './event-claims.mjs'
+import {assertionParts,outcome,agrees} from './event-assertions.mjs'
+import {amount,digits,additional,total,claimGroups,conflict} from './event-claims.mjs'
 import {verifyBattleActs,verifyRounds} from './battle-receipts.mjs'
 
 // 只保存战报中可验证的动作，不保存骰面、装备或整段文本。命中事件可能是未命中。
@@ -14,6 +15,7 @@ export function captureBattleFacts(result,participants,prior=0,arts={},items){
       const index=people.findIndex(p=>p.name===e.行动者)
       if(index<0)continue
       if(e.事件==='结阵')actions.push({index,art:arts[e.功法]?.名称??e.功法,charge:e.注灵,formed:e.结成})
+      else if(e.未遂结阵)actions.push({index,failedArt:arts[e.未遂结阵]?.名称??e.未遂结阵})
       else if(e.事件==='物品'&&e.物品){
         const item=items?.[e.物品]
         actions.push({index,item:e.物品,label:item?.名称??e.物品,form:item?.形式,remaining:e.剩余,
@@ -38,8 +40,7 @@ const direct=/^(?:本轮|这轮|全程|从头到尾|始终|一直|并|率先|当
 const aggressive=/^(?:攻击|进攻|反击|出击|还手|攻势|攻向|击中|命中|挥剑攻向|出招攻击)(?!的|力|性|范围|方向|指令|意图|之前|时|计划|架势|姿态|率)/
 const passive=/^(?:(?:只是|仅仅|只|仅)(?:防守|招架|躲闪|格挡|闪避|旁观)|(?:并未|从未|没|没有|未曾|未)(?:主动|发起|发动)*(?:攻击|进攻|反击|出手|出击|还手))/
 const charge=new RegExp('(?:注入|灌入|注灵|注了)(?:了|共|整整|足足|总共)?('+digits+')(?:点|单位|份)?(?:的)?灵气')
-const forming=/(?:布下|布成|结成|布好|结好|布置好|开启|成功布置|成功结出)(?:了)?[^，。]{1,15}阵|(?:阵法|阵)(?:已然|已经|已|终于|成功)?(?:布成|结成|成形)/
-const unreal=/尚未|准备|请求|要求|命令|让他|让她|吩咐|可以|不妨|足以|想要|试图|尝试|打算|邀请|希望|差点|本来|原本|本应|本应当|本该|本欲|之后再|再来|欲要|未能|没能|不曾成功/
+const unreal=/准备|请求|要求|命令|让他|让她|吩咐|可以|不妨|足以|想要|试图|尝试|打算|邀请|希望|差点|本来|原本|本应|本应当|本该|本欲|之后再|再来|欲要/
 
 function identify(line,people){
   let rest=line.split(/看见|看到|见到|目睹|亲眼见证|旁观到/).at(-1)
@@ -73,12 +74,74 @@ function verifyItems(verb,owned,error,partial){
   }else if(!same.length||n&&(amount(n)>same.length||!partial&&amount(n)!==same.length))
     error('符箓名称、用量或实际使用者不符。')
 }
+// 注灵、开始布阵、结成是三个不同命题。只有明确的无效或改令才证明尝试失败。
+const resultVerb=/(?:布下|布成|结成|布好|结好|布置好|开启|成功布置|成功结出|成形|成阵)/
+const attemptVerb=/(?:结阵|布阵|施展|发动|布置|结(?=[^成阵]{1,12}阵)|布(?=[^成下好置阵]{1,12}阵))/
+const focus=/^(?:了)?([^的，。]{1,14}?阵)(?!法)/
+const beforeArt=/(?:给|向|为|对|将|把|在)([^，。]{1,14}?阵)(?=(?:并|已|还|暂|仍|一直|也|未|没|没有|成功|终于|不曾|尚)*$)/
+function formationFacts(body){
+  const facts=[]
+  if(/维持中的|原有的|结成的|布下的/.test(body))return facts
+  const success=resultVerb.exec(body)
+  const attempt=attemptVerb.exec(body)
+  const input=charge.exec(body)
+  const move=success??attempt
+  const artAfter=move&&focus.exec(body.slice(move.index+move[0].length))?.[1]
+  if(artAfter&&/后|随后|再|接着|并且|之前|走出|进入/.test(artAfter))return facts
+  const early=body.slice(0,(input??move)?.index)
+  const prep=beforeArt.exec(early)
+  const front=/^(?:的)?([^的，。]{1,14}?阵)(?:法)?(?:已然|已|还|却|终于|并|尚|没|未|没有|仍|能|成功|不曾|也|暂)*$/.exec(early)
+  const art=artAfter??prep?.[1]??front?.[1]
+  const named=art==='大阵'||art==='阵法'?undefined:art
+  const read=(m,key,n)=>{
+    if(!m)return
+    const start=body.slice(0,m.index)
+    const prefix=art?start.replace(art,'某阵'):start
+    const tail=body.slice(m.index+m[0].length)
+    const claim=outcome(prefix,tail.replace(focus,''))
+    facts.push({key,n,art:named,claim})
+  }
+  if(input&&(art||body.includes('阵')))read(input,'charge',amount(input[1]))
+  if(move&&(art||body.includes('阵')||/结成|布成|成形/.test(move[0])))read(move,success?'formed':'cast')
+  return facts
+}
+
+function verifyFormation(line,people,actions,source,partial,previous){
+  const begins=tail=>{
+    const {indices,body}=identify(tail,people)
+    return indices.length>0||/^(?:也|改|而是|却|已|没有|未|没|非|不曾|尚未|未能|仍|终于|成功|又)*(?:布|结|注入|向|给|成形)/.test(body)
+  }
+  let scope=previous
+  for(const {text} of assertionParts(line,begins)){
+    const {indices,body}=identify(text,people)
+    const next=indices.length?indices:scope?.indices
+    if(!next||!indices.length&&!begins(body)){scope=undefined;continue}
+    const facts=formationFacts(body)
+    const previousArt=indices.length?undefined:scope?.art
+    // 同句承接“第几轮”时一并继承该轮证据，不能回落到全场汇总。
+    const evidence=indices.length?{actions,partial}:scope.evidence
+    scope={indices:next,art:facts[0]?.art??previousArt,evidence}
+    for(const fact of facts){
+      const art=fact.art??previousArt
+      if(!art&&!body.includes('阵'))continue
+      for(const index of next){
+        const rows=evidence.actions.filter(a=>a.index===index&&(!art||a.art===art||a.failedArt===art))
+        const yes=rows.some(a=>a.art&&(fact.key==='cast'||(fact.key==='charge'?a.charge===fact.n:a.formed)))
+        const failed=rows.some(a=>a.failedArt)
+        if(!agrees(fact.claim,{yes,no:!yes||evidence.partial,failed})){
+          const reason=fact.key==='charge'?'结阵注灵数量与战报不符。':fact.claim==='no'?'否认了实际结阵回执。':
+            fact.claim==='failed'?'没有该次结阵失败回执。':'没有该次结阵回执。'
+          conflict(source+'与战斗回执不符，'+people[index][1]+reason)
+        }
+      }
+    }
+  }
+  return scope
+}
 function verifyActor(line,people,actions,source,partial,tracksItems){
   const {indices,body}=identify(line,people)
   if(!indices.length)return
   const verb=body.replace(direct,'').replace(/^了/,'')
-  const input=charge.exec(body)
-  const formed=forming.test(body)
   for(const i of indices){
     const actor=people[i][1],owned=actions.filter(a=>a.index===i)
     const attacks=owned.filter(a=>a.attack)
@@ -93,12 +156,6 @@ function verifyActor(line,people,actions,source,partial,tracksItems){
       if(aimed.length&&/落空|未命中/.test(verb)&&aimed.every(a=>a.hit===true))error('实际攻击已命中。')
     }
     if(!partial&&attacks.length&&(passive.test(verb)||/^(?:只|仅|留在原地|站在原地|原地|在原地|始终|全程)+(?:观察|观望|按兵不动)(?:$|着|她|他|对手|战况)/.test(verb)||/^跳过了?(?:全部|本轮)行动/.test(verb)))error('实际已经出手。')
-    if((input||formed)&&body.includes('阵')&&!/并未|未曾|没能|没有|失败|未成|维持中的|原有的|结成的|布下的/.test(body)){
-      const named=/(?:布下|布成|结成|布好|结好|布置好|开启|成功布置|成功结出|给|向|为)(?:了)?([^，。]{1,12}?阵)(?!法)/.exec(body)?.[1]
-      const charged=owned.filter(a=>a.art&&(!named||named===a.art||body.includes(a.art)))
-      if(!charged.length||formed&&!charged.some(a=>a.formed))error('没有该次结阵回执。')
-      if(input&&charged.every(a=>a.charge!==amount(input[1])))error('结阵注灵数量与战报不符。')
-    }
   }
 }
 
@@ -116,10 +173,20 @@ export function verifyCombatClaims(proof,texts,source){
   const {rounds,prior,people}=facts
   const all=rounds.flat()
   let previous=0
-  const lines=texts.flatMap(claimLines).filter(line=>!unreal.test(line))
+  // 省略的施术者只能来自同一事件、同一句内紧邻的动作。句号和独立记忆绝不共用。
+  const starts=new Set(),lines=[]
+  for(const text of texts)for(const group of claimGroups(text)){
+    starts.add(lines.length)
+    for(const line of group){
+      if(!unreal.test(line))lines.push(line)
+      else starts.add(lines.length)
+    }
+  }
+  let scope
   // 明确分段时才允许某段少于本楼总数，避免把普通的少报也看成部分复述。
   const segmented=lines.some(s=>additional.test(s)&&[...s.matchAll(count)].some(m=>additional.test(s.slice(0,m.index))))
-  for(const line of lines){
+  for(const [i,line] of lines.entries()){
+    if(starts.has(i))scope=undefined
     const order=ordinal.exec(line)
     const announced=[...line.matchAll(count)]
     const denied=/没有|并未|未曾|未|没|不到|不足/.test(line)
@@ -142,8 +209,9 @@ export function verifyCombatClaims(proof,texts,source){
       previous=cumulative?n:seen
     }
     const pos=order?amount(order[1])-prior-1:undefined
-    if(order&&!rounds[pos])continue
+    if(order&&!rounds[pos]){scope=undefined;continue}
     const partial=rounds.length>1&&!order&&!/全程|始终|从未|一直|从头到尾/.test(line)
+    scope=verifyFormation(line,people,order?rounds[pos]:all,source,partial,scope)
     verifyActor(line,people,order?rounds[pos]:all,source,partial,facts.tracksItems)
   }
 }
