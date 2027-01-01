@@ -248,6 +248,37 @@ test('收件人有歧义、纯物名、否定或假设不能触发代交',()=>{
   assert.equal(auto(give),false)
 })
 
+test('初见纠错分别核实两人，不把同一句自我介绍反复当作登场证据',()=>{
+  const t=make('我在门边听来人说话。')
+  const ids=['卢七','周六'].map(姓名=>run(t,'prepare_character',{create:{姓名,L:1}}).result.id)
+  assert.ok(handoff(t,'两人进门',ids).accepted)
+  const spoken='我是卢七，这是我弟弟周六。'
+  const lines=['卢七扶住门框，抬眼看你。','被搀着的周六点了点头。']
+  t.buildSettlementUserMessage('“'+spoken+'”\n<panel id="1"/>\n'+lines.join('\n'))
+  const submit=quotes=>t.execSettlementTool('submit_settlement',{verdict:'OK',appearanceReviews:ids.map((id,i)=>({id,quote:quotes[i]}))})
+  const rejected=submit([spoken,spoken])
+  assert.equal(rejected.accepted,false)
+  assert.match(rejected.errors[0].reason,/登场引文/)
+  assert.ok(!rejected.hint.includes(spoken))
+  for(const [i,id] of ids.entries())assert.ok(rejected.hint.includes(id+' '+JSON.stringify(lines[i])),rejected.hint)
+  assert.throws(()=>t.getCommitCandidate(),/尚未通过结算核验/)
+  assert.equal(submit(lines).action,'READY_TO_COMMIT')
+  const actors=t.getCommitCandidate().finalSave.人物
+  assert.equal(actors.卢七.人物ID,ids[0])
+  assert.equal(actors.周六.人物ID,ids[1])
+})
+
+test('转述、仅对白、姓名相近和跨面板都不提供初见候选',async()=>{
+  const {evidenceHint}=await import('./cultivation-remake/src/quote-evidence.mjs')
+  const drafts=[{name:'卢七娘',id:'npc_10'},{name:'卢七',id:'npc_1'}]
+  const errors=[{path:'appearanceReviews',reason:'找不到登场原句 npc_1'}]
+  for(const text of ['「卢七在门口等你。」','听说卢七来过。','卢七娘走到门前。','卢<panel id="2"/>七走来。','卢七的徒弟走来。']){
+    const hint=evidenceHint(errors,drafts,[],text,{},[],{人物:{}})
+    assert.match(hint,/核对 npc_1 /)
+    assert.doesNotMatch(hint,/原句仅供|npc_10/)
+  }
+})
+
 test('核验只还原唯一排版差异，存入原文，重试保持输入与初见字段权限',()=>{
   const t=make('我向提灯的卢七问好。')
   const {id}=run(t,'prepare_character',{create:{姓名:'卢七',L:1}}).result

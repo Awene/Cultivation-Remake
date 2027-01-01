@@ -8,7 +8,40 @@ export function pendingKey(chat,floor){
   return hashText(JSON.stringify([floor,meta.commitVersion,meta.candidateId,parent.swipe_id??0,input.mes]))
 }
 
+// 只保存末次退回的本地类别。核验器原始错误可包含人名、未公开档案或整段模型回包。
+const settlementReasons={
+  evidence:'初见引文无法确认本人登场',
+  appearance:'初见人物的核对结果有误',
+  profile:'初见人物的补录字段缺少依据或超出权限',
+  presence:'人物的进出场记录与正文不符',
+  memory:'本轮记忆或知情范围未通过核对',
+  npc:'人物档案变更未通过核对',
+  place:'地点与行动结果不一致',
+  format:'结算工具的参数格式有误',
+  rules:'结算结果未通过规则核对'
+}
+export function settlementIssue(errors){
+  const first=errors?.[0]
+  if(typeof first==='string')return 'format'
+  const {path,reason}=first??{}
+  if(path==='appearanceReviews'){
+    if(/登场引文|登场原句|须提供登场/.test(reason))return 'evidence'
+    if(/补录|丢弃|定稿/.test(reason))return 'profile'
+    return 'appearance'
+  }
+  if(path==='presenceReviews')return 'presence'
+  if(/^memoryOps\b/.test(path))return 'memory'
+  if(/^npcUpdates\b/.test(path))return 'npc'
+  if(path==='location')return 'place'
+  return 'rules'
+}
+export function settlementNote(issue){
+  const key=typeof issue==='string'&&Object.hasOwn(settlementReasons,issue)?issue:'rules'
+  return settlementReasons[key]+'。正文已保留，可仅重试结算。'
+}
+
 export function phaseNote(phase,result){
+  if(phase==='settle'&&result?.status==='PAUSED_VALIDATION_FAILED')return settlementNote(settlementIssue(result.errors))
   if(result?.status!=='PAUSED_NO_TERMINAL_TOOL')return ''
   const last=result.trace?.at(-1)
   const need=last?.choosing?'选组':phase==='plan'?'规划交接':'结算结果'

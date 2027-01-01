@@ -2987,6 +2987,59 @@ test('试玩 · 正文残缺或玩家行动已变，不提供伪续写',async t=
   assert.deepEqual(controller.turnStatus(),{})
 })
 
+test('试玩 · 结算原因只显示本地分类，旧草稿与陌生错误内容不会进入提示',async()=>{
+  const {phaseNote,settlementNote}=await import('./cultivation-remake/src/turn-progress.mjs')
+  const privateText='测试未公开资料'
+  const note=(path,reason=privateText)=>phaseNote('settle',{status:'PAUSED_VALIDATION_FAILED',errors:[{path,reason}]})
+  assert.match(note('appearanceReviews','补录'+privateText),/补录字段/)
+  assert.match(note('presenceReviews'),/进出场/)
+  assert.match(note('memoryOps.addEvents[0].quote'),/记忆/)
+  assert.match(note('npcUpdates[0]'),/人物档案/)
+  assert.match(note('location'),/地点/)
+  assert.match(phaseNote('settle',{status:'PAUSED_VALIDATION_FAILED',errors:[privateText]}),/参数格式/)
+  for(const input of [privateText,'constructor','__proto__','终止工具 submit_settlement 连续 3 次未通过校验']){
+    assert.equal(note(input),settlementNote('rules'))
+    assert.equal(settlementNote(input),settlementNote('rules'))
+    assert.ok(!settlementNote(input).includes(input))
+  }
+})
+
+test('试玩 · 初见引文三次被退回时显示本地原因，重开原候选后只重试结算',async t=>{
+  const {st,controller,turn,store,requests,queue,scriptedTurn,briefs}=nativeFixture(t)
+  assert.ok((await turn('山路无声。',planArgs(),{verdict:'OK'})).ok)
+  const {id}=data.npcCatalog.find(n=>n.name==='谢衡山')
+  const plan=planArgs([],[han,id])
+  const quote='谢衡山踏进门内。',spoken='我是谢衡山。',prose='“'+spoken+'”'+quote
+  const wrong=['submit_settlement',{verdict:'OK',appearanceReviews:[{id,quote:spoken}]}]
+  const result=await scriptedTurn('我停下脚步。',prose,['prepare_character',{id}],['submit_plan_handoff',plan],wrong,wrong,wrong)
+  assert.equal(result.status,'PAUSED_VALIDATION_FAILED')
+  assert.equal(result.settleOutcome.terminalAttempts,3)
+  const slot=()=>st.chat.at(-1).variables[0]
+  assert.ok(slot().remake_pending)
+  assert.equal(slot().remake_meta,undefined)
+  assert.equal(store.loadDraft('chat',4,0).lastError,'evidence')
+  assert.match(controller.turnStatus().text,/初见引文/)
+  const diagnostic=controller.getDiagnostics()[0]
+  assert.match(diagnostic.summary,/初见引文/)
+  assert.doesNotMatch(JSON.stringify(diagnostic),/谢衡山/)
+  assert.equal(diagnostic.counts.settle,3)
+  assert.equal(diagnostic.floor,4)
+  assert.equal(diagnostic.swipe,0)
+  const count=requests.length,writes=briefs.length
+  st.chat=structuredClone(st.chat)
+  const recovery=controller.recoveryStatus()
+  assert.match(recovery.message,/初见引文/)
+  queue.push(['submit_settlement',{verdict:'OK',appearanceReviews:[{id,quote}]}])
+  assert.ok((await controller.turnStatus(recovery).retry()).ok)
+  assert.deepEqual(requests.slice(count).map(r=>r[0]),['submit_settlement'])
+  assert.equal(briefs.length,writes)
+  assert.equal(st.chat.at(-1).mes,prose)
+  assert.equal(slot().stat_data.人物.谢衡山.人物ID,id)
+  assert.equal(slot().remake_meta.floor,4)
+  assert.equal(slot().remake_meta.swipe,0)
+  assert.equal(store.loadDraft('chat',4,0),null)
+})
+
 test('试玩 · 开局已存，未选 Agent 能从原行动重试规划，连点不追加设定',async t=>{
   const {ctx,begin,controller,st,requests}=openingFixture(t)
   const cfg=ctx.extensionSettings.cultivationRemakePlanD

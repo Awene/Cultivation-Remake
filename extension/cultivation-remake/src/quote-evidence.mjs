@@ -1,3 +1,5 @@
+import {appearanceProof} from '../lib/npc/evidence.mjs'
+
 // 只复原排版差异，保留所有字、数字、句读和词间空格。索引指回主线原文，不拼接片段。
 const forms={'“':'"','”':'"','「':'"','」':'"','‘':"'",'’':"'",'，':',','：':':','！':'!','？':'?','；':';'}
 function indexOfText(text){
@@ -45,8 +47,27 @@ export function alignEvidence(input,prose){
   return {proposal,repairs}
 }
 
+// 与初见核验共用完整上下文。不能先截断引号，再把对白里的姓名当成叙述证据。
+function appearanceHint(d,drafts,prose,proposal,save){
+  const note='核对 '+d.id+' 是否亲自登场。quote 逐字摘录本人动作或说话时的叙述，不能只引对白。'
+  if(!save)return note
+  const visible=prose.replace(/<panel\b[^>]*>/gi,'')
+  const proves=appearanceProof(save,drafts,visible)
+  const lines=prose.replace(/<[^>]*>/g,'\n').match(/[^。！？\n]+[。！？]?/g)?.map(s=>s.trim()).filter(s=>s.length>=2&&s.length<=100)??[]
+  const hints=[]
+  // 同一处介绍常提到多人。一次指出本次回包中各自缺少的证据，避免逐人耗尽重提次数。
+  for(const person of [d,...drafts.filter(p=>p!==d)]){
+    const review=proposal?.appearanceReviews?.find(r=>r.id===person.id)
+    if(person!==d&&(!review?.quote?.trim()||proves(person,review.quote.trim(),review.label?.trim())))continue
+    const line=lines.find(s=>s.includes(person.name)&&proves(person,s,review?.label?.trim()))
+    if(line)hints.push(person.id+' '+JSON.stringify(line))
+    if(hints.length===3)break
+  }
+  return note+(hints.length?' 以下原句仅供逐人核对，未登场仍填空引文。'+hints.join('；'):'')
+}
+
 // 原句候选仅回给核验者，须自行核对是否确有登场。不替其选人、补档、增添知情者。
-export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[]){
+export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[],save){
   const first=errors?.[0]
   if(!first)return
   if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason)){
@@ -60,7 +81,7 @@ export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[]){
   if(first.path==='memoryOps.milestones')
     return '未达精选条件只保留原事件，省略对应 milestones。'
   if(first.path==='appearanceReviews'){
-    const d=drafts.find(d=>first.reason.includes(d.id))??(drafts.length===1?drafts[0]:undefined)
+    const d=drafts.find(d=>first.reason.endsWith(' '+d.id)||first.reason.includes(' '+d.id+'.'))??(drafts.length===1?drafts[0]:undefined)
     if(!d)return
     const fields=requests.find(x=>x.id===d.id)?.fields??[]
     if(/补录|丢弃|定稿/.test(first.reason)){
@@ -70,8 +91,7 @@ export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[]){
       return '请一次删去无依据的 '+(paths.join('、')||'补录项')+'，不要改写。保留原 id、quote 和有效的 discard。'
     }
     if(!/登场原句|登场引文|按 ID 核验/.test(first.reason))return
-    const line=prose.replace(/<[^>]*>/g,'\n').match(/[^。！？\n]+[。！？]?/g)?.find(s=>s.includes(d.name)&&s.length<=100)
-    return '核对 '+d.id+' 是否实际出现，quote 须逐字连续摘录。'+(line?'含名句供核对 '+JSON.stringify(line.trim()):'不要拼接或转述。')
+    return appearanceHint(d,drafts,prose,proposal,save)
   }
   if(first.path?.startsWith('memoryOps.addEvents') && first.path.endsWith('.quote'))
     return '只改本条 quote，原话无法逐字确认时省略 quote，保留事实摘要和知情范围。'

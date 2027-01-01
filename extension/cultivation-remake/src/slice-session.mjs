@@ -1896,7 +1896,7 @@ export function createPlanDTurnSession(staticData, {
         delete review.items.properties.fields
         delete review.items.properties.discard
       }else review.items.properties.discard.items.enum=keys
-      review.description='逐人填 id、quote。未登场填空。仅缺档且有连续原句才补 fields。'
+      review.description='逐人填 id，quote 引本人动作的叙述，勿只引对白。未登场填空。缺档才用原句补 fields。'
     }
     props.presenceReviews.description='只报主线进出。一直同场请省略。在场须有到场动作，离场须有分别依据。'
     return tools
@@ -2017,7 +2017,7 @@ export function createPlanDTurnSession(staticData, {
           instruction: settlementLocked
             ? '已达最大结算提交上限，程序已硬停并保留草稿。'
             : '校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。',
-          ...(!settlementLocked && {hint:reviewHint??evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present)}),
+          ...(!settlementLocked && {hint:reviewHint??evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present,stagedSave)}),
           errors: check.errors
         }
       }

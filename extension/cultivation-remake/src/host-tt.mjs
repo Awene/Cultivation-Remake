@@ -1,4 +1,4 @@
-import {createTurnProgress,pendingKey,phaseNote} from './turn-progress.mjs'
+import {createTurnProgress,pendingKey,phaseNote,settlementIssue,settlementNote} from './turn-progress.mjs'
 import {proseVisibility} from './prose-visibility.mjs'
 // 方案 D 薄 TT 2.5.1 宿主适配器（隔离 TT API 与业务逻辑，零侵入非目标角色卡/群聊/斜杠命令）
 // 核心机制：
@@ -801,7 +801,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const stage=receipt && !waiting && !draft.candidate ? '检测到同一操作的回执，请核对。' :
       receipt && !waiting && !localCandidate.has(slot) ? '已有相同操作的回执，只核对，不重新结算。' :
       interrupted ? '核验中断，结果可能已丢失。请先核对原聊天和备份。' :
-      draft.candidate ? '已核验，重试只核对或补存，无需模型。' : '待核验，可仅重试结算。'
+      draft.candidate ? '已核验，重试只核对或补存，无需模型。' :
+      status==='PAUSED_VALIDATION_FAILED' ? settlementNote(draft.lastError) : '待核验，可仅重试结算。'
     return {...info,memoryOnly:!!onlyHere,stage:waiting?'SAVE_UNCONFIRMED':status,source,interrupted,
       canRetry:!reason && !detail && !!here, retryHash:draft.recoveryHash,
       acknowledged:!!receipt&&!waiting&&!detail&&!localCandidate.has(slot),
@@ -1539,7 +1540,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         reqCount: planRes.reqCount + (settleOutcome.reqCount || 0),
         retries: Math.max(0, (settleOutcome.terminalAttempts || 1) - 1),
         failureCategory: settleOutcome.ok ? '' : settleOutcome.status,
-        summary: `规划 ${planRes.elapsedMs}ms(${planRes.reqCount}次)｜${groupSummary}｜正文 ${proseMs}ms(${cleanProse.length}字)｜结算 ${settleOutcome.elapsedMs || 0}ms(${settleOutcome.reqCount||0}次，${settleOutcome.status})${estimate}`
+        summary: (settleOutcome.issue?settlementNote(settleOutcome.issue)+'｜':'')+`规划 ${planRes.elapsedMs}ms(${planRes.reqCount}次)｜${groupSummary}｜正文 ${proseMs}ms(${cleanProse.length}字)｜结算 ${settleOutcome.elapsedMs || 0}ms(${settleOutcome.reqCount||0}次，${settleOutcome.status})${estimate}`
       })
 
       return {
@@ -1650,7 +1651,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         reqCount: outcome.reqCount || 0,
         retries: Math.max(0, (outcome.terminalAttempts || 1) - 1),
         failureCategory: outcome.ok ? '' : outcome.status,
-        summary: `仅重试结算（零战斗重演）→ ${outcome.status}`
+        summary: (outcome.issue?settlementNote(outcome.issue)+'｜':'')+`仅重试结算（零战斗重演）→ ${outcome.status}`
       })
       return outcome
     } finally {
@@ -1837,13 +1838,14 @@ async function runSettlementAndCommit({
 
   if (settleRes.status !== 'TERMINAL_ACCEPTED') {
     assertTarget(st,lock,draft,targetMsg)
+    const issue=settleRes.status==='PAUSED_VALIDATION_FAILED'?settlementIssue(settleRes.errors):undefined
     const failedDraft = session.exportRecoveryDraft({
       chatId,
       targetFloor: targetIndex,
       targetSwipe,
       rawProse,
       status: settleRes.status,
-      lastError: settleRes.error || (settleRes.terminalResult?.conflicts || []).join('；')
+      lastError: issue || settleRes.error || (settleRes.terminalResult?.conflicts || []).join('；')
     })
     keepDraft(lock,failedDraft,marker.recoveryHash)
     notify(`结算已暂停（${settleRes.status}），可点「仅重试结算」`)
@@ -1851,7 +1853,7 @@ async function runSettlementAndCommit({
       ok: false,
       status: settleRes.status,
       code: settleRes.code,
-      phaseNote:phaseNote('settle',settleRes),
+      issue,phaseNote:phaseNote('settle',settleRes),
       elapsedMs: settleRes.elapsedMs,
       reqCount: settleRes.reqCount,
       terminalAttempts: settleRes.terminalAttempts,
