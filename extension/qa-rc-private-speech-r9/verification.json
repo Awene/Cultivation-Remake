@@ -1,0 +1,335 @@
+{
+  "runtime": "0c85e4308bc9ce6e59f8f6d4fccbd24f497cc1b3",
+  "base": "110f79837c27ef2a5c34a2ff7126f8f0075c5d28",
+  "qa": "e0dba1f23659f89e2401f9c7053624104ed6e02f",
+  "node": "v24.13.0",
+  "package": {
+    "flags": [
+      "--split-art"
+    ],
+    "files": 890,
+    "treeSha256": "24e267f7b640b1f29ae684c7fa9d481668e7df83abc55d5c8f16b487551ecfb7",
+    "disclosureSha256": "fa0fca7fe266d362e2f130ada06cbd4947b46a92b8941e5c42b37f1e2a05f0a5"
+  },
+  "suite": {
+    "tests": 2303,
+    "pass": 2303,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "fixedHost": {
+    "tests": 42,
+    "pass": 42,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "historical": {
+    "tests": 629,
+    "pass": 629,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "before": {
+    "mode": "before",
+    "release": "official/e0e53ec052c64147b3f640abc631619e6f9028769a8a892b401fa69c2df9989a",
+    "turns": {
+      "quiet": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "reply": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "whisper": {
+        "committed": false,
+        "attempts": 3,
+        "blockedBy": "memoryOps.updateEvents.addKnownBy",
+        "terminal": [
+          {
+            "field": "memoryOps",
+            "rule": "memory"
+          }
+        ],
+        "pending": true
+      },
+      "distance": {
+        "committed": false,
+        "attempts": 3
+      }
+    },
+    "matrix": [
+      {
+        "binding": "原文",
+        "scope": "韩映雪",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "原文",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "原文",
+        "scope": "只有主角",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "明确主体",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "明确主体",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "明确主体",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "韩映雪",
+        "commit": false,
+        "blockedBy": "presenceReviews"
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "只有主角",
+        "commit": false,
+        "blockedBy": "presenceReviews"
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      }
+    ],
+    "probes": []
+  },
+  "after": {
+    "mode": "after",
+    "release": "official/a5b36dcbfade6f32b5ebb113d4dc7a08779078e6edc4f4feb7904b0516da719a",
+    "turns": {
+      "quiet": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "reply": [
+        [
+          "evt_f2_s0_1",
+          [
+            "player",
+            "npc_fj_04_002"
+          ]
+        ],
+        [
+          "evt_f4_s0_1",
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      ],
+      "whisper": {
+        "committed": false,
+        "attempts": 3,
+        "blockedBy": "presenceReviews",
+        "terminal": [
+          {
+            "field": "presenceReviews",
+            "rule": "presenceExit"
+          }
+        ],
+        "pending": true
+      },
+      "distance": {
+        "committed": true,
+        "attempts": 1
+      }
+    },
+    "matrix": [
+      {
+        "binding": "原文",
+        "scope": "韩映雪",
+        "commit": false,
+        "blockedBy": "presenceReviews"
+      },
+      {
+        "binding": "原文",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "原文",
+        "scope": "只有主角",
+        "commit": false,
+        "blockedBy": "presenceReviews"
+      },
+      {
+        "binding": "明确主体",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "明确主体",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "明确主体",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "韩映雪",
+        "commit": false,
+        "blockedBy": "presenceReviews"
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "仅换代词",
+        "scope": "只有主角",
+        "commit": false,
+        "blockedBy": "presenceReviews"
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "韩映雪",
+        "commit": true,
+        "blockedBy": null
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "厉无常",
+        "commit": false,
+        "blockedBy": "privateAudience"
+      },
+      {
+        "binding": "只去旁观从句",
+        "scope": "只有主角",
+        "commit": true,
+        "blockedBy": null
+      }
+    ],
+    "probes": [
+      {
+        "event": "evt_f2_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": true
+      },
+      {
+        "event": "evt_f2_s0_1",
+        "id": "npc_enemy_li",
+        "actual": false
+      },
+      {
+        "event": "evt_f4_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": false
+      },
+      {
+        "event": "evt_f4_s0_1",
+        "id": "npc_enemy_li",
+        "actual": true
+      },
+      {
+        "event": "evt_f8_s0_1",
+        "id": "npc_fj_04_002",
+        "actual": true
+      },
+      {
+        "event": "evt_f8_s0_1",
+        "id": "npc_enemy_li",
+        "actual": false
+      }
+    ],
+    "readback": {
+      "source": "distance",
+      "id": "evt_f8_s0_1",
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ]
+    }
+  }
+}
