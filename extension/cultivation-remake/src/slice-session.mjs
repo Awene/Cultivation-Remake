@@ -18,6 +18,7 @@ import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
 import { identityScope, maskedEncounter } from './identity.mjs'
+import { checkSceneStory, checkSceneMemory } from './scene-visibility.mjs'
 import { verifyDisclosures, verifySpokenDisclosures } from '../lib/memory/disclosure.mjs'
 import { createTurnConsistency } from './turn-consistency.mjs'
 import { actionText, pairCue, requirements } from './turn-requirements.mjs'
@@ -1758,11 +1759,14 @@ export function createPlanDTurnSession(staticData, {
 
   const narrative=()=>lastCleanProse.replace(/<[^>]*>/g,'')
   const identities=()=>identityScope(initialSave,debuts,turnInput,appearedIds())
+  const sceneEvidence=save=>({save,player:玩家名,plan:handoffObj,archive:mem.archive,
+    battle:!!(battleReceipt||initialSave.战况),input:turnInput,text:narrative()})
   function storyConflict(){
     try {
       // 旧的未核验草稿无逐步回执，缺依据的动作必须回到规划。已核验的待保存包仍按原操作补存。
       if(restoredDraft && !restoredDraft.turnEvidence)consistency.plan(turnContext(handoffObj,stagedSave))
       identities().check(narrative(),lastExtractedProfiles)
+      checkSceneStory(sceneEvidence(stagedSave))
       consistency.verify('story',{input:turnInput,mem,save:stagedSave,text:narrative(),offers:outreach.offers,delivered})
     } catch(error) { return error.message }
   }
@@ -1967,6 +1971,7 @@ export function createPlanDTurnSession(staticData, {
             const changes=fallback.settle(check.finalSave,args,lastCleanProse,stagedSave,summarizeOutfitAndWeapon)
             if(changes.length) check.fallbackChanges=changes
             checkPrivateMemory(mem.archive,check.memoryDelta)
+            checkSceneMemory(sceneEvidence(check.finalSave),check.memoryDelta)
             verifySpokenDisclosures(mem.archive,check.finalSave,lastCleanProse,turnInput)
             consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,text:narrative(),
               panels:{...panelsById,...check.characterPanels}})
@@ -2045,6 +2050,7 @@ export function createPlanDTurnSession(staticData, {
     const snapshot = encodeStat(settlementCandidate.finalSave,saveSchema)
     const panels=structuredClone(panelsById)
     checkPrivateMemory(mem.archive,settlementCandidate.memoryDelta)
+    checkSceneMemory(sceneEvidence(settlementCandidate.finalSave),settlementCandidate.memoryDelta)
     verifyDisclosures(mem.archive,settlementCandidate.memoryDelta,settlementCandidate.finalSave,lastCleanProse,turnInput)
     verifySpokenDisclosures(mem.archive,settlementCandidate.finalSave,lastCleanProse,turnInput)
     const issue=storyConflict()
