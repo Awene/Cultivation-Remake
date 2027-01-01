@@ -70,13 +70,15 @@ function refersTo(event,text,events,sender){
   })
 }
 
-function identities(save){
+// 雪谷精简档没有“玩家名”，与回合入口使用同一主角，不能漏掉第三人称叙事。
+const heroName=save=>save.玩家名??(save.人物?.沈青舟&&!save.人物.沈青舟.npc信息?'沈青舟':undefined)
+export function identities(save,player=heroName(save)){
   const names=new Map()
   function put(label,id){
     if(!label||label==='初见之人'||!id)return
     names.set(label,names.has(label)&&names.get(label)!==id?null:id)
   }
-  for(const label of ['你','我','主角',save.玩家名])put(label,'player')
+  for(const label of ['你','我','主角','玩家',player])put(label,'player')
   for(const [name,p] of Object.entries(save.人物)){
     if(!p.npc信息)continue
     put(name,p.人物ID)
@@ -279,7 +281,7 @@ function* messages(visible,scan,names,start,end){
 }
 
 const cannotHear=/(?:未能|没有|没能|没|并未|未曾|不曾|无法|未)(?:听见|听清|听到|听懂|听明白|收到|接到)|听不[清见到懂]|只(?:看见|看到|见到|能看见|能看到)/
-const lost=/(?:未能|未曾|并未|没有|没能|未|无法|尚未)(?:送达|收到|传到|传出|听到|听见|听清)|传音.{0,5}(?:失败|被阻|被截|阻断|中断|消散)|听不[清见到懂]/
+const lost=/(?:未能|未曾|并未|没有|没能|没|未|无法|尚未)(?:送达|收到|传到|传出|听到|听见|听清)|传音.{0,5}(?:失败|被阻|被截|阻断|中断|消散)|听不[清见到懂]/
 function missed(scan,end,names,receiver){
   // 证据必须带着紧随其后的收听结果，不能靠截短 quote 去掉“对方没有听见”。
   const next=scan.main.slice(end).trimStart().replace(/^[，,。；;！!？?]+/,'').split(/[。；;！!？?\n]/,1)[0]
@@ -290,17 +292,80 @@ function missed(scan,end,names,receiver){
   return who?who.id===receiver:/^(?:但|可是|却|然而|不过|只是)*(?:这道|这次|那道)?(?:传音|消息|对方|他|她|收信人|听者)/.test(next)
 }
 
+// 对白的听众按发言逐条核对。保密表态、暗号值、对方的回应是三个不同的事实。
+// 核验改用间接引语时，仍可按发话人、话题与态度匹配，不拿暗号值的既有听众授权新对话。
+const refusal=s=>signal.test(s)&&(refuse.test(s)||hush.test(s)||/拒(?:说|答|绝透露)|不予(?:回答|透露)|无可奉告/.test(s))
+const units=s=>String(s??'').split(/[。；;！!？?\n]/).filter(Boolean)
+function sameSpeech(words,claim){
+  if(!words||!claim)return false
+  const exact=fact(words)
+  if(exact.length>=2&&fact(claim).includes(exact))return true
+  if(refusal(words))return refusal(claim)
+  // 间接引语可更换人称或语序。至少两组不同的内容线索，单个地名、说话者或口令不够。
+  const anchors=s=>fact(s).replace(/你|我|自己|对方|他们|告诉|转告|传音|暗号|口令|低声|说道|[在了的和]/g,' ')
+  const a=anchors(words),b=anchors(claim)
+  if(!/(?:说|讲|述|传|告|约|请|让|问|答|明言|表示|交代|提醒)/.test(claim))return false
+  for(let i=0;i<a.length-1;i++){
+    const pair=a.slice(i,i+2)
+    if(pair.includes(' ')||!b.includes(pair))continue
+    const rest=b.replaceAll(pair,' ')
+    for(let j=i+2;j<a.length-1;j++){
+      const next=a.slice(j,j+2)
+      if(!next.includes(' ')&&rest.includes(next))return true
+    }
+  }
+  return false
+}
+
+function speechAudience({words,links,direct,names,target,context,beats}){
+  const nearby=mentions(direct,names).filter(p=>p.id)
+  const speaker=links[0]?.sender??nearby[0]?.id??(context?'player':undefined)
+  const listeners=new Set(links.flatMap(m=>[m.sender,m.receiver]))
+  if(!listeners.size){
+    if(context&&speaker==='player'&&(!nearby.length||nearby.some(p=>target.has(p.id)))){
+      listeners.add('player')
+      for(const id of target)listeners.add(id)
+    }else if(nearby.length===2)for(const p of nearby)listeners.add(p.id)
+  }
+  // “他走过去，压低声音开口”可能没有可解析的直接宾语。此时只取唯一相符
+  // 的发话拍，不能取下一拍合并反应的在场者，更不能用交接推翻实际未听清。
+  if(listeners.size<2){
+    const sources=beats.filter(b=>b.observableBy?.length&&(!speaker||b.observableBy.includes(speaker))&&
+      [b.summary,...(b.newFacts??[])].some(s=>units(s).some(line=>sameSpeech(words,line))))
+    if(sources.length===1)for(const id of sources[0].observableBy)listeners.add(id)
+  }
+  return {speaker,listeners}
+}
+
+// 后来听到须是同一发话或针对该次发话的真实转述。不能凭另一人的态度补足。
+function relays(msg,words,listeners,names){
+  const scan=narration(msg.content)
+  const parts=scan.quotes.size?[...scan.quotes].map(([a,b])=>msg.content.slice(a+1,b-1)):[msg.content]
+  return parts.some(s=>{
+    if(!sameSpeech(words,s))return false
+    if(!refusal(words)||fact(s).includes(fact(words)))return true
+    if(/另一|别的|另外|其他|改口|新口令|新暗号|[?？]/.test(s))return false
+    const people=mentions(s,names)
+    const from=people[0]
+    if(from&&from.id!==msg.sender&&!/(?:向|对|给)$/.test(s.slice(0,from.at)))return false
+    return people.some(p=>p.id!==msg.sender&&listeners.has(p.id))||/刚才|方才|先前|当时/.test(s)
+  })
+}
+
 // 见闻的一条 knownBy 会应用到整段摘要、引文和关键词。只给私语内容限定受众，
 // 单独观察到两人交谈的事实可以保留自己的目击者。失败时让核验拆分，不擅自改写记忆。
-function verifyPrivateAudience(visible,input,names,entries){
+function verifyPrivateAudience(visible,input,names,entries,beats){
   if(!entries.length||!visible)return
   const scan=narration(visible)
   const requests=narration(String(input??'')).main
   const requested=mentions(requests,names).filter(p=>p.id&&p.id!=='player')
   const target=new Set(requested.map(p=>p.id))
   const context=whisper.test(requests)&&target.size===1&&transfer.test(requests)
-  const reject=()=>{throw Error('私语原话与旁观动作的知情范围不同。请拆成独立事件，私语内容只记给说话者和实际听见者，旁观见闻不要带入原话或私密关键词。')}
-  const bodies=entries.map(e=>({audience:e.knownBy??[],text:[e.summary,e.quote,e.note,...(e.keywords??[])].filter(Boolean).map(fact)}))
+  const reject=()=>{throw Error('私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。')}
+  const bodies=entries.map(e=>{
+    const values=[e.summary,e.quote,e.note,...(e.keywords??[])].filter(Boolean)
+    return {audience:e.knownBy??[],text:values.map(fact),parts:values.flatMap(units)}
+  })
   // 叙述明确某人未听见，且同条摘要又包含了具体内容。
   for(const entry of entries){
     const summary=entry.summary??entry.note??''
@@ -328,26 +393,32 @@ function verifyPrivateAudience(visible,input,names,entries){
     const direct=scan.main.slice(previous,start).split(/[。！？；\n]/).at(-1)
     if(scan.ends.has(end))previous=end
     const links=addressed.filter(m=>m.start<=start&&m.end>=end)
-    const speaker=links[0]?.sender
-    const privateTalk=whisper.test(direct)||context&&speaker==='player'&&!/当众|公开|高声/.test(direct)
-    if(!privateTalk&&!cannotHear.test(visible.slice(end,end+65)))continue
-    if(!links.length&&!/(?:说|道|传音|低语|耳语|问|答|讲|告诉|声明|告知)[：:]?\s*$/.test(direct))continue
-    const listeners=new Set(links.flatMap(m=>[m.sender,m.receiver]))
-    if(!listeners.size){
-      const nearby=mentions(direct,names).filter(p=>p.id)
-      if(context&&(!nearby.length||nearby.some(p=>target.has(p.id)))){
-        listeners.add('player')
-        for(const id of target)listeners.add(id)
-      }else if(nearby.length===2)for(const p of nearby)listeners.add(p.id)
-    }
     const words=visible.slice(start+1,end-1)
-    const markers=[fact(words),...words.split(/[，。！？；、\s]/).map(fact).filter(w=>w.length>=5)].filter(w=>w.length>=2)
-    if(!markers.length)continue
-    for(const {audience,text} of bodies){
-      if(!text.some(t=>markers.some(k=>t.includes(k))))continue
-      if(privateTalk&&listeners.size>=2&&audience.some(id=>!listeners.has(id)))reject()
-      if(privateTalk&&!listeners.size&&/两人|二人|两个人/.test(direct)&&audience.length>2)reject()
-      if(audience.some(id=>missed(scan,end,names,id)))reject()
+    const {speaker,listeners}=speechAudience({words,links,direct,names,target,context,beats})
+    const privateTalk=whisper.test(direct)||context&&speaker==='player'&&
+      [...target].some(id=>listeners.has(id))&&!/当众|公开|高声/.test(direct)
+    if(!privateTalk&&!cannotHear.test(visible.slice(end,end+65)))continue
+    if(!links.length&&!/(?:说|道|开口|传音|低语|耳语|问|答|讲|告诉|声明|告知)[：:]?\s*$/.test(direct))continue
+    const markers=words.split(/[，。！？；、\s]/).map(fact).filter(w=>w.length>=5)
+    const repeats=part=>{
+      if(markers.some(k=>fact(part).includes(k)))return true
+      if(!sameSpeech(words,part))return false
+      // 对话对象可能另有一句自己的话。独立发言不继承前一位的听众。
+      const lead=mentions(narration(part).main,names)[0]
+      return !speaker||!lead?.id||lead.id===speaker||
+        !/^(?:也|则|随后|当众|又|却)*(?:表示|声称|回答|回道|说|明言|拒绝)/.test(part.slice(lead.end))
+    }
+    for(const {audience,parts} of bodies){
+      if(!parts.some(repeats))continue
+      for(const id of audience){
+        if(id===speaker)continue
+        const denied=privateTalk&&(listeners.size>=2&&!listeners.has(id)||
+          !listeners.size&&/两人|二人|两个人/.test(direct)&&audience.length>2)||missed(scan,end,names,id)
+        if(!denied)continue
+        const relayed=addressed.some(m=>m.start>=end&&m.receiver===id&&listeners.has(m.sender)&&
+          !missed(scan,m.end,names,id)&&relays(m,words,listeners,names))
+        if(!relayed)reject()
+      }
     }
   }
 }
@@ -365,13 +436,18 @@ export function directAccounts(save,visible,input,topic){
   return result
 }
 
-function conveyed(visible,quote,event,events,names,receiver,playerInput){
+function conveyed(visible,quote,event,events,names,receiver,playerInput,player){
   if(typeof quote!=='string'||!quote||!visible.includes(quote))return false
   const scan=narration(visible)
   for(const at of positions(visible,quote))for(const msg of messages(visible,scan,names,at,at+quote.length)){
     if(receiver!==msg.receiver||!event.knownBy?.includes(msg.sender))continue
     if(missed(scan,msg.end,names,receiver))continue
     if(msg.sender==='player'&&withheld(playerInput,names,receiver,event,events,msg.content))continue
+    // 换称仅限主角亲口、直接引语中的自述。保留整条动作与对象，不用一个同名物件替代旧事。
+    if(msg.sender==='player'&&player&&event.summary?.startsWith(player)){
+      const speech=/[“「『"](?:刚才|方才|此前|当时)?(?:是)?(我[^”」』"]+)[”」』"]/.exec(msg.content)?.[1]
+      if(speech&&fact(player+speech.slice(1))===fact(event.summary))return true
+    }
     if(refersTo(event,msg.content,events,msg.sender))return true
   }
   return false
@@ -392,17 +468,18 @@ export function verifySpokenDisclosures(archive,save,visible,input){
   }
 }
 
-export function verifyDisclosures(archive,memoryDelta,save,visible,playerInput){
+export function verifyDisclosures(archive,memoryDelta,save,visible,playerInput,beats=[]){
   const updates=memoryDelta?.updatedEvents?.filter(e=>e.addKnownBy?.length)
   const events=archive?.events??[]
   const fresh=memoryDelta?.newEvents??[]
   const notes=(memoryDelta?.updatedEvents??[]).filter(x=>x.note).map(x=>({
     note:x.note,knownBy:[...(events.find(e=>e.id===x.id)?.knownBy??[]),...(x.addKnownBy??[])]
   }))
-  if(!fresh.length&&!notes.length&&!updates?.length)return
+  const picks=(memoryDelta?.milestones??[]).filter(m=>m.text).map(m=>({summary:m.text,knownBy:[m.npcId]}))
+  if(!fresh.length&&!notes.length&&!updates?.length&&!picks.length)return
   const names=identities(save)
-  const added=[...fresh,...notes]
-  verifyPrivateAudience(visible,playerInput,names,added)
+  const added=[...fresh,...notes,...picks]
+  verifyPrivateAudience(visible,playerInput,names,added,beats)
   // 部分公开的内容可另记一件见闻，不能把完整旧秘密复制给新受众来绕过原事件的授权。
   for(const prior of events){
     if(prior.type!=='秘密'||prior.status!=='active'||!prior.summary)continue
@@ -410,6 +487,11 @@ export function verifyDisclosures(archive,memoryDelta,save,visible,playerInput){
     if(!secret)continue
     const authorized=new Set([...(prior.knownBy??[]),...(updates?.find(e=>e.id===prior.id)?.addKnownBy??[])])
     for(const e of added){
+      // 拒绝转告时复述了原来那条暗号，不能把重演当成另一份可独立授权的口令。
+      if(e.type==='秘密'&&signalValue(prior)&&signal.test(e.summary)&&fact(e.summary).includes(secret)&&
+        refusal(playerInput??'')&&e.knownBy?.length===prior.knownBy?.length&&
+        e.knownBy.every(id=>prior.knownBy.includes(id))&&!/另约|另设|新暗号|新口令/.test(e.summary))
+        throw Error('本轮拒绝转告不产生新口令。保留旧秘密，私语表态只记给实际听见者。')
       if(e.knownBy?.some(id=>!authorized.has(id))&&[e.summary,e.quote,e.note,...(e.keywords??[])].some(v=>fact(v).includes(secret)))
         throw Error('不能将私密口令或完整旧秘密另记给未获知者。须先用原事件的 addKnownBy 和本轮传达原句确认知情，异地还须实际送达。')
     }
@@ -418,7 +500,7 @@ export function verifyDisclosures(archive,memoryDelta,save,visible,playerInput){
   for(const update of updates){
     const original=events.find(e=>e.id===update.id)
     if(!original||original.status==='corrected'||update.status==='corrected'||
-      update.addKnownBy.some(id=>!conveyed(visible,update.quote,original,events,names,id,playerInput)))
+      update.addKnownBy.some(id=>!conveyed(visible,update.quote,original,events,names,id,playerInput,heroName(save))))
       throw Error('addKnownBy 须引用原知情者向本人明确传达完整旧事的原句，异地须已送达。没有依据请撤去追加。')
   }
 }
