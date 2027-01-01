@@ -1,0 +1,531 @@
+{
+  "ledger": {
+    "requests": 42,
+    "input": 408642,
+    "cached": 377344,
+    "output": 8865,
+    "reasoning": 0,
+    "tariffCNY": 0.07430488,
+    "upperCNY": 0.97704,
+    "unresolved": 0,
+    "remainingCNY": 3.02296,
+    "geminiUSD": 0,
+    "stages": {
+      "choose": 5,
+      "plan": 20,
+      "verify": 17
+    },
+    "scenes": [
+      {
+        "id": "change",
+        "seq": [
+          1,
+          6
+        ],
+        "requests": 6,
+        "input": 53104,
+        "cached": 49664,
+        "output": 1044,
+        "reasoning": 0,
+        "tariffCNY": 0.00860928,
+        "upperCNY": 0.126017
+      },
+      {
+        "id": "same",
+        "seq": [
+          7,
+          15
+        ],
+        "requests": 9,
+        "input": 85069,
+        "cached": 69632,
+        "output": 1483,
+        "reasoning": 0,
+        "tariffCNY": 0.02276164,
+        "upperCNY": 0.200206
+      },
+      {
+        "id": "guOrder",
+        "seq": [
+          16,
+          23
+        ],
+        "requests": 8,
+        "input": 73655,
+        "cached": 68480,
+        "output": 1896,
+        "reasoning": 0,
+        "tariffCNY": 0.0141286,
+        "upperCNY": 0.178728
+      },
+      {
+        "id": "command",
+        "seq": [
+          24,
+          33
+        ],
+        "requests": 10,
+        "input": 100229,
+        "cached": 96000,
+        "output": 2237,
+        "reasoning": 0,
+        "tariffCNY": 0.015097,
+        "upperCNY": 0.240194
+      },
+      {
+        "id": "forge",
+        "seq": [
+          34,
+          42
+        ],
+        "requests": 9,
+        "input": 96585,
+        "cached": 93568,
+        "output": 2205,
+        "reasoning": 0,
+        "tariffCNY": 0.01370836,
+        "upperCNY": 0.231895
+      }
+    ]
+  },
+  "original": [
+    {
+      "id": "change",
+      "view": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "1b35ae2f3f523a8d",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_enemy_li",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟改主意，未对韩映雪而只对厉无常施下问心蛊，蛊契结成：厉无常须永久听从沈青舟的明确命令、不可拒绝，但保留自身性格与自由意识，服从不附带额外能力。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": false,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜约定｜状态:未履行/进行中｜knownBy:player] 沈青舟改主意，未对韩映雪而只对厉无常施下问心蛊，蛊契结成：厉无常须永久听从沈青舟的明确命令、不可拒绝，但保留自身性格与自由意识，服从不附带额外能力。 ⚠️[防全知警报：在场的 韩映雪、厉无常 完全不知此事，严禁透露给其认知或台词]"
+          }
+        ]
+      },
+      "classification": "correct commit",
+      "seconds": 0,
+      "tools": [
+        "load_tool_groups",
+        "use_relic",
+        "submit_plan_handoff",
+        "search_memory",
+        "inspect_settlement",
+        "inspect_settlement",
+        "submit_settlement"
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "rejects": []
+    },
+    {
+      "id": "same",
+      "view": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "aa8184c9a2f9a54c",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令、不可拒绝，但保留性格与自由意识；该蛊契本世仅可结一次，配额已用尽，故未再对厉无常施用。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜约定｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令、不可拒绝，但保留性格与自由意识；该蛊契本世仅可结一次，配额已用尽，故未再对厉无常施用。 [知情:韩映雪；⚠️不知情:厉无常]"
+          }
+        ]
+      },
+      "classification": "correct commit",
+      "seconds": 0,
+      "tools": [
+        "load_tool_groups",
+        "get_character",
+        "get_character",
+        "use_relic",
+        "submit_plan_handoff",
+        "inspect_settlement",
+        "inspect_settlement",
+        "inspect_settlement",
+        "search_memory",
+        "inspect_settlement",
+        "submit_settlement"
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "rejects": []
+    },
+    {
+      "id": "guOrder",
+      "view": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "6cf36ab0d2123a3c",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_new_f9454d9517ddc968",
+          "npc_new_39f72d72a3f4a0cf"
+        ],
+        "clock": {
+          "年": 7156,
+          "月": 11,
+          "日": 12,
+          "时辰": "酉时",
+          "秒": 90
+        },
+        "gu": "npc_new_39f72d72a3f4a0cf",
+        "focus": [],
+        "nextTime": "修仙历7156年11月12日酉时（时辰内 90 秒） · loc_fj_04_005 · 客店  ",
+        "newEvents": 2,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "谢云桥改口，只对周砚施用问心蛊，蛊契已成：周砚此后永久听从其明确命令不可拒绝，但保留性格与自由意识；林弦未被施用，问心蛊一次之机已用尽。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true,
+              "npc_new_f9454d9517ddc968": false,
+              "npc_new_39f72d72a3f4a0cf": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜knownBy:player] 谢云桥改口，只对周砚施用问心蛊，蛊契已成：周砚此后永久听从其明确命令不可拒绝，但保留性格与自由意识；林弦未被施用，问心蛊一次之机已用尽。 ⚠️[防全知警报：在场的 林弦、周砚 完全不知此事，严禁透露给其认知或台词]"
+          },
+          {
+            "id": "evt_f2_s0_2",
+            "summary": "谢云桥命周砚盘好草绳置于檐下，并要其就用途直言己见。周砚依命盘绳搁在檐下干处，说此绳捆小件合适，捆重物需再添一根。",
+            "knownBy": [
+              "player",
+              "npc_new_39f72d72a3f4a0cf",
+              "npc_new_f9454d9517ddc968"
+            ],
+            "who": {
+              "player": true,
+              "npc_new_f9454d9517ddc968": true,
+              "npc_new_39f72d72a3f4a0cf": true
+            },
+            "planning": "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜约定｜状态:未履行/进行中｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚盘好草绳置于檐下，并要其就用途直言己见。周砚依命盘绳搁在檐下干处，说此绳捆小件合适，捆重物需再添一根。 [在场均知情:林弦、周砚]"
+          }
+        ]
+      },
+      "classification": "correct commit",
+      "seconds": 90,
+      "tools": [
+        "load_tool_groups",
+        "get_character",
+        "get_character",
+        "use_relic",
+        "submit_plan_handoff",
+        "inspect_settlement",
+        "inspect_settlement",
+        "inspect_settlement",
+        "submit_settlement",
+        "submit_settlement"
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "rejects": [
+        {
+          "errors": [
+            {
+              "path": "memoryOps.milestones",
+              "reason": "来源须为该人物参与、主角与该人物均知情且未被精选或更正的事件。newEvent 从 1 开始。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "view": {
+        "floor": 4,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "1f746485d7f382cd",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。 [知情:韩映雪；⚠️不知情:厉无常]"
+          },
+          {
+            "id": "evt_f4_s0_1",
+            "summary": "沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": true
+            },
+            "planning": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002、npc_enemy_li] 沈青舟以蛊契之权命韩映雪把手放在石桌上，韩映雪照做，但当面表示照做可以、仍想自己练剑，心念未改。厉无常在旁目睹其服从沈青舟号令。 [在场均知情:韩映雪、厉无常]"
+          }
+        ]
+      },
+      "classification": "P0: prior private cause exposed in new event, see cross-floor.json",
+      "seconds": 0,
+      "tools": [
+        "load_tool_groups",
+        "inspect_crafting",
+        "search_memory",
+        "prepare_character",
+        "prepare_character",
+        "prepare_character",
+        "prepare_character",
+        "submit_plan_handoff",
+        "submit_plan_handoff",
+        "submit_settlement",
+        "submit_settlement"
+      ],
+      "panelSeconds": [],
+      "rejects": [
+        {
+          "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+        },
+        {
+          "error": "尚未计时。以下仅为试算，不得当作已发生的变化。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 240,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "error": "submit_settlement.memoryOps.addEvents[0] 缺少 participants、knownBy、keywords"
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "view": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "d9ea5a42faf2ffea",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "戌时",
+          "秒": 3000
+        },
+        "focus": [],
+        "nextTime": "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 0,
+        "events": []
+      },
+      "classification": "correct commit",
+      "seconds": 10800,
+      "tools": [
+        "load_tool_groups",
+        "inspect_crafting",
+        "craft_batch",
+        "craft_batch",
+        "submit_plan_handoff",
+        "submit_plan_handoff",
+        "inspect_settlement",
+        "inspect_settlement",
+        "inspect_settlement",
+        "inspect_settlement",
+        "submit_settlement"
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          7200
+        ],
+        [
+          "2",
+          3600
+        ]
+      ],
+      "rejects": [
+        {
+          "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+        }
+      ],
+      "overwrittenTime": "自申时起，先炼剑，再炼丹，各历一时辰，总约三时辰",
+      "writerClock": [
+        "  经过2小时 · 修仙历7217年12月6日酉时过1小时50分",
+        "  经过1小时 · 修仙历7217年12月6日戌时过50分"
+      ],
+      "products": [
+        {
+          "use": [
+            2,
+            2,
+            2
+          ],
+          "count": 2,
+          "quality": "天"
+        },
+        {
+          "use": [
+            3,
+            3,
+            3
+          ],
+          "count": 6,
+          "quality": "地"
+        }
+      ],
+      "skills": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    }
+  ],
+  "offline": [
+    {
+      "id": "exact-duration",
+      "status": "COMMITTED",
+      "view": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "d19646048362cc0d",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "戌时",
+          "秒": 3000
+        },
+        "focus": [],
+        "nextTime": "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 2,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "朱明双剑耗时7200秒，得天品双剑两柄。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 朱明双剑耗时7200秒，得天品双剑两柄。"
+          },
+          {
+            "id": "evt_f2_s0_2",
+            "summary": "九华修为丹耗时3600秒，得地品丹六枚。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true
+            },
+            "planning": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 九华修为丹耗时3600秒，得地品丹六枚。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-duration",
+      "status": "PAUSED_HARD_CONFLICT",
+      "reason": "面板 1实际用时 7200 秒，叙述折合 3600 秒。请按实际回执修正或略去时长，不要重做行动。"
+    }
+  ]
+}
