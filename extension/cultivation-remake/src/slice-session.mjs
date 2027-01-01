@@ -707,8 +707,16 @@ export function createPlanDTurnSession(staticData, {
       if(!active.has(ref)&&!Object.hasOwn(stagedSave.保留展示??{},ref)) delete stagedSave.展示已取[ref]
     }
   }
-  const nextPanelId = () => String(Object.keys(panelsById).filter(id=>/^\d+$/.test(id)).length+1)
+  const requiredPanelIds = () => Object.keys(panelsById).filter(id=>/^\d+$/.test(id))
+  const nextPanelId = () => String(requiredPanelIds().length+1)
   const actions = []
+  // 只在本轮交接退回后提示，不写入行动回执、存档或后续楼层。
+  let retryTiming=false
+  const timingFeedback=(receipt,wait)=>({
+    ...receipt,panelIds:requiredPanelIds(),...(wait&&{advance_scene:wait}),
+    下一步:(wait?'若仍需该时长且工具可用，按 advance_scene 参数显式等待。':'')+
+      '按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。'
+  })
   let deniedStep
   let battleStep = -1
   let handoffObj = restoredDraft?.handoffObj ? structuredClone(restoredDraft.handoffObj) : null
@@ -907,6 +915,8 @@ export function createPlanDTurnSession(staticData, {
     if (receipt?.accepted && (stepActions.includes(name)||name==='submit_plan_handoff') ||
         name==='advance_battle' && receipt?.postStatus)
       fallback.observe(stagedSave,receipt)
+    if(name==='submit_plan_handoff'&&receipt?.下一步&&receipt.panelIds)return receipt
+    if(retryTiming&&name==='advance_scene'&&receipt?.accepted&&args.mode==='wait')return timingFeedback(receipt)
     if(receipt?.accepted===false&&!handoffObj&&!panelsById.reincarnation&&!actions.at(-1)?.result.reason){
       const handing=name==='submit_plan_handoff'
       if(handing&&receipt.panelIds){
@@ -1391,7 +1401,7 @@ export function createPlanDTurnSession(staticData, {
       const seconds = args.elapsedSeconds
       if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds >= 7200)
         return {accepted:false,error:'请填普通剧情 elapsedSeconds（0～7199 整秒），长时等待请先用 advance_scene'}
-      if (timed && seconds) return {accepted:false,error:'本轮行动已计时，elapsedSeconds 请填 0，避免重复推进'}
+      if (timed && seconds) return timingFeedback({accepted:false,error:'本轮行动已计时，elapsedSeconds 请填 0，避免重复推进'})
       let ordinary
       if (seconds) {
         try {
@@ -1399,8 +1409,11 @@ export function createPlanDTurnSession(staticData, {
         } catch(e) {
           return {accepted:false,error:e.message}
         }
-        if (ordinary.reason || ordinary.变化.气血<0 || ordinary.变化.状态结束 || ordinary.变化.灵兽)
-          return {accepted:false,error:'本段有中断、受伤或状态结束。尚未计时，请先用 advance_scene 等待该时长，按回执调整大纲，再填 0。',变化:ordinary.变化,reason:ordinary.reason}
+        if (ordinary.reason || ordinary.变化.气血<0 || ordinary.变化.状态结束 || ordinary.变化.灵兽) {
+          retryTiming=!panelsById.reincarnation&&!actions.at(-1)?.result.reason&&requiredPanelIds().length<16&&!panelInput().loot?.only
+          return timingFeedback({accepted:false,error:'本段有中断、受伤或状态结束。尚未计时。',变化:ordinary.变化,reason:ordinary.reason},
+            retryTiming&&{step:actions.length+1,mode:'wait',duration:{value:seconds,unit:'秒'}})
+        }
       }
       if (!Array.isArray(args.beats) || !args.beats.length || args.beats.length>16 ||
           args.beats.some((b,i)=>b?.order!==i+1 || typeof b.summary!=='string' || !b.summary.trim()) ||
@@ -1428,7 +1441,7 @@ export function createPlanDTurnSession(staticData, {
       if(normalized.refs?.rumors?.some(id=>!knownNews(initialSave).some(r=>r.id===id)))
         return {accepted:false,error:'refs.rumors 只引用本轮起点的已听闻目录'}
       const ids=normalized.beats.filter(b=>b.panelId).map(b=>b.panelId)
-      const expected=Object.keys(panelsById).filter(k=>/^\d+$/.test(k))
+      const expected=requiredPanelIds()
       // 退回的动作可以原步重试，也可不执行而澄清。交接仍引用被拒的虚构结果时不能进入正文。
       if(deniedStep && !expected.includes(deniedStep.panelId) && ids.includes(deniedStep.panelId))
         return {accepted:false,exhausted:true,error:'交接使用了未获授权的行动回执。'+deniedStep.reason}
