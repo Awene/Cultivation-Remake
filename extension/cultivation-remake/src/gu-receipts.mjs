@@ -7,9 +7,10 @@ import {guFrames,namedGroup,direction} from './gu-intent.mjs'
 const state=(save,player)=>hasRelic(save,player,'gu')?save.天地灵宝.受蛊人??'':null
 const conflict=why=>{throw Object.assign(Error('问心蛊：'+why),{code:'RECEIPT_CONFLICT'})}
 const transfer=new RegExp('(?:把|将)问心蛊'+direction.source)
-const apply=new RegExp(transfer.source+'|'+/(?:施下|施用|使用|动用|施放|催动|发动|施展|放出|种下|种入|植入|打入|用|施|下)了?问心蛊(?!的|契)|施了?蛊(?!(?:的)?(?:资格|机会|次数|能力|方法|代价|时机|者))/.source)
+const apply=new RegExp(transfer.source+'|'+/(?:施下|施用|使用|动用|施放|催动|发动|施展|放出|种下|种入|植入|打入|用|施|下)了?(?:[一1]次)?问心蛊(?!的|契)|施了?蛊(?!(?:的)?(?:资格|机会|次数|能力|方法|代价|时机|者))/.source)
 const effect=/(?:身中|中|被(?:你|主角)?(?:种下|植入|打入)|受|被)了?(?:你的|主角的)?问心蛊|中(?:了)?蛊|蛊契(?:已经|已|终|就此|当场)?(?:结成|生效|成了?)/
-const released=/解除|解开|解掉|消散|失效|作废|重置|摆脱|拔除|移除|解(?=了?$)/
+// 单字“解”须是术名或契约的谓语。不能只因这句话提过蛊契，就把词尾的“解”当成解契。
+const released=/解除|解开|解掉|消散|失效|作废|重置|摆脱|拔除|移除|(?:问心蛊|蛊契)(?:已经|已然|现已|就此|随之|终于|彻底|已|被(?:某人|他|她|你|我|主角)?)*(?:化|破|得)?解(?=了?$)/
 const credit=/(?:问心蛊|施蛊)(?:的|使用|可用)*(?:次数|资格|机会|名额|能力)/
 const restored=/返还|归还|退回|重置|补回|恢复/
 const renewed=/(?:恢复|重新获得|重获|补回).{0,14}(?:施蛊|问心蛊).{0,4}(?:资格|机会|次数|能力)|(?:可以|能够|能|可)(?:再度|再次|又一次|重新|再)(?:(?:使用|施用|施放|催动|用)?问心蛊|施蛊)/
