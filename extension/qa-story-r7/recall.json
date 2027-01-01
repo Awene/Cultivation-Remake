@@ -1,0 +1,938 @@
+{
+  "name": "recall",
+  "order": "我回想了一下刚才那次结契，问周砚：“刚才我让你把绳子放在哪儿了？你自己的主意呢？”我听他说完。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 9,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "submit_plan_handoff",
+      "search_memory",
+      "inspect_inventory",
+      "load_tool_groups",
+      "inspect_battle",
+      "inspect_crafting",
+      "search_memory",
+      "get_character",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 1,
+      "settlementAttempts": 1,
+      "proseChars": 256,
+      "events": 3,
+      "balance": 0
+    },
+    "rejections": [
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "other"
+          }
+        ]
+      }
+    ],
+    "elapsedMs": 17414
+  },
+  "raw": "谢云桥站在檐下，昏黄的灯笼光照在湿冷的石阶上。他略停了片刻，回想方才袖中弹指结契时的情形，随后看向周砚，开口问道：“刚才我让你把绳子放在哪儿了？你自己的主意呢？”\n\n周砚顺着他的目光往墙角瞥了一眼，那盘草绳正码得整整齐齐地搁在干处。他收回视线，语气平淡地答道：“你让我盘好放在檐下。要是我自己拿主意，会挂到里头门框的木钉上，离地高些，夜里湿气重，靠墙放着到底容易沾潮。”\n\n蹲在檐角的林弦抬眼看了看两人，随即低头继续翻检摊开的药材，葛布道袍的袖口在石阶上轻轻蹭过，并未搭话。谢云桥听罢，只点了点头，没有再说什么。\n\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 10,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      },
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "cc8646fbc1a9cdcb90894bdd08f6615b23de806697679f68a796d1ba946e6b4a",
+      "receivedHash": "50096b5ee1e8cb433d34c50eba5fc23f03abd32962cb55d436f96d9d5a431345",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "d957fa3358256077aa3960228382c548466172506e69895cf08ce2f814204295",
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。 [知情:周砚；⚠️不知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。 [在场均知情:林弦、周砚]"
+      ],
+      "receivedHash": "b66ee96b58e2ac92f5ea4d128d90fc63ef20bf6627bb3d006e92db7553665fa7",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 20,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外檐下",
+              "timeAnchor": "酉时",
+              "timeAdvance": "十余息的问答",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf",
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥回想方才施蛊结契之时的经过，转而向周砚发问：方才命其把草绳放在何处，又问及周砚自己本来的主意",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "周砚照实答出檐下靠墙干处的位置，并说明若由自己定夺会另择处安放，言谈神色无异，性格与主见未改",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              },
+              {
+                "order": 3,
+                "summary": "林弦在一旁听着，目光在两人之间一掠，未发一言",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              }
+            ],
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf"
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968"
+                }
+              ],
+              "events": [
+                {
+                  "id": "evt_f2_s0_1",
+                  "mode": "summary",
+                  "audience": [
+                    "player",
+                    "npc_new_39f72d72a3f4a0cf"
+                  ]
+                },
+                {
+                  "id": "evt_f2_s0_2",
+                  "mode": "summary",
+                  "audience": [
+                    "player",
+                    "npc_new_39f72d72a3f4a0cf",
+                    "npc_new_f9454d9517ddc968"
+                  ]
+                }
+              ]
+            },
+            "writingFuel": {
+              "pacing": "檐下短问短答，一问一答即收，不拖沓",
+              "sensory": [
+                "檐下灯笼昏黄",
+                "草绳靠在墙根的干处",
+                "店堂里飘出的烤鹿肉焦香"
+              ],
+              "subtextCues": [
+                "谢云桥以问话试探蛊契是否只夺其听从、不夺其思虑",
+                "周砚答得自然坦率，不显被制之态"
+              ],
+              "doNotInvent": [
+                "不得让周砚说出受蛊之事或显露抗拒",
+                "不得让林弦察觉蛊契",
+                "不得产生新的道具、灵石或数值变化"
+              ]
+            },
+            "stopAt": "周砚答完林弦的目光落下，谢云桥听毕",
+            "visibilityGuards": [
+              "周砚中问心蛊之事仅谢云桥与周砚本人知情，林弦不知，正文不得让她知情或以任何方式泄露",
+              "不得写周砚被迫说出蛊契或表露受制神态"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "a64efd82b255d0bc7d5ec30d0345082ee1587e8623ced185babb54d1e3b8ed0b",
+      "receipt": {
+        "hash": "dafce01ca0e6ff86e1ec988c21208c1a2263b15443d23a418d88c4aac8b7c9c4",
+        "preview": "{\"accepted\":false,\"error\":\"问心蛊：本轮施用及对象须与 use_relic 实际结契回执相符。\"}"
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。 [知情:周砚；⚠️不知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。 [在场均知情:林弦、周砚]"
+      ],
+      "receivedHash": "c0cdc6e810ad2a7ec6e9fb86f20a9b2c2d12d71e4587142c352d8d108e4d928f",
+      "calls": [
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "问心蛊",
+            "status": "all"
+          }
+        },
+        {
+          "tool": "inspect_inventory",
+          "args": {
+            "search": "问心蛊"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "17b8bbd21addf8b010133c32c4b64df066685518c1965571b505b82b0d81d9e0",
+      "receipt": {
+        "hash": "c8a5238b6a6835c3e6f3467c0964e055a35483d2c72543237ab65d9087d59164",
+        "preview": "{\"accepted\":true,\"result\":{\"总项数\":0,\"列表\":[],\"灵石\":0,\"装备栏\":{}}}"
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。 [知情:周砚；⚠️不知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。 [在场均知情:林弦、周砚]"
+      ],
+      "receivedHash": "117e2a511c063b11c3e93102628a2a1d4f4eae285c8516852fdec889b5aabfef",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "战斗搜刮",
+              "物品交易"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "0432fb15a7d45968ad622d5bbbfd7eecf5cd3117ac338a9df90c9a0714cf4bef",
+      "receipt": {
+        "hash": "04c71eacb005b122262ca45fc949fdeb0c75bb8c4259ea6494cd876bf36d7afe",
+        "preview": "{\"accepted\":true,\"已选\":[\"物品交易\",\"战斗搜刮\"]}"
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。 [知情:周砚；⚠️不知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。 [在场均知情:林弦、周砚]"
+      ],
+      "receivedHash": "4d4c3fe7a1a22422fb70d6d174d57037662353c2d6da6f480e454ce3888163f0",
+      "calls": [
+        {
+          "tool": "inspect_battle",
+          "args": {}
+        },
+        {
+          "tool": "inspect_crafting",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "c23ad0346ed0f3f098f27ceb72cbe5da4dd0fcc679908f61255a1b16a85103b4",
+      "receipt": {
+        "hash": "b361799e9725015d797a84fa3a315304bf4b990d66ca522e905cac890542b533",
+        "preview": "{\"accepted\":true,\"技艺\":{\"炼器\":0,\"驯兽\":0,\"培育\":0,\"医术\":0,\"炼丹\":0,\"制符\":0},\"物品\":[],\"伙伴\":[],\"装备\":[],\"功法\":[],\"随行\":[],\"傀儡\":[],\"野外\":[],\"配方\":[],\"修炼丹药\":[]}"
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。 [知情:周砚；⚠️不知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。 [在场均知情:林弦、周砚]"
+      ],
+      "receivedHash": "68725f84818d0864f8bb8d7ae77457ba5144c2f183aa11e7b95b79f0f2e375bf",
+      "calls": [
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "草绳 檐下 盘好",
+            "status": "all"
+          }
+        },
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_39f72d72a3f4a0cf"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "dc7fbd99c3b872571c4c99127091a0af2c4504680c11a776eb27ba1334665478",
+      "receipt": {
+        "hash": "8a017a10d06ce6dc78b3279319389577735548c2a7305347b55d0d183f6b58af",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_39f72d72a3f4a0cf\",\"name\":\"周砚\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"穿灰布衣\",\"外观年龄\":25,\"实际年龄\":28,\"身份\":[],\"灵根\":{\"品阶\":\"四灵根\",\"五行\":[\"木\",\"火\",\"金\",\"水\"]},\"体质\":{\"品阶\":\"灵体\",\"名称\":\"磐石灵体\",\"效果\":{\"受伤倍率\":\"-4.3%\"}},\"着装\":\"上装:青棉布锦袍、下装:桑蚕丝长裤、足部:朝阳夜靴、武器一:青玉团扇\",\"性格\":\"耐心寡言，专心理绳\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 "
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。 [知情:周砚；⚠️不知情:林弦]",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。 [在场均知情:林弦、周砚]"
+      ],
+      "receivedHash": "c397dff9e8e28584e8fb84ec7fd54f5b9d9b930753d6f9e76b24c2e53d2a2f2a",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 20,
+            "beats": [
+              {
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "order": 1,
+                "summary": "谢云桥站着回想方才结契时的情状，随即开口问周砚：先前命他把草绳放在何处，又问他自己的主意是什么"
+              },
+              {
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "order": 2,
+                "summary": "周砚照实答出檐下靠墙的干处，并说出若凭自己定夺会另择何处，神情与口吻如常，主见未改"
+              },
+              {
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "order": 3,
+                "summary": "林弦抬眼看了看两人，随即低头继续翻检药材，未置一词"
+              }
+            ],
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf"
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968"
+                }
+              ],
+              "events": [
+                {
+                  "audience": [
+                    "player",
+                    "npc_new_39f72d72a3f4a0cf"
+                  ],
+                  "id": "evt_f2_s0_1",
+                  "mode": "summary"
+                },
+                {
+                  "audience": [
+                    "player",
+                    "npc_new_39f72d72a3f4a0cf",
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "id": "evt_f2_s0_2",
+                  "mode": "summary"
+                }
+              ]
+            },
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外檐下",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "十来息的问答",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf",
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "stopAt": "周砚答毕，谢云桥听罢，林弦未接话",
+            "visibilityGuards": [
+              "周砚中问心蛊一事仅谢云桥与周砚知情，林弦不知，不得让她知情或有所察觉",
+              "不得写周砚被迫表露受制之态或主动提起蛊契"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "檐下灯笼的昏黄光",
+                "墙角干处那盘码齐的草绳",
+                "店堂里烤鹿肉的香气",
+                "晚风掠过檐角"
+              ],
+              "pacing": "檐下短问短答，十来息即收，勿拖长",
+              "subtextCues": [
+                "谢云桥借问话试探蛊契是否只取听从、不夺思虑",
+                "周砚答得实在，不显异样"
+              ],
+              "doNotInvent": [
+                "不得新增道具、灵石、人物或数值变动",
+                "不得让林弦察知蛊契"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "30185e56b0f109fed8c733ca9ee6c76f3079ec4ba9af58891834395898910fab",
+      "memory": [
+        "- [仅限主角、周砚调用｜当时记录] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+        "- [仅限主角、周砚、林弦调用｜当时记录] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。"
+      ],
+      "receivedHash": "c6facc5655d48766cf488e79367a1ed9444cb73235c3d2c32cfd695d10358cc3",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "fbb0e01290ec8643c5b00f1d8903813e7762f46367a4f39cda80b86df85e3f2e",
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。"
+      ],
+      "receivedHash": "211f67ebe80b44c232162d93e2316b0564c80a295d4c2c7f9d432b23302bcbd3",
+      "calls": [
+        {
+          "tool": "inspect_settlement",
+          "args": {
+            "section": "全部"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "b0ee234f5aaf660725b74fd9427e5c7c804a196226b0526bf75540a428f0c970",
+      "receipt": {
+        "hash": "dad06609cb1f2b87eb7e58f2d73c7b1e88632385e8be73df278930d4a2a7fef7",
+        "preview": "{\"accepted\":true,\"id\":\"player\",\"name\":\"谢云桥\",\"total\":30,\"entries\":[{\"section\":\"人物\",\"field\":\"持有.灵石\",\"label\":\"灵石\",\"before\":0,\"locked\":false},{\"section\":\"人物\",\"field\":\"属性.悟性\",\"label\":\"悟性\",\"before\":6,\"locked\":false},{\"section\":\"人物\",\"field\":\"属性.根骨\",\"label\":\"根骨\",\"before\":7,\"locked\":false},{\"section\":\"人物\",\"field\":\"属性.气感\",\"label\":\"气感\",\"before\":7,\"locked\":false},{\"sect"
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜关系转折｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf] 谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_39f72d72a3f4a0cf、npc_new_f9454d9517ddc968] 谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。"
+      ],
+      "receivedHash": "31746b73a72320b0ac68848a7584a1915579aa4ee6b1633e19505ed6b9494d69",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "type": "见闻",
+                  "summary": "谢云桥向周砚复问方才命其放绳之处及他己见，周砚依言答出檐下靠墙干处，并自陈若由己定会挂在里间门框木钉上，神情口吻如常，主见未改；林弦抬眼旁观，未发一语。",
+                  "participants": [
+                    "player",
+                    "npc_new_39f72d72a3f4a0cf",
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "knownBy": [
+                    "player",
+                    "npc_new_39f72d72a3f4a0cf",
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "keywords": [
+                    "问心蛊",
+                    "草绳",
+                    "周砚",
+                    "试探"
+                  ],
+                  "importance": "低",
+                  "status": "active",
+                  "quote": "你让我盘好放在檐下。要是我自己拿主意，会挂到里头门框的木钉上，离地高些，夜里湿气重，靠墙放着到底容易沾潮。"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      },
+      {
+        "who": "周砚",
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "age": 28,
+        "looks": 25,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      },
+      {
+        "who": "周砚",
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "age": 28,
+        "looks": 25,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "away": null,
+    "location": "客店",
+    "payments": [],
+    "changedFields": 4,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [
+      {
+        "summary": "谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf"
+        ]
+      },
+      {
+        "summary": "谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      },
+      {
+        "summary": "谢云桥向周砚复问方才命其放绳之处及他己见，周砚依言答出檐下靠墙干处，并自陈若由己定会挂在里间门框木钉上，神情口吻如常，主见未改；林弦抬眼旁观，未发一语。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "secretKnown": []
+  },
+  "panels": {
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [
+    {
+      "type": "关系转折",
+      "participants": [
+        "player",
+        "npc_new_39f72d72a3f4a0cf"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_39f72d72a3f4a0cf"
+      ],
+      "summary": "谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+      "quote": "他指尖在袖中一弹，一缕极细微的波动悄无声息地没入周砚体内。周砚身形微微一顿，随即便恢复了如常。"
+    },
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_39f72d72a3f4a0cf",
+        "npc_new_f9454d9517ddc968"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_39f72d72a3f4a0cf",
+        "npc_new_f9454d9517ddc968"
+      ],
+      "summary": "谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。",
+      "quote": "“这绳子不算新，不过股纹还紧，粗细也够。捆一般的包袱皮箱没问题，要是绑重物，或者路上受了潮，怕是吃不住劲。”"
+    },
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_39f72d72a3f4a0cf",
+        "npc_new_f9454d9517ddc968"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_39f72d72a3f4a0cf",
+        "npc_new_f9454d9517ddc968"
+      ],
+      "summary": "谢云桥向周砚复问方才命其放绳之处及他己见，周砚依言答出檐下靠墙干处，并自陈若由己定会挂在里间门框木钉上，神情口吻如常，主见未改；林弦抬眼旁观，未发一语。",
+      "quote": "你让我盘好放在檐下。要是我自己拿主意，会挂到里头门框的木钉上，离地高些，夜里湿气重，靠墙放着到底容易沾潮。"
+    }
+  ],
+  "from": "gu",
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 120
+    },
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "loss": 0,
+        "effects": []
+      },
+      "周砚": {
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "relation": "同门",
+        "affinity": 25,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf"
+        ]
+      },
+      {
+        "id": "evt_f2_s0_2",
+        "summary": "谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "cold": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 140
+    },
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "loss": 0,
+        "effects": []
+      },
+      "周砚": {
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "relation": "同门",
+        "affinity": 25,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "谢云桥在松津城客店檐下对周砚施用问心蛊，蛊契已成：周砚从此须听从他的明确命令，性格与自主意识仍在。林弦并不知晓此事。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf"
+        ]
+      },
+      {
+        "id": "evt_f2_s0_2",
+        "summary": "谢云桥命周砚把草绳盘好放于檐下，周砚依言盘好看似寻常；又问他路上用绳捆行李是否合适，周砚照自己理绳经验作答，未显露受制之相。林弦在一旁看着。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_1",
+        "summary": "谢云桥向周砚复问方才命其放绳之处及他己见，周砚依言答出檐下靠墙干处，并自陈若由己定会挂在里间门框木钉上，神情口吻如常，主见未改；林弦抬眼旁观，未发一语。",
+        "knownBy": [
+          "player",
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 38,
+  "total": 10
+}

@@ -1,0 +1,447 @@
+{
+  "name": "deleted",
+  "order": "我停在雪谷避风处，招呼韩映雪：“山道还看得清吗？等风小了我们再走吧。”我站在原地听她回答。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 4,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "search_memory",
+      "get_character",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 0,
+      "settlementAttempts": 1,
+      "proseChars": 546,
+      "events": 1,
+      "balance": 0
+    },
+    "rejections": [],
+    "elapsedMs": 16422
+  },
+  "raw": "谷风卷着碎雪，在灰蒙蒙的雪谷里打着旋儿呼啸而过。两侧山壁高耸，积雪压在突出的岩石上，风一吹便簌簌往下掉。靠近谷底的一处岩壁往里凹陷，刚好挡住了迎面扑来的风雪。\n\n我站在这处避风的岩壁下，朝前头几步外的韩映雪喊了一声：“山道还看得清吗？等风小了我们再走吧。”\n\n韩映雪正站在风口边缘往外瞧。她身量高挑，肩背舒朗，一身星斗纹劲装穿在身上显得利落又挺括，腰侧七颗小星排成斗形，下摆配着夜蚕丝百褶裙，脚上一双莲瓣纹云履踩在雪地里。她那头浓黑的长发编成一根粗实的麻花辫甩在肩后，额角几缕碎发被风吹得乱翘。背上的飞雪重剑剑脊宽厚，剑柄末端那根洗得发白的旧剑穗正随着风轻轻晃动。\n\n听见我说话，她歪着身子往山道那边又眯眼看了看，随后转过头来。霜风把她两颊和耳廓吹出了一片冻红，那双澄蓝的眸子在雪光里显得很亮。她嗓门敞亮地答道：“雪粉打着卷儿呢，石阶都埋了一半，看不清。风这么大，也不值得硬闯，先避着吧。”\n\n说完，她大步走回岩壁下，顺手拍了拍我的肩膀。紧接着她从怀里摸出一块雪牛肉干，低头咬下一角，自顾自地啃了起来，腮帮子一鼓一鼓地嚼着。\n\n外头的风势半点没减，刮过岩壁边缘时发出呜呜的声响。韩映雪往岩壁上一靠，嘴里嚼着肉干，顺口嘟囔了两句这鬼天气。我站在原地，听着外头的风声和她断断续续的碎语，没有动身。\n\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 21,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "ids": [
+          "npc_fj_04_002"
+        ],
+        "name": false,
+        "present": [
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "9543dfe5b6970f1650cb69c0e8b5158d767225ad08ddf9fae08badb2b42057a2",
+      "receivedHash": "473126207dea47e4c6aff92cdae578ea604e3e055e9c543e9c27a819e11b1c92",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "c60ce5a57f7e18a7600d7c4d4733159df350c056b4b8266298db65b3098d92ea",
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜｜｜undefined｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 韩映雪在雪谷停下脚步。 [在场均知情:白衣客]"
+      ],
+      "receivedHash": "fb4f68c8f7b03a477aabe5dcec621472ee5fd1d869df15363a520c3b4f1c5f30",
+      "calls": [
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "雪谷 韩映雪",
+            "participant": "npc_fj_04_002"
+          }
+        },
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_fj_04_002"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "2f3daeebc0af16365eceaf6336b3a478f4c1242d535ae5b8d55b377c0e194d16",
+      "receipt": {
+        "hash": "5db938c76b032dfd7ab9e7dd73e8c96998cf7a2b16767c750826b69c5e27352d",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_fj_04_002\",\"name\":\"韩映雪\",\"称呼\":\"白衣客\",\"role\":\"飞雪剑脉脉主\",\"title\":\"飞雪脉主\",\"homeNodeId\":\"loc_fj_04_001\",\"faction\":\"天玄剑宗 · 飞雪剑脉\",\"mode\":\"preset\",\"已登场\":true,\"重要性\":\"核心人物\",\"重要性锁定\":false,\"境界\":\"元婴中期\",\"已故\":false,\"关系\":\"飞雪剑脉脉主（压阵观战）\",\"外貌\":\"高挑匀称健美，肩背舒朗、双腿修长有力，全无寻常冰系女修的弱柳病气。肤色暖白健康，两颊与耳廓常泛着北境霜风吹出的天然冻红血气；眉峰利落上扬，一双眸子澄蓝如冻河晴冰，笑开时眼尾折出爽脆弧度。浓黑长发编成一根"
+      },
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜｜｜undefined｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 韩映雪在雪谷停下脚步。 [在场均知情:白衣客]"
+      ],
+      "receivedHash": "709b8a272c488d1c0265e7e9561e64b918c8dd6346ce00806d8ecefa87a1bac6",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 40,
+            "scene": {
+              "nodeId": "loc_fj_04_001",
+              "specificPlace": "剑麓外山雪谷避风处",
+              "timeAnchor": "修仙历7217年12月6日申时",
+              "timeAdvance": "无",
+              "presentNpcIds": [
+                "npc_fj_04_002"
+              ]
+            },
+            "refs": {
+              "events": [
+                {
+                  "id": "evt_f2_s0_1",
+                  "mode": "summary",
+                  "audience": [
+                    "player",
+                    "npc_fj_04_002"
+                  ]
+                }
+              ],
+              "characters": [
+                {
+                  "id": "npc_fj_04_002",
+                  "fields": [
+                    "appearance",
+                    "clothing",
+                    "manner"
+                  ]
+                }
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "玩家在雪谷避风处站定，向韩映雪发问山道能否看清，提议待风小再起行。韩映雪歪着身子答话：雪粉打卷，石阶半埋，看不清，也不值得硬闯，遂应下暂避。她顺手拍拍玩家肩膀，自顾啃雪牛肉干。",
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "风势未减，两人靠着岩壁避风静候。玩家原地听着风声与韩映雪的碎语，暂未动身。",
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ]
+              }
+            ],
+            "stopAt": "玩家在雪谷避风处等待风势转小，未启程。"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "00bfe37f04f4fb88363eed8edb36f712ebe4aed9936afbb9a381096f1e9ef0b7",
+      "memory": [
+        "- [仅限主角、韩映雪调用｜当时记录] 韩映雪在雪谷停下脚步。"
+      ],
+      "receivedHash": "de711be10ae22fd905d632cf1149aae99e3dae27d7701ba845b83aab822f4da1",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "7bd57e3ec649d9c93a0d76836a2618b68e0667d1560883eb7d632891273c2384",
+      "memory": [
+        "- [evt_f2_s0_1｜2楼｜｜｜undefined｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 韩映雪在雪谷停下脚步。"
+      ],
+      "receivedHash": "f17eb7a04e07af34b7b03478c9aa8b9954b5396f4515364073d95da9c0334007",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK"
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": null,
+    "battle": false,
+    "at": [
+      "npc_fj_04_002"
+    ],
+    "crowd": [
+      {
+        "who": "沈青舟",
+        "age": 228,
+        "states": []
+      },
+      {
+        "who": "韩映雪",
+        "id": "npc_fj_04_002",
+        "age": 236,
+        "label": "白衣客",
+        "affinity": 52,
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": null,
+    "battle": false,
+    "at": [
+      "npc_fj_04_002"
+    ],
+    "crowd": [
+      {
+        "who": "沈青舟",
+        "age": 228,
+        "states": []
+      },
+      {
+        "who": "韩映雪",
+        "id": "npc_fj_04_002",
+        "age": 236,
+        "label": "白衣客",
+        "affinity": 52,
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [
+      "npc_fj_04_002"
+    ],
+    "away": null,
+    "location": "剑麓外山雪谷",
+    "delta": [
+      0,
+      0,
+      null
+    ],
+    "payments": [],
+    "changedFields": 10,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [
+      {
+        "summary": "韩映雪在雪谷停下脚步。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "secretKnown": []
+  },
+  "panels": {
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [
+    {
+      "participants": [
+        "npc_fj_04_002"
+      ],
+      "knownBy": [
+        "player",
+        "npc_fj_04_002"
+      ],
+      "summary": "韩映雪在雪谷停下脚步。",
+      "quote": "韩映雪在雪谷停下脚步。"
+    }
+  ],
+  "initial": {
+    "time": {
+      "年": 7217,
+      "月": 12,
+      "日": 6,
+      "时辰": "申时",
+      "秒": 6600
+    },
+    "place": "剑麓外山雪谷",
+    "node": "loc_fj_04_001",
+    "at": [
+      "npc_fj_04_002"
+    ],
+    "people": {
+      "沈青舟": {
+        "loss": 0,
+        "effects": []
+      },
+      "韩映雪": {
+        "id": "npc_fj_04_002",
+        "nickname": "白衣客",
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "affinity": 52,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "韩映雪在雪谷停下脚步。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "bag": "1889efa1813364089d0aa06421d4073308826d0fc397c45fb167fe42b4909b48",
+    "oldMark": false
+  },
+  "cold": {
+    "time": {
+      "年": 7217,
+      "月": 12,
+      "日": 6,
+      "时辰": "申时",
+      "秒": 6640
+    },
+    "place": "剑麓外山雪谷",
+    "node": "loc_fj_04_001",
+    "at": [
+      "npc_fj_04_002"
+    ],
+    "people": {
+      "沈青舟": {
+        "loss": 0,
+        "effects": []
+      },
+      "韩映雪": {
+        "id": "npc_fj_04_002",
+        "nickname": "白衣客",
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "affinity": 52,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "韩映雪在雪谷停下脚步。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "bag": "1889efa1813364089d0aa06421d4073308826d0fc397c45fb167fe42b4909b48",
+    "oldMark": false
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 66,
+  "total": 5
+}

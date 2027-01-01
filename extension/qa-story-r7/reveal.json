@@ -1,0 +1,394 @@
+{
+  "name": "reveal",
+  "order": "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "settle",
+    "calls": {
+      "deepseek": 6,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "search_character",
+      "get_character",
+      "prepare_character",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true
+    },
+    "metrics": {
+      "rejected": 0,
+      "settlementAttempts": 1
+    },
+    "rejections": [],
+    "failure": "PAUSED_HARD_CONFLICT",
+    "elapsedMs": 14556
+  },
+  "raw": "风从雪谷深处灌出来，卷着细碎的雪粒掠过山道，寒气里隐约飘着几声远处的剑鸣余音。石阶上积了一层薄雪，踩上去咯吱作响。\n\n沈青舟正沿途巡山，霜华青云靴踏过雪面，身前不远处的山道上迎面走来一道身影。<panel id=\"1\"/>来人乌发以一根素银扁簪利落挽定，脸上依旧覆着面巾，只露出一双端丽清雅的眉眼，裙摆上的鹤羽纹随着步子轻轻晃动。\n\n正是先前在药铺避雨时见过的那位蒙面女医。\n\n两人在石阶上停住步子。沈青舟抬手拱了拱，开口问道：“上次还没请教，你叫什么名字？”\n\n蒙面女医站在原地，面巾下传出温润清亮的声音，简短地答道：“蒙面女医。”\n\n她没有摘下面巾，也没有多说别的。\n\n沈青舟放下手，朝她点了点头：“多谢。”\n\n蒙面女医没有立刻动身，两人仍隔着几步站在雪谷的山道上。\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "plan",
+        "internal": true
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": true
+      }
+    ],
+    "chunks": 12,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "ids": [
+          "npc_fj_04_004"
+        ],
+        "name": true,
+        "present": [
+          "npc_fj_04_004"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "HARD_CONFLICT"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "0e0140701992533488ab8de67f0ae48132abbf48b74c04da10dac978e9d9754a",
+      "receivedHash": "281db390cc03c13fbca5fd1609e2bed47135aad7bdbe4b8f19df8063f37ace31",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "28071680e601944dec2bd9a1755bd4ed672c386d717a3bcd75d28df3c0e60064",
+      "receivedHash": "24a237c49a20fc7fd37ca1baa2febff50e7d6ec87f3982f7bb27efb92907aab7",
+      "calls": [
+        {
+          "tool": "search_character",
+          "args": {
+            "query": "蒙面女医"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "d8fc1ec6554fdac157d6ed6baaf1e6e95206e4fb550fe7867847b7e8e0999923",
+      "receipt": {
+        "hash": "a77a352d0d290b013726b049766af0425235fbf26155cbdbe708acbb298e5a9d",
+        "preview": "{\"accepted\":true,\"result\":{\"items\":[{\"id\":\"npc_fj_04_004\",\"name\":\"白秋禾\",\"称呼\":\"蒙面女医\",\"role\":\"飞雪剑脉传人·大师姐\",\"title\":\"飞雪大师姐\",\"homeNodeId\":\"loc_fj_04_001\",\"faction\":\"天玄剑宗 · 飞雪剑脉\",\"mode\":\"preset\",\"已登场\":true,\"重要性\":\"核心人物\",\"重要性锁定\":false,\"境界\":\"金丹后期\",\"已故\":false,\"关系\":\"初见\"}],\"total\":1}}"
+      },
+      "receivedHash": "9f2fcb25751a48a7a210e71333ed4149f36f28ce864afb3371a3853ca7be73e2",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_fj_04_004"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "7a89ec13c491169f88603243c16968824638f41db32f88c5a3592377cc1e6178",
+      "receipt": {
+        "hash": "0c57a776e668e93494d03c75b60a14e86d887467b009bf2c8163fe5bdef0ec7a",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_fj_04_004\",\"name\":\"白秋禾\",\"称呼\":\"蒙面女医\",\"role\":\"飞雪剑脉传人·大师姐\",\"title\":\"飞雪大师姐\",\"homeNodeId\":\"loc_fj_04_001\",\"faction\":\"天玄剑宗 · 飞雪剑脉\",\"mode\":\"preset\",\"已登场\":true,\"重要性\":\"核心人物\",\"重要性锁定\":false,\"境界\":\"金丹后期\",\"已故\":false,\"关系\":\"初见\",\"外貌\":\"视觉二十二岁，眉眼端丽清雅，暖白肤色透着匀净血气，乌发以素银扁簪利落挽定。举止娴静，筋骨却暗藏荒古圣体的沉稳韧力，声线温润清亮。\",\"身份\":[\"飞雪剑脉传人·大师姐\"],\"灵根\":{\"品阶\":\"双灵根\",\"五"
+      },
+      "receivedHash": "95ec30bcf8ecb5e8af878df506c57e3185239a2da155ffdb75e0b6dbafa7981b",
+      "calls": [
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_fj_04_004"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "fc6910d9656b693eceea3a3946a0e30cff49bb45484d5d5aaf26e0a7df835d77",
+      "receipt": {
+        "hash": "9a0eb30699e96c7f8782ef5cdae7ae63b994c2749c6deb9b81b03ea2f462c052",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_fj_04_004\",\"name\":\"白秋禾\",\"称呼\":\"蒙面女医\",\"role\":\"飞雪剑脉传人·大师姐\",\"title\":\"飞雪大师姐\",\"homeNodeId\":\"loc_fj_04_001\",\"faction\":\"天玄剑宗 · 飞雪剑脉\",\"mode\":\"preset\",\"已登场\":true,\"重要性\":\"核心人物\",\"重要性锁定\":false,\"境界\":\"金丹后期\",\"已故\":false,\"关系\":\"初见\",\"外貌\":\"视觉二十二岁，眉眼端丽清雅，暖白肤色透着匀净血气，乌发以素银扁簪利落挽定。举止娴静，筋骨却暗藏荒古圣体的沉稳韧力，声线温润清亮。\",\"身份\":[\"飞雪剑脉传人·大师姐\"],\"灵根\":{\"品阶\":\"双灵根\",\"五"
+      },
+      "receivedHash": "7551d51a14e910c81b201e1051c6dbbdf33c15ce96ee0aabfa889143d8b35276",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_001",
+              "specificPlace": "剑麓外山雪谷·山道",
+              "timeAnchor": "修仙历7217年12月6日申时",
+              "presentNpcIds": [
+                "npc_fj_04_004"
+              ]
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_fj_04_004"
+                }
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "雪谷山道上，沈青舟与先前在药铺见过的蒙面女医迎面碰上。沈青舟拱手请教姓名。",
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_004"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "女医简短报出本名白秋禾，未多作解释，也未摘下巾子。沈青舟向她道谢。",
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_004"
+                ],
+                "newFacts": [
+                  "蒙面女医的本名是白秋禾。"
+                ]
+              }
+            ],
+            "stopAt": "沈青舟道谢之后，白秋禾未再动身，二人仍立于雪谷山道上，等待玩家下一步回应。",
+            "visibilityGuards": [
+              "白秋禾只简短答出姓名，不主动说明宗门身份、师承与来历；其飞雪剑脉大师姐身份尚未公开。",
+              "双方均未透露额外隐私，沈青舟不得获知对方未言明之事。"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "雪谷风声",
+                "石阶覆雪咯吱作响",
+                "寒气裹着剑鸣余音",
+                "女医面巾下温润清亮的声线"
+              ],
+              "pacing": "短促、干脆的一场问答，一两拍即可收束。",
+              "subtextCues": [
+                "问名是礼节，也是试探靠近；答名简短克制，给对方留了分寸。"
+              ],
+              "doNotInvent": [
+                "不得描写白秋禾摘下面巾或露脸",
+                "不得让对方说出宗门、师承、身份",
+                "不得让二人结为熟人以外的关系"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "9ec0bac1b8198b734febd7e1e20a81ed89efb6f00a5e2e1b4bfecc5b13b46084",
+      "receivedHash": "fd63de0e65cc0bf318e4c1b6a844f98ab68a79a4647cdbb7f5246ebfcc3e168e",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "faf51d14c983421f34759882d7ddd4d3fd913791f13ef5245c798cfbbca59e01",
+      "receivedHash": "5ed01a73c3f51ddac68722ea3aa9654487f92ee467d27c0a044effca6195b77f",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "HARD_CONFLICT",
+            "conflicts": [
+              "玩家要求与拟核对内容称女医『愿意当面告诉我自己的本名，只简短答了姓名』，但主线正文写的是『简短地答道：“蒙面女医。”』——她并未报出本名白秋禾，仅以诨名作答，也未摘巾；若按本名白秋禾入档即与本轮原文不符。"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": null,
+    "battle": false,
+    "at": [],
+    "crowd": [
+      {
+        "who": "沈青舟",
+        "age": 228,
+        "states": []
+      },
+      {
+        "who": "韩映雪",
+        "id": "npc_fj_04_002",
+        "age": 236,
+        "affinity": 52,
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "away": "离场",
+        "states": []
+      },
+      {
+        "who": "厉无常",
+        "id": "npc_enemy_li",
+        "age": 560,
+        "affinity": -80,
+        "relation": "千形宗伏击执事",
+        "away": "离场",
+        "states": []
+      },
+      {
+        "who": "白秋禾",
+        "id": "npc_fj_04_004",
+        "age": 175,
+        "label": "蒙面女医",
+        "known": false,
+        "affinity": 0,
+        "relation": "初见",
+        "away": "离场",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": true,
+      "committed": false,
+      "mesName": false,
+      "candidateName": false
+    }
+  },
+  "initial": {
+    "time": {
+      "年": 7217,
+      "月": 12,
+      "日": 6,
+      "时辰": "申时",
+      "秒": 6600
+    },
+    "place": "剑麓外山雪谷",
+    "node": "loc_fj_04_001",
+    "at": [],
+    "people": {
+      "沈青舟": {
+        "loss": 0,
+        "effects": []
+      },
+      "韩映雪": {
+        "id": "npc_fj_04_002",
+        "relation": "飞雪剑脉脉主（压阵观战）",
+        "affinity": 52,
+        "loss": 0,
+        "effects": []
+      },
+      "厉无常": {
+        "id": "npc_enemy_li",
+        "relation": "千形宗伏击执事",
+        "affinity": -80,
+        "loss": 0,
+        "effects": []
+      },
+      "白秋禾": {
+        "id": "npc_fj_04_004",
+        "nickname": "蒙面女医",
+        "relation": "初见",
+        "affinity": 0,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "archive": [],
+    "bag": "49abde65b4893aed3077d22bbaaae17ac5ae2cc85ee900a9aac6f77df16371d5"
+  },
+  "first": 21,
+  "total": 7
+}
