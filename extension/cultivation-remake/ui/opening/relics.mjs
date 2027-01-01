@@ -78,7 +78,11 @@ export function viewRelic(s,art){
   img.alt=relicLabel(s)+'原画';
   viewer.querySelector('button').innerHTML=icon('close');
   viewer.onclick=()=>viewer.close();
+  // 内框里的模态层不会遮住宿主的退出开局按钮，查看原画时只保留原画自己的关闭入口。
+  const frame=window.frameElement;
+  viewer.onclose=()=>frame?.removeAttribute('data-relic-viewer');
   viewer.showModal();
+  if(frame?.remakeOpening)frame.setAttribute('data-relic-viewer','');
 }
 
 export function bindRelicKeys(fields){

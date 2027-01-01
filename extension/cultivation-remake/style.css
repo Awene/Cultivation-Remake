@@ -23,6 +23,7 @@
 .remake-opening-resources[open] {width:min(440px,calc(100% - 70px));max-height:75dvh;overflow:auto;overflow-wrap:anywhere}
 .remake-opening-resources > details,.remake-opening-resources > div {padding-top:8px}
 .remake-opening-resources select {max-width:100%}
+#remake-opening iframe[data-relic-viewer] ~ :is(button,.remake-opening-resources) {display:none}
 .remake-d-settings {
   padding: 10px 12px;
   border: 1px solid rgba(196, 164, 116, 0.35);

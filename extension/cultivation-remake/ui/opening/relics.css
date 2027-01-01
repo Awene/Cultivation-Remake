@@ -53,7 +53,7 @@
 #book[data-step="8"] .caption span {display:flex;align-items:center;gap:.85em;letter-spacing:.14em}
 #book[data-step="8"] .caption span::before,#book[data-step="8"] .caption span::after {content:'';display:block;width:2.2em;height:1px;background:linear-gradient(to right,transparent,var(--etch))}
 #book[data-step="8"] .caption span::after {transform:rotate(180deg)}
-#relicViewer {background:none;border:0;padding:0;overflow:visible;overscroll-behavior:contain;max-width:100vw;max-height:100dvh;cursor:zoom-out}
+#relicViewer {background:none;border:0;padding:0;overflow:visible;overscroll-behavior:contain;width:fit-content;max-width:100vw;max-height:100dvh;cursor:zoom-out}
 #relicViewer::backdrop {background:rgba(9,16,28,.92)}
 #relicViewer img {display:block;width:auto;height:auto;max-width:100vw;max-height:100dvh;object-fit:contain}
 #relicDismiss {border:1px solid #fffb;color:#fff;position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:#152033ad;border-radius:50%;width:44px;height:44px;cursor:pointer;display:grid;place-items:center}
@@ -61,6 +61,7 @@
 #relicDismiss:focus-visible,#relicDismiss:hover {background:#822b24;outline:2px solid #ffe4ac;outline-offset:2px}
 @media(min-width:761px){
   #book.moon[data-step="8"] #workspace {padding-right:max(var(--outer),env(safe-area-inset-right))}
+  [data-tt] #book.moon[data-step="8"] #workspace {padding-top:max(50px,calc(env(safe-area-inset-top) + 40px))}
   #book .relicChoice {padding-block:clamp(7px,calc(4.35dvh - 24px),30px)}
   #book .relicChoice b {font-size:clamp(21px,min(4.55cqw,3.15dvh),31px);line-height:1.32}
   #book .relicChoice small {font-size:clamp(15px,min(3.35cqw,2.08dvh),19px);line-height:1.55}
@@ -94,6 +95,7 @@
   #book .relicPage {flex:none}
   #book[data-step="8"] .bar {position:static}
   #book[data-step="8"] .bar .tools {position:absolute;top:calc(9px + env(safe-area-inset-top));right:max(4%,env(safe-area-inset-right));gap:6px}
+  [data-tt] #book[data-step="8"] .bar .tools {top:max(50px,calc(env(safe-area-inset-top) + 40px));margin-right:0;z-index:3}
   #book[data-step="8"] .bar .tools button {font-size:0;gap:0;width:34px;height:34px}
   #book[data-step="8"] .landscape .brand {font-size:20px;top:15px}
   #book[data-step="8"] .title {margin-top:0}
