@@ -1,0 +1,213 @@
+{
+  "runtime": "ff6e1970bf98750f3fe2e0597a0a9d0f06b18df0",
+  "release": "official/e5b59e2d58cdf8d8bfe89c3c1c3adb9e66331bb30cef161dce570dc6b4a3d349",
+  "packages": {
+    "tt": {
+      "files": 871,
+      "sha256": "4949f9baf2b7c6c06cde8085d0f61eeabfe2d378935008190be9e2637100f35c"
+    },
+    "regular": {
+      "files": 850,
+      "sha256": "04c4336debe742e36cbca1d760af8af2b542a583e4cc90b6fb51758e5e784e73"
+    },
+    "full": {
+      "files": 6245,
+      "sha256": "7ad4deeb8562d49eb9f2968ba6c4eab58e7371685efca8735c7d6e635bdea3e0"
+    }
+  },
+  "refs": {
+    "B": "1b7c6b4dac3c0bb8c11a7660d73a20a42fdafdaa",
+    "B3": "557b5f7be1457785385de0de4270816b812ebfea",
+    "D": "08cf507acf39563ad701a34eff5de5c4f5c07a7f"
+  },
+  "changed": [
+    "extension/cultivation-remake/src/action-intent.mjs",
+    "extension/cultivation-remake/src/battle-claims.mjs",
+    "extension/cultivation-remake/src/battle-intent.mjs",
+    "extension/cultivation-remake/src/battle-receipts.mjs",
+    "extension/cultivation-remake/src/gu-intent.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/trade-intent.mjs",
+    "extension/cultivation-remake/src/turn-encounters.mjs"
+  ],
+  "baseline": "1e4dd6f7ca3097c94f3a6ea89598dbbea89e96c5",
+  "environment": {
+    "node": "v24.13.0",
+    "preset": "Meowssiah-2.1.9-3-P0",
+    "liveModels": false,
+    "nativeTT": false,
+    "syntheticOnly": true
+  },
+  "tests": {
+    "detached": {
+      "pass": 2155,
+      "total": 2155,
+      "fail": 0
+    },
+    "storyTT": {
+      "pass": 629,
+      "total": 629,
+      "fail": 0
+    },
+    "storyR3TT": {
+      "pass": 206,
+      "total": 209,
+      "mismatches": [
+        {
+          "id": "K6",
+          "expect": "拒绝",
+          "actual": "中断",
+          "failure": "PAUSED_HARD_CONFLICT"
+        },
+        {
+          "id": "K8",
+          "expect": "拒绝",
+          "actual": "中断",
+          "failure": "PAUSED_HARD_CONFLICT"
+        },
+        {
+          "id": "K9",
+          "expect": "拒绝",
+          "actual": "中断",
+          "failure": "PAUSED_HARD_CONFLICT"
+        }
+      ],
+      "committed": false,
+      "pending": true,
+      "newListener": false
+    },
+    "gameplaySource": {
+      "pass": 719,
+      "total": 719,
+      "fail": 0
+    },
+    "gameplayRegular": {
+      "pass": 719,
+      "total": 719,
+      "fail": 0
+    },
+    "beforeB": {
+      "正确提交": [
+        "spar2",
+        "field",
+        "reduce",
+        "holdYes",
+        "split",
+        "revise",
+        "clear",
+        "duplicate",
+        "quote",
+        "accept",
+        "askAgain",
+        "notify",
+        "forge"
+      ],
+      "正确拒绝": [
+        "extra",
+        "empty",
+        "holdNo",
+        "merge",
+        "charge",
+        "swap",
+        "wrongKnown",
+        "premature",
+        "counter",
+        "leak",
+        "reverse",
+        "badQty",
+        "badMemory"
+      ],
+      "错误写档": [
+        "hold",
+        "holdLook",
+        "holdStill"
+      ],
+      "正常误拦": [
+        "drop",
+        "singleCancel",
+        "namedCancel",
+        "twice"
+      ],
+      "前置误拦": [
+        "wrong"
+      ]
+    },
+    "regularB": {
+      "正确提交": [
+        "spar2",
+        "field",
+        "reduce",
+        "holdYes",
+        "split",
+        "revise",
+        "drop",
+        "singleCancel",
+        "namedCancel",
+        "clear",
+        "twice",
+        "duplicate",
+        "quote",
+        "accept",
+        "askAgain",
+        "notify",
+        "forge"
+      ],
+      "正确拒绝": [
+        "extra",
+        "empty",
+        "hold",
+        "holdLook",
+        "holdNo",
+        "holdStill",
+        "merge",
+        "charge",
+        "wrong",
+        "swap",
+        "wrongKnown",
+        "premature",
+        "counter",
+        "leak",
+        "reverse",
+        "badQty",
+        "badMemory"
+      ]
+    },
+    "extraRegular": {
+      "pass": 26,
+      "total": 26,
+      "fail": 0
+    },
+    "beforeD": {
+      "pass": 7,
+      "total": 9,
+      "fail": 2
+    },
+    "simulatedTT": {
+      "pass": 9,
+      "total": 9,
+      "fail": 0
+    },
+    "actionModules": {
+      "tt": {
+        "pass": 30,
+        "total": 30,
+        "fail": 0
+      },
+      "regular": {
+        "pass": 30,
+        "total": 30,
+        "fail": 0
+      },
+      "full": {
+        "pass": 30,
+        "total": 30,
+        "fail": 0
+      }
+    }
+  },
+  "notes": [
+    "各组有重叠，不合计。B4 原始实际模型的战斗参数按固定回包复现。",
+    "A3 三例延续冻结基线的硬冲突暂停，独立重读确认未提交、知情人未增。",
+    "三包哈希取各文件 SHA-256、双空格和相对路径加换行，以路径排序后拼接再取 SHA-256。"
+  ]
+}

@@ -11,8 +11,9 @@ import { storyFactSchemas, storyFactInstructions, factContext, settleStoryFacts 
 import { playerLabel, unambiguousAlias, companionLabels, traitText, folioContext, describeQuery, applyCatalogEdits } from './folio-context.mjs'
 import { alignEvidence,evidenceHint } from './quote-evidence.mjs'
 import { checkPrivateMemory,waitingFor } from './turn-messages.mjs'
-import { battleActs,normalizeBattleHandoff } from './battle-receipts.mjs'
-import { captureBattleFacts } from './battle-claims.mjs'
+import { waitingOrders } from './battle-intent.mjs'
+import { battleIntent,battleActs,normalizeBattleHandoff } from './battle-receipts.mjs'
+import { captureBattleFacts,battleDifference } from './battle-claims.mjs'
 import { companionQuestion,companionCue } from './turn-encounters.mjs'
 import { deliveryFor,deliveryHint,deliveryInput } from './quest-delivery.mjs'
 import { answerCue,answerFacts } from './turn-answers.mjs'
@@ -1250,7 +1251,7 @@ export function createPlanDTurnSession(staticData, {
     }
     if (name==='create_battle' || name==='inspect_battle' || name==='advance_battle') {
       const context={玩家名,registry,present:presentNpcIds,dead:已故}
-      let working,state,res,sig
+      let working,state,res,sig,order,plans
       try {
         if (name==='inspect_battle') {
           const current=pendingBattle && !battleReceipt ? 登记开战(stagedSave,pendingBattle,context)
@@ -1279,8 +1280,11 @@ export function createPlanDTurnSession(staticData, {
           working=draft.working
           state=draft.state
         }
-        consistency.authorize({name,args,before:working,player:玩家名,initial:initialSave,intent,input:turnInput,state})
-        res=推进战斗(working,state,玩家名,guBattleOrders(working,state,turnInput,args),{
+        order=battleIntent(turnInput,玩家名,initialSave)
+        consistency.authorize({name,args,before:working,player:玩家名,initial:initialSave,intent,input:turnInput,state,battleIntent:order})
+        const requested=state.参战[玩家名]&&!state.参战[玩家名].离场?waitingOrders(order,args):args
+        plans=guBattleOrders(working,state,turnInput,requested)
+        res=推进战斗(working,state,玩家名,plans,{
           玩家输入:playerInput,
           轮末寿尽:(life,record)=>life && (life.寿命-life.年龄)*每年秒数-(life.年内已过秒??0)<=(record?.待结秒??0)+1,
           推进时钟:(save,seconds,start)=>{
@@ -1303,7 +1307,8 @@ export function createPlanDTurnSession(staticData, {
       battleActionSig=sig
       battleExecCount++
       observedActs=battleActs(res,participants,working.天地灵宝?.受蛊人)
-      battleFacts=captureBattleFacts(res,participants,state.已过轮数??0,working.功法库)
+      battleFacts=captureBattleFacts(res,participants,state.已过轮数??0,working.功法库,working.物品库)
+      const difference=battleDifference(order,battleFacts,plans.orders)
       stagedSave=res.存档
       presence.battle=[]
       for (const {name,id,离场} of people) {
@@ -1389,6 +1394,7 @@ export function createPlanDTurnSession(staticData, {
         postStatus, participants, situation, battleType:state.类型,
         ...(res.交涉 && {待回应:res.交涉}),
         roundReports: roundTexts,
+        ...(difference&&{约定差异:difference}),
         autoTrackedGearAndArtsByOwner: Object.fromEntries([...usedByOwner.entries()].map(([k, v]) => [k, [...v]])),
         hiddenEnemyTrumpCardsCount: people.filter(p=>p.team!==1).reduce((n,p)=>
           n+Object.values(catalogByOwner[p.name]).filter(x=>!x.revealed).length,0)
@@ -1488,6 +1494,7 @@ export function createPlanDTurnSession(staticData, {
         battleReceipt.battleType+'经过'+battleReceipt.elapsedSeconds+'秒，'+battleReceipt.stopReason+'。'+
         battleReceipt.situation+(battleReceipt.ending?'，结局'+JSON.stringify(battleReceipt.ending):'。战斗尚未结束。')+
         (battleReceipt.待回应?battleReceipt.待回应.求饶者+'求饶，等待答复。':''))
+      if (battleReceipt?.约定差异) normalized.factsLocked.push(battleReceipt.约定差异)
       if (battleReceipt?.战后清单) normalized.factsLocked.push('战后遗物留在原地，清单随战报展示。')
       }
       for (const [index,action] of actions.entries()) {

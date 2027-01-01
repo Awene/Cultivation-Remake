@@ -3,7 +3,7 @@ import {verifyBattleActs,verifyRounds} from './battle-receipts.mjs'
 
 // 只保存战报中可验证的动作，不保存骰面、装备或整段文本。命中事件可能是未命中。
 // 同一阵法的施法者、实际注灵和是否成阵来自结阵事件，不能从 orders 或战后余量推测。
-export function captureBattleFacts(result,participants,prior=0,arts={}){
+export function captureBattleFacts(result,participants,prior=0,arts={},items){
   const people=participants.filter(p=>!p.离场&&!p.id.startsWith('unit:'))
   const rounds=[]
   for(const r of result.逐轮){
@@ -14,6 +14,11 @@ export function captureBattleFacts(result,participants,prior=0,arts={}){
       const index=people.findIndex(p=>p.name===e.行动者)
       if(index<0)continue
       if(e.事件==='结阵')actions.push({index,art:arts[e.功法]?.名称??e.功法,charge:e.注灵,formed:e.结成})
+      else if(e.事件==='物品'&&e.物品){
+        const item=items?.[e.物品]
+        actions.push({index,item:e.物品,label:item?.名称??e.物品,form:item?.形式,remaining:e.剩余,
+          owner:e.持有者?people.findIndex(p=>p.name===e.持有者):index})
+      }
       else if(['命中','俘获','干扰'].includes(e.事件)){
         const target=people.findIndex(p=>p.name===e.目标)
         actions.push({index,attack:true,target,...(e.结果&&{hit:e.结果!=='未命中'})})
@@ -21,7 +26,7 @@ export function captureBattleFacts(result,participants,prior=0,arts={}){
     }
     rounds.push(actions)
   }
-  return {prior,people:people.map(p=>[p.id,p.name]),rounds}
+  return {prior,people:people.map(p=>[p.id,p.name]),rounds,...(items&&{tracksItems:true})}
 }
 
 const unit='(?:个)?(?:轮|回合)'
@@ -55,7 +60,20 @@ function identify(line,people){
   return {indices,body:rest}
 }
 
-function verifyActor(line,people,actions,source,partial){
+// 同一人物的实扣物品按事件计数。使用和未使用都不能靠攻击命中、持有数量或意向推算。
+const useItem=new RegExp('^(?:又|已经|已|实际|共计|共|合计|一共|总共|总计|并)*(没有|并未|没|未|不曾)?(?:使用|消耗|用掉|打出|祭出|掷出|施放)了?(?:('+digits+')张)?(?:的)?([\\u4e00-\\u9fff]{0,13}?符(?:箓)?)(?=$|[向攻击打却对并后给时])')
+function verifyItems(verb,owned,error,partial){
+  const m=useItem.exec(verb)
+  if(!m)return
+  const [,denial,n,label]=m
+  const same=owned.filter(a=>a.item&&(label===a.label||label===a.item||
+    (label==='符'||label==='符箓')&&(a.form==='符箓'||/符(?:箓)?$/.test(a.label))))
+  if(denial){
+    if(same.length&&!partial)error('战报已记录用符。')
+  }else if(!same.length||n&&(amount(n)>same.length||!partial&&amount(n)!==same.length))
+    error('符箓名称、用量或实际使用者不符。')
+}
+function verifyActor(line,people,actions,source,partial,tracksItems){
   const {indices,body}=identify(line,people)
   if(!indices.length)return
   const verb=body.replace(direct,'').replace(/^了/,'')
@@ -65,7 +83,8 @@ function verifyActor(line,people,actions,source,partial){
     const actor=people[i][1],owned=actions.filter(a=>a.index===i)
     const attacks=owned.filter(a=>a.attack)
     const error=s=>conflict(source+'与战斗回执不符，'+actor+s)
-    if(aggressive.test(verb)){
+    if(tracksItems)verifyItems(verb,owned,error,partial)
+    if(aggressive.test(verb)||/^留手(?:攻击|出击|进攻)/.test(verb)){
       if(!attacks.length)error('没有该次主动出手。')
       const target=people.findIndex(([,name])=>verb.includes(name))
       if(target!==-1&&attacks.every(a=>a.target>=0&&a.target!==target))error('攻击对象不符。')
@@ -73,7 +92,7 @@ function verifyActor(line,people,actions,source,partial){
       if(aimed.length&&/^(?:击中|命中)/.test(verb)&&aimed.every(a=>a.hit===false))error('实际攻击未命中。')
       if(aimed.length&&/落空|未命中/.test(verb)&&aimed.every(a=>a.hit===true))error('实际攻击已命中。')
     }
-    if(!partial&&attacks.length&&(passive.test(verb)||/^跳过了?(?:全部|本轮)行动/.test(verb)))error('实际已经出手。')
+    if(!partial&&attacks.length&&(passive.test(verb)||/^(?:只|仅|留在原地|站在原地|原地|在原地|始终|全程)+(?:观察|观望|按兵不动)(?:$|着|她|他|对手|战况)/.test(verb)||/^跳过了?(?:全部|本轮)行动/.test(verb)))error('实际已经出手。')
     if((input||formed)&&body.includes('阵')&&!/并未|未曾|没能|没有|失败|未成|维持中的|原有的|结成的|布下的/.test(body)){
       const named=/(?:布下|布成|结成|布好|结好|布置好|开启|成功布置|成功结出|给|向|为)(?:了)?([^，。]{1,12}?阵)(?!法)/.exec(body)?.[1]
       const charged=owned.filter(a=>a.art&&(!named||named===a.art||body.includes(a.art)))
@@ -125,6 +144,18 @@ export function verifyCombatClaims(proof,texts,source){
     const pos=order?amount(order[1])-prior-1:undefined
     if(order&&!rounds[pos])continue
     const partial=rounds.length>1&&!order&&!/全程|始终|从未|一直|从头到尾/.test(line)
-    verifyActor(line,people,order?rounds[pos]:all,source,partial)
+    verifyActor(line,people,order?rounds[pos]:all,source,partial,facts.tracksItems)
   }
+}
+
+// 约定不能替 NPC 决策。仅在明确约定落空时告知规划和正文，不从“同意”生成阵法。
+export function battleDifference(order,facts,plans){
+  if(!facts.rounds.length)return
+  const expected=order.actions.arrangement
+  if(!expected)return
+  const i=facts.people.findIndex(([id])=>id===expected.id)
+  if(i===-1||facts.rounds.flat().some(a=>a.index===i&&a.art===expected.art))return
+  const side=plans?.find(x=>x.id===expected.id)?.额外
+  const reason=side?.类型==='结阵'?'指令与实战结果不同':side?'另有额外指令':'未指定结阵'
+  return expected.id+'本次没有'+expected.art+'结阵回执（'+reason+'），以战报为准。'
 }

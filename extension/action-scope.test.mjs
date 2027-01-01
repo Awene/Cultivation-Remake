@@ -151,3 +151,31 @@ test('离场强证据在核验重提时仍有效，否定、提问、同伴与�
     assert.deepEqual(run(line),['A'],line)
   }
 })
+
+test('初步方案和真正决定按语气分开，引用与假设保留各自的范围',()=>{
+  const pay=input=>tradeIntent(input,before,player)?.orders.map(r=>[r.id,r.amount])??[]
+  for(const sep of ['。','，']){
+    const p='我本想付给甲方八枚灵石'+sep+'改成六枚'+sep
+    assert.deepEqual(pay(p),[])
+    assert.deepEqual(pay(p+'最后决定只给甲方五枚灵石。'),[['A',5]])
+    assert.deepEqual(pay(p+'最后决定只给甲方五枚灵石。再给乙方六枚灵石。'),[['A',5],['B',6]])
+  }
+  for(const phrase of ['假如我拿到钱','我听说','我在脑中演练'])assert.deepEqual(pay(phrase+'，最后决定只给甲方五枚灵石。'),[])
+})
+
+test('省略给的独立付款和相邻的撤销说明按原始笔次处理',()=>{
+  const pay=input=>tradeIntent(input,before,player).orders.map(o=>[o.id,o.amount])
+  for(const verb of ['另付','另付给']){
+    const two='我先付给甲方三枚灵石作茶钱，'+verb+'乙方五枚灵石作路费。'
+    assert.deepEqual(pay(two),[['A',3],['B',5]])
+    for(const undo of ['算了，后一笔先不付。','算了，给乙方的路费先不付。','取消第二笔。后一笔先不付。','后一笔先不付。']){
+      assert.deepEqual(pay(two+undo),[['A',3]],undo)
+      assert.deepEqual(pay(two+undo+'另付乙方二枚灵石。'),[['A',3],['B',2]])
+    }
+    assert.deepEqual(pay(two+'算了，前一笔不付。'),[['B',5]])
+    assert.deepEqual(pay(two+'算了，前一笔也不付。'),[])
+    assert.deepEqual(pay(two+'取消后一笔，再取消上一笔。'),[])
+    assert.deepEqual(pay(two+'两笔都不付。'),[])
+    assert.deepEqual(pay(two+'算了，换成给乙方七枚灵石。'),[['A',3],['B',7]])
+  }
+})

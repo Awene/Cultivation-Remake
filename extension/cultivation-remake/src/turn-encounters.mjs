@@ -94,7 +94,10 @@ export const combat={
     const expected=played(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
       order.allowed!==false && !(order.background&&order.allowed==null) && !order.spectator && played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
     if(!battle){
-      if(expected)throw Object.assign(Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。'),{missingReceipt:'battle'})
+      const needsMove=(order.actions.main?.kind==='strike'||order.actions.side?.art)&&
+        (order.actions.opponent||initial.战况?.参战?.[player])&&order.allowed!==false&&
+        !order.spectator&&!interrupted&&!paused&&!didNotFight(summary)
+      if(expected||needsMove)throw Object.assign(Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。'),{missingReceipt:'battle'})
       return
     }
     const {panelId,roundsSettled,participants}=battle
@@ -119,7 +122,10 @@ export const combat={
       }
     }
     const proof={panelId,roundsSettled,allies,...(acts&&{acts}),remember:/记住|记下|记到|记入/.test(intent),expected}
-    if(battleFacts)proof.facts=battleFacts
+    if(battleFacts){
+      proof.facts=battleFacts
+      verifyCombatClaims(proof,[summary],'交接')
+    }
     this.check(proof,{panels})
     return proof
   },
