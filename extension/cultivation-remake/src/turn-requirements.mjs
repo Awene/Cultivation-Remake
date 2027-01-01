@@ -8,6 +8,7 @@ import { guClaims } from './gu-receipts.mjs'
 import { handovers, sharedMark } from './item-handover.mjs'
 import { tradeRule } from './trade-receipts.mjs'
 import { bindingRule } from './fact-bindings.mjs'
+import { authorizeNoncombat } from './noncombat-intent.mjs'
 import { gameplayRule } from './gameplay-receipts.mjs'
 import { messages } from './turn-messages.mjs'
 import { answers } from './turn-answers.mjs'
@@ -363,6 +364,7 @@ const payouts={
 // 即使玩家没有预先指明成功，主线也不能凭空宣布已有结构化结果。
 const claims={
   id:'claims',
+  authorize:authorizeNoncombat,
   capture({name,args}){
     if(name==='manage_quest')return args.op
   },

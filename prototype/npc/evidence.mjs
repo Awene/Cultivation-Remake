@@ -150,13 +150,93 @@ function dialogueSpeaker(visible,at,end,actors,save,eligible){
   return id
 }
 
+// 裸姓名本身不是证据。只接受紧邻的当面询名和单人答话，先认问答双方，最后才比对本名。
+// 不拿玩家意图、规划安排或答案反推说话人，也不据此创建新别名。
+const replyMotion=/^(?:闻言|停下(?:步子|脚步)|点(?:了点)?头|颔首|抬(?:起)?头|垂眸|一笑|略一迟疑|(?:隔着(?:面巾|面纱|斗笠))?(?:(?:朝|向)[你我]看|看了?[你我])了?(?:片刻|[一二两三几](?:眼|息|瞬))|(?:也|仍)?(?:没有|未)(?:揭开|摘下|取下|掀起)(?:面巾|面纱|斗笠)|(?:也|仍)?(?:没有|没|未)多说(?:什么|别的)?)$/
+function nameAnswers(save,visible,eligible,quotes,actors){
+  const answers=new Map()
+  const labels=new Map(),people=new Map()
+  for(const [key,p] of Object.entries(save.人物)){
+    const id=p.人物ID,info=p.npc信息
+    if(!info||!eligible.includes(id))continue
+    people.set(id,key)
+    for(const s of [info.称呼,...priorLabels(info)]){
+      if(!s||s==='初见之人')continue
+      for(const label of s.length>=4?[s,s.slice(-2)]:[s]){
+        if(!labels.has(label))labels.set(label,new Set())
+        labels.get(label).add(id)
+      }
+    }
+  }
+  if(!people.size)return answers
+  const roles=[...labels.keys()].sort((a,b)=>b.length-a.length)
+  const single=people.size===1?people.keys().next().value:undefined
+  function person(label){
+    const ids=labels.get(label)
+    if(ids)return ids.size===1?ids.values().next().value:undefined
+    return /^[她他]?$/.test(label)?single:undefined
+  }
+  let previous
+  for(const [at,end] of quotes){
+    const prior=previous
+    previous={at,end}
+    const answer=/^\s*(?:我叫|在下名叫)?([\p{Script=Han}]{2,4})[。！.!]?\s*$/u.exec(visible.slice(at+1,end-1))
+    if(!answer)continue
+    const preceding=visible.slice(Math.max(at-220,prior?.end??0),at).trimEnd()
+    const start=Math.max(preceding.lastIndexOf('。'),preceding.lastIndexOf('？'),preceding.lastIndexOf('?'))
+    const lead=preceding.slice(start+1).trim()
+    if(!lead||lead.length>100||/[；;！!\n]/.test(lead))continue
+    let question
+    if(start!==-1)question=preceding.slice(0,start).trim().split(sentence).at(-1)?.trim()
+    else if(prior){
+      const asked=visible.slice(prior.at+1,prior.end-1).trim()
+      const intro=visible.slice(Math.max(0,prior.at-100),prior.at).trim().split(sentence).at(-1)?.trim()
+      if(!/[：:]$/.test(intro)||!/[？?]$/.test(asked))continue
+      question=intro.slice(0,-1)+asked.slice(0,-1)
+    }
+    if(!question||question.length>80)continue
+    // 限制问句的宾语，避免“她师父叫什么”或关于第三人的问话替本人作证。
+    const query=/^[你我](?:在[^，,。！？]{1,12}站定[，,])?(?:开口|轻声|低声|当面|直接)?(?:向(.{1,12}?))?(?:询问|问道|问起|问)(.{0,12}?)(?:怎么称呼|如何称呼|叫什么(?:名字)?|姓名|名字|本名|芳名|尊姓大名|姓甚名谁)$/u.exec(question)
+    if(!query)continue
+    const object=query[2].replace(/(?:敢问|请问|你|您|的)$/,'')
+    if(query[1]&&object)continue
+    const asked=query[1]||object
+    const id=person(asked)
+    if(!id)continue
+    const role=roles.find(k=>lead.startsWith(k))??lead.match(/^[她他]/)?.[0]
+    if(!role)continue
+    if(/^[她他]$/.test(role)){
+      if(/^[她他]$/.test(asked)&&role!==asked)continue
+    }else if(person(role)!==id)continue
+    const tail=lead.slice(role.length)
+    if(otherSubject.test(tail)||actors(tail).size||reported.test(tail))continue
+    const clauses=tail.split(/[，,]/).map(s=>s.trim())
+    // 只跨同一个人的短动作，不穿过另一个发话人、引用、意向或否定。
+    if(!/^(?:只|才|便|随即|随后|轻轻|缓缓|向你|对你|向我|对我)*(?:[低轻小柔沉]声)?(?:开口)?(?:道|说|说道|回答|答道|答|回道|应道|报上本名|报出姓名)[：:]$/.test(clauses.pop()))continue
+    if(!clauses.every(s=>replyMotion.test(s)))continue
+    const after=visible.slice(end,end+96).trimStart().split(sentence)[0]
+    if(/抢答|插话|代答|替.{0,12}(?:答|报|说)|声音.{0,10}(?:传来|来自)|说话的|(?:别人|旁人|另[一有]).{0,6}(?:说|答|道)/.test(after)||
+       /(?:说|回答|答道|应道|开口)/.test(after)&&[...actors(after)].some(other=>other!==id))continue
+    const alias=answer[1]
+    if(people.get(id)===alias)answers.set(at,{id,alias,pos:at+1+answer[0].lastIndexOf(alias)})
+  }
+  return answers
+}
+
 export function publicIntroductions(save,visible,eligible,panels,onName){
-  if(!eligible?.length||!/(?:自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
+  if(!eligible?.length||!/(?:问|自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
   const {actors,names}=namesOf(save,[])
   const {main,quotes}=narration(visible)
-  for(const match of visible.matchAll(selfName)){
+  const answers=visible.includes('问')?nameAnswers(save,visible,eligible,quotes,actors):new Map()
+  const statements=new Map([...visible.matchAll(selfName)].map(m=>[m.index,m]))
+  for(const at of [...new Set([...statements.keys(),...answers.keys()])].sort((a,b)=>a-b)){
+    const reply=answers.get(at)
+    if(reply){
+      record(reply.id,reply.alias,reply.pos)
+      continue
+    }
+    const match=statements.get(at)
     // “他自称某某”中的自称位于他人台词内，不能绑定引号外的说话人。
-    const at=match.index
     if(match[1]?!quotes.has(at):main[at]!==visible[at])continue
     const prefix=main.slice(0,at)
     const speaker=prefix.split(sentence).at(-1)
@@ -175,13 +255,16 @@ export function publicIntroductions(save,visible,eligible,panels,onName){
     const voice=previous&&/^(?:面纱|帘|斗笠|口罩)(?:下|后|里)传出[^，。]{0,12}声音[：:]$/.test(local)
     if(local&&!direct&&!voice&&!actors(local).has(id)&&!/^(?:随后|接着|又|便|再|才|转身|微笑|笑|抱拳|作揖|拱手|摘下|揭下|郑重|缓缓|[低轻沉柔朗高扬颤小]声|纠正|改口|答道|道|说)/.test(local))continue
     if(!eligible.includes(id)||/^(?:自己|一位|一个|来自|只是|路过|不知|并非|姓|名叫|是|叫|本|有|无意|愿意|可以|不|在|打算|并未|能|曾|受)/.test(alias))continue
-    if(names.has(alias)&&(!names.get(alias).has(id)||names.get(alias).size>1))continue
+    record(id,alias,at+match[0].length-match[3].length,speaker)
+  }
+  function record(id,alias,pos,speaker=''){
+    if(names.has(alias)&&(!names.get(alias).has(id)||names.get(alias).size>1))return
     const [key,p]=Object.entries(save.人物).find(([,person])=>person.人物ID===id)
     const info=p.npc信息,old=info.称呼
-    if([key,old,...priorLabels(info)].some(n=>n&&speaker.includes(n)&&otherSubject.test(speaker.split(n).at(-1))))continue
-    onName?.(id,alias,at+match[0].length-match[3].length)
+    if([key,old,...priorLabels(info)].some(n=>n&&speaker.includes(n)&&otherSubject.test(speaker.split(n).at(-1))))return
+    onName?.(id,alias,pos)
     if(alias===key)info.姓名已公开=true
-    if(alias===old)continue
+    if(alias===old)return
     const prior=new Set(priorLabels(info))
     if(old&&old!==key&&old!=='初见之人')prior.add(old)
     prior.delete(alias)

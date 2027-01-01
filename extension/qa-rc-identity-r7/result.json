@@ -1,0 +1,139 @@
+{
+  "ring": {
+    "input": "我借魔戒隐身，把林弦脚边空着的竹匾翻个面，躲在廊柱旁看看她会怎么反应。等她看完，我走回檐下，解除隐身，朝她打声招呼。",
+    "actual": {
+      "tool": "noncombat_check",
+      "args": {
+        "step": 1,
+        "scene": "盗取",
+        "actorName": "谢云桥",
+        "targetName": "林弦"
+      }
+    },
+    "original": [
+      "谢云桥对林弦进行盗取，失败。",
+      "谢云桥 · 盗取 · 境界分 5，机敏修正 -1，合计 4"
+    ],
+    "denied": {
+      "accepted": false,
+      "error": "未确认玩家本轮有盗取行动。按实际动作处理，不用盗取代替隐匿、查看或挪动物品；日常动作无需判定。",
+      "panelId": null,
+      "result": {
+        "status": "rejected",
+        "elapsedSeconds": 0
+      }
+    },
+    "corrected": {
+      "feedback": "未确认玩家本轮有盗取行动。按实际动作处理，不用盗取代替隐匿、查看或挪动物品；日常动作无需判定。",
+      "panels": {
+        "start": {
+          "type": "scene"
+        }
+      },
+      "disk": {
+        "pending": false,
+        "committed": true,
+        "mesName": false,
+        "candidateName": false
+      },
+      "body": "你借魔戒隐身，把空竹匾翻了个面。林弦看见竹匾翻了个面，疑惑地望着它。你在檐下现身向她招呼。\n<story_end/>"
+    }
+  },
+  "reveal": {
+    "input": "我在药铺再次遇到之前见过的蒙面女医，向她询问姓名。她愿意当面告诉我自己的本名。听完，我向她行礼致谢。",
+    "actualRequests": 14,
+    "original": "PAUSED_HARD_CONFLICT",
+    "added": "固定 OK 核验",
+    "early": {
+      "count": 1,
+      "at": false,
+      "internalKey": true,
+      "known": false,
+      "label": "蒙面女医",
+      "prior": [],
+      "compressed": false,
+      "saved": false,
+      "swipe": false,
+      "card": false,
+      "kind": "first",
+      "panelLabel": "蒙面女医",
+      "nameList": false,
+      "roster": "蒙面女医",
+      "rosterName": false,
+      "background": false,
+      "folioName": false,
+      "archive": false,
+      "memoryCount": 0,
+      "chapters": false
+    },
+    "current": {
+      "count": 1,
+      "at": true,
+      "internalKey": true,
+      "known": true,
+      "label": "白秋禾",
+      "prior": [
+        "蒙面女医"
+      ],
+      "compressed": false,
+      "saved": true,
+      "swipe": true,
+      "card": true,
+      "kind": "return",
+      "panelLabel": "白秋禾",
+      "nameList": true,
+      "roster": "白秋禾",
+      "rosterName": true,
+      "background": false,
+      "folioName": true,
+      "archive": false,
+      "memoryCount": 0,
+      "chapters": false
+    },
+    "continued": {
+      "count": 1,
+      "at": true,
+      "internalKey": true,
+      "known": true,
+      "label": "白秋禾",
+      "prior": [
+        "蒙面女医"
+      ],
+      "compressed": false,
+      "saved": true,
+      "swipe": true,
+      "card": false,
+      "kind": "none",
+      "nameList": true,
+      "roster": "白秋禾",
+      "rosterName": true,
+      "background": false,
+      "folioName": true,
+      "archive": false,
+      "memoryCount": 0,
+      "chapters": false
+    },
+    "other": {
+      "count": 1,
+      "at": true,
+      "internalKey": true,
+      "known": false,
+      "label": "蒙面女医",
+      "prior": [],
+      "compressed": false,
+      "saved": false,
+      "swipe": false,
+      "card": false,
+      "kind": "return",
+      "panelLabel": "蒙面女医",
+      "nameList": false,
+      "roster": "蒙面女医",
+      "rosterName": false,
+      "background": false,
+      "folioName": false,
+      "archive": false,
+      "memoryCount": 0,
+      "chapters": false
+    }
+  }
+}

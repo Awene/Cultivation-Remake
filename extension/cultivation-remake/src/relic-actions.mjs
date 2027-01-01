@@ -14,7 +14,7 @@ export function withRelicTools(tools,save,player){
 
 const guRule='永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。'
 const fieldRule='平然立场仅在战外影响附近能交流的智慧生物对主角的态度。保有常识、个性和日常目的，自然接纳主角干涉，不拒绝、不敌对，不主动讨好，不凭空知情。动物、妖兽和怪物不受影响。'
-const ringRule='魔戒仅在战外可按主角意愿描写隐身。旁人能见后果，不能察觉或反击隐身行为。正常交流照常，入战无效，其他行动按实际回执。'
+const ringRule='魔戒仅在战外随主角意愿隐身、现身，能力常驻，不穿脱。旁人能见后果，不能察觉或反击隐身行为。交流照常，入战无效，其他行动按回执。'
 function storyRule(save,player){
   if(save.战况)return
   if(hasRelic(save,player,'field'))return fieldRule
