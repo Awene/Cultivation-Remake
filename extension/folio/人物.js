@@ -153,6 +153,54 @@ function turnFace(card,back,focusKey,showRoles=false){
   card.querySelector('[data-key="'+focusKey+'"]').focus({preventScroll:true})
   reflect()
 }
+// 本入口只读当前楼层投影。未携带也可查看白羽，不向行囊或状态条补一条记录。
+function relicIcon(relic,size){
+  const def=relic?{kind:'天地灵宝',name:relic.name}:{kind:'开局选项',name:'不携带'}
+  return RemakeIcons.icon(def,{size})
+}
+function relicStatus(r){
+  if(!r)return '未携带'
+  if(r.id==='gu')return r.bound?'已结契':'未结契'
+  if(r.id==='field')return r.paused?'战时暂停':'战外生效'
+  return '常驻'
+}
+function relicEntry(p){
+  const r=p.relic,hint=r?r.name+' · '+relicStatus(r):relicStatus(r)
+  return button('inspect:天地灵宝',relicIcon(r,34)+'天地灵宝'+icon('right'),
+    'aria-haspopup="dialog" aria-controls="inspect" title="'+hint+'" aria-label="天地灵宝，'+hint+'，查看详情"','relicEntry')
+}
+function showRelic(dialog,p){
+  if(p.id!=='su')return
+  const r=p.relic,id=r?.id||'none'
+  const detail={
+    gu:['本世尚可施蛊一次。','点名在场且在世的一人施蛊，无视境界，必定结契。受蛊人永久听从你的明确命令，仍保有自己的性格和意识。'],
+    bound:['本世已用尽，不能再次施蛊。','受蛊人永久听从你的明确命令，仍保有自己的性格和意识。结契后无法改换受蛊人。'],
+    furnace:['新制与配方复刻时自动生效。','新制与复刻必成。正常降品后再升一品，最高天品。词条预算增加五成，消耗品产量翻倍。可与普通器具叠加，素材加工与改铸除外。'],
+    ring:['隐匿判定必定成功。','战外可在行动中直接描述隐身。旁人仍能看见行动的后果。交战时无法借此隐身或脱离战斗。'],
+    field:[r?.paused?'战后自动恢复。':'仅影响战外剧情，交战时暂停。','附近能交流的智慧生物会自然接纳你的干涉，好感与关系数值不变。动物、妖兽和怪物不受影响。'],
+    none:['本世未选择天地灵宝。','只携所学与行囊，凭自身入道。']
+  }
+  const [headline,effect]=detail[r?.bound?'bound':id]
+  const note=r?'灵宝随身，不占装备栏，无法穿脱、转交或关闭。':'天地灵宝只在开局时选择。'
+  const {portrait,wide}=port.relicArt(id)
+  dialog.dataset.mode='天地灵宝'
+  dialog.innerHTML='<header><h2 id="panelTitle">天地灵宝</h2>'+smallButton('dismiss','close','关闭详情')+'</header>'+
+    '<div class="relicContents" role="region" aria-label="灵宝图文" tabindex="0" data-relic="'+id+'">'+
+      '<figure class="relicPlate"><picture>'+(wide?'<source media="(max-width:640px)" width="1672" height="941">':'')+
+      '<img width="1122" height="1402" alt="'+(r?r.name+'立绘':'云山间的白羽')+'"></picture></figure>'+
+      '<section class="relicText"><div class="relicHeading"><h3>'+(r?.name||'无灵宝')+'</h3>'+
+      '<span class="relicStatus'+(r?.bound||r?.paused?' stopped':'')+'">'+relicStatus(r)+'</span></div>'+
+      '<p class="relicHeadline">'+headline+'</p><div class="relicDivider" aria-hidden="true"><i></i></div>'+
+      '<h4>'+(r?.idea||'自行问道')+'</h4><p class="relicEffect">'+effect+'</p><p class="relicNote">'+note+'</p></section></div>'
+  const plate=dialog.querySelector('.relicPlate'),img=plate.querySelector('img')
+  // 无开局图包时会收到 1×1 占位图，仍保留共用图鉴和完整文字。
+  function fallback(){plate.innerHTML=relicIcon(r,112)}
+  img.onerror=fallback
+  img.onload=()=>{if(img.naturalWidth<=1)fallback()}
+  if(wide)plate.querySelector('source').srcset=wide
+  img.src=portrait
+  dialog.showModal()
+}
 function details(p,list){
   const npc=p.id!=='su'
   if(npc&&!p.meters){
@@ -164,7 +212,7 @@ function details(p,list){
     return '<article class="characterSheet npcSheet sparse" aria-label="'+p.name+'人物概览">'+characterCard(p)+
       '<div class="npcIntro">'+bondLine(p,list)+'</div>'+roots+footer+'</article>'
   }
-  const footer=npc?bondLine(p,list,statusLine(p)):statusLine(p)
+  const footer=npc?bondLine(p,list,statusLine(p)):statusLine(p)+relicEntry(p)
   return '<article class="characterSheet'+(npc?' npcSheet':'')+'" aria-label="'+p.name+'人物概览">'+
     characterCard(p)+vitalPanel(p)+foundations(p)+'<div class="footnote">'+footer+'</div></article>'
 }
