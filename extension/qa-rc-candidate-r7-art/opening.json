@@ -1,0 +1,849 @@
+[
+  {
+    "kind": "regular",
+    "id": "",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-none.webp": [
+        1122,
+        1402
+      ],
+      "relic-gu.webp": [
+        1122,
+        1402
+      ],
+      "relic-furnace.webp": [
+        1122,
+        1402
+      ],
+      "relic-ring.webp": [
+        1122,
+        1402
+      ],
+      "relic-field.webp": [
+        1122,
+        1402
+      ],
+      "relic-none-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-gu-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-furnace-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-field-wide.webp": [
+        1672,
+        941
+      ]
+    },
+    "screens": [
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 536,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 320,
+        "height": 390,
+        "scroll": 401,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 176,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 760,
+        "height": 392,
+        "scroll": 357,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 173,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 761,
+        "height": 570,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 519,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 820,
+        "height": 1024,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 824,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 1024,
+        "height": 650,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 510,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      }
+    ],
+    "saved": {
+      "relic": null,
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "regular",
+    "id": "gu",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-gu.webp": [
+        1122,
+        1402
+      ]
+    },
+    "screens": [],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "gu"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "regular",
+    "id": "furnace",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-furnace.webp": [
+        1122,
+        1402
+      ]
+    },
+    "screens": [],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "furnace"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "regular",
+    "id": "ring",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-ring.webp": [
+        1122,
+        1402
+      ]
+    },
+    "screens": [],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "ring"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "regular",
+    "id": "field",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-field.webp": [
+        1122,
+        1402
+      ]
+    },
+    "screens": [],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "field"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "tt",
+    "id": "ring",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-none.webp": [
+        1122,
+        1402
+      ],
+      "relic-gu.webp": [
+        1122,
+        1402
+      ],
+      "relic-furnace.webp": [
+        1122,
+        1402
+      ],
+      "relic-ring.webp": [
+        1122,
+        1402
+      ],
+      "relic-field.webp": [
+        1122,
+        1402
+      ],
+      "relic-none-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-gu-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-furnace-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-field-wide.webp": [
+        1672,
+        941
+      ]
+    },
+    "screens": [
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 536,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 320,
+        "height": 390,
+        "scroll": 401,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 176,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      }
+    ],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "ring"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "tt",
+    "id": "gu",
+    "missing": true,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {},
+    "screens": [
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 536,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 320,
+        "height": 390,
+        "scroll": 401,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 176,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      }
+    ],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "gu"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  },
+  {
+    "kind": "full",
+    "id": "field",
+    "missing": false,
+    "icons": [
+      {
+        "id": "",
+        "form": "custom-24",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "gu",
+        "form": "custom-25",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "furnace",
+        "form": "custom-26",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "ring",
+        "form": "custom-27",
+        "size": [
+          160,
+          160
+        ]
+      },
+      {
+        "id": "field",
+        "form": "custom-28",
+        "size": [
+          160,
+          160
+        ]
+      }
+    ],
+    "images": {
+      "relic-none.webp": [
+        1122,
+        1402
+      ],
+      "relic-gu.webp": [
+        1122,
+        1402
+      ],
+      "relic-furnace.webp": [
+        1122,
+        1402
+      ],
+      "relic-ring.webp": [
+        1122,
+        1402
+      ],
+      "relic-field.webp": [
+        1122,
+        1402
+      ],
+      "relic-none-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-gu-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-furnace-wide.webp": [
+        1672,
+        941
+      ],
+      "relic-field-wide.webp": [
+        1672,
+        941
+      ]
+    },
+    "screens": [
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 536,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 320,
+        "height": 390,
+        "scroll": 401,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 176,
+        "bottom": 0,
+        "overflow": []
+      },
+      {
+        "width": 1320,
+        "height": 884,
+        "scroll": 0,
+        "decor": [],
+        "page": 0,
+        "overflowX": "hidden",
+        "body": 671,
+        "bottom": 0,
+        "overflow": []
+      }
+    ],
+    "saved": {
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "field"
+      },
+      "reads": 1,
+      "writes": 1,
+      "models": 0,
+      "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+      "persisted": true,
+      "user": true
+    }
+  }
+]
