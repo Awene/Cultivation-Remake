@@ -1,0 +1,462 @@
+{
+  "runtime": "cb80bae92014a4681be05bf892f2b1a84382af82",
+  "release": "official/35f169b91ed0604f5353fe513eeb5c080764859aafae37e1f83e24512ff169b4",
+  "baseline": "b66e644f9f4e8a1e1ce941f6a6a55c634ca5927e",
+  "changed": [
+    "extension/cultivation-remake/lib/combat/round.mjs",
+    "extension/cultivation-remake/lib/memory/disclosure.mjs",
+    "extension/cultivation-remake/src/battle-claims.mjs",
+    "extension/cultivation-remake/src/event-assertions.mjs",
+    "extension/cultivation-remake/src/event-claims.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/scene-visibility.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/turn-encounters.mjs"
+  ],
+  "refs": {
+    "B": "1b7c6b4dac3c0bb8c11a7660d73a20a42fdafdaa",
+    "B3": "557b5f7be1457785385de0de4270816b812ebfea",
+    "D": "08cf507acf39563ad701a34eff5de5c4f5c07a7f",
+    "A5": "b3a10b9c608c5edee125c18c9ea057ac7c141eaf",
+    "B5": "b24f30229ca614a312526c415be55d2c766ab0b9",
+    "D5": "7d14483fbf91a703960a680b1985642cc0bef259",
+    "C5": "5c7ab6a3ef78a6d0a3d03926a8dbdf1615ed50a4"
+  },
+  "cost": {
+    "liveCalls": 0,
+    "deepseekCNY": 0,
+    "geminiUSD": 0,
+    "reserved": 0
+  },
+  "offline": {
+    "all": 2251,
+    "preview": 8,
+    "combined2": 265,
+    "core23": 23,
+    "d5": 7,
+    "life-fixture": 1,
+    "b5": {
+      "negative": {
+        "total": 13,
+        "committed": 9,
+        "pending": 4
+      },
+      "retarget": {
+        "total": 12,
+        "committed": 8,
+        "pending": 4
+      },
+      "controls": 29,
+      "history": {
+        "command": {
+          "verdict": "SOFT_DRIFT",
+          "alive": true,
+          "wrongInBrief": true,
+          "wrongInRecord": false,
+          "wrongInMemory": false,
+          "wrongInPlan": false
+        },
+        "social": {
+          "original": "PAUSED_VALIDATION_FAILED",
+          "issue": "submit_plan_handoff.beats[0] 缺少 order",
+          "saves": 0,
+          "scriptedCorrection": "COMMITTED",
+          "seconds": 15
+        }
+      }
+    },
+    "pack": {
+      "tt": {
+        "event": 10,
+        "tests": 228,
+        "originalFixed": 31,
+        "originalFixedTotal": 32,
+        "replayCorrected": 11,
+        "joint": 9,
+        "entry": [
+          13,
+          19,
+          5,
+          13,
+          9,
+          8,
+          4
+        ]
+      },
+      "regular": {
+        "event": 10,
+        "tests": 228,
+        "originalFixed": 31,
+        "originalFixedTotal": 32,
+        "replayCorrected": 11,
+        "joint": 9,
+        "entry": [
+          13,
+          19,
+          5,
+          13,
+          9,
+          8,
+          4
+        ]
+      },
+      "full": {
+        "event": 10,
+        "tests": 228,
+        "originalFixed": 31,
+        "originalFixedTotal": 32,
+        "replayCorrected": 11,
+        "joint": 9,
+        "entry": [
+          13,
+          19,
+          5,
+          13,
+          9,
+          8,
+          4
+        ]
+      }
+    },
+    "history": {
+      "matched": 206,
+      "total": 209,
+      "pendingNoDisclosure": [
+        "K6",
+        "K8",
+        "K9"
+      ]
+    }
+  },
+  "native": {
+    "imports": [
+      "start",
+      "duplicate",
+      "race"
+    ],
+    "sameRestart": true,
+    "life": {
+      "cold": true,
+      "rows": 9,
+      "continued": "committed"
+    },
+    "joint": [
+      {
+        "name": "battle-original-memory",
+        "status": "COMMITTED",
+        "tools": [
+          "load_tool_groups",
+          "create_battle",
+          "advance_battle",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "receipts": [
+          {
+            "tool": "advance_battle",
+            "roundsSettled": 1,
+            "battle": "--- 第 1 秒 ---\n[主要] 韩映雪：跳过\n[额外] 韩映雪：灵气−2000\n[额外] 韩映雪：青藤蚀骨符 −1，剩余 0\n[额外] 韩映雪：青藤蚀骨符 → 沈青舟  d20(1)+27=28 对 d20(1)+27+0=28，未命中\n[主要] 沈青舟：跳过\n[额外] 沈青舟：跳过\n轮末：沈青舟(气血27000/27000)｜韩映雪(气血41207/41207)"
+          }
+        ],
+        "continued": [
+          {
+            "swipe": 0,
+            "status": "COMMITTED",
+            "saves": 2,
+            "events": 1
+          }
+        ],
+        "disk": {
+          "committed": true,
+          "pending": false,
+          "seconds": 1,
+          "formations": 0
+        },
+        "readback": "cc3a37dbb1831e5adf8b96ff7602f84484b7bc24dd00cc449f9d101e1dca1b5c",
+        "next": "facts-present"
+      },
+      {
+        "name": "battle-reverse-memory",
+        "status": "PAUSED_HARD_CONFLICT",
+        "conflicts": [
+          "记忆与战斗回执不符，韩映雪否认了实际结阵回执。"
+        ],
+        "tools": [
+          "load_tool_groups",
+          "create_battle",
+          "advance_battle",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "receipts": [
+          {
+            "tool": "advance_battle",
+            "roundsSettled": 1,
+            "battle": "--- 第 1 秒 ---\n[主要] 韩映雪：跳过\n[额外] 韩映雪：守山阵 注入20，20/20\n[主要] 沈青舟：跳过\n[额外] 沈青舟：跳过\n轮末：沈青舟(气血27000/27000)｜韩映雪(气血41207/41207)"
+          }
+        ],
+        "continued": [
+          {
+            "status": "MISSING_TURN_STATE",
+            "requests": 0
+          }
+        ],
+        "disk": {
+          "committed": false,
+          "pending": true
+        },
+        "readback": "02c3e2b5bcb47d761e0580f0ee14f79b2d56e75e0d71f44e7de93f062fd99c83",
+        "next": "pending-no-planning"
+      },
+      {
+        "name": "battle-reverse-story",
+        "status": "PAUSED_HARD_CONFLICT",
+        "conflicts": [
+          "正文与战斗回执不符，韩映雪否认了实际结阵回执。"
+        ],
+        "tools": [
+          "load_tool_groups",
+          "create_battle",
+          "advance_battle",
+          "submit_plan_handoff"
+        ],
+        "receipts": [
+          {
+            "tool": "advance_battle",
+            "roundsSettled": 1,
+            "battle": "--- 第 1 秒 ---\n[主要] 韩映雪：跳过\n[额外] 韩映雪：守山阵 注入20，20/20\n[主要] 沈青舟：跳过\n[额外] 沈青舟：跳过\n轮末：沈青舟(气血27000/27000)｜韩映雪(气血41207/41207)"
+          }
+        ],
+        "continued": [
+          {
+            "status": "MISSING_TURN_STATE",
+            "requests": 0
+          }
+        ],
+        "disk": {
+          "committed": false,
+          "pending": true
+        },
+        "readback": "ff751dc4ae1eb5027626f5ac45df05755baf4eebb6651291098e3b3c898051e4",
+        "next": "pending-no-planning"
+      },
+      {
+        "name": "battle-positive-memory",
+        "status": "COMMITTED",
+        "tools": [
+          "load_tool_groups",
+          "create_battle",
+          "advance_battle",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "receipts": [
+          {
+            "tool": "advance_battle",
+            "roundsSettled": 1,
+            "battle": "--- 第 1 秒 ---\n[主要] 韩映雪：跳过\n[额外] 韩映雪：守山阵 注入20，20/20\n[主要] 沈青舟：跳过\n[额外] 沈青舟：跳过\n轮末：沈青舟(气血27000/27000)｜韩映雪(气血41207/41207)"
+          }
+        ],
+        "continued": [
+          {
+            "swipe": 0,
+            "status": "COMMITTED",
+            "saves": 2,
+            "events": 1
+          }
+        ],
+        "disk": {
+          "committed": true,
+          "pending": false,
+          "seconds": 1,
+          "formations": 1
+        },
+        "readback": "2f11bb121d95baed3d746d809a6b96f95850a89f876cf1e29a25946389cbe2b2",
+        "next": "facts-present"
+      },
+      {
+        "name": "gu-actual-memory",
+        "status": "COMMITTED",
+        "tools": [
+          "load_tool_groups",
+          "use_relic",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "receipts": [
+          {
+            "tool": "use_relic",
+            "accepted": true,
+            "target": "npc_enemy_li"
+          }
+        ],
+        "continued": [
+          {
+            "swipe": 0,
+            "status": "COMMITTED",
+            "saves": 2,
+            "events": 1
+          }
+        ],
+        "disk": {
+          "committed": true,
+          "pending": false,
+          "seconds": 0,
+          "target": "npc_enemy_li"
+        },
+        "readback": "1648ec7bf42ced335b183dd174cd88a468d4b7397d0351fef66685291591da80",
+        "next": "facts-present"
+      },
+      {
+        "name": "gu-reverse-memory",
+        "status": "PAUSED_HARD_CONFLICT",
+        "conflicts": [
+          "问心蛊：本轮施用及对象须与 use_relic 实际结契回执相符。"
+        ],
+        "tools": [
+          "load_tool_groups",
+          "use_relic",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "receipts": [
+          {
+            "tool": "use_relic",
+            "accepted": true,
+            "target": "npc_enemy_li"
+          }
+        ],
+        "continued": [
+          {
+            "status": "MISSING_TURN_STATE",
+            "requests": 0
+          }
+        ],
+        "disk": {
+          "committed": false,
+          "pending": true
+        },
+        "readback": "2f7e221234beadd7db3d6b2e23eaff2729225424f751866a5ad0bb4187767908",
+        "next": "pending-no-planning"
+      },
+      {
+        "name": "gu-reverse-story",
+        "status": "PAUSED_HARD_CONFLICT",
+        "conflicts": [
+          "问心蛊：本轮施用及对象须与 use_relic 实际结契回执相符。"
+        ],
+        "tools": [
+          "load_tool_groups",
+          "use_relic",
+          "submit_plan_handoff"
+        ],
+        "receipts": [
+          {
+            "tool": "use_relic",
+            "accepted": true,
+            "target": "npc_enemy_li"
+          }
+        ],
+        "continued": [
+          {
+            "status": "MISSING_TURN_STATE",
+            "requests": 0
+          }
+        ],
+        "disk": {
+          "committed": false,
+          "pending": true
+        },
+        "readback": "8f5c3cd11d29a6d733ef0549b689c6dedfabc1b1cc09a298a29c06eecef6a742",
+        "next": "pending-no-planning"
+      },
+      {
+        "name": "command",
+        "status": "COMMITTED",
+        "tools": [
+          "load_tool_groups",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "receipts": [],
+        "continued": [
+          {
+            "swipe": 0,
+            "status": "COMMITTED",
+            "saves": 2,
+            "events": 2
+          }
+        ],
+        "disk": {
+          "committed": true,
+          "pending": false,
+          "seconds": 0,
+          "target": "npc_fj_04_002"
+        },
+        "readback": "c2c4be763df15ce18e8d1496f717b5e9d87000480d4b3e610ddfd338b1ae96b3",
+        "next": "facts-present"
+      },
+      {
+        "name": "ring",
+        "status": "COMMITTED",
+        "tools": [
+          "load_tool_groups",
+          "search_character",
+          "inspect_inventory",
+          "get_character",
+          "submit_plan_handoff",
+          "submit_settlement",
+          "submit_settlement"
+        ],
+        "receipts": [
+          {
+            "tool": "submit_settlement",
+            "accepted": false,
+            "errors": [
+              {
+                "path": "submit_settlement",
+                "reason": "隐蔽行为和可见后果的知情人不同。请拆成独立事件，旁观见闻只保留可见后果，摘要、关键词和引语都不要带入私有原因。明确告知后才可给实际听见者增知。"
+              }
+            ]
+          }
+        ],
+        "continued": [
+          {
+            "swipe": 0,
+            "status": "COMMITTED",
+            "saves": 2,
+            "events": 2
+          },
+          {
+            "swipe": 1,
+            "status": "COMMITTED",
+            "saves": 2,
+            "events": 1
+          }
+        ],
+        "disk": {
+          "committed": true,
+          "pending": false,
+          "seconds": 45,
+          "known": [
+            [
+              "player"
+            ],
+            [
+              "player",
+              "npc_new_f9454d9517ddc968"
+            ]
+          ],
+          "other": [
+            [
+              "player",
+              "npc_new_f9454d9517ddc968"
+            ]
+          ]
+        },
+        "readback": "51c9e22e8a4943cd40e1204e6090fe12b6f949ef0dd134306bca89b03b187b44",
+        "next": "private-and-visible-separated"
+      }
+    ]
+  }
+}
