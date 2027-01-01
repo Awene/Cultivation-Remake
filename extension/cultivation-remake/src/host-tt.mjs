@@ -44,10 +44,11 @@ import { createChatOwner } from './chat-owner.mjs'
 import { operationId, parentBasis, checkBasis, draftHash, checkDraft, sameReceipt } from './turn-target.mjs'
 import { bindNativeTurns } from './native-turn.mjs'
 
+import { planFolioDelete, projectLegacyDeletion } from './folio-delete.mjs'
 import { changeInstance } from './folio-edit.mjs'
 import { classifyStat, decodeStat } from './save-codec.mjs'
 import { makeBinding, bindSnapshot, checkSnapshot, assertParent, assertBinding, checkLineage,
-  effectiveRef, recordChange, contentReference } from './snapshot.mjs'
+  effectiveRef, recordChange, recordFolioDelete, contentReference } from './snapshot.mjs'
 import { createBackupController } from './backup.mjs'
 import { engineFor } from './release-context.mjs'
 import { pointChoices } from './restore-point.mjs'
@@ -938,8 +939,16 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     const op=structuredClone(operation)
     return editPerson({chatId,slot,id,kind:'folio',op})
   }
+  // 老候选没有逻辑 ID。只以当前候选对象领取临时凭据，不存副本，重载后须重新预览。
+  const legacySlots=new WeakMap()
+  async function manageDelete({chatId,slot,expectedHash,targets,expectedPlanHash},preview){
+    if(!expectedHash||slot?.remake_meta?.statHash!==expectedHash)throw Error('存档已更新，请重新选择删除对象。')
+    if(!preview&&!expectedPlanHash)throw Error('请先预览并确认本次删除。')
+    return editPerson({chatId,slot,id:'player',kind:'folio-delete',
+      deletion:{preview,targets:structuredClone(targets),expectedPlanHash}})
+  }
   // 星标和校录只更新当前候选。保留结算版本和原事件来源，只更新数值校验。
-  async function editPerson({chatId,slot,id,kind,paths,data,op},update) {
+  async function editPerson({chatId,slot,id,kind,paths,data,op,deletion},update) {
     const ctx=getCtx(), card=identity(ctx), chat=st.chat
     const floor=chat.length-1, msg=chat[floor], swipe=msg?.swipe_id??0
     const {commitVersion,statHash,bindingHash}=slot?.remake_meta??{}
@@ -951,6 +960,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           !slot || msg.variables?.[swipe]!==slot || slot.remake_meta?.commitVersion!==commitVersion ||
           slot.remake_meta?.bindingHash!==bindingHash || slot.remake_meta?.statHash!==statHash) throw Error('聊天或候选已改变，请重新选择人物。')
       writable(chatId)
+      if(deletion&&msg.swipes&&msg.swipes[swipe]!==msg.mes)throw Error('候选正文尚未切换完成，请稍后重新预览。')
       if (opening || st.isGenerating?.()) throw Error('请等待当前回合结束。')
       if (slot.remake_pending || selectedDraft(chatId,false)) throw Error(pendingNotice(chatId))
       if (!commitVersion || !statHash || slot.remake_expired || slot.remake_meta.floor!==floor ||
@@ -969,15 +979,29 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const ref=contentReference(sourceData,RULES_VERSION)
       lock.assertActive()
       guard()
-      const save=checkTurnStart(chatId,chat.length,parent)
+      let save=checkTurnStart(chatId,chat.length,parent)
       readMemoryBranch(chat,chat.length,{index:false})
       checkLineage(chat,chat.length,RULES_VERSION,ref)
       lock.lineage=await verifyRelicHistory(chat,floor+1,RULES_VERSION,lock.assertActive)
       lock.assertActive()
       guard()
+      // 异步准备后重新核对末楼的实际值，至安装新候选之间不再让出执行权。
+      if(deletion)save=checkTurnStart(chatId,chat.length,parent)
       const [name,npc]=identifyPerson(save,id)
-      let person,changed,world=[]
-      if(op){
+      let person,changed,plan,world=[]
+      if(deletion){
+        const meta=slot.remake_meta
+        const state=decodeStat(save,sourceData,meta.saveSchema)
+        if(!meta.candidateId&&!legacySlots.has(slot))legacySlots.set(slot,operationId())
+        const result=planFolioDelete(state,deletion.targets,{chatId,meta,sourceData,panels:最近展示(chat),slotToken:legacySlots.get(slot)})
+        plan=result.plan
+        if(deletion.preview)return plan
+        if(!plan.ok)throw Error(plan.blockers.join('；'))
+        if(deletion.expectedPlanHash!==plan.planHash)throw Error('删除计划已变化，请重新预览。')
+        changed=meta.saveSchema?result.save:projectLegacyDeletion(save,result.save)
+        decodeStat(changed,sourceData,meta.saveSchema)
+        person=changed.人物[name]
+      }else if(op){
         const schema=slot.remake_meta.saveSchema
         const state=decodeStat(save,sourceData,schema)
         const result=changeInstance(state,name,id==='player',op,sourceData.rawGraph)
@@ -1001,7 +1025,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       delete next.remake_gzip
       const hash=stateHash(next)
       next.remake_meta.statHash=hash
-      if(world.length){
+      if(deletion)recordFolioDelete(next.remake_meta,slot.remake_meta,plan,changed)
+      else if(world.length){
         const keys=paths.concat(world.map(k=>'时地.'+k))
         recordChange(next.remake_meta,slot.remake_meta,{id,kind,paths:keys},{...npc,时地:save},{...person,时地:changed})
       }else if(kind==='control'){
@@ -1026,6 +1051,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           !isBoundSingleChat(getCtx()) || st.chat!==chat || chat.at(-1)!==msg || (msg.swipe_id??0)!==swipe ||
           hashText(msg.mes)!==next.remake_meta.textHash)
         throw new TransportError('SAVE_UNCONFIRMED','人物保存期间目标已改变，请重开原聊天核对。')
+      if(deletion)return {...plan,hash,slot:msg.variables[swipe]}
     } finally {
       chronicle.endTurn()
       lock.release()
@@ -1540,6 +1566,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     runFullTurn,
     setNpcFollow,
     setFolio,
+    previewFolioDelete:request=>manageDelete(request,true),
+    deleteFolio:request=>manageDelete(request,false),
     readProfile,
     setProfile,
     interceptGeneration,

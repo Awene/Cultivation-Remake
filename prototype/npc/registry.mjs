@@ -141,6 +141,29 @@ function materialize(entry, seed, outfit) {
   return {id,name,人物:p,物品库,功法库,...(prior && {previous:prior})}
 }
 
+// 重遇时旧货可能已转给他人。相同定义直接引用，异版单列；不覆盖已转手的装备或其定义。
+// 只调整新草稿内的引用，原存档、目录预设、历史事件和同名人物均不修改。
+function separateDefinitions(draft,save){
+  const aliases=new Map()
+  for(const table of ['物品库','功法库']){
+    const prior=save[table]??{}
+    for(const [id,def] of Object.entries(draft[table])){
+      if(!Object.hasOwn(prior,id))continue
+      if(JSON.stringify(prior[id])===JSON.stringify(def)){
+        delete draft[table][id]
+        continue
+      }
+      let i=1,key
+      do{key=id+'/重建'+i++}while(Object.hasOwn(prior,key)||Object.hasOwn(draft[table],key))
+      aliases.set(id,key)
+    }
+  }
+  if(!aliases.size)return draft
+  const rewrite=x=>Array.isArray(x)?x.map(rewrite):x&&typeof x==='object'?
+    Object.fromEntries(Object.entries(x).map(([k,v])=>[aliases.get(k)??k,rewrite(v)])):aliases.get(x)??x
+  return {...draft,人物:rewrite(draft.人物),物品库:rewrite(draft.物品库),功法库:rewrite(draft.功法库)}
+}
+
 export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restored=[],previousProse='',playerInput=''}) {
   const entries = new Map(catalog.map(e => [e.id,e]))
   if (entries.size!==catalog.length) throw Error('人物目录 ID 重复')
@@ -241,7 +264,7 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
             throw Error('路人补档的生平须有上轮 background 原文依据，未知时省略')
         }
         if (Object.hasOwn(state.人物,n)) throw Error('姓名已占用 ' + n)
-        drafts.set(id,materialize(entry,seed,outfit))
+        drafts.set(id,separateDefinitions(materialize(entry,seed,outfit),state))
         entries.set(id,entry)
       }
     }
@@ -255,7 +278,7 @@ export function createNpcRegistry({catalog=[], save, seed, outfit, dead, restore
       if (!saved && !drafts.has(id)) {
         if (Object.hasOwn(state.人物,entry.name) || [...drafts.values()].some(d=>d.name===entry.name))
           throw Error('姓名与其他 ID 冲突，不能覆盖已有档案')
-        const draft=materialize(entry,link ? '离场结识' : seed,outfit)
+        const draft=separateDefinitions(materialize(entry,link ? '离场结识' : seed,outfit),state)
         if (link) draft.人物.npc信息.结识来历={人物ID:link.owner,关系:link.role,时间:{...link.row.时间}}
         drafts.set(id,draft)
       }

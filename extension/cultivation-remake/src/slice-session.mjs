@@ -41,7 +41,7 @@ import { productionPanel } from './production-panel.mjs'
 import { 生产工具集, 生产行动, 查询生产, 执行生产 } from '../lib/crafting/tools.mjs'
 import { 体质说明, 体质表现 } from '../lib/character/physique.mjs'
 import { 体质工具, 变更体质 } from './physique-action.mjs'
-import { checkSaveSchema, classifyStat, createValleyState, decodeStat, encodeStat, fixedOwners, checkReferences, visibleGear, summarizeOutfitAndWeapon } from './save-codec.mjs'
+import { checkSaveSchema, classifyStat, createValleyState, decodeStat, encodeStat, fixedOwners, encounterCatalog, checkReferences, visibleGear, summarizeOutfitAndWeapon } from './save-codec.mjs'
 import { 人物工具集, createNpcRegistry, currentClothing, findNpc } from '../lib/npc/registry.mjs'
 import { openPresence, meet, presenceSchema, presenceInstructions, settlePresence } from '../lib/npc/absence.mjs'
 import { selectCutaways, cutawayInstructions, splitCutaways, settleCutaways } from '../lib/npc/cutaways.mjs'
@@ -689,7 +689,7 @@ export function createPlanDTurnSession(staticData, {
   const lastStory=storyText(previousProse)
   const registry = createNpcRegistry({
     previousProse:lastStory, playerInput,
-    catalog:staticData.npcCatalog, save:stagedSave, seed:JSON.stringify([floor,swipe,baseCommitVersion]),
+    catalog:encounterCatalog(stagedSave,staticData,enemyLoreMinimal), save:stagedSave, seed:JSON.stringify([floor,swipe,baseCommitVersion]),
     outfit:summarizeOutfitAndWeapon, dead:已故, restored:debuts
   })
   const presence=structuredClone(restoredDraft?.presence) ??

@@ -102,6 +102,7 @@ export function checkSnapshot(meta,rulesVersion,ref) {
   assertBinding(meta,rulesVersion,ref)
   if (!meta.operationId || !meta.commitVersion || !meta.statHash || !Array.isArray(meta.changes) ||
       meta.revision!==meta.changes.length || meta.bindingHash!==seal(meta)) invalid()
+  verifyFolioChanges(meta)
   const upgrades=meta.changes.filter(c=>c?.kind==='upgrade')
   if (has(meta,'nextRelease')) {
     const next=meta.nextRelease,field=upgrades[0]?.fields?.[0]
@@ -172,4 +173,64 @@ export function checkLineage(chat,end,rulesVersion,ref) {
       parentCandidateId:null,parentRevision:null},rulesVersion,ref)
     else assertBinding(previous,rulesVersion,ref)
   }
+}
+
+// 剧情原文和事件在修改前已经发生。只给本楼事件仍引用的历史人物集合做摘要，
+// 不另存人物 ID 表、不用于未来建档。无关的陌生 ID 不能借一次删除通过备份校验。
+export function historicalParticipants(delta,people){
+  const ids=new Set()
+  for(const row of delta?.newEvents??[])for(const id of [...row.knownBy??[],...row.participants??[]])ids.add(id)
+  for(const row of delta?.updatedEvents??[])for(const id of row.addKnownBy??[])ids.add(id)
+  for(const row of delta?.milestones??[])ids.add(row.npcId)
+  return [...ids].filter(id=>!people.has(id)).sort()
+}
+
+export function recordFolioDelete(meta,prior,plan,save){
+  if(legacyMeta(prior))return
+  const removed=new Set(plan.targets.filter(t=>t.kind==='npc').map(t=>t.id))
+  const people=new Set(['player',...Object.values(save.人物).map(p=>p.人物ID).filter(Boolean)])
+  const refs=historicalParticipants(meta.memoryDelta,people)
+  const previous=prior.changes.findLast(c=>c.kind==='folio-delete')?.fields[0].after.value
+  const alreadyMissing=refs.filter(id=>!removed.has(id))
+  if(alreadyMissing.length&&hash(alreadyMissing)!==previous?.history)invalid()
+  const summary={planHash:plan.planHash,count:plan.targets.length,npcs:removed.size,history:hash(refs)}
+  recordChange(meta,prior,{id:'player',kind:'folio-delete',paths:['批量删除']},
+    {批量删除:prior.statHash},{批量删除:summary})
+  // 旧校录可能拍下整份持有表、私密档案或离场结识。保留操作身份和修订链，清除这些旧值。
+  meta.changes=meta.changes.map(c=>{
+    const fields=removed.has(c.subject)?[]:c.fields.filter(f=>{
+      if(c.subject==='player'&&plan.targets.length>removed.size&&['持有','本局校录','战斗配装','出战配置'].includes(f.path))return false
+      return !(removed.size&&f.path==='npc信息'&&[...removed].some(id=>JSON.stringify(f).includes(id)))
+    })
+    if(fields.length)return fields.length===c.fields.length?c:{...c,fields}
+    return {...c,subject:'player',kind:'folio-summary',fields:[{path:'已清除校录',
+      before:{present:true,value:c.previousHash},after:{present:true,value:c.nextHash}}]}
+  })
+  meta.bindingHash=seal(meta)
+}
+
+export function verifyFolioChanges(meta,people){
+  let last,npcs=0,summary=false
+  for(const c of meta.changes){
+    if(c?.kind!=='folio-delete'&&c?.kind!=='folio-summary')continue
+    const f=c.fields?.[0],v=f?.after?.value
+    if(Object.keys(c).length!==7||c.subject!=='player'||!Array.isArray(c.fields)||c.fields.length!==1||f?.before?.present!==true||f.before.value!==c.previousHash||
+       f.after?.present!==true||Object.keys(f).length!==3||Object.keys(f.before).length!==2||Object.keys(f.after).length!==2)invalid()
+    if(c.kind==='folio-summary'){
+      if(f.path!=='已清除校录'||v!==c.nextHash)invalid()
+      summary=true
+    }else{
+      if(f.path!=='批量删除'||!v||Object.keys(v).length!==4||!Number.isSafeInteger(v.count)||v.count<1||
+        !Number.isSafeInteger(v.npcs)||v.npcs<0||v.npcs>v.count||
+        ![v.planHash,v.history].every(s=>typeof s==='string'&&/^[0-9a-f]{16}$/.test(s)))invalid()
+      last=v
+      npcs+=v.npcs
+      summary=false
+    }
+  }
+  if(summary)invalid()
+  if(!last||!people)return []
+  const refs=historicalParticipants(meta.memoryDelta,people)
+  if(refs.length>npcs||hash(refs)!==last.history)invalid()
+  return refs
 }
