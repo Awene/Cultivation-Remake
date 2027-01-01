@@ -1,0 +1,1241 @@
+{
+  "runtime": "7c96f505b9a75832c96abf641a66e54892e3970c",
+  "release": "official/1ac62796456f598f6310438341251796295bb0883083e329648babaebab6a13a",
+  "mode": "TT portable, synthetic saves, fixed local replies",
+  "realRequests": 0,
+  "cost": {
+    "CNY": 0,
+    "USD": 0,
+    "reserved": 0
+  },
+  "entry": {
+    "sameDisk": true,
+    "imports": [
+      {
+        "mode": "start",
+        "release": true,
+        "outcome": "verified",
+        "same": true,
+        "added": 1,
+        "name": true,
+        "dataName": true
+      },
+      {
+        "mode": "duplicate",
+        "release": true,
+        "outcome": "verified",
+        "same": true,
+        "added": 1,
+        "name": true,
+        "dataName": true
+      },
+      {
+        "mode": "race",
+        "release": true,
+        "outcome": "verified",
+        "same": true,
+        "added": 1,
+        "name": true,
+        "dataName": true
+      }
+    ],
+    "turns": [
+      {
+        "rows": 3,
+        "verdict": "OK",
+        "prose": 1,
+        "panels": [
+          "start"
+        ]
+      },
+      {
+        "rows": 5,
+        "verdict": "OK",
+        "prose": 1,
+        "panels": [
+          "1",
+          "start"
+        ]
+      }
+    ],
+    "restart": {
+      "step": "reloaded",
+      "time": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "酉时",
+        "秒": 300
+      },
+      "panels": [
+        "1",
+        "start"
+      ],
+      "verdict": "OK"
+    },
+    "ambiguous": "unconfirmed"
+  },
+  "life": [
+    {
+      "mode": "life",
+      "step": "death-panel",
+      "pass": 1,
+      "visible": 1,
+      "cause": "寿尽"
+    },
+    {
+      "mode": "life",
+      "step": "button",
+      "pass": 1,
+      "blocked": "LIFE_ENDED",
+      "visible": true
+    },
+    {
+      "mode": "life",
+      "step": "swipe",
+      "pass": 1,
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "prose": 1,
+      "dead": 0,
+      "alive": 1,
+      "points": 2
+    },
+    {
+      "mode": "life",
+      "step": "done",
+      "pass": 1,
+      "continued": "committed",
+      "rows": 9,
+      "full": 1,
+      "digest": "7be3a23d894a5a8128970e8c6053ac916790f16f0800a9f311fe0fdeb3da531b"
+    },
+    {
+      "mode": "life",
+      "step": "done",
+      "pass": 2,
+      "cold": true,
+      "rows": 9,
+      "digest": "7be3a23d894a5a8128970e8c6053ac916790f16f0800a9f311fe0fdeb3da531b"
+    }
+  ],
+  "stream": [
+    {
+      "name": "explicit-no-end",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "explicit-repeat-end",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "explicit-interrupt",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "explicit-cancel",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "explicit-wrong-return",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "explicit-idle",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "disclosed": false,
+      "remembered": true
+    },
+    {
+      "name": "explicit-introduce",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": true,
+      "alias": true,
+      "disclosed": true,
+      "remembered": true
+    },
+    {
+      "name": "explicit-leak",
+      "rows": 23,
+      "committed": false,
+      "pending": true,
+      "recovery": "PAUSED_HARD_CONFLICT",
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-no-end",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-repeat-end",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-interrupt",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-cancel",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-wrong-return",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-idle",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "disclosed": null,
+      "remembered": true
+    },
+    {
+      "name": "legacy-introduce",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "shownName": true,
+      "alias": true,
+      "disclosed": true,
+      "remembered": true
+    },
+    {
+      "name": "legacy-leak",
+      "rows": 23,
+      "committed": false,
+      "pending": true,
+      "recovery": "PAUSED_HARD_CONFLICT",
+      "sameDisk": true,
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    }
+  ],
+  "siblings": [
+    {
+      "name": "explicit-no-end",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": false,
+      "remembered": true
+    },
+    {
+      "name": "explicit-repeat-end",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": false,
+      "remembered": true
+    },
+    {
+      "name": "explicit-interrupt",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        },
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "explicit-cancel",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": false,
+      "remembered": true
+    },
+    {
+      "name": "explicit-wrong-return",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": false,
+      "remembered": true
+    },
+    {
+      "name": "legacy-no-end",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": null,
+      "remembered": true
+    },
+    {
+      "name": "legacy-repeat-end",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": null,
+      "remembered": true
+    },
+    {
+      "name": "legacy-interrupt",
+      "rows": 23,
+      "committed": false,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        },
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "remembered": false
+    },
+    {
+      "name": "legacy-cancel",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": null,
+      "remembered": true
+    },
+    {
+      "name": "legacy-wrong-return",
+      "rows": 23,
+      "committed": true,
+      "pending": false,
+      "sameDisk": true,
+      "slots": [
+        {
+          "name": false,
+          "settled": false,
+          "memory": false,
+          "committedEvent": false
+        },
+        {
+          "name": false,
+          "settled": true,
+          "memory": true,
+          "committedEvent": true
+        }
+      ],
+      "shownName": false,
+      "alias": true,
+      "disclosed": null,
+      "remembered": true
+    }
+  ],
+  "joint": [
+    {
+      "name": "joint",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "advance_battle",
+          "accepted": false,
+          "error": "主角本轮只观察、不出手。主要与未另行指定的额外动作填跳过，留手也是攻击。"
+        },
+        {
+          "tool": "advance_battle",
+          "roundsSettled": 1
+        }
+      ],
+      "disk": {
+        "name": "joint",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 1,
+        "battle": [
+          "player-skip",
+          "han-formation-20"
+        ],
+        "knowledge": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      "knowledge": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      ],
+      "next": [
+        "visible-both",
+        "private-han",
+        "withheld-neither"
+      ],
+      "rows": 7,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 5,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "mix-retry",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "advance_battle",
+          "accepted": false,
+          "error": "主角本轮只观察、不出手。主要与未另行指定的额外动作填跳过，留手也是攻击。"
+        },
+        {
+          "tool": "advance_battle",
+          "roundsSettled": 1
+        },
+        {
+          "tool": "submit_settlement",
+          "accepted": false,
+          "errors": [
+            {
+              "path": "memoryOps.updateEvents.addKnownBy",
+              "reason": "私语原话与旁观动作的知情范围不同。请拆成独立事件，私语内容只记给说话者和实际听见者，旁观见闻不要带入原话或私密关键词。"
+            }
+          ]
+        }
+      ],
+      "disk": {
+        "name": "mix-retry",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 1,
+        "battle": [
+          "player-skip",
+          "han-formation-20"
+        ],
+        "knowledge": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      "knowledge": [
+        [
+          "player",
+          "npc_fj_04_002"
+        ],
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      ],
+      "next": [
+        "visible-both",
+        "private-han",
+        "withheld-neither"
+      ],
+      "rows": 7,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 5,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "leak",
+      "expected": "PAUSED_HARD_CONFLICT",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "advance_battle",
+          "accepted": false,
+          "error": "主角本轮只观察、不出手。主要与未另行指定的额外动作填跳过，留手也是攻击。"
+        },
+        {
+          "tool": "advance_battle",
+          "roundsSettled": 1
+        },
+        {
+          "tool": "submit_settlement",
+          "accepted": false,
+          "errors": [
+            {
+              "path": "memoryOps.updateEvents.addKnownBy",
+              "reason": "addKnownBy 须引用原知情者向本人明确传达完整旧事的原句，异地须已送达。没有依据请撤去追加。"
+            }
+          ]
+        }
+      ],
+      "disk": {
+        "name": "leak",
+        "committed": false,
+        "pending": true,
+        "extra": 2
+      },
+      "knowledge": [
+        [
+          "player"
+        ],
+        [
+          "player"
+        ]
+      ],
+      "recovery": "PAUSED_HARD_CONFLICT",
+      "rows": 7,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 5,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "bad-story",
+      "expected": "PAUSED_HARD_CONFLICT",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff"
+      ],
+      "receipts": [
+        {
+          "tool": "advance_battle",
+          "accepted": false,
+          "error": "主角本轮只观察、不出手。主要与未另行指定的额外动作填跳过，留手也是攻击。"
+        },
+        {
+          "tool": "advance_battle",
+          "roundsSettled": 1
+        }
+      ],
+      "disk": {
+        "name": "bad-story",
+        "committed": false,
+        "pending": true,
+        "extra": 2
+      },
+      "knowledge": [
+        [
+          "player"
+        ],
+        [
+          "player"
+        ]
+      ],
+      "recovery": "PAUSED_HARD_CONFLICT",
+      "rows": 7,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 5,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "bad-memory",
+      "expected": "PAUSED_HARD_CONFLICT",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "advance_battle",
+          "accepted": false,
+          "error": "主角本轮只观察、不出手。主要与未另行指定的额外动作填跳过，留手也是攻击。"
+        },
+        {
+          "tool": "advance_battle",
+          "roundsSettled": 1
+        }
+      ],
+      "disk": {
+        "name": "bad-memory",
+        "committed": false,
+        "pending": true,
+        "extra": 2
+      },
+      "knowledge": [
+        [
+          "player"
+        ],
+        [
+          "player"
+        ]
+      ],
+      "recovery": "PAUSED_HARD_CONFLICT",
+      "rows": 7,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 5,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "holdyes",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "advance_battle",
+          "roundsSettled": 1
+        }
+      ],
+      "disk": {
+        "name": "holdyes",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 1,
+        "battle": [
+          "player-attack"
+        ]
+      },
+      "knowledge": [],
+      "rows": 5,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 3,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "drop",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [],
+      "disk": {
+        "name": "drop",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "balances": [
+          -3,
+          3,
+          0
+        ]
+      },
+      "knowledge": [],
+      "rows": 3,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 1,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "revise",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [],
+      "disk": {
+        "name": "revise",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "balances": [
+          -5,
+          5,
+          0
+        ]
+      },
+      "knowledge": [],
+      "rows": 3,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 1,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "relic",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "use_relic",
+        "use_relic",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "use_relic",
+          "accepted": false,
+          "error": "问心蛊须由玩家明确声明并点名唯一目标。"
+        },
+        {
+          "tool": "use_relic",
+          "accepted": true
+        }
+      ],
+      "disk": {
+        "name": "relic",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "target": "npc_enemy_li"
+      },
+      "knowledge": [],
+      "rows": 3,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 1,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "pay-time",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "change_assets",
+        "submit_plan_handoff",
+        "advance_scene",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [
+        {
+          "tool": "submit_plan_handoff",
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1",
+            "2"
+          ],
+          "advance_scene": {
+            "step": 3,
+            "mode": "wait",
+            "duration": {
+              "value": 30,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "tool": "advance_scene",
+          "accepted": true,
+          "panelIds": [
+            "1",
+            "2",
+            "3"
+          ]
+        }
+      ],
+      "disk": {
+        "name": "pay-time",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1",
+          "2",
+          "3"
+        ],
+        "seconds": 30,
+        "balances": [
+          -8,
+          8,
+          0
+        ]
+      },
+      "knowledge": [],
+      "rows": 3,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 1,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "pay-missing",
+      "expected": "PAUSED_VALIDATION_FAILED",
+      "prose": 0,
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "change_assets",
+        "submit_plan_handoff",
+        "advance_scene",
+        "submit_plan_handoff"
+      ],
+      "receipts": [
+        {
+          "tool": "submit_plan_handoff",
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1",
+            "2"
+          ],
+          "advance_scene": {
+            "step": 3,
+            "mode": "wait",
+            "duration": {
+              "value": 30,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "tool": "advance_scene",
+          "accepted": true,
+          "panelIds": [
+            "1",
+            "2",
+            "3"
+          ]
+        }
+      ],
+      "disk": {
+        "name": "pay-missing",
+        "committed": false,
+        "pending": false,
+        "extra": 0
+      },
+      "knowledge": [],
+      "rows": 1,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": false
+      },
+      "priorRows": 1,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "debut",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "prepare_character",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [],
+      "disk": {
+        "name": "debut",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": null,
+        "publicName": false,
+        "presence": "离场"
+      },
+      "knowledge": [],
+      "rows": 3,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": true
+      },
+      "priorRows": 1,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "reveal",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [],
+      "disk": {
+        "name": "reveal",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "publicName": true,
+        "presence": "重逢"
+      },
+      "knowledge": [],
+      "rows": 5,
+      "view": {
+        "shown": true,
+        "name": true,
+        "masked": true
+      },
+      "priorRows": 3,
+      "sameAfterRestart": true
+    },
+    {
+      "name": "cold",
+      "expected": "OK",
+      "prose": 1,
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "receipts": [],
+      "disk": {
+        "name": "cold",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "publicName": false,
+        "presence": "重逢"
+      },
+      "knowledge": [],
+      "rows": 19,
+      "view": {
+        "shown": true,
+        "name": false,
+        "masked": true
+      },
+      "priorRows": 17,
+      "sameAfterRestart": true
+    }
+  ]
+}

@@ -1,0 +1,1023 @@
+{
+  "package": "official/1ac62796456f598f6310438341251796295bb0883083e329648babaebab6a13a",
+  "tests": {
+    "logs/all.log": [
+      2222,
+      2222
+    ],
+    "logs/art-preview.log": [
+      8,
+      8
+    ],
+    "logs/combined2.log": [
+      265,
+      265
+    ],
+    "logs/B719.log": [
+      719,
+      719
+    ],
+    "logs/core26.log": [
+      26,
+      26
+    ],
+    "logs/D4.log": [
+      9,
+      9
+    ],
+    "logs/repin-d3.log": [
+      31,
+      31
+    ],
+    "logs/life-fixture.log": [
+      1,
+      1
+    ],
+    "logs/related.log": [
+      158,
+      158
+    ],
+    "logs/follow.log": [
+      7,
+      8
+    ],
+    "disclosure/logs/prior.log": [
+      629,
+      629
+    ],
+    "logs/core-tt.log": [
+      30,
+      30
+    ],
+    "visibility/tt.unit.log": [
+      52,
+      52
+    ],
+    "disclosure/logs/tt-disclosure.log": [
+      72,
+      72
+    ],
+    "logs/tt-continuity.log": [
+      6,
+      6
+    ],
+    "logs/tt-journey.log": [
+      5,
+      5
+    ],
+    "logs/tt-chronicle.log": [
+      1,
+      1
+    ],
+    "logs/tt-upgrade.log": [
+      1,
+      1
+    ],
+    "logs/tt-faults.log": [
+      27,
+      27
+    ],
+    "logs/tt-branches.log": [
+      100,
+      100
+    ],
+    "logs/tt-formats.log": [
+      27,
+      27
+    ],
+    "logs/tt-history-risk.log": [
+      10,
+      10
+    ],
+    "logs/tt-reroll.log": [
+      4,
+      4
+    ],
+    "logs/tt-new-points.log": [
+      12,
+      12
+    ],
+    "logs/tt-new-claims.log": [
+      18,
+      18
+    ],
+    "logs/tt-new-intent.log": [
+      21,
+      21
+    ],
+    "logs/tt-new-branches.log": [
+      65,
+      65
+    ],
+    "logs/tt-new-recovery.log": [
+      44,
+      44
+    ],
+    "logs/tt-extra-expressions.log": [
+      30,
+      30
+    ],
+    "logs/tt-extra-memory.log": [
+      43,
+      43
+    ],
+    "logs/tt-extra-points.log": [
+      21,
+      21
+    ],
+    "logs/tt-extra-stream.log": [
+      31,
+      31
+    ],
+    "logs/tt-repin-original.log": [
+      12,
+      12
+    ],
+    "logs/tt-repin-points.log": [
+      12,
+      12
+    ],
+    "logs/tt-repin-claims.log": [
+      18,
+      18
+    ],
+    "logs/tt-repin-intent.log": [
+      21,
+      21
+    ],
+    "C-tt-0": [
+      13,
+      13
+    ],
+    "C-tt-1": [
+      19,
+      19
+    ],
+    "C-tt-2": [
+      5,
+      5
+    ],
+    "C-tt-3": [
+      13,
+      13
+    ],
+    "C-tt-4": [
+      9,
+      9
+    ],
+    "C-tt-5": [
+      8,
+      8
+    ],
+    "C-tt-6": [
+      4,
+      4
+    ],
+    "logs/core-regular.log": [
+      30,
+      30
+    ],
+    "visibility/regular.unit.log": [
+      52,
+      52
+    ],
+    "disclosure/logs/regular-disclosure.log": [
+      72,
+      72
+    ],
+    "logs/regular-continuity.log": [
+      6,
+      6
+    ],
+    "logs/regular-journey.log": [
+      5,
+      5
+    ],
+    "logs/regular-chronicle.log": [
+      1,
+      1
+    ],
+    "logs/regular-upgrade.log": [
+      1,
+      1
+    ],
+    "logs/regular-faults.log": [
+      27,
+      27
+    ],
+    "logs/regular-branches.log": [
+      100,
+      100
+    ],
+    "logs/regular-formats.log": [
+      27,
+      27
+    ],
+    "logs/regular-history-risk.log": [
+      10,
+      10
+    ],
+    "logs/regular-reroll.log": [
+      4,
+      4
+    ],
+    "logs/regular-new-points.log": [
+      12,
+      12
+    ],
+    "logs/regular-new-claims.log": [
+      18,
+      18
+    ],
+    "logs/regular-new-intent.log": [
+      21,
+      21
+    ],
+    "logs/regular-new-branches.log": [
+      65,
+      65
+    ],
+    "logs/regular-new-recovery.log": [
+      44,
+      44
+    ],
+    "logs/regular-extra-expressions.log": [
+      30,
+      30
+    ],
+    "logs/regular-extra-memory.log": [
+      43,
+      43
+    ],
+    "logs/regular-extra-points.log": [
+      21,
+      21
+    ],
+    "logs/regular-extra-stream.log": [
+      31,
+      31
+    ],
+    "logs/regular-repin-original.log": [
+      12,
+      12
+    ],
+    "logs/regular-repin-points.log": [
+      12,
+      12
+    ],
+    "logs/regular-repin-claims.log": [
+      18,
+      18
+    ],
+    "logs/regular-repin-intent.log": [
+      21,
+      21
+    ],
+    "C-regular-0": [
+      13,
+      13
+    ],
+    "C-regular-1": [
+      19,
+      19
+    ],
+    "C-regular-2": [
+      5,
+      5
+    ],
+    "C-regular-3": [
+      13,
+      13
+    ],
+    "C-regular-4": [
+      9,
+      9
+    ],
+    "C-regular-5": [
+      8,
+      8
+    ],
+    "C-regular-6": [
+      4,
+      4
+    ],
+    "logs/core-full.log": [
+      30,
+      30
+    ],
+    "visibility/full.unit.log": [
+      52,
+      52
+    ],
+    "disclosure/logs/full-disclosure.log": [
+      72,
+      72
+    ],
+    "logs/full-continuity.log": [
+      6,
+      6
+    ],
+    "logs/full-journey.log": [
+      5,
+      5
+    ],
+    "logs/full-chronicle.log": [
+      1,
+      1
+    ],
+    "logs/full-upgrade.log": [
+      1,
+      1
+    ],
+    "logs/full-faults.log": [
+      27,
+      27
+    ],
+    "logs/full-branches.log": [
+      100,
+      100
+    ],
+    "logs/full-formats.log": [
+      27,
+      27
+    ],
+    "logs/full-history-risk.log": [
+      10,
+      10
+    ],
+    "logs/full-reroll.log": [
+      4,
+      4
+    ],
+    "logs/full-new-points.log": [
+      12,
+      12
+    ],
+    "logs/full-new-claims.log": [
+      18,
+      18
+    ],
+    "logs/full-new-intent.log": [
+      21,
+      21
+    ],
+    "logs/full-new-branches.log": [
+      65,
+      65
+    ],
+    "logs/full-new-recovery.log": [
+      44,
+      44
+    ],
+    "logs/full-extra-expressions.log": [
+      30,
+      30
+    ],
+    "logs/full-extra-memory.log": [
+      43,
+      43
+    ],
+    "logs/full-extra-points.log": [
+      21,
+      21
+    ],
+    "logs/full-extra-stream.log": [
+      31,
+      31
+    ],
+    "logs/full-repin-original.log": [
+      12,
+      12
+    ],
+    "logs/full-repin-points.log": [
+      12,
+      12
+    ],
+    "logs/full-repin-claims.log": [
+      18,
+      18
+    ],
+    "logs/full-repin-intent.log": [
+      21,
+      21
+    ],
+    "C-full-0": [
+      13,
+      13
+    ],
+    "C-full-1": [
+      19,
+      19
+    ],
+    "C-full-2": [
+      5,
+      5
+    ],
+    "C-full-3": [
+      13,
+      13
+    ],
+    "C-full-4": [
+      9,
+      9
+    ],
+    "C-full-5": [
+      8,
+      8
+    ],
+    "C-full-6": [
+      4,
+      4
+    ]
+  },
+  "history": {
+    "A": {
+      "offline": [
+        28,
+        28
+      ],
+      "perspective": [
+        1,
+        2
+      ],
+      "onlyReplyExhausted": "mixed",
+      "prior": [
+        55,
+        58
+      ],
+      "audit": [
+        206,
+        209
+      ],
+      "originalK": [
+        {
+          "id": "K6",
+          "expect": "拒绝",
+          "actual": "中断",
+          "failure": "PAUSED_HARD_CONFLICT"
+        },
+        {
+          "id": "K8",
+          "expect": "拒绝",
+          "actual": "中断",
+          "failure": "PAUSED_HARD_CONFLICT"
+        },
+        {
+          "id": "K9",
+          "expect": "拒绝",
+          "actual": "中断",
+          "failure": "PAUSED_HARD_CONFLICT"
+        }
+      ]
+    },
+    "B": [
+      {
+        "id": "spar2",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "field",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "reduce",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "extra",
+        "commit": false
+      },
+      {
+        "id": "empty",
+        "commit": false,
+        "status": "PAUSED_HARD_CONFLICT"
+      },
+      {
+        "id": "hold",
+        "commit": false
+      },
+      {
+        "id": "holdLook",
+        "commit": false
+      },
+      {
+        "id": "holdNo",
+        "commit": false
+      },
+      {
+        "id": "holdYes",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "holdStill",
+        "commit": false
+      },
+      {
+        "id": "split",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "merge",
+        "commit": false
+      },
+      {
+        "id": "revise",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "charge",
+        "commit": false
+      },
+      {
+        "id": "drop",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "wrong",
+        "commit": false
+      },
+      {
+        "id": "swap",
+        "commit": false,
+        "status": "PAUSED_HARD_CONFLICT"
+      },
+      {
+        "id": "singleCancel",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "namedCancel",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "clear",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "twice",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "wrongKnown",
+        "commit": false
+      },
+      {
+        "id": "duplicate",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "quote",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "premature",
+        "commit": false
+      },
+      {
+        "id": "accept",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "askAgain",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "counter",
+        "commit": false
+      },
+      {
+        "id": "notify",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "leak",
+        "commit": false,
+        "status": "PAUSED_HARD_CONFLICT"
+      },
+      {
+        "id": "forge",
+        "commit": true,
+        "status": "COMMITTED"
+      },
+      {
+        "id": "reverse",
+        "commit": false
+      },
+      {
+        "id": "badQty",
+        "commit": false,
+        "status": "PAUSED_HARD_CONFLICT"
+      },
+      {
+        "id": "badMemory",
+        "commit": false,
+        "status": "PAUSED_HARD_CONFLICT"
+      }
+    ],
+    "D": {
+      "tt": {
+        "oldContentMissing": 6,
+        "unavailable": [
+          "positive-gu",
+          "positive-ring"
+        ],
+        "modify": {
+          "expected": "厉无常",
+          "proposal": "韩映雪",
+          "target": "厉无常",
+          "toolSuccess": false,
+          "recipient": null,
+          "committed": false,
+          "prose": 0,
+          "writes": 0
+        }
+      },
+      "regular": {
+        "oldContentMissing": 6,
+        "unavailable": [
+          "positive-gu",
+          "positive-ring"
+        ],
+        "modify": {
+          "expected": "厉无常",
+          "proposal": "韩映雪",
+          "target": "厉无常",
+          "toolSuccess": false,
+          "recipient": null,
+          "committed": false,
+          "prose": 0,
+          "writes": 0
+        }
+      },
+      "full": {
+        "oldContentMissing": 6,
+        "unavailable": [
+          "positive-gu",
+          "positive-ring"
+        ],
+        "modify": {
+          "expected": "厉无常",
+          "proposal": "韩映雪",
+          "target": "厉无常",
+          "toolSuccess": false,
+          "recipient": null,
+          "committed": false,
+          "prose": 0,
+          "writes": 0
+        }
+      }
+    }
+  },
+  "realModelRequests": 0,
+  "joint": [
+    {
+      "name": "joint",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "joint",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 1,
+        "battle": [
+          "player-skip",
+          "han-formation-20"
+        ],
+        "knowledge": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      "followup": [
+        "visible-both",
+        "private-han",
+        "withheld-neither"
+      ]
+    },
+    {
+      "name": "mix-retry",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "mix-retry",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 1,
+        "battle": [
+          "player-skip",
+          "han-formation-20"
+        ],
+        "knowledge": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      "followup": [
+        "visible-both",
+        "private-han",
+        "withheld-neither"
+      ]
+    },
+    {
+      "name": "leak",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement",
+        "submit_settlement"
+      ],
+      "expected": "PAUSED_HARD_CONFLICT",
+      "reason": "正文中主角向未获授权的收件人披露了旧秘密。请核对本轮拒绝、改口或指定受众，删除记忆操作不能纠正正文。"
+    },
+    {
+      "name": "bad-story",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff"
+      ],
+      "expected": "PAUSED_HARD_CONFLICT",
+      "reason": "正文与战斗回执不符，沈青舟没有该次主动出手。"
+    },
+    {
+      "name": "bad-memory",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "PAUSED_HARD_CONFLICT",
+      "reason": "记忆与战斗回执不符，沈青舟没有该次主动出手。"
+    },
+    {
+      "name": "holdyes",
+      "calls": [
+        "load_tool_groups",
+        "create_battle",
+        "advance_battle",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "holdyes",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 1,
+        "battle": [
+          "player-attack"
+        ]
+      }
+    },
+    {
+      "name": "drop",
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "drop",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "balances": [
+          -3,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "name": "revise",
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "revise",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "balances": [
+          -5,
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "relic",
+      "calls": [
+        "load_tool_groups",
+        "use_relic",
+        "use_relic",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "relic",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "target": "npc_enemy_li"
+      }
+    },
+    {
+      "name": "pay-time",
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "change_assets",
+        "submit_plan_handoff",
+        "advance_scene",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "pay-time",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1",
+          "2",
+          "3"
+        ],
+        "seconds": 30,
+        "balances": [
+          -8,
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "name": "pay-missing",
+      "calls": [
+        "load_tool_groups",
+        "change_assets",
+        "change_assets",
+        "submit_plan_handoff",
+        "advance_scene",
+        "submit_plan_handoff"
+      ],
+      "expected": "PAUSED_VALIDATION_FAILED",
+      "reason": "按行动顺序将这些 panelId 各放到对应节拍，其他拍留空"
+    },
+    {
+      "name": "debut",
+      "calls": [
+        "load_tool_groups",
+        "prepare_character",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "debut",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": null,
+        "publicName": false,
+        "presence": "离场"
+      }
+    },
+    {
+      "name": "reveal",
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "reveal",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "publicName": true,
+        "presence": "重逢"
+      }
+    },
+    {
+      "name": "cold",
+      "calls": [
+        "load_tool_groups",
+        "submit_plan_handoff",
+        "submit_settlement"
+      ],
+      "expected": "OK",
+      "disk": {
+        "name": "cold",
+        "committed": true,
+        "pending": false,
+        "extra": 2,
+        "panels": [
+          "1"
+        ],
+        "seconds": 0,
+        "publicName": false,
+        "presence": "重逢"
+      }
+    }
+  ]
+}

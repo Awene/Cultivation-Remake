@@ -1,0 +1,60 @@
+{
+  "runtime": "7c96f505b9a75832c96abf641a66e54892e3970c",
+  "release": "official/1ac62796456f598f6310438341251796295bb0883083e329648babaebab6a13a",
+  "changed": [
+    "extension/cultivation-remake/lib/memory/disclosure.mjs",
+    "extension/cultivation-remake/lib/npc/absence.mjs",
+    "extension/cultivation-remake/lib/npc/evidence.mjs",
+    "extension/cultivation-remake/src/action-intent.mjs",
+    "extension/cultivation-remake/src/battle-claims.mjs",
+    "extension/cultivation-remake/src/battle-intent.mjs",
+    "extension/cultivation-remake/src/battle-receipts.mjs",
+    "extension/cultivation-remake/src/entry-import.mjs",
+    "extension/cultivation-remake/src/event-claims.mjs",
+    "extension/cultivation-remake/src/gameplay-claims.mjs",
+    "extension/cultivation-remake/src/gameplay-receipts.mjs",
+    "extension/cultivation-remake/src/gu-intent.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/host-tt.mjs",
+    "extension/cultivation-remake/src/identity.mjs",
+    "extension/cultivation-remake/src/item-handover.mjs",
+    "extension/cultivation-remake/src/meditation-intent.mjs",
+    "extension/cultivation-remake/src/practice-receipts.mjs",
+    "extension/cultivation-remake/src/production-receipts.mjs",
+    "extension/cultivation-remake/src/prose-visibility.mjs",
+    "extension/cultivation-remake/src/relic-actions.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/trade-intent.mjs",
+    "extension/cultivation-remake/src/trade-receipts.mjs",
+    "extension/cultivation-remake/src/turn-answers.mjs",
+    "extension/cultivation-remake/src/turn-encounters.mjs",
+    "extension/cultivation-remake/src/wear-intent.mjs",
+    "extension/cultivation-remake/ui/control/records.mjs"
+  ],
+  "packages": {
+    "tt": {
+      "files": 871,
+      "artFiles": 21,
+      "tiles": 0,
+      "sha256": "d6bb23170c5cd156e2e4c23555d3db0b8d6baece346266bf457b6ff88be0802b",
+      "bundled": "10a8dc14d9a73182853a8c9e7607552cd7050c76103ee9b2deac8d54ec8de216",
+      "manifest": "e9cc855162a49e7e845622678ea8b0383ea01b9a7d47f81adaa7af9c39d79d51"
+    },
+    "regular": {
+      "files": 850,
+      "artFiles": 0,
+      "tiles": 0,
+      "sha256": "37cef1742cbfb9ff3ef3674b54f1d792289f2886bc1e6417ce710007df7f694f",
+      "bundled": "a6831e92bf84e43f563b1d7cb925748b8a6593efd20f35fbed532732b792d50f",
+      "manifest": "e9cc855162a49e7e845622678ea8b0383ea01b9a7d47f81adaa7af9c39d79d51"
+    },
+    "full": {
+      "files": 6245,
+      "artFiles": 0,
+      "tiles": 5395,
+      "sha256": "39a5c8d0b66b15830e0ada1f5b8fb861db5a03a25cf0696cdc9f3669d658ebec",
+      "bundled": "a6831e92bf84e43f563b1d7cb925748b8a6593efd20f35fbed532732b792d50f",
+      "manifest": "e9cc855162a49e7e845622678ea8b0383ea01b9a7d47f81adaa7af9c39d79d51"
+    }
+  }
+}
