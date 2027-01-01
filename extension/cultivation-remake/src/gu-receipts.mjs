@@ -6,7 +6,7 @@ import {guFrames,namedGroup,direction} from './gu-intent.mjs'
 const state=(save,player)=>hasRelic(save,player,'gu')?save.天地灵宝.受蛊人??'':null
 const conflict=why=>{throw Object.assign(Error('问心蛊：'+why),{code:'RECEIPT_CONFLICT'})}
 const transfer=new RegExp('(?:把|将)问心蛊'+direction.source)
-const apply=new RegExp(transfer.source+'|'+/(?:施下|施用|使用|施放|催动|发动|施展|放出|种下|种入|植入|打入|用|施|下)了?问心蛊(?!的|契)|施了?蛊(?!(?:的)?(?:资格|机会|次数|能力|方法|代价|时机|者))/.source)
+const apply=new RegExp(transfer.source+'|'+/(?:施下|施用|使用|动用|施放|催动|发动|施展|放出|种下|种入|植入|打入|用|施|下)了?问心蛊(?!的|契)|施了?蛊(?!(?:的)?(?:资格|机会|次数|能力|方法|代价|时机|者))/.source)
 const effect=/(?:身中|中|被(?:你|主角)?(?:种下|植入|打入)|受|被)了?(?:你的|主角的)?问心蛊|中(?:了)?蛊|蛊契(?:已经|已|终|就此|当场)?(?:结成|生效|成了?)/
 const released=/解除|解开|解掉|消散|失效|作废|重置|摆脱|拔除|移除|解(?=了?$)/
 const credit=/(?:问心蛊|施蛊)(?:的|使用|可用)*(?:次数|资格|机会|名额|能力)/
@@ -58,8 +58,8 @@ function verify(proof,save,text){
   if(state(save,player)!==bound)conflict('候选的结契对象或使用资格与回执不符。')
   if(!text||!/问心蛊|施蛊|蛊契|中蛊/.test(text))return
   let background=false,omitted=false
-  for(const frame of guFrames(text,save,player)){
-    if(frame.reset||resumed.test(frame.line))background=false
+  for(const frame of guFrames(text,save,player,{narrator:player})){
+    if(frame.reset||frame.replacesProposal||resumed.test(frame.line))background=false
     if(past.test(frame.line)||unreal.test(frame.line))background=true
     if(frame.reset)omitted=false
     if(background||frame.stage!=='current'||frame.mention){omitted=false;continue}
@@ -89,6 +89,8 @@ function verify(proof,save,text){
           .replace(/某人(?:(?:和|与|及|、|以及|还有|跟|同)某人)+/g,'某人')
         const suffix=line.slice(verb.index+verb[0].length)
         const active=pattern===apply
+        // “被施蛊一事”是谈论对象。仅跳过名词化的这一个谓语，不能免检同句另一动作。
+        if(active&&/被$/.test(prefix)&&/^(?:一事|的(?:事|经历|感受|后果))/.test(suffix))continue
         const {prefix:scope,again}=occurrence(prefix)
         const claim=outcome(scope,suffix)
         const other=active&&frame.actor==='other'&&!/被|由你|遭你/.test(prefix)

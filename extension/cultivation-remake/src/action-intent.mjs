@@ -35,7 +35,7 @@ const negative=/^(?:但|不过|而|之后|随后|现在|本轮|这次|我|你|�
 const future=/(?:明天|明日|明早|后天|来日|日后|将来|未来|另日|改天|下(?:一)?(?:次|回|轮|月|周|年)|稍后再|等以后|以后再)/
 const explanation=/(?:讲解|讲述|举例|解释|科普|描述|介绍|推演|假想|讨论|演示如何|探讨|分析)(?:一下|如何|关于|如果|使用|施用|对|给|向|把|将|[「“]|.{0,16}(?:后果|方法|风险|用法|过程|原理|作用|步骤|如何|怎么))|^(?:我|本人)?(?:只|仅)(?:是)?(?:做|作)?(?:说明|讲解|介绍|讨论|分析|解释)/
 const keepDecision=/(?:不|没|未|别)(?:要|再|想|曾|有|会)?(?:撤回|撤销|取消|收回|反悔|打消)/
-function segments(input,{observed=false}={}){
+function segments(input,{observed=false,narrator}={}){
   const clauses=[]
   // 跳过对白中的逗号和句号，名称、道具标题与命令原话仍保留在其外层分句。
   const parts=String(input??'').match(/“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|‘[^’\n]*’|[^“「『"‘，,。；;！!？?\n]+|./gs)??[]
@@ -47,10 +47,17 @@ function segments(input,{observed=false}={}){
     const words=direct.replace(/\s/g,'')
     if(/^(?:但(?:是)?|不过|现在|实际上|最终|后来|接着|随后|眼下|我现在|我决定|我立刻|这次|这回|本轮|如今|转而)/.test(words))scope=''
     // 自己未采纳的初步方案可以在逗号后转为明确决定。条件、引语和演练不享有这个出口。
-    const priorPlan=/^(?:我|本人|主角|在下)?(?:本想|原(?:本)?打算|原先打算|本打算)/
+    const spoken=narrator&&words.startsWith(narrator)?words.slice(narrator.length):narrator?words.replace(/^你/,''):words
+    const priorPlan=/^(?:我|本人|主角|在下)?(?:本想|原(?:本|先)?(?:想|欲)|原(?:本)?打算|原先打算|本打算)/
     if(scope==='intended'&&/^(?:我|本人|主角|在下)?(?:最后|最终|正式|现在)?(?:我)?(?:决定|确认)/.test(words))scope=''
-    const tentative=!scope&&priorPlan.test(words)&&!reported.test(words)&&!virtual.test(words)&&
-      !hypothetical.test(words.replace(priorPlan,''))&&!/[?？吗]$/.test(words)
+    // 本人先取消未执行的方案，紧接着明确改选。条件句或转述不产生 tentative。
+    const revisesOwn=clauses.at(-2)?.proposal&&genericUndo.test(clauses.at(-1).direct)
+    // 回执核验可区分“原本想…，改对…”的两个命题。玩家授权仍须单独撤回或明确确认。
+    const replacesProposal=scope==='intended'&&(revisesOwn||!!narrator)&&
+      /^(?:我|本人|主角|在下)?(?:改为|改成|改对|改向|改给|换成)/.test(words)
+    if(replacesProposal)scope=''
+    const tentative=!scope&&priorPlan.test(spoken)&&!reported.test(words)&&!virtual.test(words)&&
+      !hypothetical.test(spoken.replace(priorPlan,''))&&!/[?？吗]$/.test(words)
     const retain=keepDecision.test(words),retract=cancel.test(words)&&!retain
     // “撤销上一轮的命令”本身是当前行为。过往、目击只描述该分句，不吞掉随后自己的动作。
     const voice=reported.test(words)||virtual.test(words)?'reported':hypothetical.test(words)||conditionalStart.test(words)||/[?？][”」』"’]$/.test(text)||
@@ -65,7 +72,7 @@ function segments(input,{observed=false}={}){
       !observed&&observing.test(words)?'observed':'current'
     const mode=stage!=='current'?(stage==='hypothetical'||stage==='future'?'conditional':'reported'):
       retract?'cancel':negative.test(words)?'negative':'act'
-    clauses.push({text,mode,direct,reset,stage,retain,...(tentative&&{proposal:words.replace(priorPlan,'')})})
+    clauses.push({text,mode,direct,reset,stage,retain,...(replacesProposal&&{replacesProposal:true}),...(tentative&&{proposal:spoken.replace(priorPlan,'')})})
     reset=false
     text=''
   }
@@ -118,11 +125,11 @@ function events(input,actors){
 
 // 只标出明示的主体，省略主语的继承范围由使用方结合当前动作判断。
 // 发令者与受令者分开。“请师父施术”不能扣自己的道具，“请问”“请教”也不是委托。
-export function actionFrames(input,player='',names=[]){
+export function actionFrames(input,player='',names=[],options){
   const known=names.filter(n=>n&&n!==player).sort((a,b)=>b.length-a.length)
   let last
   const actors=['我','主角','本人',player,...known]
-  return segments(events(input,actors)).map((c,sequence)=>{
+  return segments(events(input,actors),options).map((c,sequence)=>{
     const body=c.direct.replace(/\s/g,'').replace(/^(?:但(?:是)?|不过|接着|随后|然后|而后|之后|此刻|现在|本轮|这次|这回|此时|最终|最后|还是|轮到|换成|改由|由|而|至于|等到|转而|于是|先|再|又|就|只|这时|今天)*/,'')
     const self=player&&body.startsWith(player)?player:body.match(/^(?:本人|主角|在下|我自己|我本人|自己|我)/)?.[0]
     const other=known.find(n=>body.startsWith(n))??body.match(/^(?:他们|她们|他|她|师父|师傅|师兄|师姐|同伴|同门|伙伴|对方|别人|其他人|其余|你们|旁人|众人)/)?.[0]

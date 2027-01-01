@@ -1,0 +1,196 @@
+{
+  "runtime": "5f1f16dfd825e5e9c7b8419eb94d42a0365fa8a3",
+  "release": "official/70b8d7add95fba348cabf4bfb9220caad6b4ecf7169c629a238685b6053b72f4",
+  "packages": {
+    "tt": {
+      "files": 876,
+      "sha256": "9365f629ca3bae31b284ca2f45f5a6481aee6853b6e5d7af624dc03af595b255"
+    },
+    "regular": {
+      "files": 855,
+      "sha256": "4b3cafc937006c3ee8960e555b74d421919af88fc420495632a80e902bd2e434"
+    },
+    "full": {
+      "files": 6250,
+      "sha256": "21f822cbeb10c173176f59edfe3a7ba0aeb9616b98e583d82aa1cf5527c6140b"
+    }
+  },
+  "refs": {
+    "B": "1b7c6b4dac3c0bb8c11a7660d73a20a42fdafdaa",
+    "B3": "557b5f7be1457785385de0de4270816b812ebfea",
+    "D": "08cf507acf39563ad701a34eff5de5c4f5c07a7f",
+    "A5": "b3a10b9c608c5edee125c18c9ea057ac7c141eaf",
+    "B5": "b24f30229ca614a312526c415be55d2c766ab0b9",
+    "A6": "903f84f0e5416cedbdc1ed8de2038ba173dcb17e",
+    "B6": "d33dfa9cadac3eff2a564833789b0202b4d950ba"
+  },
+  "changed": [
+    "extension/cultivation-remake/src/action-intent.mjs",
+    "extension/cultivation-remake/src/elapsed-claims.mjs",
+    "extension/cultivation-remake/src/event-assertions.mjs",
+    "extension/cultivation-remake/src/gu-intent.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/life-claims.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/turn-facts.mjs",
+    "extension/cultivation-remake/src/turn-requirements.mjs"
+  ],
+  "baseline": "8bc2794958c1a7983da0ee02f8e5213830a42bca",
+  "mode": {
+    "node": "v24.13.0",
+    "preset": "Meowssiah-2.1.9-3-P0",
+    "realModels": false,
+    "realTavern": false,
+    "synthetic": true
+  },
+  "before": {
+    "previousReplaysMatched": [
+      "A6/replay.json",
+      "B6/replay.json",
+      "B6/variants.json"
+    ],
+    "b6": {
+      "total": 19,
+      "match": 10,
+      "wrongCommit": [
+        "history-corpse",
+        "history-dead",
+        "prose-corpse",
+        "forge-both",
+        "forge-memory"
+      ],
+      "overblocked": [
+        "change-原欲",
+        "same-不复",
+        "same-动用",
+        "command-被施蛊一事"
+      ]
+    },
+    "a6": {
+      "incorrectDeathCommits": 4,
+      "writerLeak": 2
+    },
+    "r6cross": {
+      "pass": 23,
+      "total": 23
+    }
+  },
+  "tests": {
+    "suite": {
+      "pass": 2259,
+      "total": 2259
+    },
+    "B6": {
+      "pass": 33,
+      "total": 33
+    },
+    "A6": {
+      "pass": 14,
+      "total": 14
+    },
+    "B6oracles": {
+      "total": 19,
+      "pass": 19,
+      "commit": [
+        "change-原欲",
+        "change-原打算",
+        "change-否定原对象",
+        "same-不复",
+        "same-动用",
+        "same-施用",
+        "command-被施蛊一事",
+        "command-已经中蛊",
+        "history-living",
+        "prose-living",
+        "forge-good"
+      ],
+      "block": [
+        "change-对象写反",
+        "same-重复成功",
+        "command-再度施用",
+        "history-corpse",
+        "history-dead",
+        "prose-corpse",
+        "forge-both",
+        "forge-memory"
+      ]
+    },
+    "B5negative": {
+      "total": 13,
+      "pass": 13,
+      "committed": 9
+    },
+    "B5retarget": {
+      "total": 12,
+      "pass": 12,
+      "committed": 8
+    },
+    "B5controls": 29,
+    "r6cross": {
+      "pass": 22,
+      "total": 23,
+      "unmatched": [
+        "command"
+      ]
+    },
+    "r6crossCleanInput": {
+      "pass": 23,
+      "total": 23
+    },
+    "B4": {
+      "committed": 17,
+      "blocked": 17
+    },
+    "R5": {
+      "pass": 26,
+      "total": 26
+    },
+    "D4": {
+      "pass": 9,
+      "total": 9
+    },
+    "B": {
+      "pass": 719,
+      "total": 719
+    },
+    "A": {
+      "pass": 629,
+      "total": 629
+    },
+    "A3": {
+      "total": 209,
+      "pass": 206,
+      "unchangedMismatch": [
+        "K6",
+        "K8",
+        "K9"
+      ]
+    },
+    "A5": {
+      "total": 32,
+      "pass": 31,
+      "unchangedMismatch": [
+        "prose-field"
+      ]
+    },
+    "packageTests": {
+      "tt": {
+        "actionsPassed": 48,
+        "historyPassed": 63
+      },
+      "regular": {
+        "actionsPassed": 48,
+        "historyPassed": 63
+      },
+      "full": {
+        "actionsPassed": 48,
+        "historyPassed": 63
+      }
+    }
+  },
+  "notes": [
+    "各组有交叉，不可加总。原 19 条逐条按 variants.json 的预期执行。history 三项先独立拒绝虚报尸身的前置交接，再让修正交接到达记忆核验。",
+    "旧 A6 回放在单炉错时停止，B6 原脚本在错误尸身未交给作者及提前进入写作时停止。R6 交叉原始 command 提前停止，另只删错误句的对照保持原断言。",
+    "A3 三项泄密正文均在核验阶段暂停，A5 prose-field 的虚假知情正文仍能提交，均与冻结版一致。"
+  ]
+}

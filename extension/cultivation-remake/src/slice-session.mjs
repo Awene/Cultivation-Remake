@@ -1660,7 +1660,7 @@ export function createPlanDTurnSession(staticData, {
           present:presentNpcIds,orders,lastStory,startPanel:Number(nextPanelId())
         })
         delete normalized.promotions
-        consistency.plan({...turnContext(normalized,final),expiredTitles})
+        consistency.plan({...turnContext(normalized,final),expiredTitles,given:args.factsLocked})
       } catch (e) { return {accepted:false,error:e.message,...(e.missingReceipt&&{missingReceipt:e.missingReceipt})} }
       const timeline=writerTimeline(world,initialSave,final,frames,normalized.refs)
       timeline.given=[...(args.factsLocked??[]),...normalized.factsLocked.slice(endOfTurnFacts)]
@@ -1767,7 +1767,7 @@ export function createPlanDTurnSession(staticData, {
       if(restoredDraft && !restoredDraft.turnEvidence)consistency.plan(turnContext(handoffObj,stagedSave))
       identities().check(narrative(),lastExtractedProfiles)
       checkSceneStory(sceneEvidence(stagedSave))
-      consistency.verify('story',{input:turnInput,mem,save:stagedSave,text:narrative(),offers:outreach.offers,delivered})
+      consistency.verify('story',{input:turnInput,mem,save:stagedSave,text:narrative(),prose:lastCleanProse,offers:outreach.offers,delivered})
     } catch(error) { return error.message }
   }
 
@@ -1973,7 +1973,7 @@ export function createPlanDTurnSession(staticData, {
             checkPrivateMemory(mem.archive,check.memoryDelta)
             checkSceneMemory(sceneEvidence(check.finalSave),check.memoryDelta)
             verifySpokenDisclosures(mem.archive,check.finalSave,lastCleanProse,turnInput)
-            consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,text:narrative(),
+            consistency.verify('check',{save:check.finalSave,memory:check.memoryDelta,text:narrative(),prose:lastCleanProse,
               panels:{...panelsById,...check.characterPanels}})
           } catch (error) {
             if(error.code==='RECEIPT_CONFLICT')return pauseConflict(error.message)
@@ -2055,7 +2055,7 @@ export function createPlanDTurnSession(staticData, {
     verifySpokenDisclosures(mem.archive,settlementCandidate.finalSave,lastCleanProse,turnInput)
     const issue=storyConflict()
     if(issue)throw Error(issue)
-    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels,text:narrative()})
+    consistency.verify('check',{save:snapshot,memory:settlementCandidate.memoryDelta,panels,text:narrative(),prose:lastCleanProse})
     consistency.verify('publish',{panels})
     const textHash=hashText(lastCleanProse)
     const commitVersion = hashText(JSON.stringify({ memoryParent, floor, swipe, textHash, finalSave: snapshot, memoryDelta: settlementCandidate.memoryDelta, displays:Object.values(panelsById).filter(x=>x.type==='items') }))
