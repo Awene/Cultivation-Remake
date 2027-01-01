@@ -159,7 +159,8 @@ test('隐身描述不提高潜行、敛息、下毒、盗取等成功率，也�
   for(const scene of ['潜行','敛息','反追踪','下毒','盗取','蛮力','灵识探查','追踪','洞察','搜魂','威慑','识破','察觉']){
     for(const [actorName,targetName] of [[player,npc],[npc,player]]){
       if(scene==='察觉'&&targetName===player)continue
-      const check=x=>run(make('我借魔戒隐身。',x),'noncombat_check',{step:1,scene,actorName,targetName}).result.非战斗
+      const input=scene==='盗取'&&actorName===player?'我借魔戒隐身，偷取韩映雪的荷包。':'我借魔戒隐身。'
+      const check=x=>run(make(input,x),'noncombat_check',{step:1,scene,actorName,targetName}).result.非战斗
       assert.deepEqual(check(magic),check(ordinary),scene+actorName)
     }
   }

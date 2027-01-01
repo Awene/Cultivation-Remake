@@ -1,0 +1,44 @@
+{
+  "tt": {
+    "release": "official/75b360fa11adec3f41248c96d2928c814d70d6a537eeb59d9257e1a3ab7a5f78",
+    "modules": {
+      "src/scene-visibility.mjs": "1d09c88c22b9c076268c7f3e79dcc9c828f002d2b22ffe0f09ad67873eba6c88",
+      "src/slice-session.mjs": "de6dab1fbb0ea1224d987320bfcc2f18cccb570fda2c441cef10ad2364f7d3f8",
+      "lib/memory/disclosure.mjs": "5995d28d312917b864b2079dcfa00410e177e2c5c602d5130569a0ee13bc364e",
+      "lib/npc/evidence.mjs": "8263733be770ea1cccfe1f1eff8f66ff4bd64ff20dbc950063eee89cf7f468bf",
+      "src/turn-requirements.mjs": "178ec476e67205bdeac0b2b5212f5f6cbfdd2b5e29d4a563cc3d97c0c946b0c8",
+      "src/noncombat-intent.mjs": "61ac2019439d3b179e1737166958e5c4e0dbaf4d988786bb7d8f473e03c52edf",
+      "src/relic-actions.mjs": "0521067b47e48f373c009ec8e494ecf45f83d1652418cd89c9bfdd2c66a5e21f"
+    },
+    "count": 874,
+    "sha256": "34a32ba0cb49803117c500a7ddca4a9b19e200fda2c4c177897721bc29c223e8"
+  },
+  "regular": {
+    "release": "official/75b360fa11adec3f41248c96d2928c814d70d6a537eeb59d9257e1a3ab7a5f78",
+    "modules": {
+      "src/scene-visibility.mjs": "1d09c88c22b9c076268c7f3e79dcc9c828f002d2b22ffe0f09ad67873eba6c88",
+      "src/slice-session.mjs": "de6dab1fbb0ea1224d987320bfcc2f18cccb570fda2c441cef10ad2364f7d3f8",
+      "lib/memory/disclosure.mjs": "5995d28d312917b864b2079dcfa00410e177e2c5c602d5130569a0ee13bc364e",
+      "lib/npc/evidence.mjs": "8263733be770ea1cccfe1f1eff8f66ff4bd64ff20dbc950063eee89cf7f468bf",
+      "src/turn-requirements.mjs": "178ec476e67205bdeac0b2b5212f5f6cbfdd2b5e29d4a563cc3d97c0c946b0c8",
+      "src/noncombat-intent.mjs": "61ac2019439d3b179e1737166958e5c4e0dbaf4d988786bb7d8f473e03c52edf",
+      "src/relic-actions.mjs": "0521067b47e48f373c009ec8e494ecf45f83d1652418cd89c9bfdd2c66a5e21f"
+    },
+    "count": 853,
+    "sha256": "e794d3b7a15cdd5a0fcc69643b384d5b47ec1925fe7e0cda4752753d4149f5c8"
+  },
+  "full": {
+    "release": "official/75b360fa11adec3f41248c96d2928c814d70d6a537eeb59d9257e1a3ab7a5f78",
+    "modules": {
+      "src/scene-visibility.mjs": "1d09c88c22b9c076268c7f3e79dcc9c828f002d2b22ffe0f09ad67873eba6c88",
+      "src/slice-session.mjs": "de6dab1fbb0ea1224d987320bfcc2f18cccb570fda2c441cef10ad2364f7d3f8",
+      "lib/memory/disclosure.mjs": "5995d28d312917b864b2079dcfa00410e177e2c5c602d5130569a0ee13bc364e",
+      "lib/npc/evidence.mjs": "8263733be770ea1cccfe1f1eff8f66ff4bd64ff20dbc950063eee89cf7f468bf",
+      "src/turn-requirements.mjs": "178ec476e67205bdeac0b2b5212f5f6cbfdd2b5e29d4a563cc3d97c0c946b0c8",
+      "src/noncombat-intent.mjs": "61ac2019439d3b179e1737166958e5c4e0dbaf4d988786bb7d8f473e03c52edf",
+      "src/relic-actions.mjs": "0521067b47e48f373c009ec8e494ecf45f83d1652418cd89c9bfdd2c66a5e21f"
+    },
+    "count": 6248,
+    "sha256": "4156fa9bc2fee5f03d04df717cde2026bdf2db0973ab651e831cba90341fd739"
+  }
+}
