@@ -1,0 +1,507 @@
+{
+  "name": "brew",
+  "order": "我打算闭门修炼。先用两仪合道炉按碧海修为丹的丹方炼一炉，收炉时把丹药装进小瓶，留在房里清点余下的药材。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "write",
+    "calls": {
+      "deepseek": 7,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "inspect_inventory",
+      "craft_batch",
+      "inspect_inventory",
+      "inspect_inventory",
+      "submit_plan_handoff",
+      "submit_plan_handoff"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true
+    },
+    "metrics": {
+      "rejected": 1,
+      "settlementAttempts": 0
+    },
+    "rejections": [
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "schema"
+          }
+        ]
+      }
+    ],
+    "localConflict": "handoffPanel",
+    "failure": "PAUSED_HARD_CONFLICT",
+    "elapsedMs": 21182
+  },
+  "raw": "冬日酉末，天色已经沉了下来。松津城临着冻河入海口，风从河面上直直灌进街巷，带着一股特有的腥冷潮气。客店门廊下挂着两盏昏黄的灯笼，被风吹得左右晃荡，楼下大堂里飘出烤鹿肉与熏鱼的油香，混着灶膛里干松木燃烧的烟火味，一阵阵往人鼻子里钻。\n\n谢云桥站在门廊边上，把被风吹乱的几缕碎发拢到耳后。他生得年轻，约莫十八岁年纪，乌黑的头发用一根素净的木簪草草束在脑后。身上穿了一件洗得有些发白的青灰粗布棉袍，领口磨出了些微毛边，袖口收得紧实，腰间只系着一根半旧的深色布带，挂着个不起眼的灰色布囊。\n\n街面上的吆喝声和楼上的脚步声混在一处，吵吵嚷嚷的。他在门外站了片刻，转身推开客房的木门走了进去。反手合上门板，他伸出手指搭上冰凉的木闩，顺手往里一推，木头摩擦发出沉闷的一声轻响，把外头的冷风和嘈杂都隔在了门外。\n\n屋里只摆着一张方桌、两把木椅，窗纸有些泛黄。谢云桥走到桌边坐下，从怀里取出两仪合道炉，稳稳当当地摆在桌面正中。\n\n接着，他从布囊里取出流波莲与回春灵浆，各分出一份，依次投入炉中。按着碧海修为丹的方子布好药材，指尖引动灵气起火。\n\n炉底很快泛起微弱的火光，灵炉启火时，药汁受热，散出一股温甜的气息，在安静的屋子里慢慢化开。两仪合道炉炉身微温，药力在里头自行调和流转，没有半分外泄。时间一点点过去，约莫一个时辰后，炉内渐渐透出细密的微光，丹纹在药气中成形，一炉竟凝出了两枚丹药。火候既到，他顺势收了火。\n\n<panel id=\"1\"/>\n\n---\n\n炉身彻底凉透之后，谢云桥才伸手揭开炉盖。\n\n炉底静静躺着两枚碧海修为丹。他伸出两根手指，小心翼翼地将丹药捏了出来，凑到桌上的油灯底下细看。丹药表面温润，上头的丹纹由浅入深，最后在丹心处各自汇成一点，比寻常成色还要通透几分。\n\n他在灯下多看了两眼，随即拿过桌上备好的两个小瓷瓶。拔开软木塞，将两枚丹药分别放进瓶里，再把塞子按紧，瓶口发出“啵”的一声轻响。两个小瓷瓶并排立在油灯旁边，他伸手把其中一个歪了些的扶正。\n\n做完这些，他才转过身去收拾剩下的药材。桌角摊着几个油纸包，他伸手一一解开，油纸摩擦发出轻微的窸窣声。他俯下身，手指点着纸包里的东西，一份一份仔细数过去：流波莲还余九份，回春灵浆也余九份。\n\n清点妥当，屋里的油灯安静地亮着，灯芯偶尔轻轻爆出一声微响。窗外的风声似乎小了些，夜色里透出几分渐浓的雪意。\n\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      }
+    ],
+    "chunks": 33,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "name": false,
+        "present": []
+      },
+      {
+        "name": false,
+        "present": []
+      }
+    ],
+    "announced": [],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "caebb70bdf45d9b89a9ff87b3d8c3774e56734e3d9cf0d4618a3ccca44da88f8",
+      "receivedHash": "9eb43416374d329a889de624ff147d43918c0d820b7963dd3b599d02c0ffda39",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "修炼突破",
+              "物品交易",
+              "生产改铸"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "dd01bf03e7184f3b7ebd8b3140b9a7f48a04366b74980646d2f292c2219f23cd",
+      "receivedHash": "c656a39a2c13da82fb539104f3ff9124dd316ce94f0ae35ca590f71e3b2b6d79",
+      "calls": [
+        {
+          "tool": "inspect_crafting",
+          "args": {}
+        },
+        {
+          "tool": "inspect_inventory",
+          "args": {
+            "search": "丹"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "2b8e6882170c7600b58c8b2396aee11dab4ad6e20ed3adff3aa27d228d21e2b9",
+      "receipt": {
+        "hash": "c8a5238b6a6835c3e6f3467c0964e055a35483d2c72543237ab65d9087d59164",
+        "preview": "{\"accepted\":true,\"result\":{\"总项数\":0,\"列表\":[],\"灵石\":0,\"装备栏\":{}}}"
+      },
+      "receivedHash": "f75a92b0203d90048ca44b0c18ce811ece9da64451e6dbf4c636f17b926e1eb0",
+      "calls": [
+        {
+          "tool": "craft_batch",
+          "args": {
+            "step": 1,
+            "quantity": 1,
+            "recipeId": "配方/1"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "1e56a753c03b84b0526c959605acc61dab0df3afb70079e05f3a059ad5da5101",
+      "receipt": {
+        "hash": "3fbcb7a640410041c2ede36ee6b2b4a45836c67e05edca218630302c0b3be879",
+        "preview": "{\"accepted\":true,\"actionSig\":\"[\\\"craft_batch\\\",{\\\"quantity\\\":1,\\\"recipeId\\\":\\\"配方/1\\\",\\\"step\\\":1}]\",\"panelId\":\"1\",\"result\":{\"status\":\"completed\",\"elapsedSeconds\":3600,\"时间\":{\"年\":7156,\"月\":11,\"日\":12,\"时辰\":\"酉时\",\"秒\":3600},\"地点\":{\"世界\":\"凡界\",\"地域\":\"04 · 辰州\",\"节点\":\"loc_fj_04_005\",\"节点名\":\"松津城\",\"具体地点\":\"客店\"},\"变化\":{},\"生产\":{\"摘要\":\"制成「碧海修为丹」×2，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 1"
+      },
+      "receivedHash": "416c820826938f7227d75d7b3f1634a8a1fc845b16a6913803294f61861efbe5",
+      "calls": [
+        {
+          "tool": "inspect_inventory",
+          "args": {
+            "search": "丹药"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "5aedd88a679e37a95188710483cd017bd1151576b2acfb611c0d1b5665c12626",
+      "receipt": {
+        "hash": "c8a5238b6a6835c3e6f3467c0964e055a35483d2c72543237ab65d9087d59164",
+        "preview": "{\"accepted\":true,\"result\":{\"总项数\":0,\"列表\":[],\"灵石\":0,\"装备栏\":{}}}"
+      },
+      "receivedHash": "bf2e11172edb164c905b8b13af87a2900a5cb616c7261c9aaad591dd2dffcfdd",
+      "calls": [
+        {
+          "tool": "inspect_inventory",
+          "args": {
+            "search": "制造"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "8f9d2d6975875dee26a2722f5fa59b801cfda1fc8cbb53ce2b6cfdf8e8fa718b",
+      "receipt": {
+        "hash": "54f5d2495b909e9e94da300eccf2371e5fb10e768efa23c7ebef77232388c1b3",
+        "preview": "{\"accepted\":true,\"result\":{\"总项数\":3,\"列表\":[{\"kind\":\"物品\",\"id\":\"制造/1\",\"名称\":\"流波莲\",\"类型\":\"素材\",\"数量\":9,\"大境界\":\"炼气\",\"品质\":\"玄\",\"详情\":{\"类型\":\"素材\",\"名称\":\"流波莲\",\"描述\":\"根须卷成细环，断面留着一圈淡色的汁痕。\",\"大境界\":\"炼气\",\"品质\":\"玄\",\"五行精华\":{\"金\":0,\"木\":0,\"水\":15,\"火\":0,\"土\":0}}},{\"kind\":\"物品\",\"id\":\"制造/2\",\"名称\":\"回春灵浆\",\"类型\":\"素材\",\"数量\":9,\"大境界\":\"炼气\",\"品质\":\"玄\",\"详情\":{\"类型\":\"素材\",\"名称\":\"回春灵浆\",\"描述\":\"质地稠厚，用竹签挑起时能牵出一线细丝。\",\""
+      },
+      "receivedHash": "5573cee2ecb4bc8a537b39a58b713f2670ab7a99c219924668b0efced31387cb",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店客房门内",
+              "timeAnchor": "修仙历7156年11月12日戌时",
+              "timeAdvance": "起身闭门入内，阖门开炉，一小时辰后收炉",
+              "presentNpcIds": []
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "冬日酉末，冻河入海口的冷风带着烤鹿肉与干松木气味吹进松津城客店门廊。主角不再在门外停留，转身进房、合门落闩，隔开街面与楼上的嘈杂，把两仪合道炉置于桌上。",
+                "observableBy": [
+                  "player"
+                ],
+                "panelId": ""
+              },
+              {
+                "order": 2,
+                "summary": "主角将流波莲与回春灵浆各取一份投入灵炉，按碧海修为丹方布药起火。两仪合道炉自行调和，药力不曾外洩，一炉成丹两枚，丹纹自浅入深，丹心处各汇一点，品相较原方更胜一层；此次开炉也让主角对炼丹多了一分手感。",
+                "observableBy": [
+                  "player"
+                ],
+                "panelId": "1"
+              },
+              {
+                "order": 3,
+                "summary": "收炉降温，主角把两枚新丹分别装进小瓶塞紧，摆在灯下；再摊开余下的药材逐件清点：流波莲尚余九份，回春灵浆余九份。丹药与药材收好，房中灯影安静，窗外雪意渐浓。",
+                "observableBy": [
+                  "player"
+                ],
+                "panelId": ""
+              }
+            ],
+            "refs": {
+              "locations": []
+            },
+            "mvu": [
+              {
+                "owner": "player",
+                "key": "碧海修为丹"
+              },
+              {
+                "owner": "player",
+                "key": "流波莲"
+              },
+              {
+                "owner": "player",
+                "key": "回春灵浆"
+              },
+              {
+                "owner": "player",
+                "key": "炼丹"
+              }
+            ],
+            "stopAt": "房间内灯火之下。两枚地品碧海修为丹已入小瓶，流波莲九份、回春灵浆九份摆开清点完毕，主角独自在客房，预备继续闭门。",
+            "writingFuel": {
+              "sensory": [
+                "冻河风口特有的腥冷潮气",
+                "烤鹿肉与熏鱼混着干松木的烟火味",
+                "灵炉启火时药汁泛起的温甜",
+                "丹纹成形时细密的微光",
+                "瓷瓶塞口的轻响与纸包药材的窸窣"
+              ],
+              "pacing": "缓，前一段简短入房落闩，中段炼丹平稳一笔带过，末段放慢在丹药入瓶与药材清点的琐碎细节上",
+              "subtextCues": [
+                "闭门之意：独居散修不愿人窥",
+                "初成地品丹带来的意外之喜不必声张"
+              ],
+              "doNotInvent": [
+                "不要写主角服丹或引气修炼",
+                "不要让任何外人闯入或敲门",
+                "不要虚构丹药售价或买卖",
+                "不要提前写隔日之事"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "cf8e7fd1d5ea94593162858fa17eff6cad01e1a4551b7fd6658d4db63ebc40a9",
+      "receipt": {
+        "hash": "91cbfadc1ff31be123421086b38536b2dc4856630887d6c1e6892b0191ca265f",
+        "preview": "{\"accepted\":false,\"error\":\"submit_plan_handoff 不接受参数 mvu\"}"
+      },
+      "receivedHash": "b97608cedbf794859b4b66688b257a3135bf9cc17b95d234e1f01a845bd3c316",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店客房门内",
+              "timeAnchor": "修仙历7156年11月12日戌时",
+              "timeAdvance": "起身闭门入内，阖门开炉，一小时辰后收炉",
+              "presentNpcIds": []
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "冬日酉末，冻河入海口的冷风带着烤鹿肉与干松木气味吹进松津城客店门廊。主角不再在门外停留，转身进房、合门落闩，隔开街面与楼上的嘈杂，把两仪合道炉置于桌上。",
+                "observableBy": [
+                  "player"
+                ],
+                "panelId": ""
+              },
+              {
+                "order": 2,
+                "summary": "主角将流波莲与回春灵浆各取一份投入灵炉，按碧海修为丹方布药起火。两仪合道炉自行调和，药力不曾外洩，一炉成丹两枚，丹纹自浅入深，丹心处各汇一点，品相较原方更胜一层；此次开炉也让主角对炼丹多了一分手感。",
+                "observableBy": [
+                  "player"
+                ],
+                "panelId": "1"
+              },
+              {
+                "order": 3,
+                "summary": "收炉降温，主角把两枚新丹分别装进小瓶塞紧，摆在灯下；再摊开余下的药材逐件清点：流波莲尚余九份，回春灵浆余九份。丹药与药材收好，房中灯影安静，窗外雪意渐浓。",
+                "observableBy": [
+                  "player"
+                ],
+                "panelId": ""
+              }
+            ],
+            "refs": {
+              "locations": []
+            },
+            "stopAt": "房间内灯火之下。两枚地品碧海修为丹已入小瓶，流波莲九份、回春灵浆九份摆开清点完毕，主角独自在客房，预备继续闭门。",
+            "writingFuel": {
+              "sensory": [
+                "冻河风口特有的腥冷潮气",
+                "烤鹿肉与熏鱼混着干松木的烟火味",
+                "灵炉启火时药汁泛起的温甜",
+                "丹纹成形时细密的微光",
+                "瓷瓶塞口的轻响与纸包药材的窸窣"
+              ],
+              "pacing": "缓，前一段简短入房落闩，中段炼丹平稳一笔带过，末段放慢在丹药入瓶与药材清点的琐碎细节上",
+              "subtextCues": [
+                "闭门之意：独居散修不愿人窥",
+                "初成地品丹带来的意外之喜不必声张"
+              ],
+              "doNotInvent": [
+                "不要写主角服丹或引气修炼",
+                "不要让任何外人闯入或敲门",
+                "不要虚构丹药售价或买卖",
+                "不要提前写隔日之事"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "d3225c75a90c623af999788bdfd55b1adb2164bfcfb628290f3edc3ad873cce3",
+      "receivedHash": "679f41e1eee14b71d06430e3c33990a9919055192f78006d2a9bd03f75440cdc",
+      "calls": []
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": true,
+      "committed": false,
+      "mesName": false,
+      "candidateName": false
+    }
+  },
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "d1d8234a715f7cbc853bd1976f2d8ff4ff92bae577e21309a43fcd93d398d01f",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 0,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        10
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        10
+      ]
+    ]
+  },
+  "first": 40,
+  "total": 8
+}
