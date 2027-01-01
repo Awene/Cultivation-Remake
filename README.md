@@ -28,4 +28,4 @@ https://github.com/Awene/cultivation-remake.git
 
 ---
 
-当前默认分支提供可安装的试玩版。开发者可查看[稳定源码](https://github.com/Awene/Cultivation-Remake/tree/main)和[开发分支](https://github.com/Awene/Cultivation-Remake/tree/dev)。提交代码改动时请将目标分支选为 `dev`。
+**开发者请使用 [`main` 源码分支](https://github.com/Awene/Cultivation-Remake/tree/main#readme)。** 克隆源码和提交拉取请求时都请选择 `main`。默认分支 `install` 供玩家安装。作者确认发布后，才会从 `main` 构建并更新玩家版本。
