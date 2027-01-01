@@ -84,10 +84,16 @@ function expandAtlas(frame,space){
   frame.contentWindow.addEventListener('pagehide',restore,options)
   return restore
 }
+// 同一正文、同一数值摘要也可以是两个候选。槽位改号、重封或同值修订均使旧页面失效。
+export function volumeRevision({floor,swipe,candidateId,revision,commitVersion,bindingHash,statHash}){
+  return JSON.stringify([floor,swipe,candidateId,revision,commitVersion,bindingHash,statHash])
+}
 export function displayVolume(item,{model,state,i,old,st,art,controller,scope,chatId,bound,refresh,close,focus,photo}){
   const {slot,host,box}=item
   const owner=scope?.()??chatId
   const chat=st.chat,expectedHash=slot.remake_meta.statHash
+  const expectedRevision=volumeRevision(slot.remake_meta)
+  const {candidateId,revision,commitVersion,swipe}=slot.remake_meta
   const frame=document.createElement('iframe')
   const space=document.createElement('div')
   frame.title='第 '+i+' 楼 · 山河人物志'
@@ -99,13 +105,60 @@ export function displayVolume(item,{model,state,i,old,st,art,controller,scope,ch
        expectedHash!==slot.remake_meta.statHash)throw Error('请回最新已结算的候选操作。')
     if(st.isGenerating?.()||controller.isRunning()||controller.hasPendingDraft())throw Error('请先完成当前回合。')
   }
+  // 预览和提交均绑定创建这本人物志时的楼层、聊天、槽位与修订。预览完成时再查一次。
+  function guardDelete(){
+    guard()
+    if(frame!==item.frame||!expectedHash||slot.remake_expired||volumeRevision(slot.remake_meta)!==expectedRevision)
+      throw Error('候选已变化，请重新打开人物志。')
+    if(model.battle)throw Error('战斗中不能删除。')
+    if(st.swipeState==='swiping')throw Error('请等候选切换完成。')
+    const status=controller.recoveryStatus?.()
+    if(status?.readOnly||status?.canExport)throw Error(status.message||'请先处理待核回合或解除只读状态。')
+    if(typeof controller.previewFolioDelete!=='function'||typeof controller.deleteFolio!=='function')
+      throw Error('当前版本不支持删除。')
+  }
+  const deletion={
+    reason(){
+      try{guardDelete();return ''}
+      catch(e){return e.message||'当前不能删除。'}
+    },
+    async preview(targets){
+      guardDelete()
+      const result=await controller.previewFolioDelete({chatId,slot,expectedHash,targets:structuredClone(targets)})
+      guardDelete()
+      return result
+    },
+    async submit(targets,expectedPlanHash){
+      guardDelete()
+      if(!expectedPlanHash)throw Error('请先核对删除清单。')
+      const result=await controller.deleteFolio({chatId,slot,expectedHash,targets:structuredClone(targets),expectedPlanHash})
+      if(!result?.ok)throw Error(result?.error||result?.message||'未收到保存回执，请重新打开人物志核对。')
+      const updated=selected(chat,i),meta=updated?.remake_meta
+      if(!bound()||chat!==st.chat||i!==chat.length-1||(scope?.()??chatId)!==owner||
+        SillyTavern.getContext().getCurrentChatId()!==chatId||!meta||updated!==result.slot||
+        !result.hash||result.hash!==meta.statHash||result.hash===expectedHash||result.planHash!==expectedPlanHash||
+        meta.swipe!==swipe||meta.candidateId!==candidateId||meta.commitVersion!==commitVersion||
+        (revision!=null&&meta.revision!==revision+1))
+        throw Error('未确认原候选的保存结果，请重新打开人物志核对。')
+      state.focus='edit'
+      state.deleted={revision:volumeRevision(meta),count:targets.length}
+      refresh()
+      return result
+    }
+  }
   const atlas={}
   if(bundled)for(const [path,file] of [['合卷/卷底.webp','world.webp'],['州界/舒体.webp','states.webp']]){
     const key='ui/opening/media/'+file
     atlas[path]=art?.url(key,url('../../'+key))??url('../../'+key)
   }
   frame.folioPort={
-    model,theme:globalThis.RemakeTheme,icons:globalThis.RemakeIcons,scope:owner,
+    model,theme:globalThis.RemakeTheme,icons:globalThis.RemakeIcons,scope:owner,deletion,
+    deletionNotice(){
+      const result=state.deleted
+      if(!result||old||selected(st.chat,i)!==slot)return ''
+      delete state.deleted
+      return result.revision===expectedRevision?'已删除 '+result.count+' 项，当前候选已保存。':''
+    },
     local:state.local,old,readonly,previous:state.book,focus,
     portrait:heroImage(model.people[0],photo,art),media:resource,images:Object.keys(images),
     mapRoot:url(bundled?'book/map/':'../../../../map/'),atlas,fullMap,

@@ -175,7 +175,8 @@ const inspector=(()=>{
     if(!body)return
     dialog.dataset.mode=gear?.mode||mode
     dialog.innerHTML='<header><h2 id="panelTitle">'+title+'</h2><span>'+p.name+'</span>'+
-      smallButton('dismiss','close','关闭')+'</header>'+body
+      (edit?folioDelete.entry():'')+smallButton('dismiss','close','关闭')+'</header>'+body
+    if(edit)folioDelete.bind(dialog,p,preferred,()=>dirty||illustrations.changed()||illustrations.reading()||illustrations.pending())
     if(gear?.mode==='随行名册')escort.search(dialog,p)
     else if(mode==='随行')escort.refresh(dialog,p)
     if(mode==='配方')study.batch(dialog,0)
