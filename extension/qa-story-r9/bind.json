@@ -1,0 +1,692 @@
+{
+  "name": "bind",
+  "order": "我只对周砚用一次问心蛊，林弦仍在一旁晾药。结契后，我命令周砚把草绳盘好放在檐下。等他做完，我问他：“这绳子适合捆行李吗？你照自己的想法说。”",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "plan",
+    "calls": {
+      "deepseek": 10,
+      "gemini": 0
+    },
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "use_relic",
+      "use_relic",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "use_relic",
+      "submit_plan_handoff",
+      "submit_plan_handoff"
+    ],
+    "checks": {},
+    "metrics": {
+      "rejected": 6,
+      "settlementAttempts": 0
+    },
+    "rejections": [
+      {
+        "tool": "use_relic",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "other"
+          }
+        ]
+      },
+      {
+        "tool": "use_relic",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "step"
+          }
+        ]
+      },
+      {
+        "tool": "use_relic",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "other"
+          }
+        ]
+      },
+      {
+        "tool": "prepare_character",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "batch"
+          }
+        ]
+      },
+      {
+        "tool": "prepare_character",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "batch"
+          }
+        ]
+      },
+      {
+        "tool": "use_relic",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "other"
+          }
+        ]
+      },
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "other"
+          }
+        ]
+      }
+    ],
+    "terminalRules": [
+      {
+        "field": "tool",
+        "rule": "other"
+      }
+    ],
+    "failure": "PAUSED_VALIDATION_FAILED",
+    "elapsedMs": 8365
+  },
+  "raw": "",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      }
+    ],
+    "chunks": 0,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [],
+    "references": [
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      },
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "announced": [],
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "50e5d0bd4c4a95b7707a554a9942ba83cb2908eaf864d23c36b6b24db758c1e3",
+      "receivedHash": "f44ef71289c6b837771a3cf49e0289e322273227404e5a82845b543e03fb1b2e",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "伙伴器灵"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "fce02bc0d99d48f5b1375ef6392ffd78e0fba11da893d299042066745cc4bb96",
+      "receivedHash": "cf654859ecfa0ae45c3a8fc33fec370b634a4c92c3dc0e1e40cae02eb02f7dd1",
+      "calls": [
+        {
+          "tool": "use_relic",
+          "args": {
+            "step": 1,
+            "op": "施蛊",
+            "targetName": "周砚"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "391d672376550bc0be84226cb8074d124bb2804d5c48ac27534a0f4c0abc569a",
+      "receipt": {
+        "hash": "7a39ed3e4aea3bf63a00daf9959f14833ee50b455c1a8a62b1bf8a03d2f4c0ce",
+        "preview": "{\"accepted\":false,\"error\":\"问心蛊须由玩家明确声明并点名唯一目标。\",\"panelId\":null,\"result\":{\"status\":\"rejected\",\"elapsedSeconds\":0}}"
+      },
+      "receivedHash": "f73c3848dd59d6d555e99eadf8942e081182b4d8fbec708406d62b859cdd4380",
+      "calls": [
+        {
+          "tool": "use_relic",
+          "args": {
+            "step": 2,
+            "op": "施蛊",
+            "targetName": "周砚"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "325af822cc77255911102f47d39ed5d76a4906adaa411640d74127925964ef39",
+      "receipt": {
+        "hash": "30e0ac3a471054ea32e05033a8f158c8d23883aaac18bb95ccc3dc78f6a0ea49",
+        "preview": "{\"accepted\":false,\"error\":\"请填写下一行动序号 step=1，重试请沿用原参数\",\"panelId\":null,\"result\":{\"status\":\"rejected\",\"elapsedSeconds\":0}}"
+      },
+      "receivedHash": "67e855815ee5ec897fcb362789f543ce4cc4989bb60411677a6c5594f83617ce",
+      "calls": [
+        {
+          "tool": "use_relic",
+          "args": {
+            "step": 1,
+            "op": "施蛊",
+            "targetName": "周砚"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "b602408d46357e0c20237b7d7ae423b0c726a2337e3b7698428cd1d919ffb3ac",
+      "receipt": {
+        "hash": "7a39ed3e4aea3bf63a00daf9959f14833ee50b455c1a8a62b1bf8a03d2f4c0ce",
+        "preview": "{\"accepted\":false,\"error\":\"问心蛊须由玩家明确声明并点名唯一目标。\",\"panelId\":null,\"result\":{\"status\":\"rejected\",\"elapsedSeconds\":0}}"
+      },
+      "receivedHash": "a438299ff56e81561966d8490fd00a4fb432c9326be0fbeaeee23b5f08aa67ab",
+      "calls": [
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_new_39f72d72a3f4a0cf"
+          }
+        },
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "dcc02b9c5ca6766b372a14eae95d6ad7c774e742e24f0bd4a9077cd892ada39d",
+      "receipt": {
+        "hash": "f8326b5167a05be9923876f830db10bd79d0fce513a2edcfc6fafaff959ff21f",
+        "preview": "{\"accepted\":false,\"error\":\"每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。\"}"
+      },
+      "receivedHash": "1cb974c7be31a472a1f4af262b70295e65c2ce5c882c60559fa8b2124a44d477",
+      "calls": [
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_new_39f72d72a3f4a0cf"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "996e85ca2b3a60c3d19ec5d601d7ecbb4cadaeff576e64d34311f45241121773",
+      "receipt": {
+        "hash": "8a017a10d06ce6dc78b3279319389577735548c2a7305347b55d0d183f6b58af",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_39f72d72a3f4a0cf\",\"name\":\"周砚\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"穿灰布衣\",\"外观年龄\":25,\"实际年龄\":28,\"身份\":[],\"灵根\":{\"品阶\":\"四灵根\",\"五行\":[\"木\",\"火\",\"金\",\"水\"]},\"体质\":{\"品阶\":\"灵体\",\"名称\":\"磐石灵体\",\"效果\":{\"受伤倍率\":\"-4.3%\"}},\"着装\":\"上装:青棉布锦袍、下装:桑蚕丝长裤、足部:朝阳夜靴、武器一:青玉团扇\",\"性格\":\"耐心寡言，专心理绳\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 "
+      },
+      "receivedHash": "97b3f167fe5425940148ba5d6e21bdf82194933354eaabc08fa3a177768a3907",
+      "calls": [
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "d852fd36b242ae7842848a2ad73b2c9a8d237d756d82545a2e242ed4d4431b8d",
+      "receipt": {
+        "hash": "07d5b61d3e1543407877ebaf2be3b730efddea94e11aeae119a29aba8060b35b",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_f9454d9517ddc968\",\"name\":\"林弦\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"一身青衫\",\"外观年龄\":60,\"实际年龄\":80,\"身份\":[],\"灵根\":{\"品阶\":\"三灵根\",\"五行\":[\"水\",\"土\",\"木\"]},\"体质\":{\"品阶\":\"凡体\",\"名称\":\"凡骨\"},\"着装\":\"上装:葛布道袍、下装:云雷纹长裙、足部:灯花云履\",\"性格\":\"做事细致，担心受潮，急着晾好药材\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 · 女\"},\"属性\":{\"悟性\":8,\"根骨\":9,\"气感\":"
+      },
+      "receivedHash": "c5adfe310a1b4deeca9dcb56a48b50e38b0f27bd3105273b4488f2a206971b20",
+      "calls": [
+        {
+          "tool": "use_relic",
+          "args": {
+            "step": 1,
+            "op": "施蛊",
+            "targetName": "周砚"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "67683bc44e0760116e027a698e754beb884f4f96995ecdbfc404c52d2137e0de",
+      "receipt": {
+        "hash": "7a39ed3e4aea3bf63a00daf9959f14833ee50b455c1a8a62b1bf8a03d2f4c0ce",
+        "preview": "{\"accepted\":false,\"error\":\"问心蛊须由玩家明确声明并点名唯一目标。\",\"panelId\":null,\"result\":{\"status\":\"rejected\",\"elapsedSeconds\":0}}"
+      },
+      "receivedHash": "dee1b20307eccf422ddbc7cd70244feb1b3a77eba97936d3d5204e0d6adf3c0b",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 120,
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥在客店门外施问心蛊，目标仅周砚。蛊未入体，施蛊被拒。",
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf"
+                ],
+                "panelId": ""
+              },
+              {
+                "order": 2,
+                "summary": "林弦在旁晾药，未受施蛊。周砚未结契。",
+                "newFacts": [
+                  "周砚未被问心蛊结契"
+                ],
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "panelId": ""
+              },
+              {
+                "order": 3,
+                "summary": "因结契未成，谢云桥未命令周砚盘绳，也未问绳子是否适合捆行李。",
+                "newFacts": [],
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "panelId": ""
+              }
+            ],
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "两分钟",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf",
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf"
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968"
+                }
+              ]
+            },
+            "stopAt": "施蛊被拒，周砚未结契，命令与问话均未发生。"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "30cdf35c7954127e5b13eb7be517d1c4cf0b8ecafd9baf2de0ba9383c429c5ad",
+      "receipt": {
+        "hash": "dafce01ca0e6ff86e1ec988c21208c1a2263b15443d23a418d88c4aac8b7c9c4",
+        "preview": "{\"accepted\":false,\"error\":\"问心蛊：本轮施用及对象须与 use_relic 实际结契回执相符。\"}"
+      },
+      "receivedHash": "ac618549ce2b28c3928d41eb8e5ab0d84583fae8a628a073659de24262ad064a",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 120,
+            "beats": [
+              {
+                "order": 1,
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf"
+                ],
+                "summary": "谢云桥在客店门外向周砚施问心蛊，回执拒绝：未发生结契。",
+                "newFacts": [],
+                "panelId": ""
+              },
+              {
+                "order": 2,
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "summary": "林弦仍在旁晾药，未受施蛊。周砚与谢云桥之间没有问心蛊的结契关系。",
+                "newFacts": [
+                  "问心蛊施蛊被拒，周砚未被结契"
+                ],
+                "panelId": ""
+              },
+              {
+                "order": 3,
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "summary": "命令与问话均未发生；草绳仍在原处，无人盘绳。",
+                "newFacts": [],
+                "panelId": ""
+              }
+            ],
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf",
+                "npc_new_f9454d9517ddc968"
+              ],
+              "specificPlace": "客店门外",
+              "timeAdvance": "两分钟",
+              "timeAnchor": "修仙历7156年11月12日酉时"
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf"
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968"
+                }
+              ]
+            },
+            "stopAt": "问心蛊被拒，周砚未被结契，故命令盘绳与问话均未执行。"
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_f9454d9517ddc968",
+      "npc_new_39f72d72a3f4a0cf"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      },
+      {
+        "who": "周砚",
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "age": 28,
+        "looks": 25,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": null
+  },
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "battle": false,
+    "selected": 0,
+    "reports": [],
+    "pools": {
+      "谢云桥": {
+        "气血损失": 0,
+        "灵气损失": 0,
+        "常规状态": [],
+        "战斗状态": []
+      },
+      "林弦": {
+        "气血损失": 0,
+        "灵气损失": 0,
+        "常规状态": [],
+        "战斗状态": []
+      },
+      "周砚": {
+        "气血损失": 0,
+        "灵气损失": 0,
+        "常规状态": [],
+        "战斗状态": []
+      }
+    },
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_f9454d9517ddc968",
+      "npc_new_39f72d72a3f4a0cf"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      },
+      "周砚": {
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 35,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu"
+    },
+    "archive": [],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "battles": [],
+  "visibility": [
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    },
+    {
+      "provider": "deepseek",
+      "lines": []
+    }
+  ],
+  "first": 73,
+  "total": 10
+}

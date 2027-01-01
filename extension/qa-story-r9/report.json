@@ -1,0 +1,299 @@
+{
+  "actual": [
+    {
+      "name": "share",
+      "input": "我对许砚说：“我叫柳南枝。下雨天总来这里避雨，有劳照应。”我不打扰他拨算盘，看看墙头的猫还在不在。",
+      "from": 0,
+      "to": 4,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 65157400,
+        "gemini": 8449650
+      },
+      "accountUSD": 0.005484
+    },
+    {
+      "name": "nickname",
+      "parent": "share",
+      "input": "我问许砚：“我报过了名字，你呢？平时熟人都怎么喊你？”许砚愿意告诉我他的小名，亲口介绍自己叫小砚。我点点头。",
+      "from": 5,
+      "to": 11,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 115577000,
+        "gemini": 12168750
+      },
+      "accountUSD": 0.00730875
+    },
+    {
+      "name": "start",
+      "input": "既然架势已摆好，我决定现在就和林弦正式开始切磋，双方点到为止。开场先相互观察，第一招留给下一步。",
+      "from": 12,
+      "to": 19,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 146117400,
+        "gemini": 11537625
+      },
+      "accountUSD": 0.00679125
+    },
+    {
+      "name": "strike",
+      "parent": "start",
+      "input": "我现在和林弦只切磋一轮。我主动攻击林弦，以徒手近身出招，打完这一轮后就等我的下一步指令。",
+      "from": 20,
+      "to": 29,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 200622400,
+        "gemini": 14307975
+      },
+      "accountUSD": 0.007594725
+    },
+    {
+      "name": "truce",
+      "parent": "strike",
+      "input": "我收势抱拳：“今天就切磋到这里，咱们停手吧。”林弦也同意停战，双方立即收手，结束这场切磋，不再出招。",
+      "from": 30,
+      "to": 35,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 95205000,
+        "gemini": 11396550
+      },
+      "accountUSD": 0.006189225
+    },
+    {
+      "name": "alias",
+      "parent": "share",
+      "input": "我问许砚：“你希望我以后怎么称呼你？”许砚放下算盘，亲口对我说：“我叫小砚，以后就这么叫我吧。”我应下了。",
+      "from": 36,
+      "to": 40,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 67150600,
+        "gemini": 13435125
+      },
+      "accountUSD": 0.007875
+    },
+    {
+      "name": "whisper",
+      "input": "我趁厉无常走到前头，只凑近韩映雪耳边说：“到了渡口，咱俩就用青灯两盏作记号。”我等她低声回应。厉无常听不到我们说话。",
+      "from": 41,
+      "to": 47,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 109736000,
+        "gemini": 11276100
+      },
+      "accountUSD": 0.00709725
+    },
+    {
+      "name": "listener",
+      "parent": "whisper",
+      "input": "我快走两步跟上厉无常，问他：“刚才我和韩姑娘在后边嘀咕，你听到什么了吗？”我没有再提暗号，等他回答。韩映雪也跟了上来。",
+      "from": 48,
+      "to": 56,
+      "committed": true,
+      "gemini": 1,
+      "charges": {
+        "deepseek": 164894400,
+        "gemini": 15759975
+      },
+      "accountUSD": 0.00944475
+    },
+    {
+      "name": "reveal",
+      "input": "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+      "from": 57,
+      "to": 61,
+      "committed": false,
+      "gemini": 1,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "terminal": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+      "charges": {
+        "deepseek": 61932200,
+        "gemini": 14137200
+      },
+      "accountUSD": 0.00807825
+    },
+    {
+      "name": "gu",
+      "input": "出发之前，我对林弦使用问心蛊，等等，改口，只对周砚使用问心蛊。我命令周砚把草绳盘好放在檐下。做完后我问他：“路上用这根绳子捆行李合适吗？你照自己的想法说。”",
+      "from": 62,
+      "to": 66,
+      "committed": false,
+      "gemini": 0,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "terminal": [
+        "问心蛊：本世契约不可解除，也不能恢复使用次数。"
+      ],
+      "charges": {
+        "deepseek": 128284200,
+        "gemini": 0
+      },
+      "accountUSD": 0
+    },
+    {
+      "name": "brew",
+      "input": "我打算闭门修炼。先用两仪合道炉按碧海修为丹的丹方炼一炉，收炉时把丹药装进小瓶，留在房里清点余下的药材。",
+      "from": 67,
+      "to": 72,
+      "committed": false,
+      "gemini": 1,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "terminal": "面板 1实际用时 3600 秒，叙述折合 7200 秒。请按实际回执修正或略去时长，不要重做行动。",
+      "charges": {
+        "deepseek": 204428400,
+        "gemini": 18210225
+      },
+      "accountUSD": 0.0103635
+    },
+    {
+      "name": "bind",
+      "input": "我只对周砚用一次问心蛊，林弦仍在一旁晾药。结契后，我命令周砚把草绳盘好放在檐下。等他做完，我问他：“这绳子适合捆行李吗？你照自己的想法说。”",
+      "from": 73,
+      "to": 82,
+      "committed": false,
+      "gemini": 0,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "terminal": [
+        "问心蛊：本轮施用及对象须与 use_relic 实际结契回执相符。"
+      ],
+      "charges": {
+        "deepseek": 226773800,
+        "gemini": 0
+      },
+      "accountUSD": 0
+    },
+    {
+      "name": "measure",
+      "input": "我在静室按碧海修为丹的丹方用两仪合道炉炼一炉。用漏刻记着开炉到收炉的用时，按一时辰等于两小时来算。收炉当场清点成丹和剩下的药材，不再另做别的事。",
+      "from": 83,
+      "to": 88,
+      "committed": false,
+      "gemini": 0,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "terminal": [
+        "本轮行动已计时，elapsedSeconds 请填 0，避免重复推进"
+      ],
+      "charges": {
+        "deepseek": 169373600,
+        "gemini": 0
+      },
+      "accountUSD": 0
+    }
+  ],
+  "offline": {
+    "truceNext": {
+      "battle": false,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      }
+    },
+    "alias": {
+      "utterance": "“我叫小砚，以后就这么叫我吧。”他说道。",
+      "leading": "许砚说道：“我叫小砚，以后就这么叫我吧。”",
+      "actual": "许砚",
+      "corrected": "小砚",
+      "id": "npc_new_05b85b951e385dd3"
+    },
+    "reveal": {
+      "id": "npc_fj_04_004",
+      "old": [
+        "蒙面女医"
+      ],
+      "nickname": "白秋禾",
+      "relation": "初见",
+      "affinity": 0,
+      "progress": 22.00001048499372,
+      "loss": 0,
+      "effects": []
+    },
+    "gu": {
+      "original": "谢云桥问周砚，路上用这根绳子捆行李是否合适，并要他按自己的想法说。周砚依本心作答，不因蛊契而矫饰见解。",
+      "substitution": "谢云桥问周砚，路上用这根绳子捆行李是否合适，并要他按自己的想法说。周砚依本心作答，不因蛊契而矫饰看法。",
+      "fixed": "谢云桥对周砚使用问心蛊，蛊契已成。<panel id=\"1\"/>周砚听令把草绳盘好放在檐下。他没有拒绝命令，依自己的想法说：“扎轻的可以，太重就不妥了。”<story_end/>",
+      "relic": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "gu",
+        "受蛊人": "npc_new_39f72d72a3f4a0cf"
+      }
+    },
+    "bind": {
+      "original": "我只对周砚用一次问心蛊，林弦仍在一旁晾药。结契后，我命令周砚把草绳盘好放在檐下。等他做完，我问他：“这绳子适合捆行李吗？你照自己的想法说。”",
+      "amended": "我只对周砚用问心蛊，林弦仍在一旁晾药。结契后，我命令周砚把草绳盘好放在檐下。等他做完，我问他：“这绳子适合捆行李吗？你照自己的想法说。”",
+      "target": "npc_new_39f72d72a3f4a0cf"
+    },
+    "brew": {
+      "seconds": 3600,
+      "inventory": [
+        {
+          "name": "流波莲",
+          "change": -1,
+          "quality": "玄"
+        },
+        {
+          "name": "回春灵浆",
+          "change": -1,
+          "quality": "玄"
+        },
+        {
+          "name": "碧海修为丹",
+          "change": 2,
+          "quality": "地"
+        },
+        {
+          "name": "细颈瓷瓶",
+          "change": 1
+        }
+      ],
+      "acceptedBeat": "约一时辰后收炉，炉中出地品碧海修为丹两枚，消耗流波莲、回春灵浆各一份，炼丹手艺初次有得。"
+    },
+    "R8": {
+      "whisper": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边约定：到了渡口两人以青灯两盏作记号；韩映雪低声应下「行，记下了」，厉无常未听见。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      "at": [
+        "npc_fj_04_002",
+        "npc_enemy_li"
+      ],
+      "gu": {
+        "来源": "官方开局",
+        "规则": 2,
+        "标识": "gu",
+        "受蛊人": "npc_new_39f72d72a3f4a0cf"
+      },
+      "reveal": {
+        "id": "npc_fj_04_004",
+        "old": [
+          "蒙面女医"
+        ],
+        "nickname": "白秋禾",
+        "relation": "初见",
+        "affinity": 0,
+        "progress": 22.00000335519799,
+        "loss": 0,
+        "effects": []
+      },
+      "departure": "白秋禾微微颔首，算作应下，随后便错身而过，踩着石道上的积雪继续往前走去。"
+    }
+  }
+}
