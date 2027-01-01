@@ -2,11 +2,11 @@ import { actionFrames,characterTargets,directSpeaker } from './action-intent.mjs
 
 // 施蛊与发令按本轮人物表解析，不从叙述和模型拟定的行动反推授权。
 // 名称取最长匹配，存档键与公开称呼指向同一人。两个 ID 共用称呼时不能代为选择。
-export function* guFrames(input,save,player){
+export function* guFrames(input,save,player,options){
   const names=characterTargets(save,player)
   const labels=[...names.keys()]
   const marked=String(input??'').replace(/[「“『"]问心蛊[」”』"]/g,'问心蛊')
-  for(const frame of actionFrames(marked,player,labels)){
+  for(const frame of actionFrames(marked,player,labels,options)){
     const line=frame.direct.replace(/\s/g,'')
     const people=[]
     for(let at=0;at<line.length;){
@@ -46,10 +46,10 @@ export function namedGroup(line,people){
 
 // “向甲施用问心蛊”和“用问心蛊控制甲”分别把目标放在施用动作之前和之后。
 // 只承认直接相连的名单。向某人讲述施蛊、研究使用的后果等，未向此人实际施术。
-const targetFirst=/^(?:立即|立刻|当场|亲自|直接|马上|悄悄|暗中|再|就|先|同时|分别|各|暂时|明确)*(不再|不要|尚未|没有|不|未|别|拒绝|禁止|暂缓)?(?:使用|施用|用|施放|释放|发动|种下|种入|下|施|放出|催动|打入|植入)问心蛊(?!的|后果|方法|之前|以前)/
+const targetFirst=/^(?:立即|立刻|当场|亲自|直接|马上|悄悄|暗中|再|就|先|同时|分别|各|暂时|明确)*(不再|不要|尚未|没有|不|未|别|拒绝|禁止|暂缓)?(?:使用|施用|动用|用|施放|释放|发动|种下|种入|下|施|放出|催动|打入|植入)问心蛊(?!的|后果|方法|之前|以前)/
 // 施术方向与事实核对共用。动词后可有完成标记，叙述中的后续宾语不改变受蛊人。
 export const direction=/(?:控制|操控|约束|(?:种|植|打|注)(?:进|入|到|在)|施(?:于|加给|在)|给|向|对)了?/
-const targetLast=new RegExp('(?:使用|施用|用|催动|把|将|施放|释放|发动)问心蛊'+direction.source+'$')
+const targetLast=new RegExp('(?:使用|施用|动用|用|催动|把|将|施放|释放|发动)问心蛊'+direction.source+'$')
 function castList(line,people,player,continuation){
   if(!people.length)return
   const {before,after,list}=namedGroup(line,people)
@@ -89,7 +89,7 @@ export function declaredTarget(input,save,player){
   let focus=false,foreign=false,paused=false,proposal
   for(const frame of guFrames(input,save,player)){
     const {mode,line,people,actor,delegate,undo,correction,revision}=frame
-    if(frame.reset||/^(?:现在|此刻|这次|眼下|实际上|本轮)/.test(line))foreign=false
+    if(frame.reset||frame.replacesProposal||/^(?:现在|此刻|这次|眼下|实际上|本轮)/.test(line))foreign=false
     const direct=frame.stage==='current'&&!frame.retain&&!frame.mention&&!delegate
     const mentions=spell.test(line)
     // 初步打算只提供省略的道具，不能提供执行权。只改人名也不生效。

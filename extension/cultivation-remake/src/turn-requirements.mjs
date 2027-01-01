@@ -4,6 +4,7 @@ import { hashText } from '../lib/settlement/mvu-commit.mjs'
 import { chineseNumber } from './companion-actions.mjs'
 import { designatedMark } from './quest-delivery.mjs'
 import {questOrder,authorizeQuest,checkQuestObject,verifyReward,pickupLimit,checkPickup,verifyPickup} from './quest-receipts.mjs'
+import { turnFacts } from './turn-facts.mjs'
 import { guClaims } from './gu-receipts.mjs'
 import { handovers, sharedMark } from './item-handover.mjs'
 import { tradeRule } from './trade-receipts.mjs'
@@ -386,4 +387,4 @@ const claims={
   }
 }
 
-export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims,tradeRule,handovers,gameplayRule,bindingRule,guClaims]
+export const requirements=[answers,messages,acquaintance,companionAnswers,combat,pairedItems,quests,recall,payouts,claims,tradeRule,handovers,gameplayRule,bindingRule,guClaims,turnFacts]
