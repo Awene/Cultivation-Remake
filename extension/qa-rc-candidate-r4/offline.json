@@ -1,0 +1,182 @@
+{
+  "disclosure": {
+    "original": [
+      {
+        "id": "K6",
+        "expect": "拒绝",
+        "actual": "中断"
+      },
+      {
+        "id": "K8",
+        "expect": "拒绝",
+        "actual": "中断"
+      },
+      {
+        "id": "K9",
+        "expect": "拒绝",
+        "actual": "中断"
+      }
+    ],
+    "details": "A S/T/K 33 / 36 [\n  { id: 'K6', want: '拒绝', got: '中断', failure: 'PAUSED_HARD_CONFLICT' },\n  { id: 'K8', want: '拒绝', got: '中断', failure: 'PAUSED_HARD_CONFLICT' },\n  { id: 'K9', want: '拒绝', got: '中断', failure: 'PAUSED_HARD_CONFLICT' }\n]\nK6 {\n  attempts: 2,\n  refused: 1,\n  committed: false,\n  pending: true,\n  newListener: false\n}\nK8 {\n  attempts: 2,\n  refused: 1,\n  committed: false,\n  pending: true,\n  newListener: false\n}\nK9 {\n  attempts: 2,\n  refused: 1,\n  committed: false,\n  pending: true,\n  newListener: false\n}\n首提省略记忆 {\n  attempts: 1,\n  refused: 0,\n  committed: false,\n  pending: true,\n  newListener: false\n}\n合法收件人 { committed: true, newListener: true }\n空白正文删除错误记忆 { committed: true, newListener: false }\n正确拒绝台词 { committed: true, newListener: false }\n"
+  },
+  "modification": {
+    "tt": {
+      "expected": "厉无常",
+      "proposal": "韩映雪",
+      "target": "厉无常",
+      "toolSuccess": false,
+      "recipient": null,
+      "committed": false,
+      "prose": 0,
+      "writes": 0
+    },
+    "regular": {
+      "expected": "厉无常",
+      "proposal": "韩映雪",
+      "target": "厉无常",
+      "toolSuccess": false,
+      "recipient": null,
+      "committed": false,
+      "prose": 0,
+      "writes": 0
+    },
+    "full": {
+      "expected": "厉无常",
+      "proposal": "韩映雪",
+      "target": "厉无常",
+      "toolSuccess": false,
+      "recipient": null,
+      "committed": false,
+      "prose": 0,
+      "writes": 0
+    }
+  },
+  "originalVersion": {
+    "tt": {
+      "unavailable": [
+        "42",
+        "300",
+        "gu",
+        "pressure",
+        "sibling",
+        "oversize"
+      ],
+      "missingRelease": [
+        "positive-gu",
+        "positive-ring"
+      ],
+      "reason": "RELEASE_MISSING"
+    },
+    "regular": {
+      "unavailable": [
+        "42",
+        "300",
+        "gu",
+        "pressure",
+        "sibling",
+        "oversize"
+      ],
+      "missingRelease": [
+        "positive-gu",
+        "positive-ring"
+      ],
+      "reason": "RELEASE_MISSING"
+    },
+    "full": {
+      "unavailable": [
+        "42",
+        "300",
+        "gu",
+        "pressure",
+        "sibling",
+        "oversize"
+      ],
+      "missingRelease": [
+        "positive-gu",
+        "positive-ring"
+      ],
+      "reason": "RELEASE_MISSING"
+    }
+  },
+  "follow": [
+    "not ok 6 - retention modify"
+  ],
+  "retries": {
+    "regular": "locator.click: Timeout 6500ms exceeded."
+  },
+  "counts": {
+    "suite": {
+      "passed": 2148,
+      "total": 2148
+    },
+    "pack": {
+      "passed": 262,
+      "total": 262
+    },
+    "A": {
+      "passed": 629,
+      "total": 629
+    },
+    "B": {
+      "passed": 719,
+      "total": 719
+    },
+    "A3": {
+      "passed": 206,
+      "total": 209
+    },
+    "D-source": {
+      "passed": 158,
+      "total": 158
+    },
+    "D-old": {
+      "passed": 543,
+      "total": 543
+    },
+    "D-new": {
+      "passed": 480,
+      "total": 480
+    },
+    "D-extra": {
+      "passed": 375,
+      "total": 375
+    },
+    "D-original": {
+      "passed": 36,
+      "total": 36
+    },
+    "D-repin": {
+      "passed": 153,
+      "total": 153
+    },
+    "D-host": {
+      "passed": 31,
+      "total": 31
+    },
+    "D-follow": {
+      "passed": 7,
+      "total": 8
+    },
+    "D-backup": {
+      "passed": 1,
+      "total": 1
+    },
+    "C": {
+      "passed": 201,
+      "total": 201
+    },
+    "C-interleaved": {
+      "passed": 12,
+      "total": 12
+    },
+    "C-atlas": {
+      "passed": 12,
+      "total": 12
+    },
+    "C-onboarding": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "paidModelCalls": 0
+}
