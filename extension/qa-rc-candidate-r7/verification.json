@@ -1,0 +1,1190 @@
+{
+  "runtime": "5ce254d714197b405e6234c0445d1e58bd292199",
+  "release": "official/374f327d3034e418cec9a3a0fa4f29c4b355b726444f4745662f726af65bd60b",
+  "mode": "fixed-only",
+  "cost": {
+    "GeminiUSD": 0,
+    "DeepSeekCNY": 0,
+    "providerRequests": 0,
+    "reserved": 0
+  },
+  "tests": {
+    "all": {
+      "passed": 2329,
+      "total": 2329,
+      "durationMs": 79609.0077
+    },
+    "preview": {
+      "passed": 8,
+      "total": 8,
+      "durationMs": 926.1309
+    },
+    "modules-tt": {
+      "passed": 472,
+      "total": 472,
+      "durationMs": 7040.7805
+    },
+    "modules-regular": {
+      "passed": 472,
+      "total": 472,
+      "durationMs": 7539.9735
+    },
+    "modules-full": {
+      "passed": 472,
+      "total": 472,
+      "durationMs": 7703.2011
+    },
+    "story": {
+      "passed": 14,
+      "total": 14,
+      "durationMs": 2887.824
+    },
+    "gameplay": {
+      "passed": 33,
+      "total": 33,
+      "durationMs": 4172.941
+    },
+    "repaired-history": {
+      "passed": 23,
+      "total": 23,
+      "durationMs": 5800.5847
+    },
+    "A629": {
+      "passed": 629,
+      "total": 629,
+      "durationMs": 35553.1299
+    },
+    "B719": {
+      "passed": 719,
+      "total": 719,
+      "durationMs": 31274.5176
+    },
+    "core5": {
+      "passed": 26,
+      "total": 26,
+      "durationMs": 4022.9635
+    },
+    "d4": {
+      "passed": 9,
+      "total": 9,
+      "durationMs": 5626.9713
+    },
+    "negative": {
+      "passed": 13,
+      "total": 13
+    },
+    "retarget": {
+      "passed": 12,
+      "total": 12
+    },
+    "controls": {
+      "passed": 29,
+      "total": 29
+    }
+  },
+  "browser": {
+    "planner": "local-planner",
+    "groups": 11,
+    "mocked": {
+      "requests": 19,
+      "commits": 5
+    },
+    "controller": {
+      "requests": 8,
+      "commits": 3
+    },
+    "errors": []
+  },
+  "B4": {
+    "committed": 17,
+    "refused": 17
+  },
+  "original": {
+    "A3": {
+      "matching": 206,
+      "total": 209,
+      "subset": [
+        33,
+        36
+      ],
+      "pendingNoNewListener": [
+        "K6",
+        "K8",
+        "K9"
+      ],
+      "positiveControls": 3
+    },
+    "R6": {
+      "matching": 22,
+      "total": 23,
+      "stopped": [
+        "command"
+      ]
+    },
+    "A5": {
+      "matching": 30,
+      "total": 32,
+      "misses": [
+        "prose-field",
+        "ordinary-盗取"
+      ],
+      "unchangedCharacterFields": true
+    },
+    "A6": "5 prior paths then furnace",
+    "B6": "after spar2 / 11 variants then briefCorpse",
+    "D7": "invalidated theft panel"
+  },
+  "joint": {
+    "source": "903f84f0e5416cedbdc1ed8de2038ba173dcb17e",
+    "action": "no theft of empty tray, explicit theft accepted with or without ring",
+    "cases": [
+      {
+        "key": "actual",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "first-person",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "synonym",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "recognized",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "split",
+        "retry": false,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "actor-only",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "effect-first",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "effect-first-named",
+        "retry": true,
+        "knownBy": [
+          [
+            "player"
+          ],
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ]
+        ]
+      },
+      {
+        "key": "effect-first-split",
+        "retry": false,
+        "knownBy": [
+          [
+            "player",
+            "npc_new_f9454d9517ddc968"
+          ],
+          [
+            "player"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-original",
+        "retry": true,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-no-duplicate",
+        "retry": true,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ],
+          [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-duplicate-alone",
+        "retry": true,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      },
+      {
+        "key": "quiet-private",
+        "retry": false,
+        "knownBy": [
+          [
+            "player",
+            "npc_fj_04_002"
+          ],
+          [
+            "player",
+            "npc_enemy_li"
+          ]
+        ]
+      }
+    ],
+    "later": [
+      "first-person",
+      "exact",
+      "new-event"
+    ],
+    "siblings": [
+      [
+        [
+          "player"
+        ],
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ],
+      [
+        [
+          "player",
+          "npc_new_f9454d9517ddc968"
+        ]
+      ]
+    ],
+    "shortAnswer": {
+      "prior": false,
+      "now": true,
+      "other": false
+    }
+  },
+  "gu": [
+    {
+      "pack": "tt",
+      "outcome": [
+        {
+          "command": true,
+          "action": "主要] 韩映雪：跳过"
+        },
+        {
+          "command": false,
+          "action": "主要] 韩映雪：飞雪重剑·挥刃斩击 → 沈青舟  d20(1)+22=23 对 d20(14)"
+        }
+      ],
+      "guard": [
+        "问心蛊已结契，不能删除受蛊人。"
+      ]
+    },
+    {
+      "pack": "regular",
+      "outcome": [
+        {
+          "command": true,
+          "action": "主要] 韩映雪：跳过"
+        },
+        {
+          "command": false,
+          "action": "主要] 韩映雪：飞雪重剑·挥刃斩击 → 沈青舟  d20(1)+22=23 对 d20(14)"
+        }
+      ],
+      "guard": [
+        "问心蛊已结契，不能删除受蛊人。"
+      ]
+    },
+    {
+      "pack": "full",
+      "outcome": [
+        {
+          "command": true,
+          "action": "主要] 韩映雪：跳过"
+        },
+        {
+          "command": false,
+          "action": "主要] 韩映雪：飞雪重剑·挥刃斩击 → 沈青舟  d20(1)+22=23 对 d20(14)"
+        }
+      ],
+      "guard": [
+        "问心蛊已结契，不能删除受蛊人。"
+      ]
+    }
+  ],
+  "native": {
+    "import": {
+      "fingerprint": "9977eabc576fa262",
+      "steps": [
+        {
+          "calls": 3,
+          "rows": 3,
+          "verdict": "OK",
+          "prose": 1,
+          "panels": [
+            "start"
+          ]
+        },
+        {
+          "calls": 4,
+          "rows": 5,
+          "verdict": "OK",
+          "prose": 1,
+          "panels": [
+            "1",
+            "start"
+          ]
+        }
+      ]
+    },
+    "life": [
+      {
+        "mode": "life",
+        "step": "portable",
+        "checked": 856,
+        "cases": 0,
+        "inputDigest": "870e3c5076f9e3c6b4125a45fba8b5d87cdcbdc06bc82d9ea149b864858dcfd1"
+      },
+      {
+        "mode": "life",
+        "step": "start",
+        "pass": 1
+      },
+      {
+        "mode": "life",
+        "step": "death",
+        "pass": 1,
+        "result": "committed",
+        "calls": [
+          "load_tool_groups",
+          "advance_scene",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "prose": 1,
+        "rows": 7
+      },
+      {
+        "mode": "life",
+        "step": "death-panel",
+        "pass": 1,
+        "visible": 1,
+        "cause": "寿尽"
+      },
+      {
+        "mode": "life",
+        "step": "button",
+        "pass": 1,
+        "blocked": "LIFE_ENDED",
+        "visible": true
+      },
+      {
+        "mode": "life",
+        "step": "swipe",
+        "pass": 1,
+        "calls": [
+          "load_tool_groups",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "prose": 1,
+        "dead": 0,
+        "alive": 1,
+        "points": 2
+      },
+      {
+        "mode": "life",
+        "step": "done",
+        "pass": 1,
+        "continued": "committed",
+        "rows": 9,
+        "full": 1,
+        "digest": "7c76b7d0c7c1d3357d6a5158f26358dc675cfb12c1d123492eba50f35286caaa"
+      },
+      {
+        "mode": "life",
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "mode": "life",
+        "step": "start",
+        "pass": 2
+      },
+      {
+        "mode": "life",
+        "step": "done",
+        "pass": 2,
+        "cold": true,
+        "rows": 9,
+        "digest": "7c76b7d0c7c1d3357d6a5158f26358dc675cfb12c1d123492eba50f35286caaa"
+      },
+      {
+        "mode": "life",
+        "step": "closed",
+        "pass": 2
+      }
+    ],
+    "joint": [
+      {
+        "step": "portable",
+        "checked": 856,
+        "cases": 10,
+        "inputDigest": "ecc2eafcf80cbb1c7d12dd31da3a804c530a2ddf52d8d0770a9bd42e262af635"
+      },
+      {
+        "step": "sibling",
+        "pass": 1,
+        "stale": "聊天或候选已改变，请重新选择人物。"
+      },
+      {
+        "step": "confirm",
+        "pass": 1,
+        "layout": {
+          "width": 334,
+          "left": 6,
+          "right": 328,
+          "height": 788,
+          "overflow": 0
+        }
+      },
+      {
+        "step": "deleted",
+        "pass": 1,
+        "name": "mixed",
+        "sha256": "1746805f85ba1e4d77dd4ae24f0f722775090dfd59bbe8ac440beb8820e01951"
+      },
+      {
+        "step": "copy",
+        "pass": 1,
+        "name": "restored",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "ddc9aaed5b7e724cfde4e55705f00b066ff958a75f77e92645b5675933f57e79"
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "mixed",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "1746805f85ba1e4d77dd4ae24f0f722775090dfd59bbe8ac440beb8820e01951"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "contract",
+        "why": "问心蛊已结契，不能删除受蛊人。",
+        "rejected": "问心蛊已结契，不能删除受蛊人。",
+        "sha256": "853b9cf53a9369721e3bd70dfcb2057972147b1b278dd78fd8006346136fbea3"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "travel",
+        "why": "人物正在同行，请先结束同行。",
+        "rejected": "人物正在同行，请先结束同行。",
+        "sha256": "508c0a3be6c472d8be7d104e86d2b76c5a89c79c88557cb5be939cbf3cd03134"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "task",
+        "why": "未结委托「邀约」仍需这项人物或交物，请先处理委托。",
+        "rejected": "未结委托「邀约」仍需这项人物或交物，请先处理委托。",
+        "sha256": "9a486e563a7bb77091986b22742853951e75ff3d5f99c6b1bd363b5366d95eb6"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "battle",
+        "why": "战斗尚未结束，不能删除。",
+        "rejected": "战斗尚未结束，不能删除。",
+        "sha256": "40a4784d9d4e0b9c74d24a3a781c0158bb022f9b4319a7aa06bbdd5fb6bbd8ce"
+      },
+      {
+        "step": "blocked",
+        "pass": 1,
+        "name": "pending",
+        "why": "原回复仍待结算，未找到匹配的本地草稿。请检查原浏览器或切回已结算候选。",
+        "rejected": "原回复仍待结算，未找到匹配的本地草稿。请检查原浏览器或切回已结算候选。",
+        "sha256": "36ca9bad4ddb98b69ac4ba70d6b07a73a0df3d3d102ac66f237dbaf9af0966bf"
+      },
+      {
+        "step": "trace",
+        "pass": 1,
+        "name": "ring",
+        "calls": [
+          "load_tool_groups",
+          "noncombat_check",
+          "get_character",
+          "submit_plan_handoff",
+          "inspect_settlement",
+          "search_memory",
+          "inspect_settlement",
+          "submit_settlement",
+          "submit_settlement"
+        ],
+        "denied": [
+          "\"未确认玩家本轮有盗取行动。按实际动作处理，不用盗取代替隐匿、查看或挪动物品；日常动作无需判定。\"",
+          "[{\"path\":\"submit_settlement\",\"reason\":\"隐蔽行为和可见后果的知情人不同。请拆成独立事件，施动者和手段仅给 player，旁观者只记可见后果或明确的猜想。摘要、关键词和引语都不要带入私有原因。明确告知后才可给实际听见者增知。\"}]"
+        ],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "ring",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "谢云桥借魔戒隐身试图翻动竹匾。",
+            "knownBy": [
+              "player"
+            ]
+          },
+          {
+            "summary": "林弦发现空竹匾歪倒，磕地出声，随后将它摆正。",
+            "knownBy": [
+              "player",
+              "npc_new_f9454d9517ddc968"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": true,
+        "old": false,
+        "sha256": "6627e22c60f34921eef6926af19780da3fcf789eab7e1d427d8f749e25c1c1d5"
+      },
+      {
+        "step": "trace",
+        "pass": 1,
+        "name": "quiet",
+        "calls": [
+          "load_tool_groups",
+          "search_memory",
+          "get_character",
+          "get_character",
+          "submit_plan_handoff",
+          "submit_settlement",
+          "submit_settlement"
+        ],
+        "denied": [
+          "[{\"path\":\"memoryOps.updateEvents.addKnownBy\",\"reason\":\"私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。\"}]"
+        ],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "quiet",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "暗号是暮鼓三声。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          },
+          {
+            "summary": "沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。",
+            "knownBy": [
+              "player",
+              "npc_enemy_li"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "146cdbb6f90eaa5f8c66b1342690ce7f7574be586604d856af5ebeb58701afa8"
+      },
+      {
+        "step": "trace",
+        "pass": 1,
+        "name": "reveal",
+        "calls": [
+          "load_tool_groups",
+          "search_character",
+          "search_nodes",
+          "get_character",
+          "load_tool_groups",
+          "load_tool_groups",
+          "get_character",
+          "prepare_character",
+          "search_nodes",
+          "get_location",
+          "submit_plan_handoff",
+          "advance_scene",
+          "query_travel",
+          "advance_scene",
+          "advance_scene",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "denied": [
+          "\"选组必须单独调用。此次整批未执行。\"",
+          "\"交接节点与工具结果不符，移动请先调用 advance_scene\"",
+          "\"跨节点移动请使用 travel\""
+        ],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "reveal",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "events": [],
+        "displayed": true,
+        "shortAnswer": true,
+        "hidden": false,
+        "old": false,
+        "sha256": "83479551dac2aea0ad01dc73de6fae927813a0ff84f7a1e1c49d11d4d6bd0cfa"
+      },
+      {
+        "step": "done",
+        "pass": 1
+      },
+      {
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "mixed",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "1746805f85ba1e4d77dd4ae24f0f722775090dfd59bbe8ac440beb8820e01951"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "contract",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "853b9cf53a9369721e3bd70dfcb2057972147b1b278dd78fd8006346136fbea3"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "travel",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "508c0a3be6c472d8be7d104e86d2b76c5a89c79c88557cb5be939cbf3cd03134"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "task",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "9a486e563a7bb77091986b22742853951e75ff3d5f99c6b1bd363b5366d95eb6"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "battle",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "40a4784d9d4e0b9c74d24a3a781c0158bb022f9b4319a7aa06bbdd5fb6bbd8ce"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "pending",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "36ca9bad4ddb98b69ac4ba70d6b07a73a0df3d3d102ac66f237dbaf9af0966bf"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "ring",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "谢云桥借魔戒隐身试图翻动竹匾。",
+            "knownBy": [
+              "player"
+            ]
+          },
+          {
+            "summary": "林弦发现空竹匾歪倒，磕地出声，随后将它摆正。",
+            "knownBy": [
+              "player",
+              "npc_new_f9454d9517ddc968"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": true,
+        "old": false,
+        "sha256": "6627e22c60f34921eef6926af19780da3fcf789eab7e1d427d8f749e25c1c1d5"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "quiet",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "暗号是暮鼓三声。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          },
+          {
+            "summary": "沈青舟当面对厉无常表明：纵使他问起昨夜暗号也不会说；厉无常哼声回「不说拉倒」，双方未中试探。",
+            "knownBy": [
+              "player",
+              "npc_enemy_li"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "146cdbb6f90eaa5f8c66b1342690ce7f7574be586604d856af5ebeb58701afa8"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "reveal",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "events": [],
+        "displayed": true,
+        "shortAnswer": true,
+        "hidden": false,
+        "old": false,
+        "sha256": "83479551dac2aea0ad01dc73de6fae927813a0ff84f7a1e1c49d11d4d6bd0cfa"
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "restored",
+        "rows": 5,
+        "swipe": 1,
+        "revision": 1,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "ddc9aaed5b7e724cfde4e55705f00b066ff958a75f77e92645b5675933f57e79"
+      },
+      {
+        "step": "trace",
+        "pass": 2,
+        "name": "mixed",
+        "calls": [
+          "load_tool_groups",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "denied": [],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "continued",
+        "pass": 2,
+        "name": "mixed",
+        "rows": 7,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "ae2beb1a88d4ac9fe2e56e5d0b4619e7224b1f972edc6046b5a7e95ce125978f"
+      },
+      {
+        "step": "done",
+        "pass": 2
+      },
+      {
+        "step": "closed",
+        "pass": 2
+      }
+    ],
+    "single": [
+      {
+        "step": "portable",
+        "checked": 856,
+        "cases": 1,
+        "inputDigest": "f0a41070f521ce79f296f260d871dbcd4a424e3f1e613b736fab9fb2958b53e7"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "item",
+        "revision": 1,
+        "sha256": "54b6e8c076ccb882b854d33229a9bee3136995e921668326e2cf7e0796b3448b"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "equip",
+        "revision": 2,
+        "sha256": "ce754b808575fea266d84694919b63fcfcc6ec596789fdeb9acd18ee3c27b78f"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "beast",
+        "revision": 3,
+        "sha256": "9e430fa97f1302ddd9c34b891cd8f1f2b5fd0e5def7b16f9bb76b455fb5f5fab"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "puppet",
+        "revision": 4,
+        "sha256": "2746bef2662e0de3bc5639fea9c471f707915e9dee6df7f612a46828ef39efc8"
+      },
+      {
+        "step": "one",
+        "pass": 1,
+        "name": "single",
+        "kind": "npc",
+        "revision": 5,
+        "sha256": "3f50a4a1bd2fafe5361679016875f30a12c902087be46c4ed2c756e2af2a3a09"
+      },
+      {
+        "step": "saved",
+        "pass": 1,
+        "name": "single",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 5,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "3f50a4a1bd2fafe5361679016875f30a12c902087be46c4ed2c756e2af2a3a09"
+      },
+      {
+        "step": "done",
+        "pass": 1
+      },
+      {
+        "step": "closed",
+        "pass": 1
+      },
+      {
+        "step": "cold",
+        "pass": 2,
+        "name": "single",
+        "rows": 3,
+        "swipe": 0,
+        "revision": 5,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "3f50a4a1bd2fafe5361679016875f30a12c902087be46c4ed2c756e2af2a3a09"
+      },
+      {
+        "step": "trace",
+        "pass": 2,
+        "name": "single",
+        "calls": [
+          "load_tool_groups",
+          "prepare_character",
+          "submit_plan_handoff",
+          "submit_settlement"
+        ],
+        "denied": [],
+        "prose": 1,
+        "remaining": 0
+      },
+      {
+        "step": "continued",
+        "pass": 2,
+        "name": "single",
+        "rows": 5,
+        "swipe": 0,
+        "revision": 0,
+        "events": [
+          {
+            "summary": "韩映雪在雪谷停下脚步。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ]
+          }
+        ],
+        "displayed": true,
+        "shortAnswer": false,
+        "hidden": false,
+        "old": true,
+        "sha256": "e4488154a71c29fc1e51be8dcc4d39eff1028ae796db8ddc3b81e7c81f0ab3c6",
+        "rebuilt": true
+      },
+      {
+        "step": "done",
+        "pass": 2
+      },
+      {
+        "step": "closed",
+        "pass": 2
+      }
+    ]
+  }
+}
