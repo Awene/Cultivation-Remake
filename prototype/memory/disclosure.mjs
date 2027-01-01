@@ -352,6 +352,19 @@ function verifyPrivateAudience(visible,input,names,entries){
   }
 }
 
+// 新事实也按实际说话者、受众、送达和玩家改口核对。这里只返回证据，不更改事件或推定传达内容。
+export function directAccounts(save,visible,input,topic){
+  const names=identities(save)
+  const normalize=s=>s.replace(/解释|坦承/g,'说明')
+  const text=normalize(visible),scan=narration(text),result=[]
+  for(const msg of messages(text,scan,names,0,text.length)){
+    if(missed(scan,msg.end,names,msg.receiver))continue
+    if(msg.sender==='player'&&withheld(normalize(input??''),names,msg.receiver,topic,[topic],msg.content))continue
+    result.push({...msg,content:visible.slice(msg.start,msg.end)})
+  }
+  return result
+}
+
 function conveyed(visible,quote,event,events,names,receiver,playerInput){
   if(typeof quote!=='string'||!quote||!visible.includes(quote))return false
   const scan=narration(visible)

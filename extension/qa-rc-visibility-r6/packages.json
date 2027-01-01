@@ -1,0 +1,32 @@
+{
+  "tt": {
+    "release": "official/10af0ad51e969bfbaf34dc2d217661d5400a423b73f8fd3851d42840e31e536a",
+    "modules": {
+      "src/scene-visibility.mjs": "1d09c88c22b9c076268c7f3e79dcc9c828f002d2b22ffe0f09ad67873eba6c88",
+      "src/slice-session.mjs": "de6dab1fbb0ea1224d987320bfcc2f18cccb570fda2c441cef10ad2364f7d3f8",
+      "lib/memory/disclosure.mjs": "5995d28d312917b864b2079dcfa00410e177e2c5c602d5130569a0ee13bc364e"
+    },
+    "count": 872,
+    "sha256": "5abddd6c354c9777263bccd2f9a04ba46744f4c511b6732463249a5f5a73ff4c"
+  },
+  "regular": {
+    "release": "official/10af0ad51e969bfbaf34dc2d217661d5400a423b73f8fd3851d42840e31e536a",
+    "modules": {
+      "src/scene-visibility.mjs": "1d09c88c22b9c076268c7f3e79dcc9c828f002d2b22ffe0f09ad67873eba6c88",
+      "src/slice-session.mjs": "de6dab1fbb0ea1224d987320bfcc2f18cccb570fda2c441cef10ad2364f7d3f8",
+      "lib/memory/disclosure.mjs": "5995d28d312917b864b2079dcfa00410e177e2c5c602d5130569a0ee13bc364e"
+    },
+    "count": 851,
+    "sha256": "b41e4509e6a25af8e34176328e237a811144caa475292fbf2d350578c7598b4c"
+  },
+  "full": {
+    "release": "official/10af0ad51e969bfbaf34dc2d217661d5400a423b73f8fd3851d42840e31e536a",
+    "modules": {
+      "src/scene-visibility.mjs": "1d09c88c22b9c076268c7f3e79dcc9c828f002d2b22ffe0f09ad67873eba6c88",
+      "src/slice-session.mjs": "de6dab1fbb0ea1224d987320bfcc2f18cccb570fda2c441cef10ad2364f7d3f8",
+      "lib/memory/disclosure.mjs": "5995d28d312917b864b2079dcfa00410e177e2c5c602d5130569a0ee13bc364e"
+    },
+    "count": 6246,
+    "sha256": "f500fce0bdd1ce22156f6f644cc693c4940773f6a2d18aa7f7b2d971ed973b7b"
+  }
+}
