@@ -1,5 +1,7 @@
 # 本格修仙 Remake · 换机交接
 
+**开发用 `main`，玩家安装用 [`install`](https://github.com/Awene/Cultivation-Remake/tree/install#readme)。** 仓库默认分支是 `install`。开发者克隆源码时请[指定 `main`](#新设备怎么核对)，提交拉取请求时也选择 `main` 作为目标分支。
+
 **继续开发先看 [文档入口与写作规则](doc/README.md)。** 下文带日期的交接反映当时的工作快照。查询具体功能按主题核对维护源与验证范围。例如正文面板按[编号及接入批次](doc/变量/正文面板与MVU取数索引.md)分别查证，独立试阅、扩展接入和真实酒馆实测分开记录。
 
 **2026 年 12 月 31 日，上海时间。** 拉取 `origin/main` 后先读[三个会话的换机交接](doc/进度/Awene/当前开发进度.md)和[新设备核对步骤](#新设备怎么核对)。另一端功能快照为 `81bfce5`。合并后画稿与独立试阅由 extension/art 维护，插件人物志由 extension/folio 与共享画稿构建。山河人物志与本轮正文面板已接入插件，隔离 TT 已完成模拟和真实双模型抽测。人物生成工具暂缓修复。
@@ -107,7 +109,15 @@ node "extension/art/月下问道/导出预览.mjs" "$env:USERPROFILE\Desktop\月
 
 ## 新设备怎么核对
 
-新设备可用 `git clone https://github.com/Awene/Cultivation-Remake.git`。已有本轮归档后的干净 `main` 可用 `git pull --ff-only origin main`。直接看地图不用安装依赖。开发验收用 Node.js 24、Python 和 PyYAML、Edge。进入仓库根目录后按需运行。
+新设备克隆源码时指定分支。
+
+```powershell
+git clone --branch main https://github.com/Awene/Cultivation-Remake.git
+```
+
+已有完整克隆且工作区干净时，先用 `git switch main` 切到源码分支，再用 `git pull --ff-only origin main` 更新。请将开发目录与酒馆的扩展安装目录分开。
+
+直接看地图不用安装依赖。开发验收用 Node.js 24、Python 和 PyYAML、Edge。进入仓库根目录后按需运行。
 
 ```powershell
 git status -sb
@@ -146,6 +156,8 @@ npm.cmd test
 2026 年 12 月 31 日独立检出验证。Node.js 24.13.1 下 **1,561 项离线测试全部通过，零跳过**，114 份人物世界书、扩展依赖与相对引用、人物志及正文绘制副本检查通过。TT 打包生成入口卡和包含 17 州、408 处故乡的扩展。[验收记录](doc/进度/Awene/当前开发进度.md#本次换机验证)区分了本次换机验证和先前的真实模型联调。
 
 ## Git 与归档
+
+`main` 是唯一长期维护的源码分支。日常开发和合并都在 `main` 上进行，推送源码不会更新玩家版本。只有作者确认发布后，才从选定的 `main` 提交构建并验证成品，再更新 `install`。发布时保留根目录的 `manifest.json`、玩家安装说明和 `.github/ISSUE_TEMPLATE/bug_report.md` 异常模板。
 
 换机先执行 `git status -sb --untracked-files=all`。干净分支才能直接快进。有未提交改动时先核对双方改动与来源，保留本机材料。交付前从拟推送提交单独检出，在检出目录生成控制面板底稿、试阅和安装包，运行上面的检查并对照本机结果。推送后核对远端提交与本机一致。不要用本机能打开的试阅证明远端已有全部源文件。
 
