@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {H,X,baseline,show,models} from './offline.mjs'
+import {H,X,baseline,show,models,beforePresence} from './offline.mjs'
 const original=JSON.parse(readFileSync(new URL('./reveal.json',import.meta.url)))
 const sourceRef='bb8de349b822a399baa5cd5868d03952304de722:extension/qa-story-r8/reveal.json'
 const live=JSON.parse(show(sourceRef))
@@ -10,6 +10,7 @@ assert.deepEqual(original.raw,live.raw)
 assert.deepEqual(original.requests,live.requests.map(({stage,calls,bodyHash})=>({stage,calls,bodyHash})))
 assert.deepEqual(original.disk,live.disk.saved)
 assert.equal(original.failure,live.row.failure)
+const leave='白秋禾微微颔首，算作应下，随后便错身而过，踩着石道上的积雪继续往前走去。'
 const base=await H.seed()
 const writers=[]
 const exact=original.requests.find(t=>t.stage==='write').bodyHash
@@ -21,11 +22,15 @@ async function replay(raw=original.raw,order=original.order,departure){
    const rec=original.requests[i++]
    if(!rec){
      if(verified){
-       assert.ok(departure,'unexpected settlement retry')
+       assert.ok(departure||(!beforePresence&&verified===1),'unexpected settlement retry')
        const receipt=JSON.parse(q.body.messages.findLast(m=>m.role==='tool').content)
        assert.equal(receipt.accepted,false)
        reason=receipt.errors[0].reason
        assert.match(reason,/实际离场动作/)
+       if(!departure){
+         assert.ok(receipt.hint.includes(leave.slice(0,-1)))
+         departure=leave
+       }
      }
      verified++
      if(departure)assert.ok(raw.includes(departure))
@@ -63,7 +68,7 @@ if(baseline){
   process.exit(0)
 }
 const check=async run=>{
-  assert.equal(run.verified,1)
+  assert.equal(run.verified,run.reason&&!beforePresence?2:1)
   assert.ok(run.next&&run.row.committed)
   assert.ok(run.trace.brief&&!run.trace.previous)
   assert.ok(run.trace.firstRaw&&run.trace.firstVisible>=run.trace.firstRaw)
@@ -75,10 +80,15 @@ const check=async run=>{
   return {old,fresh}
 }
 const result=await check(r)
+assert.equal(r.verified,beforePresence?1:2)
+assert.equal(result.fresh.at,beforePresence)
 console.log('original',JSON.stringify(result))
-const follow=await H.fixed(r.next,'我再向白秋禾点头致谢。',[X.select(),X.hand([H.id]),X.story('白秋禾轻轻点头，向你回礼。'),X.settle()])
+const follow=beforePresence?await H.fixed(r.next,'我再向白秋禾点头致谢。',[X.select(),X.hand([H.id]),X.story('白秋禾轻轻点头，向你回礼。'),X.settle()]):
+ await H.fixed(r.next,'次日我又在山道上遇见白秋禾，向她点头。',H.back('白秋禾走到你面前，轻轻点头。'))
 assert.ok(follow.next&&follow.row.committed)
-assert.equal((await H.surface(follow.next.chat)).known,true)
+const again=await H.surface(follow.next.chat)
+assert.ok(again.known&&again.at&&again.count===1&&again.label===H.secret)
+if(!beforePresence)assert.equal(again.kind,'return')
 assert.deepEqual(await H.surface(follow.next.chat,2),result.old)
 const alternate=await H.fixed(structuredClone(base),original.order,H.back('蒙面女医没有回答，只轻轻摇了摇头。'),{sibling:r.next})
 assert.ok(alternate.next&&alternate.row.committed)
@@ -98,7 +108,7 @@ const good={
  direct:change(/走近了，你停下脚步，[^\n]+\s*她闻言[^\n]+/,'你问蒙面女医怎么称呼。蒙面女医答道：“白秋禾。”')
 }
 for(const [key,text] of Object.entries(good)){
- await check(await replay(text))
+ assert.equal((await check(await replay(text))).fresh.at,beforePresence)
  console.log('accepted',key)
 }
 const bad={
@@ -121,15 +131,17 @@ for(const [key,text] of Object.entries(bad)){
  pending(await replay(text))
  console.log('pending only',key)
 }
-// Separate probe, not a required failure. A later attendance fix may accept the original.
-const leave='白秋禾微微颔首，算作应下，随后便错身而过，踩着石道上的积雪继续往前走去。'
+// 同一份原文允许第一次就给出能证明分道的原句，保留旧身份修复阶段的失败对照。
 for(const quote of [leave,'白秋禾转身离开了。']){
  const v=await replay(body.replace(leave,quote),original.order,quote)
  if(v.next){
+   assert.ok(!beforePresence||quote!==leave)
+   assert.equal(v.verified,1)
    const {fresh}=await check(v)
    assert.equal(fresh.at,false)
    console.log('departure',quote===leave?'original':'explicit','left after introduction')
  }else{
+   assert.ok(beforePresence)
    assert.equal(quote,leave)
    assert.match(v.reason,/实际离场动作/)
    assert.equal(v.row.failure,'PAUSED_VALIDATION_FAILED')

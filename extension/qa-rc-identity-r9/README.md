@@ -40,24 +40,36 @@ R8 四次正文请求的 SHA-256 均与原始记录相同。R9 前三次完全�
 
 原四条短句分别覆盖玩家报本名、玩家用化名、省略听者、许砚自称小砚。另从第二楼分别固定模拟玩家化名、向多位听者自报、NPC 报外号及连续互报，4/4 正确提交并从文件读回，前楼称呼不变。另以改名玩家、雪谷旧档、同时向多人发言、连续换人、旧称、匿名听者及正常别名做正反对照。复杂倒装或无法确认发言者时保留原称呼，未公开本名仍需原有身份核验。
 
-## 仍需单独处理的离场问题
+## 楼末离场补充
+
+### 原身份提交 `a273cefa5c69609f994460c7fd8bf42438e2bc37` 的固定探针
 
 原文末尾写“白秋禾微微颔首，算作应下，随后便错身而过，踩着石道上的积雪继续往前走去。”下一句再写玩家走向另一头，两人分别隐入风雪。三次对照的实际结果如下。
 
 1. 固定提交仅含 `verdict: OK` 时，身份能够落档，名册仍将女医列为在场，和文末分别有偏差。
-2. 对同一篇正文明确提交离场并引用上述原句，现有[在场校验](../../prototype/npc/absence.mjs)返回引文缺实际离场动作。连续提交相同故障回包得到 `PAUSED_VALIDATION_FAILED`，没有正式落档。此为单独的固定提议探针，原模型未实际进入结算。
+2. 对同一篇正文明确提交离场并引用上述原句，当时的[在场校验](../../prototype/npc/absence.mjs)返回引文缺实际离场动作。连续提交相同故障回包得到 `PAUSED_VALIDATION_FAILED`，没有正式落档。此为单独的固定提议探针，原模型未实际进入结算。
 3. 仅将离开动作改成“白秋禾转身离开了。”并如实补录，身份和离场都能提交，重读时人物不在场。
 
-建议另按原文复核 `presenceEvidence` 和 `finalDepartures`。需要区分短暂擦身、仍在同行、相背走远、随后折返及多人的场景。此分支没有改动出入场判定，也没有把上述偏差记为通过。缺少明确先行词、多人无法唯一确定、第三人称旁白仅直呼玩家名等结构，仍不靠猜测放行。
+### 本次离场修复与验证
+
+- [在场核对](../../prototype/npc/absence.mjs)从同一处原文确认暂时离开听觉范围、退让和折返。截短引文不能把临时走远变成离场，也不能拿折返前的离开当作楼末事实。再次独自离开可以另报。只有明确与玩家分道，或本人擦身后再往前走且玩家紧接着走向另一头，才新增必须核对离场的证据。仅擦身、假设、第三人分开、转述和方向不明都不作此推定。
+- [女医原文](replay.mjs)沿用原正文和原工具历史。R8 在身份核验处停止，`a273cef` 的两个偏差均能复现。新代码对固定 `OK` 漏报先返回原句提示，第二次固定补录提交。首次给足本人原句时一次提交。冷读保留本名与旧称并确认本人离场。下一楼用重逢面板确认同一 ID 正常归队，前楼和未公开的候选保持独立。明确转身离开的原对照仍一次通过。这里的结算提议均为离线构造，尚无新自然模型结果。
+- [私语复跑](presence.mjs)取 `2ec21253a5dc92d6a86df26121d3f5cc08f9201d` 的 `whisper.json` 实际正文、末次规划、原在场 ID 及三次提议中的出入场部分。以原句和“沈青舟趁着厉无常走远”的具名变体分别核对，旧代码均错误催补，修复后均保留两名 NPC。四份截短或错报离场的引文均被拒绝。只换成“走到前头”的对照仍在场。
+- [离场专项](../absence-r9.test.mjs)新增 5 项，连同原有离场、行动范围和可见性对照共 70/70。全库 2352/2352，控制面板试阅 8/8，镜像 152 项一致。没有更改已验收的身份实现。
+- 此提交没有叠加私语修复，未在此分支对跨模块记忆作通过声明。整合时由 C 组运行 `extension/qa-rc-private-speech-r9/replay.mjs` 的 `--integrated` 模式，另验说话人、接收者和下一楼权限。
 
 ## 复跑
 
-在 Remake 根目录执行。基线开关从 Git 只读装入冻结的四个产品模块，不改工作树。测试使用固定回包、模拟宿主与临时合成文件，未启动真实酒馆，未请求模型，费用及预留均为零。
+在 Remake 根目录执行。基线开关从 Git 只读装入冻结的产品模块。`--before-presence` 仅回读身份修复时的出入场模块，不改工作树。测试使用固定回包、模拟宿主与临时合成文件，未启动真实酒馆，未请求模型，费用及预留均为零。
 
 ```powershell
 node extension/qa-rc-identity-r9/share.mjs --expect-baseline
 node extension/qa-rc-identity-r9/share.mjs
+node extension/qa-rc-identity-r9/presence.mjs --before-presence
+node extension/qa-rc-identity-r9/presence.mjs
 node extension/qa-rc-identity-r9/replay.mjs --expect-baseline
+node extension/qa-rc-identity-r9/replay.mjs --before-presence
+node --test extension/absence-r9.test.mjs extension/absence.test.mjs extension/action-scope.test.mjs extension/visibility-r5.test.mjs
 node extension/qa-rc-identity-r9/replay.mjs
 node extension/qa-rc-identity-r8/replay.mjs
 node --test extension/identity-r9.test.mjs extension/identity-r8.test.mjs extension/identity-r7.test.mjs extension/identity.test.mjs extension/visibility-r4.test.mjs extension/visibility-r5.test.mjs extension/person-alias.test.mjs extension/person-evidence.test.mjs
