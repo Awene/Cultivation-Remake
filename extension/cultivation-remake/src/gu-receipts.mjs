@@ -131,6 +131,29 @@ function directUse(line,save,{bound,player}){
   return /^(?:我|你|主角)?(?:刚才|方才|刚|已|已经)?(?:对|向|给)?$/.test(prefix.replace(player,''))
 }
 
+// 每世仅一个已核实的受蛊人。旧楼的施术、成契事实可以证明来源，
+// 公开动作或单独提及术名不能证明旁人了解这份契约。只在核验时读，不增加草稿字段。
+function existingContract({fresh,bound,player}){
+  if(fresh||!bound)return
+  const labels=[relicName('gu'),'蛊契']
+  const identifies=(part,save,linked)=>{
+    const verb=apply.exec(part)??effect.exec(part)??/(?:结成|订立|缔结)了?蛊契/.exec(part)
+    if(!verb||unreal.test(part)||/听说|并未|没有|并非|未曾/.test(part))return false
+    const {prefix,again}=occurrence(part.slice(0,verb.index))
+    if(again||outcome(prefix,part.slice(verb.index+verb[0].length))!=='yes')return false
+    // 明确点名优先，省略对象才回看此事件的参与 ID。旁观另一人的旧事不能补权。
+    const [frame]=guFrames(part,save,player,{narrator:player})
+    if(!frame||frame.mention)return false
+    const action=apply.exec(frame.line)??effect.exec(frame.line)
+    const named=action?subjects(frame.line,frame.people,action):frame.people
+    return named.length?named.some(p=>save.人物[p.name]?.人物ID===bound):linked
+  }
+  // 术名作讨论对象与断言某人已受制不同。关键词也会进入检索，不能从核对中漏掉。
+  const contains=part=>/蛊契|中蛊|受蛊|施蛊/.test(part)||
+    part.includes(labels[0])&&!/(?:谈论|讨论|讲解|询问)(?:了)?问心蛊的/.test(part)
+  return {subject:bound,labels,identifies,contains}
+}
+
 // 只保存表示本次授权和结果的最小凭据。对话、规划摘要和记忆均无权创建或变更蛊契。
 export const guClaims={
   id:'gu-claims',
@@ -153,7 +176,7 @@ export const guClaims={
   check(proof,context){
     const {save,text,memory}=context
     verify(proof,save,text)
-    checkFactAudience(proof.scope,context,(claim,spoken,sender)=>
+    checkFactAudience(proof.scope??existingContract(proof),context,(claim,spoken,sender)=>
       sender==='player'&&directUse(claim,save,proof)&&directUse(spoken,save,proof))
     for(const evt of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])]){
       verify(proof,save,evt.summary)
