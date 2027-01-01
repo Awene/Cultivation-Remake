@@ -150,10 +150,42 @@ function dialogueSpeaker(visible,at,end,actors,save,eligible){
   return id
 }
 
+// 限定在连续三个部分：前句用已有称呼认人，玩家当面向同一个人问名，
+// 紧邻的下一段只有该人开口。答词不参与找人，不能跨越插话或换景。
+function addressedReply(visible,question,lead,target,actors){
+  if(!target||!question)return
+  const {at,end}=question
+  const words=visible.slice(at+1,end-1).trim()
+  if(!/^(?:(?:(?:上回|上次|方才)?(?:还没|未曾|尚未)请教|请问|敢问|冒昧问一句)[，,]?\s*)?(?:你|您)?(?:叫什么(?:名字)?|怎么称呼|如何称呼|尊姓大名|姓甚名谁|芳名)[？?]$/.test(words))return
+  const from=Math.max(0,at-240)
+  const lines=visible.slice(from,at).split(sentence).slice(from?1:0).map(s=>s.trim()).filter(Boolean)
+  const intro=lines.at(-1),prior=lines.at(-2)
+  if(!intro||!prior)return
+  const asking=/^(?:走近了?[，,]\s*)?[你我](?:(?:停下脚步|停住脚步|站定)[，,]\s*)?(?:抬手)?(?:(?:向|朝|对)([她他])(?:拱了拱手?|拱手|抱拳|作揖|行礼)?(?:问道?|询问)?|问([她他]))[：:]$/.exec(intro)
+  if(!asking)return
+  const role=asking[1]||asking[2]
+  if(role!==lead[0]||target.pronoun&&target.pronoun!==role)return
+  const {id,alias}=target
+  // 限定判断句中的中心名词或动作句的主语，不把称呼的领属、旁人或转述当先行词。
+  const same=s=>s===alias||alias.length>=4&&s===alias.slice(-2)
+  const label=/^(?:[她他]便|[她他]|那人)?正是(?:(?:上回|上次|先前|此前|方才)?(?:在[^，,。！？：:“”「」]{1,14})?(?:见过|遇见|遇到|碰见|见到)的)?(?:那位|那名)?([\p{Script=Han}]{2,12})$/u.exec(prior)?.[1]
+  const action=prior.match(/^([\p{Script=Han}]{2,12}?)(?:走近|走来|停下脚步|停住脚步|站定|抬头|点头|颔首)了?$/u)?.[1]
+  if(!same(label??action)||/^[她他]/.test(prior)&&prior[0]!==role)return
+  if(reported.test(prior)||reciting.test(prior)||[...actors(prior)].some(other=>other!==id))return
+  if(!/[：:]$/.test(lead)||actors(lead).size)return
+  const clauses=lead.slice(1,-1).replace(/^闻言[，,]?\s*/,'').split(/[，,]/).map(s=>s.trim())
+  // 音色可以修饰已明确的开口动作，单凭“传来声音”不认定为此人说话。
+  if(/^(?:声音|声线|嗓音)[温润清亮柔和平静冷淡沉低缓轻悦脆朗哑]{1,6}$/.test(clauses.at(-1)))clauses.pop()
+  const speech=clauses.pop()
+  if(!/^(?:隔着(?:面巾|面纱|斗笠|面具))?(?:只|便|才|轻轻|缓缓)?(?:[轻低小柔沉]声)?(?:开口(?:道|说)?|回答|答道|回道|道|说|应道|答|说道)$/.test(speech))return
+  if(!clauses.every(s=>replyMotion.test(s)||s==='停住脚步'))return
+  return id
+}
+
 // 裸姓名本身不是证据。只接受紧邻的当面询名和单人答话，先认问答双方，最后才比对本名。
 // 不拿玩家意图、规划安排或答案反推说话人，也不据此创建新别名。
 const replyMotion=/^(?:闻言|停下(?:步子|脚步)|点(?:了点)?头|颔首|抬(?:起)?头|垂眸|一笑|略一迟疑|(?:隔着(?:面巾|面纱|斗笠))?(?:(?:朝|向)[你我]看|看了?[你我])了?(?:片刻|[一二两三几](?:眼|息|瞬))|(?:也|仍)?(?:没有|未)(?:揭开|摘下|取下|掀起)(?:面巾|面纱|斗笠)|(?:也|仍)?(?:没有|没|未)多说(?:什么|别的)?)$/
-function nameAnswers(save,visible,eligible,quotes,actors){
+function nameAnswers(save,visible,eligible,quotes,actors,target){
   const answers=new Map()
   const labels=new Map(),people=new Map()
   for(const [key,p] of Object.entries(save.人物)){
@@ -176,6 +208,28 @@ function nameAnswers(save,visible,eligible,quotes,actors){
     if(ids)return ids.size===1?ids.values().next().value:undefined
     return /^[她他]?$/.test(label)?single:undefined
   }
+  function directAnswer(question,lead){
+    // 限制问句的宾语，避免“她师父叫什么”或关于第三人的问话替本人作证。
+    const query=/^[你我](?:在[^，,。！？]{1,12}站定[，,])?(?:开口|轻声|低声|当面|直接)?(?:向(.{1,12}?))?(?:询问|问道|问起|问)(.{0,12}?)(?:怎么称呼|如何称呼|叫什么(?:名字)?|姓名|名字|本名|芳名|尊姓大名|姓甚名谁)$/u.exec(question)
+    if(!query)return
+    const object=query[2].replace(/(?:敢问|请问|你|您|的)$/,'')
+    if(query[1]&&object)return
+    const asked=query[1]||object
+    const id=person(asked)
+    if(!id)return
+    const role=roles.find(k=>lead.startsWith(k))??lead.match(/^[她他]/)?.[0]
+    if(!role)return
+    if(/^[她他]$/.test(role)){
+      if(/^[她他]$/.test(asked)&&role!==asked)return
+    }else if(person(role)!==id)return
+    const tail=lead.slice(role.length)
+    if(otherSubject.test(tail)||actors(tail).size||reported.test(tail))return
+    const clauses=tail.split(/[，,]/).map(s=>s.trim())
+    // 只跨同一个人的短动作，不穿过另一个发话人、引用、意向或否定。
+    if(!/^(?:只|才|便|随即|随后|轻轻|缓缓|向你|对你|向我|对我)*(?:[低轻小柔沉]声)?(?:开口)?(?:道|说|说道|回答|答道|答|回道|应道|报上本名|报出姓名)[：:]$/.test(clauses.pop()))return
+    if(!clauses.every(s=>replyMotion.test(s)))return
+    return id
+  }
   let previous
   for(const [at,end] of quotes){
     const prior=previous
@@ -195,26 +249,11 @@ function nameAnswers(save,visible,eligible,quotes,actors){
       question=intro.slice(0,-1)+asked.slice(0,-1)
     }
     if(!question||question.length>80)continue
-    // 限制问句的宾语，避免“她师父叫什么”或关于第三人的问话替本人作证。
-    const query=/^[你我](?:在[^，,。！？]{1,12}站定[，,])?(?:开口|轻声|低声|当面|直接)?(?:向(.{1,12}?))?(?:询问|问道|问起|问)(.{0,12}?)(?:怎么称呼|如何称呼|叫什么(?:名字)?|姓名|名字|本名|芳名|尊姓大名|姓甚名谁)$/u.exec(question)
-    if(!query)continue
-    const object=query[2].replace(/(?:敢问|请问|你|您|的)$/,'')
-    if(query[1]&&object)continue
-    const asked=query[1]||object
-    const id=person(asked)
+    const linked=start===-1&&addressedReply(visible,prior,lead,target,actors)
+    const id=linked||directAnswer(question,lead)
     if(!id)continue
-    const role=roles.find(k=>lead.startsWith(k))??lead.match(/^[她他]/)?.[0]
-    if(!role)continue
-    if(/^[她他]$/.test(role)){
-      if(/^[她他]$/.test(asked)&&role!==asked)continue
-    }else if(person(role)!==id)continue
-    const tail=lead.slice(role.length)
-    if(otherSubject.test(tail)||actors(tail).size||reported.test(tail))continue
-    const clauses=tail.split(/[，,]/).map(s=>s.trim())
-    // 只跨同一个人的短动作，不穿过另一个发话人、引用、意向或否定。
-    if(!/^(?:只|才|便|随即|随后|轻轻|缓缓|向你|对你|向我|对我)*(?:[低轻小柔沉]声)?(?:开口)?(?:道|说|说道|回答|答道|答|回道|应道|报上本名|报出姓名)[：:]$/.test(clauses.pop()))continue
-    if(!clauses.every(s=>replyMotion.test(s)))continue
     const after=visible.slice(end,end+96).trimStart().split(sentence)[0]
+    if(linked&&reciting.test(after))continue
     if(/抢答|插话|代答|替.{0,12}(?:答|报|说)|声音.{0,10}(?:传来|来自)|说话的|(?:别人|旁人|另[一有]).{0,6}(?:说|答|道)/.test(after)||
        /(?:说|回答|答道|应道|开口)/.test(after)&&[...actors(after)].some(other=>other!==id))continue
     const alias=answer[1]
@@ -223,11 +262,11 @@ function nameAnswers(save,visible,eligible,quotes,actors){
   return answers
 }
 
-export function publicIntroductions(save,visible,eligible,panels,onName){
-  if(!eligible?.length||!/(?:问|自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
+export function publicIntroductions(save,visible,eligible,panels,onName,answerTarget){
+  if(!eligible?.length||!answerTarget&&!/(?:问|自称|自报|我叫|我姓|在下名叫|亲口(?:告诉|告知))/.test(visible))return
   const {actors,names}=namesOf(save,[])
   const {main,quotes}=narration(visible)
-  const answers=visible.includes('问')?nameAnswers(save,visible,eligible,quotes,actors):new Map()
+  const answers=(answerTarget||visible.includes('问'))?nameAnswers(save,visible,eligible,quotes,actors,answerTarget):new Map()
   const statements=new Map([...visible.matchAll(selfName)].map(m=>[m.index,m]))
   for(const at of [...new Set([...statements.keys(),...answers.keys()])].sort((a,b)=>a-b)){
     const reply=answers.get(at)

@@ -1,0 +1,122 @@
+{
+  "source": "ae3ee227be246e481dcf0988364d0b2b22751e3e48018634696ed79a845823da",
+  "order": "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+  "raw": "申时末的雪谷里，寒风卷着细碎的雪沫掠过松枝，发出沙沙的声响。一条青石铺就的山道蜿蜒穿过谷底，道旁积雪被风吹得厚薄不均。你踩在积雪上，脚下的霜华青云靴发出咯吱咯吱的轻响，墨色的清漪玄蚕带被风吹得贴在颈侧。\n\n前方石道的拐角处走来一道身影，脚步不紧不慢。<panel id=\"1\"/>她穿着一身雨歇涟纹镂空衫，乌发用一根素银扁簪利落挽在脑后，脸上仍旧戴着那块遮住口鼻的面巾，只露出一双端丽清雅的眉眼。正是上回在药铺避雨时见过的那位女医。\n\n走近了，你停下脚步，抬手向她拱了拱：“上次还没请教，你叫什么名字？”\n\n她闻言停住脚步，隔着面巾开口，声音温润清亮：“白秋禾。”\n\n报完名字，她便没再多说什么，只是静静站着。\n\n你点了点头，放下手道：“多谢。”\n\n白秋禾微微颔首，算作应下，随后便错身而过，踩着石道上的积雪继续往前走去。你也没再停留，转身朝另一头的山道迈开步子，两人的身影很快各自隐入风雪里。\n<story_end/>",
+  "requests": [
+    {
+      "stage": "choose",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ],
+      "bodyHash": "0e0140701992533488ab8de67f0ae48132abbf48b74c04da10dac978e9d9754a"
+    },
+    {
+      "stage": "plan",
+      "calls": [
+        {
+          "tool": "search_character",
+          "args": {
+            "query": "蒙面女医"
+          }
+        }
+      ],
+      "bodyHash": "28071680e601944dec2bd9a1755bd4ed672c386d717a3bcd75d28df3c0e60064"
+    },
+    {
+      "stage": "plan",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_fj_04_004"
+          }
+        },
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_fj_04_004"
+          }
+        }
+      ],
+      "bodyHash": "41d88e86f619c9c81b2a9104760e54b61b23e77ef38e5fbbc43a22b2254c9208"
+    },
+    {
+      "stage": "plan",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 40,
+            "beats": [
+              {
+                "order": 1,
+                "summary": "剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。",
+                "panelId": "",
+                "observableBy": [
+                  "player",
+                  "npc_fj_04_004"
+                ],
+                "newFacts": [
+                  "蒙面女医本名白秋禾，是她当面自报的"
+                ]
+              }
+            ],
+            "stopAt": "白秋禾报出姓名、沈青舟道谢之后，两人在雪谷道上分开，各自前行。白秋禾未作更多攀谈，也未邀约同行。",
+            "scene": {
+              "nodeId": "loc_fj_04_001",
+              "specificPlace": "剑麓外山雪谷",
+              "timeAnchor": "修仙历7217年12月6日申时",
+              "timeAdvance": "约40秒",
+              "presentNpcIds": []
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_fj_04_004"
+                }
+              ]
+            },
+            "writingFuel": {
+              "sensory": [
+                "雪谷石道，寒风掠过松枝，足下积雪咯吱作响",
+                "女医素银扁簪、面巾遮住口鼻，只露眉眼"
+              ],
+              "subtextCues": [
+                "她不遮掩姓名，也不愿多谈；报完姓名即止",
+                "沈青舟的道谢被轻收下，礼貌而疏淡"
+              ],
+              "pacing": "一段短促的雪道相逢，问答简洁，随即各自散开",
+              "doNotInvent": [
+                "不得透露白秋禾宗门身份与来历（玩家未问，她也未说）",
+                "不得写出她的额外承诺、邀约或同行",
+                "不得安排旁人登场"
+              ]
+            },
+            "visibilityGuards": [
+              "白秋禾只报姓名，不主动提及天玄剑宗、飞雪剑脉等身份来历；沈青舟此前并不知情",
+              "不得让任何旁人听见或知晓这段对话"
+            ]
+          }
+        }
+      ],
+      "bodyHash": "38b4350ce2be0e790decbbaba8a2f71abf5d8395276ba7bce6af076f1744a152"
+    },
+    {
+      "stage": "write",
+      "calls": [],
+      "bodyHash": "d09a84d4a35852bcf24542b3cb5ea7960601a85a356d63437357c787def0b666"
+    }
+  ],
+  "failure": "PAUSED_HARD_CONFLICT",
+  "disk": {
+    "pending": true,
+    "committed": false,
+    "mesName": false,
+    "candidateName": false
+  }
+}
