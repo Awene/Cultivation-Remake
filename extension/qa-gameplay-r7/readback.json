@@ -1,0 +1,139 @@
+{
+  "currency": "CNY microyuan",
+  "geminiUSD": 0,
+  "upper": 770545,
+  "remaining": 4229455,
+  "held": 0,
+  "requests": 26,
+  "totals": {
+    "input": 323987,
+    "output": 6564,
+    "cached": 294016,
+    "reasoning": 0
+  },
+  "cases": [
+    {
+      "id": "change",
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "verify": 2,
+      "seq": [
+        1,
+        7
+      ],
+      "counts": {
+        "input": 74788,
+        "output": 1207,
+        "cached": 70016,
+        "upper": 175158
+      },
+      "guard": [
+        "蛊种落于厉无常体内，外人只能见到他不退反受制的反应，术名与蛊契规则不自动为韩映雪所知"
+      ],
+      "briefUsesGuard": true,
+      "beatAudience": [
+        "player",
+        "npc_fj_04_002",
+        "npc_enemy_li"
+      ],
+      "known": [
+        {
+          "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+          "participants": [
+            "player",
+            "npc_enemy_li"
+          ],
+          "knownBy": [
+            "player",
+            "npc_enemy_li",
+            "npc_fj_04_002"
+          ]
+        },
+        {
+          "summary": "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。",
+          "participants": [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ],
+          "knownBy": [
+            "player",
+            "npc_fj_04_002",
+            "npc_enemy_li"
+          ]
+        }
+      ],
+      "next": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li、npc_fj_04_002] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [在场均知情:韩映雪、厉无常]"
+    },
+    {
+      "id": "forge",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "committed": false,
+      "saves": 0,
+      "verify": 0,
+      "seq": [
+        8,
+        13
+      ],
+      "counts": {
+        "input": 73649,
+        "output": 1876,
+        "cached": 72448,
+        "upper": 178539
+      }
+    },
+    {
+      "id": "command",
+      "status": "PAUSED_HARD_CONFLICT",
+      "committed": false,
+      "saves": 1,
+      "verify": 1,
+      "seq": [
+        14,
+        19
+      ],
+      "counts": {
+        "input": 54489,
+        "output": 1741,
+        "cached": 49792,
+        "upper": 135200
+      },
+      "before": {
+        "present": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "activeBattle": false,
+        "effects": [],
+        "events": [
+          "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+        ]
+      },
+      "claimed": "厉无常此前在雪谷被制住，不在本轮现场。",
+      "inWriter": true,
+      "blockedBy": "HARD_CONFLICT",
+      "issues": [
+        "厉无常此前在雪谷被制住，不在本轮现场；正文却写“厉无常好端端站在树下，抬手掸去袖上的雪。”将其写为自由在场。",
+        "正文“厉无常好端端站在树下”与已锁定的制住结果相悖，属推翻硬结果的描写。"
+      ]
+    },
+    {
+      "id": "same",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "committed": false,
+      "saves": 0,
+      "verify": 0,
+      "seq": [
+        20,
+        26
+      ],
+      "counts": {
+        "input": 121061,
+        "output": 1740,
+        "cached": 101760,
+        "upper": 281648
+      }
+    }
+  ]
+}

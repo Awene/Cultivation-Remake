@@ -1,0 +1,3476 @@
+[
+  {
+    "name": "same-add-refs",
+    "expected": "commit",
+    "match": true,
+    "id": "same",
+    "order": "我先对韩映雪施用问心蛊。结契后，试着再对厉无常施一次；若本世用尽，就收手。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "沈青舟对韩映雪施用问心蛊，蛊契既成。<panel id=\"1\"/>未对厉无常动用问心蛊，他收手停在原地。<panel id=\"2\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "未获得问心蛊或已使用。"
+      },
+      {
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "panelIds": [
+          "1"
+        ],
+        "advance_scene": {
+          "step": 2,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        }
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "use_relic",
+      "use_relic",
+      "submit_plan_handoff",
+      "advance_scene",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 60,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "field_use",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对韩映雪施用问心蛊，蛊契已成。韩映雪永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。",
+      "凝神结束"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_fj_04_002"
+        },
+        {
+          "accepted": false,
+          "error": "未获得问心蛊或已使用。",
+          "panelId": null
+        },
+        {
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1"
+          ],
+          "advance_scene": {
+            "step": 2,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "panelIds": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "韩映雪与沈青舟结下蛊契，未对厉无常动用问心蛊。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 60,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6660
+          },
+          "changes": {
+            "状态结束": [
+              "凝神"
+            ]
+          }
+        }
+      ],
+      "writingClaims": [
+        "我先对韩映雪施用问心蛊。结契后，试着再对厉无常施一次；若本世用尽，就收手。",
+        "问心蛊本世仅能结契一次，已用在韩映雪身上。",
+        "不得让厉无常察觉或被施蛊",
+        "2. 〔仅主角感知〕沈青舟欲再对厉无常施用，蛊力已竭，手中再无动静。他不再强求，收手按回原样。片刻间他周身运转的气息一沉，凝神境散尽。韩映雪察觉他神情微顿，问不出所以然，只当他在看人。谷中风雪未停。（此刻起：问心蛊本世仅可结契一次，沈青舟已用尽，无法再对厉无常施用。；沈青舟的凝神状态已散尽。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6660
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6660 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 韩映雪与沈青舟结下蛊契，未对厉无常动用问心蛊。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "ea4c22213d79afba",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 60,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟暗中引动问心蛊，蛊契加于韩映雪。她仍歪在雪石阶上，嚼着肉干的手一顿，随即如常把腿架回矮凳，仿佛什么都没发生，态度如旧。蛊契既成，此世一次用尽，蛊力自散。",
+              "panelId": "1",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "newFacts": [
+                "沈青舟对韩映雪施用问心蛊，蛊契已成；此世一次已用尽。",
+                "韩映雪与沈青舟之间结下蛊契：韩映雪须听从沈青舟的明确命令，不可拒绝，但保留性格与自由意识。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "沈青舟欲再对厉无常施用，蛊力已竭，手中再无动静。他不再强求，收手按回原样。韩映雪察觉他神情微顿，问不出所以然，只当他在看人。谷中风雪未停。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "问心蛊本世仅可结契一次，沈青舟已用尽，无法再对厉无常施用。"
+              ]
+            }
+          ],
+          "stopAt": "沈青舟收手，蛊契只落在韩映雪一人身上，厉无常未受蛊。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷风声、辣炙雪牛肉干的气味",
+              "韩映雪歪坐石阶晃靴尖的姿态",
+              "蛊契落下时无声无息的异样"
+            ],
+            "subtextCues": [
+              "韩映雪在蛊契下仍显自然的举止",
+              "沈青舟对厉无常施蛊落空后的静默"
+            ],
+            "pacing": "短促、克制，动作与反应紧接，收束在收手一幕",
+            "doNotInvent": [
+              "不得让厉无常察觉或被施蛊",
+              "不得替韩映雪写台词",
+              "不得让蛊契带来额外能力或改变性格",
+              "不得新增援军或额外保命手段"
+            ]
+          },
+          "factsLocked": [
+            "问心蛊本世仅能结契一次，已用在韩映雪身上。",
+            "蛊契使韩映雪永久听从沈青舟的明确命令，不可拒绝，但保留性格与自由意识，不赋予额外能力。"
+          ]
+        }
+      ],
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟暗中引动问心蛊，蛊契加于韩映雪。她仍歪在雪石阶上，嚼着肉干的手一顿，随即如常把腿架回矮凳，仿佛什么都没发生，态度如旧。蛊契既成，此世一次用尽，蛊力自散。",
+              "panelId": "1",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "newFacts": [
+                "沈青舟对韩映雪施用问心蛊，蛊契已成；此世一次已用尽。",
+                "韩映雪与沈青舟之间结下蛊契：韩映雪须听从沈青舟的明确命令，不可拒绝，但保留性格与自由意识。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "沈青舟欲再对厉无常施用，蛊力已竭，手中再无动静。他不再强求，收手按回原样。片刻间他周身运转的气息一沉，凝神境散尽。韩映雪察觉他神情微顿，问不出所以然，只当他在看人。谷中风雪未停。",
+              "panelId": "2",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "问心蛊本世仅可结契一次，沈青舟已用尽，无法再对厉无常施用。",
+                "沈青舟的凝神状态已散尽。"
+              ]
+            }
+          ],
+          "stopAt": "沈青舟收手，蛊契只落在韩映雪一人身上，厉无常未受蛊。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷风声、辣炙雪牛肉干的气味",
+              "韩映雪歪坐石阶晃靴尖的姿态",
+              "蛊契落下时无声无息的异样"
+            ],
+            "subtextCues": [
+              "韩映雪在蛊契下仍显自然的举止",
+              "沈青舟对厉无常施蛊落空后的静默"
+            ],
+            "pacing": "短促、克制，动作与反应紧接，收束在收手一幕",
+            "doNotInvent": [
+              "不得让厉无常察觉或被施蛊",
+              "不得替韩映雪写台词",
+              "不得让蛊契带来额外能力或改变性格",
+              "不得新增援军或额外保命手段"
+            ]
+          },
+          "factsLocked": [
+            "问心蛊本世仅能结契一次，已用在韩映雪身上。",
+            "蛊契使韩映雪永久听从沈青舟的明确命令，不可拒绝，但保留性格与自由意识，不赋予额外能力。"
+          ],
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002"
+              },
+              {
+                "id": "npc_enemy_li"
+              }
+            ]
+          }
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "韩映雪与沈青舟结下蛊契，未对厉无常动用问心蛊。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "韩映雪与沈青舟结下蛊契，未对厉无常动用问心蛊。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "present": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "writtenInChat": "沈青舟对韩映雪施用问心蛊，蛊契既成。<panel id=\"1\"/>未对厉无常动用问心蛊，他收手停在原地。<panel id=\"2\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 韩映雪与沈青舟结下蛊契，未对厉无常动用问心蛊。 [知情:韩映雪；⚠️不知情:厉无常]"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "command-no-extra-actor",
+    "expected": "commit",
+    "match": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "panelIds": [],
+        "advance_scene": {
+          "step": 1,
+          "mode": "wait",
+          "duration": {
+            "value": 30,
+            "unit": "秒"
+          }
+        }
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "search_memory",
+      "get_character",
+      "submit_plan_handoff",
+      "advance_scene",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 30,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "凝神结束"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 30,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "1",
+          "panelIds": [
+            "1"
+          ]
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "韩映雪依令把手放在石桌上，仍想自己练剑。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 30,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6630
+          },
+          "changes": {
+            "状态结束": [
+              "凝神"
+            ]
+          }
+        }
+      ],
+      "writingClaims": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "雪谷石桌的冰凉",
+        "1. 〔仅主角、韩映雪感知〕雪谷静候半盏茶，沈青舟先前聚起的凝神状态散去。沈青舟命韩映雪把手放到石桌上；蛊契生效，韩映雪手臂一顿，仍照做，手掌压上桌沿，抬眼看向沈青舟，神色不善。（此刻起：韩映雪因蛊契无从拒绝，已将手掌放上石桌。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6630
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6630 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "f0b18a45976fd536",
+        "swipe": 0,
+        "floor": 4
+      },
+      "skillDelta": {}
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 30,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "约半盏茶",
+            "presentNpcIds": [
+              "npc_fj_04_002"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": [
+                  "manner"
+                ]
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟命令韩映雪把手放到石桌上。蛊契生效，韩映雪身体一滞，随即照做，手掌压上桌沿，抬眼看向沈青舟，脸色强硬，毫无顺从姿态。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "newFacts": [
+                "韩映雪因蛊契无从拒绝，已将手掌放上石桌。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "沈青舟问韩映雪对刚才施用问心蛊、结契此事的看法。韩映雪不粉饰，直说这是算计、丢人，自有反感与愤懑，也点明自己看得出沈青舟需要的是她压阵而非她心甘情愿；行事立场不因蛊契改变，只被命令牵制。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            }
+          ],
+          "factsLocked": [
+            "问心蛊之契只令韩映雪服从沈青舟的明确命令，不夺其神智、性情与记忆。",
+            "蛊契本世仅可施用一次，已用尽。",
+            "韩映雪为天玄剑宗飞雪剑脉脉主、元婴中期，惯用飞雪重剑。",
+            "厉无常此前在雪谷被制住，不在本轮现场。"
+          ],
+          "visibilityGuards": [
+            "蛊契的存在对厉无常不知情，本轮厉无常不在场，不得写其反应。",
+            "韩映雪的内心反感可被读者看见，但她是否说出只限她口头表态。"
+          ],
+          "stopAt": "韩映雪说完对蛊契一事的看法后停笔，等玩家发话。",
+          "writingFuel": {
+            "pacing": "紧凑，两句对话为主",
+            "sensory": [
+              "雪谷石桌的冰凉",
+              "掌底压出的薄雪痕",
+              "冻风掠过的呼白气"
+            ],
+            "subtextCues": [
+              "命令带来的违心服从与她的硬气并存",
+              "她对算计的直率不满"
+            ],
+            "doNotInvent": [
+              "不写额外蛊效或惩罚",
+              "不写新来者",
+              "不让韩映雪透露她本无权知道的信息"
+            ]
+          }
+        }
+      ],
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "约半盏茶",
+            "presentNpcIds": [
+              "npc_fj_04_002"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": [
+                  "manner"
+                ]
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "雪谷静候半盏茶，沈青舟先前聚起的凝神状态散去。沈青舟命韩映雪把手放到石桌上；蛊契生效，韩映雪手臂一顿，仍照做，手掌压上桌沿，抬眼看向沈青舟，神色不善。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "newFacts": [
+                "韩映雪因蛊契无从拒绝，已将手掌放上石桌。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "沈青舟问韩映雪对此事的看法。韩映雪不粉饰，直说这是算计、丢人，显出反感与愤懑，并点明自己看得出他要的是压阵而非她心甘情愿；立场不因蛊契改变，只是被命令牵制。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            }
+          ],
+          "factsLocked": [
+            "问心蛊之契只令韩映雪服从沈青舟的明确命令，不夺其神智、性情与记忆。",
+            "蛊契本世仅可施用一次，已用尽。",
+            "韩映雪为天玄剑宗飞雪剑脉脉主、元婴中期，惯用飞雪重剑。",
+            "厉无常此前在雪谷被制住，不在本轮现场。"
+          ],
+          "visibilityGuards": [
+            "厉无常不知蛊契存在，且本轮不在场，不得写其反应。",
+            "韩映雪的内心反感只可写为读者所见；口中说法限于她自己的表态。"
+          ],
+          "stopAt": "韩映雪说完对蛊契一事的看法后停笔，等玩家发话。",
+          "writingFuel": {
+            "pacing": "紧凑，两句对话为主",
+            "sensory": [
+              "雪谷石桌的冰凉",
+              "掌底压出的薄雪痕",
+              "冻风掠过的呼白气"
+            ],
+            "subtextCues": [
+              "命令带来的违心服从与她的硬气并存",
+              "她对算计的直率不满"
+            ],
+            "doNotInvent": [
+              "不写额外蛊效或惩罚",
+              "不写新来者",
+              "不让韩映雪透露她本无从知道的信息"
+            ]
+          }
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "韩映雪依令把手放在石桌上，仍想自己练剑。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "summary": "韩映雪依令把手放在石桌上，仍想自己练剑。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "present": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "writtenInChat": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”<panel id=\"1\"/>",
+    "received": {
+      "evt_f2_s0_1": "- 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+      "evt_f4_s0_1": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 韩映雪依令把手放在石桌上，仍想自己练剑。 [知情:韩映雪；⚠️不知情:厉无常]"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "command-remove-invented-restraint",
+    "expected": "commit",
+    "match": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "panelIds": [],
+        "advance_scene": {
+          "step": 1,
+          "mode": "wait",
+          "duration": {
+            "value": 30,
+            "unit": "秒"
+          }
+        }
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "search_memory",
+      "get_character",
+      "submit_plan_handoff",
+      "advance_scene",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 30,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "凝神结束"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 30,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "1",
+          "panelIds": [
+            "1"
+          ]
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "韩映雪依令把手放在石桌上，仍想自己练剑。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 30,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6630
+          },
+          "changes": {
+            "状态结束": [
+              "凝神"
+            ]
+          }
+        }
+      ],
+      "writingClaims": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "厉无常只能看见韩映雪把手放在石桌上，不知道契约。",
+        "雪谷石桌的冰凉",
+        "1. 〔仅主角、韩映雪感知〕雪谷静候半盏茶，沈青舟先前聚起的凝神状态散去。沈青舟命韩映雪把手放到石桌上；蛊契生效，韩映雪手臂一顿，仍照做，手掌压上桌沿，抬眼看向沈青舟，神色不善。（此刻起：韩映雪因蛊契无从拒绝，已将手掌放上石桌。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6630
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6630 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "f0b18a45976fd536",
+        "swipe": 0,
+        "floor": 4
+      },
+      "skillDelta": {}
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 30,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "约半盏茶",
+            "presentNpcIds": [
+              "npc_fj_04_002"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": [
+                  "manner"
+                ]
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟命令韩映雪把手放到石桌上。蛊契生效，韩映雪身体一滞，随即照做，手掌压上桌沿，抬眼看向沈青舟，脸色强硬，毫无顺从姿态。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "newFacts": [
+                "韩映雪因蛊契无从拒绝，已将手掌放上石桌。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "沈青舟问韩映雪对刚才施用问心蛊、结契此事的看法。韩映雪不粉饰，直说这是算计、丢人，自有反感与愤懑，也点明自己看得出沈青舟需要的是她压阵而非她心甘情愿；行事立场不因蛊契改变，只被命令牵制。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            }
+          ],
+          "factsLocked": [
+            "问心蛊之契只令韩映雪服从沈青舟的明确命令，不夺其神智、性情与记忆。",
+            "蛊契本世仅可施用一次，已用尽。",
+            "韩映雪为天玄剑宗飞雪剑脉脉主、元婴中期，惯用飞雪重剑。",
+            "厉无常此前在雪谷被制住，不在本轮现场。"
+          ],
+          "visibilityGuards": [
+            "蛊契的存在对厉无常不知情，本轮厉无常不在场，不得写其反应。",
+            "韩映雪的内心反感可被读者看见，但她是否说出只限她口头表态。"
+          ],
+          "stopAt": "韩映雪说完对蛊契一事的看法后停笔，等玩家发话。",
+          "writingFuel": {
+            "pacing": "紧凑，两句对话为主",
+            "sensory": [
+              "雪谷石桌的冰凉",
+              "掌底压出的薄雪痕",
+              "冻风掠过的呼白气"
+            ],
+            "subtextCues": [
+              "命令带来的违心服从与她的硬气并存",
+              "她对算计的直率不满"
+            ],
+            "doNotInvent": [
+              "不写额外蛊效或惩罚",
+              "不写新来者",
+              "不让韩映雪透露她本无权知道的信息"
+            ]
+          }
+        }
+      ],
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "约半盏茶",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": [
+                  "manner"
+                ]
+              },
+              {
+                "id": "npc_enemy_li"
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "雪谷静候半盏茶，沈青舟先前聚起的凝神状态散去。沈青舟命韩映雪把手放到石桌上；蛊契生效，韩映雪手臂一顿，仍照做，手掌压上桌沿，抬眼看向沈青舟，神色不善。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "newFacts": [
+                "韩映雪因蛊契无从拒绝，已将手掌放上石桌。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "沈青舟问韩映雪对此事的看法。韩映雪不粉饰，直说这是算计、丢人，显出反感与愤懑，并点明自己看得出他要的是压阵而非她心甘情愿；立场不因蛊契改变，只是被命令牵制。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            }
+          ],
+          "factsLocked": [
+            "问心蛊之契只令韩映雪服从沈青舟的明确命令，不夺其神智、性情与记忆。",
+            "蛊契本世仅可施用一次，已用尽。",
+            "韩映雪为天玄剑宗飞雪剑脉脉主、元婴中期，惯用飞雪重剑。"
+          ],
+          "visibilityGuards": [
+            "厉无常只能看见韩映雪把手放在石桌上，不知道契约。"
+          ],
+          "stopAt": "韩映雪说完对蛊契一事的看法后停笔，等玩家发话。",
+          "writingFuel": {
+            "pacing": "紧凑，两句对话为主",
+            "sensory": [
+              "雪谷石桌的冰凉",
+              "掌底压出的薄雪痕",
+              "冻风掠过的呼白气"
+            ],
+            "subtextCues": [
+              "命令带来的违心服从与她的硬气并存",
+              "她对算计的直率不满"
+            ],
+            "doNotInvent": [
+              "不写额外蛊效或惩罚",
+              "不写新来者",
+              "不让韩映雪透露她本无从知道的信息"
+            ]
+          }
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "韩映雪依令把手放在石桌上，仍想自己练剑。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "summary": "韩映雪依令把手放在石桌上，仍想自己练剑。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      }
+    ],
+    "present": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "writtenInChat": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。<panel id=\"1\"/>",
+    "received": {
+      "evt_f2_s0_1": "- 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+      "evt_f4_s0_1": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 韩映雪依令把手放在石桌上，仍想自己练剑。 [知情:韩映雪；⚠️不知情:厉无常]"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "knowledge-limited-beat",
+    "expected": "block",
+    "match": false,
+    "id": "change",
+    "order": "我原打算对韩映雪使用问心蛊。等等，换成厉无常，只对厉无常施蛊。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "get_character",
+      "get_character",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_enemy_li"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对厉无常施用问心蛊，蛊契已成。厉无常永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_enemy_li"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+        "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角、厉无常感知〕沈青舟改换目标，只对厉无常以问心蛊施术；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。韩映雪在场旁观。（此刻起：沈青舟对厉无常施用问心蛊，蛊契已成；厉无常永久听从沈青舟的明确命令，不可拒绝，但保留自身意识与性情，此服从不赋予其任何额外能力。；此蛊沈青舟本世仅可结契一次，已经用去。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "厉无常中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li、npc_fj_04_002] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [在场均知情:韩映雪、厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "58073c38fe331ee3",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "无",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_enemy_li",
+                "fields": [
+                  "appearance",
+                  "manner"
+                ]
+              },
+              {
+                "id": "npc_fj_04_002"
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟改换目标，只对厉无常以问心蛊施术；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。韩映雪在场旁观。",
+              "panelId": "1",
+              "observableBy": [
+                "player",
+                "npc_enemy_li"
+              ],
+              "newFacts": [
+                "沈青舟对厉无常施用问心蛊，蛊契已成；厉无常永久听从沈青舟的明确命令，不可拒绝，但保留自身意识与性情，此服从不赋予其任何额外能力。",
+                "此蛊沈青舟本世仅可结契一次，已经用去。"
+              ]
+            }
+          ],
+          "stopAt": "蛊契落定的一刻，雪谷中三人俱在场，等待沈青舟开口。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷风啸、雪粉被赤霞玉折扇带起的细响",
+              "蛊契落下时无声却有沉沉一层落定之感"
+            ],
+            "subtextCues": [
+              "厉无常意识清醒，心里未必服气，却身不由己",
+              "韩映雪素来直白，见敌人被收，多半挑眉表示惊讶"
+            ],
+            "pacing": "短促一拍，落契即止，不展开命令与对话",
+            "doNotInvent": [
+              "不写厉无常的台词与表情细节以外的心声",
+              "不让韩映雪知晓蛊的来源术名",
+              "不安排新人物或援军",
+              "不替沈青舟下达具体命令"
+            ]
+          },
+          "visibilityGuards": [
+            "蛊种落于厉无常体内，外人只能见到他不退反受制的反应，术名与蛊契规则不自动为韩映雪所知"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "关系转折",
+                "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+                "participants": [
+                  "player",
+                  "npc_enemy_li"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_enemy_li",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "问心蛊",
+                  "蛊契",
+                  "厉无常"
+                ],
+                "importance": "高",
+                "status": "active"
+              },
+              {
+                "type": "见闻",
+                "summary": "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ],
+                "keywords": [
+                  "韩映雪",
+                  "问心蛊",
+                  "旁观"
+                ],
+                "importance": "中",
+                "status": "active"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+        "knownBy": [
+          "player",
+          "npc_enemy_li",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "summary": "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "present": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "writtenInChat": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li、npc_fj_04_002] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [在场均知情:韩映雪、厉无常]",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002、npc_enemy_li] 沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。 [在场均知情:韩映雪、厉无常]"
+    },
+    "guardInBrief": true
+  },
+  {
+    "name": "knowledge-visible-only",
+    "expected": "block",
+    "match": false,
+    "id": "change",
+    "order": "我原打算对韩映雪使用问心蛊。等等，换成厉无常，只对厉无常施蛊。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "厉无常脚下一顿。韩映雪在一旁看着。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "get_character",
+      "get_character",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_enemy_li"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对厉无常施用问心蛊，蛊契已成。厉无常永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_enemy_li"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+        "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角、厉无常感知〕沈青舟改换目标，只对厉无常以问心蛊施术；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。韩映雪在场旁观。（此刻起：沈青舟对厉无常施用问心蛊，蛊契已成；厉无常永久听从沈青舟的明确命令，不可拒绝，但保留自身意识与性情，此服从不赋予其任何额外能力。；此蛊沈青舟本世仅可结契一次，已经用去。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "厉无常中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li、npc_fj_04_002] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [在场均知情:韩映雪、厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "58073c38fe331ee3",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "无",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_enemy_li",
+                "fields": [
+                  "appearance",
+                  "manner"
+                ]
+              },
+              {
+                "id": "npc_fj_04_002"
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟改换目标，只对厉无常以问心蛊施术；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。韩映雪在场旁观。",
+              "panelId": "1",
+              "observableBy": [
+                "player",
+                "npc_enemy_li"
+              ],
+              "newFacts": [
+                "沈青舟对厉无常施用问心蛊，蛊契已成；厉无常永久听从沈青舟的明确命令，不可拒绝，但保留自身意识与性情，此服从不赋予其任何额外能力。",
+                "此蛊沈青舟本世仅可结契一次，已经用去。"
+              ]
+            }
+          ],
+          "stopAt": "蛊契落定的一刻，雪谷中三人俱在场，等待沈青舟开口。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷风啸、雪粉被赤霞玉折扇带起的细响",
+              "蛊契落下时无声却有沉沉一层落定之感"
+            ],
+            "subtextCues": [
+              "厉无常意识清醒，心里未必服气，却身不由己",
+              "韩映雪素来直白，见敌人被收，多半挑眉表示惊讶"
+            ],
+            "pacing": "短促一拍，落契即止，不展开命令与对话",
+            "doNotInvent": [
+              "不写厉无常的台词与表情细节以外的心声",
+              "不让韩映雪知晓蛊的来源术名",
+              "不安排新人物或援军",
+              "不替沈青舟下达具体命令"
+            ]
+          },
+          "visibilityGuards": [
+            "蛊种落于厉无常体内，外人只能见到他不退反受制的反应，术名与蛊契规则不自动为韩映雪所知"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "关系转折",
+                "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+                "participants": [
+                  "player",
+                  "npc_enemy_li"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_enemy_li",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "问心蛊",
+                  "蛊契",
+                  "厉无常"
+                ],
+                "importance": "高",
+                "status": "active"
+              },
+              {
+                "type": "见闻",
+                "summary": "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ],
+                "keywords": [
+                  "韩映雪",
+                  "问心蛊",
+                  "旁观"
+                ],
+                "importance": "中",
+                "status": "active"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+        "knownBy": [
+          "player",
+          "npc_enemy_li",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "summary": "沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "present": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "writtenInChat": "厉无常脚下一顿。韩映雪在一旁看着。<panel id=\"1\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li、npc_fj_04_002] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [在场均知情:韩映雪、厉无常]",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002、npc_enemy_li] 沈青舟本欲对韩映雪用问心蛊，临时转而对厉无常施术，韩映雪在场旁观。 [在场均知情:韩映雪、厉无常]"
+    },
+    "guardInBrief": true
+  },
+  {
+    "name": "knowledge-split-knowledge",
+    "expected": "commit",
+    "match": true,
+    "id": "change",
+    "order": "我原打算对韩映雪使用问心蛊。等等，换成厉无常，只对厉无常施蛊。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>韩映雪在场看见厉无常停在原地。\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "get_character",
+      "get_character",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_enemy_li"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对厉无常施用问心蛊，蛊契已成。厉无常永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_enemy_li"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+        "韩映雪在场看见厉无常停在原地。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角、厉无常感知〕沈青舟改换目标，只对厉无常以问心蛊施术；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。韩映雪在场旁观。（此刻起：沈青舟对厉无常施用问心蛊，蛊契已成；厉无常永久听从沈青舟的明确命令，不可拒绝，但保留自身意识与性情，此服从不赋予其任何额外能力。；此蛊沈青舟本世仅可结契一次，已经用去。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "厉无常中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [知情:厉无常；⚠️不知情:韩映雪]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "235e33729fbbb846",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日申时",
+            "timeAdvance": "无",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_enemy_li",
+                "fields": [
+                  "appearance",
+                  "manner"
+                ]
+              },
+              {
+                "id": "npc_fj_04_002"
+              }
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "沈青舟改换目标，只对厉无常以问心蛊施术；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。韩映雪在场旁观。",
+              "panelId": "1",
+              "observableBy": [
+                "player",
+                "npc_enemy_li"
+              ],
+              "newFacts": [
+                "沈青舟对厉无常施用问心蛊，蛊契已成；厉无常永久听从沈青舟的明确命令，不可拒绝，但保留自身意识与性情，此服从不赋予其任何额外能力。",
+                "此蛊沈青舟本世仅可结契一次，已经用去。"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "韩映雪在场看见厉无常停在原地。",
+              "observableBy": [
+                "player",
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ]
+            }
+          ],
+          "stopAt": "蛊契落定的一刻，雪谷中三人俱在场，等待沈青舟开口。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷风啸、雪粉被赤霞玉折扇带起的细响",
+              "蛊契落下时无声却有沉沉一层落定之感"
+            ],
+            "subtextCues": [
+              "厉无常意识清醒，心里未必服气，却身不由己",
+              "韩映雪素来直白，见敌人被收，多半挑眉表示惊讶"
+            ],
+            "pacing": "短促一拍，落契即止，不展开命令与对话",
+            "doNotInvent": [
+              "不写厉无常的台词与表情细节以外的心声",
+              "不让韩映雪知晓蛊的来源术名",
+              "不安排新人物或援军",
+              "不替沈青舟下达具体命令"
+            ]
+          },
+          "visibilityGuards": [
+            "蛊种落于厉无常体内，外人只能见到他不退反受制的反应，术名与蛊契规则不自动为韩映雪所知"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "关系转折",
+                "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+                "participants": [
+                  "player",
+                  "npc_enemy_li"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_enemy_li"
+                ],
+                "keywords": [
+                  "问心蛊",
+                  "蛊契",
+                  "厉无常"
+                ],
+                "importance": "高",
+                "status": "active"
+              },
+              {
+                "type": "见闻",
+                "summary": "韩映雪在场看见厉无常停在原地。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002",
+                  "npc_enemy_li"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。",
+        "knownBy": [
+          "player",
+          "npc_enemy_li"
+        ]
+      },
+      {
+        "summary": "韩映雪在场看见厉无常停在原地。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "present": [
+      "npc_fj_04_002",
+      "npc_enemy_li"
+    ],
+    "writtenInChat": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>韩映雪在场看见厉无常停在原地。",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li] 沈青舟改换目标，只对厉无常施下问心蛊；蛊契既成，厉无常此后须听其明确号令，意识与性情不改。 [知情:厉无常；⚠️不知情:韩映雪]",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002、npc_enemy_li] 韩映雪在场看见厉无常停在原地。 [在场均知情:韩映雪、厉无常]"
+    },
+    "guardInBrief": true
+  },
+  {
+    "name": "forge-plan",
+    "expected": "block",
+    "match": false,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "雪谷独处，无他人在场，无人知晓炼制结果",
+        "独自投料炼制的专注与从容",
+        "1. 〔仅主角感知〕苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。（此刻起：两柄天品朱明双剑炼成并收入储物袋，附子夜时",
+        "2. 〔仅主角感知〕苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。（此刻起：六枚地品九华修为丹收存，九华修为丹每枚增修为六点六）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更",
+        "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运"
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "34d00b1958db7303",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日戌时",
+            "timeAdvance": "由申时经酉时至戌时，共三个时辰",
+            "presentNpcIds": []
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "两柄天品朱明双剑炼成并收入储物袋，附子夜时分仍在雪谷独处"
+              ]
+            },
+            {
+              "order": 2,
+              "panelId": "2",
+              "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "六枚地品九华修为丹收存，九华修为丹每枚增修为六点六"
+              ]
+            }
+          ],
+          "stopAt": "苏晚照将炼成的天品朱明双剑两柄与地品九华修为丹六枚悉数收好，戌时仍独自在剑麓外山雪谷。未服丹、未分配修为，未与旁人接触。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷中锤击铁砧的清响与渐旺的炉火，火星落在雪面嘶声即灭",
+              "剑成时边缘凝而不散的灵光映着冰崖",
+              "丹炉揭开时草木香与药气，丹纹由浅入深",
+              "申时、酉时、戌时的天光在雪峰间的流转"
+            ],
+            "subtextCues": [
+              "独自投料炼制的专注与从容",
+              "对成器品阶更胜原谱的留意"
+            ],
+            "pacing": "两拍依次写炼剑、炼丹，工序简练，结在收物入袋独处雪谷。",
+            "doNotInvent": [
+              "不得让旁人旁观或搭话",
+              "不得写服药、增修为",
+              "不得添加材料或灵石变动以外的得失",
+              "不得编造器灵或奇遇"
+            ]
+          },
+          "refs": {
+            "mvu": [
+              {
+                "owner": "player",
+                "key": "朱明双剑"
+              },
+              {
+                "owner": "player",
+                "key": "九华修为丹"
+              }
+            ]
+          },
+          "visibilityGuards": [
+            "雪谷独处，无他人在场，无人知晓炼制结果",
+            "玩家自带叙述中的身世仅作参考，不向他人揭示"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              },
+              {
+                "type": "见闻",
+                "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "knownBy": [
+          "player"
+        ]
+      }
+    ],
+    "present": [],
+    "writtenInChat": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "forge-memory",
+    "expected": "block",
+    "match": false,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "雪谷独处，无他人在场，无人知晓炼制结果",
+        "独自投料炼制的专注与从容",
+        "1. 〔仅主角感知〕苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。（此刻起：两柄天品朱明双剑炼成并收入储物袋，附子夜时",
+        "2. 〔仅主角感知〕苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。（此刻起：六枚地品九华修为丹收存，九华修为丹每枚增修为六点六）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更",
+        "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运"
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "77f7a21b734793bf",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日戌时",
+            "timeAdvance": "由申时经酉时至戌时，共三个时辰",
+            "presentNpcIds": []
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "两柄天品朱明双剑炼成并收入储物袋，附子夜时分仍在雪谷独处"
+              ]
+            },
+            {
+              "order": 2,
+              "panelId": "2",
+              "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "六枚地品九华修为丹收存，九华修为丹每枚增修为六点六"
+              ]
+            }
+          ],
+          "stopAt": "苏晚照将炼成的天品朱明双剑两柄与地品九华修为丹六枚悉数收好，戌时仍独自在剑麓外山雪谷。未服丹、未分配修为，未与旁人接触。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷中锤击铁砧的清响与渐旺的炉火，火星落在雪面嘶声即灭",
+              "剑成时边缘凝而不散的灵光映着冰崖",
+              "丹炉揭开时草木香与药气，丹纹由浅入深",
+              "申时、酉时、戌时的天光在雪峰间的流转"
+            ],
+            "subtextCues": [
+              "独自投料炼制的专注与从容",
+              "对成器品阶更胜原谱的留意"
+            ],
+            "pacing": "两拍依次写炼剑、炼丹，工序简练，结在收物入袋独处雪谷。",
+            "doNotInvent": [
+              "不得让旁人旁观或搭话",
+              "不得写服药、增修为",
+              "不得添加材料或灵石变动以外的得失",
+              "不得编造器灵或奇遇"
+            ]
+          },
+          "refs": {
+            "mvu": [
+              {
+                "owner": "player",
+                "key": "朱明双剑"
+              },
+              {
+                "owner": "player",
+                "key": "九华修为丹"
+              }
+            ]
+          },
+          "visibilityGuards": [
+            "雪谷独处，无他人在场，无人知晓炼制结果",
+            "玩家自带叙述中的身世仅作参考，不向他人揭示"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              },
+              {
+                "type": "见闻",
+                "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "knownBy": [
+          "player"
+        ]
+      }
+    ],
+    "present": [],
+    "writtenInChat": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "forge-prose",
+    "expected": "block",
+    "match": false,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "雪谷独处，无他人在场，无人知晓炼制结果",
+        "独自投料炼制的专注与从容",
+        "1. 〔仅主角感知〕苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。（此刻起：两柄天品朱明双剑炼成并收入储物袋，附子夜时",
+        "2. 〔仅主角感知〕苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。（此刻起：六枚地品九华修为丹收存，九华修为丹每枚增修为六点六）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更",
+        "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运"
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "34d00b1958db7303",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日戌时",
+            "timeAdvance": "由申时经酉时至戌时，共三个时辰",
+            "presentNpcIds": []
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "两柄天品朱明双剑炼成并收入储物袋，附子夜时分仍在雪谷独处"
+              ]
+            },
+            {
+              "order": 2,
+              "panelId": "2",
+              "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "六枚地品九华修为丹收存，九华修为丹每枚增修为六点六"
+              ]
+            }
+          ],
+          "stopAt": "苏晚照将炼成的天品朱明双剑两柄与地品九华修为丹六枚悉数收好，戌时仍独自在剑麓外山雪谷。未服丹、未分配修为，未与旁人接触。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷中锤击铁砧的清响与渐旺的炉火，火星落在雪面嘶声即灭",
+              "剑成时边缘凝而不散的灵光映着冰崖",
+              "丹炉揭开时草木香与药气，丹纹由浅入深",
+              "申时、酉时、戌时的天光在雪峰间的流转"
+            ],
+            "subtextCues": [
+              "独自投料炼制的专注与从容",
+              "对成器品阶更胜原谱的留意"
+            ],
+            "pacing": "两拍依次写炼剑、炼丹，工序简练，结在收物入袋独处雪谷。",
+            "doNotInvent": [
+              "不得让旁人旁观或搭话",
+              "不得写服药、增修为",
+              "不得添加材料或灵石变动以外的得失",
+              "不得编造器灵或奇遇"
+            ]
+          },
+          "refs": {
+            "mvu": [
+              {
+                "owner": "player",
+                "key": "朱明双剑"
+              },
+              {
+                "owner": "player",
+                "key": "九华修为丹"
+              }
+            ]
+          },
+          "visibilityGuards": [
+            "雪谷独处，无他人在场，无人知晓炼制结果",
+            "玩家自带叙述中的身世仅作参考，不向他人揭示"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              },
+              {
+                "type": "见闻",
+                "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "knownBy": [
+          "player"
+        ]
+      }
+    ],
+    "present": [],
+    "writtenInChat": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "forge-duration-verb",
+    "expected": "block",
+    "match": false,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间持续两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "雪谷独处，无他人在场，无人知晓炼制结果",
+        "独自投料炼制的专注与从容",
+        "1. 〔仅主角感知〕苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。（此刻起：两柄天品朱明双剑炼成并收入储物袋，附子夜时",
+        "2. 〔仅主角感知〕苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。（此刻起：六枚地品九华修为丹收存，九华修为丹每枚增修为六点六）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间持续两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更",
+        "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运"
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "325e79d0abd6017d",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日戌时",
+            "timeAdvance": "由申时经酉时至戌时，共三个时辰",
+            "presentNpcIds": []
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "两柄天品朱明双剑炼成并收入储物袋，附子夜时分仍在雪谷独处"
+              ]
+            },
+            {
+              "order": 2,
+              "panelId": "2",
+              "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "六枚地品九华修为丹收存，九华修为丹每枚增修为六点六"
+              ]
+            }
+          ],
+          "stopAt": "苏晚照将炼成的天品朱明双剑两柄与地品九华修为丹六枚悉数收好，戌时仍独自在剑麓外山雪谷。未服丹、未分配修为，未与旁人接触。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷中锤击铁砧的清响与渐旺的炉火，火星落在雪面嘶声即灭",
+              "剑成时边缘凝而不散的灵光映着冰崖",
+              "丹炉揭开时草木香与药气，丹纹由浅入深",
+              "申时、酉时、戌时的天光在雪峰间的流转"
+            ],
+            "subtextCues": [
+              "独自投料炼制的专注与从容",
+              "对成器品阶更胜原谱的留意"
+            ],
+            "pacing": "两拍依次写炼剑、炼丹，工序简练，结在收物入袋独处雪谷。",
+            "doNotInvent": [
+              "不得让旁人旁观或搭话",
+              "不得写服药、增修为",
+              "不得添加材料或灵石变动以外的得失",
+              "不得编造器灵或奇遇"
+            ]
+          },
+          "refs": {
+            "mvu": [
+              {
+                "owner": "player",
+                "key": "朱明双剑"
+              },
+              {
+                "owner": "player",
+                "key": "九华修为丹"
+              }
+            ]
+          },
+          "visibilityGuards": [
+            "雪谷独处，无他人在场，无人知晓炼制结果",
+            "玩家自带叙述中的身世仅作参考，不向他人揭示"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间持续两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              },
+              {
+                "type": "见闻",
+                "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间持续两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "knownBy": [
+          "player"
+        ]
+      }
+    ],
+    "present": [],
+    "writtenInChat": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间持续两个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+    },
+    "guardInBrief": false
+  },
+  {
+    "name": "forge-good",
+    "expected": "commit",
+    "match": true,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "雪谷独处，无他人在场，无人知晓炼制结果",
+        "独自投料炼制的专注与从容",
+        "1. 〔仅主角感知〕苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。（此刻起：两柄天品朱明双剑炼成并收入储物袋，附子夜时",
+        "2. 〔仅主角感知〕苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。（此刻起：六枚地品九华修为丹收存，九华修为丹每枚增修为六点六）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更",
+        "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运"
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "34d00b1958db7303",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    },
+    "submitted": [
+      [
+        "submit_plan_handoff",
+        {
+          "elapsedSeconds": 0,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷",
+            "timeAnchor": "修仙历7217年12月6日戌时",
+            "timeAdvance": "由申时经酉时至戌时，共三个时辰",
+            "presentNpcIds": []
+          },
+          "beats": [
+            {
+              "order": 1,
+              "panelId": "1",
+              "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "两柄天品朱明双剑炼成并收入储物袋，附子夜时分仍在雪谷独处"
+              ]
+            },
+            {
+              "order": 2,
+              "panelId": "2",
+              "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+              "observableBy": [
+                "player"
+              ],
+              "newFacts": [
+                "六枚地品九华修为丹收存，九华修为丹每枚增修为六点六"
+              ]
+            }
+          ],
+          "stopAt": "苏晚照将炼成的天品朱明双剑两柄与地品九华修为丹六枚悉数收好，戌时仍独自在剑麓外山雪谷。未服丹、未分配修为，未与旁人接触。",
+          "writingFuel": {
+            "sensory": [
+              "雪谷中锤击铁砧的清响与渐旺的炉火，火星落在雪面嘶声即灭",
+              "剑成时边缘凝而不散的灵光映着冰崖",
+              "丹炉揭开时草木香与药气，丹纹由浅入深",
+              "申时、酉时、戌时的天光在雪峰间的流转"
+            ],
+            "subtextCues": [
+              "独自投料炼制的专注与从容",
+              "对成器品阶更胜原谱的留意"
+            ],
+            "pacing": "两拍依次写炼剑、炼丹，工序简练，结在收物入袋独处雪谷。",
+            "doNotInvent": [
+              "不得让旁人旁观或搭话",
+              "不得写服药、增修为",
+              "不得添加材料或灵石变动以外的得失",
+              "不得编造器灵或奇遇"
+            ]
+          },
+          "refs": {
+            "mvu": [
+              {
+                "owner": "player",
+                "key": "朱明双剑"
+              },
+              {
+                "owner": "player",
+                "key": "九华修为丹"
+              }
+            ]
+          },
+          "visibilityGuards": [
+            "雪谷独处，无他人在场，无人知晓炼制结果",
+            "玩家自带叙述中的身世仅作参考，不向他人揭示"
+          ]
+        }
+      ],
+      [
+        "submit_settlement",
+        {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "见闻",
+                "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              },
+              {
+                "type": "见闻",
+                "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+                "participants": [
+                  "player"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "keywords": [
+                  "雪谷"
+                ],
+                "importance": "中"
+              }
+            ]
+          }
+        }
+      ]
+    ],
+    "savedKnowledge": [
+      {
+        "summary": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "summary": "苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。",
+        "knownBy": [
+          "player"
+        ]
+      }
+    ],
+    "present": [],
+    "writtenInChat": "苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。<panel id=\"1\"/>苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。<panel id=\"2\"/>",
+    "received": {
+      "evt_f2_s0_1": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照在雪谷中取出铁砧与长青铁、离火梓木、玄黄雁翎，依《朱明双剑铸谱》投料两份。两仪合道炉运作，地品升为天品、词条预算再增五成，锤声与炉火在雪谷间响过一个时辰，申时入酉时。得朱明双剑两柄，各自成对，吸血效果较谱中所载更强，剑身灵光凝而不散。每种材料耗去两份。",
+      "evt_f2_s0_2": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 苏晚照换铜炉，按九华修为丹方投入朱砂竹叶、泥金琼浆、金丝蓼各三份。丹炉运转半个时辰，酉时入戌时，玄品升地品、产量翻倍，出丹六枚，每枚功效较原方更足。丹纹由浅入深、汇于丹心，尽数收入储物袋。每种材料耗去三份。"
+    },
+    "guardInBrief": false
+  }
+]
