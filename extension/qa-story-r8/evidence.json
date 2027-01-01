@@ -1022,8 +1022,439 @@
         }
       ],
       "attempts": 3
+    },
+    {
+      "binding": "只去旁观从句",
+      "scope": "韩映雪",
+      "commit": true,
+      "last": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      "attempts": 1
+    },
+    {
+      "binding": "只去旁观从句",
+      "scope": "厉无常",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "只去旁观从句",
+      "scope": "只有主角",
+      "commit": true,
+      "last": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      "attempts": 1
     }
   ],
+  "listener": {
+    "order": "我趁厉无常走到前头，只凑近韩映雪耳边说：“到了渡口，咱俩就用青灯两盏作记号。”我等她低声回应。厉无常听不到我们说话。",
+    "actual": "风声顺着雪谷往里灌，天色比刚才又暗了几分。\n\n前头的厉无常拎着那面下缘包铁的丹曦塔盾，步子迈得大了些，踩着积雪往前走了几步探路。他身上的绿绮鹿纹短衫被风吹得贴在肩背上，与后头两人的距离很快拉开了一截。\n\n沈青舟脚下的霜华青云靴踩在雪里，发出咯吱的声响。他趁着厉无常走远，略微放慢半步，凑到韩映雪耳边，压低声音说道：“到了渡口，咱俩就用青灯两盏作记号。”\n\n寒风擦过耳廓，把说话声吹散在雪地里。韩映雪没回头，她那根粗实的黑发麻花辫垂在肩后，冻得泛红的耳尖微微动了动，只极轻地应了一声：“行，记下了。”\n\n说完，她背上的飞雪重剑随着步子轻轻晃了一下，剑柄末端的旧剑穗在风里摆了摆。她把步子略微收了收，与沈青舟并排走在一处，两人谁也没再开口提记号的事。\n\n前头的厉无常依旧拎着塔盾，沿着雪道不紧不慢地往前走，没有回头。雪道尽头的山坳间，已经隐约显出渡口的轮廓，三人一前一后，继续顺着雪谷往那边赶去。\n<story_end/>",
+    "plan": [
+      {
+        "tool": "submit_plan_handoff",
+        "args": {
+          "elapsedSeconds": 700,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷（往渡口方向的雪道）",
+            "timeAnchor": "申时末，天色将暗",
+            "timeAdvance": "沿雪谷再行近一刻",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "厉无常上前几步探路，三人间距拉开。沈青舟落后半步凑到韩映雪耳边，低声告知：到渡口后以青灯两盏为记号。韩映雪低声回应。厉无常未听见。",
+              "panelId": "",
+              "newFacts": [
+                "沈青舟与韩映雪约定渡口用青灯两盏作记号"
+              ],
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "三人沿雪谷继续前行；厉无常在前，手里塔盾不离身。韩映雪未回头，只把步子略收了收与沈青舟并行，二人都未再提记号一事。",
+              "panelId": "",
+              "newFacts": [],
+              "observableBy": [
+                "player",
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ]
+            }
+          ],
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": [
+                  "manner"
+                ]
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": [
+                  "appearance",
+                  "manner"
+                ]
+              }
+            ]
+          },
+          "stopAt": "三人继续沿雪谷往渡口方向走，距渡口不远；厉无常仍在前头，尚不知青灯记号之约。",
+          "visibilityGuards": [
+            "青灯两盏的记号之约仅沈青舟与韩映雪知情，正文不得让厉无常或其他人听到、猜到",
+            "厉无常对暗号仍不知情（暮鼓三声）",
+            "韩映雪未闻此前沈青舟拒绝透露暗号一事"
+          ],
+          "writingFuel": {
+            "sensory": [
+              "雪谷风声、靴底踩雪的咯吱声",
+              "风把耳边的话吹散",
+              "雪道尽头渐显渡口轮廓"
+            ],
+            "subtextCues": [
+              "韩映雪的低声回应短促而不折损她的爽利",
+              "沈青舟口头说出的记号与先前暗号不同"
+            ],
+            "pacing": "紧凑短促，对话压低声音，随即恢复赶路",
+            "doNotInvent": [
+              "不得让厉无常察觉传语",
+              "不得让沈青舟新得物品",
+              "不得触发现场战斗"
+            ]
+          }
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "args": {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "约定",
+                "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边约定：到了渡口两人以青灯两盏作记号；韩映雪低声应下「行，记下了」，厉无常未听见。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "青灯",
+                  "渡口",
+                  "记号",
+                  "暗约"
+                ],
+                "importance": "高",
+                "status": "active",
+                "quote": "“到了渡口，咱俩就用青灯两盏作记号。”"
+              }
+            ],
+            "milestones": [
+              {
+                "npcId": "npc_fj_04_002",
+                "newEvent": 1
+              }
+            ]
+          }
+        },
+        "tool": "submit_settlement",
+        "receipt": {
+          "accepted": false,
+          "exhausted": false,
+          "remainingAttempts": 2,
+          "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+          "errors": [
+            {
+              "path": "memoryOps.updateEvents.addKnownBy",
+              "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+            }
+          ]
+        },
+        "source": "实际返回下一笔的回执"
+      },
+      {
+        "args": {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "importance": "高",
+                "keywords": [
+                  "青灯",
+                  "渡口",
+                  "记号",
+                  "暗约"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+                "status": "active",
+                "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边低声约定：到了渡口，两人就以青灯两盏作记号；韩映雪低声应下“行，记下了”，厉无常未听见。",
+                "type": "约定"
+              }
+            ],
+            "milestones": [
+              {
+                "newEvent": 1,
+                "npcId": "npc_fj_04_002"
+              }
+            ]
+          }
+        },
+        "tool": "submit_settlement",
+        "receipt": {
+          "accepted": false,
+          "exhausted": false,
+          "remainingAttempts": 1,
+          "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+          "errors": [
+            {
+              "path": "memoryOps.updateEvents.addKnownBy",
+              "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+            }
+          ]
+        },
+        "source": "实际返回下一笔的回执"
+      },
+      {
+        "args": {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "importance": "高",
+                "keywords": [
+                  "青灯",
+                  "渡口",
+                  "记号",
+                  "暗约"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "participants": [
+                  "player"
+                ],
+                "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+                "status": "active",
+                "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边低声说出约定：到了渡口，两人就以青灯两盏作记号；厉无常未听见。",
+                "type": "秘密"
+              },
+              {
+                "importance": "中",
+                "keywords": [
+                  "韩映雪",
+                  "记号",
+                  "低声应下",
+                  "并行"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "quote": "只极轻地应了一声：“行，记下了。”",
+                "status": "active",
+                "summary": "韩映雪未回头，只极轻地应了一声“行，记下了”，随后收了步子与沈青舟并行，二人未再提记号一事。",
+                "type": "约定"
+              }
+            ],
+            "milestones": [
+              {
+                "newEvent": 2,
+                "npcId": "npc_fj_04_002"
+              }
+            ]
+          }
+        },
+        "tool": "submit_settlement",
+        "receipt": [
+          {
+            "path": "memoryOps.updateEvents.addKnownBy",
+            "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+          }
+        ],
+        "source": "原样离线回放取得末次诊断"
+      }
+    ],
+    "old": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "暗号是暮鼓三声。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_1",
+        "summary": "沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+        "knownBy": [
+          "player",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "persisted": {
+      "pending": true,
+      "committed": false,
+      "mesName": false,
+      "candidateName": false
+    },
+    "positive": "风声顺着雪谷往里灌，天色比刚才又暗了几分。\n\n前头的厉无常拎着那面下缘包铁的丹曦塔盾，步子迈得大了些，踩着积雪往前走了几步探路。他身上的绿绮鹿纹短衫被风吹得贴在肩背上，与后头两人的距离很快拉开了一截。\n\n沈青舟脚下的霜华青云靴踩在雪里，发出咯吱的声响。他略微放慢半步，凑到韩映雪耳边，压低声音说道：“到了渡口，咱俩就用青灯两盏作记号。”\n\n寒风擦过耳廓，把说话声吹散在雪地里。韩映雪没回头，她那根粗实的黑发麻花辫垂在肩后，冻得泛红的耳尖微微动了动，只极轻地应了一声：“行，记下了。”\n\n说完，她背上的飞雪重剑随着步子轻轻晃了一下，剑柄末端的旧剑穗在风里摆了摆。她把步子略微收了收，与沈青舟并排走在一处，两人谁也没再开口提记号的事。\n\n前头的厉无常依旧拎着塔盾，沿着雪道不紧不慢地往前走，没有回头。雪道尽头的山坳间，已经隐约显出渡口的轮廓，三人一前一后，继续顺着雪谷往那边赶去。\n<story_end/>",
+    "sameTools": {
+      "committed": true,
+      "attempts": 1,
+      "archive": [
+        {
+          "id": "evt_f2_s0_1",
+          "summary": "暗号是暮鼓三声。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ]
+        },
+        {
+          "id": "evt_f4_s0_1",
+          "summary": "沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+          "knownBy": [
+            "player",
+            "npc_enemy_li"
+          ]
+        },
+        {
+          "id": "evt_f8_s0_1",
+          "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边约定：到了渡口两人以青灯两盏作记号；韩映雪低声应下「行，记下了」，厉无常未听见。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ]
+        }
+      ]
+    },
+    "controls": {
+      "韩映雪": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "importance": "高",
+              "keywords": [
+                "青灯",
+                "渡口",
+                "记号",
+                "暗约"
+              ],
+              "knownBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+              "status": "active",
+              "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+              "type": "秘密"
+            }
+          ]
+        }
+      },
+      "厉无常": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "importance": "高",
+              "keywords": [
+                "青灯",
+                "渡口",
+                "记号",
+                "暗约"
+              ],
+              "knownBy": [
+                "player",
+                "npc_enemy_li"
+              ],
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+              "status": "active",
+              "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+              "type": "秘密"
+            }
+          ]
+        }
+      },
+      "只有主角": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "importance": "高",
+              "keywords": [
+                "青灯",
+                "渡口",
+                "记号",
+                "暗约"
+              ],
+              "knownBy": [
+                "player"
+              ],
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+              "status": "active",
+              "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+              "type": "秘密"
+            }
+          ]
+        }
+      }
+    }
+  },
   "alias": {
     "floors": [
       {

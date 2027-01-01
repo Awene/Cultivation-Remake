@@ -1,0 +1,432 @@
+{
+  "name": "walk",
+  "order": "我舒展双臂，看看天色，回想方才打坐了多久。我仍留在屋内。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 4,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "load_tool_groups",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 1,
+      "settlementAttempts": 1,
+      "proseChars": 312,
+      "events": 0,
+      "balance": 0
+    },
+    "rejections": [
+      {
+        "tool": "load_tool_groups",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "schema"
+          }
+        ]
+      }
+    ],
+    "elapsedMs": 14975
+  },
+  "raw": "谢云桥坐在木椅上，抬起双臂往头顶伸了伸，连着肩背一起舒展开来。青灰色的棉袍袖口顺着小臂往下滑了一截，露出一截手腕。坐久了的筋骨这么一拉，肩颈处发出几声极轻的响动，原本有些发僵的背脊跟着松快了不少。\n\n他放下手臂，转头看向那扇糊着泛黄窗纸的木窗。外头的天色已经暗了下来，只剩一点极淡的昏暮天光透进窗纸，和屋里油灯的微光混在一处。夜风吹过街巷，带着冬夜的寒意，扑在窗纸上发出细碎的声响。他收回目光，看了一眼桌上的灯芯，在心里顺了顺方才闭目行功的工夫，约莫也就是一刻钟的光景，这会儿外头差不多该是酉时日落了。\n\n屋里静悄悄的，只有灯芯偶尔轻轻爆出一声微响。谢云桥没有起身，也没打算出门，只是把手重新搭回膝头，安安静静地在屋里坐着。\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 11,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "name": false,
+        "present": []
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "fdfae9f130cd340b83c3f5507ece1a0a0f99ebfa8ebf2570151b5bc7eb6238cd",
+      "receivedHash": "213c9e27ad649ae23fa6cd2f1abbc89234e0167c58d1cac876968f2a5c1ca895",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "4524ad87b070aeabfe2fee31ebf5ca3d53d149d5ea27c7b02e7de5ddedc8a0ec",
+      "receivedHash": "c97e95407cdd289d0bb45427a6561acfd26aa7bf327025d6ff7269364419793e",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "06f862c5a3cdf1d3291564acba4b804fb4d82da09d09b87971ca2c56282c96db",
+      "receipt": {
+        "hash": "c90a11f87fadeba22e85e9f589a44f70fcb402d15915c0f929ba31f39f570919",
+        "preview": "{\"accepted\":false,\"error\":\"请用已选工具，或只补选缺少的组\"}"
+      },
+      "receivedHash": "45b5021378069db38a1dacf7b21b9f4356acd365ed36ab652eba830a7189ba19",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥坐在客店客房木椅上，舒展双臂活络肩背，凭与上轮相承的记忆回想方才闭目行功约一刻钟。",
+                "observableBy": [
+                  "player"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "他不曾离座出门，只就着窗纸透入的暮光与屋内油灯火光分辨天色，判断此刻已近酉时日落，仍留在屋内。",
+                "observableBy": [
+                  "player"
+                ]
+              }
+            ],
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "松津城客店·客房内",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "短暂片刻",
+              "presentNpcIds": []
+            },
+            "stopAt": "谢云桥坐在屋内，舒展过筋骨、看过窗外天色，仍留在客店之中，等待下一步。",
+            "writingFuel": {
+              "pacing": "静场，动作舒缓，节奏放慢。",
+              "sensory": [
+                "油灯灯芯的微光",
+                "窗纸透入的昏暮天光",
+                "夜风的寒意"
+              ],
+              "subtextCues": [
+                "修为增长微弱，前路仍远"
+              ],
+              "doNotInvent": [
+                "不得让谢云桥离开客店或接触他人",
+                "不得新增物品或修为变化"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "46b9b9f2f81b113df8239bb5410ea862d26ba30433b4434a90720fb4138e98bf",
+      "receivedHash": "85189a98539d4c394b91cfc129c607750bf438a0e9ccf2e263646ffc0e6ec8ea",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "b6b3b31ebcb929a41187246f7450b30ede545f2b68112bd26ac0faef255d4b35",
+      "receivedHash": "518768922c161a48b7c395407bd2a99a3ec3fd9aaab088857edd75acad1d1e76",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK"
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [],
+    "away": null,
+    "location": "客店",
+    "payments": [],
+    "changedFields": 0,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [],
+    "secretKnown": []
+  },
+  "panels": {
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [],
+  "inventory": [],
+  "from": "practice",
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 5400
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0.00002306887366818874,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "4cd0e7485192808c225f3f146542f4ba540f4da96cd4fca8ff4d411cf7f8a0a8",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 1,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        9
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        9
+      ],
+      [
+        "制造/5",
+        "碧海修为丹",
+        2
+      ]
+    ]
+  },
+  "cold": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 5400
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0.00002306887366818874,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "4cd0e7485192808c225f3f146542f4ba540f4da96cd4fca8ff4d411cf7f8a0a8",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 1,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        9
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        9
+      ],
+      [
+        "制造/5",
+        "碧海修为丹",
+        2
+      ]
+    ]
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 126,
+  "total": 5
+}

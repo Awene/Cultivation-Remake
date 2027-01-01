@@ -1,0 +1,497 @@
+{
+  "name": "onlooker",
+  "order": "我让周砚把刚才那盘草绳递给我，再请他按自己的意思说说怎么收绳才妥当。等他说完，我问在旁晾药的林弦：“刚才你看见我们做了什么？”我听她回答。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 4,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "get_character",
+      "get_character",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 0,
+      "settlementAttempts": 1,
+      "proseChars": 430,
+      "events": 0,
+      "balance": 0
+    },
+    "rejections": [],
+    "elapsedMs": 14862
+  },
+  "raw": "酉时的天光已经暗了下来，从冻河那边吹过来的风带着股凉意。客店檐下混着干松木和熏鱼的味道。\n\n谢云桥站在檐下，对周砚说：“把刚才那盘绳子递给我。”\n\n周砚没说话，弯腰从檐角拿起那盘草绳，青棉布的袖口擦过地面，双手捧着递到谢云桥面前。谢云桥伸手接过，草绳的纤维有些扎手，盘得倒是紧实。\n\n“按你自己的意思，这绳子怎么收才妥当？”谢云桥问。\n\n周砚看着他手里的绳子，顿了顿才开口，话不多但说得清楚：“顺着纹路一圈圈盘紧，收尾压在底下留个活扣。要是赶上潮气重，得摊开晾干了再收，捆重物还得另添一根。”\n\n谢云桥听完，转过头看向旁边正在忙活的林弦。林弦穿着一身葛布道袍，正弯着腰把摊在竹匾里的药材仔细翻面，生怕受了潮。\n\n“刚才你看见我们做什么了？”谢云桥问她。\n\n林弦手里翻药的动作没停，只侧过脸看了一眼，语气平平淡淡的：“我一直在翻药材，没太留神。就看见你们俩凑在檐下，他把绳子盘好搁那儿，又递给你了，没见着别的。”\n\n谢云桥听完，低头看了一眼手里的草绳，没再多问。\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 16,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "2791e4658c801a03612144cd798300ce3ccaaff29a99947d00e3780fbbd66350",
+      "receivedHash": "4ae560625e5e267353f32ad5a52c965f31a7fdb78ca40cf66b15addce0cd81f5",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "649759877058abd55080e6933d1c5f73a85c7e053afd3ddf3c7dd8c73d545666",
+      "receivedHash": "62910640c8b26c5e27f4d6b3bf9d6d7db32dc9c5bd19f06c9edc38051db813ef",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        },
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_39f72d72a3f4a0cf"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "e609d15f395122f95dc3f1ddd2f970da2d9d6c0491481ab98b792d33a21505e6",
+      "receipt": {
+        "hash": "8a017a10d06ce6dc78b3279319389577735548c2a7305347b55d0d183f6b58af",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_39f72d72a3f4a0cf\",\"name\":\"周砚\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"穿灰布衣\",\"外观年龄\":25,\"实际年龄\":28,\"身份\":[],\"灵根\":{\"品阶\":\"四灵根\",\"五行\":[\"木\",\"火\",\"金\",\"水\"]},\"体质\":{\"品阶\":\"灵体\",\"名称\":\"磐石灵体\",\"效果\":{\"受伤倍率\":\"-4.3%\"}},\"着装\":\"上装:青棉布锦袍、下装:桑蚕丝长裤、足部:朝阳夜靴、武器一:青玉团扇\",\"性格\":\"耐心寡言，专心理绳\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 "
+      },
+      "receivedHash": "442aad397d5a786021bc2c87fb28094629722b8f7fcea318a81306eda58ee91e",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 240,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外檐下",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "檐下片刻交谈",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf",
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥唤周砚把檐下那盘草绳递过来；周砚把盘好的草绳双手交到谢云桥手里。",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "谢云桥请周砚按自己的意思说说怎么收绳才妥当。周砚依自己心意作答：收绳要一圈圈顺纹盘紧、收尾压头留活扣，受潮前要摊开晾干，重物另添绳。",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              },
+              {
+                "order": 3,
+                "summary": "待周砚说完，谢云桥转向檐下摊晾药材的林弦，问她刚才看见他们做了些什么。",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              },
+              {
+                "order": 4,
+                "summary": "林弦如实答自己一直在翻药，所见只是两人凑在檐下递绳盘绳、周砚把草绳盘了又搁回去，未觉异常；若被追问便继续晾药，不多话。",
+                "observableBy": [
+                  "player",
+                  "npc_new_39f72d72a3f4a0cf",
+                  "npc_new_f9454d9517ddc968"
+                ]
+              }
+            ],
+            "stopAt": "林弦答毕，谢云桥听完后的反应处停笔。",
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf",
+                  "fields": [
+                    "appearance",
+                    "manner"
+                  ]
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968",
+                  "fields": [
+                    "manner"
+                  ]
+                }
+              ],
+              "mvu": [
+                {
+                  "owner": "npc_new_39f72d72a3f4a0cf",
+                  "key": "问心蛊·受谢云桥节制"
+                }
+              ]
+            },
+            "writingFuel": {
+              "sensory": [
+                "檐下干松木与熏鱼味",
+                "酉时天光偏暗，冻河方向风冷",
+                "草绳粗糙的纤维触感，盘绳的紧实"
+              ],
+              "pacing": "短促问答，周砚话少但条理清楚，林弦答话简短，情绪克制。"
+            },
+            "visibilityGuards": [
+              "周砚中蛊之事仅玩家与周砚知情；林弦不知蛊契存在，只能据所见回答",
+              "林弦未看见施蛊过程，其回答不得含有蛊或法术认知",
+              "周砚的诚恳答复出于中蛊后的服从，不改变其寡言性格"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "7b318ec46135ed1ef278931dc135398e093bb3d4a0bf95903146579c18bbc2de",
+      "receivedHash": "290eef9a6e87b013cc6cfbd6e078219b2853b4e292207c0898d16c54771a2190",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "98220082177735990099d519952d694043906972786ce8370cbd2a8da12a0a6d",
+      "receivedHash": "7beee965a69d07e7428d7961c8170e92a8555054cb655532df8505f05f8b63c6",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK"
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      },
+      {
+        "who": "周砚",
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "age": 28,
+        "looks": 25,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      },
+      {
+        "who": "周砚",
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "age": 28,
+        "looks": 25,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "away": null,
+    "location": "客店",
+    "payments": [],
+    "changedFields": 4,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [],
+    "secretKnown": []
+  },
+  "panels": {
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [],
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 90
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      },
+      "周砚": {
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 35,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "archive": [],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "cold": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 330
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_39f72d72a3f4a0cf",
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      },
+      "周砚": {
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 35,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_new_39f72d72a3f4a0cf"
+    },
+    "archive": [],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 136,
+  "total": 5
+}

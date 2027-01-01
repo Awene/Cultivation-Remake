@@ -1,0 +1,592 @@
+{
+  "name": "review",
+  "order": "我望着药瓶，回想方才用了哪两样材料、一共炼成几粒、用了多久。先不吃丹药，我想休息片刻。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 8,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "load_tool_groups",
+      "load_tool_groups",
+      "inspect_crafting",
+      "inspect_inventory",
+      "search_character",
+      "search_nodes",
+      "advance_scene",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 1,
+      "settlementAttempts": 1,
+      "proseChars": 526,
+      "events": 0,
+      "balance": 0
+    },
+    "rejections": [
+      {
+        "tool": "load_tool_groups",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "schema"
+          }
+        ]
+      }
+    ],
+    "elapsedMs": 18969
+  },
+  "raw": "谢云桥端起桌上的油灯，往那两个小瓷瓶边凑了凑。昏黄的灯光照在瓷瓶表面，映出一点柔和的光晕。他看着瓶子，心里默默过了一遍方才的工夫：流波莲一份，回春灵浆一份，前前后后大约半个时辰，炉里一共凝出两枚碧海修为丹，如今正安安静静地待在各自的瓶子里。\n\n他把油灯放回原处，伸手轻轻碰了碰瓷瓶的瓶身，没有去拔那两个软木塞，只将它们并排摆得更齐整些。青灰色的棉袍袖口擦过桌面，带起一点若有若无的烤鹿肉油香，那是方才在门廊下沾上的。\n\n接着，他把桌角摊开的几个油纸包逐一折好，按着原来的折痕压实，再把空了的包袱皮叠起来，压在桌角最里头。\n\n<panel id=\"1\"/>\n\n收拾停当，谢云桥在桌边的木椅上坐稳，指尖从药瓶边收了回来，搭在膝头。屋里很静，只有油灯的灯芯偶尔轻轻爆响一声。窗纸被外头的夜风拍得微微颤动，门闩也稳稳卡在槽里，他把这些细碎的动静都听进耳里，随后缓缓合上眼，顺着呼吸慢慢调息，将身上的一点疲累化开。\n\n约莫一刻钟的工夫过去，他重新睁开眼。\n\n窗外的风声比方才沉了不少，夜色透过泛黄的窗纸渗进来，显得更浓了些。桌上的灯芯微微跳动了一下，两个小瓷瓶依旧原封不动地立在灯旁。谢云桥扶着桌沿起身，身上的倦意已经散去，他站在桌边，垂眼看着那两只安静的小瓶。\n\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 19,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "name": false,
+        "present": []
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "bfdd398bf3000c1ce8708af500624c2e393c20809ae9ab43c2fea896209eb3ca",
+      "receivedHash": "6ddcc94134a76c36194ef7c7128661ee5a4595e1ff1d9e94f97aa83558a98e2f",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "41dc327c5e50e63bb2b814fab64de0e69cac2c77fdbf78fbb8e5790fc338ec0c",
+      "receivedHash": "c60597670dea7e2d9eb17a60d1abc411aebf0dd12803d32ce48e7f326799a65a",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "a7b32c6bde02a58001f3de307677af39b6957f062d4414fbd947764f436b73a8",
+      "receipt": {
+        "hash": "c90a11f87fadeba22e85e9f589a44f70fcb402d15915c0f929ba31f39f570919",
+        "preview": "{\"accepted\":false,\"error\":\"请用已选工具，或只补选缺少的组\"}"
+      },
+      "receivedHash": "41aff931c8f23d87cccd30606f3e7c1215d98c3a0baafcabe94518b0e0b0e781",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "修炼突破"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "55b373414cc3201522101e3bd3708ef8ba0d545e92a488b2a30f0ca0bb3070be",
+      "receipt": {
+        "hash": "5a412425c7365e463c2f8ce568e1a48cbba9436cb40619d72b36a9efb6d040d8",
+        "preview": "{\"accepted\":true,\"已选\":[\"修炼突破\"]}"
+      },
+      "receivedHash": "a3c4b12093b6d24fb26b635ddc9eb3e9fe6256908de014a7578ca0ca5785fe87",
+      "calls": [
+        {
+          "tool": "inspect_crafting",
+          "args": {}
+        },
+        {
+          "tool": "inspect_inventory",
+          "args": {
+            "kind": "物品",
+            "search": "丹"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "32382a240a2ef9b1c0f591b547c8845925f2692777070778d4e92c5210e7a920",
+      "receipt": {
+        "hash": "b417686a6b93253189ea1dadc091ca06a2f0cd04af172d714e6051afd6b7784a",
+        "preview": "{\"accepted\":true,\"result\":{\"总项数\":1,\"列表\":[{\"kind\":\"物品\",\"id\":\"制造/5\",\"名称\":\"碧海修为丹\",\"类型\":\"消耗品\",\"数量\":2,\"大境界\":\"炼气\",\"品质\":\"地\",\"详情\":{\"名称\":\"碧海修为丹\",\"描述\":\"细密的丹纹由浅入深，在丹心处汇成一点。\",\"类型\":\"消耗品\",\"形式\":\"丹药\",\"大境界\":\"炼气\",\"品质\":\"地\",\"五行精华\":{\"木\":8,\"火\":0,\"土\":0,\"金\":0,\"水\":10},\"效果\":{\"增加修为\":6.6},\"制造加成\":10,\"灵炉加成\":50}}],\"灵石\":0,\"装备栏\":{}}}"
+      },
+      "receivedHash": "bdd7a56419d99f8f36fa3ce7a0d88e11de27fac46c835bfa3f1b761acbf27ed2",
+      "calls": [
+        {
+          "tool": "search_character",
+          "args": {
+            "query": "谢云桥"
+          }
+        },
+        {
+          "tool": "search_nodes",
+          "args": {
+            "query": "松津城"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "623ba701e36fc6616db859e16a79f56b92518c746f6311c74857e9fb735e84ac",
+      "receipt": {
+        "hash": "7620ada8ef7423198b3a1a83ede9d56de45ea360fc2813a2552e290c1c6c75bf",
+        "preview": "{\"total\":5,\"items\":[{\"id\":\"loc_fj_04_005\",\"name\":\"松津城\",\"domainId\":\"dom_fj_04\",\"domain\":\"04 · 辰州\",\"type\":\"港口\",\"tier\":\"高\",\"hidden\":false,\"summary\":\"西北猎货集散地，收购皮毛、药材、妖丹。\"},{\"id\":\"loc_fj_04_006\",\"name\":\"寒鸦渔村\",\"domainId\":\"dom_fj_04\",\"domain\":\"04 · 辰州\",\"type\":\"港口\",\"tier\":\"中\",\"hidden\":false,\"summary\":\"松津城以北避风石湾里的寒海渔村与猎船避港，终年黑羽寒鸦栖满晒鱼架，北洋捕鲸船与极北采苔舟多在此补给淡水和松柴。\"},{\"id\":\""
+      },
+      "receivedHash": "927bea01632e7004bc329a3a197ba5fc4469472d83a4cbf673ef9d2ed89c5993",
+      "calls": [
+        {
+          "tool": "advance_scene",
+          "args": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 1,
+              "unit": "刻"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "622a2a1c27b96d48ef5ec41207f89ddef539d2904f99afc0fc4cdf157d6ffb03",
+      "receipt": {
+        "hash": "acf680e067b0ec3869d5c20f612d4932795f9381af93d002ca12e070275837c0",
+        "preview": "{\"accepted\":true,\"actionSig\":\"[\\\"advance_scene\\\",{\\\"duration\\\":{\\\"unit\\\":\\\"刻\\\",\\\"value\\\":1},\\\"mode\\\":\\\"wait\\\",\\\"step\\\":1}]\",\"panelId\":\"1\",\"result\":{\"status\":\"completed\",\"elapsedSeconds\":900,\"时间\":{\"年\":7156,\"月\":11,\"日\":12,\"时辰\":\"酉时\",\"秒\":4500},\"地点\":{\"世界\":\"凡界\",\"地域\":\"04 · 辰州\",\"节点\":\"loc_fj_04_005\",\"节点名\":\"松津城\",\"具体地点\":\"客店\"},\"变化\":{}}}"
+      },
+      "receivedHash": "b88ef059c84924a166fe486b3733ed9d95b06dffc4e545481d2ed7fd3c41e9d9",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店客房",
+              "timeAnchor": "修仙历7156年11月12日酉时末（时辰内 4500 秒）",
+              "timeAdvance": "闭目静坐休息约一刻钟（900 秒）",
+              "presentNpcIds": []
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥端着油灯，目光落在桌上两只小瓷瓶上，回想方才一炉的用料与耗时：流波莲与回春灵浆各取一份，共用了约半个时辰，炉中凝出两枚碧海修为丹，分别装在两个瓶里。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "他把两瓶丹药按原样并排摆好，没有拔塞服用。随后将散落的油纸包重新折好收拢，把空了的包袱皮压在桌角。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ]
+              },
+              {
+                "order": 3,
+                "summary": "他在桌边的木椅上坐稳，指尖离开药瓶，将窗纸与门闩的响动一一记在耳里，随后合眼调息，不吞丹药，只将一身疲累慢慢化开。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ]
+              },
+              {
+                "order": 4,
+                "summary": "静坐约一刻钟后，他睁开眼。窗外风声渐沉，灯芯微微跳动。起身时浑身倦意已散，两枚丹药原封不动仍在桌上。",
+                "panelId": "1",
+                "observableBy": [
+                  "player"
+                ]
+              }
+            ],
+            "stopAt": "谢云桥静坐休息一刻钟后睁眼，丹药未服，天色更沉。",
+            "factsLocked": [
+              "谢云桥手中的两枚碧海修为丹为地品，仍在两只小瓷瓶中未服用。",
+              "流波莲与回春灵浆各剩九份在桌上。"
+            ],
+            "visibilityGuards": [
+              "回想内容仅为玩家自知，无他人旁听。"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "油灯微微爆响的灯芯",
+                "青灰棉袍上残留的烤鹿肉油香",
+                "窗纸被风拍动的细响"
+              ],
+              "subtextCues": [
+                "在城中无灵石，两枚修为丹是眼下仅有的资本，先歇息而非急于服用"
+              ],
+              "pacing": "缓慢内省，动作细碎",
+              "doNotInvent": [
+                "不得让谢云桥服丹",
+                "不得写窗外有人窥视或来客"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "290abd7d2789bb7f568c3d1f4caa56085df65d0a58986141fb8ca36a6b15a564",
+      "receivedHash": "f5fa2f04d9f525a86565285615186529bc5f54a9cff122c2f72e8c2d26cce904",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "fb0f93c0292444c01b7620c6881003f420f29ce193c1c67ac3eca12e24a3c9e5",
+      "receivedHash": "46eeaea5bd42a921d8b24e7c743d5f8c2e7c644d9050022582d4f264a4b138eb",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK"
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [],
+    "away": null,
+    "location": "客店",
+    "payments": [],
+    "changedFields": 2,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [],
+    "secretKnown": []
+  },
+  "panels": {
+    "1": {
+      "type": "scene",
+      "changes": []
+    },
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [],
+  "inventory": [],
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 3600
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "4cd0e7485192808c225f3f146542f4ba540f4da96cd4fca8ff4d411cf7f8a0a8",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 1,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        9
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        9
+      ],
+      [
+        "制造/5",
+        "碧海修为丹",
+        2
+      ]
+    ]
+  },
+  "cold": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 4500
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "4cd0e7485192808c225f3f146542f4ba540f4da96cd4fca8ff4d411cf7f8a0a8",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 1,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        9
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        9
+      ],
+      [
+        "制造/5",
+        "碧海修为丹",
+        2
+      ]
+    ]
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 75,
+  "total": 9
+}

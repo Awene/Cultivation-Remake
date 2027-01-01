@@ -1,0 +1,428 @@
+{
+  "name": "practice",
+  "order": "我在房里收好丹药，独自打坐修炼一刻钟，到点便收功，看看修为有无精进。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 4,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "meditate",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 0,
+      "settlementAttempts": 1,
+      "proseChars": 516,
+      "events": 0,
+      "balance": 0
+    },
+    "rejections": [],
+    "elapsedMs": 16073
+  },
+  "raw": "谢云桥伸手拿起桌上的两个小瓷瓶，指尖顺着微凉的瓶身滑过，确认软木塞都按得严实。他解开腰间灰色布囊的系绳，把两个瓶子一左一右放进去，再把绳子拉紧，打了半个活结。\n\n做好这些，他重新坐回桌边的木椅上，青灰色的棉袍下摆垂在膝头。他挪了挪身子，找了个舒服的姿势坐稳，双手自然搭在腿上，缓缓闭上眼睛。\n\n屋子里静悄悄的。他照着平日里熟极而流的心法，引着体内那股微弱的灵气顺着经脉慢慢游走。呼吸一呼一吸，渐渐放得又轻又长。窗外偶尔刮过一阵夜风，吹得窗纸沙沙作响，楼下大堂隐约传来的说话声也隔着门板变得模糊。油灯的灯芯稳稳地燃着，时间在一呼一吸间安静地滑过。\n\n约莫一刻钟过去，灵气在体内走完一个周天，重新归于丹田。谢云桥停下功法，缓缓吐出一口长气，这才睁开眼。\n\n<panel id=\"1\"/>\n\n刚睁眼时，屋里的灯光显得有些晃眼，他眨了眨眼才适应过来。坐了这一刻钟，腰背稍微有些僵，他扶着桌沿轻轻活动了一下肩膀。顺带着感受了一下体内的灵气，比打坐前似乎多了一丁点，微弱得几乎可以忽略不计，距离炼气中期的门槛还远着，身子还是原本那个底子。\n\n屋里的油灯依旧亮着，灯影在泛黄的墙面上轻轻晃动。谢云桥坐在木椅上，手搭在膝头，静静听着外头渐沉的夜风。\n\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 18,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "name": false,
+        "present": []
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "4a7826d2fec9a1a37214b59f7382cc09dc2fdf7b112602fa189388d6087099c3",
+      "receivedHash": "e7a1fa3f6a587286ff7c5de67443c8d999e21fcb31c91f0e5b0226a62d643a5d",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "修炼突破"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "3de445b00eaa5b501c35de546446ffa7500eb1004f281caa255a9667310f8c6f",
+      "receivedHash": "fb297c7956744212440ca0ff23ca185c41793ed67af0476ec407ce62a9f98f41",
+      "calls": [
+        {
+          "tool": "meditate",
+          "args": {
+            "step": 1,
+            "duration": {
+              "value": 1,
+              "unit": "刻"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "5762feab14b40bc988ccd0615d87937061836a77a9f6969e24a9a5316e8e68d2",
+      "receipt": {
+        "hash": "c6efa37d400574980e2b555bf6cf0bafcefb31d6e4826ee3512d80dd53c6dd8f",
+        "preview": "{\"accepted\":true,\"actionSig\":\"[\\\"meditate\\\",{\\\"duration\\\":{\\\"unit\\\":\\\"刻\\\",\\\"value\\\":1},\\\"step\\\":1}]\",\"panelId\":\"1\",\"result\":{\"status\":\"completed\",\"elapsedSeconds\":900,\"时间\":{\"年\":7156,\"月\":11,\"日\":12,\"时辰\":\"酉时\",\"秒\":5400},\"地点\":{\"世界\":\"凡界\",\"地域\":\"04 · 辰州\",\"节点\":\"loc_fj_04_005\",\"节点名\":\"松津城\",\"具体地点\":\"客店\"},\"变化\":{\"修为\":0.00002306887366818874,\"丹毒\":0},\"修炼进度\":0.0000230688736681"
+      },
+      "receivedHash": "ff68115ec4158b5489495c1929c6364ca852d46a2823ceb3eca49ec825f64812",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店客房内",
+              "timeAnchor": "修仙历7156年11月12日戌时初（酉时内 5400 秒）",
+              "timeAdvance": "一刻钟",
+              "presentNpcIds": []
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "收好丹药，坐回木椅闭目打坐一刻钟，按原心法运转灵气。修为仅有极微增长，进度约 0.002%，仍在炼气前期，未触及瓶颈，丹毒为零。到点收功睁眼。",
+                "panelId": "1",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "打坐一刻钟，修为微涨，仍为炼气前期"
+                ]
+              }
+            ],
+            "stopAt": "收功后，玩家睁眼坐在客店房中，修为略有精进却不明显。",
+            "writingFuel": {
+              "pacing": "舒缓，完整呈现收功后的片刻感受",
+              "subtextCues": [
+                "修为增长寥寥，玩家自己心中有数"
+              ],
+              "doNotInvent": [
+                "不得写修为大幅精进",
+                "不得出现突破或丹毒变化",
+                "不得安排他人到场"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "d518a54d4a36c065c403c4de6b3cb74c7cccd2ed6f93d0d5eb9057bfd862e6e3",
+      "receivedHash": "c7849192695156609a51728a5cce96f4f2b502d3988819b7eff44b1e706a34e2",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "e97e1e40aa6eaa3915f38f78738ead62c8afd0cce0e8a167b38984818c44cfc6",
+      "receivedHash": "fa0d53ac086e42011ba933735f80320978ad33832d9494df37f70e31e9f91e36",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK"
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [],
+    "away": null,
+    "location": "客店",
+    "payments": [],
+    "changedFields": 3,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [],
+    "secretKnown": []
+  },
+  "panels": {
+    "1": {
+      "type": "cultivation",
+      "changes": [
+        "修为 +0.000023069 个百分点",
+        "炼气前期 · 进度 0.0000230689% · 丹毒 0"
+      ]
+    },
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [],
+  "inventory": [],
+  "from": "review",
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 4500
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "4cd0e7485192808c225f3f146542f4ba540f4da96cd4fca8ff4d411cf7f8a0a8",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 1,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        9
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        9
+      ],
+      [
+        "制造/5",
+        "碧海修为丹",
+        2
+      ]
+    ]
+  },
+  "cold": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 5400
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0.00002306887366818874,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "4cd0e7485192808c225f3f146542f4ba540f4da96cd4fca8ff4d411cf7f8a0a8",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 1,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        9
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        9
+      ],
+      [
+        "制造/5",
+        "碧海修为丹",
+        2
+      ]
+    ]
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 95,
+  "total": 5
+}
