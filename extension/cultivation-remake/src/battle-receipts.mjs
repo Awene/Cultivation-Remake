@@ -8,7 +8,7 @@ const rounds=new RegExp('(?:切磋|交手|交锋|过招|对战|比试|试招|战
 const until=new RegExp('(?:只|仅|最多|至多|不超过|限定|限于|不得超过)'+count+'|(?<![第\\d一二两三四五六七八九十])'+count+'(?:后|就|即|完|为止)*(?:停止|停手|停笔|停下|为止)')
 const number=s=>/^\d/.test(s)?Number(s):chineseNumber(s)
 const retracted=/(?:撤回|取消|撤销|放弃|收回|推迟|暂缓|拒绝|停止|不再|先不|不要|不想|不准|禁止|别)(?:刚才|之前|原先|这次|本次|本轮|继续|的|再|那场)*(?:切磋|挑战|开战|战斗|决斗|交手|开打|出战|比试|交锋|试招|推进战斗|打了)/
-const truce=/停战|休战|罢战|结束(?:战斗|交锋|切磋)|双方(?:立即|立刻)?收手/
+const truce=/停战|休战|罢战|结束(?:了)?(?:这场|这次|本场|本次|本轮|一场)?(?:战斗|交锋|切磋|比试|对战)|双方(?:立即|立刻)?收手/
 const fightAgain=/继续(?:战斗|切磋|攻击|交手|打)|开战|开打|应战|续战|同意(?:交手|切磋)/
 const proposal=/提议|商议|邀请|征求|询问|等待答复|请示|打算|准备/
 const historic=frame=>frame.stage?frame.stage!=='current':frame.mode==='reported'||frame.mode==='conditional'
@@ -42,7 +42,7 @@ export function battleIntent(input,player,initial){
     const n=rounds.exec(s)?.[1]??(firstOnly?'1':lastDuel&&frame.correction==='replace'?changeCount.exec(s)?.[1]:undefined)
     if(/(?:不|别|禁止|无需|不要|不许|不准)(?:再|连续|自动|进入)*托管/.test(s))noAuto=true
     if(/(?:不要|拒绝|不愿|不同意|暂不|别|不打算|不想|不)(?:立即|立刻)?停战|不(?:会|再)?取消/.test(s))continue
-    if(truce.test(s)&&!cap&&!n&&!/(?:提议|请求|建议|尝试|之后|随后)/.test(s)){
+    if(truce.test(s)&&frame.mode==='act'&&!cap&&!n&&!/(?:提议|请求|建议|尝试|之后|随后|然后|再结束|后结束)/.test(s)){
       stop=true
       allowed=false
       continue
@@ -73,6 +73,9 @@ export function authorizeBattle(step){
   const order=step.battleIntent??battleIntent(input,player,initial)
   const {stop,allowed,background,spectator,limit,defend,firstOnly}=order
   const advance=name==='advance_battle'
+  const waiting=advance&&order.actions.beforeExchange&&!spectator&&state?.参战?.[player]&&!state.参战[player].离场
+  if(waiting&&(!initial.战况||!['停战','接受求饶'].includes(args.event)))
+    throw Error('双方约定本轮暂不交手。保留观察和准备，直接交接，不推进战斗或编写交锋结果。')
   if(advance&&args.event==='停战')return
   if(stop)throw Error('已要求立刻停战，只能以停战事件处理，不可再推进交锋。')
   if(advance&&args.event==='接受求饶')return
@@ -142,7 +145,7 @@ function* statements(text){
     cursor=start+frame.text.length
     if(historic(frame))continue
     const s=frame.text.replace(/“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|‘[^’\n]*’/g,m=>' '.repeat(m.length))
-    if(proposal.test(s)||/约好|约定|计划|预定|预计|下(?:一)?轮|接下来|等到|将要|原定|累计|总计|先前|刚才|上一场|上场|明[日天]|之后|打算|还要|还需/.test(s))continue
+    if(proposal.test(s)||/约好|约定|计划|预定|预计|下(?:一)?(?:轮|楼|步)|接下来|等到|将要|原定|累计|总计|先前|刚才|上一场|上场|明[日天]|之后|打算|还要|还需/.test(s))continue
     if(denied.test(s)){yield {denies:true};continue}
     if(frame.mode!=='act'||/(?:没有|并未|未能|不曾|不足|不到|差点)/.test(s))continue
     const match=rounds.exec(s)

@@ -31,7 +31,9 @@ export const acquaintance={
   }
 }
 
-const played=text=>/(?:切磋|交手|交锋|过招|对战|比试|打完|防守)(?:了|完|第|只|共|约|过|满|上|打)?(?:一|两|[二三四五六七八九十\d]+)(?:个)?(?:轮|回合)|(?:完成|打完|结束)(?:了)?(?:这场|本次|本轮|一场)(?:交锋|战斗|切磋|比试)/.test(text)
+const exchanges=text=>/(?:切磋|交手|交锋|过招|对战|比试|打完|防守)(?:了|完|第|只|共|约|过|满|上|打)?(?:一|两|[二三四五六七八九十\d]+)(?:个)?(?:轮|回合)/.test(text)
+const finished=text=>/(?:完成|打完|结束)(?:了)?(?:这场|本次|本轮|一场)(?:交锋|战斗|切磋|比试)/.test(text)
+const played=text=>exchanges(text)||finished(text)
 const didNotFight=text=>/未交手|尚未(?:开始|交锋|出手)|没有(?:交手|开打)|(?:拒绝|取消|暂缓|推迟)(?:了)?(?:比试|交手|切磋|交锋)/.test(text)
 function checkAllies(allies,text,where,source='实战随行'){
   for(const {name,kind} of allies){
@@ -91,12 +93,24 @@ export const combat={
   authorize:authorizeBattle,
   plan({input,intent,summary,battle,observedActs,battleFacts,panels,initial,save,player,interrupted,paused}){
     const order=battleIntent(input,player,initial)
-    const expected=played(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
-      order.allowed!==false && !(order.background&&order.allowed==null) && !order.spectator && played(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
+    // 停战回执有结束记录但没有计时轮。交锋数量仍由真实轮报核对。
+    const settled=battle?.ended&&battle.roundsSettled===0&&battle.elapsedSeconds===0&&
+      ['停战','求饶获准'].includes(battle.ending?.结束原因)
+    const requiresExchange=settled?exchanges:played
+    const waiting=order.actions.beforeExchange&&!order.spectator
+    if(waiting&&battle?.roundsSettled>0)throw Error('双方明确暂不交手，不能结算实际交锋。')
+    const expected=requiresExchange(summary) && !didNotFight(summary) && !/提议|打算|商议|准备|邀请|如果|假如|上次|回忆/.test(summary) ||
+      order.allowed!==false && !(order.background&&order.allowed==null) && !order.spectator && requiresExchange(intent) && !interrupted && !paused && !didNotFight(summary) && !/尚未同意|等.{0,4}(?:同意|答复|回应)|只(?:是)?提议/.test(intent)
     if(!battle){
       const needsMove=(order.actions.main?.kind==='strike'||order.actions.side?.art)&&
         (order.actions.opponent||initial.战况?.参战?.[player])&&order.allowed!==false&&
         !order.spectator&&!interrupted&&!paused&&!didNotFight(summary)
+      if(order.stop&&initial.战况&&!paused&&!interrupted)
+        throw Object.assign(Error('战斗尚未结束，须先取得停战回执。'),{missingReceipt:'battle'})
+      if(waiting&&!needsMove){
+        verifyRounds(summary,0,'交接')
+        return {waiting:true,roundsSettled:0,allies:[]}
+      }
       if(expected||needsMove)throw Object.assign(Error('本轮交锋尚无战报。create_battle 只排阵，实际交手须 advance_battle。'),{missingReceipt:'battle'})
       return
     }
@@ -138,6 +152,10 @@ export const combat={
     checkAllies(proof.allies,text,'正文')
   },
   check(proof,{panels,memory,save}){
+    if(proof.waiting){
+      for(const text of eventTexts(memory))verifyRounds(text,0,'记忆')
+      return
+    }
     const {panelId,roundsSettled,allies,remember,expected}=proof
     const panel=panels[panelId]
     if(panel?.type!=='battle'||!panel.rounds?.length || expected && !roundsSettled)
