@@ -13,6 +13,29 @@ function displayed(text){
     .replace(/我姓([\p{Script=Han}]{1,2})[，,]\s*名(?:叫|为)?([\p{Script=Han}]{1,3})/gu,'我叫$1$2')
 }
 
+// 玩家直接指定的匿名相遇也要进入初见核验。只匹配唯一完整身份，不按搜索结果或模糊关键词认人。
+// 返回的是本轮候选，实际安装仍须经过原来的登场引文、称呼和离场核验。
+export function maskedEncounter(input,entries){
+  const {main}=narration(String(input??''))
+  if(!withheld(main)||/假如|如果|若是|要是|回忆|听说|听闻|据说|传闻|梦见|曾经|昨日|上回|上次|想起|打算|是否|能否|或许|可能|改口|取消|撤回|算了|并没|未能|没见|没有见|传讯|传音|并非|认错|冒充|假扮|[?？]/.test(main))return
+  const parts=main.split(/[，,；;。！？!?\n]/)
+  const meetings=parts.map(p=>/^(?:我|我在[^，。]{1,16}?|我又|转身|随后|又|恰好|正好)?(?:遇见|碰见|遇到|见到|碰到|偶遇)(?:了)?(?:那位|那名|一位|一名)?([\p{Script=Han}]{2,32})$/u.exec(p.trim())?.[1]).filter(Boolean)
+  if(meetings.length!==1)return
+  const compact=s=>s?.replace(/[·\s的]/g,'')
+  const who=compact(meetings[0])
+  if(!who||who.length<2)return
+  const matches=[]
+  for(const e of entries.values()){
+    const identity=e.layers?.public?.identity?.split(/[，,。；;\n]/)[0]
+    if([e.name,e.title,...(e.aliases??[]),identity].some(s=>s&&compact(s)===who))matches.push(e)
+  }
+  if(matches.length!==1)return
+  const [entry]=matches
+  const alias=/(?:只|始终|一律|全程)(?:用|以)([\p{Script=Han}]{2,12})(?:代称|称呼)/u.exec(main)?.[1]
+  const conflict=alias&&[...entries.values()].some(e=>e.name===alias||e.aliases?.includes(alias))
+  return {id:entry.id,alias:conflict?undefined:alias}
+}
+
 // 只处理当前候选的文字出口。内部查询、人物表键和回执里的 ID 始终保留。
 export function identityScope(save,drafts,input,appeared){
   const hidden=new Map(),labels=new Set(),people=Object.create(null)
@@ -38,7 +61,7 @@ export function identityScope(save,drafts,input,appeared){
     labels.add(d.name)
     const concealed=protect||/(?:蒙面|掩面|戴着面纱|不知(?:道)?[^，。；]{0,6}名字|没有自报|未曾通名)/.test(subject)
     if(!d.previous&&((d.fixed||concealed)&&!subject.includes(d.name)||protect)){
-      hidden.set(d.name,{id:d.id,alias:'初见之人',guard:concealed})
+      hidden.set(d.name,{id:d.id,alias:d.encounterAlias||'初见之人',guard:concealed})
     }
   }
   const revealing=request&&!protect?[...hidden.values()].filter(x=>names.has(x.id)):[]

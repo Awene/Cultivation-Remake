@@ -1,5 +1,5 @@
 import {otherSubject,priorLabels} from './evidence.mjs'
-import {mentions,positions} from './narration.mjs'
+import {mentions,positions,narration} from './narration.mjs'
 import { 补算离场时间, 时间戳 } from '../growth/clock.mjs'
 import { activities, dailyPlan } from './activity.mjs'
 import { allocateTime } from './time-budget.mjs'
@@ -66,15 +66,20 @@ export function openPresence(save,priorIds,catalog,dead,initialIds=[],nodes) {
   return start
 }
 
-export function presenceInstructions(start,plan,save) {
+export function presenceInstructions(start,plan,save,prose='') {
   const proposed=new Set(plan?.scene?.presentNpcIds ?? start.present)
   const refs=new Set((plan?.refs?.characters ?? []).map(r=>r.id))
   const leaving=[...new Set([...start.present,...refs,...start.contacts,...start.battle])].filter(id=>!proposed.has(id))
   const returning=[...refs].filter(id=>!start.present.includes(id) && findNpc(save,id)?.npc信息.离场)
+  const marked=returning.filter(id=>{
+    const r=plan.gradePlan?.returns?.find(x=>x.id===id)
+    return r&&proposed.has(id)&&new RegExp('<panel\\s+id=["\']'+r.panelId+'["\']','i').test(prose)
+  })
   if (!leaving.length && !returning.length && !start.present.length && !refs.size) return []
   return [
     '## 主线在场核对。'+(start.provisional?'初始备选 ':'上轮末在场 ')+JSON.stringify(start.present)+'，拟离开 '+JSON.stringify(leaving)+'，拟重逢 '+JSON.stringify(returning)+'。',
-    '按实际正文填 presenceReviews。须引用含本人姓名或已知称呼和实际进出动作的完整分句，代词须紧接能唯一指认的原文。首楼未实际出现的备选直接省略，勿引他人补证。旁人转述不算进出，引用当面告辞时须连同说话人。上一楼在场者或本轮实际登场者有明确分别依据才填离场，漏写或没说话默认仍在场。前往别处须确认未同行。已离场者确实重逢填在场，临时相见后又分别填离场。只用主线连续原句，传讯、旁白与切镜不算见面。',
+    '按实际正文填 presenceReviews。须引用含本人姓名或已知称呼和实际进出动作的完整分句，代词须紧接能唯一指认的原文。首楼未实际出现的备选直接省略，勿引他人补证。旁人转述不算进出，引用当面告辞时须连同说话人。上一楼在场者或本轮实际登场者有明确分别依据才填离场，漏写或没说话默认仍在场。前往别处须确认未同行。无重逢面板时确实到场才填在场，临时相见后又分别填离场。只用主线连续原句，传讯、旁白与切镜不算见面。',
+    ...(marked.length?['已放置重逢面板 '+marked.join('、')+'，仍在场请省略对应项。']:[]),
     '明确在本轮开始就分别且没参与后续行动可填 atStart。只有正文明确安排了随后几天做何事，才附 task 及原句。不得自行指定地点、时间戳、收益或损失。',
     '分别时明确约定了可用的传讯渠道或限时来访才附 contact 和连续原句。异地 nodeId 须有地名，同节点用符或玉简须明示 localLi。仅约好几日后发信或来访才填 days。猜想、拒绝、未配对或尚未取得的道具无效。'
   ]
@@ -102,6 +107,7 @@ function speechEvidence(visible,at,status,id,actors) {
   }
   if(!open.length){
     const context=prior.split(/[。！？；\n”’」』"]/).at(-1)
+      .replace(/(?:没(?:有)?|未|不曾)(?:再|继续)?说话(?=[，,])/g,'')
     // 间接引语允许跨逗号。说完、说罢等已经回到叙述。
     if(/说(?!完|罢|着|话间)|告诉|转述|声称|称道|答道|回道|言道|问道|提到|听闻|听见|道[：:]/.test(context))return false
     return null
@@ -145,7 +151,7 @@ function finalDepartures(visible,roster){
     const entry=who.size&&mentions(s,roster.sorted)[0]
     const subject=entry?s.slice(0,entry.at):''
     const part=entry?s.slice(entry.end):s
-    if(/未|不(?:曾|愿|肯|想|会|再|打算|走|离)|没有|没走|没离|昨天|上次|当时|以前|刚想|假如|若是|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传音|传闻|梦见|想起|以为|劝|要求|阻止|催促|遥望|远处的|听闻|转述/.test(s)||
+    if(/未|不(?:曾|愿|肯|想|会|再|打算|走|离)|没有|没走|没离|没出|昨天|上次|当时|以前|刚想|假如|若是|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传音|传闻|梦见|想起|以为|劝|要求|阻止|催促|遥望|远处的|听闻|转述/.test(s)||
         /[？?]/.test(visible[m.index+s.length]??'')||/[叫请让喊问向对与和跟看见]/.test(subject)||
         speechEvidence(visible,m.index,'离场',id,actors)!==null){
       lead=undefined
@@ -155,7 +161,7 @@ function finalDepartures(visible,roster){
     if(!entry&&!lead)continue
     if(entry)lead={id,start:m.index}
     if(/(?:转身|动身|迈步|举步|走向|走进|走出|步入)/.test(part))detail=true
-    const exit=/(?:离开|离去|离场|走远|远去|飞走|遁去|拂袖而去)(?:了|啦)?\s*$/.exec(part)
+    const exit=/(?:离开|离去|离场|走远|远去|飞走|遁去|拂袖而去|转身(?:便|就)?出(?:了)?门)(?:了|啦)?\s*$/.exec(part)
     const back=/(?:走回|折返|回来|回到|返回|重新出现|再次现身|留在)/.exec(part)
     const action=exit??back
     if(action&&!otherSubject.test(part.slice(0,action.index))&&!/的(?:弟子|同伴|徒弟|师尊)|身[边旁]的|他们|她们/.test(part)){
@@ -177,7 +183,7 @@ function presenceEvidence(save,catalog,visible,{id,status,quote},roster=presence
     const actor=mentions(text,sorted).find(m=>m.id.has(id))
     return actor&&!otherSubject.test(text.slice(actor.end))
   }
-  const departure=/告辞|告别|辞别|离去|离开|离场|道别|分别(?![向为将给收把对拿交是说])|走了(?=$|[。！；，,])|走远|远去|转身(?:就走|(?:朝|向|往)[^，。]{1,10}(?:走去|飞去))|退到|退出|返回|飞走|遁去|消失在|先行一步|走出|拂袖而去|没入|不再同行|(?:沿着?|顺着?)[^，。]{1,8}(?:而去|离去)/
+  const departure=/告辞|告别|辞别|离去|离开|离场|道别|分别(?![向为将给收把对拿交是说])|走了(?=$|[。！；，,])|走远|远去|转身(?:就走|(?:朝|向|往)[^，。]{1,10}(?:走去|飞去))|退到|退出|返回|飞走|遁去|消失在|先行一步|走出|拂袖而去|转身(?:便|就)?出(?:了)?门(?=[。；，,！\s]|$)|没入|不再同行|(?:沿着?|顺着?)[^，。]{1,8}(?:而去|离去)/
   const arrival=/来到|走(?:了?过)?来|入场|走到|赶到|走近|靠近你|走上前|上前来|进来|走进|而入|现身|露面|迎上|迎来|站在|站着|重逢|相见|在场|同行|出现在|会合|回到|行至|落在你/
   const action=status==='离场'?departure:arrival
   const excluded=/未|没(?!入)|不(?:再)?(?:走|离|告|辞|在|去|来|会合|见|曾)|不肯|并非|不会|不愿|不打算|假如|如果|若是|假设|设想|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传音|传闻|梦见|想起|以为|劝|要求|阻止|催促|远远|遥望|远处的|[？?]/
@@ -223,6 +229,29 @@ function presenceEvidence(save,catalog,visible,{id,status,quote},roster=presence
   }
 }
 
+// 旧档已离场、原 ID 的重逢面板已落在主线时，重复报在场不必再证明走进来。
+// 仍须原句中是该人亲自在场，包含点头等当面动作。转述、同名和截断否定均不作证。
+function returnGreeting(visible,quote,id,roster){
+  const {main}=narration(visible)
+  const gesture=/(?:点(?:了)?(?:一?下|点)?头|颔首|回礼|行礼|拱手|招手|施礼|作揖|抱拳)/
+  for(const at of positions(visible,quote.trim())){
+    const part=main.slice(at,at+quote.trim().length)
+    const line=main.slice(0,at).split(/[。！？；\n]/).at(-1)+part+main.slice(at+part.length).split(/[。！；\n]/)[0]
+    const labels=mentions(part,roster.sorted)
+    if(labels.length!==1||labels[0].id.size!==1||!labels[0].id.has(id))continue
+    if(mentions(line,roster.sorted).length!==1||/[？?]|曾经|昨日|记得|如果|假[如使]|将要|打算|准备|想起|传闻|转述|听说|传讯|传音|画像|远处|请|让|别人|旁人|他们|她们|身旁|弟子|同伴|喊道|说过/.test(line))continue
+    const before=part.slice(0,labels[0].at)
+    const tail=part.slice(labels[0].end)
+    const action=gesture.exec(tail)
+    if(!action||otherSubject.test(tail)||/[没未不无]/.test(line.slice(0,line.indexOf(part)+labels[0].end+action.index)))continue
+    if(speechEvidence(visible,at+labels[0].end+action.index,'在场',id)!==null)continue
+    if(/^(?:那位|那名|这位|只见|那|这)?$/.test(before.trim())&&
+       !/向|对|朝|看见|目送/.test(line.slice(0,line.indexOf(part)))&&
+       /^(?:(?:隔着|透过)(?:面纱|面巾|斗笠)|[，,]|又|也|才|便|随即|向[你我他她]|对[你我他她]|朝[你我他她]|轻轻|微微|略微|当面|转身|笑着)*$/.test(tail.slice(0,action.index)))return true
+  }
+  return false
+}
+
 // 只修改结算副本。以实际出场 ID 为边界，重试从原草稿重新计算。
 export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,dead,nodes,world}) {
   const refs=new Set((plan?.refs?.characters ?? []).map(r=>r.id))
@@ -248,7 +277,13 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
         (r.atStart && !replay))
       throw Error('只有上轮末在场且本轮未参与行动的人可从起点离场，不能指定额外变更')
     const complete=r.status==='离场'&&typeof r.quote==='string'&&departures.has(id)&&r.quote.includes(departures.get(id))
-    if(!evidence(r.quote)||!complete&&!presenceEvidence(save,catalog,visible,r,roster)){
+    const entry=plan?.gradePlan?.returns?.find(x=>x.id===id)
+    const panel=entry&&panels?.[entry.panelId]
+    const returning=r.status==='在场'&&refs.has(id)&&desired.has(id)&&!prior.has(id)&&
+      p.npc信息.离场?.状态==='离场'&&panel?.kind==='return'&&panel.characterId===id
+    const proven=evidence(r.quote)&&(complete||presenceEvidence(save,catalog,visible,r,roster)||
+      returning&&returnGreeting(visible,r.quote,id,roster))
+    if(!proven){
       const error=Error(!evidence(r.quote)?'请核对在场变动的人物、唯一 ID、状态和主线正文原句':
         '在场引文须明确指向本人及实际'+r.status+'动作，勿用旁人、意向或含混代词 '+id)
       // 只在退回时找一个可复核的完整分句。沿用原判据，不能用候选句代替重提。
@@ -267,6 +302,7 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
         const quote=[...options,...pairs].find(q=>evidence(q)&&presenceEvidence(save,catalog,visible,{...r,quote:q}))
         if(quote)error.reviewHint='核对 '+id+' 是否确实'+r.status+'。可对照主线原句 '+JSON.stringify(quote)
       }
+      if(returning&&!error.reviewHint)error.reviewHint='已确认 '+id+' 的重逢面板，如仍同场请删除重复在场项。'
       throw error
     }
     checked.set(id,r)
