@@ -181,7 +181,9 @@ function withheld(input,names,recipient,event,events,delivery){
     const targets=named.length?named:previousTargets
     previousTargets=targets
     if(!relevant){
-      if(!refuse.test(part)&&!partial.test(part)&&decision!==false&&(
+      // 只向甲交代“对乙保密”，外层说话的受众依然只有甲。对另一人的拒绝
+      // 不撤销已经给当前收件人的许可，除非玩家改换了受众。
+      if(!refuse.test(part)&&!partial.test(part)&&(!authorized||revision||decision!==false)&&(
         revision||/(?:只|仅|唯独|单独)(?:把|将|向|对|告诉|转告|给|让)/.test(part)||
         !authorized&&!uncertain.test(part)&&named.some(p=>/(?:传给|交代|告知|告诉|转告|向|给|对)$/.test(part.slice(0,p.at)))))stop=true
       continue
@@ -396,7 +398,7 @@ export function verifyDisclosures(archive,memoryDelta,save,visible,playerInput){
     const authorized=new Set([...(prior.knownBy??[]),...(updates?.find(e=>e.id===prior.id)?.addKnownBy??[])])
     for(const e of added){
       if(e.knownBy?.some(id=>!authorized.has(id))&&[e.summary,e.quote,e.note,...(e.keywords??[])].some(v=>fact(v).includes(secret)))
-        throw Error('不能将完整旧秘密另记给未获知者。须先用原事件的 addKnownBy 和本轮传达原句确认知情，异地还须实际送达。')
+        throw Error('不能将私密口令或完整旧秘密另记给未获知者。须先用原事件的 addKnownBy 和本轮传达原句确认知情，异地还须实际送达。')
     }
   }
   if(!updates?.length)return
