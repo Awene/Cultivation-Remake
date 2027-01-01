@@ -1,0 +1,41 @@
+{
+  "runtime": "f9dc9cea843eb7d0fb6f6ffd065b053b0b3825fa",
+  "release": "official/a4f96ca52243ab7568ef87513e93c20e9331e3ff667719ab8ebc799a6bf90ff9",
+  "sources": [
+    "77646f9eabd9e75eb8ad4a68c4caca4fa57505ce",
+    "fe6c4d4871ce5b4e74c3b2b23a833eaadf2dc2d5",
+    "7b7f52980636189e3896419ab8072d662d08cf45",
+    "a273cefa5c69609f994460c7fd8bf42438e2bc37",
+    "1010b336aac18af2762e1da2e5bede5a15150dc7"
+  ],
+  "packages": {
+    "tt": {
+      "files": 891,
+      "sha256": "90a9003b3b75e6e99d783aa4109b8bd4baec7ed9d59f53acb1bdfebcfff44747"
+    },
+    "regular": {
+      "files": 870,
+      "sha256": "046d231a2dc0b5dc830d8f0ea6225b2ec21c51ea99d5bb3abf31ce6958487013"
+    },
+    "full": {
+      "files": 6265,
+      "sha256": "6711ee39170c803b2ab5a49db29496f9c8dac1a6e166bd379c9cc219195b8573"
+    }
+  },
+  "delta": [
+    "extension/cultivation-remake/lib/memory/disclosure.mjs",
+    "extension/cultivation-remake/lib/npc/absence.mjs",
+    "extension/cultivation-remake/lib/npc/evidence.mjs",
+    "extension/cultivation-remake/lib/npc/turn.mjs",
+    "extension/cultivation-remake/src/action-intent.mjs",
+    "extension/cultivation-remake/src/battle-intent.mjs",
+    "extension/cultivation-remake/src/battle-receipts.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/identity.mjs",
+    "extension/cultivation-remake/src/relic-actions.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/status-claims.mjs",
+    "extension/cultivation-remake/src/turn-encounters.mjs",
+    "extension/cultivation-remake/src/turn-facts.mjs"
+  ]
+}
