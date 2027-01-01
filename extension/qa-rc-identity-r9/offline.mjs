@@ -5,10 +5,16 @@ import {registerHooks} from 'node:module'
 // 只读历史 QA 证据。历史观察器使用与本轮相同的 qa-live/run.mjs 和产品模块。
 globalThis.fetch=()=>assert.fail('离线回放禁止外发')
 const show=ref=>execFileSync('git',['show',ref],{encoding:'utf8'})
-// 基线运行时从冻结提交只读加载本次涉及的四个运行模块，不切换或覆盖工作树。
+// 基线运行时从冻结提交只读加载本次涉及的运行模块，不切换或覆盖工作树。
 const baseline=process.argv.includes('--expect-baseline')
+const beforePresence=process.argv.includes('--before-presence')
+if(beforePresence)registerHooks({load(url,ctx,next){
+  const path='extension/cultivation-remake/lib/npc/absence.mjs'
+  if(url.endsWith('/'+path))return {format:'module',shortCircuit:true,source:show('a273cefa5c69609f994460c7fd8bf42438e2bc37:'+path)}
+  return next(url,ctx)
+}})
 if(baseline)registerHooks({load(url,ctx,next){
-  const path=decodeURI(url).match(/extension\/cultivation-remake\/(?:src\/(?:identity|slice-session)|lib\/npc\/(?:evidence|turn))\.mjs$/)?.[0]
+  const path=decodeURI(url).match(/extension\/cultivation-remake\/(?:src\/(?:identity|slice-session)|lib\/npc\/(?:evidence|turn|absence))\.mjs$/)?.[0]
   if(path)return {format:'module',shortCircuit:true,source:show('110f79837c27ef2a5c34a2ff7126f8f0075c5d28:'+path)}
   return next(url,ctx)
 }})
@@ -30,4 +36,4 @@ const H=await import(observer).finally(()=>hook.deregister())
 const X=await import('../qa-live/fixtures.mjs')
 // Only used to match the observed request. Both providers are intercepted in memory.
 const models={deepseek:'deepseek-flash',gemini:'google/gemini-4-hydrogen'}
-export {H,X,baseline,show,models}
+export {H,X,baseline,show,models,beforePresence}

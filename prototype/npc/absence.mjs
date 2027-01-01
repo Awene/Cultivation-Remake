@@ -137,22 +137,56 @@ function presenceNames(save,catalog) {
   return {names,sorted:[...names].sort(([a],[b])=>b.length-a.length)}
 }
 
+// 自动催补和手工引文都回到动词在原文中的位置。“趁甲走远”可能只是耳语的时机，
+// 不能凭截短的“甲走远”把一个仍在同行的人送去单独计时。
+function localMovement(visible,at){
+  const before=visible.slice(Math.max(0,at-48),at).split(/[。！？；，,\n“”‘’「」『』"]/).at(-1)
+  const after=visible.slice(at,at+90).split(/[。！？；\n“”‘’「」『』"]/)[0]
+  if(/^(?:走远|远去)/.test(after)){
+    if(/暂时|暂且|略微|稍微/.test(before)||/^走远了?(?:几步|两步|一点|一小段)/.test(after))return true
+    if(/趁|等|待/.test(before)&&!/(?:告别|独自|告辞|辞别|分头)/.test(before)&&
+        /(?:耳边|耳畔|耳语|附耳|压低声音|听不见|听不清)/.test(after))return true
+  }
+  return /^(?:返回|回到)(?:你|我|众人)(?:身边|身旁|面前|跟前)/.test(after)||
+    /^离开了?(?:自己的)?(?:座位|坐席|椅子)/.test(after)||
+    /^(?:退到|走到|走出|退出|离开|转身)[^，,]{0,12}[，,]?[^，,]{0,6}(?:让位|让路|让座|让开道路)/.test(after)
+}
+
+// 双方的动作要相互印证。单独“错身而过”或向前走几步不是分别。
+// 引文须包含本人及完整动作；相反方向由紧接的主线原文复核。
+function parting(visible,index,entry,line,actors){
+  const before=line.slice(0,entry.at).trim(),after=line.slice(entry.end)
+  const paired=/^(?:就此|就|在此)?(?:分道扬镳|各奔东西|相背走远)(?:了)?$/
+  if((!before&&/^[与和同跟][你我]/.test(after)&&paired.test(after.slice(2)))||
+     (/^[你我][与和同跟]$/.test(before)&&paired.test(after)))return line.trim()
+  if(before||otherSubject.test(after))return
+  const [out,next]=visible.slice(index,index+200).split('。',2)
+  if(!next||out.length>90||!/(?:错身|擦肩)而过[，,][^，,]{0,22}(?:往|朝|向)前走去$/.test(out))return
+  const action=out.slice(entry.end)
+  if(/[！？；\n“”‘’「」『』"<>我你他她]|未|没|不|想|打算|准备|旁人|同伴|弟子|听说|传闻|假如|如果/.test(action))return
+  const opposite=/^\s*[你我](?:也?没再停留[，,])?(?:转身)?(?:朝|向|往)(?:另一头|另一个方向|相反的?方向)[^！？；，,\n“”‘’「」『』"<>]{0,10}(?:迈开步子|走去|走远)(?=[，,！\n]|$)/.exec(next)
+  if(!opposite||actors(out+opposite[0]).size!==1||/同行|一起|打算|准备|不走/.test(opposite[0]))return
+  return out.trim()
+}
+
 // 无论本次核验是否提交了出入记录，都从同一份主线原文重算楼末的强证据。
 // 只跟踪本人独自离场和明确折返，询问、间接转述、意向和离开座位等局部动作不强制离场。
 function finalDepartures(visible,roster){
-  const result=new Map()
+  const result=new Map(),returned=new Map()
   const actors=s=>new Set(mentions(s,roster.sorted).flatMap(m=>[...m.id]))
   let lead,detail=false
   for(const m of visible.matchAll(/[^。！？；，,\n“”‘’「」『』"]+/g)){
     const s=m[0],who=actors(s)
-    if(who.size||/[你我]|旁人|他人|别人/.test(s)){lead=undefined;detail=false}
+    const resume=lead?.left&&/^(?:但|却|又|随后|随即|转身|很快|便|[他她]){0,4}(?:折返|折了回来|走回|回来|回到|(?:仍然?|依旧|继续)(?:与|同|跟|和)[你我](?:同行|同游))/.test(s)
+    if(who.size||(!resume&&(/[你我]|旁人|他人|别人/.test(s)||lead?.left))){lead=undefined;detail=false}
     const id=who.size===1?[...who][0]:!who.size?lead?.id:undefined
     if(!id)continue
     const entry=who.size&&mentions(s,roster.sorted)[0]
     const subject=entry?s.slice(0,entry.at):''
     const part=entry?s.slice(entry.end):s
+    const apart=entry&&parting(visible,m.index,entry,s,actors)
     if(/未|不(?:曾|愿|肯|想|会|再|打算|走|离)|没有|没走|没离|没出|昨天|上次|当时|以前|刚想|假如|若是|如果|打算|准备|想要|即将|将要|正要|目送|看着|听说|昨[夜日]|曾经|回忆|传讯|传音|传闻|梦见|想起|以为|劝|要求|阻止|催促|遥望|远处的|听闻|转述/.test(s)||
-        /[？?]/.test(visible[m.index+s.length]??'')||/[叫请让喊问向对与和跟看见]/.test(subject)||
+        /[？?]/.test(visible[m.index+s.length]??'')||(!apart&&/[叫请让喊问向对与和跟看见]/.test(subject))||
         speechEvidence(visible,m.index,'离场',id,actors)!==null){
       lead=undefined
       continue
@@ -162,19 +196,30 @@ function finalDepartures(visible,roster){
     if(entry)lead={id,start:m.index}
     if(/(?:转身|动身|迈步|举步|走向|走进|走出|步入)/.test(part))detail=true
     const exit=/(?:离开|离去|离场|走远|远去|飞走|遁去|拂袖而去|转身(?:便|就)?出(?:了)?门)(?:了|啦)?\s*$/.exec(part)
-    const back=/(?:走回|折返|回来|回到|返回|重新出现|再次现身|留在)/.exec(part)
+    const back=/(?:走回|折返|回来|回到|返回|重新出现|再次现身|留在|(?:仍然?|依旧|继续)(?:与|同|跟|和)[你我](?:同行|同游))/.exec(part)
+    if(apart){result.set(id,apart);lead={id,start:m.index,left:true};continue}
     const action=exit??back
     if(action&&!otherSubject.test(part.slice(0,action.index))&&!/的(?:弟子|同伴|徒弟|师尊)|身[边旁]的|他们|她们/.test(part)){
-      if(exit)result.set(id,visible.slice(lead.start,m.index+s.length).trim())
-      else result.delete(id)
-      lead=undefined
+      const at=m.index+(entry?.end??0)+action.index
+      if(exit&&!localMovement(visible,at)){
+        result.set(id,visible.slice(lead.start,m.index+s.length).trim())
+        lead={id,start:m.index,left:true}
+      }else{
+        if(back){
+          result.delete(id)
+          // 回到自家山门可能是在离开玩家，不能仅据“返回”抹掉同句的分别证据。
+          if(/折返|回来|同游|同行|重新出现|再次现身/.test(back[0])||
+             /^(?:回到|返回|走回)(?:你|我|众人)(?:身边|身旁|面前|跟前)/.test(part.slice(back.index)))returned.set(id,at)
+        }
+        lead=undefined
+      }
     }else if(!entry&&!detail)lead=undefined
   }
-  return result
+  return {departures:result,returned}
 }
 
 // 只认同一人和同一动作。截去否定词或更换代词的先行人均不能成为证据。
-function presenceEvidence(save,catalog,visible,{id,status,quote},roster=presenceNames(save,catalog)) {
+function presenceEvidence(visible,{id,status,quote},roster,returned) {
   const {names,sorted}=roster
   function actors(text){
     return new Set(mentions(text,sorted).flatMap(m=>[...m.id]))
@@ -208,6 +253,7 @@ function presenceEvidence(save,catalog,visible,{id,status,quote},roster=presence
       const tail=visible.slice(at+part.length).split(/[。！；，,\n“”‘’「」『』"]/)[0]
       const explicit=actors(part)
       const verb=action.exec(part)
+      if(verb&&status==='离场'&&(at+verb.index<(returned.get(id)??0)||localMovement(visible,at+verb.index))){last='';continue}
       const met=explicit.size===1&&!/^的/.test(tail)&&!/[叫请让喊问劝]/.test(prefix+part)?meeting(part):undefined
       const cut=verb?.[0]==='走了'&&tail.trim()
       if((verb||met!==undefined)&&!cut&&!/[叫请让喊]|要求|命令/.test(prefix)&&!excluded.test(prefix+part)&&!/[？?]/.test(tail)&&
@@ -263,7 +309,7 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
     !/[<>]/.test(q) && visible.includes(q.trim())
   if (!Array.isArray(reviews)) throw Error('presenceReviews 必须是数组')
   const roster=presenceNames(save,catalog)
-  const departures=finalDepartures(visible,roster)
+  const {departures,returned}=finalDepartures(visible,roster)
   const checked=new Map()
   for (const r of reviews) {
     const id=r?.id, p=findNpc(save,id)
@@ -281,7 +327,7 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
     const panel=entry&&panels?.[entry.panelId]
     const returning=r.status==='在场'&&refs.has(id)&&desired.has(id)&&!prior.has(id)&&
       p.npc信息.离场?.状态==='离场'&&panel?.kind==='return'&&panel.characterId===id
-    const proven=evidence(r.quote)&&(complete||presenceEvidence(save,catalog,visible,r,roster)||
+    const proven=evidence(r.quote)&&(complete||presenceEvidence(visible,r,roster,returned)||
       returning&&returnGreeting(visible,r.quote,id,roster))
     if(!proven){
       const error=Error(!evidence(r.quote)?'请核对在场变动的人物、唯一 ID、状态和主线正文原句':
@@ -299,7 +345,7 @@ export function settlePresence(save,{start,plan,reviews=[],prose,catalog,panels,
             pairs.push(visible.slice(m.index,next.index+next[0].length).trim())
           if(options.length>=32)break
         }
-        const quote=[...options,...pairs].find(q=>evidence(q)&&presenceEvidence(save,catalog,visible,{...r,quote:q}))
+        const quote=[...options,...pairs].find(q=>evidence(q)&&presenceEvidence(visible,{...r,quote:q},roster,returned))
         if(quote)error.reviewHint='核对 '+id+' 是否确实'+r.status+'。可对照主线原句 '+JSON.stringify(quote)
       }
       if(returning&&!error.reviewHint)error.reviewHint='已确认 '+id+' 的重逢面板，如仍同场请删除重复在场项。'
