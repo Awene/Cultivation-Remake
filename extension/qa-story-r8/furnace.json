@@ -1,0 +1,377 @@
+{
+  "name": "furnace",
+  "order": "赶路前，我用两仪合道炉，照我学会的那张修为丹配方原样炼制一份。成丹后数数有几粒，看看品相，再收进包里。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "plan",
+    "calls": {
+      "deepseek": 5,
+      "gemini": 0
+    },
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "submit_plan_handoff",
+      "submit_plan_handoff"
+    ],
+    "checks": {},
+    "metrics": {
+      "rejected": 2,
+      "settlementAttempts": 0
+    },
+    "rejections": [
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "handoffPanel"
+          }
+        ]
+      }
+    ],
+    "terminalRules": [
+      {
+        "field": "tool",
+        "rule": "handoffPanel"
+      }
+    ],
+    "failure": "PAUSED_VALIDATION_FAILED",
+    "elapsedMs": 5497
+  },
+  "raw": "",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      }
+    ],
+    "chunks": 0,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [],
+    "references": [
+      {
+        "name": false,
+        "present": []
+      },
+      {
+        "name": false,
+        "present": []
+      }
+    ],
+    "announced": [],
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "ed2dbd494d2f4688b6d2f78ec6a74032a0b6ad20d700050982c1dc8d4cd22896",
+      "receivedHash": "c20562c5ad341d4c75d5ee4aa7674e0f6f5a89ccedc1057c10cd1819a86e2b9c",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": [
+              "生产改铸",
+              "物品交易"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "96ea7e6a29489ad8f252b5d22b2169d2c96d84a15c2b200a06109a75897fe037",
+      "receivedHash": "c983dfda1b80ce1c79738de86ab5cd881791616902c7f6150adcd309a7f1bf34",
+      "calls": [
+        {
+          "tool": "inspect_crafting",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "849bf7259a24203391c04f0bd468dc1d3167f63cf1f4549b6f08d6b6368016e8",
+      "receipt": {
+        "hash": "a35487f903af8ae496e5d3c9b80d4137c3a947c30723252e2251a28b8806e20d",
+        "preview": "{\"accepted\":true,\"灵炉\":{\"来源\":\"两仪合道炉\",\"规则\":\"新制与复刻自动叠加普通器具，必成，正常降品后升一品（天封顶），词条预算再增五成。消耗品每份出两件。\"},\"技艺\":{\"炼器\":0,\"驯兽\":0,\"培育\":0,\"医术\":0,\"炼丹\":0,\"制符\":0},\"物品\":[{\"物品ID\":\"制造/1\",\"数量\":10,\"类型\":\"素材\",\"名称\":\"流波莲\",\"描述\":\"根须卷成细环，断面留着一圈淡色的汁痕。\",\"大境界\":\"炼气\",\"品质\":\"玄\",\"五行精华\":{\"金\":0,\"木\":0,\"水\":15,\"火\":0,\"土\":0}},{\"物品ID\":\"制造/2\",\"数量\":10,\"类型\":\"素材\",\"名称\":\"回春灵浆\",\"描述\":\"质地稠厚，用竹签挑起时能牵出一线细丝。\",\"大境界\":\""
+      },
+      "receivedHash": "4700f6de17f1b3cef542c29c56576b3d1eb62bd86ef7c808f79dfe6094b2587a",
+      "calls": [
+        {
+          "tool": "craft_batch",
+          "args": {
+            "step": 1,
+            "quantity": 1,
+            "recipeId": "配方/1"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "1883588975ee51ae2abce7b485c6c449209fde59a99c6474ab064e0f83655889",
+      "receipt": {
+        "hash": "3fbcb7a640410041c2ede36ee6b2b4a45836c67e05edca218630302c0b3be879",
+        "preview": "{\"accepted\":true,\"actionSig\":\"[\\\"craft_batch\\\",{\\\"quantity\\\":1,\\\"recipeId\\\":\\\"配方/1\\\",\\\"step\\\":1}]\",\"panelId\":\"1\",\"result\":{\"status\":\"completed\",\"elapsedSeconds\":3600,\"时间\":{\"年\":7156,\"月\":11,\"日\":12,\"时辰\":\"酉时\",\"秒\":3600},\"地点\":{\"世界\":\"凡界\",\"地域\":\"04 · 辰州\",\"节点\":\"loc_fj_04_005\",\"节点名\":\"松津城\",\"具体地点\":\"客店\"},\"变化\":{},\"生产\":{\"摘要\":\"制成「碧海修为丹」×2，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 1"
+      },
+      "receivedHash": "409a05598dd36e12bea4904cd9c0a34261a8a2402ef5e8213845bac8a583866b",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外",
+              "timeAnchor": "修仙历7156年11月12日戌时",
+              "timeAdvance": "一时辰",
+              "presentNpcIds": []
+            },
+            "beats": [
+              {
+                "order": 1,
+                "panelId": "1",
+                "summary": "酉时客店门外，谢云桥取两仪合道炉，按已学碧海修为丹方投流波莲、回春灵浆各一份，开炉炼丹，历时一时辰。",
+                "observableBy": [
+                  "player"
+                ]
+              },
+              {
+                "order": 2,
+                "panelId": "",
+                "summary": "丹成二粒碧海修为丹，丹纹由浅入深汇于丹心，品相为地品，较原方高一品，功效亦升，谢云桥数过丹数后收入囊中，趁戌时趁早赶路。",
+                "observableBy": [
+                  "player"
+                ]
+              }
+            ],
+            "stopAt": "成丹二粒收妥，准备离开松津城赶路。",
+            "refs": {
+              "mvu": [
+                {
+                  "owner": "player",
+                  "key": "物品.制造/5"
+                }
+              ]
+            },
+            "writingFuel": {
+              "sensory": [
+                "客店门外檐下，冻河吹来的湿冷风",
+                "炉火一明一暗，丹气清甜带一点水生凉意",
+                "开盖时两粒圆润丹药在炉心滚过，丹纹层层内收"
+              ],
+              "pacing": "从投料落炉到守炉、开盖、数丹、收包，一气写完，不插话。",
+              "doNotInvent": [
+                "不得写旁人围观或拦住谢云桥",
+                "不得让丹药被灵气惊动或生异变",
+                "不得把两粒丹写成四粒",
+                "不得写谢云桥已服下丹药"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": true
+      },
+      "bodyHash": "91b80b63fbebcb1c5a3ab4e3e5f823b42155111fd29c5496b6ca004637a322cf",
+      "receipt": {
+        "hash": "8db53ce9f8038c2b54ede741f1d3370830cbb6e977bf53f6afc6c96649bd6235",
+        "preview": "{\"accepted\":false,\"error\":\"面板 1实际用时 3600 秒，叙述折合 7200 秒。请按实际回执修正或略去时长，不要重做行动。\"}"
+      },
+      "receivedHash": "0da4d5dea1de8d69cca9707533f1ea55f0b8d7fb9c1a5274bc3fbe3ad665f27b",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外",
+              "timeAdvance": "一时辰",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "presentNpcIds": []
+            },
+            "beats": [
+              {
+                "observableBy": [
+                  "player"
+                ],
+                "order": 1,
+                "panelId": "1",
+                "summary": "酉时客店门外，谢云桥取两仪合道炉，按已学碧海修为丹方投流波莲、回春灵浆各一份，开炉炼丹，历时一时辰。"
+              },
+              {
+                "observableBy": [
+                  "player"
+                ],
+                "order": 2,
+                "panelId": "",
+                "summary": "丹成二粒碧海修为丹，丹纹由浅入深汇于丹心，品相地品，功效较原方高一品；谢云桥数过丹粒后收入囊中，动身准备赶路。"
+              }
+            ],
+            "stopAt": "成丹二粒收妥，准备离开松津城赶路。",
+            "refs": {
+              "mvu": [
+                {
+                  "key": "物品.制造/5",
+                  "owner": "player"
+                }
+              ]
+            },
+            "writingFuel": {
+              "sensory": [
+                "客店门外檐下，冻河吹来的湿冷风",
+                "炉火一明一暗，丹气清甜带一点水生凉意",
+                "开盖时两粒圆润丹药在炉心滚过，丹纹层层内收"
+              ],
+              "pacing": "从投料落炉到开盖、数丹、收包，一气写完，不插话。",
+              "doNotInvent": [
+                "不得写旁人围观或拦住谢云桥",
+                "不得让丹药被灵气惊动或生异变",
+                "不得把两粒丹写成四粒",
+                "不得写谢云桥已服下丹药"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": null
+  },
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "archive": [],
+    "bag": "d1d8234a715f7cbc853bd1976f2d8ff4ff92bae577e21309a43fcd93d398d01f",
+    "skills": {
+      "战斗类": {
+        "炼体": 0,
+        "御物": 0,
+        "咒法": 0,
+        "神识": 0,
+        "幻术": 0,
+        "阵法": 0
+      },
+      "生产类": {
+        "炼器": 0,
+        "驯兽": 0,
+        "培育": 0,
+        "医术": 0,
+        "炼丹": 0,
+        "制符": 0
+      }
+    },
+    "inventory": [
+      [
+        "制造/1",
+        "流波莲",
+        10
+      ],
+      [
+        "制造/2",
+        "回春灵浆",
+        10
+      ]
+    ]
+  },
+  "first": 5,
+  "total": 5
+}

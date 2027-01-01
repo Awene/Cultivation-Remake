@@ -1,0 +1,25 @@
+[
+  {
+    "text": "未拒绝命令",
+    "writer": false,
+    "error": [
+      "周砚受问心蛊约束，保留意识但不能拒绝玩家命令。"
+    ],
+    "stop": "PAUSED_VALIDATION_FAILED",
+    "committed": false
+  },
+  {
+    "text": "并未拒绝命令",
+    "writer": true,
+    "committed": true
+  },
+  {
+    "text": "拒绝命令",
+    "writer": false,
+    "error": [
+      "周砚受问心蛊约束，保留意识但不能拒绝玩家命令。"
+    ],
+    "stop": "PAUSED_VALIDATION_FAILED",
+    "committed": false
+  }
+]

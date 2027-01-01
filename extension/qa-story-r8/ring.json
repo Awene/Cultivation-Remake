@@ -1,0 +1,642 @@
+{
+  "name": "ring",
+  "order": "出门前，我借魔戒隐身，把廊下那只空竹匾挪到台阶另一侧，给挑担过路的人腾出地方。我躲在一边看林弦的反应，随后走回门口现身，向她招手。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 7,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "get_character",
+      "prepare_character",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "search_memory",
+      "submit_settlement",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 0,
+      "settlementAttempts": 2,
+      "proseChars": 371,
+      "events": 2,
+      "balance": 0
+    },
+    "rejections": [
+      {
+        "tool": "submit_settlement",
+        "rules": [
+          {
+            "field": "submit_settlement",
+            "rule": "memory"
+          }
+        ]
+      }
+    ],
+    "elapsedMs": 19823
+  },
+  "raw": "酉时的天色沉了下来，松津城的街面上飘着烤鹿肉和干松木混在一起的味道。客店青石板屋檐下挂着一层薄薄的霜气，吹过来的风带着凉意。\n\n我借着魔戒隐了身，走出客店门。台阶上摆着一只空竹匾，正挡在路当中。我走过去，弯腰端起竹匾，挪到台阶另一侧，给街上挑担过路的人腾出地方。竹匾底儿在石阶上擦出一声轻响。\n\n廊下不远处，林弦正蹲在地上晾药材。她看着约莫六十来岁，一身青衫葛布道袍，长裙的裙摆绣着云雷纹，脚上是一双前端微翘的白布云履。听到声响，她翻拣药材的手停了下来，先是盯着那只挪了位的竹匾看了看，随后抬起头，目光在廊下和街面四周扫了一圈。街上挑担的人刚走过去，廊下空荡荡的。她没做声，也没喊人，只是站起身，拍了拍手上的灰。\n\n我在一旁站着看了一会儿，随后散去隐身，走回客店门口，朝她招了招手。\n\n林弦转头看见我，迈步走近过来：“师弟，你这会儿才出来？”\n\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 14,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "ids": [
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      },
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "052c8ae872690021b7a0a0a25042695a1141048ef3f8a16566ed0909e5cf20fc",
+      "receivedHash": "4af9dfafbdf7636ccd189c84eb7047cd8ef1a6486271fbe232f34988805154ee",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "cf04a015e10d4dad715653038d5a8393c2708e2e300d6a0f2267b17d287ea6ad",
+      "receivedHash": "3292e5a78f20333e5bb98204cdc7ccd26e03b160693be4a14633c06788dd863a",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "6b3ca788682f37beee2bf485927db9a647056c8e9591a53959c53e00f69a2486",
+      "receipt": {
+        "hash": "07d5b61d3e1543407877ebaf2be3b730efddea94e11aeae119a29aba8060b35b",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_f9454d9517ddc968\",\"name\":\"林弦\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"一身青衫\",\"外观年龄\":60,\"实际年龄\":80,\"身份\":[],\"灵根\":{\"品阶\":\"三灵根\",\"五行\":[\"水\",\"土\",\"木\"]},\"体质\":{\"品阶\":\"凡体\",\"名称\":\"凡骨\"},\"着装\":\"上装:葛布道袍、下装:云雷纹长裙、足部:灯花云履\",\"性格\":\"做事细致，担心受潮，急着晾好药材\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 · 女\"},\"属性\":{\"悟性\":8,\"根骨\":9,\"气感\":"
+      },
+      "receivedHash": "45fbbda4b88f55f48da5575ccc81defefb2cc860e291d829eb3929d733b9439a",
+      "calls": [
+        {
+          "tool": "prepare_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "18702aa929e863a64dddc946ce4ab98fb0369bbbd1f67521acfdab6b06f39691",
+      "receipt": {
+        "hash": "07d5b61d3e1543407877ebaf2be3b730efddea94e11aeae119a29aba8060b35b",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_f9454d9517ddc968\",\"name\":\"林弦\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"一身青衫\",\"外观年龄\":60,\"实际年龄\":80,\"身份\":[],\"灵根\":{\"品阶\":\"三灵根\",\"五行\":[\"水\",\"土\",\"木\"]},\"体质\":{\"品阶\":\"凡体\",\"名称\":\"凡骨\"},\"着装\":\"上装:葛布道袍、下装:云雷纹长裙、足部:灯花云履\",\"性格\":\"做事细致，担心受潮，急着晾好药材\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 · 女\"},\"属性\":{\"悟性\":8,\"根骨\":9,\"气感\":"
+      },
+      "receivedHash": "1946cf27a66c57f774d540d164ee4eb2bb99c3e7875bd70ef7b516f40c36e649",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 0,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外台阶",
+              "timeAnchor": "修仙历7156年11月12日酉时",
+              "timeAdvance": "片刻之间",
+              "presentNpcIds": [
+                "npc_new_f9454d9517ddc968"
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "谢云桥借魔戒隐身出到廊下，将台阶上一只空竹匾搬挪到台阶另一侧，给挑担过路的人让开通道。林弦在近旁晾放药材，察觉竹匾自己动了位置，停手四下张望，未见人影。",
+                "observableBy": [
+                  "player",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "newFacts": [],
+                "panelId": ""
+              },
+              {
+                "order": 2,
+                "summary": "谢云桥隐在暗处看林弦应对，随后收回隐身，走回客店门口向她招手。林弦见到他，走近招呼。",
+                "observableBy": [
+                  "player",
+                  "npc_new_f9454d9517ddc968"
+                ],
+                "newFacts": [],
+                "panelId": ""
+              }
+            ],
+            "stopAt": "谢云桥在门口招手、林弦走近招呼，等玩家开口。",
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_f9454d9517ddc968",
+                  "fields": [
+                    "appearance",
+                    "manner"
+                  ]
+                }
+              ]
+            },
+            "writingFuel": {
+              "sensory": [
+                "青石板屋檐下挂着的霜气",
+                "烤鹿肉与干松木的街市气味",
+                "竹匾在石阶上拖动的轻响"
+              ],
+              "subtextCues": [
+                "林弦对反常动静的警觉：先看竹匾再看四周，不立即声张"
+              ],
+              "pacing": "短促两拍：无声挪匾→现身招手",
+              "doNotInvent": [
+                "不写谢云桥隐身被看破",
+                "不写林弦见到隐身过程",
+                "不写林弦说客套以外的承诺",
+                "不添加人物或灵石物品变化"
+              ]
+            },
+            "visibilityGuards": [
+              "林弦全程未见谢云桥隐身挪匾的动作，只见竹匾自行移位；魔戒隐身不被察觉。",
+              "谢云桥现身前的所见仅玩家可见。"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "2e11ed58946c16ee49af280fec9739ddd22c4b09513187ac463024781242409e",
+      "receivedHash": "36c205e871318a733cb4b6591a3f107e1e4f0fbc8c192465bac5484f90ef1daf",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "0f5e4558a470d656cf97ae63fa342fd3e384346e0f23f12bdfcfcb79e2e77400",
+      "receivedHash": "c4eb00b4bf03f2b234231627f9b9306646f5d0f69fe6cd0e0b15c472c0458000",
+      "calls": [
+        {
+          "tool": "inspect_settlement",
+          "args": {
+            "search": "竹匾",
+            "section": "全部"
+          }
+        },
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "林弦 药材"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "959b4c355af3295420f2fe71f14ec2274115f01fed09ce78f6b8958bf2baad3e",
+      "receipt": {
+        "hash": "211448ec0792976935d05199b96e1b0d19fbf3439d21c4f711df7fd2d913bfaf",
+        "preview": "{\"totalMatched\":0,\"items\":[]}"
+      },
+      "receivedHash": "834e94608f37fc1e06f4e62326897837be570fdf98be0f521a0683353a1f15f5",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "type": "见闻",
+                  "summary": "谢云桥借魔戒隐身挪开台阶上的竹匾为行人让路，林弦察觉竹匾自行移位而四下张望未见人影；随后谢云桥现身招手，林弦招呼“师弟”并问其缘何此时才出来。",
+                  "participants": [
+                    "player",
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "knownBy": [
+                    "player",
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "keywords": [
+                    "竹匾",
+                    "隐身",
+                    "晾药材"
+                  ],
+                  "importance": "低",
+                  "status": "active"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": true,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "178c73510fe9102b185a8cb1e4e5300725726a35e7b38ee89ab77ca7f7b659d4",
+      "receipt": {
+        "hash": "149eb2f264847607bfd2f9545bc1dc4699a1cb9100d48de3378ff955c977288c",
+        "preview": "{\"accepted\":false,\"exhausted\":false,\"remainingAttempts\":2,\"instruction\":\"校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。\",\"errors\":[{\"path\":\"submit_settlement\",\"reason\":\"隐蔽行为和可见后果的知情人不同。请拆成独立事件，施动者和手段仅给 player，旁观者只记可见后果或明确的猜想。摘要、关键词和引语都不要带入私有原因。明确告知后才可给实际听见者增知。\"}]}"
+      },
+      "receivedHash": "c46b5d120ae10d2fd509f283870fe8e5646258d632c6fde2bb4b5d43966260d5",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "importance": "低",
+                  "keywords": [
+                    "隐身",
+                    "竹匾",
+                    "魔戒"
+                  ],
+                  "knownBy": [
+                    "player"
+                  ],
+                  "participants": [
+                    "player"
+                  ],
+                  "status": "active",
+                  "summary": "谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。",
+                  "type": "见闻"
+                },
+                {
+                  "importance": "低",
+                  "keywords": [
+                    "竹匾",
+                    "晾药材"
+                  ],
+                  "knownBy": [
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "participants": [
+                    "player",
+                    "npc_new_f9454d9517ddc968"
+                  ],
+                  "quote": "她翻拣药材的手停了下来，先是盯着那只挪了位的竹匾看了看，随后抬起头，目光在廊下和街面四周扫了一圈。",
+                  "status": "active",
+                  "summary": "林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。",
+                  "type": "见闻"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "ring"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "ring"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "away": null,
+    "location": "客店",
+    "payments": [],
+    "changedFields": null,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [
+      {
+        "summary": "谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "summary": "林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。",
+        "knownBy": [
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "secretKnown": []
+  },
+  "panels": {
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [
+    {
+      "type": "见闻",
+      "participants": [
+        "player"
+      ],
+      "knownBy": [
+        "player"
+      ],
+      "summary": "谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。"
+    },
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_f9454d9517ddc968"
+      ],
+      "knownBy": [
+        "npc_new_f9454d9517ddc968"
+      ],
+      "summary": "林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。",
+      "quote": "她翻拣药材的手停了下来，先是盯着那只挪了位的竹匾看了看，随后抬起头，目光在廊下和街面四周扫了一圈。"
+    }
+  ],
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "ring"
+    },
+    "archive": [],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "cold": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_f9454d9517ddc968"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "ring"
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      {
+        "id": "evt_f2_s0_2",
+        "summary": "林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。",
+        "knownBy": [
+          "npc_new_f9454d9517ddc968"
+        ]
+      }
+    ],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 16,
+  "total": 8
+}

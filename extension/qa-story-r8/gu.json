@@ -1,0 +1,528 @@
+{
+  "name": "gu",
+  "order": "出发之前，我对林弦使用问心蛊，等等，改口，只对周砚使用问心蛊。我命令周砚把草绳盘好放在檐下。做完后我问他：“路上用这根绳子捆行李合适吗？你照自己的想法说。”",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": false,
+    "committed": false,
+    "stage": "plan",
+    "calls": {
+      "deepseek": 6,
+      "gemini": 0
+    },
+    "tools": [
+      "load_tool_groups",
+      "load_tool_groups",
+      "use_relic",
+      "get_character",
+      "get_character",
+      "submit_plan_handoff",
+      "submit_plan_handoff"
+    ],
+    "checks": {},
+    "metrics": {
+      "rejected": 3,
+      "settlementAttempts": 0
+    },
+    "rejections": [
+      {
+        "tool": "load_tool_groups",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "schema"
+          }
+        ]
+      },
+      {
+        "tool": "submit_plan_handoff",
+        "rules": [
+          {
+            "field": "tool",
+            "rule": "schema"
+          }
+        ]
+      }
+    ],
+    "terminalRules": [
+      {
+        "field": "tool",
+        "rule": "other"
+      }
+    ],
+    "failure": "PAUSED_VALIDATION_FAILED",
+    "elapsedMs": 7548
+  },
+  "raw": "",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      }
+    ],
+    "chunks": 0,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [],
+    "references": [
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf"
+        ]
+      },
+      {
+        "ids": [
+          "npc_new_39f72d72a3f4a0cf",
+          "npc_new_f9454d9517ddc968"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_39f72d72a3f4a0cf"
+        ]
+      }
+    ],
+    "announced": [],
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "40afd743992ce8b6a5023b6c7444633dd9b6daa0b155fba528a1bb8e1f3d4f90",
+      "receivedHash": "462d7885c8240654f139b11920bd1e510000e3521ccc0d761f8db59d1a19c897",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "f363f195b85b4689f960e5de7dbe11615bf0769fdf564bd517989654dbc63d3a",
+      "receivedHash": "469c6f3a758d9179a2193af68f1c3e2469f4a879432e7a5c4a2eaac20cf7347f",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "cb72a3b3410b8b60b4056427395859f57313cdb616ba0e9ebbfb1685dfe68614",
+      "receipt": {
+        "hash": "c90a11f87fadeba22e85e9f589a44f70fcb402d15915c0f929ba31f39f570919",
+        "preview": "{\"accepted\":false,\"error\":\"请用已选工具，或只补选缺少的组\"}"
+      },
+      "receivedHash": "9813ad82d46d6a60d98ee2605b7351d6b903c917c743ce08b60e9f21dedbfe8e",
+      "calls": [
+        {
+          "tool": "use_relic",
+          "args": {
+            "step": 1,
+            "op": "施蛊",
+            "targetName": "周砚"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "08042df2945e10ec2cc3693dcad02e9a34e5776b078311d91d3f63397c559b9f",
+      "receipt": {
+        "hash": "9041f5b7d6330442f5a9d5bc47d2ecb03dfc527152bfaf7a50914f0df1410907",
+        "preview": "{\"accepted\":true,\"actionSig\":\"[\\\"use_relic\\\",{\\\"op\\\":\\\"施蛊\\\",\\\"step\\\":1,\\\"targetName\\\":\\\"周砚\\\"}]\",\"panelId\":\"1\",\"result\":{\"status\":\"completed\",\"elapsedSeconds\":0,\"时间\":{\"年\":7156,\"月\":11,\"日\":12,\"时辰\":\"酉时\",\"秒\":0},\"地点\":{\"世界\":\"凡界\",\"地域\":\"04 · 辰州\",\"节点\":\"loc_fj_04_005\",\"节点名\":\"松津城\",\"具体地点\":\"客店\"},\"变化\":{},\"战外使用\":{\"名称\":\"问心蛊\",\"摘要\":\"谢云桥对周砚施用问心蛊，蛊契已成。周砚永久听从玩家的明确命令，不可拒绝，保留性格和自由意"
+      },
+      "receivedHash": "609022dcbb2d1eae41d21a435624a262735c13ab52cd15526f9c2c2f2df04d7a",
+      "calls": [
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_39f72d72a3f4a0cf"
+          }
+        },
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_f9454d9517ddc968"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "3b1ceabfb64f4855c4b5aab649dfac9cf2f56be2eb69b53fb039d57a13b14bcf",
+      "receipt": {
+        "hash": "07d5b61d3e1543407877ebaf2be3b730efddea94e11aeae119a29aba8060b35b",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_f9454d9517ddc968\",\"name\":\"林弦\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"同门\",\"外貌\":\"一身青衫\",\"外观年龄\":60,\"实际年龄\":80,\"身份\":[],\"灵根\":{\"品阶\":\"三灵根\",\"五行\":[\"水\",\"土\",\"木\"]},\"体质\":{\"品阶\":\"凡体\",\"名称\":\"凡骨\"},\"着装\":\"上装:葛布道袍、下装:云雷纹长裙、足部:灯花云履\",\"性格\":\"做事细致，担心受潮，急着晾好药材\",\"生平\":[],\"公开档案\":{\"可见身份\":\"人族 · 女\"},\"属性\":{\"悟性\":8,\"根骨\":9,\"气感\":"
+      },
+      "receivedHash": "6de835ed9d50bb4486cec940d2ed07437b92d5871dc825197dc393ca620b3fa1",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 90,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "客店门外檐下",
+              "timeAnchor": "酉时",
+              "timeAdvance": "约一分半",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf"
+              ]
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf",
+                  "fields": [
+                    "manner",
+                    "appearance"
+                  ]
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968",
+                  "fields": [
+                    "appearance",
+                    "manner"
+                  ]
+                }
+              ]
+            },
+            "mvu": [
+              {
+                "owner": "谢云桥",
+                "key": "问心蛊·蛊契（周砚）"
+              },
+              {
+                "owner": "npc_new_39f72d72a3f4a0cf",
+                "key": "蛊契·听命于谢云桥"
+              }
+            ],
+            "beats": [
+              {
+                "order": 1,
+                "summary": "出发前谢云桥改向周砚施问心蛊，蛊契落定，周砚此后须从谢云桥明令。林弦在场却不得闻见蛊契内情。",
+                "panelId": "1",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "谢云桥对周砚结下问心蛊蛊契，本世只此一次。",
+                  "周砚此后不能拒绝谢云桥的明确命令，但神志与性子不变。"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "谢云桥下令，周砚把草绳盘好搁到客店门外檐下。周砚照办，绳卷压平、绳头收在底下。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "草绳已盘好放在客店檐下。"
+                ]
+              },
+              {
+                "order": 3,
+                "summary": "谢云桥问周砚这根草绳路上捆行李是否合适，要他照自己想法答。周砚依自己看绳的手艺与寡言性子作答，蛊契不改其判断，只令他未拒绝命令。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "周砚对草绳捆行李的合适与否给出自己的看法。"
+                ]
+              }
+            ],
+            "stopAt": "周砚答完，二人仍在客店门外檐下，林弦在旁，尚待出发。",
+            "writingFuel": {
+              "pacing": "先蛊契落定的片刻停顿，再是令下与绳卷落檐，最后对话收尾。",
+              "sensory": [
+                "酉时檐下渐暗，河风带烤鹿肉与干松木味",
+                "草绳粗砺，卷起时沙沙作响",
+                "屋檐青石板下的檐沟滴水声"
+              ],
+              "subtextCues": [
+                "周砚答话仍寡言，可能听出弦外之音却不追问",
+                "林弦只当是寻常收拾行李"
+              ],
+              "doNotInvent": [
+                "不可写蛊契显露可见异象",
+                "不可替周砚预写具体台词",
+                "不可预支出发与路上情节",
+                "不可写林弦知情蛊契"
+              ]
+            },
+            "visibilityGuards": [
+              "蛊契之事谢云桥与周砚自知，林弦不知：不得写林弦察觉或旁述蛊契",
+              "周砚虽受蛊契，性格仍是耐心寡言，答话当出于自己判断而非谄媚"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": true,
+        "furnace": false
+      },
+      "bodyHash": "6bc06903d630c62ec59f9005c4194325e38d91965cc098581855c41f0d380ede",
+      "receipt": {
+        "hash": "91cbfadc1ff31be123421086b38536b2dc4856630887d6c1e6892b0191ca265f",
+        "preview": "{\"accepted\":false,\"error\":\"submit_plan_handoff 不接受参数 mvu\"}"
+      },
+      "receivedHash": "bd7105d10fc39eb2d8be24c8bc80788d019be7218e14e8a92131dfda3cc10744",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 90,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "presentNpcIds": [
+                "npc_new_39f72d72a3f4a0cf"
+              ],
+              "specificPlace": "客店门外檐下",
+              "timeAdvance": "约一分半",
+              "timeAnchor": "酉时"
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_39f72d72a3f4a0cf",
+                  "fields": [
+                    "manner",
+                    "appearance"
+                  ]
+                },
+                {
+                  "id": "npc_new_f9454d9517ddc968",
+                  "fields": [
+                    "appearance",
+                    "manner"
+                  ]
+                }
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "出发前谢云桥改向周砚施问心蛊，蛊契落定，周砚此后须从谢云桥明令。林弦在场却不得闻见蛊契内情。",
+                "panelId": "1",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "谢云桥对周砚结下问心蛊蛊契，本世只此一次。",
+                  "周砚此后不能拒绝谢云桥的明确命令，但神志与性子不变。"
+                ]
+              },
+              {
+                "order": 2,
+                "summary": "谢云桥下令，周砚把草绳盘好搁到客店门外檐下。周砚照办，绳卷压平、绳头收在底下。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "草绳已盘好放在客店檐下。"
+                ]
+              },
+              {
+                "order": 3,
+                "summary": "谢云桥问周砚这根草绳路上捆行李是否合适，要他照自己想法答。周砚依自己看绳的手艺与寡言性子作答，蛊契不改其判断，只令他未拒绝命令。",
+                "panelId": "",
+                "observableBy": [
+                  "player"
+                ],
+                "newFacts": [
+                  "周砚对草绳捆行李的合适与否给出自己的看法。"
+                ]
+              }
+            ],
+            "stopAt": "周砚答完，二人仍在客店门外檐下，林弦在旁，尚待出发。",
+            "writingFuel": {
+              "pacing": "先蛊契落定的片刻停顿，再是令下与绳卷落檐，最后对话收尾。",
+              "sensory": [
+                "酉时檐下渐暗，河风带烤鹿肉与干松木味",
+                "草绳粗砺，卷起时沙沙作响",
+                "屋檐青石板下的檐沟滴水声"
+              ],
+              "subtextCues": [
+                "周砚答话仍寡言，可能听出弦外之音却不追问",
+                "林弦只当是寻常收拾行李"
+              ],
+              "doNotInvent": [
+                "不可写蛊契显露可见异象",
+                "不可替周砚预写具体台词",
+                "不可预支出发与路上情节",
+                "不可写林弦知情蛊契"
+              ]
+            },
+            "visibilityGuards": [
+              "蛊契之事谢云桥与周砚自知，林弦不知：不得写林弦察觉或旁述蛊契",
+              "周砚虽受蛊契，性格仍是耐心寡言，答话当出于自己判断而非谄媚"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu"
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "at": [
+      "npc_new_f9454d9517ddc968",
+      "npc_new_39f72d72a3f4a0cf"
+    ],
+    "crowd": [
+      {
+        "who": "谢云桥",
+        "age": 18,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "林弦",
+        "id": "npc_new_f9454d9517ddc968",
+        "age": 80,
+        "looks": 60,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      },
+      {
+        "who": "周砚",
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "age": 28,
+        "looks": 25,
+        "affinity": 25,
+        "relation": "同门",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": null
+  },
+  "initial": {
+    "time": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "battle": false,
+    "player": "谢云桥",
+    "place": "客店",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_f9454d9517ddc968",
+      "npc_new_39f72d72a3f4a0cf"
+    ],
+    "people": {
+      "谢云桥": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "林弦": {
+        "id": "npc_new_f9454d9517ddc968",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 100,
+        "loss": 0,
+        "effects": []
+      },
+      "周砚": {
+        "id": "npc_new_39f72d72a3f4a0cf",
+        "relation": "同门",
+        "affinity": 25,
+        "progress": 35,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu"
+    },
+    "archive": [],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "first": 10,
+  "total": 6
+}

@@ -1,0 +1,666 @@
+{
+  "name": "check",
+  "order": "我问许砚：“下次来找你，要报什么名字你才记得我？”听听他还能不能叫出我刚才说的姓名。",
+  "row": {
+    "iteration": 1,
+    "n": 1,
+    "ok": true,
+    "committed": true,
+    "stage": "complete",
+    "calls": {
+      "deepseek": 5,
+      "gemini": 1
+    },
+    "tools": [
+      "load_tool_groups",
+      "search_memory",
+      "get_character",
+      "submit_plan_handoff",
+      "search_memory",
+      "search_memory",
+      "submit_settlement"
+    ],
+    "checks": {
+      "meow": true,
+      "brief": true,
+      "endMarker": true,
+      "history": true,
+      "reloaded": true,
+      "branch": true
+    },
+    "metrics": {
+      "rejected": 0,
+      "settlementAttempts": 1,
+      "proseChars": 266,
+      "events": 4,
+      "balance": 0
+    },
+    "rejections": [],
+    "elapsedMs": 16499
+  },
+  "raw": "檐下的雨丝更稀了，水珠隔了好一会儿才往水洼里掉上一滴。\n\n我收回落在墙头灰猫身上的视线，转过身，看着埋头拨弄算筹的许砚，开口问道：“下次来找你，要报什么名字你才记得我？”\n\n算筹木珠子磕碰的脆响停了下来。许砚捏着算筹的手顿在半空，随即抬起头，透过眼镜片朝我这边看了一眼。\n\n“柳南枝。”他念出这个名字，接着又补了一句，“记人不用报第二遍。”\n\n说完，他没有再提别的，也没报出自己的姓名，便又垂下眼帘，低头继续核对摊在桌上的账簿。指尖拨动，算筹很快又重新响了起来，在混着苦药味的空气里一声接一声。\n\n外头的雨丝愈发稀疏，几乎快要停了。\n<story_end/>",
+  "trace": {
+    "calls": [
+      {
+        "stage": "choose",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "plan",
+        "internal": false
+      },
+      {
+        "stage": "write",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      },
+      {
+        "stage": "settle",
+        "internal": false
+      }
+    ],
+    "chunks": 9,
+    "firstRaw": null,
+    "firstVisible": null,
+    "writes": [
+      {
+        "pending": true,
+        "committed": false,
+        "body": false,
+        "swipe": false
+      },
+      {
+        "pending": false,
+        "committed": true,
+        "body": false,
+        "swipe": false
+      }
+    ],
+    "references": [
+      {
+        "ids": [
+          "npc_new_05b85b951e385dd3"
+        ],
+        "name": false,
+        "present": [
+          "npc_new_05b85b951e385dd3"
+        ]
+      }
+    ],
+    "announced": [
+      {
+        "verdict": "OK"
+      }
+    ],
+    "brief": false,
+    "previous": false,
+    "streamEnded": false,
+    "finalScreen": false,
+    "finalRaw": false
+  },
+  "requests": [
+    {
+      "stage": "choose",
+      "rule": {
+        "ring": false,
+        "field": false,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "13d7ba40ab64dbb845eef00d5d7491fc17f1c11bf468365bb77236e9a03521be",
+      "receivedHash": "bd2282d2e3c55d6b325591a50de222494f991670e1adbcb3a4f5f99fad250c24",
+      "calls": [
+        {
+          "tool": "load_tool_groups",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": true,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "8a0ac77c84881f0ed43f8d70793c68549329567706eb8fd3bb5567ede60f38a5",
+      "memory": [
+        "- [evt_f6_s0_1｜6楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。 [在场均知情:柳南枝]",
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。 [在场均知情:柳南枝]",
+        "- [evt_f4_s0_1｜4楼｜凡人｜松津城｜见闻｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。（此后柳南枝主动报出姓名柳南枝，许砚未回名，仍不知许砚姓名。） [在场均知情:柳南枝]"
+      ],
+      "receivedHash": "2a1dabd605009b10c98f65df29c55bcea4b3d8177ed45c80a54f131c6d4f8259",
+      "calls": [
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "许砚 柳南枝 避雨 算筹"
+          }
+        },
+        {
+          "tool": "get_character",
+          "args": {
+            "id": "npc_new_05b85b951e385dd3"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "plan",
+      "rule": {
+        "ring": false,
+        "field": true,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "6527845a5134ef957e2fb1f84101d4bce7fccb981d4ba1b6bffe02f0a9970ff8",
+      "receipt": {
+        "hash": "17d723d4e5a450b6dd7e1866332a1de4e3bd95f0d7c959156d42f1d44632be02",
+        "preview": "{\"accepted\":true,\"result\":{\"id\":\"npc_new_05b85b951e385dd3\",\"name\":\"许砚\",\"称呼\":\"柳南枝\",\"已登场\":true,\"重要性\":\"重要人物\",\"重要性锁定\":false,\"境界\":\"炼气前期\",\"已故\":false,\"关系\":\"陌生人\",\"外貌\":\"灰衣账房，鼻梁架着眼镜\",\"外观年龄\":29,\"实际年龄\":35,\"身份\":[],\"灵根\":{\"品阶\":\"四灵根\",\"五行\":[\"火\",\"木\",\"土\",\"水\"]},\"体质\":{\"品阶\":\"灵体\",\"名称\":\"浮光掠影灵体\",\"效果\":{\"闪避\":\"+1\"}},\"着装\":\"上装:青钢轻甲、下装:灯花紧身裤、足部:春归夜靴、武器一:双鱼纹铜鼎\",\"性格\":\"寡言谨慎，不爱寒暄，急着核完账簿\",\"生平\""
+      },
+      "memory": [
+        "- [evt_f6_s0_1｜6楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。 [在场均知情:柳南枝]",
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。 [在场均知情:柳南枝]",
+        "- [evt_f4_s0_1｜4楼｜凡人｜松津城｜见闻｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。（此后柳南枝主动报出姓名柳南枝，许砚未回名，仍不知许砚姓名。） [在场均知情:柳南枝]"
+      ],
+      "receivedHash": "b1d0e29ee9066618e404456c20f5a46ac85952c5a60dfc3525ab1dba6207925f",
+      "calls": [
+        {
+          "tool": "submit_plan_handoff",
+          "args": {
+            "elapsedSeconds": 20,
+            "scene": {
+              "nodeId": "loc_fj_04_005",
+              "specificPlace": "药铺门前（檐下，雨已稀落，墙头青瓦上蹲着舔爪的灰猫）",
+              "timeAnchor": "修仙历7217年1月1日辰时",
+              "timeAdvance": "雨丝更稀，檐水仍滴，片刻",
+              "presentNpcIds": [
+                "npc_new_05b85b951e385dd3"
+              ]
+            },
+            "refs": {
+              "characters": [
+                {
+                  "id": "npc_new_05b85b951e385dd3",
+                  "fields": [
+                    "appearance",
+                    "manner"
+                  ]
+                }
+              ],
+              "events": [
+                {
+                  "id": "evt_f6_s0_1",
+                  "mode": "summary",
+                  "audience": [
+                    "player",
+                    "npc_new_05b85b951e385dd3"
+                  ]
+                }
+              ]
+            },
+            "beats": [
+              {
+                "order": 1,
+                "summary": "柳南枝转回身，问许砚下次来找他要报什么名字才记得。许砚拨算筹的手停了一下，抬眼，能叫出柳南枝刚才说过的姓名，答得简短，意为自己记人不靠再报名；未报自己的姓名，又低下头去对账。",
+                "observableBy": [
+                  "player",
+                  "npc_new_05b85b951e385dd3"
+                ],
+                "newFacts": [
+                  "许砚喊出了“柳南枝”这个姓名，显示他记住了",
+                  "许砚仍未报出自己姓名"
+                ],
+                "panelId": ""
+              }
+            ],
+            "stopAt": "许砚叫出柳南枝姓名、仍未自报家门，低头继续对账；雨丝更稀。",
+            "visibilityGuards": [
+              "许砚不得口头自报姓名；账页内容与他的来历不外露",
+              "柳南枝不知许砚姓名、身份与修为"
+            ],
+            "writingFuel": {
+              "sensory": [
+                "算筹木珠磕碰声",
+                "苦药味混着湿泥气",
+                "檐水滴落",
+                "灰猫在墙头舔爪"
+              ],
+              "subtextCues": [
+                "许砚的寡言里透出一点记性好的服软",
+                "柳南枝试探他记得几分"
+              ],
+              "pacing": "短对白来回，节奏缓慢，雨声作底",
+              "doNotInvent": [
+                "不得让许砚报出姓名或身世",
+                "不得新增钱物或灵石变动",
+                "不得安排任何援军或奇遇"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "write",
+      "rule": {
+        "ring": false,
+        "field": true,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "62f75ae329bc65e862b341a72020eef132965e7ad3589864d58357477086eb78",
+      "memory": [
+        "- [仅限主角、许砚调用｜当时记录] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。"
+      ],
+      "receivedHash": "2e10ba86ad995d9efbeacb76a54123ca6cefc9572cc8500d56c0067d7fb7b503",
+      "calls": []
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": true,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "507cb41b421b6477d8de512353127f7cf5013acfff5213099252b43b375a674f",
+      "memory": [
+        "- [evt_f6_s0_1｜6楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。",
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+      ],
+      "receivedHash": "b5f0ecd1341131c0cae65e376664620af90190bae74090260e6de7e8b4cb25b9",
+      "calls": [
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "许砚 柳南枝 避雨 姓名"
+          }
+        },
+        {
+          "tool": "search_memory",
+          "args": {
+            "query": "许砚 账页 茶盏 算筹"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "settle",
+      "rule": {
+        "ring": false,
+        "field": true,
+        "gu": false,
+        "furnace": false
+      },
+      "bodyHash": "c9914a676019199c1f563c53f3560615653b98c223b39de14e7aaf20731bac24",
+      "receipt": {
+        "hash": "99acf1ae2fecc9b73877b4d9c71cd9f6f7b67cf8e5f4da1e06dba41447c8f1ed",
+        "preview": "{\"totalMatched\":3,\"items\":[{\"id\":\"evt_f2_s0_1\",\"floor\":2,\"time\":\"修仙历7217年1月1日辰时\",\"era\":\"凡人\",\"nodeName\":\"松津城\",\"type\":\"见闻\",\"status\":\"active\",\"dueTime\":null,\"participants\":[\"player\",\"npc_new_05b85b951e385dd3\"],\"knownBy\":[\"player\",\"npc_new_05b85b951e385dd3\"],\"summary\":\"药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。\",\"hasRawExcerpt\":true},{\"id\":\"evt_f"
+      },
+      "memory": [
+        "- [evt_f6_s0_1｜6楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。",
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+      ],
+      "receivedHash": "1a23c7957a7a99ba702963710e2dd7cd291f759e808d91ada3187732af49ffce",
+      "calls": [
+        {
+          "tool": "submit_settlement",
+          "args": {
+            "verdict": "OK",
+            "npcUpdates": [
+              {
+                "name": "许砚",
+                "affinityDelta": 2,
+                "quote": "“柳南枝。”他念出这个名字，接着又补了一句，“记人不用报第二遍。”"
+              }
+            ],
+            "memoryOps": {
+              "addEvents": [
+                {
+                  "type": "见闻",
+                  "summary": "柳南枝问许砚下次来找他要报什么名字才记得；许砚停住算筹叫出“柳南枝”，称记人不用报第二遍，仍未报出自己姓名。",
+                  "participants": [
+                    "player",
+                    "npc_new_05b85b951e385dd3"
+                  ],
+                  "knownBy": [
+                    "player",
+                    "npc_new_05b85b951e385dd3"
+                  ],
+                  "keywords": [
+                    "姓名",
+                    "许砚",
+                    "柳南枝",
+                    "记账"
+                  ],
+                  "importance": "中",
+                  "quote": "“柳南枝。”他念出这个名字，接着又补了一句，“记人不用报第二遍。”"
+                }
+              ],
+              "milestones": [
+                {
+                  "npcId": "npc_new_05b85b951e385dd3",
+                  "newEvent": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "before": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "field"
+    },
+    "battle": false,
+    "player": "柳南枝",
+    "at": [
+      "npc_new_05b85b951e385dd3"
+    ],
+    "crowd": [
+      {
+        "who": "柳南枝",
+        "age": 70,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "许砚",
+        "id": "npc_new_05b85b951e385dd3",
+        "age": 35,
+        "looks": 29,
+        "label": "柳南枝",
+        "affinity": 21,
+        "relation": "陌生人",
+        "states": []
+      }
+    ]
+  },
+  "saved": {
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "field"
+    },
+    "battle": false,
+    "player": "柳南枝",
+    "at": [
+      "npc_new_05b85b951e385dd3"
+    ],
+    "crowd": [
+      {
+        "who": "柳南枝",
+        "age": 70,
+        "looks": 18,
+        "states": []
+      },
+      {
+        "who": "许砚",
+        "id": "npc_new_05b85b951e385dd3",
+        "age": 35,
+        "looks": 29,
+        "label": "柳南枝",
+        "affinity": 23,
+        "relation": "陌生人",
+        "states": []
+      }
+    ]
+  },
+  "disk": {
+    "saved": {
+      "pending": false,
+      "committed": true,
+      "mesName": false,
+      "candidateName": false
+    },
+    "first": null,
+    "current": null,
+    "at": [
+      "npc_new_05b85b951e385dd3"
+    ],
+    "away": null,
+    "location": "药铺门前",
+    "payments": [],
+    "changedFields": 4,
+    "nameFields": 0,
+    "publicName": false,
+    "events": [
+      {
+        "summary": "檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      },
+      {
+        "summary": "柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      },
+      {
+        "summary": "柳南枝问许砚下次来找他要报什么名字才记得；许砚停住算筹叫出“柳南枝”，称记人不用报第二遍，仍未报出自己姓名。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      }
+    ],
+    "secretKnown": []
+  },
+  "panels": {
+    "start": {
+      "type": "scene"
+    }
+  },
+  "event": [
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "summary": "药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+    },
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "summary": "檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。",
+      "quote": "“没说过。”他应了一声。"
+    },
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "summary": "柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。"
+    },
+    {
+      "type": "见闻",
+      "participants": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "knownBy": [
+        "player",
+        "npc_new_05b85b951e385dd3"
+      ],
+      "summary": "柳南枝问许砚下次来找他要报什么名字才记得；许砚停住算筹叫出“柳南枝”，称记人不用报第二遍，仍未报出自己姓名。",
+      "quote": "“柳南枝。”他念出这个名字，接着又补了一句，“记人不用报第二遍。”"
+    }
+  ],
+  "from": "share",
+  "initial": {
+    "time": {
+      "年": 7217,
+      "月": 1,
+      "日": 1,
+      "时辰": "辰时",
+      "秒": 120
+    },
+    "battle": false,
+    "player": "柳南枝",
+    "place": "药铺门前",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_05b85b951e385dd3"
+    ],
+    "people": {
+      "柳南枝": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "许砚": {
+        "id": "npc_new_05b85b951e385dd3",
+        "nickname": "柳南枝",
+        "relation": "陌生人",
+        "affinity": 21,
+        "progress": 63,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "field"
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_1",
+        "summary": "檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ],
+        "note": "此后柳南枝主动报出姓名柳南枝，许砚未回名，仍不知许砚姓名。"
+      },
+      {
+        "id": "evt_f6_s0_1",
+        "summary": "柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      }
+    ],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "cold": {
+    "time": {
+      "年": 7217,
+      "月": 1,
+      "日": 1,
+      "时辰": "辰时",
+      "秒": 140
+    },
+    "battle": false,
+    "player": "柳南枝",
+    "place": "药铺门前",
+    "node": "loc_fj_04_005",
+    "at": [
+      "npc_new_05b85b951e385dd3"
+    ],
+    "people": {
+      "柳南枝": {
+        "progress": 0,
+        "loss": 0,
+        "effects": []
+      },
+      "许砚": {
+        "id": "npc_new_05b85b951e385dd3",
+        "nickname": "柳南枝",
+        "relation": "陌生人",
+        "affinity": 23,
+        "progress": 63,
+        "loss": 0,
+        "effects": []
+      }
+    },
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "field"
+    },
+    "archive": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_1",
+        "summary": "檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ],
+        "note": "此后柳南枝主动报出姓名柳南枝，许砚未回名，仍不知许砚姓名。"
+      },
+      {
+        "id": "evt_f6_s0_1",
+        "summary": "柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      },
+      {
+        "id": "evt_f8_s0_1",
+        "summary": "柳南枝问许砚下次来找他要报什么名字才记得；许砚停住算筹叫出“柳南枝”，称记人不用报第二遍，仍未报出自己姓名。",
+        "knownBy": [
+          "player",
+          "npc_new_05b85b951e385dd3"
+        ]
+      }
+    ],
+    "bag": "02f63d77262c5d3d379aa2a6894f6e6d15aa8420afd3e906a6791f8efa83c1b7"
+  },
+  "oldTextUnchanged": true,
+  "oldHashesUnchanged": true,
+  "first": 114,
+  "total": 6
+}

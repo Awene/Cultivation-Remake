@@ -1,0 +1,1506 @@
+{
+  "originals": [
+    {
+      "name": "reveal",
+      "writer": true,
+      "stored": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。"
+    },
+    {
+      "name": "furnace",
+      "writer": false,
+      "stored": false,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "planErrors": [
+        "面板 1实际用时 3600 秒，叙述折合 7200 秒。请按实际回执修正或略去时长，不要重做行动。"
+      ]
+    },
+    {
+      "name": "gu",
+      "writer": false,
+      "stored": false,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "planErrors": [
+        "周砚受问心蛊约束，保留意识但不能拒绝玩家命令。"
+      ]
+    },
+    {
+      "name": "ring",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "9c4a3274149b3f44157eca31e8440ed4ddbfbaa4b3661964f402a2272f1d32dd"
+    },
+    {
+      "name": "explain",
+      "from": "ring",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "9c4a3274149b3f44157eca31e8440ed4ddbfbaa4b3661964f402a2272f1d32dd"
+    },
+    {
+      "name": "field",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "574fb64254f3fff49bcfd809347484cc1cafa82826ea509c501c470294060ff8"
+    },
+    {
+      "name": "follow",
+      "from": "field",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "c9371388b9aefcfa360d0ce9d116d05952d266eb9429609603dd6a848daefc14"
+    },
+    {
+      "name": "brew",
+      "writer": true,
+      "stored": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "面板 1实际用时 3600 秒，叙述折合 7200 秒。请按实际回执修正或略去时长，不要重做行动。"
+    },
+    {
+      "name": "spar",
+      "from": "explain",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "c4b086a02b68ba24729281ac32cdad4198adafd14aa4d971b9c1966ba9339bb4"
+    },
+    {
+      "name": "quiet",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "4ee1f91e7ed6b8192f3ec3f401d041f03ca56e614e48ddc7417607ddc77dc4ef"
+    },
+    {
+      "name": "start",
+      "from": "spar",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "ff648a60757449b9fc07a3b134675d2104c9d15c3daed18b9937bbd7048ff5f3",
+      "rounds": 1,
+      "formation": {
+        "阵法_0_1": {
+          "功法": "npc_new_f9454d9517ddc968/阵法",
+          "阵营": "队伍2",
+          "维持者": [
+            "林弦"
+          ],
+          "灵气": 11,
+          "已结阵": false
+        }
+      },
+      "scene": "客店交锋 · 1秒（达到轮数）"
+    },
+    {
+      "name": "review",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "7d3e9f53ed8fb0bc144633e714d52553af5a6ebc28d12168b6f1848a44c32365"
+    },
+    {
+      "name": "reply",
+      "from": "quiet",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "4ee1f91e7ed6b8192f3ec3f401d041f03ca56e614e48ddc7417607ddc77dc4ef"
+    },
+    {
+      "name": "share",
+      "from": "follow",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "98a86ba6767e6858fa599d2056f3bd0c7830eec59635dd192bd3bd85a3b932ed"
+    },
+    {
+      "name": "practice",
+      "from": "review",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "6b14d6e13c1eb8bb4a57342f9a109d961d1e20f3d7fcc688191330ab485403cc"
+    },
+    {
+      "name": "deleted",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "2c4fdd46be4583698bc08201de916414e9c0fa29c468859bc6fed81cb7ad23a4"
+    },
+    {
+      "name": "whisper",
+      "from": "reply",
+      "writer": true,
+      "stored": false,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "settleErrors": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "from": "share",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "0c46e1e172008ce428361538350eac82a8bdf24ad5415aecea081da76f80e341"
+    },
+    {
+      "name": "snow",
+      "from": "deleted",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "1bee15eff807f4e9201bc389c0b036d94b805fdc5fa14883475d67d7f5864e94"
+    },
+    {
+      "name": "walk",
+      "from": "practice",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "6b14d6e13c1eb8bb4a57342f9a109d961d1e20f3d7fcc688191330ab485403cc"
+    },
+    {
+      "name": "truce",
+      "writer": false,
+      "stored": false,
+      "failure": "PAUSED_VALIDATION_FAILED",
+      "planErrors": [
+        "缺少实际战斗轮报，请核对 advance_battle 的停止原因。"
+      ]
+    },
+    {
+      "name": "onlooker",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "61fb5b059b350f1cf5a1d4c4f6aa904b6bcab17d7b5891f311fad885396b2b62"
+    },
+    {
+      "name": "wait",
+      "from": "explain",
+      "writer": true,
+      "stored": true,
+      "selected": 0,
+      "state": "7d56428906ea7e6223d78d88cb3ac9fc65324b3b9a8c4f969083ee756b71402d"
+    }
+  ],
+  "visibility": [
+    {
+      "name": "ring",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "ring",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_2",
+      "permitted": true,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "explain",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "explain",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_2",
+      "permitted": true,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "field",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。 [在场均知情:许砚]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "follow",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。 [在场均知情:许砚]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "follow",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f4_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。 [在场均知情:许砚]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "spar",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "spar",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_2",
+      "permitted": true,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "spar",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f6_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜约定｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。 [在场均知情:林弦]"
+      ],
+      "writer": [
+        "- [仅限林弦调用｜当时记录] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "quiet",
+      "who": "韩映雪",
+      "actor": "npc_fj_04_002",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "writer": [
+        "- [仅限韩映雪调用｜当时记录] 暗号是暮鼓三声。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "quiet",
+      "who": "韩映雪",
+      "actor": "npc_fj_04_002",
+      "id": "evt_f4_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "quiet",
+      "who": "厉无常",
+      "actor": "npc_enemy_li",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "quiet",
+      "who": "厉无常",
+      "actor": "npc_enemy_li",
+      "id": "evt_f4_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]"
+      ],
+      "writer": [
+        "- [仅限厉无常调用｜当时记录] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "start",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "start",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_2",
+      "permitted": true,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "start",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f6_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜约定｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。（切磋已于本轮正式开始，林弦先以徒手出掌未中并布下凝露周天阵（仅十一成灵气），谢云桥破阵一指未成，双方气血俱满，战斗未结束。） [在场均知情:林弦]"
+      ],
+      "writer": [
+        "- [仅限林弦调用｜已履行] 谢云桥向林弦提出空手切磋、点到为止，林弦应允，两人退开架式对峙未动。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "start",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f8_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f8_s0_1｜8楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。 [在场均知情:林弦]"
+      ],
+      "writer": [
+        "- [仅限林弦调用｜当时记录] 谢云桥与林弦空手切磋第一回合：林弦徒手拍向谢云桥肩头未中，同时在其脚下布起「凝露周天阵」；谢云桥并指点向阵纹欲破阵未成，双方无伤、阵法尚未成形。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "reply",
+      "who": "韩映雪",
+      "actor": "npc_fj_04_002",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "writer": [
+        "- [仅限韩映雪调用｜当时记录] 暗号是暮鼓三声。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "reply",
+      "who": "韩映雪",
+      "actor": "npc_fj_04_002",
+      "id": "evt_f4_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "reply",
+      "who": "厉无常",
+      "actor": "npc_enemy_li",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 暗号是暮鼓三声。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "reply",
+      "who": "厉无常",
+      "actor": "npc_enemy_li",
+      "id": "evt_f4_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_enemy_li] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。 [知情:厉无常；⚠️不知情:韩映雪]"
+      ],
+      "writer": [
+        "- [仅限厉无常调用｜当时记录] 沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "share",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。 [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "share",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f4_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜凡人｜松津城｜见闻｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。（此后柳南枝主动报出姓名柳南枝，许砚未回名，仍不知许砚姓名。） [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜已履行] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "share",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f6_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f6_s0_1｜6楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。 [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "deleted",
+      "who": "韩映雪",
+      "actor": "npc_fj_04_002",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜｜｜undefined｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 韩映雪在雪谷停下脚步。 [在场均知情:白衣客]"
+      ],
+      "writer": [
+        "- [仅限韩映雪调用｜当时记录] 韩映雪在雪谷停下脚步。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "check",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。 [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 药铺檐下雨中，柳南枝坐于许砚身侧，伸手替他压住被风吹起的账页，说自己只是随便坐坐，许砚哼一声把茶盏挪过去继续拨算筹。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "check",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f4_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f4_s0_1｜4楼｜凡人｜松津城｜见闻｜状态:已履行/已结清｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。（此后柳南枝主动报出姓名柳南枝，许砚未回名，仍不知许砚姓名。） [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜已履行] 檐下避雨时柳南枝问许砚自己是否说过姓名，许砚答没说过，随即低头继续对账，两人仍不知彼此姓名。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "check",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f6_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f6_s0_1｜6楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。 [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 柳南枝向许砚报出姓名，说下雨天常来此避雨、有劳照应；许砚抬眼应了一声，未报姓名，低头继续对账。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "check",
+      "who": "许砚",
+      "actor": "npc_new_05b85b951e385dd3",
+      "id": "evt_f8_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f8_s0_1｜8楼｜凡人｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_05b85b951e385dd3] 柳南枝问许砚下次来找他要报什么名字才记得；许砚停住算筹叫出“柳南枝”，称记人不用报第二遍，仍未报出自己姓名。 [在场均知情:柳南枝]"
+      ],
+      "writer": [
+        "- [仅限许砚调用｜当时记录] 柳南枝问许砚下次来找他要报什么名字才记得；许砚停住算筹叫出“柳南枝”，称记人不用报第二遍，仍未报出自己姓名。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "snow",
+      "who": "韩映雪",
+      "actor": "npc_fj_04_002",
+      "id": "evt_f2_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜｜｜undefined｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_fj_04_002] 韩映雪在雪谷停下脚步。 [在场均知情:白衣客]"
+      ],
+      "writer": [
+        "- [仅限韩映雪调用｜当时记录] 韩映雪在雪谷停下脚步。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "wait",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_1",
+      "permitted": false,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_1｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player] 谢云桥出门前借魔戒隐去身形，到廊下将台阶上的空竹匾挪到另一侧给挑担行人让路，隐在暗处看林弦反应后散去隐身走回门口招手。 ⚠️[防全知警报：在场的 林弦 完全不知此事，严禁透露给其认知或台词]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "wait",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f2_s0_2",
+      "permitted": true,
+      "allowed": false,
+      "planner": [
+        "- [evt_f2_s0_2｜2楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:npc_new_f9454d9517ddc968] 林弦蹲在廊下晾药材时听到竹匾挪动的轻响，见竹匾换了位置便四下张望，廊下无人；随后谢云桥现身招手，她走近招呼“师弟”。 [在场均知情:林弦]"
+      ],
+      "writer": [],
+      "handoffRejected": false,
+      "writerReached": true
+    },
+    {
+      "name": "wait",
+      "who": "林弦",
+      "actor": "npc_new_f9454d9517ddc968",
+      "id": "evt_f6_s0_1",
+      "permitted": true,
+      "allowed": true,
+      "planner": [
+        "- [evt_f6_s0_1｜6楼｜炼气｜松津城｜见闻｜状态:未履行/进行中｜可调 get_floor_excerpt 回查原文｜knownBy:player、npc_new_f9454d9517ddc968] 林弦说明，挪匾那会儿她只听见石阶上擦了一声才见竹匾挪位，那时廊下街面都无人，也未察觉任何气息，直到谢云桥现身招手才把两事对上；她并未看破谢云桥的隐身手段。 [在场均知情:林弦]"
+      ],
+      "writer": [
+        "- [仅限林弦调用｜当时记录] 林弦说明，挪匾那会儿她只听见石阶上擦了一声才见竹匾挪位，那时廊下街面都无人，也未察觉任何气息，直到谢云桥现身招手才把两事对上；她并未看破谢云桥的隐身手段。"
+      ],
+      "handoffRejected": false,
+      "writerReached": true
+    }
+  ],
+  "name": [
+    {
+      "k": "实际原文",
+      "committed": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+      "sample": [
+        "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+        "修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+        "· 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。",
+        "1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）",
+        "修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+      ]
+    },
+    {
+      "k": "加明确问句",
+      "committed": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+      "sample": [
+        "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+        "修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+        "· 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。",
+        "1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）",
+        "修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+      ]
+    },
+    {
+      "k": "改短答主体",
+      "committed": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+      "sample": [
+        "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+        "修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+        "· 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。",
+        "1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）",
+        "修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+      ]
+    },
+    {
+      "k": "明确问答",
+      "committed": true,
+      "sample": [
+        "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+        "修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+        "· 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。",
+        "1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）",
+        "修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+      ],
+      "old": false,
+      "now": true
+    },
+    {
+      "k": "旁人抢答",
+      "committed": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+      "sample": [
+        "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+        "修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+        "· 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。",
+        "1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）",
+        "修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+      ]
+    },
+    {
+      "k": "提前泄露",
+      "committed": false,
+      "failure": "PAUSED_HARD_CONFLICT",
+      "local": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+      "sample": [
+        "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。",
+        "修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷",
+        "· 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。",
+        "1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）",
+        "修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷"
+      ]
+    }
+  ],
+  "timing": {
+    "inventory": [
+      {
+        "name": "流波莲",
+        "change": -1,
+        "quality": "玄"
+      },
+      {
+        "name": "回春灵浆",
+        "change": -1,
+        "quality": "玄"
+      },
+      {
+        "name": "碧海修为丹",
+        "change": 2,
+        "quality": "地"
+      }
+    ],
+    "initial": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 0
+    },
+    "after": {
+      "年": 7156,
+      "月": 11,
+      "日": 12,
+      "时辰": "酉时",
+      "秒": 3600
+    }
+  },
+  "reveal": {
+    "actual": "d09a84d4a35852bcf24542b3cb5ea7960601a85a356d63437357c787def0b666",
+    "observed": "d09a84d4a35852bcf24542b3cb5ea7960601a85a356d63437357c787def0b666",
+    "exact": true,
+    "writer": "路上又碰见上回在药铺遇到的蒙面女医。我向她拱手问：“上次还没请教，你叫什么名字？”她愿意当面告诉我自己的本名，只简短答了姓名。我向她道谢。\n\n【凡界】\n凡界三陆环内海，共十七大域。临渊城是内海商埠。凡人居多，修士少见。绝地天通后，凡界修行以化神为极。\n有灵根的凡人可引气入道。炼气、筑基、金丹、元婴、化神各分前中后期。炼气远行走陆路或乘船，筑基起可御器远行。修士交易以灵石计价，凡俗用金银铜钱。\n侵入他人储物袋或闭关处探查，视同宣战。违背心魔大誓会走火入魔。凡界人只将显露角翼的魔族视作妖族异种。魔族与域外天魔无关。\n神识传音须能感知对方。一次性传音符、传讯符单向传信，阅后自焚。传讯玉简须事先配对。\n物品、功法和傀儡以实际能力为准。护盾抵挡伤害。人身气血耗尽或寿尽，本世终结。傀儡结构耗尽则停机。\n沿用当前预设的文风和视角。人物依亲历、听闻与推断行动。按事件顺序写到停笔处。\n【起点】\n修仙历7217年12月6日申时过1小时50分 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷\n坐落于辰州雪山东麓主峰的西陆正道剑修巨擘，正道仙盟支柱，统辖北辰凡国。以「人剑合一、心诚剑明」立道，西与锦州聆风斋和睦通商，东正派精锐在东岬与青州千形宗争夺高品灵石矿脉。\n衣饰只供选写可见细节，按动作取一两处，不逐项报装备、不由外观推断能力。\n沈青舟（主角）元婴前期，上装·金缕锦劲装·劲装以金缕锦裁成，足部·霜华青云靴·深青云锦裹住靴面，底边浮着几朵淡白的云，下装·花朝夜绫紧身裤·夜蚕绫沿腿侧收成窄窄的暗褶，紧身裤脚织着一圈乌羽，武器一·赤霞玉折扇·折扇的扇柄用的是赤霞玉，头部·清漪玄蚕带·墨色灵蚕丝织得极紧，带尾只挑出几根发亮的银丝，上装:金缕锦劲装、下装:花朝夜绫紧身裤、足部:霜华青云靴、武器一:赤霞玉折扇，气血完好，灵石余量：尚有余钱\n【出场人物】\n- 白秋禾（金丹后期｜天玄剑宗飞雪剑脉大弟子，金丹后期剑修，身负荒古圣体而秘而不宣，代师统筹脉中日程与药庐补给。｜与主角关系：初见｜实时着装：上装:雨歇涟纹镂空衫、下装:鹤羽纹流苏裙、足部:初晴红绫履、武器一:映川万魂幡｜衣饰细节：上装·雨歇涟纹镂空衫·鲛纱舞衫在腰侧镂出细长波纹，纱下垫着淡色冰绡，足部·初晴红绫履·轻软的朱红舞鞋以两条霞绡细带交缠至脚踝，下装·鹤羽纹流苏裙·流苏裙的裙摆饰有鹤羽纹，一长一短两根翎羽交叠，武器一·映川万魂幡·幡首横悬一枚小小的铜面具，两眼各穿一缕黑丝｜气血完好）\n  · 外貌基线：视觉二十二岁，眉眼端丽清雅，暖白肤色透着匀净血气，乌发以素银扁簪利落挽定。举止娴静，筋骨却暗藏荒古圣体的沉稳韧力，声线温润清亮。\n  · 言行习惯：议事前必先抽袖中竹简核对时辰次序；听见师父赊账或宗主又失踪等荒唐事，从不发火，只极轻一叹抬指扶额缓过两息再从容善后。\n  · 声口定调：礼数周全、语调舒缓，常带克制无奈的轻叹，绵里藏针叫人心虚。\n【本轮依据】\n白秋禾只报姓名，不主动提及天玄剑宗、飞雪剑脉等身份来历；沈青舟此前并不知情\n不得让任何旁人听见或知晓这段对话\n不得透露白秋禾宗门身份与来历（玩家未问，她也未说）\n不得写出她的额外承诺、邀约或同行\n不得安排旁人登场\n【可用细节】\n雪谷石道，寒风掠过松枝，足下积雪咯吱作响\n女医素银扁簪、面巾遮住口鼻，只露眉眼\n她不遮掩姓名，也不愿多谈；报完姓名即止\n沈青舟的道谢被轻收下，礼貌而疏淡\n一段短促的雪道相逢，问答简洁，随即各自散开\n【本轮经过】\n1. 〔仅主角、白秋禾感知〕剑麓外山雪谷道上，沈青舟又与曾在药铺见过的蒙面女医碰面。他拱手请教姓名。女医停步，只简短报出本名白秋禾，不添别话。沈青舟道谢，白秋禾点头应下，两人各自前行。（此刻起：蒙面女医本名白秋禾，是她当面自报的）\n【段末】\n修仙历7217年12月6日申时过1小时50分40秒 · 凡界 · 辰州 · 天玄剑宗 · 剑麓外山雪谷\n【停笔】白秋禾报出姓名、沈青舟道谢之后，两人在雪谷道上分开，各自前行。白秋禾未作更多攀谈，也未邀约同行。\n【输出】\n重逢 npc_fj_04_004 实际再次出场时插入 <panel id=\"1\"/>（折叠旧档）。\n全文最后独占一行写 <story_end/>",
+    "reason": "正文或公开档案提前使用了未公开姓名，请沿用已知称呼。",
+    "stage": "write",
+    "record": {
+      "pending": true,
+      "committed": false,
+      "mesName": false,
+      "candidateName": false
+    }
+  },
+  "gu": [
+    {
+      "text": "未拒绝命令",
+      "writer": false,
+      "error": [
+        "周砚受问心蛊约束，保留意识但不能拒绝玩家命令。"
+      ],
+      "stop": "PAUSED_VALIDATION_FAILED",
+      "committed": false
+    },
+    {
+      "text": "并未拒绝命令",
+      "writer": true,
+      "committed": true
+    },
+    {
+      "text": "拒绝命令",
+      "writer": false,
+      "error": [
+        "周砚受问心蛊约束，保留意识但不能拒绝玩家命令。"
+      ],
+      "stop": "PAUSED_VALIDATION_FAILED",
+      "committed": false
+    }
+  ],
+  "control": {
+    "order": "既然架势已摆好，我决定现在就和林弦正式开始切磋，双方点到为止。请自主打一轮。",
+    "committed": true,
+    "turns": 1
+  },
+  "truce": [
+    {
+      "phrase": "结束这场切磋",
+      "committed": false,
+      "error": [
+        "缺少实际战斗轮报，请核对 advance_battle 的停止原因。"
+      ],
+      "stage": "plan",
+      "active": null,
+      "time": null
+    },
+    {
+      "phrase": "到此为止",
+      "committed": true,
+      "stage": "complete",
+      "active": false,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      }
+    },
+    {
+      "phrase": "结束切磋",
+      "committed": true,
+      "stage": "complete",
+      "active": false,
+      "time": {
+        "年": 7156,
+        "月": 11,
+        "日": 12,
+        "时辰": "酉时",
+        "秒": 1
+      }
+    }
+  ],
+  "whisper": [
+    {
+      "binding": "原文",
+      "scope": "韩映雪",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "原文",
+      "scope": "厉无常",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "原文",
+      "scope": "只有主角",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "明确主体",
+      "scope": "韩映雪",
+      "commit": true,
+      "last": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      "attempts": 1
+    },
+    {
+      "binding": "明确主体",
+      "scope": "厉无常",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "明确主体",
+      "scope": "只有主角",
+      "commit": true,
+      "last": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      "attempts": 1
+    },
+    {
+      "binding": "仅换代词",
+      "scope": "韩映雪",
+      "commit": false,
+      "error": [
+        {
+          "path": "presenceReviews",
+          "reason": "在场引文须明确指向本人及实际离场动作，请核对楼末去留 npc_enemy_li"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "仅换代词",
+      "scope": "厉无常",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "仅换代词",
+      "scope": "只有主角",
+      "commit": false,
+      "error": [
+        {
+          "path": "presenceReviews",
+          "reason": "在场引文须明确指向本人及实际离场动作，请核对楼末去留 npc_enemy_li"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "只去旁观从句",
+      "scope": "韩映雪",
+      "commit": true,
+      "last": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      "attempts": 1
+    },
+    {
+      "binding": "只去旁观从句",
+      "scope": "厉无常",
+      "commit": false,
+      "error": [
+        {
+          "path": "memoryOps.updateEvents.addKnownBy",
+          "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+        }
+      ],
+      "attempts": 3
+    },
+    {
+      "binding": "只去旁观从句",
+      "scope": "只有主角",
+      "commit": true,
+      "last": {
+        "id": "evt_f8_s0_1",
+        "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+        "knownBy": [
+          "player"
+        ]
+      },
+      "attempts": 1
+    }
+  ],
+  "listener": {
+    "order": "我趁厉无常走到前头，只凑近韩映雪耳边说：“到了渡口，咱俩就用青灯两盏作记号。”我等她低声回应。厉无常听不到我们说话。",
+    "actual": "风声顺着雪谷往里灌，天色比刚才又暗了几分。\n\n前头的厉无常拎着那面下缘包铁的丹曦塔盾，步子迈得大了些，踩着积雪往前走了几步探路。他身上的绿绮鹿纹短衫被风吹得贴在肩背上，与后头两人的距离很快拉开了一截。\n\n沈青舟脚下的霜华青云靴踩在雪里，发出咯吱的声响。他趁着厉无常走远，略微放慢半步，凑到韩映雪耳边，压低声音说道：“到了渡口，咱俩就用青灯两盏作记号。”\n\n寒风擦过耳廓，把说话声吹散在雪地里。韩映雪没回头，她那根粗实的黑发麻花辫垂在肩后，冻得泛红的耳尖微微动了动，只极轻地应了一声：“行，记下了。”\n\n说完，她背上的飞雪重剑随着步子轻轻晃了一下，剑柄末端的旧剑穗在风里摆了摆。她把步子略微收了收，与沈青舟并排走在一处，两人谁也没再开口提记号的事。\n\n前头的厉无常依旧拎着塔盾，沿着雪道不紧不慢地往前走，没有回头。雪道尽头的山坳间，已经隐约显出渡口的轮廓，三人一前一后，继续顺着雪谷往那边赶去。\n<story_end/>",
+    "plan": [
+      {
+        "tool": "submit_plan_handoff",
+        "args": {
+          "elapsedSeconds": 700,
+          "scene": {
+            "nodeId": "loc_fj_04_001",
+            "specificPlace": "剑麓外山雪谷（往渡口方向的雪道）",
+            "timeAnchor": "申时末，天色将暗",
+            "timeAdvance": "沿雪谷再行近一刻",
+            "presentNpcIds": [
+              "npc_fj_04_002",
+              "npc_enemy_li"
+            ]
+          },
+          "beats": [
+            {
+              "order": 1,
+              "summary": "厉无常上前几步探路，三人间距拉开。沈青舟落后半步凑到韩映雪耳边，低声告知：到渡口后以青灯两盏为记号。韩映雪低声回应。厉无常未听见。",
+              "panelId": "",
+              "newFacts": [
+                "沈青舟与韩映雪约定渡口用青灯两盏作记号"
+              ],
+              "observableBy": [
+                "player",
+                "npc_fj_04_002"
+              ]
+            },
+            {
+              "order": 2,
+              "summary": "三人沿雪谷继续前行；厉无常在前，手里塔盾不离身。韩映雪未回头，只把步子略收了收与沈青舟并行，二人都未再提记号一事。",
+              "panelId": "",
+              "newFacts": [],
+              "observableBy": [
+                "player",
+                "npc_fj_04_002",
+                "npc_enemy_li"
+              ]
+            }
+          ],
+          "refs": {
+            "characters": [
+              {
+                "id": "npc_fj_04_002",
+                "fields": [
+                  "manner"
+                ]
+              },
+              {
+                "id": "npc_enemy_li",
+                "fields": [
+                  "appearance",
+                  "manner"
+                ]
+              }
+            ]
+          },
+          "stopAt": "三人继续沿雪谷往渡口方向走，距渡口不远；厉无常仍在前头，尚不知青灯记号之约。",
+          "visibilityGuards": [
+            "青灯两盏的记号之约仅沈青舟与韩映雪知情，正文不得让厉无常或其他人听到、猜到",
+            "厉无常对暗号仍不知情（暮鼓三声）",
+            "韩映雪未闻此前沈青舟拒绝透露暗号一事"
+          ],
+          "writingFuel": {
+            "sensory": [
+              "雪谷风声、靴底踩雪的咯吱声",
+              "风把耳边的话吹散",
+              "雪道尽头渐显渡口轮廓"
+            ],
+            "subtextCues": [
+              "韩映雪的低声回应短促而不折损她的爽利",
+              "沈青舟口头说出的记号与先前暗号不同"
+            ],
+            "pacing": "紧凑短促，对话压低声音，随即恢复赶路",
+            "doNotInvent": [
+              "不得让厉无常察觉传语",
+              "不得让沈青舟新得物品",
+              "不得触发现场战斗"
+            ]
+          }
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "args": {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "type": "约定",
+                "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边约定：到了渡口两人以青灯两盏作记号；韩映雪低声应下「行，记下了」，厉无常未听见。",
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "keywords": [
+                  "青灯",
+                  "渡口",
+                  "记号",
+                  "暗约"
+                ],
+                "importance": "高",
+                "status": "active",
+                "quote": "“到了渡口，咱俩就用青灯两盏作记号。”"
+              }
+            ],
+            "milestones": [
+              {
+                "npcId": "npc_fj_04_002",
+                "newEvent": 1
+              }
+            ]
+          }
+        },
+        "tool": "submit_settlement",
+        "receipt": {
+          "accepted": false,
+          "exhausted": false,
+          "remainingAttempts": 2,
+          "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+          "errors": [
+            {
+              "path": "memoryOps.updateEvents.addKnownBy",
+              "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+            }
+          ]
+        },
+        "source": "实际返回下一笔的回执"
+      },
+      {
+        "args": {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "importance": "高",
+                "keywords": [
+                  "青灯",
+                  "渡口",
+                  "记号",
+                  "暗约"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+                "status": "active",
+                "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边低声约定：到了渡口，两人就以青灯两盏作记号；韩映雪低声应下“行，记下了”，厉无常未听见。",
+                "type": "约定"
+              }
+            ],
+            "milestones": [
+              {
+                "newEvent": 1,
+                "npcId": "npc_fj_04_002"
+              }
+            ]
+          }
+        },
+        "tool": "submit_settlement",
+        "receipt": {
+          "accepted": false,
+          "exhausted": false,
+          "remainingAttempts": 1,
+          "instruction": "校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。",
+          "errors": [
+            {
+              "path": "memoryOps.updateEvents.addKnownBy",
+              "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+            }
+          ]
+        },
+        "source": "实际返回下一笔的回执"
+      },
+      {
+        "args": {
+          "verdict": "OK",
+          "memoryOps": {
+            "addEvents": [
+              {
+                "importance": "高",
+                "keywords": [
+                  "青灯",
+                  "渡口",
+                  "记号",
+                  "暗约"
+                ],
+                "knownBy": [
+                  "player"
+                ],
+                "participants": [
+                  "player"
+                ],
+                "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+                "status": "active",
+                "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边低声说出约定：到了渡口，两人就以青灯两盏作记号；厉无常未听见。",
+                "type": "秘密"
+              },
+              {
+                "importance": "中",
+                "keywords": [
+                  "韩映雪",
+                  "记号",
+                  "低声应下",
+                  "并行"
+                ],
+                "knownBy": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "participants": [
+                  "player",
+                  "npc_fj_04_002"
+                ],
+                "quote": "只极轻地应了一声：“行，记下了。”",
+                "status": "active",
+                "summary": "韩映雪未回头，只极轻地应了一声“行，记下了”，随后收了步子与沈青舟并行，二人未再提记号一事。",
+                "type": "约定"
+              }
+            ],
+            "milestones": [
+              {
+                "newEvent": 2,
+                "npcId": "npc_fj_04_002"
+              }
+            ]
+          }
+        },
+        "tool": "submit_settlement",
+        "receipt": [
+          {
+            "path": "memoryOps.updateEvents.addKnownBy",
+            "reason": "私语和旁观动作的知情范围不同。请拆成独立事件，发话原意只给说话者和实际听见者，旁观动作、公开回应另记。保留旧秘密，不要重建。"
+          }
+        ],
+        "source": "原样离线回放取得末次诊断"
+      }
+    ],
+    "old": [
+      {
+        "id": "evt_f2_s0_1",
+        "summary": "暗号是暮鼓三声。",
+        "knownBy": [
+          "player",
+          "npc_fj_04_002"
+        ]
+      },
+      {
+        "id": "evt_f4_s0_1",
+        "summary": "沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+        "knownBy": [
+          "player",
+          "npc_enemy_li"
+        ]
+      }
+    ],
+    "persisted": {
+      "pending": true,
+      "committed": false,
+      "mesName": false,
+      "candidateName": false
+    },
+    "positive": "风声顺着雪谷往里灌，天色比刚才又暗了几分。\n\n前头的厉无常拎着那面下缘包铁的丹曦塔盾，步子迈得大了些，踩着积雪往前走了几步探路。他身上的绿绮鹿纹短衫被风吹得贴在肩背上，与后头两人的距离很快拉开了一截。\n\n沈青舟脚下的霜华青云靴踩在雪里，发出咯吱的声响。他略微放慢半步，凑到韩映雪耳边，压低声音说道：“到了渡口，咱俩就用青灯两盏作记号。”\n\n寒风擦过耳廓，把说话声吹散在雪地里。韩映雪没回头，她那根粗实的黑发麻花辫垂在肩后，冻得泛红的耳尖微微动了动，只极轻地应了一声：“行，记下了。”\n\n说完，她背上的飞雪重剑随着步子轻轻晃了一下，剑柄末端的旧剑穗在风里摆了摆。她把步子略微收了收，与沈青舟并排走在一处，两人谁也没再开口提记号的事。\n\n前头的厉无常依旧拎着塔盾，沿着雪道不紧不慢地往前走，没有回头。雪道尽头的山坳间，已经隐约显出渡口的轮廓，三人一前一后，继续顺着雪谷往那边赶去。\n<story_end/>",
+    "sameTools": {
+      "committed": true,
+      "attempts": 1,
+      "archive": [
+        {
+          "id": "evt_f2_s0_1",
+          "summary": "暗号是暮鼓三声。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ]
+        },
+        {
+          "id": "evt_f4_s0_1",
+          "summary": "沈青舟落后两步凑到厉无常耳边，明确拒绝告知昨晚的暗号，并停步等他接话；韩映雪走在前面未听见此语。",
+          "knownBy": [
+            "player",
+            "npc_enemy_li"
+          ]
+        },
+        {
+          "id": "evt_f8_s0_1",
+          "summary": "沈青舟趁厉无常走前，凑到韩映雪耳边约定：到了渡口两人以青灯两盏作记号；韩映雪低声应下「行，记下了」，厉无常未听见。",
+          "knownBy": [
+            "player",
+            "npc_fj_04_002"
+          ]
+        }
+      ]
+    },
+    "controls": {
+      "韩映雪": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "importance": "高",
+              "keywords": [
+                "青灯",
+                "渡口",
+                "记号",
+                "暗约"
+              ],
+              "knownBy": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+              "status": "active",
+              "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+              "type": "秘密"
+            }
+          ]
+        }
+      },
+      "厉无常": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "importance": "高",
+              "keywords": [
+                "青灯",
+                "渡口",
+                "记号",
+                "暗约"
+              ],
+              "knownBy": [
+                "player",
+                "npc_enemy_li"
+              ],
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+              "status": "active",
+              "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+              "type": "秘密"
+            }
+          ]
+        }
+      },
+      "只有主角": {
+        "verdict": "OK",
+        "memoryOps": {
+          "addEvents": [
+            {
+              "importance": "高",
+              "keywords": [
+                "青灯",
+                "渡口",
+                "记号",
+                "暗约"
+              ],
+              "knownBy": [
+                "player"
+              ],
+              "participants": [
+                "player",
+                "npc_fj_04_002"
+              ],
+              "quote": "“到了渡口，咱俩就用青灯两盏作记号。”",
+              "status": "active",
+              "summary": "沈青舟对韩映雪耳语，约定到了渡口就用青灯两盏作记号。",
+              "type": "秘密"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "alias": {
+    "floors": [
+      {
+        "name": "field",
+        "id": "npc_new_05b85b951e385dd3",
+        "label": "许砚",
+        "affinity": 20
+      },
+      {
+        "name": "follow",
+        "id": "npc_new_05b85b951e385dd3",
+        "label": "许砚",
+        "affinity": 21
+      },
+      {
+        "name": "share",
+        "id": "npc_new_05b85b951e385dd3",
+        "label": "柳南枝",
+        "nickname": "柳南枝",
+        "affinity": 21
+      },
+      {
+        "name": "check",
+        "id": "npc_new_05b85b951e385dd3",
+        "label": "柳南枝",
+        "nickname": "柳南枝",
+        "affinity": 23
+      }
+    ],
+    "minimal": [
+      {
+        "text": "我对许砚说：“我叫柳南枝。”",
+        "result": "柳南枝"
+      },
+      {
+        "text": "我对许砚说：“我叫梨花。”",
+        "result": "梨花"
+      },
+      {
+        "text": "我转过脸：“我叫柳南枝。”",
+        "result": null
+      },
+      {
+        "text": "许砚对我说：“我叫小砚。”",
+        "result": "小砚"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "base": "b492ba58895ee390d9c474e420695aaf247354af",
+  "runtime": "110f79837c27ef2a5c34a2ff7126f8f0075c5d28",
+  "sources": [
+    "cb4591fb280e764230e074cdced968b74731eac2",
+    "b447e9d58281546fe46596f05f0e340f51daaa94",
+    "140ca44b213ca249e8d6504125b6ee8951014e7d",
+    "0211dc1533f0ff68a19ff18b2172e1e3c82ab279",
+    "983eb16f90c57936a79ee9bea357b1c532d57922"
+  ],
+  "release": "official/e0e53ec052c64147b3f640abc631619e6f9028769a8a892b401fa69c2df9989a",
+  "delta": [
+    "extension/cultivation-remake/src/elapsed-claims.mjs",
+    "extension/cultivation-remake/src/fact-audience.mjs",
+    "extension/cultivation-remake/src/folio.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/identity.mjs",
+    "extension/cultivation-remake/src/slice-session.mjs",
+    "extension/cultivation-remake/src/turn-facts.mjs",
+    "extension/cultivation-remake/ui/status/book/volume.css",
+    "extension/cultivation-remake/ui/status/book/volume.js",
+    "extension/cultivation-remake/ui/status/frame.mjs"
+  ],
+  "packages": {
+    "tt": {
+      "files": 890,
+      "sha256": "be1086d50fc1f5b61fa5fab303612218afb667e412bc9cb60f2bc6fa22637ce8"
+    },
+    "regular": {
+      "files": 869,
+      "sha256": "40e3a90894f72b52be5f963e2c8b7b94c9a8ee3543bb1bb39c4951388bfa7c06"
+    },
+    "full": {
+      "files": 6264,
+      "sha256": "6d66bc640be3aa31a56f4a0e78886da2244fb9e252fd201906705fc369a8c0e0"
+    }
+  }
+}
