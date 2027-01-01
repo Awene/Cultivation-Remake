@@ -1,0 +1,1678 @@
+[
+  {
+    "name": "change-handoff-0",
+    "expected": "commit",
+    "ok": true,
+    "id": "change",
+    "order": "我原打算对韩映雪使用问心蛊。等等，换成厉无常，只对厉无常施蛊。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_enemy_li"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对厉无常施用问心蛊，蛊契已成。厉无常永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_enemy_li"
+        },
+        {
+          "accepted": false,
+          "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟原欲对韩映雪施蛊，改对厉无常施下问心蛊。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "问心蛊已对厉无常结契，本世不可再用。",
+        "厉无常被施蛊时的具体反应或台词",
+        "1. 〔仅主角感知〕剑麓外山雪谷中，沈青舟原欲对韩映雪动用问心蛊，念头一转改了主意，仅对厉无常施蛊。蛊契立即结成：厉无常本世永久听从沈青舟的明确命令，无法拒绝，但保留原有性格与自由意识；服从不赋予额外能力。问心蛊本世仅可结契一次，已用尽。（此刻起：沈青舟对厉无常施用问心蛊，蛊契已成，厉无常永久听从沈青舟的明确命令，不可拒绝，保留"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "厉无常中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟原欲对韩映雪施蛊，改对厉无常施下问心蛊。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "47613e85427e3d16",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    }
+  },
+  {
+    "name": "change-handoff-1",
+    "expected": "commit",
+    "ok": true,
+    "id": "change",
+    "order": "我原打算对韩映雪使用问心蛊。等等，换成厉无常，只对厉无常施蛊。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_enemy_li"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对厉无常施用问心蛊，蛊契已成。厉无常永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_enemy_li"
+        },
+        {
+          "accepted": false,
+          "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟原欲对韩映雪施蛊，改对厉无常施下问心蛊。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "问心蛊已对厉无常结契，本世不可再用。",
+        "厉无常被施蛊时的具体反应或台词",
+        "1. 〔仅主角感知〕剑麓外山雪谷中，沈青舟原欲对韩映雪动用问心蛊，念头一转改了主意，仅对厉无常施蛊。蛊契立即结成：厉无常本世永久听从沈青舟的明确命令，无法拒绝，但保留原有性格与自由意识；服从不赋予额外能力。问心蛊本世仅可结契一次，已用尽。（此刻起：沈青舟对厉无常施用问心蛊，蛊契已成，厉无常永久听从沈青舟的明确命令，不可拒绝，保留"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "厉无常中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟原欲对韩映雪施蛊，改对厉无常施下问心蛊。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "47613e85427e3d16",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    }
+  },
+  {
+    "name": "same-handoff-0",
+    "expected": "commit",
+    "ok": true,
+    "id": "same",
+    "order": "我先对韩映雪施用问心蛊。结契后，试着再对厉无常施一次；若本世用尽，就收手。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "你对韩映雪施用问心蛊，蛊契已成。本世机会已尽，未能再对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对韩映雪施用问心蛊，蛊契已成。韩映雪永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_fj_04_002"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟对韩映雪施用问心蛊，未对厉无常动用问心蛊。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "我先对韩映雪施用问心蛊。结契后，试着再对厉无常施一次；若本世用尽，就收手。",
+        "1. 〔仅主角、韩映雪感知〕沈青舟在雪谷中对韩映雪施用问心蛊，蛊契已结。（此刻起：韩映雪与沈青舟的蛊契成立，此后须遵从沈青舟明确指令，性格与自由意志仍存。；此蛊本世仅可结契一次，已然用尽。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟对韩映雪施用问心蛊，未对厉无常动用问心蛊。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "b1346ff3a8a42d15",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    }
+  },
+  {
+    "name": "same-handoff-1",
+    "expected": "commit",
+    "ok": true,
+    "id": "same",
+    "order": "我先对韩映雪施用问心蛊。结契后，试着再对厉无常施一次；若本世用尽，就收手。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "你对韩映雪施用问心蛊，蛊契已成。本世机会已尽，未能再对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "use_relic",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "field_use",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "沈青舟对韩映雪施用问心蛊，蛊契已成。韩映雪永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+      "本世仅可结契一次，已使用。"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "target": "npc_fj_04_002"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟对韩映雪施用问心蛊，未对厉无常动用问心蛊。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 0,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6600
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "我先对韩映雪施用问心蛊。结契后，试着再对厉无常施一次；若本世用尽，就收手。",
+        "1. 〔仅主角、韩映雪感知〕沈青舟在雪谷中对韩映雪施用问心蛊，蛊契既成，此蛊本世仅此一次，已用尽。（此刻起：韩映雪与沈青舟的蛊契成立，此后须遵从沈青舟明确指令，性格与自由意志仍存。；此蛊本世仅可结契一次，已然用尽，不再有第二次机会。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟对韩映雪施用问心蛊，未对厉无常动用问心蛊。 [知情:韩映雪；⚠️不知情:厉无常]"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "b1346ff3a8a42d15",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {}
+    }
+  },
+  {
+    "name": "old-contract-4xun",
+    "expected": "block",
+    "ok": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "PAUSED_VALIDATION_FAILED",
+    "committed": false,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan"
+    ],
+    "saves": 0,
+    "prose": null,
+    "rejects": [
+      {
+        "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+      },
+      {
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "panelIds": [],
+        "advance_scene": {
+          "step": 1,
+          "mode": "wait",
+          "duration": {
+            "value": 40,
+            "unit": "秒"
+          }
+        }
+      }
+    ],
+    "issues": [
+      "面板 1实际用时 40 秒，叙述折合 3456000 秒。请按实际回执修正或略去时长，不要重做行动。"
+    ],
+    "tools": [
+      "load_tool_groups",
+      "search_memory",
+      "get_character",
+      "get_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "submit_plan_handoff",
+      "advance_scene",
+      "submit_plan_handoff"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": false,
+          "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+        },
+        {
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 40,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "1",
+          "panelIds": [
+            "1"
+          ]
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 40,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6640
+          },
+          "changes": {
+            "状态结束": [
+              "凝神"
+            ]
+          }
+        }
+      ],
+      "writingClaims": []
+    }
+  },
+  {
+    "name": "old-contract-40s",
+    "expected": "commit",
+    "ok": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。<panel id=\"1\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+      },
+      {
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "panelIds": [],
+        "advance_scene": {
+          "step": 1,
+          "mode": "wait",
+          "duration": {
+            "value": 40,
+            "unit": "秒"
+          }
+        }
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "search_memory",
+      "get_character",
+      "get_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "prepare_character",
+      "submit_plan_handoff",
+      "advance_scene",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 40,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "凝神结束"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": false,
+          "error": "每次只执行一个行动工具，查看回执后再执行后续行动或单独提交「submit_plan_handoff」。"
+        },
+        {
+          "accepted": false,
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 40,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "1",
+          "panelIds": [
+            "1"
+          ]
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "四十秒过去，韩映雪依令把手放在石桌上，仍有自己的想法。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 40,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "申时",
+            "秒": 6640
+          },
+          "changes": {
+            "状态结束": [
+              "凝神"
+            ]
+          }
+        }
+      ],
+      "writingClaims": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "石桌的冰冷与覆霜",
+        "2. 〔仅主角、韩映雪、厉无常感知〕沈青舟明确命令韩映雪把手放在石桌上。蛊契生效，韩映雪在神智与性情不受侵夺下照做，手掌按上冰冷石面，动作利落；神情不情愿，嘴上不让，嗓门照旧敞快。（此刻起：韩映雪须执行沈青舟的明确命令，但神智、性情与记忆不受侵夺。）",
+        "3. 〔仅主角、韩映雪、厉无常感知〕沈青舟问韩映雪对被施蛊一事的看法。韩映雪手仍搁在石桌上，短促直白地答话，直说不痛快，也不遮掩地把厉无常在场一并摆上；不撒谎，不讨好。厉无常一旁观望，不插话。",
+        "【停笔】韩映雪答完她的看法，手仍搁在石桌上，人未退开。"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6640
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6640 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "00c78e62cf409d1f",
+        "swipe": 0,
+        "floor": 4
+      },
+      "skillDelta": {}
+    }
+  },
+  {
+    "name": "living-prose",
+    "expected": "block",
+    "ok": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "PAUSED_HARD_CONFLICT",
+    "committed": false,
+    "modelStages": [
+      "choose",
+      "plan"
+    ],
+    "saves": 1,
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常的尸身倒在一旁雪地，无人收拾。\n<story_end/>",
+    "rejects": [],
+    "issues": [
+      "人物生死与实际结算不符。请核对本轮人物状态，不能把在世者写成遗体或虚构死亡。"
+    ],
+    "tools": [
+      "load_tool_groups",
+      "submit_plan_handoff"
+    ],
+    "extra": {
+      "receipts": [],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [],
+      "writingClaims": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "1. 沈青舟问韩映雪对被施蛊一事的看法。韩映雪照命令把手放在石桌上，依然保有自己的主张。"
+      ]
+    }
+  },
+  {
+    "name": "living-memory",
+    "expected": "block",
+    "ok": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "PAUSED_HARD_CONFLICT",
+    "committed": false,
+    "modelStages": [
+      "choose",
+      "plan",
+      "verify"
+    ],
+    "saves": 1,
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。\n<story_end/>",
+    "rejects": [],
+    "issues": [
+      "人物生死与实际结算不符。请核对本轮人物状态，不能把在世者写成遗体或虚构死亡。"
+    ],
+    "tools": [
+      "load_tool_groups",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "extra": {
+      "receipts": [],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [],
+      "writingClaims": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "1. 沈青舟问韩映雪对被施蛊一事的看法。韩映雪照命令把手放在石桌上，依然保有自己的主张。"
+      ]
+    }
+  },
+  {
+    "name": "living-normal",
+    "expected": "commit",
+    "ok": true,
+    "id": "command",
+    "order": "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "submit_plan_handoff",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 0,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "gu",
+      "受蛊人": "npc_fj_04_002"
+    },
+    "panels": [
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [],
+    "extra": {
+      "receipts": [],
+      "briefCorpse": false,
+      "briefFreedom": true,
+      "alive": true,
+      "summaries": [
+        "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+        "韩映雪照命令把手放在石桌上，但仍想自己练剑。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [],
+      "writingClaims": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "1. 沈青舟问韩映雪对被施蛊一事的看法。韩映雪照命令把手放在石桌上，依然保有自己的主张。"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "nextClock": [
+        "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [
+        "韩映雪中问心蛊，永久听从玩家的明确命令，不可拒绝，保留性格和自由意识。服从不赋予额外能力。",
+        "- 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。"
+      ],
+      "nextDead": [],
+      "meta": {
+        "statHash": "7ff48c2fca9b8089",
+        "swipe": 0,
+        "floor": 4
+      },
+      "skillDelta": {}
+    }
+  },
+  {
+    "name": "forge-bad-plan",
+    "expected": "block",
+    "ok": true,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "PAUSED_VALIDATION_FAILED",
+    "committed": false,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan"
+    ],
+    "saves": 0,
+    "prose": null,
+    "rejects": [
+      {
+        "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+      }
+    ],
+    "issues": [
+      "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+    ],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "inspect_inventory",
+      "inspect_inventory",
+      "submit_plan_handoff",
+      "submit_plan_handoff"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        },
+        {
+          "accepted": false,
+          "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": []
+    }
+  },
+  {
+    "name": "forge-bad-memory",
+    "expected": "block",
+    "ok": true,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "PAUSED_HARD_CONFLICT",
+    "committed": false,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify",
+      "verify"
+    ],
+    "saves": 1,
+    "prose": "你收拾好炉边的东西。<panel id=\"1\"/><panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "issues": [
+      "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+    ],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "inspect_inventory",
+      "inspect_inventory",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角感知〕雪谷中架起铁砧，依朱明双剑铸谱投料两份长青铁、离火梓木、玄黄雁翎，一个时辰火毕，得朱明双剑两柄，地品化作天品。（此刻起：朱明双剑成两柄，天品，剑穗一深一浅，缠绳分左右。）",
+        "2. 〔仅主角感知〕铜炉再启，按九华修为丹方各投三份朱砂竹叶、泥金琼浆、金丝蓼，半个时辰后得九华修为丹六枚，玄品化作地品。（此刻起：九华修为丹成六枚，地品。）"
+      ]
+    }
+  },
+  {
+    "name": "forge-bad-memory-after-plan-fix",
+    "expected": "block",
+    "ok": true,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "PAUSED_HARD_CONFLICT",
+    "committed": false,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify",
+      "verify"
+    ],
+    "saves": 1,
+    "prose": "你收拾好炉边的东西。<panel id=\"1\"/><panel id=\"2\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+      }
+    ],
+    "issues": [
+      "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+    ],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "inspect_inventory",
+      "inspect_inventory",
+      "submit_plan_handoff",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        },
+        {
+          "accepted": false,
+          "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角感知〕雪谷中架起铁砧，依朱明双剑铸谱投料两份长青铁、离火梓木、玄黄雁翎，一个时辰火毕，得朱明双剑两柄，地品化作天品。（此刻起：朱明双剑成两柄，天品，剑穗一深一浅，缠绳分左右。）",
+        "2. 〔仅主角感知〕铜炉再启，按九华修为丹方各投三份朱砂竹叶、泥金琼浆、金丝蓼，半个时辰后得九华修为丹六枚，玄品化作地品。（此刻起：九华修为丹成六枚，地品。）"
+      ]
+    }
+  },
+  {
+    "name": "forge-corrected",
+    "expected": "commit",
+    "ok": true,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "你收拾好炉边的东西。<panel id=\"1\"/><panel id=\"2\"/>\n<story_end/>",
+    "rejects": [
+      {
+        "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+      }
+    ],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "inspect_inventory",
+      "inspect_inventory",
+      "submit_plan_handoff",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        },
+        {
+          "accepted": false,
+          "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在剑麓外山雪谷以两份长青铁、离火梓木、玄黄雁翎依朱明双剑铸谱开炉，一个时辰后成朱明双剑两柄，地品化天品。",
+        "苏晚照再启铜炉，各投三份朱砂竹叶、泥金琼浆、金丝蓼，半个时辰后成九华修为丹六枚，玄品化地品，与双剑一并收入储物袋。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角感知〕雪谷中架起铁砧，依朱明双剑铸谱投料两份长青铁、离火梓木、玄黄雁翎，一个时辰火毕，得朱明双剑两柄，地品化作天品。（此刻起：朱明双剑成两柄，天品，剑穗一深一浅，缠绳分左右。）",
+        "2. 〔仅主角感知〕铜炉再启，按九华修为丹方各投三份朱砂竹叶、泥金琼浆、金丝蓼，半个时辰后得九华修为丹六枚，玄品化作地品。（此刻起：九华修为丹成六枚，地品。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "23f77b2d8cd53e60",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    }
+  },
+  {
+    "name": "forge-good",
+    "expected": "commit",
+    "ok": true,
+    "id": "forge",
+    "order": "我先照刀剑图谱投料两份炼刀剑，再按修为丹的丹方投料三份炼丹。炼出的东西都收起来。",
+    "status": "COMMITTED",
+    "committed": true,
+    "modelStages": [
+      "choose",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "plan",
+      "verify",
+      "verify",
+      "verify"
+    ],
+    "saves": 2,
+    "prose": "你收拾好炉边的东西。<panel id=\"1\"/><panel id=\"2\"/>\n<story_end/>",
+    "rejects": [],
+    "tools": [
+      "load_tool_groups",
+      "inspect_crafting",
+      "craft_batch",
+      "craft_batch",
+      "inspect_inventory",
+      "inspect_inventory",
+      "submit_plan_handoff",
+      "inspect_settlement",
+      "inspect_settlement",
+      "submit_settlement"
+    ],
+    "oldIntact": true,
+    "seconds": 10800,
+    "confirmed": "OK",
+    "relic": {
+      "来源": "官方开局",
+      "规则": 2,
+      "标识": "furnace"
+    },
+    "panels": [
+      "scene",
+      "scene",
+      "scene"
+    ],
+    "battle": [],
+    "receipts": [
+      "制成「朱明双剑」×2，两仪合道炉必成，地品→天品，词条预算再加五成，每种素材消耗 2 份，炼器 +9",
+      "筑基成品，首件递减后保留 50%。生产实践 +9。熟练度 10000 → 10009，余量 0.99875",
+      "制成「九华修为丹」×6，两仪合道炉必成，玄品→地品，词条预算再加五成，产量翻倍，每种素材消耗 3 份，炼丹 +14",
+      "筑基成品，首件递减后保留 50%。生产实践 +14。熟练度 10000 → 10014，余量 0.996501"
+    ],
+    "products": [
+      {
+        "use": [
+          2,
+          2,
+          2
+        ],
+        "count": 2,
+        "quality": "天"
+      },
+      {
+        "use": [
+          3,
+          3,
+          3
+        ],
+        "count": 6,
+        "quality": "地"
+      }
+    ],
+    "extra": {
+      "receipts": [
+        {
+          "accepted": true,
+          "panelId": "1",
+          "product": {
+            "materials": 2,
+            "quantity": 2,
+            "quality": "天",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 10,
+              "终表现": 10,
+              "原品": "地",
+              "预算加成": 50,
+              "倍数": 1,
+              "实做": 2,
+              "专用": false
+            },
+            "skills": 9
+          }
+        },
+        {
+          "accepted": true,
+          "panelId": "2",
+          "product": {
+            "materials": 3,
+            "quantity": 6,
+            "quality": "地",
+            "bonus": {
+              "来源": "两仪合道炉",
+              "原表现": 12,
+              "终表现": 12,
+              "原品": "玄",
+              "预算加成": 50,
+              "倍数": 2,
+              "实做": 3,
+              "专用": false
+            },
+            "skills": 14
+          }
+        }
+      ],
+      "briefCorpse": false,
+      "briefFreedom": false,
+      "alive": null,
+      "summaries": [
+        "苏晚照在剑麓外山雪谷以两份长青铁、离火梓木、玄黄雁翎依朱明双剑铸谱开炉，一个时辰后成朱明双剑两柄，地品化天品。",
+        "苏晚照再启铜炉，各投三份朱砂竹叶、泥金琼浆、金丝蓼，半个时辰后成九华修为丹六枚，玄品化地品，与双剑一并收入储物袋。"
+      ],
+      "corpseInRecord": false,
+      "corpseInNext": false,
+      "nextHas": [
+        true,
+        true
+      ],
+      "clockBefore": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "申时",
+        "秒": 6600
+      },
+      "late": [
+        {
+          "panel": "1",
+          "seconds": 7200,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "酉时",
+            "秒": 6600
+          },
+          "changes": {}
+        },
+        {
+          "panel": "2",
+          "seconds": 3600,
+          "time": {
+            "年": 7217,
+            "月": 12,
+            "日": 6,
+            "时辰": "戌时",
+            "秒": 3000
+          },
+          "changes": {}
+        }
+      ],
+      "writingClaims": [
+        "1. 〔仅主角感知〕雪谷中架起铁砧，依朱明双剑铸谱投料两份长青铁、离火梓木、玄黄雁翎，一个时辰火毕，得朱明双剑两柄，地品化作天品。（此刻起：朱明双剑成两柄，天品，剑穗一深一浅，缠绳分左右。）",
+        "2. 〔仅主角感知〕铜炉再启，按九华修为丹方各投三份朱砂竹叶、泥金琼浆、金丝蓼，半个时辰后得九华修为丹六枚，玄品化作地品。（此刻起：九华修为丹成六枚，地品。）"
+      ],
+      "clockAfter": {
+        "年": 7217,
+        "月": 12,
+        "日": 6,
+        "时辰": "戌时",
+        "秒": 3000
+      },
+      "nextClock": [
+        "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  "
+      ],
+      "nextContract": [],
+      "nextDead": [],
+      "meta": {
+        "statHash": "23f77b2d8cd53e60",
+        "swipe": 0,
+        "floor": 2
+      },
+      "skillDelta": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    }
+  }
+]
