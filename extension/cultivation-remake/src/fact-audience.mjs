@@ -32,6 +32,32 @@ const uncertain=/猜测|怀疑|猜想|似乎|仿佛|或许|难道|是否|莫非|
 const facts=e=>[e.summary,e.quote,e.note,...(e.keywords??[])].filter(Boolean)
 const audience=(scope,id)=>scope.witnesses?scope.witnesses.includes(id):!scope.excluded.includes(id)
 
+// 后续行动没有新面板。只从当前父链中明确记下同一事实的原事件取受众，
+// 不把本楼的参与者、目击范围、关键词或尚未经核验的增知当成授权。
+function previousWitnesses(scope,{archive,save}){
+  const known=new Set()
+  let found=false
+  for(const event of archive?.events??[]){
+    if(event.status==='corrected'||!Array.isArray(event.knownBy))continue
+    const linked=event.participants?.includes(scope.subject)
+    if(![event.summary,event.quote,event.note].some(value=>value&&
+      clauses(value).some(part=>scope.identifies(part,save,linked))))continue
+    found=true
+    for(const id of event.knownBy)known.add(id)
+  }
+  if(found)return [...known]
+}
+
+// 推测只影响本分句。不能拿旁人的猜想掩盖前面已写明的私因。
+const clauses=value=>value.split(/[，,。；;\n]/).filter(s=>s&&!uncertain.test(s))
+
+function inheritedClaims(entry,scope){
+  const body=[entry.summary,entry.quote,entry.note].filter(Boolean)
+  // 摘要内的原词沿用该句语气。关键词若另带了摘要未提及的手段，仍需单独核验。
+  const extra=(entry.keywords??[]).filter(k=>!body.some(s=>s.includes(k)))
+  return [...body,...extra].flatMap(clauses).filter(scope.contains)
+}
+
 export function audienceHint(scope){
   if(!scope)return []
   const limit=scope.witnesses?'限 '+(scope.witnesses.join('、')||'读者'):
@@ -52,22 +78,30 @@ export function checkFactAudience(scope,{save,memory,text,input,archive},equival
   if(!scope||!memory)return
   const entries=[...(memory.newEvents??[]),...(memory.milestones??[]).map(x=>({summary:x.text,knownBy:[x.npcId]}))]
   for(const update of memory.updatedEvents??[]){
-    if(!update.note||update.status==='corrected')continue
+    if(update.status==='corrected')continue
     const prior=archive?.events?.find(e=>e.id===update.id)
-    entries.push({note:update.note,knownBy:[...(prior?.knownBy??[]),...(update.addKnownBy??[])]})
+    if(scope.subject&&prior&&update.addKnownBy?.length)entries.push({...prior,knownBy:update.addKnownBy})
+    if(update.note)entries.push({note:update.note,knownBy:[...(prior?.knownBy??[]),...(update.addKnownBy??[])]})
   }
   let accounts
   for(const entry of entries){
+    const claims=scope.subject?inheritedClaims(entry,scope):
+      facts(entry).flatMap(s=>s.split(/[。；\n]/)).filter(s=>
+        !uncertain.test(s)&&scope.labels.some(label=>s.includes(label)))
+    if(!claims.length)continue
+    if(scope.subject&&!scope.witnesses){
+      const witnesses=previousWitnesses(scope,{archive,save})
+      if(!witnesses)return
+      scope={...scope,witnesses}
+    }
     const outside=entry.knownBy?.filter(id=>!audience(scope,id))
     if(!outside?.length)continue
-    const claims=facts(entry).flatMap(s=>s.split(/[。；\n]/)).filter(s=>
-      !uncertain.test(s)&&scope.labels.some(label=>s.includes(label)))
-    if(!claims.length)continue
     accounts??=directAccounts(save,text??'',input,{type:'见闻',summary:scope.labels.join('、'),keywords:scope.labels})
     for(const id of outside){
       const delivered=accounts.filter(a=>a.receiver===id&&audience(scope,a.sender)&&!uncertain.test(a.content))
       if(claims.every(c=>delivered.some(a=>conveys(a,c,equivalent))))continue
-      throw Error('面板 '+scope.panel+' 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及'+scope.labels.join('、')+'的私因仅给直接知情人或实际听到该事实者。')
+      const source=scope.subject?'旧事件':'面板 '+scope.panel+' '
+      throw Error(source+'的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及'+scope.labels.join('、')+'的私因仅给直接知情人或实际听到该事实者。')
     }
   }
 }
