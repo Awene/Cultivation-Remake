@@ -1,3 +1,4 @@
+import {battleActions,checkDuel,checkMoves} from './battle-intent.mjs'
 import {actionFrames} from './action-intent.mjs'
 import {chineseNumber} from './companion-actions.mjs'
 
@@ -12,16 +13,12 @@ const fightAgain=/继续(?:战斗|切磋|攻击|交手|打)|开战|开打|应战
 const proposal=/提议|商议|邀请|征求|询问|等待答复|请示|打算|准备/
 const historic=frame=>frame.stage?frame.stage!=='current':frame.mode==='reported'||frame.mode==='conditional'
 const ordersToOthers=/(?:命令|指挥|吩咐|下令|号令|勒令|指示|要求|嘱咐)(?!我|主角|本人|自己)/
-const guard=/(?:只|仅|专心|专注|纯粹|全力)(?:是|做|作)?(?:防守|防御|格挡|招架|抵挡|闪避|躲闪)|(?:不|别|禁止|不许|不准|不得)(?:再|要|主动|发起|进行|做出|作出|继续)*(?:进攻|攻击|出击|反击|还手|出手|反攻|反打)/
-const strike=/(?:主动|近身|发起|出招|转而|决定|改为|改成|还是|选择|开始)(?:主动|近身)?(?:攻击|进攻|出击|还手|反击)|(?:我要|我|本人|主角)(?:攻击|进攻|还手|反击)/
-const first=/(?:第一|首|头一|第1)(?:轮|回合)/
 const watching=/(?:只|仅|在旁|一旁|旁边|留在旁边)(?:是|作|当|做|在旁|在一旁)?(?:观战|观看|旁观)|不(?:参加|参与|参战|上场|加入战斗)(?:(?:本次|这场)?(?:切磋|比试|战斗|交锋|交手))?$/
 const changeCount=new RegExp('^(?:我|本轮|现在|决定|改为|改成|更正为|调整为|换成|只|最多)*'+count+'$')
 
 // 只有明确限定才约束工具，不用一句“防守”推断所有随行或下一轮的动作。
 export function battleIntent(input,player,initial){
   const frames=actionFrames(input,player,Object.keys(initial.人物))
-  const choices=[]
   let background=false,allowed,limit,lastDuel,stop=false,noAuto=false,spectator=false
   for(const frame of frames){
     const s=frame.direct.replace(/\s/g,'')
@@ -38,7 +35,6 @@ export function battleIntent(input,player,initial){
     }
     if(givingOrder||frame.retain)continue
     if(watching.test(s)){spectator=true;continue}
-    if(frame.undo&&choices.at(-1)?.source===frame.undo)choices.pop()
     if(frame.mode==='act'&&encounter.test(s))lastDuel=frame.direct
     const cap=until.exec(s)
     // “只打第一轮”重新限定刚才的交锋。普通的“第一轮她结阵”只是描述次序。
@@ -54,7 +50,6 @@ export function battleIntent(input,player,initial){
     if(retracted.test(s)||retract){
       allowed=false
       limit=undefined
-      choices.length=0
       continue
     }
     if(encounter.test(s)&&proposal.test(s)&&!/已同意|已答应/.test(s))allowed=false
@@ -65,19 +60,18 @@ export function battleIntent(input,player,initial){
       if(n)limit=number(n)
     }
     if(cap)limit=Math.min(limit??Infinity,number(cap[1]??cap[2]))
-    // 指令按主体逐条更新。撤回了一条进攻指令，上一条有效的防守要求仍然保留。
-    if(frame.mode==='cancel'||/(?:不|别|拒绝)(?:再|要)?(?:只|仅)?(?:防守|防御|格挡|招架)/.test(s))continue
-    const defense=guard.test(s)||first.test(s)&&/(?:防守|防御|招架|格挡)$/.test(s)
-    if(defense||frame.mode==='act'&&(strike.test(s)||frame.correction==='replace'&&/攻击|进攻|出击|反击/.test(s)))
-      choices.push({source:frame.direct,defend:defense,firstOnly:defense&&first.test(s)})
   }
-  const {defend=false,firstOnly=false}=choices.at(-1)??{}
-  return {allowed,stop,background,spectator,limit:noAuto?Math.min(limit??Infinity,1):limit,defend,firstOnly}
+  const actions=battleActions(frames,player,initial)
+  const defend=['hold','defend'].includes(actions.main?.kind)
+  const firstOnly=defend&&(actions.main.firstOnly||actions.laterFree)&&!actions.laterHold
+  return {allowed,stop,background,spectator,limit:noAuto?Math.min(limit??Infinity,1):limit,defend,firstOnly,actions}
 }
 
-export function authorizeBattle({name,input,player,initial,state,args}){
+export function authorizeBattle(step){
+  const {name,input,player,initial,state,args}=step
   if(name!=='create_battle'&&name!=='advance_battle')return
-  const {stop,allowed,background,spectator,limit,defend,firstOnly}=battleIntent(input,player,initial)
+  const order=step.battleIntent??battleIntent(input,player,initial)
+  const {stop,allowed,background,spectator,limit,defend,firstOnly}=order
   const advance=name==='advance_battle'
   if(advance&&args.event==='停战')return
   if(stop)throw Error('已要求立刻停战，只能以停战事件处理，不可再推进交锋。')
@@ -86,6 +80,7 @@ export function authorizeBattle({name,input,player,initial,state,args}){
   if(spectator&&(advance?state?.参战?.[player]&&!state.参战[player].离场:args.participants?.some(p=>p.id==='player')))
     throw Error('本轮主角明确只在旁观看，不得替主角参战或出手。')
   if(!advance){
+    if(!spectator)checkDuel(order.actions,args.participants)
     if(background&&allowed==null&&args.battleType==='切磋'&&args.participants?.some(x=>x.id==='player'))
       throw Error('仅有询问、旧事或旁人的切磋，尚无主角参加切磋的决定。')
     return
@@ -93,7 +88,8 @@ export function authorizeBattle({name,input,player,initial,state,args}){
   const n=args.rounds??1
   if(limit!=null&&n>limit)throw Error('本次战斗最多授权 '+limit+' 轮，不能超出授权连续托管。')
   // 主要动作留空会由引擎托管，可能自动攻击。只校验主角本人的指令。
-  if(!defend||!state?.参战?.[player]||state.参战[player].离场)return
+  checkMoves(order,step)
+  if(order.actions.main?.kind==='hold'||!defend||!state?.参战?.[player]||state.参战[player].离场)return
   const action=Array.isArray(args.orders)&&args.orders.find(row=>row?.id==='player')?.主要?.类型
   if(!['跳过','保护','辅助','挣脱'].includes(action)||n>1&&!firstOnly)
     throw Error('主角只防守，不得代为攻击或留空托管出手。可明确跳过主要动作。')
