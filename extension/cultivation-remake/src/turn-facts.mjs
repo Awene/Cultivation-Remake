@@ -47,6 +47,7 @@ export const turnFacts={
     for(const event of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])]){
       validate(proof,save,event.summary)
       validate(proof,save,event.quote)
+      validate(proof,save,event.note)
     }
   }
 }

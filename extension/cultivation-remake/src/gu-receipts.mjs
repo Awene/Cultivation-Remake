@@ -1,5 +1,6 @@
 import {assertionParts,agrees,outcome,occurrence} from './event-assertions.mjs'
-import {hasRelic} from '../lib/character/relics.mjs'
+import {factAudience,checkFactAudience,audienceHint} from './fact-audience.mjs'
+import {hasRelic,relicName} from '../lib/character/relics.mjs'
 import {guFrames,namedGroup,direction} from './gu-intent.mjs'
 
 // 未选择、已选择未使用、已结契三态。只读当前候选，不从面板或旧楼台词恢复使用资格。
@@ -113,24 +114,43 @@ function verify(proof,save,text){
   }
 }
 
+// 传达同一次施蛊可换称、换主被动。只为单一动作给等价证据，不能借动作授权额外条款。
+function directUse(line,save,{bound,player}){
+  const frames=[...guFrames(line,save,player,{narrator:player})]
+  if(frames.length!==1||frames[0].mention||!line.includes(relicName('gu')))return false
+  const {people,line:words}=frames[0]
+  const verb=apply.exec(words)??effect.exec(words)
+  if(!verb||verb.index+verb[0].length!==words.length)return false
+  const [target,other]=subjects(words,people,verb)
+  if(!target||other||save.人物[target.name]?.人物ID!==bound)return false
+  const prefix=words.slice(0,target.at)+words.slice(target.end,verb.index)
+  return /^(?:我|你|主角)?(?:刚才|方才|刚|已|已经)?(?:对|向|给)?$/.test(prefix.replace(player,''))
+}
+
 // 只保存表示本次授权和结果的最小凭据。对话、规划摘要和记忆均无权创建或变更蛊契。
 export const guClaims={
   id:'gu-claims',
   capture({receipt}){
     const event=receipt.result?.战外使用?.灵宝
-    if(event?.source==='gu'&&event.op==='施蛊')return {by:event.人物,id:event.对象ID}
+    if(event?.source==='gu'&&event.op==='施蛊')return {by:event.人物,id:event.对象ID,panel:receipt.panelId}
   },
-  plan({initial,save,player,summary},rows){
+  plan(context,rows){
+    const {initial,save,player,summary}=context
     const before=state(initial,player),fresh=rows.length>0
     if(fresh&&(rows.length!==1||before!==''||rows[0].by!==player||!rows[0].id))
       conflict('本轮施蛊人、次数或初始资格不符。')
     const proof={player,bound:fresh?rows[0].id:before,fresh}
     verify(proof,save,summary)
+    if(fresh)proof.scope=factAudience(context,{panel:rows[0].panel,parties:['player',proof.bound],labels:[relicName('gu'),'蛊契']})
     return proof
   },
   story(proof,{save,text}){verify(proof,save,text)},
-  check(proof,{save,text,memory}){
+  settle(proof){return audienceHint(proof.scope)},
+  check(proof,context){
+    const {save,text,memory}=context
     verify(proof,save,text)
+    checkFactAudience(proof.scope,context,(claim,spoken,sender)=>
+      sender==='player'&&directUse(claim,save,proof)&&directUse(spoken,save,proof))
     for(const evt of [...(memory?.newEvents??[]),...(memory?.updatedEvents??[])]){
       verify(proof,save,evt.summary)
       verify(proof,save,evt.quote)

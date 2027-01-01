@@ -123,9 +123,28 @@ function otherActor(left,save,player){
   if(!actor||[player,'主角','你','我'].includes(actor.label))return false
   return !/[和与同向对给随跟]$/.test(left.slice(0,actor.at))&&!/切磋|交锋|交手|双修/.test(left)
 }
+// 一条摘要内，工时和成品常常分句记。只在同一生产段找到唯一回执时补足面板。
+// 多个候选仅用真实起止时辰消歧，不按文字出现顺序分配给多道工序。
+const interval=/([子丑寅卯辰巳午未申酉戌亥]时)(?:入|至|到|转入)([子丑寅卯辰巳午未申酉戌亥]时)/
+function productionStep(proof,panel,groups,i){
+  const line=groups[i].join('')
+  if(!/炉|工序|炼制|炼丹|铸造|锻造|炼器/.test(line))return
+  const clock=interval.exec(line)
+  const near=groups.slice(Math.max(0,i-1),i+2).flat().join('')
+  const outputs=proof.steps.filter(s=>s.product&&near.includes(s.product))
+  const bound=panel&&proof.steps.find(s=>s.panel===panel)
+  // 正文和规划已有明确面板。对记忆只借相邻句的成品名，不跨事件或从总时钟猜测。
+  if(bound)return cooking(bound)?bound:undefined
+  if(outputs.length===1)return outputs[0]
+  if(!clock)return
+  const matching=outputs.filter(item=>item.start?.时辰===clock[1]&&加时(item.start,item.seconds).时辰===clock[2])
+  if(matching.length===1)return matching[0]
+}
 export function verifyElapsed(proof,text,panel,save,player,early){
   if(!text||!/[时刻分秒旬日天年月]/.test(text))return
-  for(const lines of claimGroups(text)){
+  const groups=[...claimGroups(text)]
+  for(const [index,lines] of groups.entries()){
+    const step=productionStep(proof,panel,groups,index)
     for(const [i,line] of lines.entries()){
       const durations=[...spans(line)]
       for(const [j,span] of durations.entries()){
@@ -133,12 +152,17 @@ export function verifyElapsed(proof,text,panel,save,player,early){
         const right=line.slice(span.end,durations[j+1]?.at)
         if(/(?:约|近|将近|大约|不到|差不多|不足|尚需|还需|至少|至多|不满|不及|第|每隔|未满|再过|还要|好像|仿佛)$/.test(left)||
            /^(?:多|余|左右|不到|上下|前|之前|后再|后将|后要|后才会|后可|的约定|之内|内)/.test(right))continue
-        if(!times.test(left)&&!ends.test(right))continue
+        // 省略“耗时”的完成体须有本工序或起止时辰作证，不把上限当成结果。
+        const spanOfStep=step&&/过$/.test(left)&&!/(?:超|不|多|未|少|越|跨)过$/.test(left)&&!right&&
+          (interval.test(lines.join(''))||/炉|工序/.test(left))
+        if(!times.test(left)&&!ends.test(right)&&!spanOfStep)continue
         if(/未(?:曾)?|没有|不曾|并非|不是|尚需|原本|预计|还要|只需|约定|如果|似乎|仿佛|明日/.test(left))continue
         if(left&&otherActor(left,save,player))continue
         const local=left+line.slice(span.at,span.end)+(times.test(left)?'':right)
         const context=durations.length===1?lines.slice(Math.max(0,i-1),i+2).join(''):''
-        for(const row of expected(proof,panel,local,context)){
+        const implied=step&&!combined.test(local)&&!related(proof.steps,context).length&&
+          !/每炉|单炉|一炉|第|各自|等候|等待/.test(local)?step.panel:undefined
+        for(const row of expected(proof,panel??implied,local,context)){
           // 沿用修炼核验的顺序：主体、自动冲关与打坐次数在拿到结算后一起对账。
           if(early&&row.tool==='meditate')continue
           const stated=readSeconds(span,row.start)
