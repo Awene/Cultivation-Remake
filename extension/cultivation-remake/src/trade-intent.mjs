@@ -27,8 +27,11 @@ function recipients(text,names){
 
 const ordinal=/第(\d+|[一二两三四五六七八九十百]+)笔/
 function withdraw(orders,text,people,labelsByOrder){
+  // 笔次是原始账本位置。连续撤销同一笔时，不把前一笔重新解释成已撤掉的后一笔。
+  const again=/^(?:我)?(?:再|也|另|接着|然后|继续)|也(?:先)?(?:不付|撤回|取消)/.test(text)
+  const ledger=again?orders:[...labelsByOrder.values()]
   const n=ordinal.exec(text)?.[1]
-  const index=n?orders.indexOf(labelsByOrder.get(quantity(n))):/上一笔|最后一笔|后一笔/.test(text)?orders.length-1:/前一笔|首笔/.test(text)?0:null
+  const index=n?orders.indexOf(labelsByOrder.get(quantity(n))):/上一笔|最后一笔|后一笔/.test(text)?orders.indexOf(ledger.at(-1)):/前一笔|首笔/.test(text)?orders.indexOf(ledger[0]):null
   if(index!=null){
     if(index>=0&&index<orders.length&&(!people.length||people.includes(orders[index].to)))orders.splice(index,1)
     return
@@ -52,7 +55,8 @@ export function tradeIntent(input,save,player){
   const labelsByOrder=new Map()
   let ledgerIndex=0,focus,amending=false,removed=false,repeat,selection,pendingProduct
   const addOrder=order=>{orders.push(order);labelsByOrder.set(++ledgerIndex,order)}
-  for(const frame of transferFrames(separate(input),player,names)){
+  const frames=transferFrames(separate(input),player,names)
+  for(const [i,frame] of frames.entries()){
     const {text,mode,actor,delegate,direct,undo}=frame
     const s=text.replace(/\s/g,'')
     if(instruction.test(s)||frame.retain)continue
@@ -138,6 +142,12 @@ export function tradeIntent(input,save,player){
       }
       if(mode==='cancel'&&!financial&&!/笔/.test(s)){
         if(!undo||!(trade.test(undo)||coin.test(undo)||disposal.test(undo)))continue
+        // “算了，给乙的那笔先不付”由紧邻的明确宾语定范围，不先弹出一笔再撤一次。
+        const next=frames[i+1]
+        if(next&&!next.reset&&next.stage==='current'&&next.actor!=='other'&&
+          !/^(?:我)?(?:再|也|另|接着|然后|继续)|也不/.test(next.direct)&&
+          (next.mode==='cancel'||noDeal.test(next.direct))&&
+          (next.direct.includes('笔')||names.some(n=>next.direct.includes(n))))continue
         orders.pop()
         removed=true
         denied=true
@@ -181,7 +191,9 @@ export function tradeIntent(input,save,player){
     const value=n||(lost?prepared:null)
     if(!Number.isSafeInteger(value)||value<=0)continue
     const to=who??(/(?:给|交|付)(?:她|他|对方)|^(?:她|他|对方)/.test(s)?subject:null)
-    const receiver=to&&(s.includes('给'+to)||s.includes('向'+to)||s.includes('给她')||s.includes('给他')||
+    // “另付乙五枚”和“另付给乙五枚”均要求收款人紧接付款动词，金额属于同一动作。
+    const payee=who&&/(?:付|转交)$/.test(s.slice(0,s.indexOf(who)))&&amount?.index===s.indexOf(who)+who.length
+    const receiver=to&&(payee||s.includes('给'+to)||s.includes('向'+to)||s.includes('给她')||s.includes('给他')||
       s.includes('给对方')||accepted.test(s)&&/我(?:的)?|手中/.test(s))
     if(!lost&&!receiver&&(!debit.test(s)||who&&s.indexOf(who)<s.search(debit)))continue
     if(/付我|给我|转给我|收回|暂存|待付|准备|打算|想要|只想|愿意|说好|约定|同意|应付|才付|报价/.test(s))continue
