@@ -459,6 +459,27 @@ function resolveParent(slot,parent){
   return slot?.stat_data ?? (parent && parent.source===slot?.remake_gzip ? parent.stat : peekStat(slot))
 }
 
+// 有些宿主组合把上一个候选的整份变量复制到新发言。只在已放行的本轮新回复上处理。
+// 先比对父档的位置、修订与完整数据，再换一个槽对象，避免连带修改共享数组或第三方变量。
+function detachParentCopy(msg,swipe,prior,basis){
+  const slot=msg.variables?.[swipe],meta=slot?.remake_meta
+  if(!meta?.candidateId||meta.floor!==basis.floor||meta.swipe!==basis.swipe||
+    meta.candidateId!==basis.candidateId||meta.commitVersion!==basis.commitVersion||
+    meta.bindingHash!==basis.bindingHash||slot.remake_pending||slot.remake_expired)return
+  const parent=prior?.variables?.[basis.swipe]
+  if(!parent?.remake_meta||(!parent.stat_data&&!parent.remake_gzip)||
+    Object.keys(slot).some(k=>k.startsWith('remake_')&&k!=='remake_meta'&&k!=='remake_gzip'))return
+  const snapshot=v=>stableJson([v.remake_meta,v.stat_data,v.remake_gzip])
+  if(snapshot(slot)!==snapshot(parent))return
+  const variables=Array.isArray(msg.variables)?msg.variables.slice():{...msg.variables}
+  const next={...slot}
+  delete next.remake_meta
+  delete next.stat_data
+  delete next.remake_gzip
+  variables[swipe]=next
+  msg.variables=variables
+}
+
 function assertTarget(st,lock,draft,msg,creating=false) {
   lock.assertActive()
   const {chatId,targetFloor:i,targetSwipe:sw,playerInput,cleanProse,baseCommitVersion,memoryParent}=draft
@@ -626,6 +647,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
   const formatter = getCtx().messageFormatter
   formatter?.addHook?.((html, {messageId, isSystem, isUser, isReasoning}) => {
     if (isSystem || isUser || isReasoning) return html
+    // 只投影协议块。流式期间和旧版未结算回复均保留原始消息，核验仍读取完整档案。
+    if(isBoundSingleChat(getCtx())&&typeof html==='string'&&/<(?:character_profile|story_end)\b/i.test(html))
+      html=html.replace(/<character_profile\b[^>]*>[\s\S]*?(?:<\/character_profile\s*>|$)/gi,'').replace(/<story_end\s*\/?>/gi,'')
     html=visibility.display(html,Number(messageId))
     if (!/<panel\s/i.test(html) || !isBoundSingleChat(getCtx())) return html
     if(viewport && !recentReplies(st.chat).includes(Number(messageId)))return html
@@ -1341,12 +1365,23 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       }
 
       let showing
+      const prepareReply=msg=>{
+        const sw=native?.swipe??0
+        if(!msg?.variables?.[sw]?.remake_meta||msg.is_user||msg.is_system||msg===priorMessage||
+          injectCount!==1||lock.signal.aborted||!job.current()||!owner.canWrite(chatId)||
+          history!==st.chat||history[firstIndex-1]!==priorMessage||history[firstIndex+1]!==msg||
+          (msg.swipe_id??0)!==sw||!matchesInput(history[firstIndex],playerInput)||
+          (pendingInput&&pendingInput!==history[firstIndex]))return
+        checkBasis(history,firstIndex-1,identity(getCtx()),basis)
+        detachParentCopy(msg,sw,priorMessage,basis)
+      }
       const onReceive = (index, type) => {
         if ((getCtx().getCurrentChatId?.() || 'default') !== chatId) return
         if (index!==firstIndex+1 || (native?.type==='swipe' ? type!=='swipe' :
             type!=='normal' && !(pendingInput && type==='regenerate'))) return
         const msg = st.chat[index]
         if (!msg || msg.is_user || msg.is_system) return
+        prepareReply(msg)
         const captured=showing?.seal()
         if(showing&&!captured)return
         seen.set(index,captured??{message:msg,swipe:msg.swipe_id??0,raw:msg.mes,clean:msg.mes})
@@ -1390,6 +1425,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
         targetCandidate = seen.get(targetIndex)
         const liveChat = st.chat
+        // 另一个扩展也可能在本插件的 MESSAGE_RECEIVED 监听器之后才继承变量。
+        if(targetCandidate)prepareReply(targetCandidate.message)
         showing?.seal()
         if (
           (getCtx().getCurrentChatId?.() || 'default') !== chatId ||

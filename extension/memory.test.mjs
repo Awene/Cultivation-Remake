@@ -138,13 +138,13 @@ test('兼容原有候选，履约与过期状态可查，已更正事件不再�
   assert.deepEqual(s.getCommitCandidate().memoryDelta.updatedEvents,[])
 })
 
-function hostFixture(t,releases) {
+function hostFixture(t,releases,messageFormatter) {
   const bus=new EventEmitter(), events=new Proxy({},{get:(_,key)=>String(key)})
   const st={chat:[{mes:'初始剧情'}],event_types:events,eventSource:bus,async saveChatConditional(){}}
   const storage=new Map(),store=createLocalRecoveryStore({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})
   const input={},output={},queue=[],requests=[],briefs=[],selections=[]
   const profile={id:'test',api:'custom',mode:'cc',model:'deepseek-flash','api-url':'http://localhost/fixture','secret-id':'fixture'}
-  const ctx={characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
+  const ctx={messageFormatter,characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
     mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openai',openai_model:'writer'},
     extensionSettings:{connectionManager:{selectedProfile:'story',profiles:[profile,{id:'story',api:'openai',model:'writer','secret-id':'story-ref'}]},cultivationRemakePlanD:{storyProfileId:'story',profileId:'test',boundCharacters:{雪谷:true}}},
     ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools}){
@@ -473,9 +473,11 @@ function openingFixture(t,preset=1,releases) {
     const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:st.chat[1].mes}]}
     st.eventSource.emit('CHAT_COMPLETION_SETTINGS_READY',payload)
     briefs.push(payload.messages[0].content)
-    const mes=(preset===0?'韩映雪在雪中停步。':'掌柜伸手将灯芯挑亮。')+'<story_end/>'
+    const mes=(f.story??(preset===0?'韩映雪在雪中停步。':'掌柜伸手将灯芯挑亮。'))+'<story_end/>'
     st.chat.push({mes,swipes:[mes],swipe_id:0})
+    f.beforeReceive?.()
     st.eventSource.emit('MESSAGE_RECEIVED',2,type)
+    f.afterReceive?.()
     return mes
   }
   f.begin=()=>controller.startOpening({...presetChoices(preset),name:'柳听雪'},'chat',()=>{f.closed=true})
@@ -726,6 +728,70 @@ test('TT 不能确认玩家楼时拦截普通发送，后台请求、群聊和�
   ctx.characters[0].name='其他卡'
   await bypass('swipe')
   assert.equal(requests.length,0)
+})
+
+test('TT 正文显示只隐藏结构化档案及结束标记，保护原文、玩家、其他卡与自然描述',t=>{
+  let format
+  const {ctx,st}=hostFixture(t,undefined,{stage:{AFTER_MARKDOWN:1},addHook:fn=>{format=fn}})
+  const text='店家问了他的身份和性格，细说外观与背景剧情。'
+  const raw=text+'<character_profile id="a"><background>后台资料</background></character_profile><story_end/>'
+  st.chat.push({mes:'看一看。',is_user:true},{mes:raw})
+  assert.equal(format(raw,{messageId:2}),text)
+  assert.equal(format(text+'<character_profile id="a"><background>流式片段',{messageId:2}),text)
+  assert.equal(st.chat[2].mes,raw)
+  assert.equal(format(raw,{messageId:1,isUser:true}),raw)
+  ctx.characters[0].name='无关卡'
+  assert.equal(format(raw,{messageId:2}),raw)
+})
+
+for(const when of ['收信前','收信后','共用数组'])test('TT 药铺开局分离继承的父档，档案不露出且只提交当前候选 · '+when,async t=>{
+  const f=openingFixture(t,2),{st,controller}=f
+  const prose='药铺里谈起外观、性格和背景剧情。'
+  f.story=prose+'<character_profile id="synthetic"><appearance>应隐藏的衣装</appearance></character_profile>'+
+    '<character_profile id="other"><identity>应隐藏的身世</identity></character_profile>'
+  let old
+  const copy=()=>{
+    const parent=st.chat[0],user=st.chat[1],reply=st.chat[2]
+    old=structuredClone(parent.variables)
+    user.variables=structuredClone(old)
+    if(when==='共用数组')reply.variables=parent.variables
+    else reply.variables=[{...structuredClone(old[0]),thirdParty:'保留'}]
+    assert.equal(currentRecord({st,controller:{getDiagnostics:controller.getDiagnostics}}).empty,'无法核对')
+  }
+  f[when==='收信后'?'afterReceive':'beforeReceive']=copy
+  const done=await f.begin()
+  assert.ok(done.ok,done.error?.stack??done.status)
+  const v=st.chat[2].variables[0],prev=st.chat[0].variables[0]
+  assert.notEqual(v,prev)
+  assert.equal(v.remake_meta.floor,2)
+  assert.equal(v.remake_meta.parentCandidateId,old[0].remake_meta.candidateId)
+  assert.notEqual(v.remake_meta.operationId,old[0].remake_meta.operationId)
+  assert.deepEqual(st.chat[0].variables,old)
+  assert.deepEqual(st.chat[1].variables,old)
+  if(when!=='共用数组')assert.equal(v.thirdParty,'保留')
+  assert.equal(st.chat[2].mes,prose)
+  assert.equal(st.chat[2].swipes[0],prose)
+  assert.ok(st.disk[2].variables[0].remake_meta.commitVersion)
+  assert.deepEqual(currentRecord(f).counts,{plan:2,write:1,settle:1})
+})
+
+for(const mismatch of ['修订','变量','待结算','其他候选'])test('TT 未确认的跨楼变量拒绝覆盖 · '+mismatch,async t=>{
+  const f=openingFixture(t,2),{st,requests}=f
+  let original
+  f.beforeReceive=()=>{
+    const copy=structuredClone(st.chat[0].variables[0])
+    if(mismatch==='修订')copy.remake_meta.commitVersion='changed'
+    if(mismatch==='变量')copy.stat_data.玩家名='其他'
+    if(mismatch==='待结算')copy.remake_pending=true
+    if(mismatch==='其他候选')copy.remake_meta.swipe++
+    st.chat[2].variables=[copy]
+    original=structuredClone(copy)
+  }
+  const done=await f.begin()
+  assert.equal(done.ok,false)
+  assert.equal(done.error?.code,'TARGET_CHANGED')
+  assert.deepEqual(st.chat[2].variables[0],original)
+  assert.equal(requests.length,1)
 })
 
 test('TT 开局选组后 stop 不创建裸楼。回执对应原设定，重试不重复开局和结算',async t=>{

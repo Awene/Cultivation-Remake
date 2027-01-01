@@ -56,7 +56,8 @@ export async function inspectTurn(env,t){
 // 最新的单独结算可以补上同一候选第一、二步的记录，不能从同楼的其他候选借用。
 export function currentRecord({st,controller}){
   const chat=st.chat,msg=chat.at(-1),swipe=msg?.swipe_id??0,slot=msg?.variables?.[swipe]
-  const operation=slot?.remake_meta?.operationId??slot?.remake_operation
+  const committed=selected(chat,chat.length-1)
+  const operation=committed?.remake_meta?.operationId??(slot?.remake_pending&&slot.remake_operation)
   const state=controller.turnStatus?.()??{}
   const pending=!!msg?.is_user,floor=pending?chat.length:chat.length-1
   const key=pending?pendingKey(chat,floor):operation&&hashText(operation)
@@ -72,7 +73,7 @@ export function currentRecord({st,controller}){
       elapsed:{...prior?.elapsed,...r.elapsed},counts:{...prior?.counts,...r.counts},detail:state.text,running:state.running}
   }
   if(!newest){
-    const incomplete=!pending&&floor>0&&!slot?.remake_meta&&!slot?.remake_pending
+    const incomplete=!pending&&floor>0&&!committed&&!slot?.remake_pending
     return {title:label,detail:incomplete?'这条回复没有可核实的本格回执。请保留原文，再用酒馆重生成，或切回已结算的候选。':
       pending?'玩家原话已保留，可留空点「本格行动」补回复。':floor===0?'这是开局快照。':'没有与当前候选匹配的诊断。',
       empty:incomplete?'无法核对':pending?'待处理':'无对应记录'}
