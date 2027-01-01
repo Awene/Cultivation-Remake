@@ -1,0 +1,183 @@
+{
+  "ids": [
+    "4adfb6d6-f",
+    "2cf06cdf-a",
+    "1a1626be-4",
+    "b8a2ddf9-a"
+  ],
+  "boot": [
+    {
+      "name": "start",
+      "failed": true,
+      "launch": null,
+      "loaded": null
+    },
+    {
+      "name": "paired",
+      "failed": true,
+      "launch": 22286,
+      "loaded": 101599
+    },
+    {
+      "name": "open",
+      "failed": true,
+      "launch": 16119,
+      "loaded": 86806
+    },
+    {
+      "name": "idle",
+      "failed": true,
+      "launch": 20316,
+      "loaded": 87197
+    },
+    {
+      "name": "listen",
+      "failed": true,
+      "launch": 18533,
+      "loaded": 82674
+    },
+    {
+      "name": "reboot",
+      "failed": false,
+      "launch": 1213,
+      "loaded": 4355
+    },
+    {
+      "name": "edge",
+      "failed": false,
+      "launch": 854,
+      "loaded": 3245
+    }
+  ],
+  "runs": [
+    {
+      "selected": [
+        {"label":"2-fasta","mouse":true,"direction":"left","floor":2,"start":1,"state":"none","at":233350,"event":[233936,0,"4adfb6d6-f"],"ok":true,"end":0,"observed":234767},
+        {"label":"2-fastb","mouse":true,"direction":"right","floor":2,"start":0,"state":"none","at":235972,"event":[236657,1,"2cf06cdf-a"],"ok":true,"end":1,"observed":237139},
+        {"label":"2-normala","mouse":true,"direction":"left","floor":2,"start":1,"state":"none","at":240751,"event":[241491,0,"4adfb6d6-f"],"ok":true,"end":0,"observed":241738},
+        {"label":"2-scroll","mouse":true,"direction":"right","floor":2,"start":0,"state":"none","at":330078,"event":[330890,1,"2cf06cdf-a"],"ok":true,"end":1,"observed":331810},
+        {"label":"2-doma","mouse":false,"direction":"left","floor":2,"start":1,"state":"none","at":334708,"event":[335448,0,"4adfb6d6-f"],"ok":true,"end":0,"observed":336262},
+        {"label":"2-domb","mouse":false,"direction":"right","floor":2,"start":0,"state":"none","at":338649,"event":[339337,1,"2cf06cdf-a"],"ok":true,"end":1,"observed":340276},
+        {"label":"4-fasta","mouse":true,"direction":"left","floor":4,"start":1,"state":"none","at":370191,"event":[371813,0,"1a1626be-4"],"ok":true,"end":0,"observed":373041},
+        {"label":"4-fastb","mouse":true,"direction":"right","floor":4,"start":0,"state":"none","at":374433,"event":[375611,1,"b8a2ddf9-a"],"ok":true,"end":1,"observed":376799},
+        {"label":"4-normala","mouse":true,"direction":"left","floor":4,"start":1,"state":"none","at":379531,"event":[379824,0,"1a1626be-4"],"ok":true,"end":0,"observed":379600},
+        {"label":"4-normalb","mouse":true,"direction":"right","floor":4,"start":0,"state":"none","at":380744,"event":[380929,1,"b8a2ddf9-a"],"ok":true,"end":1,"observed":380798},
+        {"label":"4-doma","mouse":false,"direction":"left","floor":4,"start":1,"state":"none","at":381388,"event":[381608,0,"1a1626be-4"],"ok":true,"end":0,"observed":381585},
+        {"label":"4-domb","mouse":false,"direction":"right","floor":4,"start":0,"state":"none","at":382289,"event":[382473,1,"b8a2ddf9-a"],"ok":true,"end":1,"observed":382629},
+        {"label":"4-persist","mouse":true,"direction":"left","floor":4,"start":1,"state":"none","at":383050,"event":[383241,0,"1a1626be-4"],"ok":true,"end":0,"observed":383115}
+      ],
+      "checkpoints": [
+        [
+          "pair2",
+          1
+        ],
+        [
+          "2-fast",
+          1
+        ],
+        [
+          "pair2",
+          0
+        ],
+        [
+          "2-dom",
+          1
+        ],
+        [
+          "next",
+          1
+        ],
+        [
+          "4-fast",
+          1,
+          1
+        ],
+        [
+          "4-normal",
+          1,
+          1
+        ],
+        [
+          "4-dom",
+          1,
+          1
+        ],
+        [
+          "final",
+          1,
+          0
+        ]
+      ],
+      "calls": 18,
+      "quick": true
+    },
+    {
+      "selected": [
+        {"label":"restart-fasta","mouse":true,"direction":"right","floor":4,"start":0,"state":"none","at":5419,"event":[5622,1,"b8a2ddf9-a"],"ok":true,"end":1,"observed":5684},
+        {"label":"restart-fastb","mouse":true,"direction":"left","floor":4,"start":1,"state":"swiping","at":5808,"event":null,"ok":false,"end":1,"observed":12329},
+        {"label":"restart-normala","mouse":true,"direction":"left","floor":4,"start":1,"state":"none","at":14481,"event":[14662,0,"1a1626be-4"],"ok":true,"end":0,"observed":14690},
+        {"label":"restart-normalb","mouse":true,"direction":"right","floor":4,"start":0,"state":"none","at":15857,"event":[16019,1,"b8a2ddf9-a"],"ok":true,"end":1,"observed":15885},
+        {"label":"restart-persist","mouse":true,"direction":"left","floor":4,"start":1,"state":"none","at":16456,"event":[16618,0,"1a1626be-4"],"ok":true,"end":0,"observed":16481}
+      ],
+      "checkpoints": [
+        [
+          "restart",
+          1,
+          0
+        ],
+        [
+          "timeout-restart-fastb",
+          1,
+          1
+        ],
+        [
+          "restart-fast",
+          1,
+          1
+        ],
+        [
+          "restart-normal",
+          1,
+          1
+        ],
+        [
+          "beforeBurst",
+          1,
+          0
+        ],
+        [
+          "final",
+          1,
+          0
+        ]
+      ],
+      "calls": 0,
+      "quick": true
+    },
+    {
+      "selected": [
+        {"label":"edgea","mouse":true,"direction":"right","floor":4,"start":0,"state":"none","at":4351,"event":[4538,1,"b8a2ddf9-a"],"ok":true,"end":1,"observed":4580},
+        {"label":"edgeb","mouse":true,"direction":"left","floor":4,"start":1,"state":"none","at":4813,"event":[5058,0,"1a1626be-4"],"ok":true,"end":0,"observed":4915}
+      ],
+      "checkpoints": [
+        [
+          "edge-open",
+          1,
+          0
+        ],
+        [
+          "edge",
+          1,
+          0
+        ],
+        [
+          "edge-close",
+          1,
+          0
+        ]
+      ],
+      "calls": 0,
+      "quick": null
+    }
+  ]
+}
