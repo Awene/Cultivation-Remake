@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { EventEmitter } from 'node:events'
+import {currentRecord,runningRecord} from './cultivation-remake/ui/control/records.mjs'
 import {greeting} from './cultivation-remake/src/entrance.mjs'
 import {presetChoices} from './cultivation-remake/ui/opening/choices.mjs'
 import { createPlanDController, previousCommittedProse, recoveryIdentity } from './cultivation-remake/src/host-tt.mjs'
@@ -10,7 +11,7 @@ import { readMemoryBranch } from './cultivation-remake/lib/memory/branch.mjs'
 import { hashText } from './cultivation-remake/lib/settlement/mvu-commit.mjs'
 import { bindSnapshot } from './cultivation-remake/src/snapshot.mjs'
 import { stateHash } from './cultivation-remake/src/opening-state.mjs'
-import { currentRoster, rosterBackground, checkConnections } from './cultivation-remake/src/ui.mjs'
+import { bindAction, currentRoster, rosterBackground, checkConnections } from './cultivation-remake/src/ui.mjs'
 import { prepareHistory } from './cultivation-remake/src/history.mjs'
 import { selectCutaways } from './cultivation-remake/lib/npc/cutaways.mjs'
 import { 加时 } from './cultivation-remake/lib/growth/clock.mjs'
@@ -460,14 +461,14 @@ function openingFixture(t,preset=1,releases) {
   st.reloadCurrentChat=async()=>{st.chat=structuredClone(st.disk)}
   const generate=st.Generate
   queue.push(['submit_plan_handoff',planArgs([],preset===0?[han,enemy]:[])],['submit_settlement',{verdict:'OK'}])
-  st.Generate=async type=>{
+  st.Generate=async (type,options)=>{
     st.Generate=generate
     assert.equal(type,'regenerate')
     assert.equal(st.chat.length,2)
     assert.equal(st.chat[1].is_user,true)
     assert.deepEqual(st.chat,st.disk)
     assert.equal(f.closed,true)
-    st.eventSource.emit('GENERATION_STARTED',type,{},false)
+    st.eventSource.emit('GENERATION_STARTED',type,options,false)
     await controller.interceptGeneration([],1024,()=>assert.fail(),type)
     const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:st.chat[1].mes}]}
     st.eventSource.emit('CHAT_COMPLETION_SETTINGS_READY',payload)
@@ -629,9 +630,9 @@ test('TT 只删 AI 后留空用本格行动，无需再发一条玩家消息',as
   removeFrom(2)
   await assert.rejects(controller.runFullTurn('不同的行动。'),{code:'INPUT_EXISTS'})
   queue.push(['submit_plan_handoff',{...planArgs(),elapsedSeconds:21}],['submit_settlement',{verdict:'OK'}])
-  st.Generate=async type=>{
+  st.Generate=async (type,options)=>{
     assert.equal(type,'regenerate')
-    emit('GENERATION_STARTED',type,{},false)
+    emit('GENERATION_STARTED',type,options,false)
     await controller.interceptGeneration([],1024,()=>assert.fail(),type)
     emit('CHAT_COMPLETION_SETTINGS_READY',{chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:st.chat.at(-1).mes}]})
     const mes='你走出三步。<story_end/>'
@@ -707,20 +708,241 @@ test('TT 已由酒馆助手移位的变量不再删除第二次，重载后另�
   assert.equal(original[2].variables[0].stat_data.时间.秒,6630)
 })
 
-test('TT 重生成拦截器跳过普通发送、后台请求、群聊和无关角色',async t=>{
+test('TT 不能确认玩家楼时拦截普通发送，后台请求、群聊和无关角色不接管',async t=>{
   const {ctx,controller,requests,emit}=nativeFixture(t)
   const bypass=async type=>{
     emit('GENERATION_STARTED',type,{},false)
     await controller.interceptGeneration([],1024,()=>assert.fail(type),type)
   }
-  await bypass('normal')
+  let stopped=0
+  emit('GENERATION_STARTED','normal',{},false)
+  await controller.interceptGeneration([],1024,()=>stopped++,'normal')
+  assert.equal(stopped,1)
   await bypass('quiet')
   ctx.groupId='group'
+  await bypass('normal')
   await bypass('regenerate')
   delete ctx.groupId
   ctx.characters[0].name='其他卡'
   await bypass('swipe')
   assert.equal(requests.length,0)
+})
+
+test('TT 开局选组后 stop 不创建裸楼。回执对应原设定，重试不重复开局和结算',async t=>{
+  const f=openingFixture(t),{ctx,st,controller,briefs}=f
+  const svc=ctx.ConnectionManagerRequestService,send=svc.sendRequest
+  let n=0
+  svc.sendRequest=async(...args)=>{
+    if(++n===2)return {choices:[{finish_reason:'stop',message:{role:'assistant',content:'不应显示的服务原文'}}]}
+    return send(...args)
+  }
+  const outcome=await f.begin()
+  assert.equal(outcome.result?.status,'PAUSED_NO_TERMINAL_TOOL',outcome.error?.stack)
+  assert.equal(st.disk.length,2)
+  assert.equal(st.chat.length,2)
+  assert.equal(briefs.length,0)
+  assert.equal(n,2)
+  const receipt=currentRecord(f)
+  assert.equal(receipt.phase,'plan')
+  assert.deepEqual(receipt.counts,{plan:2})
+  assert.match(receipt.detail,/未收到规划交接工具.*未生成正文/)
+  const saved=()=>currentRecord({st,controller:{getDiagnostics:controller.getDiagnostics}})
+  assert.equal(saved().phase,'plan')
+  assert.equal(saved().floor,2) // 预期的目标楼
+  assert.doesNotMatch(JSON.stringify(controller.getDiagnostics()),/服务原文|柳听雪/)
+  assert.match(controller.getDiagnostics()[0].summary,/自动选工具 · stop/)
+  const original=st.chat[1].mes
+  st.chat[1].mes='另一行动'
+  assert.equal(saved().phase,undefined)
+  st.chat[1].mes=original
+  const retry=controller.turnStatus().retry
+  const done=retry()
+  assert.equal(await retry(),undefined)
+  assert.ok((await done).ok)
+  assert.equal(st.disk.length,3)
+  assert.equal(st.chat[1].mes,original)
+  assert.equal(briefs.length,1)
+  assert.deepEqual(currentRecord(f).counts,{plan:2,write:1,settle:1})
+  assert.equal(st.disk[2].variables[0].stat_data.玩家名,'柳听雪')
+})
+
+test('TT normal 原生入口在玩家楼写入后接管，不递归生成，有且仅有一份 MVU',async t=>{
+  const f=nativeFixture(t),{st,queue,controller,emit,requests}=f
+  const idle=Promise.withResolvers()
+  st.waitForGenerationIdle=()=>idle.promise
+  st.Generate=()=>assert.fail('禁止递归 Generate')
+  emit('GENERATION_STARTED','normal',{},false)
+  const input='风从何处来？'
+  st.chat.push({is_user:true,mes:input})
+  queue.push(['submit_plan_handoff',planArgs()],['submit_settlement',{verdict:'OK'}])
+  await controller.interceptGeneration([],1024,()=>assert.fail('错误中止'),'normal')
+  assert.equal(currentRecord(f).phase,'write')
+  const payload={type:'normal',chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input}]}
+  emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+  assert.ok(payload.messages[0].content.length>input.length)
+  const mes='你望向江面。<story_end/>'
+  st.chat.push({mes,swipe_id:0,swipes:[mes]})
+  emit('MESSAGE_RECEIVED',2,'normal')
+  idle.resolve()
+  for(let i=0;i<100&&controller.isRunning();i++)await new Promise(r=>setImmediate(r))
+  assert.equal(controller.isRunning(),false)
+  assert.deepEqual(requests.map(r=>r[0]),['submit_plan_handoff','submit_settlement'])
+  assert.equal(st.chat.length,3)
+  assert.equal(st.chat[2].variables[0].remake_meta.inputHash,hashText(input))
+  assert.deepEqual(currentRecord(f).counts,{plan:2,write:1,settle:1})
+  st.chat[2].swipe_id=1
+  assert.equal(currentRecord(f).empty,'无法核对')
+})
+
+test('TT normal 规划失败中止宿主，保留玩家原话。无拦截器时最后一道检查只保护本格卡',async t=>{
+  const f=nativeFixture(t),{ctx,st,controller,emit}=f
+  const idle=Promise.withResolvers()
+  st.waitForGenerationIdle=()=>idle.promise
+  const input='有人急声唤医。'
+  const svc=ctx.ConnectionManagerRequestService,send=svc.sendRequest
+  let stopped=0,n=0
+  svc.sendRequest=async(...args)=>++n===1?send(...args):{choices:[{finish_reason:'length',message:{role:'assistant',content:''}}]}
+  emit('GENERATION_STARTED','normal',{},false)
+  st.chat.push({mes:input,is_user:true})
+  await controller.interceptGeneration([],1024,value=>{assert.equal(value,true);stopped++},'normal')
+  idle.resolve()
+  assert.equal(stopped,1)
+  assert.equal(n,2)
+  assert.equal(st.chat.length,2)
+  assert.match(controller.turnStatus().text,/达到长度上限/)
+  assert.equal(typeof controller.turnStatus().retry,'function')
+  assert.equal(st.chat[1].mes,input)
+  st.stopGeneration=()=>stopped++
+  emit('CHAT_COMPLETION_SETTINGS_READY',{type:'normal'})
+  emit('CHAT_COMPLETION_SETTINGS_READY',{type:'quiet'})
+  assert.equal(stopped,2)
+  await controller.interceptGeneration([],1024,()=>stopped++,'continue')
+  assert.equal(stopped,3)
+  ctx.characters[0].name='别的卡'
+  emit('CHAT_COMPLETION_SETTINGS_READY',{type:'normal'})
+  assert.equal(stopped,3)
+})
+
+test('TT 本格行动内部 normal 只消费一次许可，正文前不覆盖玩家刚输入的新草稿',async t=>{
+  const f=nativeFixture(t),{st,controller,emit,turn}=f
+  const generate=st.Generate
+  st.Generate=async(type,options)=>{
+    assert.equal(type,'normal')
+    emit('GENERATION_STARTED',type,options,false)
+    await controller.interceptGeneration([],1024,()=>assert.fail(),type)
+    let stopped=0
+    await controller.interceptGeneration([],1024,()=>stopped++,type)
+    assert.equal(stopped,1)
+    return generate()
+  }
+  assert.ok((await turn('你止步。',planArgs(),{verdict:'OK'})).ok)
+  const box=document.querySelector('#send_textarea')
+  const svc=f.ctx.ConnectionManagerRequestService,send=svc.sendRequest
+  svc.sendRequest=async(...args)=>{box.value='新草稿';return send(...args)}
+  await assert.rejects(turn('尚未生成',planArgs(),{verdict:'OK'}),{code:'INPUT_CHANGED'})
+  assert.equal(st.chat.length,3)
+  assert.equal(box.value,'新草稿')
+})
+
+test('TT 发送按钮、Enter、本格行动连同真实事件处理器和面板回执走一条链，连点无重复',async t=>{
+  const f=nativeFixture(t),{st,queue,controller,emit,requests}=f
+  const doc=globalThis.document,box=doc.querySelector('#send_textarea'),handlers={}
+  doc.addEventListener=(event,fn)=>{handlers[event]=fn}
+  doc.querySelector=s=>s==='#send_textarea'?box:null
+  const wrapper=()=>({style:{},children:[],append(el){this.children.push(el)}})
+  doc.createElement=wrapper
+  const panel=()=>{
+    const root=wrapper(),watch=new AbortController()
+    runningRecord({...f,root,signal:watch.signal})
+    watch.abort()
+    const show=el=>[el.textContent,...el.children.map(show)].filter(Boolean).join(' ')
+    return show(root)
+  }
+  let active,startCount=0
+  const action={disabled:false,click(){if(!this.disabled)active=this.onclick({currentTarget:this})}}
+  bindAction({doc,enabled:()=>true,enter:()=>true,action,st,controller,refreshUI:()=>{action.disabled=false}})
+  const native=event=>handlers[event]({type:event,target:event==='click'?{closest:()=>true}:box,key:'Enter',
+    preventDefault(){},stopImmediatePropagation(){}})
+  st.stopGeneration=()=>assert.fail('不应中断本轮')
+  st.Generate=async(type,options)=>{
+    assert.equal(options.signal,undefined)
+    startCount++
+    emit('GENERATION_STARTED',type,options,false)
+    const mes='江面微澜。<story_end/>',input=box.value
+    st.chat.push({mes:input,is_user:true})
+    box.value=''
+    await controller.interceptGeneration([],1024,()=>assert.fail('不应递归接管内部正文'),type)
+    const payload={type,chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input}]}
+    emit('CHAT_COMPLETION_SETTINGS_READY',payload)
+    assert.ok(payload.messages[0].content.length>input.length)
+    assert.match(panel(),/② 正文生成 进行中 · 1 次/)
+    st.chat.push({mes,swipes:[mes],swipe_id:0})
+    emit('MESSAGE_RECEIVED',st.chat.length-1,type)
+    return mes
+  }
+  for(const method of ['click','keydown','action']){
+    box.value='停下。'+method
+    queue.push(['submit_plan_handoff',planArgs()],['submit_settlement',{verdict:'OK'}])
+    if(method==='action')action.click()
+    else {native(method);native(method)}
+    await active
+    assert.equal(controller.turnStatus().failed,false,controller.turnStatus().text)
+    assert.match(panel(),/① Agent 规划 已完成 · 2 次.*② 正文生成 已完成 · 1 次.*③ Agent 结算 已完成 · 1 次/)
+    assert.ok(st.chat.at(-1).variables[0].stat_data)
+  }
+  assert.equal(st.chat.length,7)
+  assert.equal(startCount,3)
+  assert.equal(requests.length,6)
+})
+
+test('TT 原生正文取消同步停止，下一次使用新的宿主控制器，错误连接不被标成用户取消',async t=>{
+  const f=nativeFixture(t),{st,turn,emit,controller}=f
+  let stopped=0,mode='取消'
+  st.stopGeneration=()=>{stopped++;emit('GENERATION_STOPPED')}
+  const generate=st.Generate
+  st.Generate=async(type,opts)=>{
+    assert.equal(opts.signal,undefined)
+    emit('GENERATION_STARTED',type,opts,false)
+    await controller.interceptGeneration([],1024,()=>assert.fail(),type)
+    if(!mode)return generate()
+    emit('CHAT_COMPLETION_SETTINGS_READY',{type,chat_completion_source:'openai',model:mode==='取消'?'writer':'错误模型',
+      messages:[{role:'user',content:document.querySelector('#send_textarea').value}]})
+    if(mode==='取消')controller.cancel()
+  }
+  await assert.rejects(turn('取消。',planArgs(),{verdict:'OK'}),{code:'ABORTED'})
+  assert.equal(stopped,1)
+  assert.ok(controller.turnStatus().cancelled)
+  f.queue.length=0
+  mode='路由变更'
+  await assert.rejects(turn('未发送。',planArgs(),{verdict:'OK'}),{code:'ROUTE_STORY_MISMATCH'})
+  assert.equal(stopped,2)
+  assert.equal(controller.turnStatus().failed,true)
+  assert.equal(st.chat.length,1)
+  mode=''
+  const done=await controller.turnStatus().retry()
+  assert.ok(done.ok)
+  assert.equal(st.chat.length,3)
+  assert.equal(stopped,2)
+})
+
+test('TT 结算未调用工具只记待结算，单独重试继承前两步回执且不重复请求正文',async t=>{
+  const f=nativeFixture(t),{st,controller,turn,ctx,briefs}=f
+  const svc=ctx.ConnectionManagerRequestService,send=svc.sendRequest
+  let n=0
+  svc.sendRequest=async(...args)=>++n===3?{choices:[{finish_reason:'stop',message:{role:'assistant',content:'仅有文字'}}]}:send(...args)
+  assert.equal((await turn('你停下来。',planArgs(),{verdict:'OK'})).ok,false)
+  assert.equal(st.chat.at(-1).variables[0].remake_pending,true)
+  assert.equal(st.chat.at(-1).variables[0].stat_data,undefined)
+  const receipt=currentRecord(f)
+  assert.equal(receipt.phase,'settle')
+  assert.match(receipt.detail,/未收到结算结果工具/)
+  const retry=controller.turnStatus(controller.recoveryStatus()).retry
+  assert.ok((await retry()).ok)
+  assert.equal(await retry(),undefined)
+  assert.ok(st.chat.at(-1).variables[0].stat_data)
+  assert.deepEqual(currentRecord(f).counts,{plan:2,write:1,settle:1})
+  assert.equal(briefs.length,1)
+  assert.equal(n,4)
 })
 
 test('TT 雪谷破阵面板与候选一起存入 JSON，重生成、重载和回退均不重发阵法熟练度',async t=>{

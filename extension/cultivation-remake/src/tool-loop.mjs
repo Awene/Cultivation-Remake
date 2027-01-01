@@ -198,7 +198,8 @@ export async function runPlanDToolLoop({
       if (!calls.length) {
         // 仅无行动的初选可重发一次。仍占原预算，至少留一轮正式规划，不传回闲聊内容。
         const retry=choosing && turn.finishReason==='stop' && !selectionRetried && left>=3
-        trace.push({ reqCount, finishReason: turn.finishReason, note: 'no_tool_calls',...(retry&&{retry:'selection'}) })
+        trace.push({ reqCount, finishReason: turn.finishReason, note: 'no_tool_calls',choosing,
+          choice:forced?'指定工具':'自动',...(retry&&{retry:'selection'}) })
         if(retry){
           selectionRetried=true
           continue
@@ -235,7 +236,12 @@ export async function runPlanDToolLoop({
         if (sideSet.has(fname)) hasSideEffect = true
       }
 
-      messages.push({ role: 'assistant', content: msg.content ?? '', tool_calls: calls })
+      // DeepSeek 思考模式下工具回合须原样带回本次 assistant 的推理字段。
+      // 仅在同一路由、同一轮内转交，不进入工具回执、正文简报、诊断或存档。
+      const replay=(route.source==='deepseek'||route.source==='custom'&&/deepseek/i.test(route.model))&&
+        typeof msg.reasoning_content==='string'
+      messages.push({role:'assistant',content:msg.content??'',tool_calls:calls,
+        ...(replay&&{reasoning_content:msg.reasoning_content})})
 
       if (hasDuplicateId) {
         trace.push({ reqCount, rejected: 'DUPLICATE_TOOL_CALL_ID' })

@@ -1,11 +1,31 @@
+import {hashText} from '../lib/settlement/mvu-commit.mjs'
+
+// 尚无回复时，只能把一次失败关联到明确保留的玩家楼和同一个父候选，不能冒用上次已落盘的回执。
+export function pendingKey(chat,floor){
+  const input=chat[floor-1],parent=chat[floor-2]
+  const meta=parent?.variables?.[parent.swipe_id??0]?.remake_meta
+  if(!input?.is_user||input.is_system||!meta?.commitVersion)return
+  return hashText(JSON.stringify([floor,meta.commitVersion,meta.candidateId,parent.swipe_id??0,input.mes]))
+}
+
+export function phaseNote(phase,result){
+  if(result?.status!=='PAUSED_NO_TERMINAL_TOOL')return ''
+  const last=result.trace?.at(-1)
+  const need=last?.choosing?'选组':phase==='plan'?'规划交接':'结算结果'
+  const why=last?.finishReason==='length'?'输出达到长度上限':last?.finishReason==='content_filter'?'服务过滤了回复':
+    last?.finishReason==='stop'?'模型结束了回复':'服务没有返回有效工具调用'
+  return why+'，未收到'+need+'工具。'+(phase==='plan'?'未生成正文，可重试规划。':'正文已保留，请重试结算。')
+}
+
 // 只展示本地编写的原因。传输错误、模型原文与工具实参都可能含敏感信息。
 export const stages={plan:'① Agent 规划',write:'② 正文生成',settle:'③ Agent 结算'}
 const failures={
+  INPUT_CHANGED:'输入框内容已改变，新草稿已保留，请核对后再发送。',
   INVALID_INPUT:'请在输入框写下行动。斜杠命令请用酒馆发送。',
   NO_CHAT:'请先打开已保存的单人聊天。',
   INPUT_EXISTS:'末楼已有玩家行动。请留空点「本格行动」补回复，或先编辑原行动。',
   NO_OPENING:'请先点「自定义开局」创建人物。',
-  MISSING_TURN_STATE:'当前回复没有匹配的存档。请切回已结算的候选，或在控制面板核对恢复点。',
+  MISSING_TURN_STATE:'当前回复没有匹配的存档。请切回已结算的候选，或从原玩家行动重生成。',
   LIFE_ENDED:'本世已结束。请切回存活候选或另开聊天。',
   TARGET_CHANGED:'候选或正文已变化，请在原聊天核对进度。',
   CHAT_MUTATED_DURING_PLAN:'行动或聊天已变化，请核对原楼层。',
@@ -60,7 +80,13 @@ export function createTurnProgress({st,scope,update,recoveryStatus,retrySettleme
   }
   async function observe(phase,work){
     if(active)throw Object.assign(Error('正在处理上一轮行动。'),{code:'CONCURRENT_TURN'})
-    const job=active={phase,current:capture()}
+    const job=active={phase,current:capture(),started:Date.now(),elapsed:{},counts:{}}
+    job.start=next=>{
+      job.phase=next
+      job.started=Date.now()
+      job.counts[next]=0
+    }
+    job.start(phase)
     last=undefined
     let failure
     try{
@@ -77,9 +103,12 @@ export function createTurnProgress({st,scope,update,recoveryStatus,retrySettleme
         const cancelled=code==='ABORTED'||job.cancelled
         const msg=st.chat.at(-1),swipe=msg?.swipe_id,slot=msg?.variables?.[swipe??0]
         const valid=job.current
-        const current=()=>valid()&&msg===st.chat.at(-1)&&msg?.swipe_id===swipe&&msg?.variables?.[swipe??0]===slot
-        const text=!failure?(job.success??'已完成，当前候选已保存。'):cancelled?'已停止本轮。':failureText(job.phase,code)
-        last={phase:job.phase,current,text,failed:!!failure&&!cancelled,cancelled:!!failure&&cancelled,
+        const pending=msg?.is_user&&pendingKey(st.chat,st.chat.length)
+        const current=()=>valid()&&((msg===st.chat.at(-1)&&msg?.swipe_id===swipe&&msg?.variables?.[swipe??0]===slot)||
+          (failure&&job.restored?.()))&&(!pending||pending===pendingKey(st.chat,job.floor??st.chat.length))
+        const receipt=measure(job)
+        const text=!failure?(job.success??'已完成，当前候选已保存。'):cancelled?'已停止本轮。':failure.phaseNote||phaseNote(job.phase,failure)||failureText(job.phase,code)
+        last={phase:job.phase,current,text,receipt:failure?receipt:undefined,failed:!!failure&&!cancelled,cancelled:!!failure&&cancelled,
           modelIssue:job.phase==='write'||/^(?:ROUTE_|HTTP_|TRANSPORT_|MALFORMED_|PAUSED_|TOTAL_TIMEOUT|TIMEOUT|LOOP_LIMIT)/.test(code),
           // 只有发送前的缺项会在补齐设置后解除。正文实际请求被替换时，保留原失败原因。
           connection:code==='STORY_CONNECTION'||code==='ROUTE_NOT_SELECTED'||code==='ROUTE_INVALID',
@@ -88,8 +117,13 @@ export function createTurnProgress({st,scope,update,recoveryStatus,retrySettleme
       update()
     }
   }
+  function measure(job){
+    const {floor,swipe,phase,elapsed,counts,operation}=job
+    if(floor==null)return
+    return {floor,swipe,phase,regenerate:!!job.restored,candidateKey:operation&&hashText(operation),elapsed:{...elapsed,[phase]:elapsed[phase]??Date.now()-job.started},counts:{...counts}}
+  }
   function status(info){
-    if(active?.current())return {phase:active.phase,running:true,text:active.cancelled?'正在停止…':'进行中…',stopping:active.cancelled}
+    if(active?.current())return {phase:active.phase,receipt:measure(active),running:true,text:active.cancelled?'正在停止…':'进行中…',stopping:active.cancelled}
     if(!last?.current())last=undefined
     const {current,resume,...state}=last??{}
     if(active)return state

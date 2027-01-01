@@ -1,4 +1,4 @@
-import {createTurnProgress} from './turn-progress.mjs'
+import {createTurnProgress,pendingKey,phaseNote} from './turn-progress.mjs'
 import {proseVisibility} from './prose-visibility.mjs'
 // 方案 D 薄 TT 2.5.1 宿主适配器（隔离 TT API 与业务逻辑，零侵入非目标角色卡/群聊/斜杠命令）
 // 核心机制：
@@ -592,6 +592,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     onUiUpdate?.()
   })
   bus.on(events.GENERATION_STOPPED, () => {
+    // 本地校验拒绝了正文时也会通知酒馆停发，不能反过来把连接错误显示为用户取消。
+    if(writerLock?.signal.aborted)return
+    if(writerLock)writerLock.hostStopped=true
     progress.cancel()
     coordinator.cancelActive('收到 TT 停止生成事件')
     onUiUpdate?.()
@@ -679,9 +682,16 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     onUiUpdate?.({ stageText, running: coordinator.isRunning(), ...extra })
   }
 
-  let ownRegeneration=false
+  let ownGeneration,writerLock
+  // 最后一道保护。即使宿主没有调用清单拦截器，也不允许绑定卡直接发出无简报的普通正文。
+  bus.on(events.CHAT_COMPLETION_SETTINGS_READY,payload=>{
+    if(writerLock||!isBoundSingleChat(getCtx())||!['normal','regenerate','swipe','continue'].includes(payload?.type))return
+    const stop=getCtx().stopGeneration??st.stopGeneration
+    stop?.()
+    notify('未确认本轮规划，已停止正文生成。请从本格行动重新发送。',{nativeNotice:true})
+  })
   const interceptGeneration=bindNativeTurns({
-    st,notify,ownsGeneration:()=>ownRegeneration,
+    st,notify:text=>notify(text,{nativeNotice:true}),ownsGeneration:()=>ownGeneration,bound:()=>isBoundSingleChat(getCtx()),
     canWrite:id=>owner.canWrite(id) && !protectedDrafts.has(identity(getCtx())) && !storeFor()?.draftIssue?.(id),
     chatId:()=>{const ctx=getCtx();return isBoundSingleChat(ctx) && ctx.getCurrentChatId?.()},
     run:(input,native)=>runFullTurn(input,{native}),
@@ -1104,6 +1114,11 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     if (!chatId || !String(chatId).trim()) throw new TransportError('NO_CHAT','请先打开已保存的单人聊天。')
     writable(chatId)
     const firstIndex=native ? native.floor-1 : st.chat.length-Number(!!pendingInput)
+    job.floor=firstIndex+1
+    job.swipe=native?.swipe??0
+    if(native?.prior)job.restored=()=>native.removed&&!native.discard&&st.chat.at(-1)===native.prior&&
+      st.chat.at(-2)===native.input&&st.chat.at(-3)===native.parent
+    const inputAtStart=!native&&!pendingInput?globalThis.document?.querySelector?.('#send_textarea')?.value:undefined
     const history=st.chat
     const recoveryStore=storeFor(ctx)
     if (recoveryStore?.loadDraft?.(chatId,firstIndex+1,native?.swipe??0))
@@ -1124,7 +1139,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     // 首次发送与续写都先核对两路连接。只接受相同父楼、输入与权限下未写入的规划。
     const cfg = ensureExtensionSettings(ctx)
     function offerRetry(plan){
-      if(native)return
+      if(native&&native.type!=='normal')return
       const prior=history[firstIndex-1]
       const valid=()=>{
         if(!job.current() || history[firstIndex-1]!==prior || st.isGenerating?.() || !owner.canWrite(chatId))return false
@@ -1221,28 +1236,38 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         signal: lock.signal,
         guard: lock,
         hostSendRequest,
-        onEvent: ev => notify(ev.choosing || ev.tool==='load_tool_groups' ? '规划选组中…' : `规划中 (${ev.tool || ev.type} · #${ev.reqCount || 0})`)
+        onEvent: ev => {
+          if(ev.type==='request_start')job.counts.plan=ev.reqCount
+          notify(ev.choosing || ev.tool==='load_tool_groups' ? '规划选组中…' : `规划中 (${ev.tool || ev.type} · #${ev.reqCount || 0})`)
+        }
       })
       lock.assertActive()
 
       // 诊断只保留已验证的目录名。用户输入、原文与模型参数均不写入选组摘要。
       const selections=planRes.trace.filter(row=>row.groups).map(row=>row.groups.join('、')||'仅常驻')
       const groupSummary=selections.length?'选组 '+selections.join(' → '):'尚未完成选组'
+      job.elapsed.plan=planRes.elapsedMs
+      job.counts.plan=planRes.reqCount
       if (planRes.status !== 'TERMINAL_ACCEPTED') {
+        const end=planRes.trace.at(-1)
+        const protocol=end?.note==='no_tool_calls'?
+          '｜'+(route.target?'模型':'连接配置')+' · '+(end.choice==='指定工具'?'指定工具':'自动选工具')+' · '+
+          (['length','stop','content_filter','tool_calls'].includes(end.finishReason)?end.finishReason:'未知结束原因'):''
         recoveryStore.appendDiagnostic(chatId, {
-          stage: 'plan',ref,
+          stage:'plan',ref,floor:job.floor,swipe:job.swipe,elapsed:job.elapsed,counts:job.counts,
+          candidateKey:pendingInput&&pendingKey(history,job.floor),
           status: planRes.status,
           elapsedMs: planRes.elapsedMs,
           reqCount: planRes.reqCount,
           failureCategory: planRes.code || planRes.status,
-          summary: groupSummary+'｜规划未完成'
+          summary: groupSummary+'｜规划未完成'+protocol
         })
-        notify(`规划已暂停：${planRes.status}`)
+        notify(phaseNote('plan',planRes)||'规划未完成，未生成正文。')
         return { ok: false, stage: 'plan', result: planRes }
       }
 
       // 终止工具受理后只允许继续同一会话，不能通过重试再次执行规划工具。
-      job.phase='write'
+      job.start('write')
       const planned=resume??{session,planRes,binding,allowNsfw,memoryParent:branch.key}
       offerRetry(planned)
       if(validateProfileRoute(getLiveProfile(route.profileId)).fingerprint!==route.fingerprint)
@@ -1262,14 +1287,16 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       let payloadViolation = null,routeFailure
       const seen = new Map()
 
-      const stopWriter=reason=>{
-        lock.revokeAndAbort(reason)
-        // 原生重新生成不归本插件的 AbortSignal 持有。
-        if(native)(getCtx().stopGeneration??st.stopGeneration)?.()
+      // TT 2.5.1 把普通正文和流式正文交给自己的控制器。只有本轮已进入发包点才同步停止。
+      const stopHost=()=>{
+        if(!lock.hostStopped)(getCtx().stopGeneration??st.stopGeneration)?.()
       }
+      const stopWriter=reason=>lock.revokeAndAbort(reason)
       const onSettingsReady = (payload) => {
         // 不接管其他扩展的后台生成。正文一旦无法识别就必须停止，不能漏过凭据核对。
         if(payload.type==='quiet'||payload.type==='impersonate')return
+        if(lock.signal.aborted){stopHost();return}
+        lock.signal.addEventListener('abort',stopHost,{once:true})
         if (payload.tools != null || payload.tool_choice != null) {
           payloadViolation = '普通聊天正文请求被其他扩展附加了 tools/tool_choice，已拦截防污染！'
           stopWriter(payloadViolation)
@@ -1298,6 +1325,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           return
         }
         injectCount++
+        job.counts.write=injectCount
         planned.injected=true
         if (injectCount > 1) {
           payloadViolation = `检测到异常重复正文请求（第 ${injectCount} 次注入），已拦截！`
@@ -1324,6 +1352,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         seen.set(index,captured??{message:msg,swipe:msg.swipe_id??0,raw:msg.mes,clean:msg.mes})
       }
 
+      writerLock=lock
       bus.on(events.CHAT_COMPLETION_SETTINGS_READY, onSettingsReady)
       bus.on(events.MESSAGE_RECEIVED, onReceive)
 
@@ -1342,11 +1371,17 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           await native.generate()
         } else {
           const textarea = document.querySelector('#send_textarea')
-          if (!pendingInput && textarea) textarea.value = playerInput
-          ownRegeneration=!!pendingInput
+          if(!pendingInput&&textarea){
+            if(textarea.value!==inputAtStart)throw new TransportError('INPUT_CHANGED','输入框已有其他行动。')
+            textarea.value=playerInput
+          }
+          // 给 TT 传 signal 会让它复用上次已停止的内部控制器。原生宿主每次新建，独立适配器仍用本轮信号。
+          const options=st.stopGeneration?{}:{signal:lock.signal}
+          ownGeneration={type:pendingInput?'regenerate':'normal',signal:lock.signal,optionSignal:options.signal,
+            matches:()=>stillHere()&&job.current()&&(pendingInput||textarea?.value===playerInput),used:false}
           try {
-            genResult = await st.Generate(pendingInput?'regenerate':'normal', { signal: lock.signal })
-          } finally { ownRegeneration=false }
+            genResult = await st.Generate(ownGeneration.type,options)
+          } finally { ownGeneration=undefined }
         }
         if(routeFailure)throw routeFailure
         verifyWriter()
@@ -1385,10 +1420,13 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       } catch(error){
         throw routeFailure??error
       } finally {
+        lock.signal.removeEventListener('abort',stopHost)
+        if(writerLock===lock)writerLock=undefined
         bus.removeListener(events.CHAT_COMPLETION_SETTINGS_READY, onSettingsReady)
         bus.removeListener(events.MESSAGE_RECEIVED, onReceive)
       }
       const proseMs = Date.now() - tProse
+      job.elapsed.write=proseMs
 
       // 先将净化后正文写入界面并持久化恢复草稿（即便后续结算失败/掉线，也可「仅重试结算」而绝不重演战斗！）
       const targetMsg = targetCandidate.message
@@ -1404,7 +1442,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       const {cleanProse}=draftBeforeSettle
       assertTarget(st,lock,{...draftBeforeSettle,cleanProse:targetCandidate.clean},targetMsg,true)
       job.resume=undefined
-      job.phase='settle'
+      job.start('settle')
+      job.swipe=targetSwipe
+      job.operation=draftBeforeSettle.operationId
       keepDraft(lock,draftBeforeSettle)
       showing?.staged()
       targetMsg.mes = cleanProse
@@ -1420,7 +1460,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
 
       // === Stage 3 & 4：结算核验循环 + 非破坏性原子落盘 ===
       const settleOutcome = await runSettlementAndCommit({
-        ctx,
+        ctx,job,
         st,
         chatId,
         draft:draftBeforeSettle,
@@ -1435,6 +1475,8 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         notify
       })
 
+      job.elapsed.settle=settleOutcome.elapsedMs??Date.now()-job.started
+      job.counts.settle=settleOutcome.reqCount??job.counts.settle
       if(settleOutcome.ok)job.success=settleOutcome.notice
       viewport?.schedule()
       if (settleOutcome.ok && !lock.signal.aborted) void chronicle.schedule(chatId,route,route.parameters.include_reasoning===false)
@@ -1472,6 +1514,18 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
         proseChars: cleanProse.length,
         settleOutcome
       }
+    } catch(error){
+      if(job.current()&&job.phase!=='plan'&&!String(error?.code).startsWith('RECOVERY_')&&owner.canWrite(chatId)){
+        const phase=job.phase
+        const status=error instanceof TransportError?error.code:'INTERRUPTED'
+        const elapsed={...job.elapsed,[phase]:Date.now()-job.started}
+        recoveryStore.appendDiagnostic(chatId,{stage:phase,status,failureCategory:status,
+          floor:job.floor,swipe:job.swipe,elapsed,counts:job.counts,
+          candidateKey:job.operation?hashText(job.operation):pendingKey(history,job.floor),
+          elapsedMs:Date.now()-tTotal,reqCount:Object.values(job.counts).reduce((sum,n)=>sum+n,0),
+          summary:phase==='write'?'规划已通过，正文未确认。':'正文已生成，结算或保存未确认。'})
+      }
+      throw error
     } finally {
       await visibility.close(lock)
       chronicle.endTurn()
@@ -1500,6 +1554,9 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
       throw new TransportError('NO_PENDING_DRAFT', '当前回复没有匹配的待结算草稿，请核对所选候选和正文。')
     }
 
+    job.floor=draft.targetFloor
+    job.swipe=draft.targetSwipe
+    job.operation=draft.operationId
     const cfg = ensureExtensionSettings(ctx)
     checkDraft(draft,RULES_VERSION)
     if (draft.binding.manifestHash) releases?.describe(draft.binding)
@@ -1542,7 +1599,7 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
           baseCommitVersion:draft.baseCommitVersion,restoredDraft:draft
         })
         outcome=await runSettlementAndCommit({
-          ctx,st,chatId,draft,targetMsg,session,route,cfg,lock,recoveryStore,getLiveProfile,hostSendRequest,notify
+          ctx,st,chatId,draft,targetMsg,session,route,cfg,lock,recoveryStore,getLiveProfile,hostSendRequest,notify,job
         })
       }
       if(outcome.ok)job.success=outcome.notice
@@ -1688,14 +1745,15 @@ export function createPlanDController({ st, releases,art,getStaticData=releases?
     pendingNotice,
     // 规划失败信息可能回显尚未登场的工具参数。普通诊断只取已验证的选组，不复用当前楼去解锁其他候选。
     getDiagnostics: () => storeFor().loadDiagnostics(getCtx().getCurrentChatId?.()).map(row=>
-      row.stage==='plan'?{...row,summary:(row.summary??'').split('｜',1)[0]+'｜规划未完成'}:row)
+      row.stage==='plan'?{...row,summary:(row.summary??'').split('｜',1)[0]+'｜规划未完成'+
+        (row.summary?.match(/｜(?:模型|连接配置) · (?:自动选工具|指定工具) · (?:stop|length|tool_calls|content_filter|未知结束原因)$/)?.[0]??'')}:row)
   }
 }
 
 async function runSettlementAndCommit({
   ctx, st, chatId, draft, targetMsg,
   session, route, cfg, lock, recoveryStore,
-  getLiveProfile, hostSendRequest, notify
+  getLiveProfile, hostSendRequest, notify, job
 }) {
   const {targetFloor:targetIndex,targetSwipe,rawProse}=draft
   assertTarget(st,lock,draft,targetMsg)
@@ -1733,7 +1791,10 @@ async function runSettlementAndCommit({
     signal: lock.signal,
     guard: lock,
     hostSendRequest,
-    onEvent: ev => notify(`结算核验中 (${ev.tool || ev.type} · #${ev.reqCount || 0})`)
+    onEvent: ev => {
+      if(ev.type==='request_start')job.counts.settle=ev.reqCount
+      notify(`结算核验中 (${ev.tool || ev.type} · #${ev.reqCount || 0})`)
+    }
   })
   lock.assertActive()
 
@@ -1753,6 +1814,7 @@ async function runSettlementAndCommit({
       ok: false,
       status: settleRes.status,
       code: settleRes.code,
+      phaseNote:phaseNote('settle',settleRes),
       elapsedMs: settleRes.elapsedMs,
       reqCount: settleRes.reqCount,
       terminalAttempts: settleRes.terminalAttempts,

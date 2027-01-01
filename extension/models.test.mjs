@@ -81,8 +81,8 @@ function fixture(t){
     return mes
   }
   const controller=createPlanDController({st,getStaticData:async()=>data,recoveryStore})
-  return Object.assign(s,{st,cfg,calls,controller,bus,start,async run(){
-    queue.push(select(),hand(),settle())
+  return Object.assign(s,{st,cfg,calls,controller,bus,start,async run(...steps){
+    queue.push(select(),...steps,hand(),settle())
     await controller.syncOwner()
     return controller.runFullTurn('停一下。')
   }})
@@ -349,6 +349,36 @@ test('两组同名同 ID，模型直走原生聊天补全。配置 A、当前预
   // 同路由的另一个原生资源，不要求选中编号相同。
   assert.equal(storyRoute(ctx,b.id).secretId,'ref-writer')
 })
+for(const group of ['模型','连接配置'])test('DeepSeek 原生模型与配置文件仅回送同一工具轮的思考字段 · '+group,async t=>{
+  const f=fixture(t),{ctx,cfg,a,b,m,calls,controller,st}=f
+  a.model='deepseek-flash'
+  const target=group==='模型'
+  if(target){
+    m.modelTargets=[modelTarget(a)]
+    cfg.profileId=targetId(a.id)
+  }
+  const service=target?ctx.ChatCompletionService:ctx.ConnectionManagerRequestService
+  const method=target?'processRequest':'sendRequest',send=service[method]
+  const marker='仅同轮工具调用需要的合成推理'
+  service[method]=async(...args)=>{
+    const result=await send(...args)
+    result.choices[0].message.reasoning_content=marker
+    return result
+  }
+  // 初选后正式规划从空历史起步。只有后续补选的工具回合需要带回思考字段。
+  assert.ok((await f.run(select('物品交易'))).ok)
+  assert.equal(calls.length,5)
+  for(const i of [0,1,2,4]){
+    const p=calls[i],args=target?p:p.args
+    assert.equal(args.tool_choice,'auto')
+    assert.equal(args.include_reasoning,target?undefined:true)
+    assert.equal(p.messages.find(x=>x.role==='assistant'&&x.tool_calls)?.reasoning_content,i===2?marker:undefined)
+    assert.doesNotMatch(JSON.stringify(p.messages),/正文专用文风|ref-writer/)
+  }
+  assert.equal(calls[3].model,b.model)
+  assert.equal(JSON.stringify([calls[3],st.chat,controller.getDiagnostics()]).includes(marker),false)
+})
+
 test('实际相同路由允许手动选模型。相同地址和模型但密钥不同、手动换模型或服务地址均中止',()=>{
   const {ctx,a,b,m}=sample(),o=ctx.chatCompletionSettings
   const target=modelTarget(b)

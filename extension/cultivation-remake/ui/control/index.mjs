@@ -4,12 +4,11 @@ import {controls} from './styles.mjs'
 import {art,openingArt} from '../prose/media.mjs'
 import {mountReleases} from '../../src/release-ui.mjs'
 import {mountBackup,downloadPoint} from '../../src/backup-ui.mjs'
-import {hashText} from '../../lib/settlement/mvu-commit.mjs'
 import {add,glyph,note,select,button,row} from './dom.mjs'
 import {lore,memory} from './editor.mjs'
 import {presets} from './presets.mjs'
 import {game,models,setup} from './settings.mjs'
-import {records,diagnostics,prompts,phases,caption} from './records.mjs'
+import {records,diagnostics,prompts,runningRecord,caption} from './records.mjs'
 import {feedback} from './feedback.mjs'
 
 const pages={home:['运行概览',home],trace:['回合记录',records],prompts:['提示词预演',prompts],lore:['世界书',lore],
@@ -33,20 +32,7 @@ async function home(env){
     if(s?.bound&&cmd&&!cmd.disabled&&!cmd.hidden)button(buttons,cmd.textContent,()=>{guard();close();cmd.click()})
   }
   if(s?.bound){
-    const last=controller.getDiagnostics().find(d=>d.stage==='full_turn'&&d.floor===s.floor&&d.swipe===s.swipe&&
-      s.slot?.remake_meta?.operationId&&d.candidateKey===hashText(s.slot.remake_meta.operationId))
-    add(root,'h2','本候选的运行记录','section-title')
-    const line=add(root,'div',null,'overview')
-    let i=0
-    for(const [key,name] of Object.entries(phases)){
-      const ms=last?.elapsed?.[key]
-      const b=button(line,'',()=>go('diagnostics'),'phase-link')
-      const art=add(b,'span',null,'prop')
-      art.style.backgroundPosition=[50,0,100][i++]+'% 0'
-      const t=add(b,'div')
-      add(t,'strong',name)
-      note(t,ms==null?'未记录':ms+' ms')
-    }
+    runningRecord(env)
     button(root,'查看回合记录',()=>go('trace'))
     button(root,'查看诊断日志',()=>go('diagnostics'))
     const rows=await controller.inspectChat()

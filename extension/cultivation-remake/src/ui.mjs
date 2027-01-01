@@ -10,6 +10,7 @@ import { actionTools, mountReader } from '../ui/reader/index.mjs'
 import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat, recoveryIdentity } from './host-tt.mjs'
 import { shellVersion } from './release-context.mjs'
 import { stages } from './turn-progress.mjs'
+import { bindComposer } from './native-turn.mjs'
 import { displayName, planningStatus, storyStatus } from './onboarding.mjs'
 import { frameAvatar, validatePortrait } from '../ui/opening/portrait.mjs'
 import { peekStat, readStat } from './history.mjs'
@@ -179,6 +180,27 @@ function contextView(ctx,chat,controller){
   }
   return {title,status,details:['卡 '+title,'聊天 '+(card&&!ctx.groupId?displayName(chatId,'未打开'):'未打开'),
     '发行 '+release,floor]}
+}
+
+export function bindAction({doc,enabled,action,controller,st,refreshUI,enter}){
+  bindComposer({doc,enabled,enter,send:()=>{
+    if(action.disabled||controller.isRunning()||st.isGenerating?.())return
+    action.click()
+  }})
+  action.onclick=async event=>{
+    if(!enabled()||controller.isRunning()||st.isGenerating?.())return
+    event.currentTarget.disabled=true
+    const input=doc.querySelector('#send_textarea')?.value||''
+    const state=controller.turnStatus?.()
+    try{
+      // 玩家也可能在失败后再次点原按钮。同一行动仍复用已接受的规划。
+      if(state?.phase==='write'&&state.retry&&state.matchesInput?.(input.trim())&&(input.trim()||st.chat.at(-1)?.is_user))
+        await state.retry()
+      else await controller.runFullTurn(input)
+    }
+    catch{ /* 失败阶段与恢复动作由 turnStatus 提供，避免回显服务原文。 */ }
+    finally{refreshUI()}
+  }
 }
 
 export function mountPlanDUI({ st, controller }) {
@@ -412,6 +434,7 @@ export function mountPlanDUI({ st, controller }) {
     const matchesInput=()=>!state.matchesInput||state.matchesInput(document.querySelector('#send_textarea')?.value?.trim())
     const pending=st.chat.at(-1)?.is_user
     if(state.running||update?.running)message=''
+    else if(update?.nativeNotice)message=update.stageText
     const matched=matchesInput()
     checkInput=state.matchesInput?()=>matched!==matchesInput():undefined
     const hint=state.running?'':recovery.message||(!matched?
@@ -492,20 +515,8 @@ export function mountPlanDUI({ st, controller }) {
     if(checkInput?.())refreshUI()
   })
   actionBar.querySelector('#remake_d_opening').onclick=()=>openCreator(getCtx(),controller,st.chat)
-  actionBar.querySelector('#remake_d_run_btn').onclick=async event=>{
-    if(!isBoundSingleChat(getCtx())||controller.isRunning())return
-    event.currentTarget.disabled=true
-    const input=document.querySelector('#send_textarea')?.value||''
-    const state=controller.turnStatus?.()
-    try{
-      // 玩家也可能在失败后再次点原按钮。同一行动仍复用已接受的规划。
-      if(state?.phase==='write'&&state.retry&&state.matchesInput?.(input.trim())&&(input.trim()||st.chat.at(-1)?.is_user))
-        await state.retry()
-      else await controller.runFullTurn(input)
-    }
-    catch{ /* 失败阶段与恢复动作由 turnStatus 提供，避免回显服务原文。 */ }
-    finally{refreshUI()}
-  }
+  const action=actionBar.querySelector('#remake_d_run_btn')
+  bindAction({doc:document,enabled:()=>isBoundSingleChat(getCtx()),action,controller,st,refreshUI})
   for(const key of ['CHAT_CHANGED','MESSAGE_SWIPED','MESSAGE_SWIPE_DELETED','MESSAGE_DELETED','MESSAGE_EDITED']){
     if(st.event_types[key])st.eventSource.on(st.event_types[key],()=>{
       if(key==='CHAT_CHANGED'){

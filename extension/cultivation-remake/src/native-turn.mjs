@@ -3,6 +3,31 @@
 import { checkSnapshot } from './snapshot.mjs'
 const isReply=m=>m && !m.is_user && !m.is_system
 const isRoll=type=>type==='regenerate' || type==='swipe'
+const isTurn=type=>type==='normal'||isRoll(type)
+let sendOnEnter
+if(globalThis.location?.hostname==='tauri.localhost'){
+  try{sendOnEnter=(await import('/scripts/RossAscends-mods.js')).shouldSendOnEnter}catch{}
+}
+
+// TT 点击和键盘各自直接调用 sendTextareaMessage。先接手界面操作，规划通过前保留输入框原话。
+// 未提供键盘偏好的宿主仍走下方原生拦截器。快速回复只触发 input，不会启动回合。
+export function bindComposer({doc,enabled,send,enter=sendOnEnter}){
+  const capture=e=>{
+    if(e.defaultPrevented||!enabled())return
+    const box=doc.querySelector('#send_textarea')
+    if(!box||box.value.trimStart().startsWith('/'))return
+    if(e.type==='keydown'){
+      if(e.target!==box||e.key!=='Enter'||e.shiftKey||e.altKey||e.isComposing||e.keyCode===229||
+          e.ctrlKey&&!box.value||!enter?.()||doc.querySelector('dialog[open]'))return
+    }else if(e.type==='click'){
+      if(!e.target?.closest?.('#send_but'))return
+    }else if(e.target?.id!=='send_form')return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if(!e.repeat)send()
+  }
+  for(const event of ['click','keydown','submit'])doc.addEventListener(event,capture,true)
+}
 
 function swipeInfo(m) {
   const {send_date,gen_started,gen_finished,extra}=m
@@ -46,21 +71,30 @@ function alignDeletedSwipe(msg,removed) {
   }
 }
 
-export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGeneration,canWrite=()=>true}) {
+export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGeneration=()=>null,bound=()=>!!chatId(),canWrite=()=>true}) {
   const bus=st.eventSource, events=st.event_types
   const listen=(key,fn)=>{if(events[key])bus.on(events[key],fn)}
-  let current
+  let current,permission
   const same=r=>r && st.chat===r.chat && chatId()===r.id
   function report(err,r) {
     r.failure=err?.message||String(err)
-    notify('重生成已暂停，'+r.failure)
+    notify('生成已暂停，'+r.failure)
   }
 
   listen('GENERATION_STARTED',async(type,options,dryRun)=>{
-    if (dryRun || !isRoll(type) || ownsGeneration(options) || !chatId()) return
+    type??='normal'
+    if(dryRun||!isTurn(type))return
+    permission=null
+    const owned=ownsGeneration()
+    if(owned&&!owned.used&&type===owned.type&&options?.signal===owned.optionSignal&&owned.matches()){
+      permission=owned
+      return
+    }
+    if(!chatId())return
     const chat=st.chat, last=chat.at(-1)
     const prior=type==='regenerate' && isReply(last) ? last : null
-    const floor=isReply(last)?chat.length-1:chat.length
+    // normal 的玩家楼在 GENERATION_STARTED 之后、拦截器之前插入。
+    const floor=type==='normal'?chat.length+Number(!last?.is_user):isReply(last)?chat.length-1:chat.length
     const r={chat,id:chatId(),type,floor,prior,input:chat[floor-1],parent:chat[floor-2],
       idle:st.waitForGenerationIdle?.(),swipe:type==='swipe'?last?.swipe_id:0}
     current=r
@@ -135,14 +169,25 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
   // 只在规划和监听器都就绪后放行 TT。等待生成结束的部分必须在拦截器返回后进行，
   // 否则 TT 等扩展，扩展又等 TT。流式 GENERATION_ENDED 可能早于 MESSAGE_RECEIVED。
   async function interceptGeneration(_chat,_budget,abort,type) {
-    if (!isRoll(type) || !chatId() || ownsGeneration()) return
+    type??='normal'
+    if(!isTurn(type)&&type!=='continue')return
     const r=current
     try {
+      if(!bound()&&!ownsGeneration())return
+      if(type==='continue')throw Error('本格回合不支持续写。请填写新行动，或从原玩家楼重生成。')
+      if(permission&&permission===ownsGeneration()&&permission.type===type&&!permission.used&&!permission.signal.aborted){
+        permission.used=true
+        permission=null
+        return
+      }
+      if(ownsGeneration())throw Error('本轮正文已在处理，已阻止重复生成。')
+      if(!chatId())throw Error('请先打开已保存的单人聊天。')
       if (!same(r) || r.discard || r.type!==type || r.stopped || r.started || !r.idle)
         throw Error('未能确认本次生成的聊天。')
       if (!canWrite(r.id)) throw Error('本页只读，不能重生成。')
       if (r.error) throw r.error
       if (r.prior && !r.removed) throw Error('酒馆尚未完成重生成准备。')
+      if(type==='normal'&&!r.input)r.input=st.chat[r.floor-1]
       if (!r.input?.is_user || r.input.is_system || !r.parent || r.floor<2)
         throw Error('请从已有玩家行动的楼层重生成。')
       const target=type==='swipe' ? st.chat[r.floor] : null
@@ -155,8 +200,9 @@ export function bindNativeTurns({st,chatId,run,notify,cancel,dropDrafts,ownsGene
       let release
       const ready=new Promise(resolve=>{release=resolve})
       r.generate=()=>{release(true);return r.idle}
+      if(!r.valid())throw Error('无法确认本轮玩家楼与父存档，已停止生成。')
       const job=run(r.input.mes,r)
-      job.catch(err=>{if(same(r) && !r.discard)report(err,r)}).finally(()=>release(false))
+      job.catch(()=>{if(same(r) && !r.discard)r.failure='本轮未完成，请核对行动栏提示。'}).finally(()=>release(false))
       if (await ready) return
     } catch(err) {
       abort(true)
