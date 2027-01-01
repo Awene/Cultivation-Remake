@@ -129,6 +129,14 @@ test('反馈按白名单摘取诊断，截取修改位置，拒绝超额和凭�
   for(const s of ['https://localhost','api-key:abcdef','Bearer 777777777','sk-0000000000000000000'])
     assert.throws(()=>packet({...base,description:s}))
   const item={kind:'手填提示词',field:'规划',before:'原稿',after:'新稿',hidden:'不要公开'}
+  for(const value of ['ghp_'+'X'.repeat(36),'github_pat_'+'X'.repeat(50),'refresh_token = fake',
+    JSON.stringify({api_key:'synthetic'}),'令牌：测试专用']){
+    assert.throws(()=>packet({...base,description:value}),/疑似网址或凭据/)
+    assert.throws(()=>packet({...base,items:[{...item,after:value}]}),/疑似网址或凭据/)
+  }
+  const noisy=packet({...base,log:{...log,api_key:'synthetic',messages:['私人聊天'],secret:'fake',chatId:'私人标识'}})
+  assert.equal(JSON.parse(noisy).diagnostic.floor,2)
+  assert.doesNotMatch(noisy,/synthetic|私人|fake|chatId|secret|messages/)
   assert.throws(()=>packet({...base,items:Array(13).fill(item)}))
   assert.throws(()=>packet({...base,items:[{...item,after:'长'.repeat(601)}]}))
   assert.throws(()=>packet({...base,items:Array(12).fill({...item,before:'好'.repeat(600),after:'好'.repeat(600)})}))
