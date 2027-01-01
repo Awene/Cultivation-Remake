@@ -16,6 +16,15 @@ export const painting={
   'chapter-spring':'月下问道/画稿/开局故事/守兽相候.webp',
   'chapter-grotto':'月下问道/画稿/开局故事/洞府遗珍.webp',
   'chapter-covenant':'月下问道/画稿/开局故事/精血养灵.webp',
+  'relic-none':'月下问道/画稿/天地灵器/不携带.webp',
+  'relic-none-wide':'月下问道/画稿/天地灵器/不携带·横幅.webp',
+  'relic-gu':'月下问道/画稿/天地灵器/问心蛊.webp',
+  'relic-gu-wide':'月下问道/画稿/天地灵器/问心蛊·横幅.webp',
+  'relic-furnace':'月下问道/画稿/天地灵器/两仪合道炉.webp',
+  'relic-furnace-wide':'月下问道/画稿/天地灵器/两仪合道炉·横幅.webp',
+  'relic-ring':'月下问道/画稿/天地灵器/魔戒.webp',
+  'relic-field':'月下问道/画稿/天地灵器/平然立场.webp',
+  'relic-field-wide':'月下问道/画稿/天地灵器/平然立场·横幅.webp',
   cloud:'朱砂开局/画稿/云山.webp'
 };
 
