@@ -80,22 +80,50 @@ function replacement(value,people){
   if(!/^(?:对|向|给|朝|冲)?$/.test(before)||!/^(?:本人|一人|吧|了)?$/.test(after))return
   return list
 }
+function revisedGroup(line,people,value){
+  const start=line.length-value.length
+  return people.filter(p=>p.at>=start).map(p=>({...p,at:p.at-start,end:p.end-start}))
+}
 export function declaredTarget(input,save,player){
   const selected=new Set()
-  let focus=false,foreign=false,paused=false
+  let focus=false,foreign=false,paused=false,proposal
   for(const frame of guFrames(input,save,player)){
     const {mode,line,people,actor,delegate,undo,correction,revision}=frame
     if(frame.reset||/^(?:现在|此刻|这次|眼下|实际上|本轮)/.test(line))foreign=false
     const direct=frame.stage==='current'&&!frame.retain&&!frame.mention&&!delegate
     const mentions=spell.test(line)
+    // 初步打算只提供省略的道具，不能提供执行权。只改人名也不生效。
+    // 同一人明确重述施术动词和受术者后，才能接回这份方案。
+    if(frame.proposal&&actor==='self'&&!delegate&&line.includes('问心蛊')){
+      const intent=castList(frame.proposal,revisedGroup(line,people,frame.proposal),player,false)
+      proposal=intent&&!intent.denied&&intent.list.length===1?{name:intent.list[0].name}:undefined
+    }else if(proposal){
+      if(direct&&revision?.kind==='pause')continue
+      if(direct&&revision?.kind==='replace'&&!mentions){
+        const list=replacement(revision.value,revisedGroup(line,people,revision.value))
+        proposal=list?.length===1&&list[0].name?{name:list[0].name}:undefined
+        continue
+      }
+      if(direct&&mode==='act'&&!['group','other'].includes(actor)&&people.length===1&&
+         proposal.name&&proposal.name===people[0].name&&/(?:施蛊|下蛊)$/.test(line)){
+        const confirmed=castList(line,people,player,true)
+        if(confirmed&&!confirmed.denied){
+          selected.clear()
+          selected.add(proposal.name)
+          focus=true
+          foreign=false
+          proposal=undefined
+          continue
+        }
+      }
+      proposal=undefined
+    }
     // 省略修改的对象只能来自同一发起人尚未结束的操作。换目标不必重复说一遍施蛊。
     if(direct&&focus&&revision&&!mentions&&!foreign){
       if(revision.kind==='replace'||revision.kind==='resume'&&paused){
         // 带单位的其他参数不可能是受术者。“换成一个路人”则明确否定旧目标。
         if(revision.slot&&/数量|金额|时长|时间/.test(revision.slot))continue
-        const offset=line.length-revision.value.length
-        const next=replacement(revision.value,people.filter(p=>p.at>=offset)
-          .map(p=>({...p,at:p.at-offset,end:p.end-offset})))
+        const next=replacement(revision.value,revisedGroup(line,people,revision.value))
         selected.clear()
         for(const p of next??[])selected.add(p.name)
         paused=false

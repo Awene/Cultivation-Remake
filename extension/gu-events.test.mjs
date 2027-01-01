@@ -267,3 +267,17 @@ test('R4 施术的物项前置与改口后撤回均按最后事件处理',()=>{
     shouldStop(bound,'我不会再亲自命令'+who+'停手。',who,false)
   }
 })
+
+test('待定施蛊只能承接道具，明确补报动作并且改选对象一致才能执行',()=>{
+  for(const [old,next] of [[han,li],[li,han]]){
+    const plan='我原打算对'+old+'使用问心蛊。'
+    const revision='等等，换成'+next+'，'
+    const finish='只对'+next+'施蛊。'
+    verify(plan+revision+finish,next)
+    verify(plan+revision+'只对'+next+'使用问心蛊。',next)
+    verify(plan+revision+finish+'算了，取消。')
+    for(const text of [plan,plan+revision,plan+revision+'先不动手。',plan+revision+'只对'+old+'施蛊。',
+      plan+'取消。'+revision+finish,'我在脑海中演练对'+old+'使用问心蛊。'+revision+finish,
+      '我只是听说有人对'+old+'使用问心蛊。'+revision+finish])verify(text)
+  }
+})

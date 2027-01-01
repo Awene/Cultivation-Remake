@@ -151,3 +151,14 @@ test('离场强证据在核验重提时仍有效，否定、提问、同伴与�
     assert.deepEqual(run(line),['A'],line)
   }
 })
+
+test('初步方案和真正决定按语气分开，引用与假设保留各自的范围',()=>{
+  const pay=input=>tradeIntent(input,before,player)?.orders.map(r=>[r.id,r.amount])??[]
+  for(const sep of ['。','，']){
+    const p='我本想付给甲方八枚灵石'+sep+'改成六枚'+sep
+    assert.deepEqual(pay(p),[])
+    assert.deepEqual(pay(p+'最后决定只给甲方五枚灵石。'),[['A',5]])
+    assert.deepEqual(pay(p+'最后决定只给甲方五枚灵石。再给乙方六枚灵石。'),[['A',5],['B',6]])
+  }
+  for(const phrase of ['假如我拿到钱','我听说','我在脑中演练'])assert.deepEqual(pay(phrase+'，最后决定只给甲方五枚灵石。'),[])
+})

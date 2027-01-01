@@ -46,20 +46,26 @@ function segments(input,{observed=false}={}){
     const direct=text.replace(quote,'').trim()
     const words=direct.replace(/\s/g,'')
     if(/^(?:但(?:是)?|不过|现在|实际上|最终|后来|接着|随后|眼下|我现在|我决定|我立刻|这次|这回|本轮|如今|转而)/.test(words))scope=''
+    // 自己未采纳的初步方案可以在逗号后转为明确决定。条件、引语和演练不享有这个出口。
+    const priorPlan=/^(?:我|本人|主角|在下)?(?:本想|原(?:本)?打算|原先打算|本打算)/
+    if(scope==='intended'&&/^(?:我|本人|主角|在下)?(?:最后|最终|正式|现在)?(?:我)?(?:决定|确认)/.test(words))scope=''
+    const tentative=!scope&&priorPlan.test(words)&&!reported.test(words)&&!virtual.test(words)&&
+      !hypothetical.test(words.replace(priorPlan,''))&&!/[?？吗]$/.test(words)
     const retain=keepDecision.test(words),retract=cancel.test(words)&&!retain
     // “撤销上一轮的命令”本身是当前行为。过往、目击只描述该分句，不吞掉随后自己的动作。
     const voice=reported.test(words)||virtual.test(words)?'reported':hypothetical.test(words)||conditionalStart.test(words)||/[?？][”」』"’]$/.test(text)||
       /(?:询问|只问|请问|问道|想知道|可否|[吗么]$)/.test(words)?'conditional':''
-    if(voice)scope=voice
+    if(tentative)scope='intended'
+    else if(voice)scope=voice
     // “服用上次炼出的丹”中的旧时间属于定语，不能覆盖当前服用或穿戴。
     const timing=words.replace(agreement,'').replace(/上(?:一)?(?:轮|次|回)(?=的?(?:产物|成品|装备|库存))/g,'').replace(/(?:上(?:一)?(?:轮|次|回)|昨[日天]|此前|之前)(?:亲手|刚刚|刚|所)?(?:炼|铸|造|制|得|获|买|换|领)(?:制|造|成|出|得|取|到|来|下|的)*的/g,'')
     const history=!retract&&!retain&&(elapsed.test(timing)||past.test(timing)||/^(?:我|本人|主角|在下)?之前(?!的)/.test(timing)||/^(?:我|本人|主角|在下)?(?:曾(?!经?用名)|刚才|方才)(?!的|那|这)/.test(timing))
-    const stage=scope==='reported'||!words?'reported':scope==='conditional'?'hypothetical':
+    const stage=scope==='reported'||!words?'reported':scope==='conditional'||scope==='intended'?'hypothetical':
       history?'past':!retract&&(future.test(timing)||deferred.test(timing))?'future':explanation.test(words)?'explain':
       !observed&&observing.test(words)?'observed':'current'
     const mode=stage!=='current'?(stage==='hypothetical'||stage==='future'?'conditional':'reported'):
       retract?'cancel':negative.test(words)?'negative':'act'
-    clauses.push({text,mode,direct,reset,stage,retain})
+    clauses.push({text,mode,direct,reset,stage,retain,...(tentative&&{proposal:words.replace(priorPlan,'')})})
     reset=false
     text=''
   }
