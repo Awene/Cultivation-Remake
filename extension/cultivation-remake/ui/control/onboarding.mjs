@@ -9,88 +9,54 @@ function ready(env){
   if(env.controller.isRunning())throw Error('请等当前回合结束后再操作。')
 }
 
-// 只打开酒馆的原表单。玩家手动选择、输入、连接和保存，插件不触碰认证控件。
-function nativeSetup(env,mode){
-  ready(env)
-  const block=document.getElementById('rm_api_block')
-  const toggle=document.querySelector('#sys-settings-button > .drawer-toggle')
-  const plan=mode==='plan',pick=mode==='pick'
-  if(!block?.querySelector('#main_api')||!toggle||!env.reopen)
-    throw Error('未找到酒馆对应入口。请手动打开顶部「API 连接」填写配置，再回到环境检测。')
-  if((plan||pick)&&!block.querySelector('#connection_profiles'))
-    throw Error('未找到酒馆对应入口。请在「API 连接」中检查连接管理器是否启用，再回到环境检测。')
-  document.getElementById('remake-api-return')?.remove()
-  const bar=document.createElement('div')
-  bar.id='remake-api-return'
-  const title=plan?'规划与核验':'正文'
-  add(bar,'strong','本格修仙 · '+title)
-  add(bar,'p',plan?'选择聊天补全，填写后用连接管理器新建插头。请切回正文连接，再返回选择规划插头。':
-    (pick?'在连接管理器中选择已保存的正文插头。':'选择聊天补全，手动填写正文连接。')+'请核对酒馆当前模型和预设。')
-  const opened=!block.classList.contains('openDrawer')
-  const {refresh,reopen,session}=env
-  const back=button(bar,'返回环境检测',()=>{
-    bar.remove()
-    if(opened&&block.classList.contains('openDrawer'))toggle.click()
-    refresh()
-    return reopen(session.releaseId)
-  },'menu_button')
-  block.prepend(bar)
-  env.close()
-  if(opened)toggle.click()
-  // 酒馆可能先收起其他抽屉再异步打开 API 面板。
-  const focus=()=>{
-    if(!block.classList.contains('openDrawer'))return
-    block.scrollTop=0
-    back.focus({preventScroll:true})
-    observer.disconnect()
-  }
-  const observer=new MutationObserver(focus)
-  observer.observe(block,{attributes:true,attributeFilter:['class']})
-  focus()
-  setTimeout(()=>observer.disconnect(),2000)
-}
-
-export function connections(env,parent,choose){
+export function connections(env,parent,changed=()=>{}){
   const {ctx,cfg}=env,profiles=savedProfiles(ctx)
-  const unique=id=>savedProfiles(env.getCtx()).filter(p=>p.id===id).length===1
+  add(parent,parent===env.root?'h2':'h3','配置 API 连接')
+  note(parent,profiles.length?'仅使用酒馆已保存的聊天补全插头。密钥由酒馆管理，选择插头不会试连。':
+    '尚未配置。请在酒馆「API 连接 → 连接管理器」保存插头，再刷新本页。')
   const two=add(parent,'div',null,'connection-pair')
-  const plan=add(two,'div'),story=add(two,'div')
-  const heading=parent===env.root?'h2':'h3'
-  add(plan,heading,'第一、三步 · 规划与核验')
-  note(plan,'需要稳定的工具调用，推荐 DeepSeek。不建议使用会审查或限制工具调用的公益站。')
-  const sel=select(plan,'规划与结算共用插头',[['','请选择酒馆插头'],...profiles.map(p=>[p.id,profileLabel(p)])],cfg.profileId||'')
-  sel.name='remake-planning-profile'
-  sel.autocomplete='off'
-  if(sel.selectedIndex<0)sel.value=''
-  sel.disabled=!env.settingsBox||env.controller.isRunning()
-  const badge=note(plan,'')
-  badge.setAttribute('role','status')
-  function update(){
-    const status=planningStatus(env.getCtx(),cfg.profileId)
-    badge.textContent=status.issue??status.name+' · 未试连'
-    badge.className=status.issue?'danger':'note'
+  const options=[['','请选择酒馆插头'],...profiles.map(p=>[p.id,profileLabel(p)+' · '+displayName(p.model)])]
+  for(const [key,label,status] of [['profileId','Agent 模型（①规划③结算）',planningStatus],['storyProfileId','正文模型（②生成）',storyStatus]]){
+    const part=add(two,'div'),agent=key==='profileId'
+    const selectProfile=select(part,label,options,cfg[key]||'')
+    selectProfile.name=agent?'remake-planning-profile':'remake-story-profile'
+    selectProfile.autocomplete='off'
+    if(selectProfile.selectedIndex<0)selectProfile.value=''
+    selectProfile.disabled=env.controller.isRunning()||!profiles.length
+    const badge=note(part,'')
+    badge.id=selectProfile.name+'-status'
+    badge.setAttribute('role','status')
+    selectProfile.setAttribute('aria-describedby',badge.id)
+    function update(){
+      const item=status(env.getCtx(),cfg[key])
+      badge.textContent=item.issue??'已配置 · 未试连。'+(item.hint??'')
+      badge.className=item.issue?'danger':'note'
+      selectProfile.setAttribute('aria-invalid',String(!!item.issue))
+    }
+    update()
+    selectProfile.onchange=async()=>{
+      try{
+        ready(env)
+        const value=selectProfile.value
+        if(value&&savedProfiles(env.getCtx()).filter(p=>p.id===value).length!==1)
+          throw Error('插头已变化或编号重复，请核对后刷新。')
+        env.controller.cancelChapters?.()
+        env.preferences({[key]:value})
+        update()
+        env.refresh()
+        await changed()
+      }catch(error){env.notice(error.message,true);selectProfile.value=cfg[key]||''}
+    }
+    if(agent){
+      note(part,'需要稳定的工具调用，推荐 DeepSeek。')
+      add(part,'p','不建议使用会审查或限制工具调用的公益站。','danger')
+    }else note(part,'请在酒馆中启用同一正文插头。原生生成保留当前预设，插件不会替其他卡切换连接。')
   }
-  update()
-  sel.onchange=()=>{
-    try{
-      ready(env)
-      if(sel.value&&!unique(sel.value))throw Error('插头已变化或编号重复，请在酒馆核对后刷新。')
-      env.refresh()
-      choose(sel.value)
-      update()
-    }catch(e){env.notice(e.message,true);sel.value=cfg.profileId??''}
-  }
-  button(plan,'手动填写规划 API',()=>nativeSetup(env,'plan'))
-  add(story,heading,'第二步 · 正文')
-  note(story,'单次调用，沿用酒馆当前连接与预设。可选支持该请求的公益站，请遵守服务方使用规则。')
-  const status=storyStatus(ctx)
-  add(story,'strong',status.name||'未配置正文连接')
-  if(status.issue)add(story,'p',status.issue,'danger')
-  const ops=row(story)
-  button(ops,'选择已存正文连接',()=>nativeSetup(env,'pick'))
-  button(ops,'手动填写正文 API',()=>nativeSetup(env,'story'))
-  note(parent,'手填与正文切换会打开酒馆的 API 连接。更改当前连接可能影响其他卡和预设。密钥由酒馆保管，插件仅记住规划插头。')
-  return profiles
+  const info=fold(parent,'哪些参数由酒馆控制？')
+  note(info,'正文由酒馆执行插头命令，沿用其预设、思考、强度与采样设置。')
+  note(info,'Agent 读取插头关联预设的显示思考、推理强度、温度、Top P 和频率、存在惩罚。未指定预设时使用服务默认值。关闭显示思考无法保证模型停止推理。')
+  note(info,'Agent 不执行切换命令，不附带正文提示词、指令模板或自定义请求体。工具、工具选择、单次输出上限、非流式响应与取消由引擎管理。')
+  note(info,'两路均需在酒馆插头中保存密钥引用。无法核对的代理和正文附加请求参数会暂停生成。')
 }
 
 function messages(root,{warnings,unknown}){
@@ -197,7 +163,7 @@ function importEntry(env,root,inspect,refresh,choice,m,active){
   }
 }
 
-export function onboarding(env,mirror){
+export function onboarding(env){
   const {root,snapshot,st,controller,getCtx,session}=env
   const title='环境检测与角色卡导入'
   const host=snapshot?.bound?fold(root,title,env.setup):add(root,'section')
@@ -244,7 +210,7 @@ export function onboarding(env,mirror){
     const refresh=check=>showChecks(report,check.report)
     refresh(inspect())
     if(issue||!m)return
-    connections(env,body,value=>{mirror(env,'profile_sel',value);refresh(inspect())})
+    connections(env,body,()=>refresh(inspect()))
     importEntry(env,body,inspect,refresh,choice,m,active)
   }
   choice.onchange=check

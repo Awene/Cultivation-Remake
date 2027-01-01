@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { EventEmitter } from 'node:events'
 import { prepareMeow, checkMeow, presetName } from '../../prototype/p0/meow.mjs'
+import {agentProfile} from '../cultivation-remake/src/transport.mjs'
 import { prelude, summarize } from './chronicle.mjs'
 import { privateProbe,editSyntheticProfile } from './private.mjs'
 import { diagnostics } from './diagnostics.mjs'
@@ -123,10 +124,12 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
     if(choice.finish_reason==='length') metrics.truncations=(metrics.truncations||0)+1
     return reply
   }
-  const profile={id:'qa',api:'deepseek',mode:'cc',model:models.deepseek}
+  const profile={id:'qa',api:'deepseek',mode:'cc',model:models.deepseek,'secret-id':'qa-agent',preset:'agent'}
   const ctx={characterId:0,characters:[{name:'校验场景'}],getCurrentChatId:()=>'synthetic',
-    extensionSettings:{connectionManager:{profiles:[profile]},
-      cultivationRemakePlanD:{profileId:'qa',boundCharacters:{校验场景:true},allowNsfw:probe?.allow??false,autoChapters:false}},
+    mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openrouter',openrouter_model:models.gemini},
+    getPresetManager:()=>({getCompletionPresetByName:()=>({show_thoughts:false})}),
+    extensionSettings:{connectionManager:{selectedProfile:'writer',profiles:[profile,{id:'writer',api:'openrouter',model:models.gemini,'secret-id':'qa-writer'}]},
+      cultivationRemakePlanD:{profileId:'qa',storyProfileId:'writer',boundCharacters:{校验场景:true},allowNsfw:probe?.allow??false,autoChapters:false}},
     ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools,tool_choice,include_reasoning}){
       diag.previous(messages)
       const names=tools.map(t=>t.function.name)
@@ -146,7 +149,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
   st.Generate=async()=>{
     row.stage='preset'
     const {preset,messages,rules}=presetConfig
-    const payload={messages:messages([...st.chat.map(m=>({role:m.is_user?'user':'assistant',content:m.mes})),
+    const payload={chat_completion_source:'openrouter',model:models.gemini,messages:messages([...st.chat.map(m=>({role:m.is_user?'user':'assistant',content:m.mes})),
       {role:'user',content:input.value}])}
     bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,payload)
     brief=payload.messages.findLast(m=>m.role==='user')?.content
@@ -206,7 +209,7 @@ async function turn({chat,data,initial,id,mode,variant,n,control,order,send,mode
       if(result.ok&&id==='privateCycle'&&n===1)await editSyntheticProfile(controller,st,checks)
       if(result.ok&&winter&&n===5){
         row.stage='chronicle'
-        await summarize({controller,ctx,st,profile,checks})
+        await summarize({controller,ctx,st,profile:agentProfile(ctx,profile.id),checks})
       }
       return result
     })

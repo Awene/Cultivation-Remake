@@ -250,7 +250,7 @@ async function B08(){
     assert.doesNotMatch(await body.innerText(),/未授权正则/)
     assert.equal(await body.getByLabel(/待分析文字/).count(),1)
     await body.getByLabel(/提示词 · .*开头/).check()
-    await label('本次分析连接').selectOption('only-analysis')
+    assert.equal(await label('Agent 模型（①规划③结算）').inputValue(),'test')
   }
   await p.evaluate(text=>{qa.ctx.chatCompletionSettings.prompts[0].content=text},secret)
   await select()
@@ -260,7 +260,7 @@ async function B08(){
   for(const mutation of ['preset','profile','character']){
     await p.evaluate(()=>{
       qa.ctx.chatCompletionSettings.prompts[0].content='请用中文'
-      qa.analysis.model='gemini'
+      qa.analysis.model='deepseek-flash'
     })
     await select()
     await preflight.click()

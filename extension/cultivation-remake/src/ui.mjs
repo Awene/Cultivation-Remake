@@ -10,7 +10,7 @@ import { actionTools, mountReader } from '../ui/reader/index.mjs'
 import { ensureExtensionSettings, getCharacterKey, isBoundSingleChat, recoveryIdentity } from './host-tt.mjs'
 import { shellVersion } from './release-context.mjs'
 import { stages } from './turn-progress.mjs'
-import { savedProfiles, displayName, planningStatus, storyStatus } from './onboarding.mjs'
+import { displayName, planningStatus, storyStatus } from './onboarding.mjs'
 import { frameAvatar, validatePortrait } from '../ui/opening/portrait.mjs'
 import { peekStat, readStat } from './history.mjs'
 import { canStartOpening, mountEntrance } from './entrance.mjs'
@@ -144,7 +144,7 @@ function connectionIssue(ctx,cfg,phase){
   if(issue)return cfg.profileId?{code:'ROUTE_INVALID',text:'Agent 模型 · '+issue}:
     {code:'ROUTE_NOT_SELECTED',text:'未选择 Agent 模型，请在模型设置中选择连接。'}
   if(phase!=='settle'){
-    const story=storyStatus(ctx).issue
+    const story=storyStatus(ctx,cfg.storyProfileId).issue
     if(story)return {code:'STORY_CONNECTION',text:'正文模型 · '+story}
   }
 }
@@ -179,54 +179,6 @@ function contextView(ctx,chat,controller){
   }
   return {title,status,details:['卡 '+title,'聊天 '+(card&&!ctx.groupId?displayName(chatId,'未打开'):'未打开'),
     '发行 '+release,floor]}
-}
-
-// 旧版控制面板通过原控件的 change 事件保存设置。仅在打开面板时提供离线兼容，
-// 不在酒馆设置中创建第二份下拉框、勾选项或配置。
-function settingsSource(ctx,controller,refresh,current){
-  const cfg=ensureExtensionSettings(ctx),key=getCharacterKey(ctx)
-  const fields=document.createDocumentFragment()
-  function source(id,value,apply){
-    const field=document.createElement('input')
-    field.id='remake_d_'+id
-    if(typeof value==='boolean'){field.type='checkbox';field.checked=value}
-    else field.value=value
-    field.onchange=()=>{
-      if(controller.isRunning()||!current()){
-        if(typeof value==='boolean')field.checked=value
-        else field.value=value
-        return
-      }
-      value=field.type==='checkbox'?field.checked:field.value
-      apply(value)
-      ctx.saveSettingsDebounced?.()
-      refresh()
-    }
-    fields.append(field)
-    return field
-  }
-  source('profile_sel',cfg.profileId||'',value=>{
-    if(value&&!savedProfiles(ctx).some(p=>p.id===value))return
-    controller.cancelChapters()
-    cfg.profileId=value
-  })
-  source('bind_char',isBoundSingleChat(ctx),value=>{
-    if(!key||key!==getCharacterKey(ctx))return
-    cfg.boundCharacters??={}
-    cfg.boundCharacters[key]=value
-    if(!value)controller.cancelChapters()
-  }).disabled=!key
-  source('auto_chapters',cfg.autoChapters!==false,value=>{
-    cfg.autoChapters=value
-    if(!value)controller.cancelChapters()
-  })
-  source('disable_think',cfg.disableThinking!==false,value=>{cfg.disableThinking=value})
-  const label=document.createElement('label'),note=document.createElement('small')
-  label.append(source('allow_nsfw',cfg.allowNsfw===true,value=>{cfg.allowNsfw=value}),'发送私密档案（NSFW）')
-  note.id='remake_d_nsfw_note'
-  note.textContent='所有绑定卡共用。仅在亲密场景向正文模型发送本轮指定成年人物的私密档案。'
-  fields.append(label,note)
-  return fields
 }
 
 export function mountPlanDUI({ st, controller }) {
@@ -513,7 +465,7 @@ export function mountPlanDUI({ st, controller }) {
     try{
       const {openControl}=await import('../ui/control/index.mjs')
       if(!current())return
-      await openControl({st,getCtx,cfg:ensureExtensionSettings(ctx),settingsBox:settingsSource(ctx,controller,refreshUI,current),
+      await openControl({st,getCtx,cfg:ensureExtensionSettings(ctx),
         actionBar:top,controller,save:downloadFile,mountRoster,current,
         describe:()=>contextView(getCtx(),st.chat,controller).details,
         refresh:()=>refreshUI(),reopen:id=>control('home',true,id),start,setup,selectedRelease})

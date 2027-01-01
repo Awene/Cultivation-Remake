@@ -348,7 +348,8 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
   let saveCount=0,disk
   const ctx={
     characterId:0,characters:[{name:'雪谷'}],getCurrentChatId:()=>'chat',
-    extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{雪谷:true}}},
+    mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openai',openai_model:'writer'},
+    extensionSettings:{connectionManager:{selectedProfile:'story',profiles:[profile,{id:'story',api:'openai',model:'writer','secret-id':'story-ref'}]},cultivationRemakePlanD:{storyProfileId:'story',profileId:'test',boundCharacters:{雪谷:true}}},
     ConnectionManagerRequestService:{async sendRequest(_,messages) {
       const choosing=calls.length===0,planning=calls.length===1
       const name=choosing?'load_tool_groups':planning?'submit_plan_handoff':'submit_settlement'
@@ -366,7 +367,7 @@ test('宿主控制器串联模拟三段，保存失败后重试不重发正文�
     async saveChatConditional(){ disk=structuredClone(chat);if (++saveCount===2) throw Error('模拟断线') },
     async Generate() {
       calls.push('Gemini')
-      const payload={messages:[{role:'user',content:input.value}]}
+      const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:input.value}]}
       bus.emit(events.CHAT_COMPLETION_SETTINGS_READY,payload)
       assert.match(payload.messages[0].content,/拜师礼成/)
       assert.match(payload.messages[0].content,/panelId="1"/)

@@ -24,7 +24,7 @@ try{
     await link.click()
     await wait()
   }
-  const permission=label('发送私密档案（NSFW）')
+  const permission=label('发送私密档案')
   assert.equal(await $('#remake_plan_d_settings :is(input,select)').count(),0)
   const allowed=()=>p.evaluate(()=>SillyTavern.getContext().extensionSettings.cultivationRemakePlanD.allowNsfw)
   assert.equal(await $('#remake_plan_d_bar details').count(),0)
@@ -59,7 +59,7 @@ try{
         assert.equal(await allowed(),false)
         assert.deepEqual(await p.evaluate(()=>testPrefs.slice(-2)),[true,false])
       }
-      if(process.env.REMAKE_CONTROL_SHOTS&&['game','home','lore'].includes(key)&&width!==360)
+      if(process.env.REMAKE_CONTROL_SHOTS&&['game','home','lore','models'].includes(key)&&width!==360)
         await p.screenshot({path:process.env.REMAKE_CONTROL_SHOTS+'-'+key+width+'.png'})
       const overflow=await panel.locator('.sheet').evaluate(n=>n.scrollWidth-n.clientWidth)
       assert.ok(overflow<2,key+' '+width+' 溢出 '+overflow)
@@ -80,7 +80,7 @@ try{
   await body.getByText('分析当前预设',{exact:true}).click()
   await body.getByText('选择已启用项目',{exact:true}).click()
   await body.getByLabel(/提示词 · .*开头/).check()
-  await label('本次分析连接').selectOption('only-analysis')
+  assert.equal(await label('Agent 模型（①规划③结算）').inputValue(),'test')
   await cmd('预览发往模型的内容').click()
   assert.equal(await p.evaluate(()=>testRequests.length),0)
   await cmd('确认付费风险并仅分析一次').click()
@@ -151,7 +151,18 @@ try{
   await page('game')
   await permission.check()
   assert.equal(await allowed(),true)
+  await page('models')
+  await page('game')
+  assert.ok(await permission.isChecked())
   await permission.uncheck()
+  assert.equal(await allowed(),false)
+  await permission.evaluate(box=>{
+    const running=testControl.isRunning
+    try{
+      testControl.isRunning=()=>true
+      box.click()
+    }finally{testControl.isRunning=running}
+  })
   assert.equal(await allowed(),false)
   await p.evaluate(()=>{window.realRunning=testControl.isRunning;testControl.isRunning=()=>true})
   await page('game')

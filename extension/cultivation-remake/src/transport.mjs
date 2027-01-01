@@ -1,10 +1,4 @@
-// 方案 D 薄传输与路由安全层（零明文密钥、强制双 custom secret-id 隔离、按源适配关思考、严格 Abort 识别）
-// 严格落实《方案CD评审.md》第 2、3 节全部硬红线：
-//   1. 多 custom 连接缺 secret-id 连 status 都不允许发，彻底封堵静默回退主连接密钥；
-//   2. 对 deepseek / custom-deepseek-flash 优先走 TT 原生 include_reasoning: false，禁止任意 YAML 覆盖消息与路由；
-//   3. 按 signal.aborted（而非外层异常名）与 routeFingerprint 判断取消或中途配置变更；
-//   4. 绝不仅凭 HTTP 200 / finish_reason=stop 判成功，统一返回结构化回合包交由工具循环做协议边界判定。
-
+// TT 2.5.1 的保存插头是唯一连接来源。仅在内存比较路由，不将地址或密钥引用用于提示、日志或界面。
 export class TransportError extends Error {
   constructor(code, message, detail = null) {
     super(message)
@@ -14,119 +8,135 @@ export class TransportError extends Error {
   }
 }
 
-const VERIFIED_SOURCES = new Set(['deepseek', 'custom'])
-const KNOWN_SOURCES = new Set(['deepseek', 'custom', 'openrouter', 'openai'])
-const FORBIDDEN_OVERRIDE_KEYS = new Set([
-  'messages',
-  'model',
-  'chat_completion_source',
-  'custom_url',
-  'reverse_proxy',
-  'secret_id',
-  'custom_include_body'
-])
+const VERIFIED_SOURCES = new Set(['deepseek','custom'])
+const KNOWN_SOURCES = new Set([...VERIFIED_SOURCES,'openrouter','openai','makersuite','claude','mistralai','xai'])
+const inherited = Symbol('酒馆生成参数')
+const mappedSource = api=>api==='google'?'makersuite':api
+const routeError=(code,message,role)=>new TransportError(code,message,{role,page:'models'})
 
-/**
- * 校验并提取连接 Profile 的不可变路由快照。
- * 若 custom 连接缺少非空 secret-id，立即抛出 ROUTE_MISSING_SECRET_ID（连 status 都不允许发）。
- */
-export function validateProfileRoute(profile, { allowUnverifiedSource = false } = {}) {
-  if (!profile || typeof profile !== 'object' || !profile.id) {
-    throw new TransportError('ROUTE_NOT_SELECTED', '尚未选择有效的规划/结算模型连接 Profile。')
+export function savedProfile(ctx,id,role='agent'){
+  const ext=ctx.extensionSettings,manager=ext?.connectionManager,svc=ctx.ConnectionManagerRequestService
+  if(!id)throw routeError('ROUTE_NOT_SELECTED','请在「配置 API 连接」中选择'+(role==='agent'?' Agent 模型':'正文模型')+'插头。',role)
+  const matches=Array.isArray(manager?.profiles)?manager.profiles.filter(p=>p?.id===id):[]
+  if(matches.length!==1)throw routeError('ROUTE_PROFILE_MISSING','找不到唯一的已选插头，请重新选择。',role)
+  if(ext.disabledExtensions?.includes('connection-manager')||typeof svc?.sendRequest!=='function')
+    throw routeError('NO_HOST_TRANSPORT','请启用酒馆连接管理器并检查请求接口。',role)
+  const p=matches[0]
+  if(svc.validateProfile){
+    let map
+    try{map=svc.validateProfile(p)}catch{}
+    if(map?.selected!=='openai'||!map.source||map.source!==mappedSource(p.api))
+      throw routeError('ROUTE_UNSUPPORTED_SOURCE','请改用酒馆支持的聊天补全插头。',role)
   }
-  const mode = String(profile.mode || 'cc')
-  if (mode !== 'cc') {
-    throw new TransportError('ROUTE_INVALID_MODE', `连接「${profile.name || profile.id}」不是聊天补全（cc）连接，无法调用工具循环。`)
-  }
-  const source = String(profile.api || '').trim().toLowerCase()
-  if (!source || !KNOWN_SOURCES.has(source)) {
-    throw new TransportError('ROUTE_UNSUPPORTED_SOURCE', `连接「${profile.name || profile.id}」的源类型「${source || '(空)'}」未受首版支持。`)
-  }
-  if (!allowUnverifiedSource && !VERIFIED_SOURCES.has(source)) {
-    throw new TransportError(
-      'ROUTE_UNVERIFIED_SOURCE',
-      `连接源「${source}」尚未通过首版实测验收（当前仅默认放行 deepseek 与带 secret-id 的 custom 连接）。`
-    )
-  }
-
-  const model = String(profile.model || '').trim()
-  if (!model) {
-    throw new TransportError('ROUTE_MISSING_MODEL', `连接「${profile.name || profile.id}」未指定模型名。`)
-  }
-
-  const url = String(profile['api-url'] || '').trim()
-  const secretId = String(profile['secret-id'] || '').trim()
-
-  // 红线 1：custom 连接必须绑定非空 secret-id，否则 TT 2.5.1 会静默回退到当前主连接密钥！
-  if (source === 'custom') {
-    if (!url) {
-      throw new TransportError('ROUTE_MISSING_URL', `custom 连接「${profile.name || profile.id}」缺少端点 URL。`)
-    }
-    if (!secretId) {
-      throw new TransportError(
-        'ROUTE_MISSING_SECRET_ID',
-        `custom 连接「${profile.name || profile.id}」缺少 secret-id！为防止 TT 静默回退并错发主连接密钥，已拒绝发出任何请求（含状态检查）。`
-      )
-    }
-  }
-
-  const fingerprint = `${profile.id}|${source}|${url}|${model}|${secretId}`
-  return {
-    profileId: profile.id,
-    name: profile.name || profile.id,
-    source,
-    url,
-    model,
-    secretId,
-    verified: VERIFIED_SOURCES.has(source),
-    fingerprint
-  }
+  return p
 }
 
-/**
- * 评估连接 Profile 的安全等级（供设置面板实时展示绿/黄/红状态徽标，不发任何网络请求）。
- */
-export function inspectProfileBadge(profile) {
-  try {
-    const r = validateProfileRoute(profile, { allowUnverifiedSource: false })
-    return { level: 'ok', text: `已验证 (${r.source} · ${r.model})`, route: r }
-  } catch (e) {
-    if (e instanceof TransportError && e.code === 'ROUTE_UNVERIFIED_SOURCE') {
-      try {
-        const r2 = validateProfileRoute(profile, { allowUnverifiedSource: true })
-        return { level: 'warn', text: `未验收源 (${r2.source})：需谨慎验证`, route: r2 }
-      } catch {}
-    }
-    return { level: 'err', text: e.message || '连接不可用', code: e.code || 'INVALID' }
-  }
-}
-
-/**
- * 按实测 3 源 × 9 组抓包结论生成最小、安全的推理控制覆写参数：
- *   - deepseek 源或 custom 下的 deepseek 模型：使用 TT 2.5.1 原生 include_reasoning: false（生成 thinking.type="disabled" 且不破坏前置参数转换）
- *   - 其他未知兼容端点：默认不塞私有厂商字段，避免严格网关 400
- *   - 显式禁止覆写 messages / model / custom_url / secret_id / custom_include_body
- */
-export function buildSafeToolOverrideArgs(route, { tools, toolChoice = 'auto', disableThinking = true, openRouterDisableReasoning = false } = {}) {
-  const args = {
-    tools,
-    tool_choice: toolChoice
-  }
-  if (disableThinking) {
-    if (route.source === 'deepseek') {
-      args.include_reasoning = false
-    } else if (route.source === 'custom' && /deepseek/i.test(route.model)) {
-      args.include_reasoning = false
-    } else if (route.source === 'openrouter' && openRouterDisableReasoning) {
-      args.reasoning_effort = 'none'
-    }
-  }
-  for (const k of Object.keys(args)) {
-    if (FORBIDDEN_OVERRIDE_KEYS.has(k)) {
-      throw new TransportError('FORBIDDEN_OVERRIDE_KEY', `禁止覆写受保护路由字段：${k}`)
-    }
+// 仅传递 TT 聊天补全预设中有对应请求字段的标量。绝不把整份预设、附加请求体或命令拼进工具请求。
+function agentParameters(ctx,p){
+  if(!p.preset)return {}
+  let preset
+  try{preset=ctx.getPresetManager?.('openai')?.getCompletionPresetByName?.(p.preset)}catch{}
+  if(!preset||typeof preset!=='object')
+    throw routeError('ROUTE_PRESET_MISSING','Agent 插头的聊天补全预设不可读。请在酒馆重新保存插头。','agent')
+  const args={}
+  if(typeof preset.show_thoughts==='boolean')args.include_reasoning=preset.show_thoughts
+  const effort=preset.reasoning_effort
+  if(typeof effort==='string'&&effort&&effort!=='auto')args.reasoning_effort=effort
+  for(const [source,key] of [['temp_openai','temperature'],['top_p_openai','top_p'],
+      ['freq_pen_openai','frequency_penalty'],['pres_pen_openai','presence_penalty']]){
+    // getCompletionPresetByName 返回保存格式，部分宿主适配器已将其转换为界面字段。
+    const v=preset[key]??preset[source]
+    if((typeof v==='number'||typeof v==='string'&&v.trim())&&Number.isFinite(Number(v)))args[key]=Number(v)
   }
   return args
+}
+
+export function agentProfile(ctx,id){
+  const p=savedProfile(ctx,id)
+  return {...p,[inherited]:agentParameters(ctx,p)}
+}
+
+export function validateProfileRoute(profile,{role='agent'}={}){
+  const fail=(code,msg)=>{throw routeError(code,msg,role)}
+  if(!profile?.id)fail('ROUTE_NOT_SELECTED','请选择已保存的酒馆插头。')
+  if((profile.mode??'cc')!=='cc')fail('ROUTE_INVALID_MODE','请改用聊天补全插头。')
+  const source=mappedSource(profile.api)
+  if(!KNOWN_SOURCES.has(source))fail('ROUTE_UNSUPPORTED_SOURCE','此来源尚不能核对路由，请选择其他聊天补全插头。')
+  const model=profile.model
+  if(typeof model!=='string'||!model.trim())fail('ROUTE_MISSING_MODEL','请在酒馆插头中保存模型名。')
+  const url=profile['api-url']??'',secretId=profile['secret-id']
+  if(source==='custom'){
+    let endpoint
+    try{endpoint=new URL(url)}catch{}
+    if(!endpoint||!['https:','http:'].includes(endpoint.protocol)||endpoint.username||endpoint.password)
+      fail('ROUTE_MISSING_URL','自定义插头缺少有效服务地址，请在酒馆核对。')
+  }
+  if(typeof secretId!=='string'||!secretId.trim()||secretId!==secretId.trim())
+    fail('ROUTE_MISSING_SECRET_ID','插头未绑定独立密钥，请在酒馆选好密钥后更新插头。')
+  // TT 2.5.1 内置的直连预设名为 None，地址和口令均为空。
+  if(profile.proxy&&profile.proxy!=='None')fail('ROUTE_PROXY','无法核对代理接收方，请在酒馆使用直连插头。')
+  const parameters=Object.freeze(profile[inherited]??{})
+  const fingerprint=JSON.stringify([profile.id,profile.api,url,model,secretId,profile.preset,
+    profile['custom-api-format'],profile['prompt-post-processing'],profile['reasoning-template'],
+    profile['regex-preset'],profile['stop-strings'],profile['start-reply-with'],parameters])
+  return {profileId:profile.id,source,url,model,secretId,verified:VERIFIED_SOURCES.has(source),fingerprint,parameters}
+}
+
+export function inspectProfileBadge(profile){
+  try{
+    const route=validateProfileRoute(profile)
+    return {level:route.verified?'ok':'warn',text:route.verified?'已配置 · 未试连':'已配置 · 工具调用未验证',route}
+  }catch(error){return {level:'err',text:error.message,code:error.code}}
+}
+
+// 工具声明、选择权、非流式响应和请求预算由引擎控制。旧版关闭思考开关不再参与请求。
+export function buildSafeToolOverrideArgs(route,{tools,toolChoice='auto'}={}){
+  const args={tools,tool_choice:toolChoice}
+  for(const key of ['include_reasoning','reasoning_effort','temperature','top_p','frequency_penalty','presence_penalty']){
+    if(Object.hasOwn(route.parameters??{},key))args[key]=route.parameters[key]
+  }
+  return args
+}
+
+// TT Generate 从当前全局连接组装正文。连接管理器的 /profile 会重放命令并保存全局设置，
+// 因此只核对玩家已在酒馆激活的插头，绝不代切、代存或在取消时覆盖其他卡的修改。
+function extraParameters(row){
+  return [row?.include_body,row?.exclude_body,row?.include_headers,
+    row?.custom_include_body,row?.custom_exclude_body,row?.custom_include_headers].some(v=>String(v??'').trim())
+}
+export function storyRoute(ctx,id){
+  const p=savedProfile(ctx,id,'story'),route=validateProfileRoute(p,{role:'story'})
+  const m=ctx.extensionSettings.connectionManager,o=ctx.chatCompletionSettings
+  const fail=(code,message)=>{throw routeError(code,message,'story')}
+  if(ctx.onlineStatus==='no_connection')fail('ROUTE_OFFLINE','酒馆未连接，请连接已选正文插头。')
+  if(m.selectedProfile!==id||m.selectedItem&&m.selectedItem.id!==id||
+      ctx.mainApi!=='openai'||o?.chat_completion_source!==route.source)
+    fail('ROUTE_STORY_INACTIVE','请在酒馆连接管理器切换到所选正文插头，再回来刷新。')
+  let model,preset
+  try{
+    model=ctx.getChatCompletionModel?ctx.getChatCompletionModel(o):o[(route.source==='makersuite'?'google':route.source)+'_model']
+    preset=ctx.getPresetManager?.('openai')?.getSelectedPresetName?.()
+  }catch{fail('ROUTE_STORY_UNREADABLE','无法核对当前正文模型或预设，请在酒馆重新选择插头。')}
+  if(model!==route.model||route.source==='custom'&&(o.custom_url!==route.url||
+      p['custom-api-format']&&p['custom-api-format']!==o.custom_api_format)||
+      o.secret_id&&o.secret_id!==route.secretId)
+    fail('ROUTE_STORY_MISMATCH','当前正文模型、端点或认证与插头不一致，请在酒馆重新应用或更新插头。')
+  if(p.preset&&p.preset!==preset)fail('ROUTE_PRESET_MISMATCH','正文预设与插头不一致，请在酒馆重新选择或更新插头。')
+  if(o.reverse_proxy||extraParameters(o.additional_parameters_by_source?.[route.source]))
+    fail('ROUTE_OVERRIDE','正文使用代理或附加请求参数，无法核实路由。请使用直连插头并检查附加参数。')
+  route.format=o.custom_api_format
+  route.fingerprint=JSON.stringify([route.fingerprint,preset,o.custom_api_format,o.show_thoughts,o.reasoning_effort,
+    o.temp_openai,o.top_p_openai,o.freq_pen_openai,o.pres_pen_openai,o.openai_max_tokens,o.prompt_order,o.prompts])
+  return route
+}
+
+// 原生 Generate 默认可能不带 secret_id。只给这次已核对的请求绑定所选插头的引用。
+export function bindStoryPayload(payload,route){
+  if(payload.chat_completion_source!==route.source||payload.model!==route.model||
+      route.source==='custom'&&(payload.custom_url!==route.url||route.format&&route.format!==payload.custom_api_format)||
+      payload.secret_id&&payload.secret_id!==route.secretId||payload.reverse_proxy||extraParameters(payload))
+    throw routeError('ROUTE_STORY_MISMATCH','正文实际请求与所选插头不符，已中止。请核对酒馆连接与附加参数。','story')
+  payload.secret_id=route.secretId
 }
 
 /**
@@ -153,7 +163,6 @@ export async function sendToolTurn({
   maxTokens = 2000,
   timeoutMs = 75000,
   signal = null,
-  disableThinking = true,
   hostSendRequest
 }) {
   if (signal?.aborted) throw new TransportError('ABORTED', '请求发出前已取消')
@@ -164,13 +173,13 @@ export async function sendToolTurn({
   // 发包前复核实时 Profile 路由是否被用户修改
   if (typeof getLiveProfile === 'function') {
     const live = getLiveProfile(route.profileId)
-    const liveRoute = validateProfileRoute(live, { allowUnverifiedSource: !route.verified })
+    const liveRoute = validateProfileRoute(live)
     if (liveRoute.fingerprint !== route.fingerprint) {
-      throw new TransportError('ROUTE_CHANGED', '运行期间模型连接配置发生变化，已立即中止本次请求以防错发凭据。')
+      throw routeError('ROUTE_CHANGED','Agent 模型连接已变化，已中止本次请求。','agent')
     }
   }
 
-  const overrideArgs = buildSafeToolOverrideArgs(route, { tools, toolChoice, disableThinking })
+  const overrideArgs = buildSafeToolOverrideArgs(route, { tools, toolChoice })
 
   const timerController = new AbortController()
   let timedOut = false
@@ -200,12 +209,13 @@ export async function sendToolTurn({
       overrideArgs
     )
   } catch (err) {
-    if (signal?.aborted) throw new TransportError('ABORTED', '规划/结算请求已被取消', { cause: err })
+    if (signal?.aborted) throw new TransportError('ABORTED', 'Agent 模型请求已被取消')
     if (timedOut || timerController.signal.aborted) {
-      throw new TransportError('TIMEOUT', `单次模型请求超时（>${timeoutMs}ms）`, { cause: err })
+      throw new TransportError('TIMEOUT', `单次模型请求超时（>${timeoutMs}ms）`)
     }
-    if (isAbortFailure(err,signal)) throw new TransportError('ABORTED','宿主已取消规划或结算请求',{cause:err})
-    throw new TransportError('HTTP_OR_PROVIDER_ERROR', `模型请求失败：${err?.message || String(err)}`, { cause: err })
+    if (isAbortFailure(err,signal)) throw new TransportError('ABORTED','宿主已取消 Agent 模型请求')
+    if(err instanceof TransportError)throw err
+    throw new TransportError('HTTP_OR_PROVIDER_ERROR','Agent 模型请求失败，请检查插头、密钥和服务状态。')
   } finally {
     clearTimeout(timer)
   }
@@ -215,9 +225,9 @@ export async function sendToolTurn({
   if (timedOut || Date.now()-t0>timeoutMs) throw new TransportError('TIMEOUT', '宿主请求超时，已丢弃迟到的回包')
   if (typeof getLiveProfile === 'function') {
     const live = getLiveProfile(route.profileId)
-    const liveRoute = validateProfileRoute(live, { allowUnverifiedSource: !route.verified })
+    const liveRoute = validateProfileRoute(live)
     if (liveRoute.fingerprint !== route.fingerprint) {
-      throw new TransportError('ROUTE_CHANGED', '请求期间连接配置被修改，已丢弃回包')
+      throw routeError('ROUTE_CHANGED','请求期间连接配置被修改，已丢弃回包。','agent')
     }
   }
 

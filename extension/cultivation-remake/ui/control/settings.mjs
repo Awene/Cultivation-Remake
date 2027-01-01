@@ -1,70 +1,88 @@
-import {readPreset,compatibility,applyCompatibility,analysisRoute,prepareAnalysis,analyzeOnce} from '../../src/compatibility.mjs'
+import {approved,readPreset,compatibility,applyCompatibility,analysisRoute,prepareAnalysis,analyzeOnce} from '../../src/compatibility.mjs'
 import {displayName,setupReference} from '../../src/onboarding.mjs'
 import {connections,onboarding} from './onboarding.mjs'
-import {add,button,field,select,fold,row,note,pretty} from './dom.mjs'
+import {add,button,field,fold,note,pretty} from './dom.mjs'
 
-function mirror(env,id,value){
-  env.guard()
-  const target=env.settingsBox?.querySelector('#remake_d_'+id)
-  if(!target||target.disabled)throw Error('请先在酒馆扩展设置中核对当前角色与连接。')
-  if(typeof value==='boolean')target.checked=value
-  else{
-    target.value=value
-    if(target.value!==value)throw Error('插头已变化，请刷新。')
-  }
-  target.dispatchEvent(new Event('change',{bubbles:true}))
-}
-function toggle(env,id,title,hint){
-  const source=env.settingsBox?.querySelector('#remake_d_'+id)
-  const line=add(env.root,'div',null,'pref-line')
-  const desc=add(line,'div')
+import {getCharacterKey,isBoundSingleChat} from '../../src/host-tt.mjs'
+
+function toggle(env,parent,id,title,hint,checked,save){
+  const line=add(parent,'div',null,'pref-line')
+  const desc=add(line,'label')
+  desc.htmlFor='pref-'+id
   add(desc,'strong',title)
-  const note=add(desc,'small',hint,'pref-note')
-  note.id='pref-note-'+id
-  const box=field(line,'',source?.checked,'checkbox')
+  const help=add(desc,'small',hint,'pref-note')
+  help.id='pref-note-'+id
+  const box=field(line,'',checked(),'checkbox')
+  box.id=desc.htmlFor
+  box.name=id
+  box.autocomplete='off'
   box.setAttribute('aria-label',title)
-  box.setAttribute('aria-describedby',note.id)
-  box.disabled=!source||source.disabled||env.controller.isRunning()
+  box.setAttribute('aria-describedby',help.id)
+  box.disabled=env.controller.isRunning()
   box.onchange=async()=>{
     try{
-      mirror(env,id,box.checked)
-      box.checked=source.checked
+      env.guard()
+      if(env.controller.isRunning())throw Error('请等当前回合结束后再操作。')
+      save(box.checked)
+      env.refresh()
       if(id==='bind_char')await env.go('game')
-    }catch(e){box.checked=!!source?.checked;env.notice(e.message,true)}
+    }catch(error){box.checked=checked();env.notice(error.message,true)}
   }
 }
-export function setup(env){onboarding(env,mirror)}
+export function setup(env){onboarding(env)}
 export function game(env){
-  const {root,cfg,preferences}=env
+  const {root,cfg,preferences,controller}=env
   root.classList.add('pref-page')
   const scale=field(root,'面板字号',cfg.controlScale??100,'range')
-  Object.assign(scale,{min:85,max:125,step:5,value:cfg.controlScale??100})
+  Object.assign(scale,{name:'controlScale',min:85,max:125,step:5,value:cfg.controlScale??100})
   const out=add(root,'output',scale.value+'%')
   scale.oninput=()=>{out.textContent=scale.value+'%';preferences({controlScale:Number(scale.value)})}
   const motion=field(root,'界面动效',cfg.controlMotion!==false,'checkbox')
+  motion.name='controlMotion'
   motion.onchange=()=>preferences({controlMotion:motion.checked})
   button(root,'环境检测与角色卡导入',()=>env.go('home',true))
-  add(root,'h2','游戏偏好')
-  toggle(env,'bind_char','绑定当前角色卡','在这张单人卡的聊天输入框上方显示「本格行动」。')
-  toggle(env,'auto_chapters','自动章节总结与封卷','回合保存后按需整理记忆，可能额外调用一次规划连接。')
-  const source=env.settingsBox?.querySelector('#remake_d_allow_nsfw')
-  if(source)toggle(env,'allow_nsfw',source.labels[0].textContent.trim(),env.settingsBox.querySelector('#remake_d_nsfw_note').textContent)
+  add(root,'h2','所有绑定卡共用')
+  toggle(env,root,'auto_chapters','自动章节总结与封卷','回合保存后按需整理记忆，可能额外调用一次 Agent 模型。',
+    ()=>cfg.autoChapters!==false,value=>{
+      preferences({autoChapters:value})
+      if(!value)controller.cancelChapters()
+    })
+  toggle(env,root,'allow_nsfw','发送私密档案','仅在亲密场景向正文模型发送本轮指定成年虚构角色的私密档案。关闭后保留已有存档和聊天记录。',
+    ()=>cfg.allowNsfw===true,value=>preferences({allowNsfw:value}))
+  const advanced=fold(root,'高级设置')
+  note(advanced,'官方入口卡会自动绑定。已有存档沿用原版本。')
+  const key=getCharacterKey(env.ctx)
+  if(!key)return note(advanced,'打开单人角色卡后可手动调整绑定。')
+  toggle(env,advanced,'bind_char','手动绑定当前单人卡','仅影响这张卡。绑定后可在聊天输入框上方使用「本格行动」。',
+    ()=>isBoundSingleChat(env.getCtx()),value=>{
+      if(getCharacterKey(env.getCtx())!==key)throw Error('角色卡已变化，请刷新。')
+      preferences({boundCharacters:{...cfg.boundCharacters,[key]:value}})
+      if(!value){controller.cancel();controller.cancelChapters()}
+      controller.syncOwner?.()
+    })
 }
 export function models(env){
-  const profiles=connections(env,env.root,value=>mirror(env,'profile_sel',value))
-  toggle(env,'disable_think','DeepSeek 自动关闭思考','沿用酒馆规划和核验连接的思考选项。')
-  preset(env,profiles)
+  connections(env,env.root,()=>env.go('models'))
+  preset(env)
 }
-function preset(env,profiles){
+function preset(env){
   const {root,snapshot:s,cfg,ctx,getCtx,preferences,guard,signal}=env
-  const state=()=>s?.bound?compatibility(getCtx(),s.ref):
-    compatibility(getCtx(),setupReference(env.controller.releases,s,env.session.releaseId||env.selectedRelease||undefined),undefined,{includeCharacter:false})
+  const hostVersion=env.st?.displayVersion
+  const state=()=>s?.bound?compatibility(getCtx(),s.ref,approved,{hostVersion}):
+    compatibility(getCtx(),setupReference(env.controller.releases,s,env.session.releaseId||env.selectedRelease||undefined),approved,{includeCharacter:false,hostVersion})
   const {preset,rule,warnings}=state(),a=ctx.remakeCompatibility?.adapter
   add(root,'h2','预设与插件兼容')
+  if(!approved.plugins.length)note(root,'暂无已核实的插件冲突记录，其他插件的兼容性仍未验证。')
   for(const x of warnings)add(root,'p',x.name+' · '+x.reason+'　'+x.action,'danger')
   if(!preset)return note(root,'无法核对。请在酒馆聊天补全的提示词管理器、正则扩展里检查启用状态。')
   note(root,displayName(preset.name)+' · '+preset.version+(rule?' · 已收录':' · 暂无完全匹配的作者记录'))
   if(rule){
+    if(rule.scope)note(root,rule.scope)
+    if(rule.manualOnly){
+      const enabled=rule.targets.filter(t=>preset.rows.some(r=>r.id===t.id&&r.active&&!t.required))
+      if(enabled.length)note(root,'建议在专用副本关闭这些额外格式及回顾项 · '+enabled.map(t=>t.name).join('、'))
+      return
+    }
     for(const t of rule.targets)note(root,(t.required?'必关 · ':'建议 · ')+t.name+'　'+t.reason+'　'+t.action)
     if(!s?.bound)return note(root,'请先绑定单人卡，再核对本卡的适配操作。')
     if(a?.cardOnly){
@@ -84,24 +102,9 @@ function preset(env,profiles){
   }
   if(!s?.bound)return note(root,'请先绑定单人卡，再按需发起预设分析。')
   const box=fold(root,'分析当前预设')
-  note(box,'仅供建议。只选要发送的提示词条目与正则，可裁剪为原文中的一段。资料会交给选定服务，可能计费。不附带聊天、人物或存档。')
-  const options=[['','请选择插头']],choices=[]
-  for(const p of profiles){
-    try{
-      const route=analysisRoute(ctx,p.id)
-      options.push([p.id,displayName(p.name,'酒馆')+' · '+displayName(route.label)])
-      choices.push(p)
-    }catch{note(box,displayName(p.name,'插头')+' 暂不可用。请核对聊天补全、模型、代理和当前认证。')}
-  }
-  for(const [key,name,test] of [['ds','DeepSeek',/deepseek/i],['gemini','Gemini',/gemini|makersuite/i]]){
-    const available=choices.filter(p=>test.test(p.api+' '+p.model))
-    const id=cfg.analysisProfiles?.[key]
-    if(available.some(p=>p.id===id))options.push(['@'+key,'插件保存 · '+name])
-    const pick=select(box,'插件保存的 '+name+' 插头',[['','未保存'],...available.map(p=>[p.id,displayName(p.name)])],id??'')
-    pick.onchange=()=>{preferences({analysisProfiles:{...cfg.analysisProfiles,[key]:pick.value}});env.go('models')}
-  }
-  note(box,'插件仅保存插头引用。实际认证由酒馆管理。')
-  const route=select(box,'本次分析连接',options)
+  note(box,'仅供建议。只选要发送的提示词条目与正则，可裁剪为原文中的一段。资料会交给 Agent 模型，可能计费。不附带聊天、人物或存档。')
+  try{note(box,'使用 Agent 模型 · '+displayName(analysisRoute(ctx,cfg.profileId).label))}
+  catch{return note(box,'请先核对上方 Agent 模型插头。')}
   const list=fold(box,'选择已启用项目')
   const edits=preset.rows.filter(r=>r.active&&r.body.trim()).map(r=>{
     const check=field(list,r.scope+' · '+r.name,false,'checkbox')
@@ -111,13 +114,13 @@ function preset(env,profiles){
   const preview=add(box,'div')
   let revision=0
   function clear(){revision++;preview.replaceChildren()}
-  list.oninput=route.onchange=clear
+  list.oninput=clear
   button(box,'预览发往模型的内容',()=>{
     guard()
     clear()
     const token=revision
     if(readPreset(getCtx())?.revision!==preset.revision)throw Error('预设已变动，请刷新')
-    const id=route.value.startsWith('@')?cfg.analysisProfiles[route.value.slice(1)]:route.value
+    const id=cfg.profileId
     const items=edits.filter(x=>x.check.checked).map(x=>({id:x.id,body:x.body.value}))
     const plan=prepareAnalysis(getCtx(),id,items)
     note(preview,plan.route.label+'　仅检查 '+items.length+' 项，未检查 '+(edits.length-items.length)+' 项。请检查是否包含隐私。')
@@ -125,6 +128,7 @@ function preset(env,profiles){
     button(preview,'确认付费风险并仅分析一次',async b=>{
       guard()
       if(env.controller.isRunning())throw Error('请等待当前回合结束。')
+      if(cfg.profileId!==plan.route.id)throw Error('插头已变化，请重新预览。')
       b.remove()
       // 一次性按钮已移除，通用错误处理找不到它原来的面板。
       let result

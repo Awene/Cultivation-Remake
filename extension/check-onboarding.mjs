@@ -80,7 +80,7 @@ try{
   })
   assert.deepEqual(errors,[])
   const panel=p.locator('#remake-control'),content=panel.locator('#content'),cmd=name=>content.getByRole('button',{name,exact:true})
-  const open=p.locator('#remake_d_control_settings'),pick=content.getByLabel('规划与结算共用插头')
+  const open=p.locator('#remake_d_control_settings'),pick=content.getByLabel('Agent 模型（①规划③结算）'),writer=content.getByLabel('正文模型（②生成）')
   const choice=content.getByLabel('选择游玩版本'),proceed=cmd('已了解，确认导入')
   p.on('download',()=>errors.push('出现手动下载'))
   p.on('filechooser',()=>errors.push('出现手动选档'))
@@ -113,12 +113,6 @@ try{
       file.value=''
     }
   },process.argv.includes('--shallow'))
-  const back=async()=>{
-    await p.locator('#remake-api-return button').click()
-    await pick.waitFor()
-    await p.locator('#rm_api_block').waitFor({state:'hidden'})
-    assert.equal(await p.locator('#remake-api-return').count(),0)
-  }
   const addInput=()=>p.evaluate(()=>{
     const input=document.createElement('input')
     input.id='character_import_file';input.type='file';input.hidden=true
@@ -197,7 +191,7 @@ try{
     assert.ok((await content.locator('.status-fail').count())>=2)
     assert.ok((await content.locator('.status-unknown').count())>=2)
     const first=await content.innerText()
-    for(const s of ['SillyTavern 1.2.3','尚未选择角色卡','示例预设','未验证','DeepSeek','公益站','请选择酒馆','正文来源'])assert.ok(first.includes(s),s)
+    for(const s of ['SillyTavern 1.2.3','尚未选择角色卡','示例预设','未验证','DeepSeek','公益站','请选择酒馆','配置 API 连接','Agent 模型','正文模型'])assert.ok(first.includes(s),s)
     assert.doesNotMatch(await content.innerHTML()+await p.locator('#remake_plan_d_settings').innerHTML(),/private/)
     assert.match(first,new RegExp(b.contentVersion.slice(0,10)))
     assert.doesNotMatch(first,new RegExp(a.contentVersion.slice(0,10)))
@@ -208,33 +202,34 @@ try{
       assert.ok(overflow<2,width+' 溢出 '+overflow)
       if(process.env.REMAKE_SETUP_SHOTS)await p.screenshot({path:process.env.REMAKE_SETUP_SHOTS+width+'.png'})
     }
+    const menu=panel.locator('#fold-menu')
+    if(await menu.getAttribute('aria-expanded')==='false')await menu.click()
     await panel.locator('[data-page=models]').click()
     await content.getByText(/再按需发起预设分析/).waitFor()
     assert.equal(await content.getByText('分析当前预设',{exact:true}).count(),0)
-    await p.locator('#connection_profiles').evaluate(el=>el.remove())
-    await cmd('选择已存正文连接').click()
-    await panel.locator('[data-notice]').filter({hasText:'未找到酒馆对应入口'}).waitFor()
-    await p.locator('#rm_api_block').evaluate(block=>{
-      const profiles=document.createElement('select')
-      profiles.id='connection_profiles'
-      block.append(profiles)
-    })
-    await cmd('手动填写规划 API').click()
-    await p.locator('#rm_api_block.openDrawer').waitFor()
-    await p.locator('#remake-api-return button:focus').waitFor()
-    await p.evaluate(()=>SillyTavern.getContext().extensionSettings.connectionManager.profiles.push({id:'new',api:'deepseek',model:'d',name:'新插头'}))
-    await back()
-    await pick.selectOption('new')
+    assert.equal(await content.locator('select').count(),2)
+    assert.doesNotMatch(await content.innerText(),/手动填写|自动关闭思考|方案 D/)
     const cfg=()=>p.evaluate(()=>__CULTIVATION_REMAKE_PLAN_D__.ensureSettings())
+    assert.equal((await cfg()).allowNsfw,true)
+    await p.evaluate(()=>{
+      const ctx=SillyTavern.getContext()
+      Object.assign(ctx.chatCompletionSettings,{chat_completion_source:'makersuite',google_model:'正文示例'})
+      const m=ctx.extensionSettings.connectionManager
+      m.profiles.push({id:'new',api:'deepseek',model:'d',name:'新插头','secret-id':'private-agent'},
+        {id:'story',api:'makersuite',model:'正文示例',name:'正文插头','secret-id':'private-story'})
+      m.selectedProfile='story'
+    })
+    await panel.getByRole('button',{name:'刷新当前页'}).click()
+    await pick.selectOption('new')
+    await writer.selectOption('story')
     assert.equal((await cfg()).profileId,'new')
-    assert.match(await content.innerText(),/新插头/)
-    await cmd('手动填写正文 API').click()
-    await p.evaluate(()=>Object.assign(SillyTavern.getContext().chatCompletionSettings,{chat_completion_source:'makersuite',google_model:'正文示例'}))
-    await back()
-    assert.match(await content.innerText(),/正文示例/)
-    await cmd('选择已存正文连接').click()
-    await back()
+    assert.equal((await cfg()).storyProfileId,'story')
     assert.doesNotMatch(JSON.stringify(await cfg()),/private|正文示例|新插头/)
+    if(await menu.getAttribute('aria-expanded')==='false')await menu.click()
+    await panel.locator('[data-page=home]').click()
+    await pick.waitFor()
+    assert.equal(await pick.inputValue(),'new')
+    assert.equal(await writer.inputValue(),'story')
     assert.equal(await choice.inputValue(),b.releaseId)
     await cmd('导入所选版本到酒馆').click()
     await cmd('取消').click()

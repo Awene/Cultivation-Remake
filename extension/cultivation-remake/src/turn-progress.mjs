@@ -13,6 +13,8 @@ const failures={
   ROUTE_NOT_SELECTED:'未选择 Agent 模型。请在模型设置中选择可调用工具的连接。',
   ROUTE_CHANGED:'模型连接已改变，请在模型设置中核对。',
   NO_HOST_TRANSPORT:'酒馆连接管理器不可用，请在模型设置中检查连接。',
+  ROUTE_STORY_INACTIVE:'请在酒馆连接管理器切换到所选正文插头，再回来刷新。',
+  ROUTE_STORY_INPUT:'无法核实正文请求中的本轮输入，请检查正文预设与正则。',
   STORY_CONNECTION:'正文模型未连接，请在模型设置中核对酒馆的聊天补全。',
   HTTP_OR_PROVIDER_ERROR:'模型服务请求失败，请检查网络、认证与额度。',
   TIMEOUT:'模型响应超时，请检查网络后再试。',
@@ -34,6 +36,7 @@ const failures={
 }
 export function failureText(phase,code){
   if(Object.hasOwn(failures,code))return failures[code]
+  if(/^ROUTE_(STORY_|PRESET_MISMATCH|OFFLINE|OVERRIDE)/.test(code))return '正文模型连接不可用，请在酒馆核对所选插头、预设和认证。'
   if(String(code).startsWith('ROUTE_'))return 'Agent 模型连接不可用，请在模型设置中检查来源、模型和认证。'
   if(phase==='write')return '未收到完整且匹配的正文，请检查正文模型、预设与网络。'
   if(phase==='settle')return '未确认结算结果。请核对当前候选与恢复状态。'

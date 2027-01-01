@@ -30,7 +30,8 @@ function fake(t,fault,sibling){
   const recoveryStore=createLocalRecoveryStore({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})
   const profile={id:'test',api:'custom',mode:'cc',model:'deepseek-flash','api-url':'http://localhost/fixture','secret-id':'fixture'}
   const ctx={characterId:0,characters:[{name:'试验'}],getCurrentChatId:()=>'fake',
-    extensionSettings:{connectionManager:{profiles:[profile]},cultivationRemakePlanD:{profileId:'test',boundCharacters:{试验:true}}},
+    mainApi:'openai',chatCompletionSettings:{chat_completion_source:'openai',openai_model:'writer'},
+    extensionSettings:{connectionManager:{selectedProfile:'story',profiles:[profile,{id:'story',api:'openai',model:'writer','secret-id':'story-ref'}]},cultivationRemakePlanD:{storyProfileId:'story',profileId:'test',boundCharacters:{试验:true}}},
     messageFormatter:{stage:{AFTER_MARKDOWN:'after'},addHook(fn){formatted=fn}},
     ConnectionManagerRequestService:{async sendRequest(_,messages,maxTokens,options,{tools}){
       const [tool,args]=queue.shift()
@@ -50,7 +51,7 @@ function fake(t,fault,sibling){
   const swipe=Number(sibling)
   const seen=[]
   async function generate(){
-    const payload={messages:[{role:'user',content:parent}]}
+    const payload={chat_completion_source:'openai',model:'writer',messages:[{role:'user',content:parent}]}
     bus.emit('CHAT_COMPLETION_SETTINGS_READY',payload)
     assert.ok(!payload.messages[0].content.includes(name))
     if(!sibling)st.chat.push(request,message)

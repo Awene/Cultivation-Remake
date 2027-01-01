@@ -1,7 +1,44 @@
-// 只收录经作者逐版实测的声明。空表意味着尚无结论，不等于已验证兼容。
 import {hashText} from '../lib/settlement/mvu-commit.mjs'
-import {validateProfileRoute} from './transport.mjs'
-export const approved=Object.freeze({presets:[],plugins:[]})
+import {agentProfile,validateProfileRoute} from './transport.mjs'
+// 依据 prototype/p0/meow.mjs、prototype/p0/README.md 与 doc/架构/联调扩测.md。
+// 只记录精简文风与输出协议的差异。原版全套工具、脚本和正则没有整体验收，不自动改写。
+const meowTargets=[
+  ['a00fb1fe-9907-4709-b230-43ae0d236529','de24e31ba96cda98','初始化'],
+  ['enhanceDefinitions','ab7761c3acb370d4','召唤术'],
+  ['catgod-deepthink-steps-base','183d9cdee8ba9cac','大思考步骤'],
+  ['42303fec-82ae-4ec4-96a8-4cd424d782e5','351cdb9a4f3abc34','历史回顾'],
+  ['f65144f0-d39e-43e6-84e7-5c1d78a1a23d','f30fe90fc6f0c13d','<game> 标签'],
+  ['046af93d-0c63-4561-b0b2-052cd265fecd','cfa53f3c110fb94b','行动选项'],
+  ['3867af9e-9bad-4fdf-9ef8-83ca07d8c68e','0c45ee823e913c49','小总结'],
+  ['48863da8-9556-4f14-b5bf-1816e4d4207b','37ed1fa19116f880','猫猫留言'],
+  ['cb34b310-4802-4f79-8456-85e70aa55721','b3ef2763c3786e06','其它格式']
+].map(([id,hash,name],index)=>({
+  id:'prompt/'+id,hash,name,required:index<2,
+  reason:index<2?'原预设依赖自定义回复工具，正文阶段禁止工具调用。':'P0 测试关闭了该项，额外格式可能干扰正文结束标记。',
+  action:'请在专用预设副本的提示词管理器关闭。'
+}))
+const meow={
+  host:'TauriTavern 2.5.1',rulesVersion:'plan-d-v0.1.0',saveSchema:1,structure:'a5146242b55e1697',
+  revision:1,manualOnly:true,targets:meowTargets
+}
+export const approved=Object.freeze({plugins:[],presets:[
+  {...meow,name:'Meowssiah-2.1.9-3',version:'54c864a7547f8e0f',legacyVersion:'005dc67bb6dd5f4b',
+    scope:'原版仅核对过与 P0 的差异，完整工具链未验证。请在专用副本关闭函数调用、配套脚本和输出正则。仅切换提示词不能复现 P0。'},
+  {...meow,name:'Meowssiah-2.1.9-3-P0',version:'dacf58b8ae3de846',legacyVersion:'07a1a508e8a445d3',
+    scope:'历史测试使用精简版的情绪、活人感、s 喵特调一和防全知四项文风，关闭函数调用、配套脚本与正则。当前开关组合仍需核对。'}
+]})
+
+export function hostName(ctx,provided){
+  const raw=ctx.remakeCompatibility?.host||provided||globalThis.document?.getElementById?.('version_display')?.textContent
+  const match=String(raw??'').trim().match(/^(TauriTavern|SillyTavern)\s+v?(\d+\.\d+\.\d+(?:-[\w.-]+)?)(?=\s|$)/i)
+  return match?match[1]+' '+match[2]:ctx.remakeCompatibility?.host
+}
+function applies(rule,ref,preset){
+  if(rule.release)return rule.release===ref.releaseId
+  return rule.rulesVersion===ref.rulesVersion&&rule.saveSchema===ref.saveSchema&&
+    /^official\/[0-9a-f]{64}$/.test(ref.releaseId)&&ref.releaseId==='official/'+ref.manifestHash&&
+    rule.structure===preset.structure&&rule.legacyVersion===preset.legacyVersion
+}
 export const sensitive=text=>/(?:https?:\/\/|(?:bearer|basic)\s+\S{6,}|(?:sk|AIza)[-_A-Za-z0-9]{10,}|(?:api[_ -]?key|access[_ -]?token|password|secret|authorization|cookie|密钥|密码)["'\s]*[:=：]\s*\S)/i.test(text)
 const digest=x=>hashText(JSON.stringify(x))
 const list=x=>Array.isArray(x)?x:[]
@@ -10,16 +47,28 @@ export function readPreset(ctx,{includeCharacter=true}={}){
     if(ctx.mainApi!=='openai')return
     const manager=ctx.getPresetManager?.(),o=ctx.chatCompletionSettings,e=ctx.extensionSettings
     const name=manager?.getSelectedPresetName?.(),api=manager?.apiId
-    const order=list(o?.prompt_order).filter(x=>Number(x.character_id)===100000)
+    const groups=list(o?.prompt_order)
+    const group=id=>groups.filter(x=>Number(x?.character_id)===id)
+    // TT 2.5.1 openai.js 使用全局 100001。旧检测只看 100000，保留旧码供玩家比对。
+    const active=group(100001),legacy=group(100000)
+    const order=active.length?active:legacy
     if(!name||api!=='openai'||order.length!==1||!Array.isArray(o.prompts))return
-    const rows=[]
-    for(const x of order[0].order){
-      const matches=o.prompts.filter(p=>p.identifier===x.identifier)
-      if(matches.length>1)return
-      const p=matches[0]
-      if(p&&!p.marker&&typeof p.content==='string')rows.push({id:'prompt/'+p.identifier,name:p.name||p.identifier,
-        active:x.enabled===true,body:p.content,scope:'提示词 · '+(p.role??''),condition:JSON.stringify([p.injection_position,p.injection_depth,p.injection_trigger])})
+    function prompts(group){
+      const rows=[]
+      for(const x of group.order){
+        const matches=o.prompts.filter(p=>p.identifier===x.identifier)
+        if(matches.length>1)throw Error('重名提示词')
+        const p=matches[0]
+        if(p&&!p.marker&&typeof p.content==='string')rows.push({id:'prompt/'+p.identifier,name:p.name||p.identifier,
+          active:x.enabled===true,body:p.content,scope:'提示词 · '+(p.role??''),condition:JSON.stringify([p.injection_position,p.injection_depth,p.injection_trigger])})
+      }
+      return rows
     }
+    const rows=prompts(order[0])
+    const structure=digest([order[0].character_id,order[0].order.map(({identifier:id})=>{
+      const p=o.prompts.find(p=>p.identifier===id)
+      return [id,p?.marker,p?.system_prompt,p?.forbid_overrides,p?.injection_order]
+    })])
     const card=includeCharacter?ctx.characters?.[ctx.characterId]:null
     function include(scope,items,granted){
       for(const r of list(items)){
@@ -33,17 +82,22 @@ export function readPreset(ctx,{includeCharacter=true}={}){
     include('角色正则',card?.data?.extensions?.regex_scripts,card?.avatar&&e.character_allowed_regex?.includes(card.avatar))
     include('预设正则',manager.readPresetExtensionField?.({path:'regex_scripts'}),e.preset_allowed_regex?.[api]?.includes(name))
     if(new Set(rows.map(x=>x.id)).size!==rows.length)return
-    const version=digest([api,name,rows.filter(r=>!['全局正则','角色正则'].includes(r.scope)).map(({active,...r})=>r)])
-    return {name,version,rows,revision:digest([name,version,rows])}
+    const regex=rows.filter(r=>r.scope==='预设正则')
+    const fingerprint=entries=>digest([api,name,[...entries,...regex].map(({active,...r})=>r)])
+    const version=fingerprint(rows.filter(r=>r.id.startsWith('prompt/')))
+    const legacyVersion=active.length&&legacy.length===1?fingerprint(prompts(legacy[0])):undefined
+    return {name,version,legacyVersion,structure,rows,revision:digest([name,version,legacyVersion,structure,rows,o.function_calling])}
   }catch{return}
 }
 export const targetHash=({id,body,scope,condition})=>digest([id,body,scope,condition])
 export function compatibility(ctx,ref,catalog=approved,options){
   const preset=readPreset(ctx,options),env=ctx.remakeCompatibility,release=ref?.releaseId
   const matches=preset&&release?catalog.presets.filter(r=>r.name===preset.name&&r.version===preset.version&&
-    r.release===release&&r.host&&r.host===env?.host&&r.targets.every(t=>preset.rows.some(p=>p.id===t.id&&targetHash(p)===t.hash))):[]
+    applies(r,ref,preset)&&r.host&&r.host===hostName(ctx,options?.hostVersion)&&r.targets.every(t=>preset.rows.some(p=>p.id===t.id&&targetHash(p)===t.hash))):[]
   const rule=matches.length===1?matches[0]:null
   const warnings=(rule?.targets??[]).filter(t=>t.required&&preset.rows.some(p=>p.id===t.id&&p.active))
+  if(rule?.manualOnly&&ctx.chatCompletionSettings?.function_calling===true)
+    warnings.push({name:'正文函数调用',reason:'P0 测试关闭了函数调用。',action:'请在专用聊天补全预设中关闭。',preset:true})
   for(const p of catalog.plugins){
     const matches=list(env?.plugins).filter(x=>x?.id===p.id)
     const live=matches.length===1?matches[0]:null
@@ -54,7 +108,7 @@ export function compatibility(ctx,ref,catalog=approved,options){
 // 仅接受明确提供当前单卡原子开关的适配器。宿主只有共享预设写入时，维持手动指引。
 export async function applyCompatibility(state,adapter,previous){
   const {rule,preset}=state()
-  if(!rule||!adapter?.cardOnly||!adapter.cardId||!adapter.replaceIfUnchanged)throw Error('当前宿主仅支持手动调整')
+  if(!rule||rule.manualOnly||!adapter?.cardOnly||!adapter.cardId||!adapter.replaceIfUnchanged)throw Error('当前宿主仅支持手动调整')
   const binding=JSON.stringify([adapter.cardId,rule.release,rule.version,rule.revision,preset.name])
   if(previous&&previous.binding!==binding)throw Error('适配对象已变化')
   const changes=rule.targets.filter(t=>t.required).flatMap(t=>{
@@ -70,17 +124,9 @@ export async function applyCompatibility(state,adapter,previous){
 }
 
 export function analysisRoute(ctx,id){
-  const e=ctx.extensionSettings,m=e.connectionManager,profiles=list(m?.profiles).filter(p=>p.id===id)
-  const p=profiles[0]
-  if(profiles.length!==1||!p.model||(p.mode??'cc')!=='cc'||e.disabledExtensions?.includes('connection-manager')||
-     !ctx.ConnectionManagerRequestService?.sendRequest)throw Error('此连接不可用，请核对酒馆插头')
-  if (p.api!=='makersuite')validateProfileRoute(p,{allowUnverifiedSource:true})
-  // 部分酒馆仅使用服务方当前凭据。不能把另一个 custom 端点与该凭据拼接。
-  if(((p.api==='custom'||p['secret-id'])&&m.selectedProfile!==id)||
-    p.api==='custom'&&(ctx.chatCompletionSettings?.custom_url!==p['api-url']||ctx.chatCompletionSettings?.chat_completion_source!=='custom'))
-    throw Error('请先在酒馆切换到该插头并核对端点和认证，再分析')
-  if(p.proxy)throw Error('此连接使用代理，无法核对接收方')
-  return {id,label:p.api+' · '+p.model,signature:digest([p,m.selectedProfile])}
+  const profile=agentProfile(ctx,id)
+  const route=validateProfileRoute(profile)
+  return {id,label:route.source+' · '+route.model,signature:digest(route.fingerprint)}
 }
 export function prepareAnalysis(ctx,id,items){
   const route=analysisRoute(ctx,id),preset=readPreset(ctx)
@@ -110,7 +156,7 @@ export async function analyzeOnce(getCtx,plan,signal){
   try{
     const raw=await ctx.ConnectionManagerRequestService.sendRequest(plan.route.id,plan.messages,1800,
       {stream:false,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),
-        extractData:false,includePreset:false,includeInstruct:false},{})
+        extractData:false,includePreset:false,includeInstruct:false},validateProfileRoute(agentProfile(ctx,plan.route.id)).parameters)
     result=JSON.parse(raw.choices[0].message.content)
     if(!Array.isArray(result))throw Error()
   }catch{throw Error('单次分析中止或未返回有效建议。未自动重试。')}
