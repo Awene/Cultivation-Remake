@@ -12,7 +12,7 @@ import { renderSupplies, handleSupply, renderSupplySummary, editSupply, refreshS
 import { 创建样本, 字段, 境界项, 随机姓名 } from '../../lib/character/profile/model.mjs';
 import { trainedSkills, trainingCost, trainingLabel, renderTraining, handleTraining } from './training.mjs';
 import { newKit, kitCost, kitLabel, renderStudy, editStudy, refreshStudyBudget, handleKit } from './study-kit.mjs';
-import { renderRelics, relicArt, relicLabel, chosenRelic } from './relics.mjs';
+import { renderRelics, renderRelicScene, viewRelic, bindRelicKeys, relicLabel } from './relics.mjs';
 import { storyArt, storyCrop, storyParagraphs, storyStart, ensureStory, storyEditing, storyIdentity, validateStory, bindStory, renderStory, handleStory } from './stories.mjs';
 import { renderPartners, partnerLabel, handlePartner } from './partners.mjs';
 import { yearsButton, openYears, resolveYears } from './years.mjs';
@@ -390,6 +390,7 @@ function pick(key,v){
 
 const modal=$('dialog');
 bindPickers(art);
+bindRelicKeys($('fields'));
 modal.onclose=()=>document.body.append(notice);
 const coverName=()=>matchMedia('(max-width: 700px) and (max-aspect-ratio: 4/5)').matches?'cover':'vista';
 let atlas=null,atlasSource=embedded?.atlas,atlasPending,atlasMode='sects';
@@ -426,6 +427,7 @@ function scene(){
   const node=$('scene'),book=$('book');
   if(step!==4&&atlas){atlas.destroy();atlas=null}
   const brand=btn('step','本格修仙<i class="brandsign"></i>',0,'brand','返回封面');
+  if(step===8)return renderRelicScene(s,node,art,brand);
   if(step===4){
     if(node.dataset.image!=='atlas'){
       node.dataset.image='atlas';
@@ -443,9 +445,9 @@ function scene(){
     return;
   }
   const hero=[3,last].includes(step)?portrait(s.race,s.sex):null, story=stories[s.story];
-  const src=[coverName(),null,'ascent',hero?.id,null,storyArt(s),null,null,'cloud','meeting',hero?.id][step];
-  const title=['本格修仙',null,degree[s.level][0],s.name,'',story.name,s.name,'',chosenRelic(s)?.名称??'天地灵器','山门相逢',s.name][step];
-  const detail=['','',degree[s.level][4],'','',locationText(),s.race+' · '+realm(),'',chosenRelic(s)?.idea??'万物有灵，静候有缘人','山海长路，故人同行',[sexLabel(s),s.race,realm()].join(' · ')][step];
+  const src=[coverName(),null,'ascent',hero?.id,null,storyArt(s),null,null,null,'meeting',hero?.id][step];
+  const title=['本格修仙',null,degree[s.level][0],s.name,'',story.name,s.name,'',null,'山门相逢',s.name][step];
+  const detail=['','',degree[s.level][4],'','',locationText(),s.race+' · '+realm(),'',null,'山海长路，故人同行',[sexLabel(s),s.race,realm()].join(' · ')][step];
   const legend=step===3?identityPanel():step===last?btn('step','<strong>'+esc(s.name)+'</strong><span>'+icon(s.race)+esc(detail)+icon('edit')+'</span>',3,'identity caption','修改身份与根基'):step<2?'':'<div class="identity caption"><strong>'+esc(title)+'</strong><span>'+esc(detail)+'</span></div>';
   const photo=hero?s.portrait:null;
   node.className='imagezone '+(hero?'hero':step===0?'full':step===5?'narrative':'landscape');
@@ -468,9 +470,9 @@ function scene(){
     }
     im.onerror=()=>{im.onerror=null;im.src=art('cloud')};
     im.src=picture;
-    im.alt=hero?s.race+(s.sex?'女':'男')+'主角':step===0?'月下执剑的女修':step===2?'临渊问道路':step===8?'云山':step===9?'两位修士在山门外相逢':story.name;
+    im.alt=hero?s.race+(s.sex?'女':'男')+'主角':step===0?'月下执剑的女修':step===2?'临渊问道路':step===9?'两位修士在山门外相逢':story.name;
   }
-  node.querySelector('.overlay').innerHTML=(step?brand:'')+(step===8?relicArt(s):'')+legend;
+  node.querySelector('.overlay').innerHTML=(step?brand:'')+legend;
   if(photo&&step===3)frameAvatar(node.querySelector('[data-k="sex"][data-v="'+s.sex+'"] img'),photo);
 }
 matchMedia('(max-width: 700px) and (max-aspect-ratio: 4/5)').addEventListener('change',()=>{if(step===0)scene()});
@@ -627,9 +629,12 @@ document.addEventListener('click',ev=>{
       if(modal.open&&modal.dataset.panel==='designer')designer(a,v,Number(b.dataset.by));break;
     case 'skills':if(!s.L)open('凡人技艺',renderTraining(s,currentSkills(),left())+btn('close','完成','','light'));break;
     case 'portrait':editPortrait(s,{open,modal,render,toast});break;
+    case 'relicZoom':viewRelic(s,art);break;
     case 'relic':{
+      const scroll=$('fields').scrollTop;
       s.relic=v;
       render();
+      $('fields').scrollTop=scroll;
       document.querySelector('.relicChoice[aria-pressed=true]').focus({preventScroll:true});
       break;
     }

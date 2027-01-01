@@ -7,6 +7,7 @@ import { acquire, generate, slots, slotType, suppliesCost } from './cultivation-
 import { rollBody } from './cultivation-remake/ui/opening/foundation.mjs'
 import { newKit, kitCost, kitLabel, studyPlan, validateKit, changeStudy, renderStudy } from './cultivation-remake/ui/opening/study-kit.mjs'
 import { relics, renderRelics, relicArt } from './cultivation-remake/ui/opening/relics.mjs'
+import { painting } from './cultivation-remake/ui/opening/paintings.mjs'
 import { hasRelic } from './cultivation-remake/lib/character/relics.mjs'
 import { treasure } from './cultivation-remake/ui/opening/treasures.mjs'
 import { choiceField } from './cultivation-remake/ui/opening/picker.mjs'
@@ -272,6 +273,15 @@ test('天地灵器免费单选或空选，首楼只为主角记录规则，不�
     const art=relicArt(c)
     assert.doesNotMatch(art,/undefined|NaN/)
     illustrations.add(art)
+    assert.equal(art,'relic-'+(item?.id??'none'))
+    assert.equal((html.match(/data-form="custom-/g)??[]).length,5)
+    const name=item?.名称??'不携带'
+    assert.equal(painting[art],'月下问道/画稿/天地灵器/'+name+'.webp')
+    assert.equal(painting[art+'-wide'],item?.id==='ring'?undefined:'月下问道/画稿/天地灵器/'+name+'·横幅.webp')
+    for(const path of [painting[art],painting[art+'-wide']].filter(Boolean)){
+      const bytes=readFileSync(new URL('art/'+path,import.meta.url))
+      assert.equal(bytes.toString('ascii',8,12),'WEBP')
+    }
     assert.equal(availablePoints(c),0)
     assert.deepEqual(p.战斗配装.装备栏,{})
     assert.deepEqual(save.物品库,{})

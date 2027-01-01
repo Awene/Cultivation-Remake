@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="partners.css">
   <link rel="stylesheet" href="portrait.css">
   <link rel="stylesheet" href="treasures.css">
+  <link rel="stylesheet" href="relics.css">
 </head>
 <body>
   <main class="moon" id="book" data-step="0">
@@ -32,6 +33,7 @@
       <header class="bar">
         <div id="progress"></div>
         <div class="tools">
+          <button data-a="relicZoom" id="relicZoom" aria-haspopup="dialog" aria-label="查看原画"></button>
           <button data-a="motion" id="motion" aria-label="画面动效"></button>
           <button data-a="presets" id="library" aria-label="开局预设"></button>
           <button data-a="theme" id="theme" aria-label="切换夜间模式"></button>
@@ -43,6 +45,10 @@
     </article>
   </main>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <dialog id="relicViewer" aria-label="天地灵器原画">
+    <img alt="" width="1122" height="1402">
+    <button type="button" id="relicDismiss" aria-label="关闭原画"></button>
+  </dialog>
   <div role="status" id="notice"></div>
   <input type="file" id="portraitFile" accept="image/jpeg,image/png,image/webp" hidden>
   <input type="file" id="file" accept="application/json,.json" hidden>

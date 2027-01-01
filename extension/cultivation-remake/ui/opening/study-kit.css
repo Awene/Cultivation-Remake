@@ -127,35 +127,8 @@
   #book .studyFilters button{padding:0 3px;font-size:15px}
   .studyBar small{font-size:12px}
 }
-/* 天地灵器，器物与题名共用左幅，右幅保留空选。 */
-#book[data-step="8"] .art img{opacity:.75}
-#book[data-step="8"] .relicArt{position:absolute;inset:7% 4% auto;width:92%;height:70%;pointer-events:none}
-.relicArt .treasure{filter:drop-shadow(0 9px 10px #45312145)}
-#book[data-step="8"] #fields{display:flex;flex-direction:column;justify-content:center;flex:1}
-.relicPage{container-type:inline-size;display:grid;align-content:center}
-#book .relicPage>p{padding:0 0 clamp(12px,2vh,24px);color:var(--soft);font:clamp(16px,3.8cqw,21px)/1.6 var(--kai)}
-#book .relicPage .relicNote{border-top:1px solid var(--rule);font:clamp(14px,3cqw,17px)/1.7 var(--fang);padding:16px 0 0}
-#book .relicChoice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;gap:clamp(9px,3cqw,25px);
-  padding:clamp(13px,2.55vh,30px) 4px;white-space:normal;align-items:center;border-top:1px solid var(--rule)}
-#book .relicChoice>i{display:grid;place-items:center;border-radius:50%;border:1px solid var(--goldline,var(--pale));color:var(--etch);width:clamp(37px,10.2cqw,65px);aspect-ratio:1}
-#book .relicChoice .ic{width:64%;height:64%}
-#book .relicChoice b{font:clamp(21px,4.8cqw,31px)/1.45 var(--kai);letter-spacing:.07em}
-#book .relicChoice em{color:var(--soft);margin-left:1em;font:clamp(13px,3.2cqw,17px) var(--song)}
-#book .relicChoice small{display:block;color:var(--soft);font:clamp(15px,3.5cqw,19px)/1.65 var(--fang);padding-top:3px}
-#book .relicChoice .relicTick{width:24px;border-color:var(--pale)}
-#book .relicChoice[aria-pressed=true]{background:linear-gradient(90deg,transparent,var(--inkwash),transparent);color:var(--red)}
-#book .relicChoice[aria-pressed=true] i{color:var(--red);border-color:var(--red)}
-#book .relicChoice[aria-pressed=true] .relicTick{background:#ae3228;color:white;border-color:#ae3228}
 @media(max-width:350px){
   #book[data-step="7"] #heading h1{font-size:22px;letter-spacing:.06em}
-}
-@media(max-width:760px){
-  #book[data-step="8"] .landscape{height:clamp(190px,60vw,290px)}
-  #book[data-step="8"] .landscape .caption{bottom:0}
-  #book[data-step="8"] .landscape .caption strong{font-size:26px}
-  #book[data-step="8"] .landscape .caption span{display:none}
-  #book[data-step="8"] .relicArt{top:1%;height:84%}
-  #book .relicChoice{padding-block:13px}
 }
 @media(max-width:730px){
   #book .studyOwned{padding-bottom:8px;overflow:visible}
