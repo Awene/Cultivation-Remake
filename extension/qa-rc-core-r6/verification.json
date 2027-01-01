@@ -1,0 +1,207 @@
+{
+  "runtime": "54dcdced3807b4ece9e6ea55d6d1724077692723",
+  "release": "official/c3cc69627eeae756f7c58eb79b7e0c6334175ad11a40b6a132e1526b2088e997",
+  "packages": {
+    "tt": {
+      "files": 872,
+      "sha256": "8b8ffc143bd314d5a927024de82a29a42c5985145fb001bc1c976ad6424b9d49"
+    },
+    "regular": {
+      "files": 851,
+      "sha256": "4d426fe00de9ecc521628a0ab5095a40bf8c34e811a0439b4fa3ed25a4c96325"
+    },
+    "full": {
+      "files": 6246,
+      "sha256": "106ccbd734414a4f850ad28e445c312a5860bceef4e1953aff26daf4e190f78b"
+    }
+  },
+  "refs": {
+    "B": "1b7c6b4dac3c0bb8c11a7660d73a20a42fdafdaa",
+    "B3": "557b5f7be1457785385de0de4270816b812ebfea",
+    "D": "08cf507acf39563ad701a34eff5de5c4f5c07a7f",
+    "A5": "b3a10b9c608c5edee125c18c9ea057ac7c141eaf",
+    "B5": "b24f30229ca614a312526c415be55d2c766ab0b9"
+  },
+  "changed": [
+    "extension/cultivation-remake/lib/combat/round.mjs",
+    "extension/cultivation-remake/src/battle-claims.mjs",
+    "extension/cultivation-remake/src/event-assertions.mjs",
+    "extension/cultivation-remake/src/event-claims.mjs",
+    "extension/cultivation-remake/src/gu-receipts.mjs",
+    "extension/cultivation-remake/src/turn-encounters.mjs"
+  ],
+  "baseline": "b66e644f9f4e8a1e1ce941f6a6a55c634ca5927e",
+  "mode": {
+    "node": "v24.13.0",
+    "host": "fixed",
+    "preset": "Meowssiah-2.1.9-3-P0",
+    "realModels": false,
+    "tavern": false,
+    "synthetic": true
+  },
+  "tests": {
+    "full": {
+      "pass": 2232,
+      "total": 2232
+    },
+    "B5": {
+      "negative": {
+        "baselineMatches": 8,
+        "falseBlocks": [
+          "original/memory",
+          "bare/memory",
+          "bare/story"
+        ],
+        "savedAndRepeated": [
+          "reverse/memory",
+          "reverse/story"
+        ],
+        "matched": 13,
+        "committed": [
+          "original/memory",
+          "bare/memory",
+          "bare/story",
+          "long/memory",
+          "long/story",
+          "none/memory",
+          "none/story",
+          "positive/memory",
+          "positive/story"
+        ],
+        "rejected": [
+          "false/memory",
+          "false/story",
+          "reverse/memory",
+          "reverse/story"
+        ]
+      },
+      "retarget": {
+        "baselineMatches": 7,
+        "falseBlocks": [
+          "actual/memory",
+          "short/memory",
+          "short/story"
+        ],
+        "savedAndRepeated": [
+          "reverse/memory",
+          "reverse/story"
+        ],
+        "matched": 12,
+        "committed": [
+          "actual/memory",
+          "short/memory",
+          "short/story",
+          "comma/memory",
+          "comma/story",
+          "plain/memory",
+          "plain/story",
+          "other/memory"
+        ],
+        "rejected": [
+          "wrong/memory",
+          "wrong/story",
+          "reverse/memory",
+          "reverse/story"
+        ]
+      }
+    },
+    "B5Controls": 29,
+    "replay": {
+      "paths": 11,
+      "recordedResponses": 72,
+      "corrected": [
+        "spar2",
+        "change"
+      ],
+      "expectedFailure": "social",
+      "extra": {
+        "pass": 23,
+        "total": 23
+      }
+    },
+    "A5": {
+      "oldMissed": [
+        "G2",
+        "negative-ordinal",
+        "negative-again",
+        "prose-ring",
+        "prose-field"
+      ],
+      "unmatched": [
+        "prose-ring",
+        "prose-field"
+      ],
+      "matched": 30,
+      "total": 32
+    },
+    "A3": {
+      "total": 209,
+      "matched": 206,
+      "unchanged": [
+        "K6",
+        "K8",
+        "K9"
+      ],
+      "committed": false,
+      "newListener": false
+    },
+    "historical": {
+      "story": {
+        "pass": 629,
+        "total": 629
+      },
+      "gameplay": {
+        "pass": 719,
+        "total": 719
+      },
+      "B4": {
+        "committed": 17,
+        "rejected": 17
+      },
+      "R5Core": {
+        "pass": 26,
+        "total": 26
+      },
+      "D4": {
+        "pass": 9,
+        "total": 9
+      }
+    },
+    "packages": {
+      "tt": {
+        "actions": {
+          "pass": 40,
+          "total": 40
+        },
+        "D": {
+          "pass": 63,
+          "total": 63
+        }
+      },
+      "regular": {
+        "actions": {
+          "pass": 40,
+          "total": 40
+        },
+        "D": {
+          "pass": 63,
+          "total": 63
+        }
+      },
+      "full": {
+        "actions": {
+          "pass": 40,
+          "total": 40
+        },
+        "D": {
+          "pass": 63,
+          "total": 63
+        }
+      }
+    }
+  },
+  "notes": [
+    "不同测试组有交叉，计数不可相加。重载复查了受蛊人、战斗轮数和下一轮规划。",
+    "模拟宿主仅回放历史工具序列。未启动 TT，未发生新模型费用。"
+  ]
+}
