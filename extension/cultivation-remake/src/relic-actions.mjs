@@ -1,3 +1,4 @@
+import { outcome } from './event-assertions.mjs'
 import { hasRelic, boundByGu, useGu, assertRelics } from '../lib/character/relics.mjs'
 import { 已故 } from './reincarnation.mjs'
 import { declaredTarget, commandFor } from './gu-intent.mjs'
@@ -46,12 +47,31 @@ export function executeRelic(input,player,args,ids,text){
     灵宝:{op,source:'gu',人物:player,对象ID:p.人物ID}}}
 }
 
+const lostWill=/(?:失去|丧失|抹去)了?(?:全部|所有|自己的)?(?:自主|自由|自我)?(?:意识|意志)|成为.{0,4}无意识的傀儡/g
+const disobey=/拒绝了?(?:(?:执行|听从|服从)?(?:你|主角|玩家|这道|这条)?的?(?:命令|指令)|执行|听从|服从|你|主角|玩家)|拒绝了|拒不|违抗|抗命|不肯执行|不听从/g
+
+// 每个谓语独立取极性。“未拒绝”不等于违令，也不能替后面的实际抗命作证。
+function asserted(part,pattern){
+  for(const {index,0:verb} of part.matchAll(pattern)){
+    const lead=part.slice(0,index).replace(/(?:公然|明确|断然|坚决|竟然|再|去|敢)+$/,'')
+    const tail=part.slice(index+verb.length)
+    if(pattern===disobey){
+      // 拒绝别的提议与拒绝明令是两件事。只在宾语明确时区分。
+      if(verb.startsWith('拒绝')&&!/命令|指令|执行|听从|服从/.test(verb)&&
+         /^拒绝了?(?:[^，；、]{1,8}的)?(?:提议|建议|邀约|邀请|好意)/.test(part.slice(index)))continue
+      if(/(?:想|考虑)$/.test(lead))continue
+    }
+    // “对这道命令拒绝了”里的命令是宾语。
+    if(outcome(lead,tail)==='yes'||lead.endsWith('命令'))return true
+  }
+  return false
+}
+
 function proseCheck(x,text){
   if(x.bound){
     for(const part of text.split(/[。！？\n]/).filter(s=>s.includes(x.bound)||
         x.command&&x.onlyBound&&/^(?:她|他|对方|受蛊者|中蛊者)/.test(s.trim()))){
-      if(/(?:失去|丧失|抹去)(?:了)?(?:全部|所有|自己的)?(?:自主|自由|自我)?(?:意识|意志)|成为.{0,4}无意识的傀儡/.test(part.replace(/(?:没有|并未|不会|未曾|并没有)(?:失去|丧失|抹去|成为)/g,''))||
-         x.command&&/(?:当场|公然|明确|断然|坚决|竟然)?(?:拒绝(?:了)?(?:执行|听从|服从|你|主角|命令|指令|玩家)|拒绝了|拒不|违抗|抗命|不肯执行|不听从)/.test(part.replace(/(?:没有|并未|无法|不能|不敢|不可|未曾)(?:再|去)?(?:拒绝|抗命|违抗)/g,'')))
+      if(asserted(part,lostWill)||x.command&&asserted(part,disobey))
         throw Error(x.bound+'受问心蛊约束，保留意识但不能拒绝玩家命令。')
     }
   }
