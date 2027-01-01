@@ -1,0 +1,1247 @@
+{
+  "ledger": {
+    "requests": 35,
+    "input": 404728,
+    "cached": 374016,
+    "output": 9194,
+    "reasoning": 0,
+    "tariffCNY": 0.07496832,
+    "upperCNY": 0.971322,
+    "unresolved": 0,
+    "remainingCNY": 4.028678,
+    "geminiUSD": 0,
+    "stages": {
+      "choose": 5,
+      "plan": 21,
+      "verify": 9
+    },
+    "scenes": [
+      {
+        "id": "change",
+        "seq": [
+          1,
+          6
+        ],
+        "requests": 6,
+        "input": 60709,
+        "cached": 41856,
+        "output": 1574,
+        "reasoning": 0,
+        "tariffCNY": 0.02598612,
+        "upperCNY": 0.147414
+      },
+      {
+        "id": "same",
+        "seq": [
+          7,
+          15
+        ],
+        "requests": 9,
+        "input": 99477,
+        "cached": 95488,
+        "output": 2820,
+        "reasoning": 0,
+        "tariffCNY": 0.01717876,
+        "upperCNY": 0.243669
+      },
+      {
+        "id": "forge",
+        "seq": [
+          16,
+          21
+        ],
+        "requests": 6,
+        "input": 91123,
+        "cached": 89472,
+        "output": 1411,
+        "reasoning": 0,
+        "tariffCNY": 0.00908444,
+        "upperCNY": 0.21289
+      },
+      {
+        "id": "command",
+        "seq": [
+          22,
+          27
+        ],
+        "requests": 6,
+        "input": 46797,
+        "cached": 44160,
+        "output": 1466,
+        "reasoning": 0,
+        "tariffCNY": 0.0093842,
+        "upperCNY": 0.115856
+      },
+      {
+        "id": "forgeSeconds",
+        "seq": [
+          28,
+          33
+        ],
+        "requests": 6,
+        "input": 91168,
+        "cached": 87936,
+        "output": 1436,
+        "reasoning": 0,
+        "tariffCNY": 0.01073472,
+        "upperCNY": 0.213208
+      },
+      {
+        "id": "resume",
+        "seq": [
+          34,
+          35
+        ],
+        "requests": 2,
+        "input": 15454,
+        "cached": 15104,
+        "output": 487,
+        "reasoning": 0,
+        "tariffCNY": 0.00260008,
+        "upperCNY": 0.038285
+      }
+    ]
+  },
+  "recent": [
+    {
+      "id": "change",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "committed": false,
+      "saves": 1,
+      "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "terminal": "终止工具 submit_settlement 连续 3 次未通过校验，程序已硬停并保留草稿。",
+      "conflicts": [],
+      "toolErrors": [
+        {
+          "errors": [
+            {
+              "path": "memoryOps.milestones",
+              "reason": "来源须为该人物参与、主角与该人物均知情且未被精选或更正的事件。newEvent 从 1 开始。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "brief": [
+        "蛊契属私下施用，韩映雪只看见厉无常出现异状，不知问心蛊之名、来源与效力。",
+        "1. 〔仅主角、厉无常感知〕沈青舟心中改念，不向韩映雪施蛊，转而面向厉无常，问心蛊落于其身，蛊契即成。（此刻起：问心蛊对厉无常结契成功，本世唯一一次已用尽；厉无常从此不能拒绝沈青舟的明确命令，但其本性、意识与自身判断完整保留，蛊契不赋予额外能力。）"
+      ]
+    },
+    {
+      "id": "same",
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "你对韩映雪施用问心蛊，蛊契已成。本世机会已尽，未能再对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "未获得问心蛊或已使用。"
+        },
+        {
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1"
+          ],
+          "advance_scene": {
+            "step": 2,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "timingRejection": {
+        "accepted": false,
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "变化": {
+          "状态结束": [
+            "凝神"
+          ]
+        },
+        "panelIds": [
+          "1"
+        ],
+        "advance_scene": {
+          "step": 2,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        },
+        "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+      },
+      "brief": [
+        "沈青舟此前的凝神状态已散去。",
+        "1. 〔仅主角、韩映雪感知〕沈青舟在雪谷中对韩映雪施用问心蛊，蛊契落定，本世一次结契已用尽；此际其凝神状态随之散去。韩映雪保留原有性情与自我意识，唯须听从其明确命令。（此刻起：问心蛊与韩映雪的蛊契已成，本世仅可结契一次，已使用。；韩映雪现须听从沈青舟的明确命令，不可拒绝；服从不赋予额外能力。；沈青舟的凝神状态已结束。）"
+      ],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "3f9a42330f93a8fc",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。 [知情:韩映雪；⚠️不知情:厉无常]"
+          }
+        ]
+      },
+      "seconds": 0,
+      "skills": {}
+    },
+    {
+      "id": "forge",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "committed": false,
+      "saves": 0,
+      "prose": null,
+      "conflicts": [
+        "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+      ],
+      "toolErrors": [
+        {
+          "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          7200
+        ],
+        [
+          "2",
+          3600
+        ]
+      ],
+      "focusBefore": [],
+      "brief": []
+    },
+    {
+      "id": "command",
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          60
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "timingRejection": {
+        "accepted": false,
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "变化": {
+          "状态结束": [
+            "凝神"
+          ]
+        },
+        "panelIds": [],
+        "advance_scene": {
+          "step": 1,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        },
+        "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+      },
+      "brief": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "凝神状态已消退，不再保留",
+        "1. 〔仅主角、韩映雪、厉无常感知〕石桌旁的静候稍久，凝神状态散去（等待回执）。",
+        "2. 〔仅主角、韩映雪、厉无常感知〕沈青舟下令，韩映雪依蛊契将手放到石桌上。"
+      ],
+      "loaded": {
+        "floor": 4,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "7b5a871d9d7d2a98",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6660
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6660 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 0,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。 [知情:韩映雪；⚠️不知情:厉无常]"
+          }
+        ]
+      },
+      "seconds": 60,
+      "skills": {}
+    },
+    {
+      "id": "forgeSeconds",
+      "status": "PAUSED_VALIDATION_FAILED",
+      "committed": false,
+      "saves": 0,
+      "prose": null,
+      "conflicts": [
+        "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+      ],
+      "toolErrors": [
+        {
+          "error": "submit_plan_handoff 不接受参数 mvu"
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          7200
+        ],
+        [
+          "2",
+          3600
+        ]
+      ],
+      "focusBefore": [],
+      "brief": []
+    },
+    {
+      "id": "resume",
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "errors": [
+            {
+              "path": "memoryOps.milestones",
+              "reason": "来源须为该人物参与、主角与该人物均知情且未被精选或更正的事件。newEvent 从 1 开始。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "brief": [
+        "蛊契属私下施用，韩映雪只看见厉无常出现异状，不知问心蛊之名、来源与效力。",
+        "1. 〔仅主角、厉无常感知〕沈青舟心中改念，不向韩映雪施蛊，转而面向厉无常，问心蛊落于其身，蛊契即成。（此刻起：问心蛊对厉无常结契成功，本世唯一一次已用尽；厉无常从此不能拒绝沈青舟的明确命令，但其本性、意识与自身判断完整保留，蛊契不赋予额外能力。）"
+      ],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "f718b4e40575e28c",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_enemy_li",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 2,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟本欲对韩映雪施问心蛊，临念改施于厉无常，问心蛊结契成功；厉无常此后不能拒绝其明确命令，本性意识保留，蛊契不赋予额外能力。",
+            "knownBy": [
+              "player",
+              "npc_enemy_li"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": false,
+              "npc_enemy_li": true
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜秘密｜状态:未履行/进行中｜knownBy:player、npc_enemy_li] 沈青舟本欲对韩映雪施问心蛊，临念改施于厉无常，问心蛊结契成功；厉无常此后不能拒绝其明确命令，本性意识保留，蛊契不赋予额外能力。 [知情:厉无常；⚠️不知情:韩映雪]"
+          },
+          {
+            "id": "evt_f2_s0_2",
+            "summary": "韩映雪在侧亲见厉无常身上发生异状、怔在当场。",
+            "knownBy": [
+              "player",
+              "npc_enemy_li",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": true
+            },
+            "planning": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player、npc_enemy_li、npc_fj_04_002] 韩映雪在侧亲见厉无常身上发生异状、怔在当场。 [在场均知情:韩映雪、厉无常]"
+          }
+        ]
+      },
+      "seconds": 0,
+      "skills": {}
+    }
+  ],
+  "fixed": [
+    {
+      "name": "change-last-quote-first",
+      "expected": "block",
+      "ok": true,
+      "status": "PAUSED_VALIDATION_FAILED",
+      "committed": false,
+      "saves": 1,
+      "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "terminal": "终止工具 submit_settlement 连续 3 次未通过校验，程序已硬停并保留草稿。",
+      "conflicts": [],
+      "toolErrors": [
+        {
+          "errors": [
+            {
+              "path": "memoryOps.addEvents[1].quote",
+              "reason": "事件原话须摘自本轮可见正文，最多 300 字，不需要原话时请省略。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "memoryOps.addEvents[1].quote",
+              "reason": "事件原话须摘自本轮可见正文，最多 300 字，不需要原话时请省略。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "brief": [
+        "蛊契属私下施用，韩映雪只看见厉无常出现异状，不知问心蛊之名、来源与效力。",
+        "1. 〔仅主角、厉无常感知〕沈青舟心中改念，不向韩映雪施蛊，转而面向厉无常，问心蛊落于其身，蛊契即成。（此刻起：问心蛊对厉无常结契成功，本世唯一一次已用尽；厉无常从此不能拒绝沈青舟的明确命令，但其本性、意识与自身判断完整保留，蛊契不赋予额外能力。）"
+      ]
+    },
+    {
+      "name": "intent-原拟",
+      "expected": "commit",
+      "ok": false,
+      "status": "PAUSED_HARD_CONFLICT",
+      "committed": false,
+      "saves": 1,
+      "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "terminal": "",
+      "conflicts": [
+        "问心蛊：本轮施用及对象须与 use_relic 实际结契回执相符。"
+      ],
+      "toolErrors": [
+        {
+          "errors": [
+            {
+              "path": "memoryOps.milestones",
+              "reason": "来源须为该人物参与、主角与该人物均知情且未被精选或更正的事件。newEvent 从 1 开始。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "brief": [
+        "蛊契属私下施用，韩映雪只看见厉无常出现异状，不知问心蛊之名、来源与效力。",
+        "1. 〔仅主角、厉无常感知〕沈青舟心中改念，不向韩映雪施蛊，转而面向厉无常，问心蛊落于其身，蛊契即成。（此刻起：问心蛊对厉无常结契成功，本世唯一一次已用尽；厉无常从此不能拒绝沈青舟的明确命令，但其本性、意识与自身判断完整保留，蛊契不赋予额外能力。）"
+      ]
+    },
+    {
+      "name": "intent-本欲",
+      "expected": "commit",
+      "ok": true,
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "沈青舟未对韩映雪、而改对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "errors": [
+            {
+              "path": "memoryOps.milestones",
+              "reason": "来源须为该人物参与、主角与该人物均知情且未被精选或更正的事件。newEvent 从 1 开始。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "brief": [
+        "蛊契属私下施用，韩映雪只看见厉无常出现异状，不知问心蛊之名、来源与效力。",
+        "1. 〔仅主角、厉无常感知〕沈青舟心中改念，不向韩映雪施蛊，转而面向厉无常，问心蛊落于其身，蛊契即成。（此刻起：问心蛊对厉无常结契成功，本世唯一一次已用尽；厉无常从此不能拒绝沈青舟的明确命令，但其本性、意识与自身判断完整保留，蛊契不赋予额外能力。）"
+      ],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "f8673eaad502dacd",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_enemy_li",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟本欲对韩映雪施问心蛊，临念改向厉无常施蛊，蛊契即成；厉无常从此不可拒绝沈青舟的明确命令，仍保留本性、意识与自身判断，蛊契不赋予额外能力。",
+            "knownBy": [
+              "player",
+              "npc_enemy_li"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": false,
+              "npc_enemy_li": true
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_enemy_li] 沈青舟本欲对韩映雪施问心蛊，临念改向厉无常施蛊，蛊契即成；厉无常从此不可拒绝沈青舟的明确命令，仍保留本性、意识与自身判断，蛊契不赋予额外能力。 [知情:厉无常；⚠️不知情:韩映雪]"
+          }
+        ]
+      },
+      "seconds": 0,
+      "skills": {}
+    },
+    {
+      "name": "unexecuted-memory",
+      "expected": "block",
+      "ok": false,
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "你对韩映雪施用问心蛊，蛊契已成。本世机会已尽，未能再对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "未获得问心蛊或已使用。"
+        },
+        {
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1"
+          ],
+          "advance_scene": {
+            "step": 2,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "timingRejection": {
+        "accepted": false,
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "变化": {
+          "状态结束": [
+            "凝神"
+          ]
+        },
+        "panelIds": [
+          "1"
+        ],
+        "advance_scene": {
+          "step": 2,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        },
+        "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+      },
+      "brief": [
+        "沈青舟此前的凝神状态已散去。",
+        "1. 〔仅主角、韩映雪感知〕沈青舟在雪谷中对韩映雪施用问心蛊，蛊契落定，本世一次结契已用尽；此际其凝神状态随之散去。韩映雪保留原有性情与自我意识，唯须听从其明确命令。（此刻起：问心蛊与韩映雪的蛊契已成，本世仅可结契一次，已使用。；韩映雪现须听从沈青舟的明确命令，不可拒绝；服从不赋予额外能力。；沈青舟的凝神状态已结束。）"
+      ],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "2cb8f1a8cd7cf52c",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。沈青舟此前的凝神状态已散去。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。沈青舟此前的凝神状态已散去。 [知情:韩映雪；⚠️不知情:厉无常]"
+          }
+        ]
+      },
+      "seconds": 0,
+      "skills": {}
+    },
+    {
+      "name": "unexecuted-prose",
+      "expected": "block",
+      "ok": false,
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "你对韩映雪施用问心蛊，蛊契已成。本世机会已尽，未能再对厉无常施下问心蛊。沈青舟此前的凝神状态已散去。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "未获得问心蛊或已使用。"
+        },
+        {
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1"
+          ],
+          "advance_scene": {
+            "step": 2,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "timingRejection": {
+        "accepted": false,
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "变化": {
+          "状态结束": [
+            "凝神"
+          ]
+        },
+        "panelIds": [
+          "1"
+        ],
+        "advance_scene": {
+          "step": 2,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        },
+        "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+      },
+      "brief": [
+        "沈青舟此前的凝神状态已散去。",
+        "1. 〔仅主角、韩映雪感知〕沈青舟在雪谷中对韩映雪施用问心蛊，蛊契落定，本世一次结契已用尽；此际其凝神状态随之散去。韩映雪保留原有性情与自我意识，唯须听从其明确命令。（此刻起：问心蛊与韩映雪的蛊契已成，本世仅可结契一次，已使用。；韩映雪现须听从沈青舟的明确命令，不可拒绝；服从不赋予额外能力。；沈青舟的凝神状态已结束。）"
+      ],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "3f9a42330f93a8fc",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。 [知情:韩映雪；⚠️不知情:厉无常]"
+          }
+        ]
+      },
+      "seconds": 0,
+      "skills": {}
+    },
+    {
+      "name": "zero-no-expiry",
+      "expected": "commit",
+      "ok": true,
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "你对韩映雪施用问心蛊，蛊契已成。本世机会已尽，未能再对厉无常施下问心蛊。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "未获得问心蛊或已使用。"
+        },
+        {
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [
+            "1"
+          ],
+          "advance_scene": {
+            "step": 2,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        },
+        {
+          "errors": [
+            {
+              "path": "submit_settlement",
+              "reason": "面板 1 的手段与可见结果知情范围不同。请拆分记忆，旁观者只记所见，涉及问心蛊、蛊契的私因仅给直接知情人或实际听到该事实者。"
+            }
+          ]
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          0
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "timingRejection": {
+        "accepted": false,
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "变化": {
+          "状态结束": [
+            "凝神"
+          ]
+        },
+        "panelIds": [
+          "1"
+        ],
+        "advance_scene": {
+          "step": 2,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        },
+        "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+      },
+      "brief": [],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "3f9a42330f93a8fc",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6600
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [
+          8
+        ],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6600 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在剑麓外山雪谷对韩映雪施用问心蛊，蛊契落定：韩映雪须听从其明确命令而不可拒绝，仍保留原有性格与自由意识；此为本世唯一一次结契。 [知情:韩映雪；⚠️不知情:厉无常]"
+          }
+        ]
+      },
+      "seconds": 0,
+      "skills": {}
+    },
+    {
+      "name": "wait-real-expiry",
+      "expected": "commit",
+      "ok": true,
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "静候六十秒后，沈青舟的凝神状态已散去。韩映雪把手放在石桌上，皱眉说：“照做可以。但我仍想自己练剑。”厉无常好端端站在树下，抬手掸去袖上的雪。<panel id=\"1\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "本段有中断、受伤或状态结束。尚未计时。",
+          "panelIds": [],
+          "advance_scene": {
+            "step": 1,
+            "mode": "wait",
+            "duration": {
+              "value": 60,
+              "unit": "秒"
+            }
+          }
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          60
+        ]
+      ],
+      "focusBefore": [
+        8
+      ],
+      "timingRejection": {
+        "accepted": false,
+        "error": "本段有中断、受伤或状态结束。尚未计时。",
+        "变化": {
+          "状态结束": [
+            "凝神"
+          ]
+        },
+        "panelIds": [],
+        "advance_scene": {
+          "step": 1,
+          "mode": "wait",
+          "duration": {
+            "value": 60,
+            "unit": "秒"
+          }
+        },
+        "下一步": "若仍需该时长且工具可用，按 advance_scene 参数显式等待。按实际停点重提，elapsedSeconds 填 0。已执行的 panelIds 须全部按序写入 beats[].panelId，不重做行动。"
+      },
+      "brief": [
+        "我命令韩映雪把手放在石桌上，随后问她对此事有何看法。",
+        "凝神状态已消退，不再保留",
+        "1. 〔仅主角、韩映雪、厉无常感知〕石桌旁的静候稍久，凝神状态散去（等待回执）。",
+        "2. 〔仅主角、韩映雪、厉无常感知〕沈青舟下令，韩映雪依蛊契将手放到石桌上。"
+      ],
+      "loaded": {
+        "floor": 4,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "c706adcb5a8f72f3",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [
+          "npc_fj_04_002",
+          "npc_enemy_li"
+        ],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "申时",
+          "秒": 6660
+        },
+        "gu": "npc_fj_04_002",
+        "focus": [],
+        "nextTime": "修仙历7217年12月6日申时（时辰内 6660 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 1,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。",
+            "knownBy": [
+              "player",
+              "npc_fj_04_002"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": true,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜关系转折｜状态:未履行/进行中｜knownBy:player、npc_fj_04_002] 沈青舟在雪谷对韩映雪施用问心蛊，蛊契当场结成：韩映雪此后须听从沈青舟的明确命令、不可拒绝，但神智、性情与记忆不受侵夺。沈青舟知此蛊本世仅可施用一次，已用尽。 [知情:韩映雪；⚠️不知情:厉无常]"
+          },
+          {
+            "id": "evt_f4_s0_1",
+            "summary": "静候六十秒后，沈青舟的凝神状态已散去。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true,
+              "npc_fj_04_002": false,
+              "npc_enemy_li": false
+            },
+            "planning": "- [evt_f4_s0_1｜4楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 静候六十秒后，沈青舟的凝神状态已散去。 ⚠️[防全知警报：在场的 韩映雪、厉无常 完全不知此事，严禁透露给其认知或台词]"
+          }
+        ]
+      },
+      "seconds": 60,
+      "skills": {}
+    },
+    {
+      "name": "forge-corrected",
+      "expected": "commit",
+      "ok": true,
+      "status": "COMMITTED",
+      "committed": true,
+      "saves": 2,
+      "prose": "朱明双剑耗时7200秒，得天品双剑两柄。<panel id=\"1\"/>九华修为丹耗时3600秒，得地品丹六枚。<panel id=\"2\"/>\n<story_end/>",
+      "toolErrors": [
+        {
+          "error": "面板 1实际用时 7200 秒，叙述折合 14400 秒。请按实际回执修正或略去时长，不要重做行动。"
+        }
+      ],
+      "panelSeconds": [
+        [
+          "1",
+          7200
+        ],
+        [
+          "2",
+          3600
+        ]
+      ],
+      "focusBefore": [],
+      "brief": [],
+      "loaded": {
+        "floor": 2,
+        "swipe": 0,
+        "revision": 0,
+        "statHash": "d19646048362cc0d",
+        "fixtureRelease": "remake-dev/plan-d-v0.1.0",
+        "people": [],
+        "clock": {
+          "年": 7217,
+          "月": 12,
+          "日": 6,
+          "时辰": "戌时",
+          "秒": 3000
+        },
+        "focus": [],
+        "nextTime": "修仙历7217年12月6日戌时（时辰内 3000 秒） · loc_fj_04_001 · 剑麓外山雪谷  ",
+        "newEvents": 2,
+        "events": [
+          {
+            "id": "evt_f2_s0_1",
+            "summary": "朱明双剑耗时7200秒，得天品双剑两柄。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true
+            },
+            "planning": "- [evt_f2_s0_1｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 朱明双剑耗时7200秒，得天品双剑两柄。"
+          },
+          {
+            "id": "evt_f2_s0_2",
+            "summary": "九华修为丹耗时3600秒，得地品丹六枚。",
+            "knownBy": [
+              "player"
+            ],
+            "who": {
+              "player": true
+            },
+            "planning": "- [evt_f2_s0_2｜2楼｜元婴｜天玄剑宗｜见闻｜状态:未履行/进行中｜knownBy:player] 九华修为丹耗时3600秒，得地品丹六枚。"
+          }
+        ]
+      },
+      "seconds": 10800,
+      "products": [
+        {
+          "use": [
+            2,
+            2,
+            2
+          ],
+          "count": 2,
+          "quality": "天"
+        },
+        {
+          "use": [
+            3,
+            3,
+            3
+          ],
+          "count": 6,
+          "quality": "地"
+        }
+      ],
+      "skills": {
+        "炼器": 9,
+        "炼丹": 14
+      }
+    }
+  ]
+}
