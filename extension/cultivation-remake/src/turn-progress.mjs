@@ -15,6 +15,9 @@ const settlementReasons={
   profile:'初见人物的补录字段缺少依据或超出权限',
   presence:'人物的进出场记录与正文不符',
   memory:'本轮记忆或知情范围未通过核对',
+  milestone:'精选经历不符合本轮要求，普通事件仍可单独记录',
+  memoryQuote:'事件原话与本轮正文不符',
+  memoryPerson:'事件参与者或知情者未匹配到有效人物',
   npc:'人物档案变更未通过核对',
   place:'地点与行动结果不一致',
   format:'结算工具的参数格式有误',
@@ -22,7 +25,7 @@ const settlementReasons={
 }
 export function settlementIssue(errors){
   const first=errors?.[0]
-  if(typeof first==='string')return 'format'
+  if(typeof first==='string')return /^submit_settlement\.memoryOps\.milestones\b/.test(first)?'milestone':'format'
   const {path,reason}=first??{}
   if(path==='appearanceReviews'){
     if(/登场引文|登场原句|须提供登场/.test(reason))return 'evidence'
@@ -30,6 +33,9 @@ export function settlementIssue(errors){
     return 'appearance'
   }
   if(path==='presenceReviews')return 'presence'
+  if(path==='memoryOps.milestones')return 'milestone'
+  if(/^memoryOps\.addEvents\[\d+\]\.quote$/.test(path))return 'memoryQuote'
+  if(/^memoryOps\.addEvents\[\d+\]\.(participants|knownBy)$/.test(path))return 'memoryPerson'
   if(/^memoryOps\b/.test(path))return 'memory'
   if(/^npcUpdates\b/.test(path))return 'npc'
   if(path==='location')return 'place'

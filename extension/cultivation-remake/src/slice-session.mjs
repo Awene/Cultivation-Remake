@@ -76,7 +76,7 @@ import { createWorldSystem, formatStudyHints } from '../lib/world/browser.mjs'
 import { advanceRumors, localNews, knownNews, newsContext, rumorSchema, rumorInstructions, settleRumors } from '../lib/world/rumors.mjs'
 import { MemoryEngine, MEMORY_TOOL_DEFS } from '../lib/memory/memory.mjs'
 import { chapterPosition } from '../lib/memory/chapters.mjs'
-import { milestoneContext, milestoneSchema, milestonesFor, milestoneText } from '../lib/memory/milestones.mjs'
+import { milestoneContext, milestoneEligible, milestoneSchema, milestonesFor, milestoneText } from '../lib/memory/milestones.mjs'
 import { compileGeminiBrief } from '../lib/memory/handoff.mjs'
 import { parseInlineProfiles, hashText } from '../lib/settlement/mvu-commit.mjs'
 
@@ -1878,6 +1878,10 @@ export function createPlanDTurnSession(staticData, {
     ].join('\n')
   }
 
+  // 可申请的上限含本轮拟升级者。升级落空、未实际亮相时仍由 stageMilestones 拒绝。
+  const milestoneIds=()=>milestonePeople(stagedSave,appearedIds(),currentGrades().changes)
+    .filter(p=>milestoneEligible(p.grade)).map(p=>p.id)
+
   // 仅收窄本次发给模型的声明。逐人权限、原文证据仍由 settleAppearances 终审。
   function settlementTools(){
     const tools=structuredClone(PLAN_D_SETTLEMENT_TOOLS)
@@ -1898,7 +1902,11 @@ export function createPlanDTurnSession(staticData, {
       }else review.items.properties.discard.items.enum=keys
       review.description='逐人填 id，quote 引本人动作的叙述，勿只引对白。未登场填空。缺档才用原句补 fields。'
     }
-    props.presenceReviews.description='只报主线进出。一直同场请省略。在场须有到场动作，离场须有分别依据。'
+    const eligible=milestoneIds()
+    const memory=props.memoryOps.properties
+    if(eligible.length)memory.milestones.items.properties.npcId.enum=eligible
+    else memory.milestones={type:'array',maxItems:0,items:{type:'object'},description:'本轮无可精选人物，省略此项。事件仍可记在 addEvents。'}
+    props.presenceReviews.description='初见后留场无需重复报在场。只报主线实际进出，须引本人到场或分别动作。'
     return tools
   }
 
@@ -2017,7 +2025,7 @@ export function createPlanDTurnSession(staticData, {
           instruction: settlementLocked
             ? '已达最大结算提交上限，程序已硬停并保留草稿。'
             : '校验未通过，未写入存档。请仅修正以下报错项后重新调用 submit_settlement。',
-          ...(!settlementLocked && {hint:reviewHint??evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present,stagedSave)}),
+          ...(!settlementLocked && {hint:reviewHint??evidenceHint(check.errors,debuts,handoffObj.profilesToGenerate??[],lastCleanProse,evidence?.proposal,presence.present,stagedSave,milestoneIds())}),
           errors: check.errors
         }
       }

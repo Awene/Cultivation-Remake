@@ -248,6 +248,33 @@ test('收件人有歧义、纯物名、否定或假设不能触发代交',()=>{
   assert.equal(auto(give),false)
 })
 
+test('普通初见同时误报引文、精选和进出场时一并反馈，未修正的每道核验仍然生效',()=>{
+  const t=make('我在门边等着。')
+  const {id}=run(t,'prepare_character',{create:{姓名:'卢七',L:1}}).result
+  assert.ok(handoff(t,'卢七开口',[id]).accepted)
+  const spoken='我是卢七。',quote='卢七点了点头。'
+  t.buildSettlementUserMessage('“'+spoken+'”'+quote)
+  const proposal={verdict:'OK',appearanceReviews:[{id,quote:spoken}],
+    memoryOps:{addEvents:[{type:'见闻',summary:'两人在药铺门前见面。',participants:['player',id],knownBy:['player',id],keywords:['药铺']}],milestones:[{npcId:id,newEvent:1}]},
+    presenceReviews:[{id,status:'在场',quote}]}
+  const before=structuredClone(proposal)
+  const submit=()=>t.execSettlementTool('submit_settlement',proposal)
+  const first=submit()
+  assert.equal(first.errors[0].path,'appearanceReviews')
+  assert.ok(first.hint.includes(quote))
+  assert.match(first.hint,/milestones\[0\].*presenceReviews\[0\]/)
+  assert.deepEqual(proposal,before)
+  proposal.appearanceReviews[0].quote=quote
+  const second=submit()
+  assert.equal(second.errors[0].path,'memoryOps.milestones')
+  assert.match(second.hint,/presenceReviews\[0\]/)
+  delete proposal.memoryOps.milestones
+  const third=submit()
+  assert.equal(third.errors[0].path,'presenceReviews')
+  assert.ok(third.exhausted)
+  assert.throws(()=>t.getCommitCandidate(),/尚未通过结算核验/)
+})
+
 test('初见纠错分别核实两人，不把同一句自我介绍反复当作登场证据',()=>{
   const t=make('我在门边听来人说话。')
   const ids=['卢七','周六'].map(姓名=>run(t,'prepare_character',{create:{姓名,L:1}}).result.id)

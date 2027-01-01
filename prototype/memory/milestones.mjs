@@ -1,11 +1,13 @@
 // 里程碑只精选双方知情、该人物实际参与的旧事。持久化增量，合并时保留每条来源。
 const budgets=new Map([['重要人物',{count:5,chars:200}],['核心人物',{count:10,chars:400}]])
 
+export const milestoneEligible=grade=>budgets.has(grade)
+
 export const milestoneSchema={
   type:'array',description:'仅为本轮出场的重要或核心人物精选与主角共有的经历。没有值得长期记的事就省略。',
   items:{type:'object',properties:{
     npcId:{type:'string'},
-    newEvent:{type:'integer',minimum:1,maximum:3,description:'引用本轮 addEvents 的序号，从 1 开始。与 eventId 二选一。'},
+    newEvent:{type:'integer',minimum:1,maximum:2,description:'引用本轮 addEvents 的序号，从 1 开始。与 eventId 二选一。'},
     eventId:{type:'string',description:'补选当前分支中已核实的旧事件 ID。'},
     mergeIds:{type:'array',items:{type:'string'},description:'合并该人物已列出的里程碑 ID。只合并旧条目时至少两条。'},
     text:{type:'string',description:'仅合并时填写。简述各来源共同构成的经历，保留辨识度高的细节，不另编事实。'}

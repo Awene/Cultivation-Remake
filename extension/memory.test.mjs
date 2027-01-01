@@ -2987,13 +2987,62 @@ test('试玩 · 正文残缺或玩家行动已变，不提供伪续写',async t=
   assert.deepEqual(controller.turnStatus(),{})
 })
 
+test('药铺 · 普通人物误报精选、对白和重复到场，三次提交内按回执纠正并保留普通事件',async t=>{
+  const {st,controller,briefs,scriptedTurn,requests}=nativeFixture(t)
+  const spoken='我是卢七，这是我弟弟周六。',lines=['卢七扶住门框。','被搀着的周六点了点头。']
+  const prose='“'+spoken+'”\n'+lines.join('\n')
+  let ids
+  const propose=step=>{
+    const appearanceReviews=ids.map((id,i)=>({id,quote:step===3?lines[i]:spoken}))
+    const people=['player',...ids]
+    const event={type:'见闻',participants:people,knownBy:people,summary:'两名来者一同来到药铺求医。',keywords:['来人'],quote:lines[0]}
+    const memoryOps={addEvents:[event]}
+    if(step===1)memoryOps.milestones=ids.map(npcId=>({npcId,newEvent:1}))
+    return {verdict:'OK',appearanceReviews,memoryOps,
+      ...(step<3&&{presenceReviews:ids.map((id,i)=>({id,status:'在场',quote:lines[i]}))})}
+  }
+  const last=messages=>JSON.parse(messages.filter(m=>m.role==='tool').at(-1).content)
+  const result=await scriptedTurn('我站在门边。',prose,
+    ['prepare_character',{create:{姓名:'卢七',L:1}}],['prepare_character',{create:{姓名:'周六',L:1}}],
+    ['submit_plan_handoff',messages=>{
+      ids=messages.filter(m=>m.role==='tool').map(m=>JSON.parse(m.content)?.result?.id).filter(Boolean)
+      assert.equal(ids.length,2)
+      return planArgs([],ids)
+    }],
+    ['submit_settlement',()=>propose(1)],
+    ['submit_settlement',messages=>{
+      assert.match(last(messages).error,/memoryOps\.milestones.*0 项/)
+      return propose(2)
+    }],
+    ['submit_settlement',messages=>{
+      const {hint}=last(messages)
+      assert.ok(lines.every(line=>hint.includes(line)))
+      assert.match(hint,/presenceReviews\[0\].*presenceReviews\[1\]/)
+      return propose(3)
+    }])
+  assert.ok(result.ok,result.status)
+  assert.equal(briefs.length,1)
+  assert.equal(requests.filter(([name])=>name==='submit_settlement').length,3)
+  st.chat=structuredClone(st.chat)
+  const snapshot=st.chat[2].variables[0]
+  assert.equal(snapshot.stat_data.人物.卢七.人物ID,ids[0])
+  assert.equal(snapshot.stat_data.人物.周六.人物ID,ids[1])
+  assert.equal(snapshot.remake_meta.floor,2)
+  assert.ok(!snapshot.remake_pending)
+  assert.deepEqual(readMemoryBranch(st.chat).archive.events.at(-1).knownBy,['player',...ids])
+  assert.equal(controller.hasPendingDraft(),false)
+})
+
 test('试玩 · 结算原因只显示本地分类，旧草稿与陌生错误内容不会进入提示',async()=>{
   const {phaseNote,settlementNote}=await import('./cultivation-remake/src/turn-progress.mjs')
   const privateText='测试未公开资料'
   const note=(path,reason=privateText)=>phaseNote('settle',{status:'PAUSED_VALIDATION_FAILED',errors:[{path,reason}]})
   assert.match(note('appearanceReviews','补录'+privateText),/补录字段/)
   assert.match(note('presenceReviews'),/进出场/)
-  assert.match(note('memoryOps.addEvents[0].quote'),/记忆/)
+  assert.match(note('memoryOps.addEvents[0].quote'),/事件原话/)
+  assert.match(note('memoryOps.addEvents[1].knownBy'),/有效人物/)
+  assert.match(note('memoryOps.milestones'),/精选经历/)
+  assert.match(phaseNote('settle',{status:'PAUSED_VALIDATION_FAILED',errors:['submit_settlement.memoryOps.milestones 最多允许 0 项']}),/精选经历/)
   assert.match(note('npcUpdates[0]'),/人物档案/)
   assert.match(note('location'),/地点/)
   assert.match(phaseNote('settle',{status:'PAUSED_VALIDATION_FAILED',errors:[privateText]}),/参数格式/)

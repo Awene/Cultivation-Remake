@@ -67,9 +67,25 @@ function appearanceHint(d,drafts,prose,proposal,save){
 }
 
 // 原句候选仅回给核验者，须自行核对是否确有登场。不替其选人、补档、增添知情者。
-export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[],save){
+export function evidenceHint(errors,drafts,requests,prose,proposal,prior=[],save,eligible){
   const first=errors?.[0]
   if(!first)return
+  const main=firstHint(first,drafts,requests,prose,proposal,prior,save)
+  if(!proposal||!['appearanceReviews','memoryOps.milestones'].includes(first.path))return main
+  // 处理上游退回时一并提醒可独立判断的后续项。不替模型撤销进出动作或改普通事件。
+  const hints=[main]
+  if(eligible&&first.path!=='memoryOps.milestones'){
+    const invalid=(proposal.memoryOps?.milestones??[]).flatMap((m,i)=>eligible.includes(m.npcId)?[]:['milestones['+i+']'])
+    if(invalid.length)hints.push(invalid.join('、')+' 的人物本轮无精选资格，删除对应项，保留普通事件。')
+  }
+  const fresh=new Set(drafts.map(d=>d.id))
+  const repeated=(proposal.presenceReviews??[]).flatMap((r,i)=>
+    r.status==='在场'&&fresh.has(r.id)?['presenceReviews['+i+']']:[])
+  if(repeated.length)hints.push(repeated.join('、')+' 若只表示初见后留场，请省略。确有进出须引本人动作。')
+  return hints.filter(Boolean).join(' ')||undefined
+}
+
+function firstHint(first,drafts,requests,prose,proposal,prior,save){
   if(first.path==='presenceReviews' && /在场变动|在场引文/.test(first.reason)){
     const rows=proposal?.presenceReviews??[]
     const same=rows.filter(r=>r.status==='在场'&&(prior.includes(r.id)||

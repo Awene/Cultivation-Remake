@@ -292,11 +292,14 @@ test('升级和精选可同轮结算，升级未成立时只记原事件，玩�
   const b=base(),{id}=b
   const quote='你接过林小满的拜师茶'
   const event={summary:quote,type:'关系转折',participants:['player',id],knownBy:['player',id],keywords:['师徒']}
+  const picks=s=>s.settlementTools().find(t=>t.function.name==='submit_settlement').function.parameters.properties.memoryOps.properties.milestones
   const request={addEvents:[event],milestones:[{npcId:id,newEvent:1}]}
   const s=make(b)
   assert.ok(plan(s,[id],[grade(id)]).accepted)
   const raw=quote+'。'
   assert.match(s.buildSettlementUserMessage(raw),/0\/10条，0\/400字/)
+  assert.deepEqual(picks(s).items.properties.npcId.enum,[id])
+  assert.equal(picks(s).items.properties.newEvent.maximum,2)
   const failed=verify(s,{promotionReviews:[{id,quote:''}],memoryOps:request})
   assert.equal(failed.accepted,false)
   assert.equal(failed.errors[0].path,'memoryOps.milestones')
@@ -312,11 +315,13 @@ test('升级和精选可同轮结算，升级未成立时只记原事件，玩�
   const ordinary=make({previousStat:down.finalSave,memoryArchive,playerInput:'（降级林小满人物重要性）'})
   assert.ok(plan(ordinary,[id]).accepted)
   assert.doesNotMatch(ordinary.getGeminiBriefText(),/拜师茶/)
+  assert.equal(picks(ordinary).maxItems,0)
   const old=finish(ordinary,'他收起药篓。')
   assert.equal(npc(old).重要性,'普通人物')
   const up=make({previousStat:old.finalSave,memoryArchive,playerInput:'（将林小满的人物重要性提升为核心人物）'})
   assert.ok(plan(up,[id]).accepted)
   assert.match(up.getGeminiBriefText(),/拜师茶/)
+  assert.deepEqual(picks(up).items.properties.npcId.enum,[id])
 })
 
 test('手动提升在场人物也需审核面板，旧档不重写，未授权外貌和不公开的心愿都丢弃',()=>{
